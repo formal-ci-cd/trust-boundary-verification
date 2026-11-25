@@ -1642,6 +1642,55 @@ fn unrepresented_content_length_is_preserved_across_steps_until_a_write() {
 }
 
 #[test]
+fn unrepresented_content_cannot_be_empty_and_pass_the_character_check() {
+    let character_check = r#"          case "$value" in
+            *[!0-9a-f]*|'')
+              exit 1
+              ;;
+          esac"#;
+    for (length, blocked) in [(0, true), (97, false)] {
+        for characters_first in [false, true] {
+            let f = Fixture::new();
+            let length_check = format!(r#"          test "${{#value}}" -eq {length}"#);
+            let checks = if characters_first {
+                [character_check, &length_check]
+            } else {
+                [&length_check, character_check]
+            };
+            let producer = LITERAL_UPLOAD.replace(
+                "echo hi > x.txt",
+                "echo hi > x.txt\n      - run: python build.py",
+            );
+            let consumer = format!(
+                "      - run: |\n          set -eu\n          value=$(cat got/x.txt)\n{}\n",
+                checks.join("\n")
+            );
+            let paths = literal_pair(&f, &producer, &consumer);
+            let mut compiled =
+                compiler::compile(parser::parse_workflows(&paths).unwrap(), auto_success())
+                    .unwrap();
+            assert!(matches!(
+                compiled.manifest.ir.jobs[1].steps[1].operations.as_slice(),
+                [workflow_smv::ir::Operation::Program { .. }]
+            ));
+            compiled
+                .smv
+                .push_str("\nCTLSPEC NAME checked := AG !(pc_j1 = done);\n");
+            let model = f.put("checked.smv", &compiled.smv);
+            let result = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+            assert_eq!(result.exit_code, Some(0));
+            assert_eq!(result.initial_states_nonempty, Some(true));
+            assert!(!property(&result, "transfer"));
+            assert_eq!(
+                property(&result, "(pc_j1 = done)"),
+                blocked,
+                "{length}, {characters_first}"
+            );
+        }
+    }
+}
+
+#[test]
 fn digest_verification_blocks_mismatch_without_erasing_matching_origin() {
     use sha2::{Digest, Sha256};
     let expected = format!("{:x}", Sha256::digest(b"hi\n"));

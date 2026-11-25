@@ -29,10 +29,11 @@ struct Frame {
 }
 
 #[derive(Default)]
-struct LengthChecks {
+struct ContentChecks {
     // 同一の内容式を同じ方法で読んだ場合は，別のShell変数でも同じ値になる．
     reads: BTreeMap<(String, bool), String>,
     outcomes: BTreeMap<String, BTreeMap<usize, String>>,
+    characters: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 pub(super) struct FileLengthCheck {
@@ -691,7 +692,7 @@ impl Compiler {
         items: &[I],
         frame: &mut Frame,
         static_env: &mut BTreeMap<String, String>,
-        lengths: &mut LengthChecks,
+        checks: &mut ContentChecks,
     ) -> Result<(), String> {
         for item in items {
             // file操作ごとの失敗でそこで停止できるようにし，後続失敗時も成功済みprefixの効果を残す．
@@ -743,7 +744,7 @@ impl Compiler {
                     self.require(frame, Self::state(frame, &n));
                     self.observe(j, frame, &n);
                     let content = Self::state(frame, &format!("{n}_content"));
-                    let v = lengths
+                    let v = checks
                         .reads
                         .entry((content.clone(), *trim))
                         .or_insert_with(|| {
@@ -908,8 +909,8 @@ impl Compiler {
                     b.alive = self.define(and([frame.alive.clone(), not(&cond)]));
                     let mut ea = static_env.clone();
                     let mut eb = static_env.clone();
-                    self.instructions(j, s, yes, &mut a, &mut ea, lengths)?;
-                    self.instructions(j, s, no, &mut b, &mut eb, lengths)?;
+                    self.instructions(j, s, yes, &mut a, &mut ea, checks)?;
+                    self.instructions(j, s, no, &mut b, &mut eb, checks)?;
                     for k in a
                         .state
                         .keys()
@@ -969,7 +970,7 @@ impl Compiler {
                         .iter()
                         .filter(|s| s.as_str() != OTHER && s.len() == *length)
                         .map(|s| format!("{v} = {}", atom(s))));
-                    let choices = lengths.outcomes.entry(v.clone()).or_default();
+                    let choices = checks.outcomes.entry(v.clone()).or_default();
                     let unknown = if let Some(choice) = choices.get(length) {
                         choice.clone()
                     } else {
@@ -981,9 +982,16 @@ impl Compiler {
                                 .constraints
                                 .push(format!("{choice} -> !({previous})"));
                         }
+                        if *length == 0
+                            && let Some(nonempty) = checks.characters.get(&v)
+                        {
+                            self.ts
+                                .constraints
+                                .push(format!("{choice} -> !({})", or(nonempty.values().cloned())));
+                        }
                         choices.insert(*length, choice.clone());
                         if let Some((source, _)) =
-                            lengths.reads.iter().find(|((content, _), read)| {
+                            checks.reads.iter().find(|((content, _), read)| {
                                 *read == &v && self.ts.variables.contains_key(content)
                             })
                         {
@@ -1021,7 +1029,20 @@ impl Compiler {
                                 })
                         })
                         .map(|s| format!("{v} = {}", atom(s))));
-                    let unknown = self.unknown_content_match();
+                    let choices = checks.characters.entry(v.clone()).or_default();
+                    let unknown = if let Some(choice) = choices.get(allowed) {
+                        choice.clone()
+                    } else {
+                        let choice = self.unknown_content_match();
+                        // 文字種の契約は空文字を拒否するので，同じ値で長さ0の成功とは両立しない．
+                        if let Some(empty) =
+                            checks.outcomes.get(&v).and_then(|lengths| lengths.get(&0))
+                        {
+                            self.ts.constraints.push(format!("{choice} -> !({empty})"));
+                        }
+                        choices.insert(allowed.clone(), choice.clone());
+                        choice
+                    };
                     self.require_content_match(frame, &v, g, unknown);
                 }
                 // 具体的な候補は照合し，otherの一致可否は未知のままSMVへ残す．
@@ -1161,7 +1182,7 @@ impl Compiler {
             &program.instructions,
             &mut f,
             &mut self.input.jobs[j].steps[s].env.clone(),
-            &mut LengthChecks::default(),
+            &mut ContentChecks::default(),
         )?;
         // prefixの出力は後のexit 1でも残る．最終成功guardだけで全効果を消さない．
         for (n, v) in f.state {

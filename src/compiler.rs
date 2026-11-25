@@ -753,7 +753,21 @@ impl Compiler {
                         } => {
                             self.file(j, path);
                             if *save {
-                                let Some((key, _)) = self.literal_save_selector(j, s, key) else {
+                                let primary = (!restore)
+                                    .then(|| self.cache_primary_key_source(j, s, key))
+                                    .flatten();
+                                let key = if let Some((owner, key)) = primary {
+                                    let key = key.to_owned();
+                                    self.ts.boolean(
+                                        &format!("cache_primary_key_j{j}_s{owner}"),
+                                        false,
+                                        &self.input.jobs[j].steps[owner].source,
+                                    );
+                                    Some(key)
+                                } else {
+                                    self.literal_save_selector(j, s, key).map(|(key, _)| key)
+                                };
+                                let Some(key) = key else {
                                     continue;
                                 };
                                 self.object(
@@ -1683,6 +1697,34 @@ impl Compiler {
             .position(|step| step.id == id)?;
         self.slots.get(&(j, owner, key.into()))
     }
+    fn cache_primary_key_source(
+        &self,
+        j: usize,
+        s: usize,
+        template: &str,
+    ) -> Option<(usize, &str)> {
+        let (id, output) = expression::step_output_template(template)?;
+        if output != "cache-primary-key" {
+            return None;
+        }
+        let owner = self.input.jobs[j].steps[..s]
+            .iter()
+            .position(|step| step.id == id)?;
+        let [
+            Operation::Cache {
+                key,
+                restore: true,
+                save: false,
+                ..
+            },
+        ] = self.input.jobs[j].steps[owner].operations.as_slice()
+        else {
+            return None;
+        };
+        // shortcut: 主キーが静的に確定するrestoreだけを扱い，動的キーには既存の診断を残す．
+        let key = key.trim();
+        (!key.is_empty() && !key.contains("${{")).then_some((owner, key))
+    }
     fn literal_save_selector(
         &self,
         j: usize,
@@ -2066,6 +2108,26 @@ impl Compiler {
                 lookup,
                 ..
             } => {
+                if *save
+                    && !*restore
+                    && let Some((owner, key)) = self.cache_primary_key_source(j, s, key)
+                {
+                    let key = key.to_owned();
+                    let published = format!("cache_primary_key_j{j}_s{owner}");
+                    // restoreがskipしてoutputが空なら，saveは何も保存せずに終わる．
+                    self.cache_operation(
+                        j,
+                        s,
+                        &key,
+                        path,
+                        restore_keys,
+                        false,
+                        true,
+                        *lookup,
+                        &and([success.into(), published]),
+                    );
+                    return;
+                }
                 // combined Actionでは，post保存に登録した具体キーで復元も照合する．
                 let Some((key, _)) = self.literal_save_selector(j, s, key) else {
                     return;
@@ -2466,8 +2528,14 @@ impl Compiler {
                             success_condition.push(self.file(j, path));
                         }
                         Operation::Cache {
-                            key, save: true, ..
+                            key,
+                            save: true,
+                            restore,
+                            ..
                         } if expression::step_output_template(key).is_some() => {
+                            if !restore && self.cache_primary_key_source(j, s, key).is_some() {
+                                continue;
+                            }
                             // 実行時のoutputが空・未解決なら，名前付き保存を成立させない．
                             let guard = self
                                 .literal_save_selector(j, s, key)
@@ -2513,6 +2581,17 @@ impl Compiler {
                 // 実行条件と操作前提・成否が全て成立したときだけ，成功時の効果を適用する．
                 let success = and([execute.clone(), outcome.clone()]);
                 let failure = and([execute.clone(), not(&outcome)]);
+                let primary_key = format!("cache_primary_key_j{j}_s{s}");
+                if self.ts.variables.contains_key(&primary_key) {
+                    // 主キーは検索前に公開する．失敗時は公開の前後どちらで失敗したかを探索する．
+                    let mut published = success.clone();
+                    if self.restrictions.operation_outcome != Some(true) {
+                        let after_output = format!("restore_failed_after_output_j{j}_s{s}");
+                        self.ts.input(&after_output, "boolean");
+                        published = or([published, and([failure.clone(), after_output])]);
+                    }
+                    self.ts.latch(&primary_key, published);
+                }
                 for role in ["outcome", "conclusion"] {
                     let target = format!("{role}_j{j}_s{s}");
                     self.ts.update(&target, success.clone(), atom("success"));

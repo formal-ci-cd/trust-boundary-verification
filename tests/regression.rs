@@ -388,6 +388,72 @@ jobs:
 }
 
 #[test]
+fn cache_save_reuses_restore_primary_key_on_prefix_hit_and_miss() {
+    for (condition, prefix, hit, reaches_consumer) in [
+        ("true", "legacy", "false", true),
+        ("true", "absent", "", true),
+        ("false", "legacy", "", false),
+    ] {
+        let f = Fixture::new();
+        let p = f.put(
+            "primary-key.yml",
+            &format!(
+                r#"
+on: pull_request
+cache-mode: write
+permissions: read-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo legacy > cache.txt
+      - uses: actions/cache/save@v4
+        with: {{key: legacy-cache, path: cache.txt, version: one}}
+      - id: restore
+        if: {condition}
+        uses: actions/cache/restore@v4
+        with:
+          key: new-cache
+          path: cache.txt
+          restore-keys: {prefix}
+          lookup-only: true
+          version: one
+      - if: steps.restore.outputs.cache-hit == '{hit}'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{{{ steps.restore.outputs.cache-primary-key }}}}
+          path: cache.txt
+          version: one
+  consume:
+    needs: build
+    permissions: {{contents: write}}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: {{key: new-cache, path: cache.txt, version: one}}
+      - run: cat cache.txt
+"#,
+            ),
+        );
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs.truncate(1);
+        let (compiled, result) = f.check(&[p], restrictions);
+        assert!(
+            compiled
+                .manifest
+                .objects
+                .iter()
+                .any(|o| o.name == "new-cache")
+        );
+        assert_eq!(
+            property(&result, "privileged_untrusted_use"),
+            !reaches_consumer
+        );
+        assert_eq!(property(&result, "transfer"), !reaches_consumer);
+    }
+}
+
+#[test]
 fn combined_cache_saves_only_after_registered_step_and_job_success() {
     for (condition, expected) in [("true", false), ("false", true)] {
         let f = Fixture::new();

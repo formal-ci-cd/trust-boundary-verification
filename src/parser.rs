@@ -230,7 +230,14 @@ fn operation(
             input.diagnostic(
                 "cache-save-selector-domain",
                 source,
-                "先行stepが1つのliteralとして宣言するキーを照合する．空値・複数候補・未対応outputは範囲外",
+                if name == "actions/cache/save"
+                    && expression::step_output_template(value)
+                        .is_some_and(|(_, output)| output == "cache-primary-key")
+                {
+                    "先行cache/restoreの静的主キーを照合する．動的キー・サービスの早期正常終了は範囲外"
+                } else {
+                    "先行stepが1つのliteralとして宣言するキーを照合する．空値・複数候補・未対応outputは範囲外"
+                },
             );
         } else if key == "key"
             && name == "actions/cache/restore"
@@ -331,7 +338,7 @@ fn operation(
             }]
         }
         _ => {
-            let key = cache_key;
+            let key = cache_key.trim().to_owned();
             if key.is_empty() {
                 input.diagnostic("cache-key", source, "keyが空である");
             }

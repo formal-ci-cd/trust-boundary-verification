@@ -591,17 +591,22 @@ impl Compiler {
             }
             // rootは開始済みなので，branch filterに整合する候補だけを初期状態へ残す．
             if r == 0 {
-                if let Some(branch) = &fixed.base_branch {
-                    let possible = w
-                        .triggers
-                        .iter()
-                        .filter(|t| fixed.event.as_ref().is_none_or(|e| t.event == *e))
-                        .any(|t| filters::branch_filter(&t.branches, branch) != Some(false));
-                    if !possible {
-                        return Err(format!(
-                            "run{r}: base_branchがbranch filterと矛盾しています"
-                        ));
-                    }
+                let possible = w
+                    .triggers
+                    .iter()
+                    .filter(|t| fixed.event.as_ref().is_none_or(|e| t.event == *e))
+                    .any(|t| {
+                        let branch = if t.event == "workflow_run" {
+                            &fixed.head_branch
+                        } else {
+                            &fixed.base_branch
+                        };
+                        branch.as_ref().is_none_or(|value| {
+                            filters::branch_filter(&t.branches, value) != Some(false)
+                        })
+                    });
+                if !possible {
+                    return Err(format!("run{r}: 明示branchがbranch filterと矛盾しています"));
                 }
                 let valid = self.trigger(r);
                 self.ts.initial.push(valid);
@@ -1057,6 +1062,17 @@ impl Compiler {
                 // workflow_runイベントがなければ，payloadの欠損を既存の空文字表現へ写す．
                 Some(self.literal(""))
             }
+            "github.event.workflow_run.event"
+            | "github.event.workflow_run.head_branch"
+            | "github.event.workflow_run.conclusion"
+                if r == 0
+                    && up.is_none()
+                    && self.input.workflows[r].triggers.iter().any(|t| {
+                        t.event == "workflow_run" && t.activities.as_slice() == ["completed"]
+                    }) =>
+            {
+                Some(self.external_upstream_reference(value))
+            }
             "github.event.workflow_run.event" => up.map(|u| {
                 format!(
                     "case event_r{r} = {} : event_r{u}; TRUE : {}; esac",
@@ -1071,42 +1087,6 @@ impl Compiler {
                     atom("")
                 )
             }),
-            "github.event.workflow_run.conclusion"
-                if r == 0
-                    && up.is_none()
-                    && self.input.workflows[r].triggers.iter().any(|t| {
-                        t.event == "workflow_run" && t.activities.as_slice() == ["completed"]
-                    }) =>
-            {
-                // 入力外の同じ上流runを参照するjob間で，終了結果を抽選し直さない．
-                let symbol = "external_upstream_conclusion_r0";
-                if !self.ts.variables.contains_key(symbol) {
-                    self.condition(
-                        "external_upstream_conclusion",
-                        symbol.into(),
-                        [
-                            "action_required",
-                            "cancelled",
-                            "failure",
-                            "neutral",
-                            "skipped",
-                            "stale",
-                            "success",
-                            "timed_out",
-                        ]
-                        .into_iter()
-                        .map(str::to_string)
-                        .collect(),
-                        self.input.workflows[r].id.clone(),
-                        false,
-                    );
-                }
-                Some(format!(
-                    "case event_r{r} = {} : {symbol}; TRUE : {}; esac",
-                    atom("workflow_run"),
-                    atom("")
-                ))
-            }
             "github.event.workflow_run.conclusion" => up.map(|u| {
                 format!(
                     "case event_r{r} != {} : {}; {} : {}; {} : {}; TRUE : {}; esac",
@@ -1127,6 +1107,86 @@ impl Compiler {
             }),
             _ => None,
         }
+    }
+    fn external_upstream_reference(&mut self, reference: &str) -> String {
+        // head_branchは既に起動branch filterに使う値なので，参照用に別の候補を作らない．
+        let symbol = if reference == "github.event.workflow_run.head_branch" {
+            "head_branch_r0"
+        } else {
+            let (name, symbol, values): (_, _, &[_]) =
+                if reference == "github.event.workflow_run.event" {
+                    (
+                        "external_upstream_event",
+                        "external_upstream_event_r0",
+                        &[
+                            "branch_protection_rule",
+                            "check_run",
+                            "check_suite",
+                            "create",
+                            "delete",
+                            "deployment",
+                            "deployment_status",
+                            "discussion",
+                            "discussion_comment",
+                            "fork",
+                            "gollum",
+                            "image_version",
+                            "issue_comment",
+                            "issues",
+                            "label",
+                            "merge_group",
+                            "milestone",
+                            "page_build",
+                            "public",
+                            "pull_request",
+                            "pull_request_review",
+                            "pull_request_review_comment",
+                            "pull_request_target",
+                            "push",
+                            "registry_package",
+                            "release",
+                            "repository_dispatch",
+                            "schedule",
+                            "status",
+                            "watch",
+                            "workflow_dispatch",
+                            "workflow_run",
+                            "__other_upstream_event__",
+                        ],
+                    )
+                } else {
+                    (
+                        "external_upstream_conclusion",
+                        "external_upstream_conclusion_r0",
+                        &[
+                            "action_required",
+                            "cancelled",
+                            "failure",
+                            "neutral",
+                            "skipped",
+                            "stale",
+                            "success",
+                            "timed_out",
+                        ],
+                    )
+                };
+            // 同じ外部runを参照するjob間でeventと終了結果を抽選し直さない．
+            if !self.ts.variables.contains_key(symbol) {
+                self.condition(
+                    name,
+                    symbol.into(),
+                    values.iter().map(|value| (*value).into()).collect(),
+                    self.input.workflows[0].id.clone(),
+                    false,
+                );
+            }
+            symbol
+        };
+        format!(
+            "case event_r0 = {} : {symbol}; TRUE : {}; esac",
+            atom("workflow_run"),
+            atom("")
+        )
     }
     fn draft_truth(&mut self, j: usize) -> String {
         let r = self.input.jobs[j].run;

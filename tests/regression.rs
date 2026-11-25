@@ -1898,6 +1898,58 @@ jobs:
     }
 }
 #[test]
+fn root_workflow_run_jobs_share_external_event_and_filtered_head_branch() {
+    let f = Fixture::new();
+    let p = f.put("external-upstream.yml", r#"
+on:
+  workflow_run:
+    workflows: [External]
+    types: [completed]
+    branches: [topic, other]
+jobs:
+  first:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'topic'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo first
+  matching:
+    needs: first
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'topic'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo matching
+  wrong_branch:
+    needs: first
+    if: github.event.workflow_run.head_branch == 'other'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo wrong-branch
+  wrong_event:
+    needs: first
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo wrong-event
+"#);
+    let input = parser::parse_workflows(&[p]).unwrap();
+    let mut restrictions = fixed("workflow_run");
+    restrictions.runs.truncate(1);
+    restrictions.runs[0].base_branch = Some("main".into());
+    let compiled = compiler::compile(input.clone(), restrictions.clone()).unwrap();
+    assert_eq!(compiled.manifest.verdict, "unknown-coverage");
+    let model = f.put("upstream.smv", &(compiled.smv +
+        "\nCTLSPEC AG !(pc_j1 = done);\nCTLSPEC AG !(pc_j2 = done);\nCTLSPEC AG !(pc_j3 = done);\n"));
+    let result = verification::verify(&model, &f.root.join("upstream.log"), 40).unwrap();
+    assert_eq!(result.exit_code, Some(0));
+    assert!(!property(&result, "(pc_j1 = done)"));
+    assert!(property(&result, "(pc_j2 = done)"));
+    assert!(property(&result, "(pc_j3 = done)"));
+
+    restrictions.runs[0].head_branch = Some("elsewhere".into());
+    assert!(compiler::compile(input, restrictions).is_err());
+}
+
+#[test]
 fn root_workflow_run_jobs_share_the_external_conclusion() {
     let f = Fixture::new();
     let p = f.put(

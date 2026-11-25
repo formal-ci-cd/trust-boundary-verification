@@ -1995,3 +1995,62 @@ jobs:
         assert_eq!(property(&r, "untrusted_saved"), !write, "{restore_key}");
     }
 }
+
+#[test]
+fn combined_cache_post_save_is_skipped_on_dynamic_exact_hit() {
+    for (prior_key, save, transferred, rearm) in [
+        ("sample", true, true, false),
+        ("sample-old", true, true, true),
+        ("sample", false, false, true),
+    ] {
+        let f = Fixture::new();
+        let p = f.put(
+            "combined-hit.yml",
+            &format!(
+                r#"
+on: pull_request
+cache-mode: write
+permissions:
+  contents: write
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo sample > cache.txt
+      - if: {save}
+        uses: actions/cache/save@v4
+        with: {{key: {prior_key}, path: cache.txt, version: one}}
+      - run: rm cache.txt
+      - id: choose
+        run: echo 'key=sample' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: ${{{{ steps.choose.outputs.key }}}}
+          path: cache.txt
+          version: one
+      - run: echo sample > cache.txt
+"#
+            ),
+        );
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs.truncate(1);
+        let (c, r) = f.check(&[p], restrictions);
+        assert_eq!(c.manifest.objects[1].name, "sample");
+        assert_eq!(
+            property(&r, "transfer"),
+            !transferred,
+            "{prior_key}, if={save}"
+        );
+        let combined = &c.manifest.objects[1].id;
+        let armed = format!("{combined}_armed");
+        let model = f.put(
+            "extra.smv",
+            &format!("{}\nCTLSPEC AG !{combined};\nCTLSPEC AG !{armed};\n", c.smv),
+        );
+        let probe = verification::verify(&model, &f.root.join("extra.log"), 40).unwrap();
+        assert_eq!(probe.exit_code, Some(0));
+        // 完全一致ではpostを登録せず，prefix一致とmissでは登録してから保存する．
+        assert_eq!(property(&probe, &armed), !rearm, "{prior_key}, if={save}");
+        assert_eq!(property(&probe, combined), !rearm, "{prior_key}, if={save}");
+    }
+}

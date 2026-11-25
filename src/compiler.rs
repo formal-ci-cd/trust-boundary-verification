@@ -748,13 +748,7 @@ impl Compiler {
                         } => {
                             self.file(j, path);
                             if *save {
-                                // combined Actionの動的キーは復元とpost保存の両方に使うため，ここでは扱わない．
-                                let selected = if *restore {
-                                    Some((key.clone(), None))
-                                } else {
-                                    self.literal_save_selector(j, s, key)
-                                };
-                                let Some((key, _)) = selected else {
+                                let Some((key, _)) = self.literal_save_selector(j, s, key) else {
                                     continue;
                                 };
                                 self.object(
@@ -1975,17 +1969,23 @@ impl Compiler {
                 save,
                 lookup,
                 ..
-            } => self.cache_operation(
-                j,
-                s,
-                key,
-                path,
-                restore_keys,
-                *restore,
-                *save,
-                *lookup,
-                success,
-            ),
+            } => {
+                // combined Actionでは，post保存に登録した具体キーで復元も照合する．
+                let Some((key, _)) = self.literal_save_selector(j, s, key) else {
+                    return;
+                };
+                self.cache_operation(
+                    j,
+                    s,
+                    &key,
+                    path,
+                    restore_keys,
+                    *restore,
+                    *save,
+                    *lookup,
+                    success,
+                );
+            }
             Operation::Program { .. } | Operation::NoEffect | Operation::Unsupported { .. } => {}
         }
     }
@@ -2370,10 +2370,7 @@ impl Compiler {
                             success_condition.push(self.file(j, path));
                         }
                         Operation::Cache {
-                            key,
-                            save: true,
-                            restore: false,
-                            ..
+                            key, save: true, ..
                         } if expression::step_output_template(key).is_some() => {
                             // 実行時のoutputが空・未解決なら，名前付き保存を成立させない．
                             let guard = self

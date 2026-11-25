@@ -1546,13 +1546,7 @@ impl Compiler {
         name: &str,
         source: Option<usize>,
     ) -> Vec<(usize, SharedObject, Option<String>)> {
-        let slot = expression::step_output_template(name).and_then(|(id, key)| {
-            // まだ実行していないstepの値を，取得名へ先取りしない．
-            let owner = self.input.jobs[j].steps[..s]
-                .iter()
-                .position(|step| step.id == id)?;
-            self.slots.get(&(j, owner, key.into()))
-        });
+        let slot = self.selector_output(j, s, name);
         self.objects
             .iter()
             .enumerate()
@@ -1578,6 +1572,14 @@ impl Compiler {
                 (!name.contains("${{") && obj.name == name).then(|| (index + 1, obj.clone(), None))
             })
             .collect()
+    }
+    fn selector_output(&self, j: usize, s: usize, template: &str) -> Option<&String> {
+        let (id, key) = expression::step_output_template(template)?;
+        // selectorには同じjobの先行stepが残した値だけを使う．
+        let owner = self.input.jobs[j].steps[..s]
+            .iter()
+            .position(|step| step.id == id)?;
+        self.slots.get(&(j, owner, key.into()))
     }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
         let files = self.files_under(obj.job, &obj.path);
@@ -1866,6 +1868,37 @@ impl Compiler {
                         &obj,
                         and([success.into(), auth].into_iter().chain(name_guard)),
                     );
+                }
+            }
+            Operation::Cache {
+                key,
+                path,
+                restore_keys,
+                restore,
+                save,
+                lookup,
+                ..
+            } if *restore && !*save && expression::step_output_template(key).is_some() => {
+                if let Some(slot) = self.selector_output(j, s, key).cloned() {
+                    for value in self.scalars.clone() {
+                        let requested = value.trim();
+                        if requested.is_empty() || value == programs::OTHER {
+                            continue;
+                        }
+                        // キー候補ごとにguardを付け，候補の順位とcache-hitを既存規則から求める．
+                        let guard = and([success.into(), format!("{slot} = {}", atom(&value))]);
+                        self.cache_operation(
+                            j,
+                            s,
+                            requested,
+                            path,
+                            restore_keys,
+                            true,
+                            false,
+                            *lookup,
+                            &guard,
+                        );
+                    }
                 }
             }
             Operation::Cache {

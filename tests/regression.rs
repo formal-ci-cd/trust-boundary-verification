@@ -334,6 +334,60 @@ fn failed_opaque_program_can_write_before_always_upload() {
     assert!(!property(&r, "untrusted_saved"));
 }
 #[test]
+fn step_output_cache_restore_key_preserves_exact_and_prefix_hits() {
+    for (requested, exact) in [("sample-cache", true), ("missing", false)] {
+        let f = Fixture::new();
+        let p = f.put(
+            "dynamic-cache.yml",
+            &format!(
+                r#"
+on: pull_request
+cache-mode: write
+permissions:
+  contents: write
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo sample > cache.txt
+      - uses: actions/cache/save@v4
+        with: {{key: sample-cache, path: cache.txt, version: one}}
+      - run: rm cache.txt
+      - id: choose
+        run: echo 'key={requested}' >> "$GITHUB_OUTPUT"
+      - id: restore
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{{{ steps.choose.outputs.key }}}}
+          restore-keys: sample-
+          path: cache.txt
+          version: one
+      - if: steps.restore.outputs.cache-hit == 'true'
+        run: cat cache.txt
+"#
+            ),
+        );
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs.truncate(1);
+        let (compiled, result) = f.check(&[p], restrictions);
+        assert!(
+            compiled
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "cache-selector-domain")
+        );
+        assert!(!property(&result, "transfer"));
+        assert_eq!(
+            property(&result, "privileged_untrusted_use"),
+            !exact,
+            "{requested}"
+        );
+    }
+}
+
+#[test]
 fn combined_cache_saves_only_after_registered_step_and_job_success() {
     for (condition, expected) in [("true", false), ("false", true)] {
         let f = Fixture::new();

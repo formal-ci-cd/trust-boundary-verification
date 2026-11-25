@@ -86,6 +86,8 @@ Artifact名，Cacheのキーとrestore-keysでは，静的runnerの`runner.os`�
 
 ## Cache
 
+公式`cache/restore`の主キーが同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，同じ値を使って完全一致・prefixの順位と`cache-hit`を計算する．対応する値は列挙済みの空でないキーに限る．動的な保存キー，動的なrestore-keys，空値・未列挙値の診断は残す．
+
 Cache Actionの`~/`で始まる単一の静的pathは，checkout先から独立したrunner home内のpathへ変換する．Shellでの任意のhome展開や実runnerのfilesystemは再現しない．
 
 検索順は現在scope→PR base scope→default branchとし，各scope内で主key完全一致→主key prefix→restore-keysの記述順に検索する．同順位の候補は保存epochが新しいものを優先する．scopeとversionの一致，現在存在する候補だけで順位を計算する．同じscope/key/versionのCacheは書き換えない．lookup-onlyはcache-hitだけを更新し，復元やtransferを発生させない．cache-hitは主key完全一致が`'true'`，prefix hitが`'false'`，missが空文字である．後続ifは同じoutput状態を参照する．

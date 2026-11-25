@@ -2228,11 +2228,11 @@ impl Compiler {
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         if restore {
+            // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
             for obj in objects
                 .iter()
-                .filter(|o| o.cache && !(o.post && o.job == j))
+                .filter(|o| o.cache && (o.job != j || (!o.post && o.step < s)))
             {
-                // 同じjobのpost保存は全stepの後にだけ実行されるため，そのjobの復元からは見えない．
                 // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
                 let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
                     continue;

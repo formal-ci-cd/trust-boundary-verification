@@ -102,6 +102,8 @@ Cache Actionの`~/`で始まる単一の静的pathは，checkout先から独立�
 
 combined Actionはmain stepで保存せず，exact hitでないこととjob成功を満たしたpost hookで保存する．post hookを1つずつ進め，保存epochの順序を保持し，最後のpost処理後にrun完了を公開する．この検索・不変性の根拠は[GitHub公式Cache資料](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)（2026-11-14参照）と既存の研究仕様である．
 
+同じjobの復元候補には先行stepの即時保存だけを含める．後続stepとpost hookの保存はその復元時点の在庫に入らない．別jobの保存については実行順をモデルで探索する．
+
 現行政策`github-current-2026-11-14`ではcache-modeのjob指定をworkflow指定より優先し，read/write/write-only/noneを保存・復元guardへ接続する．省略時はeventとdefault branchへの解決条件から，対応済みの既定modeを導出する．履歴版`github-historical-2025`は明示指定時だけ使い，cache-modeとの併用を拒否する．政策版はmanifestに保存する．現行modeの根拠は同じ[公式資料のcache-mode節](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode)（2026-11-14参照）である．
 
 versionはサービスhashを計算した値ではなく，同じ操作間で共有する有限同値類である．回帰fixtureのwith.versionは研究用の同値性注記であり，GitHub公式Actionの実入力として追加した仕様ではない．未指定versionの診断は残す．容量制限，eviction，圧縮互換性，cache-modeに影響する実組織設定は網羅しない．

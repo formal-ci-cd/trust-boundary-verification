@@ -587,6 +587,41 @@ jobs:
 }
 
 #[test]
+fn cache_restore_searches_only_earlier_saves_in_the_same_job() {
+    let f = Fixture::new();
+    let path = f.put(
+        "cache-order.yml",
+        r#"
+on: pull_request
+cache-mode: write
+permissions:
+  contents: write
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - id: before_save
+        uses: actions/cache/restore@v4
+        with: {key: sample, path: cache.txt, version: one}
+      - if: steps.before_save.outputs.cache-hit == ''
+        run: echo sample > cache.txt
+      - uses: actions/cache/save@v4
+        with: {key: sample, path: cache.txt, version: one}
+      - run: rm cache.txt
+      - uses: actions/cache/restore@v4
+        with: {key: sample, path: cache.txt, version: one}
+      - run: cat cache.txt
+"#,
+    );
+    let mut restrictions = fixed("pull_request");
+    restrictions.runs.truncate(1);
+    let (model, result) = f.check(&[path], restrictions);
+    assert!(!model.manifest.variables.contains_key("choice_j0_s0"));
+    assert!(model.manifest.variables.contains_key("choice_j0_s4"));
+    assert!(!property(&result, "privileged_untrusted_use"));
+}
+
+#[test]
 fn cache_home_path_is_separate_from_workspace() {
     let f = Fixture::new();
     let p = f.put(

@@ -1942,3 +1942,56 @@ fn upload_name_from_prior_step_output_selects_the_named_artifact() {
         );
     }
 }
+#[test]
+fn step_output_cache_save_key_matches_static_restore_key() {
+    for (restore_key, write, transferred) in [
+        ("sample", true, true),
+        ("missing", true, false),
+        ("sample", false, false),
+    ] {
+        let f = Fixture::new();
+        let p = f.put(
+            "dynamic-save.yml",
+            &format!(
+                r#"
+on: pull_request
+cache-mode: write
+permissions:
+  contents: write
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo sample > cache.txt
+      - id: choose
+        if: {write}
+        run: echo 'key=sample' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        with:
+          key: ${{{{ steps.choose.outputs.key }}}}
+          path: cache.txt
+          version: one
+      - run: rm cache.txt
+      - uses: actions/cache/restore@v4
+        with:
+          key: {restore_key}
+          path: cache.txt
+          version: one
+      - run: cat cache.txt
+"#
+            ),
+        );
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs.truncate(1);
+        let (compiled, r) = f.check(&[p], restrictions);
+        assert_eq!(compiled.manifest.objects[0].name, "sample");
+        assert_eq!(property(&r, "transfer"), !transferred, "{restore_key}");
+        assert_eq!(
+            property(&r, "privileged_untrusted_use"),
+            !transferred,
+            "{restore_key}"
+        );
+        // 照合が不成立でも保存できるが，先行stepがキーを残さなければ保存しない．
+        assert_eq!(property(&r, "untrusted_saved"), !write, "{restore_key}");
+    }
+}

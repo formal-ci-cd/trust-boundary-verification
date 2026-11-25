@@ -732,7 +732,7 @@ impl Compiler {
                         }
                         Operation::Upload { name, path, .. } => {
                             self.file(j, path);
-                            if let Some((name, _)) = self.upload_selector(j, s, name) {
+                            if let Some((name, _)) = self.literal_save_selector(j, s, name) {
                                 self.object(j, s, &name, path, false, None, false);
                             }
                         }
@@ -748,10 +748,19 @@ impl Compiler {
                         } => {
                             self.file(j, path);
                             if *save {
+                                // combined Actionの動的キーは復元とpost保存の両方に使うため，ここでは扱わない．
+                                let selected = if *restore {
+                                    Some((key.clone(), None))
+                                } else {
+                                    self.literal_save_selector(j, s, key)
+                                };
+                                let Some((key, _)) = selected else {
+                                    continue;
+                                };
                                 self.object(
                                     j,
                                     s,
-                                    key,
+                                    &key,
                                     path,
                                     true,
                                     match operation {
@@ -1584,15 +1593,22 @@ impl Compiler {
             .position(|step| step.id == id)?;
         self.slots.get(&(j, owner, key.into()))
     }
-    fn upload_selector(&self, j: usize, s: usize, name: &str) -> Option<(String, Option<String>)> {
-        let Some((id, key)) = expression::step_output_template(name) else {
-            return Some((name.into(), None));
+    fn literal_save_selector(
+        &self,
+        j: usize,
+        s: usize,
+        selector: &str,
+    ) -> Option<(String, Option<String>)> {
+        let Some((id, key)) = expression::step_output_template(selector) else {
+            return Some((selector.into(), None));
         };
-        let slot = self.selector_output(j, s, name)?;
         let owner = self.input.jobs[j].steps[..s]
             .iter()
-            .find(|step| step.id == id)?;
-        let [Operation::Program { program }] = owner.operations.as_slice() else {
+            .position(|step| step.id == id)?;
+        let slot = self.slots.get(&(j, owner, key.into()))?;
+        let [Operation::Program { program }] =
+            self.input.jobs[j].steps[owner].operations.as_slice()
+        else {
             return None;
         };
         if program
@@ -1848,7 +1864,7 @@ impl Compiler {
                 overwrite,
                 ..
             } => {
-                let Some((name, selection)) = self.upload_selector(j, s, name) else {
+                let Some((name, selection)) = self.literal_save_selector(j, s, name) else {
                     return;
                 };
                 if *overwrite {
@@ -2309,7 +2325,8 @@ impl Compiler {
                             overwrite,
                             ..
                         } => {
-                            let Some((name, selection)) = self.upload_selector(j, s, name) else {
+                            let Some((name, selection)) = self.literal_save_selector(j, s, name)
+                            else {
                                 success_condition.push("FALSE".into());
                                 continue;
                             };
@@ -2351,6 +2368,19 @@ impl Compiler {
                         }
                         Operation::Read { path } | Operation::Copy { from: path, .. } => {
                             success_condition.push(self.file(j, path));
+                        }
+                        Operation::Cache {
+                            key,
+                            save: true,
+                            restore: false,
+                            ..
+                        } if expression::step_output_template(key).is_some() => {
+                            // 実行時のoutputが空・未解決なら，名前付き保存を成立させない．
+                            let guard = self
+                                .literal_save_selector(j, s, key)
+                                .and_then(|(_, guard)| guard)
+                                .unwrap_or_else(|| "FALSE".into());
+                            success_condition.push(guard);
                         }
                         Operation::Download {
                             name,

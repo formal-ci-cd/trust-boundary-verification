@@ -88,7 +88,7 @@ uploadでも，同じjobの先行stepが分岐なしで対象outputへ空でな�
 
 ## Cache
 
-公式`cache/restore`の主キーが同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，同じ値を使って完全一致・prefixの順位と`cache-hit`を計算する．対応する値は列挙済みの空でないキーに限る．動的な保存キー，動的なrestore-keys，空値・未列挙値の診断は残す．
+公式`cache/restore`の主キーが同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，同じ値を使って完全一致・prefixの順位と`cache-hit`を計算する．対応する値は列挙済みの空でないキーに限る．`cache/save`では，先行stepが分岐なしで対象outputへ空でないliteralを1回書く場合に限り，同じ参照形式で保存キーを指定できる．combined Actionの動的キー，動的なrestore-keys，空値・未列挙値の診断は残す．
 
 Cache Actionの`~/`で始まる単一の静的pathは，checkout先から独立したrunner home内のpathへ変換する．Shellでの任意のhome展開や実runnerのfilesystemは再現しない．
 

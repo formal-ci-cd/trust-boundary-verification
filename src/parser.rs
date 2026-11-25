@@ -224,6 +224,15 @@ fn operation(
                 "step outputの列挙済みの名前を照合する．空の名前による全件取得・未列挙値・未対応outputは範囲外",
             );
         } else if key == "key"
+            && name == "actions/cache/save"
+            && expression::step_output_template(value).is_some()
+        {
+            input.diagnostic(
+                "cache-save-selector-domain",
+                source,
+                "先行stepが1つのliteralとして宣言するキーを照合する．空値・複数候補・未対応outputは範囲外",
+            );
+        } else if key == "key"
             && name == "actions/cache/restore"
             && expression::step_output_template(value).is_some()
         {

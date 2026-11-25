@@ -119,6 +119,94 @@ fn read_only_consumer_has_no_privileged_use() {
     assert!(property(&r, "privileged_untrusted_use"));
 }
 #[test]
+fn artifact_read_resolves_relative_path_from_run_working_directory() {
+    for (job_default, step_override, operand, resolved, explicit_use) in [
+        ("", "", "result.txt", Some("/workspace/app"), true),
+        (
+            "    defaults: {run: {working-directory: other}}\n",
+            "",
+            "result.txt",
+            Some("/workspace/other"),
+            false,
+        ),
+        (
+            "    defaults: {run: {working-directory: other}}\n",
+            "        working-directory: app\n",
+            "result.txt",
+            Some("/workspace/app"),
+            true,
+        ),
+        (
+            "    defaults: {run: {working-directory: other}}\n",
+            "",
+            "/workspace/app/result.txt",
+            Some("/workspace/other"),
+            true,
+        ),
+        (
+            "",
+            "        working-directory: ${{ inputs.dir }}\n",
+            "result.txt",
+            None,
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let workflow = f.put(
+            "workspace.yml",
+            &format!(
+                r#"
+on: pull_request
+defaults:
+  run:
+    working-directory: app
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo payload > result.txt
+      - uses: actions/upload-artifact@v4
+        with: {{name: product, path: app/result.txt, if-no-files-found: error}}
+  consume:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {{contents: write}}
+{job_default}    steps:
+      - uses: actions/download-artifact@v4
+        with: {{name: product, path: app}}
+      - run: cat {operand}
+{step_override}"#,
+            ),
+        );
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs.truncate(1);
+        let (compiled, result) = f.check(&[workflow], restrictions);
+        let steps = &compiled.manifest.ir.jobs[1].steps;
+        assert_eq!(steps[0].working_directory, None);
+        assert_eq!(steps[1].working_directory.as_deref(), resolved);
+        assert!(!property(&result, "transfer"));
+        assert_eq!(property(&result, "privileged_untrusted_use"), !explicit_use);
+        if resolved.is_none() {
+            assert_eq!(result.status, "completed-with-unknown-coverage");
+            assert!(matches!(
+                steps[1].operations.as_slice(),
+                [workflow_smv::ir::Operation::Opaque { .. }]
+            ));
+            assert!(
+                compiled
+                    .manifest
+                    .ir
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.code == "working-directory")
+            );
+        } else {
+            assert_eq!(result.status, "completed-within-finite-model");
+        }
+    }
+}
+
+#[test]
 fn trusted_push_is_not_pr_origin() {
     let f = Fixture::new();
     let p = f.pair("push", "cat payload/result.txt", true);

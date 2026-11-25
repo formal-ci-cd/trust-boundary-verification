@@ -92,8 +92,33 @@ pub fn workspace_path(path: &str) -> Option<String> {
     }
 }
 
+// defaults.run.working-directory以外の設定は対応済みとして扱わない．
+fn default_working_directory<'a>(
+    definition: &'a Value,
+    source: &str,
+    input: &mut ModelInput,
+) -> Option<&'a Value> {
+    let defaults = definition.get("defaults")?;
+    let run = defaults.get("run");
+    let only_working_directory = defaults.as_object().is_some_and(|m| {
+        m.keys().all(|k| k == "run")
+            && run
+                .and_then(Value::as_object)
+                .is_some_and(|r| r.keys().all(|k| k == "working-directory"))
+    });
+    if !only_working_directory {
+        input.diagnostic(
+            "run-defaults",
+            source,
+            "defaultsのworking-directory以外は未対応",
+        );
+    }
+    run.and_then(|r| r.get("working-directory"))
+}
+
 fn operation(
     raw: &Value,
+    run_directory_resolved: bool,
     selector_bindings: &expansion::Bindings,
     matrix: Option<&expansion::Bindings>,
     source: &str,
@@ -102,7 +127,7 @@ fn operation(
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
     if let Some(script) = raw.get("run") {
         let script = text(script);
-        if let Ok(program) = structured::parse(&script) {
+        if run_directory_resolved && let Ok(program) = structured::parse(&script) {
             return vec![Operation::Program { program }];
         }
         // 閉じた契約で読めない本文は実行せず，保守的な局所効果へ戻す．
@@ -480,12 +505,14 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                 "run-name",
                 "cache-mode",
                 "concurrency",
+                "defaults",
             ]
             .contains(&key.as_str())
             {
                 input.diagnostic("workflow-key", &source, &format!("{key}は未移植"));
             }
         }
+        let workflow_directory = default_working_directory(&raw, &source, &mut input);
         let workflow_env = expansion::environment(&raw["env"])?;
         // この入力YAMLに対応するrunを作る．jobsには後で全体job配列の添字を入れる．
         let concurrency = &raw["concurrency"];
@@ -556,6 +583,8 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
             let mut job = job;
             job["runs-on"] = expansion::value(&job["runs-on"], &env_bindings);
             let js = format!("{source}:jobs.{original_id}");
+            let job_directory =
+                default_working_directory(&job, &js, &mut input).or(workflow_directory);
             // runner labelから既知OSを導出し，Action入力とSMVで同じ値を参照する．
             let runner = text(&job["runs-on"]);
             let os = if runner.starts_with("ubuntu-") {
@@ -618,6 +647,9 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     return Err(format!("{ss}: runまたはusesの一方を指定してください"));
                 }
                 for key in m.keys() {
+                    if key == "working-directory" && m.contains_key("run") {
+                        continue;
+                    }
                     if ![
                         "id",
                         "name",
@@ -633,8 +665,32 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                         input.diagnostic("step-key", &ss, &format!("{key}は未移植"));
                     }
                 }
+                // YAMLの優先順はstep→job→workflowで，usesのAction入力には適用しない．
+                let directory = if m.contains_key("run") {
+                    step.get("working-directory").or(job_directory)
+                } else {
+                    None
+                };
+                let working_directory = directory.and_then(Value::as_str).and_then(|directory| {
+                    if directory.trim().is_empty() {
+                        return Some("/workspace".into());
+                    }
+                    if directory.contains(['\\', ':']) {
+                        return None;
+                    }
+                    workspace_path(directory)
+                });
+                let run_directory_resolved = directory.is_none() || working_directory.is_some();
+                if !run_directory_resolved {
+                    input.diagnostic(
+                        "working-directory",
+                        &ss,
+                        "runの作業directoryを静的に解決できない",
+                    );
+                }
                 let operations = operation(
                     &step,
+                    run_directory_resolved,
                     &selector_bindings,
                     has_matrix.then_some(&matrix),
                     &ss,
@@ -654,6 +710,7 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     },
                     env: step_env,
                     env_overrides: expansion::environment(&raw_step["env"])?,
+                    working_directory,
                     source: ss,
                     condition: text(&step["if"]),
                     continue_on_error: coe,
@@ -671,6 +728,7 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     "strategy",
                     "env",
                     "cache-mode",
+                    "defaults",
                     "outputs",
                 ]
                 .contains(&key.as_str())

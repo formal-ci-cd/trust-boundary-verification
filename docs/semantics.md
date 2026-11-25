@@ -88,6 +88,10 @@ uploadでも，同じjobの先行stepへの同じ参照形式を扱う．分岐�
 
 既存remote object，任意repository，それ以外の動的selector，globや複数path，name省略・空文字の全件取得，pattern／artifact-idsによる取得は未対応として診断する．未知selectorを網羅したものとして不達を安全保証に使わない．
 
+## runの作業ディレクトリ
+
+`run`の相対パスは，step，jobの`defaults.run`，workflowの`defaults.run`の優先順で選んだ静的な`working-directory`を基準に解決する．指定がなければworkspaceを使う．絶対パスと`uses`の入力には作業ディレクトリを適用しない．モデルでは指定先が実行時に存在すると仮定する．指定先を静的に解決できなければ，Shellを未知操作として扱い診断を残す．[GitHub Actionsの作業ディレクトリの仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsworking-directory)
+
 ## Cache
 
 公式`cache/restore`の主キーが同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，同じ値を使って完全一致・prefixの順位と`cache-hit`を計算する．対応する値は列挙済みの空でないキーに限る．`cache/save`とcombined `cache`では，分岐内を含む空でないliteralを保存キー候補とし，実際のoutputと一致する候補を選ぶ．combined Actionは復元に使ったキーを同じstepのpost保存へ引き継ぐ．動的なrestore-keys，空値・未列挙値の診断は残す．

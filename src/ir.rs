@@ -92,6 +92,9 @@ pub struct Step {
     /// workflow/jobのenvへstep指定を重ねた静的環境を保持する．
     pub env: BTreeMap<String, String>,
     pub env_overrides: BTreeMap<String, String>,
+    /// 明示指定されたrunの作業directory．Noneの場合はworkspaceを使う．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub working_directory: Option<String>,
     /// このstepを元YAMLへ戻すための位置情報．
     pub source: String,
     /// 元のif式．compilerがASTへ解析し，現在のcontextでSMVのguardへ変換する．

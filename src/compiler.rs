@@ -150,6 +150,11 @@ pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled
         .iter()
         .any(|d| d.code != "NoModeledSharedObject");
     let no_objects = c.objects.is_empty();
+    let explicit_working_directory = c.input.jobs.iter().flat_map(|job| &job.steps).any(|step| {
+        step.working_directory
+            .as_deref()
+            .is_some_and(|dir| dir != "/workspace")
+    });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
         schema_version: 2,
@@ -174,7 +179,12 @@ pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled
             "未知プログラムのfile変更と読取りは可能性であり，実行した事実ではない".into(),
             "取消はstep境界でのjob単位の外部中断を過大近似する．concurrency groupとShell途中の取消は厳密には再現しない".into(),
             "fairnessは付けずidle遷移を許す．検査はAG !Pの反例による存在到達性".into(),
-        ],
+        ]
+        .into_iter()
+        .chain(explicit_working_directory.then(|| {
+            "runの作業directoryは実行時に存在すると仮定し，directoryの有無は独立に追跡しない".to_owned()
+        }))
+        .collect(),
     };
     Ok(Compiled { smv, manifest })
 }

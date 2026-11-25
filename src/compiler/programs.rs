@@ -51,6 +51,17 @@ fn path(raw: &str) -> String {
     crate::parser::workspace_path(raw).unwrap_or_else(|| format!("INVALID:{raw}"))
 }
 
+// runの相対pathだけを作業directoryへ結び付け，Actionのpathや絶対pathには適用しない．
+fn run_path(raw: &str, directory: Option<&str>) -> String {
+    let raw = raw.trim();
+    match directory {
+        Some(directory) if !raw.is_empty() && !raw.starts_with('/') => {
+            path(&format!("{directory}/{raw}"))
+        }
+        _ => path(raw),
+    }
+}
+
 // 宣言時点で確定するenvだけをpathへ埋め込み，未定義変数を空文字へ置換しない．
 fn expand_static(v: &Value, env: &BTreeMap<String, String>) -> Option<String> {
     if let Value::Literal(s) = v {
@@ -86,6 +97,7 @@ fn expand_static(v: &Value, env: &BTreeMap<String, String>) -> Option<String> {
 fn visit_paths(
     items: &[I],
     env: &mut BTreeMap<String, String>,
+    directory: Option<&str>,
     out: &mut BTreeSet<String>,
 ) -> Result<(), String> {
     for item in items {
@@ -104,22 +116,21 @@ fn visit_paths(
             | I::Remove { path: p }
             | I::AssertFile { path: p }
             | I::AssertRegex { path: p, .. } => {
-                out.insert(path(&expand_static(p, env).ok_or_else(|| {
-                    format!("Shellのpathを有限候補へ解決できません: {}", raw(p))
-                })?));
+                let expanded = expand_static(p, env)
+                    .ok_or_else(|| format!("Shellのpathを有限候補へ解決できません: {}", raw(p)))?;
+                out.insert(run_path(&expanded, directory));
             }
             I::Copy { from, to } => {
                 for p in [from, to] {
-                    out.insert(path(
-                        &expand_static(p, env).ok_or("動的copy pathは契約外です")?,
-                    ));
+                    let expanded = expand_static(p, env).ok_or("動的copy pathは契約外です")?;
+                    out.insert(run_path(&expanded, directory));
                 }
             }
             I::Branch { yes, no, .. } => {
                 let mut a = env.clone();
                 let mut b = env.clone();
-                visit_paths(yes, &mut a, out)?;
-                visit_paths(no, &mut b, out)?;
+                visit_paths(yes, &mut a, directory, out)?;
+                visit_paths(no, &mut b, directory, out)?;
                 env.retain(|k, v| a.get(k) == Some(v) && b.get(k) == Some(v));
             }
             _ => {}
@@ -236,7 +247,12 @@ impl Compiler {
             !self.dynamic_env.contains_key(&(j, key.clone()))
                 || self.input.jobs[j].steps[s].env_overrides.contains_key(key)
         });
-        visit_paths(&program.instructions, &mut static_env, &mut files)?;
+        visit_paths(
+            &program.instructions,
+            &mut static_env,
+            self.input.jobs[j].steps[s].working_directory.as_deref(),
+            &mut files,
+        )?;
         for p in files {
             if p.starts_with("INVALID:") {
                 return Err(format!("Shell pathが研究範囲外です: {p}"));
@@ -290,8 +306,12 @@ impl Compiler {
                 for op in &step.operations {
                     if let Operation::Program { program } = op {
                         let mut paths = BTreeSet::new();
-                        let _ =
-                            visit_paths(&program.instructions, &mut step.env.clone(), &mut paths);
+                        let _ = visit_paths(
+                            &program.instructions,
+                            &mut step.env.clone(),
+                            step.working_directory.as_deref(),
+                            &mut paths,
+                        );
                         all.extend(paths.into_iter().map(|p| (j, p)));
                     }
                 }
@@ -594,7 +614,9 @@ impl Compiler {
         v: &Value,
         static_env: &BTreeMap<String, String>,
     ) -> Result<String, String> {
-        let p = path(&expand_static(v, static_env).ok_or("動的Shell pathは契約外です")?);
+        let expanded = expand_static(v, static_env).ok_or("動的Shell pathは契約外です")?;
+        let directory = self.input.jobs[j].steps[s].working_directory.as_deref();
+        let p = run_path(&expanded, directory);
         self.files
             .get(&(j, p.clone()))
             .cloned()

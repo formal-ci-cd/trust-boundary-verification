@@ -82,6 +82,8 @@ Artifact名，Cacheのキーとrestore-keysでは，静的runnerの`runner.os`�
 
 名前付きdownloadの`with.name`が同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，対応済みのcommand fileで保持した値を保存物名と比較する．成功条件と復元には，同じrun・名前・object選択の条件を使う．空の値による全件取得と未列挙値の一致は範囲外のため，この形式の取得には範囲の診断を残す．
 
+uploadでも，同じjobの先行stepが分岐なしで対象outputへ空でないliteralを1回書く場合に，同じ参照形式を扱う．名前の候補はliteralから生成し，実際のoutputが一致することを保存と上書きの条件に加える．先行stepがskipしてoutputが空なら保存しない．空値・複数候補・未対応outputの診断を残す．
+
 既存remote object，任意repository，それ以外の動的selector，globや複数path，name省略・空文字の全件取得，pattern／artifact-idsによる取得は未対応として診断する．未知selectorを網羅したものとして不達を安全保証に使わない．
 
 ## Cache

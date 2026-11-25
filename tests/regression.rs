@@ -1919,3 +1919,26 @@ fn non_completed_workflow_run_is_not_a_safety_proof() {
     );
     assert_eq!(c.manifest.verdict, "unknown-coverage");
 }
+
+#[test]
+fn upload_name_from_prior_step_output_selects_the_named_artifact() {
+    for (name, write, transferred) in [
+        (" x ", true, true),
+        ("other", true, false),
+        ("x", false, false),
+    ] {
+        let f = Fixture::new();
+        let producer = format!(
+            "      - run: echo hi > x.txt\n      - id: choose\n        if: {write}\n        run: echo 'name={name}' >> \"$GITHUB_OUTPUT\"\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${{{{ steps.choose.outputs.name }}}}\n          path: x.txt\n"
+        );
+        let paths = literal_pair(&f, &producer, "      - run: cat got/x.txt\n");
+        let (_, r) = f.check(&paths, auto_success());
+        assert_eq!(property(&r, "untrusted_saved"), !write, "{name:?}");
+        assert_eq!(property(&r, "transfer"), !transferred, "{name:?}");
+        assert_eq!(
+            property(&r, "privileged_untrusted_use"),
+            !transferred,
+            "{name:?}"
+        );
+    }
+}

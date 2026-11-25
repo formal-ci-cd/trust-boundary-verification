@@ -9,6 +9,7 @@ use crate::{
     expression::{self, Expr},
     filters,
     ir::*,
+    shell,
     smv::{TransitionSystem, and, atom, not, or},
 };
 use serde::Serialize;
@@ -731,7 +732,9 @@ impl Compiler {
                         }
                         Operation::Upload { name, path, .. } => {
                             self.file(j, path);
-                            self.object(j, s, name, path, false, None, false);
+                            if let Some((name, _)) = self.upload_selector(j, s, name) {
+                                self.object(j, s, &name, path, false, None, false);
+                            }
                         }
                         Operation::Download { path, .. } => {
                             self.file(j, path);
@@ -1581,6 +1584,43 @@ impl Compiler {
             .position(|step| step.id == id)?;
         self.slots.get(&(j, owner, key.into()))
     }
+    fn upload_selector(&self, j: usize, s: usize, name: &str) -> Option<(String, Option<String>)> {
+        let Some((id, key)) = expression::step_output_template(name) else {
+            return Some((name.into(), None));
+        };
+        let slot = self.selector_output(j, s, name)?;
+        let owner = self.input.jobs[j].steps[..s]
+            .iter()
+            .find(|step| step.id == id)?;
+        let [Operation::Program { program }] = owner.operations.as_slice() else {
+            return None;
+        };
+        if program
+            .instructions
+            .iter()
+            .any(|i| matches!(i, shell::Instruction::Branch { .. }))
+        {
+            return None;
+        }
+        // 単一literalのoutputだけを候補にし，実行前にoutputの値が決まったとは仮定しない．
+        let mut outputs = program.instructions.iter().filter(|instruction| {
+            matches!(instruction, shell::Instruction::Output { key: written, .. } if written == key)
+        });
+        let shell::Instruction::Output {
+            value: shell::Value::Literal(value),
+            ..
+        } = outputs.next()?
+        else {
+            return None;
+        };
+        if outputs.next().is_some() || value.trim().is_empty() || value == programs::OTHER {
+            return None;
+        }
+        Some((
+            value.trim().into(),
+            Some(format!("{slot} = {}", atom(value))),
+        ))
+    }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
         let files = self.files_under(obj.job, &obj.path);
         if obj.cache || obj.include_hidden_files {
@@ -1808,6 +1848,9 @@ impl Compiler {
                 overwrite,
                 ..
             } => {
+                let Some((name, selection)) = self.upload_selector(j, s, name) else {
+                    return;
+                };
                 if *overwrite {
                     let object = self
                         .objects
@@ -1817,10 +1860,12 @@ impl Compiler {
                     let present = or(self.object_files(object).iter().map(|(_, n)| n.clone()));
                     let deletion = format!("artifact_delete_j{j}_s{s}");
                     self.ts.input(&deletion, "boolean");
-                    let guard = and([execute.into(), present, deletion]);
+                    let guard = and([execute.into(), present, deletion]
+                        .into_iter()
+                        .chain(selection.clone()));
                     for other in self.objects.clone().iter().filter(|o| {
                         !o.cache
-                            && o.name == *name
+                            && o.name == name
                             && self.input.jobs[o.job].run == self.input.jobs[j].run
                             && !(o.job == j && o.step == s)
                     }) {
@@ -1833,7 +1878,12 @@ impl Compiler {
                     .iter()
                     .filter(|o| !o.cache && o.job == j && o.step == s)
                 {
-                    self.save(obj, success.into());
+                    self.save(
+                        obj,
+                        selection
+                            .as_ref()
+                            .map_or_else(|| success.into(), |g| and([success.into(), g.clone()])),
+                    );
                 }
             }
             Operation::Download {
@@ -2259,6 +2309,10 @@ impl Compiler {
                             overwrite,
                             ..
                         } => {
+                            let Some((name, selection)) = self.upload_selector(j, s, name) else {
+                                success_condition.push("FALSE".into());
+                                continue;
+                            };
                             let object = self
                                 .objects
                                 .iter()
@@ -2271,7 +2325,7 @@ impl Compiler {
                                 .iter()
                                 .filter(|o| {
                                     !o.cache
-                                        && o.name == *name
+                                        && o.name == name
                                         && self.input.jobs[o.job].run == r
                                         && !(o.job == j && o.step == s)
                                 })
@@ -2284,10 +2338,15 @@ impl Compiler {
                                 not(&duplicates)
                             };
                             let found = and([present.clone(), collision]);
-                            success_condition.push(if if_no_files_found == "error" {
+                            let ready = if if_no_files_found == "error" {
                                 found
                             } else {
                                 or([not(&present), found])
+                            };
+                            success_condition.push(if let Some(name_guard) = selection {
+                                and([name_guard, ready])
+                            } else {
+                                ready
                             });
                         }
                         Operation::Read { path } | Operation::Copy { from: path, .. } => {

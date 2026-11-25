@@ -206,6 +206,15 @@ fn operation(
         ("restore-keys", &cache_prefixes),
     ] {
         if key == "name"
+            && name == "actions/upload-artifact"
+            && expression::step_output_template(value).is_some()
+        {
+            input.diagnostic(
+                "artifact-upload-selector-domain",
+                source,
+                "先行stepが1つのliteralとして宣言する名前を照合する．空値・複数候補・未対応outputは範囲外",
+            );
+        } else if key == "name"
             && name == "actions/download-artifact"
             && expression::step_output_template(value).is_some()
         {

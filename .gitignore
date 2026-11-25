@@ -1,5 +1,3 @@
-__pycache__/
-
-# Generated files stay on disk and are not tracked.
+/target/
 /outputs/
-*.pyc
+.DS_Store

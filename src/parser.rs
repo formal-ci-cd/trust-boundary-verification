@@ -1,0 +1,682 @@
+//! YAMLを読み，IRへ変換する．run本文や外部Actionを実行することはない．
+//! 対応する操作だけを抽出し，その他はOpaqueまたは診断として後段へ渡す．
+//! 入力はYAMLのpath列，出力はModelInputと診断であり，CLIから呼び出される．
+//! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
+use crate::{expansion, ir::*, shell as structured};
+use serde_json::Value;
+use std::{collections::BTreeMap, fs, path::Path};
+
+pub fn text(value: &Value) -> String {
+    // YAMLのscalarだけを文字列へそろえる．配列やmappingはこの関数の対象にしない．
+    match value {
+        Value::String(s) => s.clone(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => n.to_string(),
+        _ => String::new(),
+    }
+}
+pub fn strings(value: &Value) -> Vec<String> {
+    match value {
+        // iter()で配列を借りて順に読み，mapで各値を文字列へ変換し，collectで新しいVecにまとめる．
+        Value::Array(a) => a.iter().map(text).collect(),
+        Value::String(s) => vec![s.clone()],
+        _ => vec![],
+    }
+}
+fn permissions(value: &Value) -> Result<Option<BTreeMap<String, String>>, String> {
+    match value {
+        // permissionsの宣言自体がない場合はNoneを返し，後段で上位設定を継承する．
+        Value::Null => Ok(None),
+        // read-all/write-allは，全scopeへ適用する内部キー「*」に正規化する．
+        Value::String(s) if s == "read-all" || s == "write-all" => Ok(Some(BTreeMap::from([(
+            "*".into(),
+            if s == "write-all" { "write" } else { "read" }.into(),
+        )]))),
+        // mappingの各scopeを検査する．一部でも不正ならcollectしたResult全体をErrにする．
+        Value::Object(m) => m
+            .iter()
+            .map(|(k, v)| {
+                let v = text(v);
+                if !["none", "read", "write"].contains(&v.as_str()) {
+                    Err(format!("不正なpermission: {k}={v}"))
+                } else {
+                    Ok((k.clone(), v))
+                }
+            })
+            .collect::<Result<_, _>>()
+            .map(Some),
+        _ => Err("permissionsはread-all，write-allまたはmappingで指定してください".into()),
+    }
+}
+
+/// 相対workspaceと既知contextを正規化し，親directoryへの脱出・動的pathを拒否する．
+pub fn workspace_path(path: &str) -> Option<String> {
+    // 実hostを調べず，既知contextだけをモデル内の固定rootへ変換する．
+    let s = path
+        .trim()
+        .replace("${{ runner.temp }}", "/tmp/runner")
+        .replace("${{ github.workspace }}", "/workspace");
+    // Shellの構文記号を静的file名として誤認せず，対応外のpathはNoneで診断へ渡す．
+    if s.is_empty()
+        || s.contains([
+            '$', '*', '?', '[', ']', '~', ';', '|', '&', '<', '>', '`', '"', '\'', '\n', '\r',
+        ])
+    {
+        return None;
+    }
+    let mut parts = Vec::new();
+    for part in s.split('/') {
+        match part {
+            // 空成分と.は正規化するが，root外への脱出を防ぐため..は拒否する．
+            "" | "." => {}
+            ".." => return None,
+            _ => parts.push(part),
+        }
+    }
+    // 相対pathはworkspaceに属し，runner.tempとは独立した領域として扱う．
+    let s = if s.starts_with('/') {
+        format!("/{}", parts.join("/"))
+    } else {
+        format!("/workspace/{}", parts.join("/"))
+    };
+    if s == "/workspace"
+        || s.starts_with("/workspace/")
+        || s == "/tmp/runner"
+        || s.starts_with("/tmp/runner/")
+        || s == "/runner-home"
+        || s.starts_with("/runner-home/")
+    {
+        Some(s.trim_end_matches('/').into())
+    } else {
+        None
+    }
+}
+
+fn operation(
+    raw: &Value,
+    selector_bindings: &expansion::Bindings,
+    source: &str,
+    input: &mut ModelInput,
+) -> Vec<Operation> {
+    // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
+    if let Some(script) = raw.get("run") {
+        let script = text(script);
+        if let Ok(program) = structured::parse(&script) {
+            return vec![Operation::Program { program }];
+        }
+        // 閉じた契約で読めない本文は実行せず，保守的な局所効果へ戻す．
+        if script.contains("GITHUB_ENV") || script.contains("GITHUB_OUTPUT") {
+            input.diagnostic(
+                "dynamic-command-file",
+                source,
+                "未対応Shellがcommand fileを更新し得るため，出力値の完全性は未確定",
+            );
+        }
+        return vec![Operation::Opaque { script }];
+    }
+    // usesの完全な参照を保持し，Action名と版を@の位置で分ける．
+    let reference = text(&raw["uses"]);
+    let (name, _version) = reference.rsplit_once('@').unwrap_or((&reference, ""));
+    let with = &raw["with"];
+    // Python版で保存したreview済みv4の参照だけを許し，任意のSHAをv4扱いしない．
+    let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
+        .expect("同梱catalogのJSONが不正です");
+    let supported = catalog["references"].get(&reference).is_some();
+    // 共有物の受渡しを追う公式Actionとcheckoutだけを登録し，第三者Actionを同じ契約で代用しない．
+    let recognized = [
+        "actions/upload-artifact",
+        "actions/download-artifact",
+        "actions/cache",
+        "actions/cache/save",
+        "actions/cache/restore",
+        "actions/checkout",
+    ]
+    .contains(&name);
+    // 未確認の版はUnsupportedとして残し，既知の保存・取得効果を勝手に発生させない．
+    if !recognized || !supported {
+        input.diagnostic(
+            "action-contract",
+            source,
+            &format!("未対応Action参照: {reference}"),
+        );
+        // 未対応Actionにも局所的な読取り・書込みはあり得るが，公式の転送効果は生成しない．
+        return vec![
+            Operation::Unsupported {
+                action: reference.clone(),
+            },
+            Operation::Opaque {
+                script: format!("uses: {reference}"),
+            },
+        ];
+    }
+    // Actionごとに意味を実装した入力キーを限定する．範囲外の入力は診断に残す．
+    let known: &[&str] = match name {
+        "actions/upload-artifact" => &[
+            "name",
+            "path",
+            "if-no-files-found",
+            "overwrite",
+            "retention-days",
+            "compression-level",
+            "include-hidden-files",
+        ],
+        "actions/download-artifact" => &["name", "path", "run-id", "github-token", "repository"],
+        "actions/checkout" => &["ref", "persist-credentials", "fetch-depth"],
+        _ => &["key", "path", "restore-keys", "lookup-only", "version"],
+    };
+    if let Some(map) = with.as_object() {
+        for key in map.keys() {
+            if !known.contains(&key.as_str()) {
+                input.diagnostic("action-input", source, &format!("未対応入力: {name}.{key}"));
+            }
+        }
+    }
+    // with.pathをモデル内のpathへ変換し，動的pathや対象外rootを検出する．
+    let mut raw_path = text(&with["path"]);
+    // Cache Actionの~/はrunnerのhomeを表し，checkout先へは重ねない．
+    if name.starts_with("actions/cache") {
+        if let Some(rest) = raw_path.trim().strip_prefix("~/") {
+            raw_path = format!("/runner-home/{rest}");
+        }
+    }
+    let default_path =
+        with["path"].is_null() || with["path"].as_str().is_some_and(|p| p.trim().is_empty());
+    let path = if name == "actions/download-artifact" && default_path {
+        // download-artifactのpath省略・空文字はGITHUB_WORKSPACEへの展開を表す．
+        Some("/workspace".into())
+    } else {
+        workspace_path(&raw_path)
+    };
+    if name != "actions/checkout" && path.is_none() {
+        input.diagnostic(
+            "workspace-path",
+            source,
+            "単一の静的workspace/temp/home pathのみ対応する",
+        );
+        return vec![Operation::Unsupported { action: reference }];
+    }
+    let path = path.unwrap_or_default();
+    // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
+    let supplied_name = expansion::template(&text(&with["name"]), selector_bindings);
+    let cache_key = expansion::template(&text(&with["key"]), selector_bindings);
+    let cache_prefixes = expansion::template(&text(&with["restore-keys"]), selector_bindings);
+    for (key, value) in [
+        ("name", supplied_name.as_str()),
+        ("key", &cache_key),
+        ("restore-keys", &cache_prefixes),
+    ] {
+        if value.contains("${{") {
+            input.diagnostic(
+                "dynamic-selector",
+                source,
+                &format!("{key}の動的式解決は未移植"),
+            );
+        }
+    }
+    // name省略時の内部既定値を用意し，指定されていればその値を保存候補と照合する．
+    let artifact_name = if with["name"].is_null() {
+        "artifact".into()
+    } else {
+        supplied_name
+    };
+    match name {
+        "actions/checkout" => {
+            if !with["ref"].is_null() {
+                input.diagnostic("checkout-ref", source, "明示refの信頼性判定は未移植");
+            }
+            vec![Operation::Checkout]
+        }
+        "actions/upload-artifact" => {
+            let mode = if with["if-no-files-found"].is_null() {
+                "warn".into()
+            } else {
+                text(&with["if-no-files-found"])
+            };
+            if !["warn", "ignore", "error"].contains(&mode.as_str()) {
+                input.diagnostic(
+                    "action-input-value",
+                    source,
+                    "if-no-files-foundはwarn/ignore/errorのみ対応する",
+                );
+            }
+            vec![Operation::Upload {
+                name: artifact_name,
+                path,
+                include_hidden_files: with["include-hidden-files"] == true
+                    || with["include-hidden-files"] == "true",
+                if_no_files_found: mode,
+                overwrite: with["overwrite"] == true || with["overwrite"] == "true",
+            }]
+        }
+        "actions/download-artifact" => {
+            if with["name"].is_null() || artifact_name.trim().is_empty() {
+                input.diagnostic(
+                    "artifact-download-all",
+                    source,
+                    "name省略の全件取得は未対応であり，単一nameの規則を安全性の根拠にしない",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            let run = text(&with["run-id"]);
+            // 取得元がworkflow_run.idなら，上流runへの参照として保持し，単なるArtifact名の一致と区別する．
+            let upstream = run == "${{ github.event.workflow_run.id }}";
+            let current = run == "${{ github.run_id }}";
+            if !run.is_empty() && !upstream && !current && !run.starts_with("run") {
+                input.diagnostic("artifact-run-id", source, "静的run IDと任意式は未移植");
+            }
+            if !with["repository"].is_null() {
+                input.diagnostic(
+                    "artifact-repository",
+                    source,
+                    "cross-repository取得は未移植",
+                );
+            }
+            let token = text(&with["github-token"]);
+            // 文字列が存在するだけでは認証成功としない．対応するGITHUB_TOKEN参照かを記録する．
+            let authenticated =
+                ["${{ github.token }}", "${{ secrets.GITHUB_TOKEN }}"].contains(&token.as_str());
+            if !token.is_empty() && !authenticated {
+                input.diagnostic(
+                    "artifact-authentication",
+                    source,
+                    "GITHUB_TOKEN以外の認証は外部条件として未対応",
+                );
+            }
+            vec![Operation::Download {
+                name: artifact_name,
+                path,
+                upstream,
+                source_run: if run.is_empty() || upstream || current {
+                    None
+                } else {
+                    Some(run)
+                },
+                authenticated,
+            }]
+        }
+        _ => {
+            let key = cache_key;
+            if key.is_empty() {
+                input.diagnostic("cache-key", source, "keyが空である");
+            }
+            // restore-keysは改行ごとに候補を分け，記述順を保ったままCache検索へ渡す．
+            let restore_keys = cache_prefixes
+                .lines()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
+            vec![Operation::Cache {
+                key,
+                path,
+                restore_keys,
+                save: name != "actions/cache/restore",
+                restore: name != "actions/cache/save",
+                lookup: with["lookup-only"] == true || with["lookup-only"] == "true",
+                version: with.get("version").map(text),
+            }]
+        }
+    }
+}
+
+pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String> {
+    if paths.is_empty() {
+        return Err("少なくとも1つのworkflow YAMLが必要です".into());
+    }
+    // すべての入力workflowを共通IRへ集め，run間で保存物を照合できるようにする．
+    let mut input = ModelInput {
+        workflows: vec![],
+        jobs: vec![],
+        diagnostics: vec![],
+    };
+    for (ri, path) in paths.iter().enumerate() {
+        let path = path.as_ref();
+        let source = path.display().to_string();
+        if fs::metadata(path).map_err(|e| e.to_string())?.len() > 4 * 1024 * 1024 {
+            return Err(format!("{source}: YAMLは4 MiB以下にしてください"));
+        }
+        // YAMLを文字列として読むだけであり，run本文やローカルの実行ファイルは起動しない．
+        let yaml = fs::read_to_string(path).map_err(|e| format!("{source}: {e}"))?;
+        // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
+        let raw: Value = serde_saphyr::from_str(&yaml).map_err(|e| format!("{source}: {e}"))?;
+        let jobs = raw["jobs"]
+            .as_object()
+            .ok_or(format!("{source}: jobs mappingが必要です"))?;
+        let on = &raw["on"];
+        // onの文字列・配列・mappingを，同じ「イベント名と設定」の列へそろえる．
+        let events: Vec<(String, Value)> = if let Some(map) = on.as_object() {
+            map.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+        } else {
+            strings(on).into_iter().map(|s| (s, Value::Null)).collect()
+        };
+        if events.is_empty() {
+            return Err(format!("{source}: onイベントが必要です"));
+        }
+        let mut triggers = vec![];
+        for (event, config) in events {
+            if ![
+                "push",
+                "pull_request",
+                "pull_request_target",
+                "workflow_run",
+                "workflow_dispatch",
+            ]
+            .contains(&event.as_str())
+            {
+                input.diagnostic(
+                    "event-semantics",
+                    &source,
+                    &format!("{event}の権限・未信頼入力の完全な意味規則は未対応"),
+                );
+            }
+            if let Some(m) = config.as_object() {
+                for key in m.keys() {
+                    if ri == 0 && ["paths", "paths-ignore"].contains(&key.as_str()) {
+                        continue;
+                    }
+                    if !["types", "branches", "workflows"].contains(&key.as_str()) {
+                        input.diagnostic(
+                            "trigger-filter",
+                            &source,
+                            &format!("{event}.{key}は未移植"),
+                        );
+                    }
+                }
+            }
+            if event == "workflow_run"
+                && (config["types"].is_null()
+                    || strings(&config["types"]).iter().any(|a| a != "completed"))
+            {
+                input.diagnostic("workflow-run-activity",&source,"completed以外の起動timingは未対応．types省略時も全activityを網羅したとは扱わない");
+            }
+            triggers.push(Trigger {
+                event,
+                activities: strings(&config["types"]),
+                branches: strings(&config["branches"]),
+                upstream_names: strings(&config["workflows"]),
+            });
+        }
+        for key in raw.as_object().ok_or("workflowはmappingが必要です")?.keys() {
+            if ![
+                "name",
+                "on",
+                "permissions",
+                "jobs",
+                "env",
+                "run-name",
+                "cache-mode",
+                "concurrency",
+            ]
+            .contains(&key.as_str())
+            {
+                input.diagnostic("workflow-key", &source, &format!("{key}は未移植"));
+            }
+        }
+        let workflow_env = expansion::environment(&raw["env"])?;
+        // この入力YAMLに対応するrunを作る．jobsには後で全体job配列の添字を入れる．
+        let concurrency = &raw["concurrency"];
+        let mut workflow = Workflow {
+            concurrency: if concurrency.is_null() {
+                None
+            } else if concurrency.is_string() {
+                Some(text(concurrency))
+            } else if concurrency["group"].is_string() {
+                Some(text(&concurrency["group"]))
+            } else {
+                return Err(format!("{source}: concurrency groupが不正です"));
+            },
+            cancel_in_progress: if concurrency.is_object()
+                && !concurrency["cancel-in-progress"].is_null()
+            {
+                text(&concurrency["cancel-in-progress"])
+            } else {
+                "false".into()
+            },
+            id: format!("run{ri}"),
+            name: if raw["name"].is_null() {
+                format!("run{ri}")
+            } else {
+                text(&raw["name"])
+            },
+            source: source.clone(),
+            triggers,
+            permissions: permissions(&raw["permissions"])?,
+            jobs: vec![],
+        };
+        // 元jobをmatrixの有限候補へ展開し，候補ごとに独立したPCとworkspaceを作る．
+        let mut instances = Vec::new();
+        for (original, definition) in jobs {
+            let choices = expansion::matrix(&definition["strategy"]["matrix"])?;
+            let has_matrix = !definition["strategy"]["matrix"].is_null();
+            for (mi, matrix) in choices.into_iter().enumerate() {
+                let id = if has_matrix {
+                    format!("{original}[{mi}]")
+                } else {
+                    original.clone()
+                };
+                let bindings = matrix
+                    .iter()
+                    .map(|(k, v)| (format!("matrix.{k}"), v.clone()))
+                    .collect();
+                let mut job = expansion::value(definition, &bindings);
+                // matrix objectの省略フィールドに既定runnerを指定する形を展開する．
+                job["runs-on"] = expansion::value(
+                    &expansion::matrix_runner(&definition["runs-on"], &matrix),
+                    &bindings,
+                );
+                instances.push((id, original.clone(), matrix, job));
+                if input.jobs.len() + instances.len() > 32 {
+                    return Err("job数32の上限を超えました".into());
+                }
+            }
+        }
+        for (id, original_id, matrix, job) in instances {
+            // envの上書き順はworkflowよりjobを優先する．
+            let mut env = workflow_env.clone();
+            env.extend(expansion::environment(&job["env"])?);
+            let env_bindings = env
+                .iter()
+                .map(|(k, v)| (format!("env.{k}"), v.clone()))
+                .collect();
+            // step内まで先に置換するとstep envの上書きを失うため，job自身のrunnerだけを解決する．
+            let mut job = job;
+            job["runs-on"] = expansion::value(&job["runs-on"], &env_bindings);
+            let js = format!("{source}:jobs.{original_id}");
+            // runner labelから既知OSを導出し，Action入力とSMVで同じ値を参照する．
+            let runner = text(&job["runs-on"]);
+            let os = if runner.starts_with("ubuntu-") {
+                "Linux"
+            } else if runner.starts_with("windows-") {
+                "Windows"
+            } else if runner.starts_with("macos-") {
+                "macOS"
+            } else {
+                input.diagnostic("runner", &js, "runner labelのOS導出は未対応");
+                "Unknown"
+            };
+            let mut selector_bindings = expansion::Bindings::new();
+            if os != "Unknown" {
+                selector_bindings.insert("runner.os".into(), os.into());
+            }
+            if let [trigger] = workflow.triggers.as_slice()
+                && trigger.event != "workflow_call"
+            {
+                selector_bindings.insert("github.event_name".into(), trigger.event.clone());
+            }
+            if let Some(name) = raw["name"].as_str()
+                && workflow.triggers.iter().all(|t| t.event != "workflow_call")
+            {
+                selector_bindings.insert("github.workflow".into(), name.into());
+            }
+            let mut steps = vec![];
+            // 展開後jobのstepsを取り出す．reusable workflowを通常jobとして読み飛ばさない．
+            let raw_steps = job["steps"].as_array().ok_or(format!(
+                "{js}: steps配列が必要です（reusable workflowは未対応）"
+            ))?;
+            let mutable_env: std::collections::BTreeSet<String> = raw_steps
+                .iter()
+                .filter_map(|s| s["run"].as_str())
+                .filter_map(|s| structured::parse(s).ok())
+                .flat_map(|p| p.slots().1)
+                .collect();
+            for (si, raw_step) in raw_steps.iter().enumerate() {
+                // step envが同名のjob/workflow envより優先する．
+                let mut step_env = env.clone();
+                step_env.extend(expansion::environment(&raw_step["env"])?);
+                let bindings = step_env
+                    .iter()
+                    .filter(|(key, _)| {
+                        !mutable_env.contains(*key) || raw_step["env"].get(*key).is_some()
+                    })
+                    .map(|(k, v)| (format!("env.{k}"), v.clone()))
+                    .collect();
+                let mut step = expansion::value(raw_step, &bindings);
+                // ifのenv/outputは実行時の状態を参照するため，静的envで先に置換しない．
+                if !raw_step["if"].is_null() {
+                    step["if"] = raw_step["if"].clone();
+                }
+                step["env"] = serde_json::to_value(&step_env).map_err(|e| e.to_string())?;
+                let ss = format!("{js}.steps[{si}]");
+                let m = step
+                    .as_object()
+                    .ok_or(format!("{ss}: stepはmappingが必要です"))?;
+                if m.contains_key("run") == m.contains_key("uses") {
+                    return Err(format!("{ss}: runまたはusesの一方を指定してください"));
+                }
+                for key in m.keys() {
+                    if ![
+                        "id",
+                        "name",
+                        "run",
+                        "uses",
+                        "with",
+                        "if",
+                        "continue-on-error",
+                        "env",
+                    ]
+                    .contains(&key.as_str())
+                    {
+                        input.diagnostic("step-key", &ss, &format!("{key}は未移植"));
+                    }
+                }
+                let operations = operation(&step, &selector_bindings, &ss, &mut input);
+                // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．
+                let coe = match &step["continue-on-error"] {
+                    Value::Null => false,
+                    Value::Bool(b) => *b,
+                    _ => return Err(format!("{ss}: continue-on-errorはBooleanのみ対応")),
+                };
+                steps.push(Step {
+                    id: if step["id"].is_null() {
+                        format!("index{si}")
+                    } else {
+                        text(&step["id"])
+                    },
+                    env: step_env,
+                    env_overrides: expansion::environment(&raw_step["env"])?,
+                    source: ss,
+                    condition: text(&step["if"]),
+                    continue_on_error: coe,
+                    operations,
+                });
+            }
+            for key in job.as_object().ok_or("jobはmappingが必要です")?.keys() {
+                if ![
+                    "name",
+                    "steps",
+                    "needs",
+                    "if",
+                    "permissions",
+                    "runs-on",
+                    "strategy",
+                    "env",
+                    "cache-mode",
+                    "outputs",
+                ]
+                .contains(&key.as_str())
+                {
+                    input.diagnostic("job-key", &js, &format!("{key}は未移植"));
+                }
+            }
+            // 全体job配列に追加する直前の長さが，新しいjobの添字になる．
+            workflow.jobs.push(input.jobs.len());
+            input.jobs.push(Job {
+                id: id.clone(),
+                original_id,
+                fail_fast: !matrix.is_empty() && job["strategy"]["fail-fast"] != false,
+                matrix,
+                env,
+                max_parallel: job["strategy"]["max-parallel"].as_u64().map(|n| n as usize),
+                outputs: expansion::environment(&job["outputs"])?,
+                cache_mode: cache_mode(job.get("cache-mode").or(raw.get("cache-mode")))?,
+                run: ri,
+                needs: strings(&job["needs"]),
+                condition: text(&job["if"]),
+                permissions: permissions(&job["permissions"])?,
+                runner_os: os.into(),
+                steps,
+            });
+        }
+        input.workflows.push(workflow);
+    }
+    // 元job名と展開後IDの対応表を先に作り，needs参照からmatrixの全jobを探せるようにする．
+    let identities: Vec<_> = input
+        .jobs
+        .iter()
+        .map(|j| (j.run, j.id.clone(), j.original_id.clone()))
+        .collect();
+    for job in &mut input.jobs {
+        let mut expanded = Vec::new();
+        for name in &job.needs {
+            let matches: Vec<_> = identities
+                .iter()
+                .filter(|(run, id, original)| *run == job.run && (id == name || original == name))
+                .map(|(_, id, _)| id.clone())
+                .collect();
+            if matches.is_empty() {
+                return Err(format!("未定義needs: {name}"));
+            }
+            expanded.extend(matches);
+        }
+        job.needs = expanded;
+    }
+    // needsの未定義参照と循環を入力エラーにし，到達不能モデルとして扱わない．
+    for (i, job) in input.jobs.iter().enumerate() {
+        fn visit(input: &ModelInput, i: usize, stack: &mut Vec<usize>) -> Result<(), String> {
+            // 現在の探索経路に同じjobが再登場したら，needsが循環している．
+            if stack.contains(&i) {
+                return Err("needsに循環があります".into());
+            }
+            stack.push(i);
+            for name in &input.jobs[i].needs {
+                let n = input
+                    .jobs
+                    .iter()
+                    .position(|j| j.run == input.jobs[i].run && j.id == *name)
+                    .ok_or(format!("未定義needs: {name}"))?;
+                // 依存先も再帰的に調べ，未定義参照や循環があればモデル生成を中止する．
+                visit(input, n, stack)?;
+            }
+            stack.pop();
+            Ok(())
+        }
+        let _ = job;
+        visit(&input, i, &mut vec![])?;
+    }
+    Ok(input)
+}
+
+/// cache-modeはjob指定を優先し，省略時だけイベント依存の既定値へ委ねる．
+fn cache_mode(value: Option<&Value>) -> Result<Option<String>, String> {
+    match value {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => {
+            let mode = text(v);
+            if ["none", "read", "write", "write-only"].contains(&mode.as_str()) {
+                Ok(Some(mode))
+            } else {
+                Err(format!("未対応cache-mode: {mode}"))
+            }
+        }
+    }
+}

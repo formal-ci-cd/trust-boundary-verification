@@ -1,0 +1,19 @@
+name: Boundary Consumer
+on:
+  workflow_run:
+    workflows: [Boundary Producer]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: result
+          path: payload
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: cat payload/result.txt

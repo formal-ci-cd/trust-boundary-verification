@@ -1,28 +1,37 @@
-# 解析用コンテナを常駐させ，生成・検証・集計を個別に呼び出せるようにする．
 services:
   model:
-    image: tbv-model-v2:local
+    image: tbv-model-rust:local
     platform: linux/amd64
     build:
       context: .
-      dockerfile: Dockerfile
-    # この常駐処理自体は解析しない．処理はdocker compose execで指定する．
+      target: runtime
     command: ["sleep", "infinity"]
     init: true
     user: "1000:1000"
-    # 実行時は通信を切り，rootfsを読取り専用にする．必要な一時領域だけ下で許可する．
     network_mode: none
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    # 状態探索による資源消費に上限を設ける．探索完了の確認は検証結果側で行う．
-    mem_limit: 2g
+    mem_limit: ${MODEL_MEMORY_LIMIT:-6g}
     cpus: 2
     pids_limit: 128
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=512m
     volumes:
-      # 入力ソースは読取り専用，生成結果はホストのoutputs/runsへ保存する．
       - .:/repo:ro
-      - ./outputs/runs:/out:rw
+      - ./outputs/rust:/out:rw
+    working_dir: /repo
+  dev:
+    image: tbv-rust-dev:local
+    platform: linux/amd64
+    build:
+      context: .
+      target: development
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 4g
+    cpus: 2
+    volumes:
+      - .:/repo:rw
     working_dir: /repo

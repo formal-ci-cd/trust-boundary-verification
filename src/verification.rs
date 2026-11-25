@@ -1,0 +1,192 @@
+//! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
+//! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
+use crate::trace;
+use serde::Serialize;
+use serde_json::Value;
+use std::{
+    fs::{self, OpenOptions},
+    io::Write,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
+    time::{Duration, Instant},
+};
+
+#[derive(Debug, Serialize)]
+pub struct CheckResult {
+    pub status: String,
+    pub exit_code: Option<i32>,
+    pub seconds: f64,
+    pub initial_states_nonempty: Option<bool>,
+    pub properties: Vec<PropertyResult>,
+    pub witnesses: Vec<trace::Witness>,
+}
+#[derive(Debug, Serialize)]
+pub struct PropertyResult {
+    pub expression: String,
+    pub value: bool,
+}
+
+/// 一時モデルは既存SMVを編集せずに作り，処理終了時に自分のdirectoryだけを削除する．
+pub(crate) struct Scratch {
+    pub path: PathBuf,
+}
+impl Scratch {
+    pub(crate) fn new() -> Result<Self, String> {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        for _ in 0..32 {
+            let path = std::env::temp_dir().join(format!(
+                "workflow-smv-check-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            match fs::create_dir(&path) {
+                Ok(()) => return Ok(Self { path }),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e.to_string()),
+            }
+        }
+        Err("一時検証directoryを作成できません".into())
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.path);
+    }
+}
+
+/// stdout/stderrを直接fileへ流し，大きな反例がパイプに詰まることを防ぐ．
+pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, String> {
+    // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
+    let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
+    let manifest = fs::read_to_string(PathBuf::from(format!("{}.map.json", model.display())))
+        .ok()
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok());
+    let scratch = Scratch::new()?;
+    let checked = scratch.path.join("model.smv");
+    // CTLは全初期状態で評価するため，FALSEがfalseなら初期状態が少なくとも1つある．
+    // このprobeがtrueなら初期集合が空なので，他propertyの空虚なtrueを不達の証拠にしない．
+    let probe = "CTLSPEC NAME compiler_initial_state_probe := FALSE;\n";
+    let position = original.find("CTLSPEC").unwrap_or(original.len());
+    let instrumented = format!(
+        "{}\n{}{}",
+        &original[..position],
+        probe,
+        &original[position..]
+    );
+    fs::write(&checked, instrumented).map_err(|e| e.to_string())?;
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(log)
+        .map_err(|e| format!("{}: {e}", log.display()))?;
+    writeln!(file,"command: NuSMV -ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
+    if let Some(m) = &manifest {
+        writeln!(
+            file,
+            "coverage: {}\ndiagnostics: {}\n",
+            m["coverage"], m["ir"]["diagnostics"]
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    file.flush().map_err(|e| e.to_string())?;
+    // try_cloneは同じfileの書込み位置を共有し，stdoutとstderrを同じlogへ集める．
+    let stdout = file.try_clone().map_err(|e| e.to_string())?;
+    let stderr = file.try_clone().map_err(|e| e.to_string())?;
+    let started = Instant::now();
+    let mut child = Command::new("NuSMV")
+        .arg("-ctt")
+        .arg(&checked)
+        .stdin(Stdio::null())
+        .stdout(stdout)
+        .stderr(stderr)
+        .spawn()
+        .map_err(|e| format!("NuSMV起動失敗: {e}"))?;
+    let mut timed_out = false;
+    let exit = loop {
+        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
+            break status;
+        }
+        if started.elapsed() >= Duration::from_secs(timeout) {
+            timed_out = true;
+            child.kill().map_err(|e| e.to_string())?;
+            break child.wait().map_err(|e| e.to_string())?;
+        }
+        thread::sleep(Duration::from_millis(25));
+    };
+    let seconds = started.elapsed().as_secs_f64();
+    let output = fs::read_to_string(log).map_err(|e| e.to_string())?;
+    let mut initial_states_nonempty = None;
+    let mut properties = Vec::new();
+    for line in output.lines() {
+        let Some(s) = line.strip_prefix("-- specification ") else {
+            continue;
+        };
+        let parsed = s
+            .strip_suffix(" is true")
+            .map(|e| (e.trim(), true))
+            .or_else(|| s.strip_suffix(" is false").map(|e| (e.trim(), false)));
+        if let Some((expression, value)) = parsed {
+            if expression == "FALSE" && initial_states_nonempty.is_none() {
+                initial_states_nonempty = Some(!value);
+            } else {
+                properties.push(PropertyResult {
+                    expression: expression.into(),
+                    value,
+                });
+            }
+        }
+    }
+    let incomplete = manifest.as_ref().is_none_or(|m| {
+        m["ir"]["diagnostics"].as_array().is_none_or(|d| {
+            d.iter()
+                .any(|v| v["code"].as_str() != Some("NoModeledSharedObject"))
+        })
+    });
+    let no_shared_object = manifest
+        .as_ref()
+        .and_then(|m| m["objects"].as_array())
+        .is_some_and(|o| o.is_empty());
+    let expected = manifest
+        .as_ref()
+        .and_then(|m| m["properties"].as_object())
+        .map(|m| m.len());
+    let partial = expected.is_some_and(|n| properties.len() != n);
+    // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
+    let status = if timed_out {
+        "timeout"
+    } else if initial_states_nonempty == Some(false) {
+        "empty-initial-domain"
+    } else if !exit.success()
+        || properties.is_empty()
+        || partial
+        || initial_states_nonempty != Some(true)
+    {
+        "verification-failed"
+    } else if !output.contains("No deadlock state exists") {
+        "non-total-model"
+    } else if incomplete {
+        "completed-with-unknown-coverage"
+    } else if no_shared_object {
+        "completed-no-modeled-shared-object"
+    } else {
+        "completed-within-finite-model"
+    };
+    let witnesses = trace::decode(&output, manifest.as_ref());
+    let result = CheckResult {
+        status: status.into(),
+        exit_code: exit.code(),
+        seconds,
+        initial_states_nonempty,
+        properties,
+        witnesses,
+    };
+    writeln!(
+        file,
+        "\n--- verification summary ---\n{}",
+        serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(result)
+}

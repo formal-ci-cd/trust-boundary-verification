@@ -1,0 +1,159 @@
+//! 対応するGitHub Actions式を小さな構文木にする．未知の式は文字列として残す．
+//! 演算子を引用符や括弧の内側で分割しないため，深さと引用状態を走査する．
+//! parserで保持したif文字列を入力とし，compilerが評価するExprの木を出力する．
+#[derive(Debug, Clone, PartialEq)]
+pub enum Expr {
+    Bool(bool),
+    Text(String),
+    Reference(String),
+    Equal(Box<Expr>, Box<Expr>, bool),
+    And(Box<Expr>, Box<Expr>),
+    Or(Box<Expr>, Box<Expr>),
+    Not(Box<Expr>),
+    Function(String),
+    Unsupported(String),
+}
+fn split<'a>(s: &'a str, op: &str) -> Option<(&'a str, &'a str)> {
+    // 括弧の内側を分割しないため，開いた括弧の数を数える．
+    let mut depth = 0i32;
+    // 文字列literal内の&&や==を演算子として扱わないため，引用符の内外を保持する．
+    let mut quoted = false;
+    // 構文記号はASCIIなのでbyte単位で走査し，文字列を切るときはUTF-8の境界も確認する．
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\'' => {
+                // 単一引用符を2つ並べた表記は，literal内の引用符であり，文字列の終了ではない．
+                if quoted && bytes.get(i + 1) == Some(&b'\'') {
+                    i += 2;
+                    continue;
+                }
+                quoted = !quoted
+            }
+            b'(' if !quoted => depth += 1,
+            b')' if !quoted => depth -= 1,
+            _ => {}
+        }
+        if !quoted && depth == 0 && s.is_char_boundary(i) && s[i..].starts_with(op) {
+            // 演算子の左辺と右辺を借用したスライスとして返し，後で両辺を再帰的に解析する．
+            return Some((&s[..i], &s[i + op.len()..]));
+        }
+        i += 1;
+    }
+    None
+}
+pub fn parse(raw: &str) -> Expr {
+    // ifに書かれた式の前後空白を除き，必要ならGitHub Actionsの式wrapperも外す．
+    let mut s = raw.trim();
+    if s.starts_with("${{") && s.ends_with("}}") {
+        s = s[3..s.len() - 2].trim();
+    }
+    // if未指定は条件なしとしてTRUEにし，明示falseは別に判定する．
+    if s.is_empty() || s == "true" {
+        return Expr::Bool(true);
+    }
+    if s == "false" {
+        return Expr::Bool(false);
+    }
+    // 結合の弱い演算子から外側の木を作り，a || b && cをa || (b && c)として保持する．
+    for op in ["||", "&&", "==", "!="] {
+        if let Some((a, b)) = split(s, op) {
+            // 再帰的な構文木をBoxで持ち，Expr自身の大きさが無限に再帰する型になることを避ける．
+            let (a, b) = (Box::new(parse(a)), Box::new(parse(b)));
+            return match op {
+                "||" => Expr::Or(a, b),
+                "&&" => Expr::And(a, b),
+                _ => Expr::Equal(a, b, op == "=="),
+            };
+        }
+    }
+    // 先頭の否定は，残りの式を解析した結果をNotで包む．
+    if let Some(s) = s.strip_prefix('!') {
+        return Expr::Not(Box::new(parse(s)));
+    }
+    if s.starts_with('(') && s.ends_with(')') {
+        return parse(&s[1..s.len() - 1]);
+    }
+    // 引用符を外した文字列はcontext参照ではなく，literal値として保持する．
+    if s.starts_with('\'') && s.ends_with('\'') && s.len() >= 2 {
+        return Expr::Text(s[1..s.len() - 1].replace("''", "'"));
+    }
+    // 引数なし関数の名前を取り出し，対応するstatus関数かどうかは後段で判定する．
+    if let Some(name) = s.strip_suffix("()") {
+        return Expr::Function(name.into());
+    }
+    if s.chars()
+        .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
+    {
+        Expr::Reference(s.into())
+    } else {
+        Expr::Unsupported(s.into())
+    }
+}
+/// status関数を実際に呼ぶ式かを調べ，文字列中のalways()などを誤認しない．
+pub fn has_status(expr: &Expr) -> bool {
+    match expr {
+        Expr::Function(name) => {
+            ["always", "success", "failure", "cancelled"].contains(&name.as_str())
+        }
+        Expr::Equal(a, b, _) | Expr::And(a, b) | Expr::Or(a, b) => has_status(a) || has_status(b),
+        Expr::Not(a) => has_status(a),
+        _ => false,
+    }
+}
+
+/// branch contextと比較されるliteralを候補生成へ戻し，ifの値を候補から落とさない．
+pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
+    fn visit(expr: &Expr, values: &mut std::collections::BTreeSet<String>) {
+        match expr {
+            Expr::Equal(a, b, _) => {
+                for (left, right) in [(&**a, &**b), (&**b, &**a)] {
+                    if let (Expr::Reference(name), Expr::Text(value)) = (left, right) {
+                        if [
+                            "github.base_ref",
+                            "github.head_ref",
+                            "github.event.repository.default_branch",
+                            "github.event.workflow_run.head_branch",
+                        ]
+                        .contains(&name.as_str())
+                        {
+                            values.insert(value.clone());
+                        }
+                    }
+                }
+                visit(a, values);
+                visit(b, values);
+            }
+            Expr::And(a, b) | Expr::Or(a, b) => {
+                visit(a, values);
+                visit(b, values);
+            }
+            Expr::Not(a) => visit(a, values),
+            _ => {}
+        }
+    }
+    let mut values = std::collections::BTreeSet::new();
+    visit(expr, &mut values);
+    values
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn operators_inside_quotes_are_literal() {
+        assert_eq!(
+            parse("'a&&b' == 'a&&b'"),
+            Expr::Equal(
+                Box::new(Expr::Text("a&&b".into())),
+                Box::new(Expr::Text("a&&b".into())),
+                true
+            )
+        );
+    }
+    #[test]
+    fn precedence_and_parentheses() {
+        assert!(matches!(parse("false || (true && !false)"), Expr::Or(..)));
+    }
+}

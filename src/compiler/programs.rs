@@ -1,0 +1,1064 @@
+//! 閉じたShell契約を順序付きのguardへ下げる．Shellプロセスは起動しない．
+//! 同じstep内の更新は局所frameに重ね，最後に1つのnext式へまとめる．
+use super::{Compiler, MemberSnapshot};
+use crate::{
+    ir::Operation,
+    shell::{Instruction as I, Program, Value},
+    smv::{and, atom, not, or},
+};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+const OTHER: &str = "__unrepresented_content__";
+#[derive(Clone)]
+struct Frame {
+    // キーはShell変数名，値はその変数を表すSMV式である．
+    locals: BTreeMap<String, String>,
+    // 同じ変数の内容が未信頼入力に依存する条件を，値とは別に保存する．
+    origins: BTreeMap<String, String>,
+    // 未信頼であることと，Artifact/Cacheを経由したことを混同しない．
+    shared: BTreeMap<String, String>,
+    // 現在のbranchへ進む判断に影響したデータの由来を保持する．
+    control: String,
+    shared_control: String,
+    // 命令を処理するたびに更新し，後続命令が更新後の値を読めるようにする．
+    state: BTreeMap<String, String>,
+    // この命令まで失敗・exitせずに進める経路だけをtrueにする．
+    alive: String,
+    // exit 0の経路はaliveをfalseにしても成功として残す．
+    completed: String,
+}
+// Literalはそのままの文字列，Templateは後で変数を解決する文字列として扱う．
+fn raw(v: &Value) -> &str {
+    match v {
+        Value::Literal(s) | Value::Template(s) => s,
+    }
+}
+fn path(raw: &str) -> String {
+    crate::parser::workspace_path(raw).unwrap_or_else(|| format!("INVALID:{raw}"))
+}
+
+// 宣言時点で確定するenvだけをpathへ埋め込み，未定義変数を空文字へ置換しない．
+fn expand_static(v: &Value, env: &BTreeMap<String, String>) -> Option<String> {
+    if let Value::Literal(s) = v {
+        return Some(s.clone());
+    }
+    let mut out = String::new();
+    let s = raw(v);
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '$' {
+            out.push(c);
+            continue;
+        }
+        let braces = chars.peek() == Some(&'{');
+        if braces {
+            chars.next();
+        }
+        let mut key = String::new();
+        while chars
+            .peek()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+        {
+            key.push(chars.next().unwrap());
+        }
+        if key.is_empty() || (braces && chars.next() != Some('}')) {
+            return None;
+        }
+        out.push_str(env.get(&key)?);
+    }
+    Some(out)
+}
+// 分岐の両側で使うpathを先に集め，同じfileを1つの状態変数へ対応付ける．
+fn visit_paths(
+    items: &[I],
+    env: &mut BTreeMap<String, String>,
+    out: &mut BTreeSet<String>,
+) -> Result<(), String> {
+    for item in items {
+        match item {
+            I::Assign { variable, value } => {
+                if let Some(v) = expand_static(value, env) {
+                    env.insert(variable.clone(), v);
+                } else {
+                    env.remove(variable);
+                }
+            }
+            I::Write { path: p, .. }
+            | I::Read { path: p, .. }
+            | I::Digest { path: p, .. }
+            | I::Observe { path: p }
+            | I::Remove { path: p }
+            | I::AssertFile { path: p }
+            | I::AssertRegex { path: p, .. } => {
+                out.insert(path(&expand_static(p, env).ok_or_else(|| {
+                    format!("Shellのpathを有限候補へ解決できません: {}", raw(p))
+                })?));
+            }
+            I::Copy { from, to } => {
+                for p in [from, to] {
+                    out.insert(path(
+                        &expand_static(p, env).ok_or("動的copy pathは契約外です")?,
+                    ));
+                }
+            }
+            I::Branch { yes, no, .. } => {
+                let mut a = env.clone();
+                let mut b = env.clone();
+                visit_paths(yes, &mut a, out)?;
+                visit_paths(no, &mut b, out)?;
+                env.retain(|k, v| a.get(k) == Some(v) && b.get(k) == Some(v));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+impl Compiler {
+    /// YAML内のliteralと明示内容から有限な値集合を作り，上限超過を入力エラーにする．
+    pub(super) fn prepare_scalars(&mut self) -> Result<(), String> {
+        self.track_digests = self
+            .input
+            .jobs
+            .iter()
+            .flat_map(|j| &j.steps)
+            .flat_map(|s| &s.operations)
+            .any(|op| matches!(op,Operation::Program{program} if program.requires_digest()));
+        self.scalars.insert("a".repeat(40));
+        self.scalars.extend(
+            [
+                "",
+                "true",
+                "false",
+                OTHER,
+                "publish=true\n",
+                "publish=false\n",
+                "untrusted\n",
+                "main\n",
+            ]
+            .into_iter()
+            .map(str::to_string),
+        );
+        for job in &self.input.jobs {
+            self.scalars
+                .extend(job.env.values().filter(|v| !v.contains("${{")).cloned());
+            for step in &job.steps {
+                self.scalars
+                    .extend(step.env.values().filter(|v| !v.contains("${{")).cloned());
+                for op in &step.operations {
+                    if let Operation::Program { program } = op {
+                        self.scalars.extend(program.literals());
+                    }
+                }
+            }
+        }
+        // 明示内容の候補を黙って切らず，空集合・不明run・同じpathの重複を入力エラーにする．
+        let mut seen = BTreeSet::new();
+        for f in &self.restrictions.files {
+            if f.contents.is_empty() {
+                return Err("file内容候補は1件以上必要です".into());
+            }
+            let owners: Vec<_> = self
+                .input
+                .workflows
+                .iter()
+                .enumerate()
+                .filter(|(_, w)| w.id == f.run || w.name == f.run)
+                .map(|(i, _)| i)
+                .collect();
+            if owners.len() != 1 {
+                return Err(format!("file条件のrunがありません: {}", f.run));
+            }
+            if path(&f.path).starts_with("INVALID:") {
+                return Err("file条件のpathが研究範囲外です".into());
+            }
+            if f.contents.iter().any(|s| s.len() > 65536 || s == OTHER) {
+                return Err("file内容は65536 byte以下とし，内部のother記号は使用できません".into());
+            }
+            if !seen.insert((owners[0], path(&f.path))) {
+                return Err("file条件のpathが重複しています".into());
+            }
+            self.scalars.extend(f.contents.clone());
+        }
+        // trimとdigestの像を先に宣言し，後で生成するcaseの列挙値を閉じる．
+        let originals = self.scalars.clone();
+        for s in &originals {
+            if s != OTHER {
+                self.scalars.insert(s.replace(['\r', '\n'], ""));
+                self.scalars.insert(s.trim_end_matches('\n').into());
+                if self.track_digests {
+                    self.scalars
+                        .insert(format!("{:x}", Sha256::digest(s.as_bytes())));
+                }
+            }
+        }
+        if self.scalars.len() > 256 {
+            return Err("内容・outputの有限domain上限256を超えました".into());
+        }
+        self.ts
+            .constants
+            .extend(self.scalars.iter().map(|s| atom(s)));
+        Ok(())
+    }
+    fn scalar_domain(&self) -> String {
+        format!(
+            "{{{}}}",
+            self.scalars
+                .iter()
+                .map(|s| atom(s))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    }
+    /// file，step output，job内envの保存先を先に宣言する．ここでは操作を実行しない．
+    pub(super) fn prepare_program(
+        &mut self,
+        j: usize,
+        s: usize,
+        program: &Program,
+    ) -> Result<(), String> {
+        let mut files = BTreeSet::new();
+        let mut static_env = self.input.jobs[j].steps[s].env.clone();
+        static_env.retain(|key, _| {
+            !self.dynamic_env.contains_key(&(j, key.clone()))
+                || self.input.jobs[j].steps[s].env_overrides.contains_key(key)
+        });
+        visit_paths(&program.instructions, &mut static_env, &mut files)?;
+        for p in files {
+            if p.starts_with("INVALID:") {
+                return Err(format!("Shell pathが研究範囲外です: {p}"));
+            }
+            self.file(j, &p);
+        }
+        let (outputs, env) = program.slots();
+        let source = self.input.jobs[j].steps[s].source.clone();
+        for key in outputs {
+            let symbol = format!("output_j{j}_s{s}_{}", atom(&key));
+            self.ts.declare(
+                &symbol,
+                "VAR",
+                &self.scalar_domain(),
+                Some(&atom("")),
+                &source,
+            );
+            for suffix in ["_untrusted", "_shared"] {
+                self.ts
+                    .boolean(&format!("{symbol}{suffix}"), false, &source);
+            }
+            self.slots.insert((j, s, key), symbol);
+        }
+        for key in env {
+            let symbol = format!("env_j{j}_{}", atom(&key));
+            let initial = self.input.jobs[j]
+                .env
+                .get(&key)
+                .cloned()
+                .unwrap_or_default();
+            self.ts.declare(
+                &symbol,
+                "VAR",
+                &self.scalar_domain(),
+                Some(&atom(&initial)),
+                &source,
+            );
+            for suffix in ["_untrusted", "_shared"] {
+                self.ts
+                    .boolean(&format!("{symbol}{suffix}"), false, &source);
+            }
+            self.dynamic_env.insert((j, key), symbol);
+        }
+        Ok(())
+    }
+    /// 単一fileとして使うpathを抽出し，Artifactのbasenameとdirectory memberを区別する．
+    pub(super) fn program_regular_files(&self) -> BTreeSet<(usize, String)> {
+        let mut all = BTreeSet::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for step in &job.steps {
+                for op in &step.operations {
+                    if let Operation::Program { program } = op {
+                        let mut paths = BTreeSet::new();
+                        let _ =
+                            visit_paths(&program.instructions, &mut step.env.clone(), &mut paths);
+                        all.extend(paths.into_iter().map(|p| (j, p)));
+                    }
+                }
+            }
+        }
+        all
+    }
+    /// 内容を参照する入力にだけ内容状態を追加し，digestを使わない入力にはdigest状態を増やさない．
+    pub(super) fn prepare_contents(&mut self) {
+        self.track_contents = self
+            .input
+            .jobs
+            .iter()
+            .flat_map(|j| &j.steps)
+            .flat_map(|s| &s.operations)
+            .any(|op| matches!(op,Operation::Program{program} if program.requires_content()));
+        if !self.track_contents {
+            return;
+        }
+        // 在庫・由来と同じfile identityへ内容を結び，同じ読取りの値を再抽選しない．
+        for n in self.files.values() {
+            for suffix in ["content", "digest"] {
+                if suffix == "digest" && !self.track_digests {
+                    continue;
+                }
+                self.ts.declare(
+                    &format!("{n}_{suffix}"),
+                    "VAR",
+                    &self.scalar_domain(),
+                    Some(&atom("")),
+                    n,
+                );
+            }
+        }
+        for m in &self.members {
+            for suffix in ["content", "digest"] {
+                if suffix == "digest" && !self.track_digests {
+                    continue;
+                }
+                self.ts.declare(
+                    &format!("{}_{suffix}", m.presence),
+                    "VAR",
+                    &self.scalar_domain(),
+                    Some(&atom("")),
+                    &m.object,
+                );
+            }
+        }
+    }
+    // IVARは遷移ごとの候補であり，選んだ値をfile VARへ保存してから繰り返し参照する．
+    fn choice(&mut self, prefix: &str, values: &BTreeSet<String>) -> String {
+        let name = format!("{prefix}_{}", self.serial);
+        self.serial += 1;
+        self.ts.input(
+            &name,
+            &format!(
+                "{{{}}}",
+                values
+                    .iter()
+                    .map(|v| atom(v))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        );
+        name
+    }
+    // 既知byte列はSHA256を計算し，otherのdigestだけを明示された未知候補へ残す．
+    fn digest_expr(&self, value: &str, unknown: &str) -> String {
+        let mut s = String::from("case ");
+        for text in &self.scalars {
+            if text != OTHER {
+                let hash = format!("{:x}", Sha256::digest(text.as_bytes()));
+                if self.scalars.contains(&hash) {
+                    s.push_str(&format!("{value} = {} : {}; ", atom(text), atom(&hash)));
+                }
+            }
+        }
+        s.push_str(&format!("TRUE : {unknown}; esac"));
+        s
+    }
+    /// 同じrun/pathの明示候補があればそれを使い，なければ不完全な有限抽象化として診断する．
+    pub(super) fn unknown_contents(&mut self, j: usize, n: &str, guard: &str) {
+        if !self.track_contents {
+            return;
+        }
+        let r = self.input.jobs[j].run;
+        let w = &self.input.workflows[r];
+        let p = self
+            .files
+            .iter()
+            .find(|(_, v)| *v == n)
+            .unwrap()
+            .0
+            .1
+            .clone();
+        let explicit = self
+            .restrictions
+            .files
+            .iter()
+            .find(|f| (f.run == w.id || f.run == w.name) && path(&f.path) == p);
+        let values = explicit
+            .map(|f| f.contents.iter().cloned().collect())
+            .unwrap_or_else(|| self.scalars.clone());
+        if explicit.is_none() {
+            self.input.diagnostic("content-abstraction",&p,"未知内容は有限の観測候補とotherで表す．otherの検査結果を含む反例は可能性であり，具体的な攻撃入力を保証しない");
+        }
+        let content = self.choice("content_choice", &values);
+        self.ts
+            .update(&format!("{n}_content"), guard.into(), content.clone());
+        if !self.track_digests {
+            return;
+        }
+        let hashes = self
+            .scalars
+            .iter()
+            .filter(|s| s.len() == 64 && s.bytes().all(|c| c.is_ascii_hexdigit()))
+            .cloned()
+            .chain(std::iter::once(OTHER.into()))
+            .collect();
+        let hash = self.choice("digest_choice", &hashes);
+        let digest = self.digest_expr(&content, &hash);
+
+        self.ts.update(&format!("{n}_digest"), guard.into(), digest);
+    }
+    /// 保存時の内容をobject側へコピーし，その後のworkspace変更から独立させる．
+    pub(super) fn snapshot_contents(&mut self, m: &MemberSnapshot, guard: &str) {
+        if !self.track_contents {
+            return;
+        }
+        if let Some(n) = &m.source_file {
+            for suffix in ["content", "digest"] {
+                if suffix == "digest" && !self.track_digests {
+                    continue;
+                }
+                self.ts.update(
+                    &format!("{}_{suffix}", m.presence),
+                    guard.into(),
+                    format!("{n}_{suffix}"),
+                );
+            }
+        } else {
+            let values = self.scalars.clone();
+            let content = self.choice("unknown_member", &values);
+            let digest = if self.track_digests {
+                let hash = self.choice("unknown_member_digest", &values);
+                Some(self.digest_expr(&content, &hash))
+            } else {
+                None
+            };
+            self.ts
+                .update(&format!("{}_content", m.presence), guard.into(), content);
+            if let Some(digest) = digest {
+                self.ts
+                    .update(&format!("{}_digest", m.presence), guard.into(), digest);
+            }
+        }
+    }
+    /// 取得先の相対pathと一致するmemberだけを復元し，取得のたびに内容を抽選し直さない．
+    pub(super) fn restore_contents(
+        &mut self,
+        object: &str,
+        destination: &str,
+        p: &str,
+        n: &str,
+        guard: &str,
+    ) {
+        if !self.track_contents {
+            return;
+        }
+        let relative = if p == destination {
+            ""
+        } else {
+            &p[destination.len() + 1..]
+        };
+        if let Some(m) = self
+            .members
+            .iter()
+            .find(|m| m.object == object && m.relative_path == relative)
+        {
+            for suffix in ["content", "digest"] {
+                if suffix == "digest" && !self.track_digests {
+                    continue;
+                }
+                self.ts.update(
+                    &format!("{n}_{suffix}"),
+                    guard.into(),
+                    format!("{}_{suffix}", m.presence),
+                );
+            }
+        }
+    }
+    // DEFINEで各中間式へ名前を付け，分岐や上書きの式が指数的に複製されることを避ける．
+    fn define(&mut self, expr: String) -> String {
+        let n = format!("shell_expr_{}", self.serial);
+        self.serial += 1;
+        self.ts.defines.insert(n.clone(), expr);
+        n
+    }
+    // 同じstep内で更新済みなら局所frameの新しい値を返し，未更新なら遷移前のVARを参照する．
+    fn state(frame: &Frame, n: &str) -> String {
+        frame.state.get(n).cloned().unwrap_or(n.into())
+    }
+    // aliveがtrueの経路だけへ代入し，後の代入が前の代入を上書きする順序を保つ．
+    fn put(&mut self, frame: &mut Frame, n: &str, value: String) {
+        let old = Self::state(frame, n);
+        let expr = format!("case {} : {value}; TRUE : {old}; esac", frame.alive);
+        let alias = self.define(expr);
+        frame.state.insert(n.into(), alias);
+    }
+    // Shell変数は局所代入，step env，動的job env，静的envの順で解決する．
+    fn shell_value(
+        &mut self,
+        j: usize,
+        s: usize,
+        v: &Value,
+        frame: &Frame,
+    ) -> Result<String, String> {
+        if let Value::Literal(v) = v {
+            return Ok(self.literal(v));
+        }
+        let text = raw(v);
+        let pattern = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
+        let captures: Vec<_> = pattern.captures_iter(text).collect();
+        if captures.is_empty() {
+            if text.contains("${{") {
+                let expr = text
+                    .trim()
+                    .strip_prefix("${{")
+                    .and_then(|v| v.strip_suffix("}}"))
+                    .ok_or("複合GitHub式のShell展開は契約外です")?;
+                return Ok(self.string_expr(j, &crate::expression::parse(expr.trim())));
+            }
+            return Ok(self.literal(text));
+        }
+        if captures.len() != 1 {
+            return Err("複数変数を連結するShell値は契約外です".into());
+        }
+        let c = &captures[0];
+        let key = &c[1];
+        let value = if let Some(v) = frame.locals.get(key) {
+            v.clone()
+        } else if let Some(v) = self.input.jobs[j].steps[s].env_overrides.get(key).cloned() {
+            self.env_value(j, &v)?
+        } else if let Some(n) = self.dynamic_env.get(&(j, key.into())) {
+            n.clone()
+        } else if let Some(v) = self.input.jobs[j].steps[s].env.get(key).cloned() {
+            self.env_value(j, &v)?
+        } else {
+            return Err(format!("Shell変数の値が未定義です: {key}"));
+        };
+        let m = c.get(0).unwrap();
+        if m.start() == 0 && m.end() == text.len() {
+            return Ok(value);
+        }
+        let prefix = &text[..m.start()];
+        let suffix = &text[m.end()..];
+        let mut branches = Vec::new();
+        for v in self.scalars.clone() {
+            let combined = format!("{prefix}{v}{suffix}");
+            if self.scalars.contains(&combined) {
+                branches.push(format!("{value} = {} : {};", atom(&v), atom(&combined)));
+            }
+        }
+        // 表現集合外の連結を既知値へ丸めない．診断を残してotherへ伝える．
+        self.input.diagnostic(
+            "scalar-concatenation",
+            &self.input.jobs[j].steps[s].source.clone(),
+            "有限集合外の文字列連結はotherとなる",
+        );
+        Ok(self.define(format!(
+            "case {} TRUE : {}; esac",
+            branches.join(" "),
+            atom(OTHER)
+        )))
+    }
+    fn env_value(&mut self, j: usize, v: &str) -> Result<String, String> {
+        if v.contains("${{") {
+            let expr = v
+                .trim()
+                .strip_prefix("${{")
+                .and_then(|s| s.strip_suffix("}}"))
+                .ok_or("複合env式は契約外です")?;
+            Ok(self.string_expr(j, &crate::expression::parse(expr.trim())))
+        } else {
+            Ok(self.literal(v))
+        }
+    }
+    // 実hostのfilesystemは参照せず，宣言済みのモデル内pathだけを操作する．
+    fn shell_path(
+        &self,
+        j: usize,
+        s: usize,
+        v: &Value,
+        static_env: &BTreeMap<String, String>,
+    ) -> Result<String, String> {
+        let p = path(&expand_static(v, static_env).ok_or("動的Shell pathは契約外です")?);
+        self.files
+            .get(&(j, p.clone()))
+            .cloned()
+            .ok_or_else(|| format!("宣言済みでないfile: {p} (step {s})"))
+    }
+    // 条件がfalseになった経路は以後の命令を止めるが，それまでのstate更新は取り消さない．
+    fn require(&mut self, frame: &mut Frame, guard: String) {
+        frame.alive = self.define(and([frame.alive.clone(), guard]));
+    }
+    // file存在・共有物経由・未信頼な由来を同時に要求し，単なるローカルPR file読取りと区別する．
+    fn observe(&mut self, j: usize, frame: &Frame, n: &str) {
+        let read = and([
+            frame.alive.clone(),
+            Self::state(frame, n),
+            Self::state(frame, &format!("{n}_shared")),
+            Self::state(frame, &format!("{n}_untrusted")),
+        ]);
+        self.ts.latch("untrusted_use", read.clone());
+        let p = and([read, self.privilege(j, "any-write")]);
+        self.ts.latch("privileged_untrusted_use", p.clone());
+        self.ts.latch("possible_privileged_untrusted_use", p);
+    }
+    // 値の由来と，その値が共有物を経由したかを別々に伝える．literalで無条件に上書きした場合は古い由来を消せる．
+    fn value_origin(&mut self, j: usize, s: usize, v: &Value, f: &Frame, shared: bool) -> String {
+        if matches!(v, Value::Literal(_)) {
+            return "FALSE".into();
+        }
+        let regex = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
+        let mut sources = Vec::new();
+        for c in regex.captures_iter(raw(v)) {
+            let key = &c[1];
+            let local = if shared { &f.shared } else { &f.origins };
+            if let Some(v) = local.get(key) {
+                sources.push(v.clone());
+                continue;
+            }
+            if !self.input.jobs[j].steps[s].env_overrides.contains_key(key) {
+                if let Some(n) = self.dynamic_env.get(&(j, key.into())) {
+                    sources.push(format!(
+                        "{n}_{}",
+                        if shared { "shared" } else { "untrusted" }
+                    ));
+                    continue;
+                }
+            }
+            if let Some(v) = self.input.jobs[j].steps[s].env.get(key).cloned() {
+                sources.push(self.context_origin(j, &v, shared));
+            }
+        }
+        sources.push(self.context_origin(j, raw(v), shared));
+        or(sources)
+    }
+    fn context_origin(&mut self, j: usize, raw: &str, shared: bool) -> String {
+        let regex=regex::Regex::new(r"(?:steps|needs)\.[A-Za-z_][A-Za-z0-9_-]*\.outputs\.[A-Za-z_][A-Za-z0-9_-]*|env\.[A-Za-z_][A-Za-z0-9_]*").unwrap();
+        let mut result = Vec::new();
+        for c in regex.find_iter(raw) {
+            // job outputが式で計算されても，値の式とは別に元stepの由来を再帰的にたどる．
+            if let Some(rest) = c.as_str().strip_prefix("needs.") {
+                if let Some((id, key)) = rest.split_once(".outputs.") {
+                    let owner = self.input.jobs.iter().position(|job| {
+                        job.run == self.input.jobs[j].run
+                            && job.id == id
+                            && self.input.jobs[j].needs.contains(&job.id)
+                    });
+                    if let Some(owner) = owner {
+                        if let Some(expr) = self.input.jobs[owner].outputs.get(key).cloned() {
+                            result.push(self.context_origin(owner, &expr, shared));
+                            continue;
+                        }
+                    }
+                }
+            }
+            if let Some(n) = self.reference(j, c.as_str()) {
+                let candidate = format!("{n}_{}", if shared { "shared" } else { "untrusted" });
+                if self.ts.variables.contains_key(&candidate) {
+                    result.push(candidate);
+                }
+            }
+        }
+        or(result)
+    }
+    // 他jobから受けた値や実行条件の利用も，同じ共有物由来の利用履歴へ接続する．
+    fn derived_use(&mut self, j: usize, guard: &str, origin: String, shared: String) {
+        let use_ = and([guard.into(), origin, shared]);
+        self.ts.latch("untrusted_use", use_.clone());
+        let p = and([use_, self.privilege(j, "any-write")]);
+        self.ts.latch("privileged_untrusted_use", p.clone());
+        self.ts.latch("possible_privileged_untrusted_use", p);
+    }
+    /// 命令を順番にSMV式へ変換する．分岐はframeを複製し，条件で合流するため片側の値を混ぜない．
+    fn instructions(
+        &mut self,
+        j: usize,
+        s: usize,
+        items: &[I],
+        frame: &mut Frame,
+        static_env: &mut BTreeMap<String, String>,
+    ) -> Result<(), String> {
+        for item in items {
+            // file操作ごとの失敗でそこで停止できるようにし，後続失敗時も成功済みprefixの効果を残す．
+            if self.restrictions.operation_outcome != Some(true)
+                && matches!(
+                    item,
+                    I::Write { .. }
+                        | I::Read { .. }
+                        | I::Digest { .. }
+                        | I::Copy { .. }
+                        | I::Remove { .. }
+                        | I::Observe { .. }
+                        | I::AssertFile { .. }
+                        | I::AssertRegex { .. }
+                        | I::Output { .. }
+                        | I::Environment { .. }
+                )
+            {
+                let io = format!("shell_io_success_j{j}_s{s}_{}", self.serial);
+                self.serial += 1;
+                self.ts.input(&io, "boolean");
+                self.require(frame, io);
+            }
+            match item {
+                // 右辺を現在のframeで評価し，後の命令が同じ局所値を参照するように保存する．
+                I::Assign { variable, value } => {
+                    let origin = self.value_origin(j, s, value, frame, false);
+                    let shared = self.value_origin(j, s, value, frame, true);
+                    self.derived_use(j, &frame.alive, origin, shared);
+                    let v = self.shell_value(j, s, value, frame)?;
+                    let origin = self.value_origin(j, s, value, frame, false);
+                    let shared = self.value_origin(j, s, value, frame, true);
+                    frame.origins.insert(variable.clone(), origin);
+                    frame.shared.insert(variable.clone(), shared);
+                    frame.locals.insert(variable.clone(), v);
+                    if let Some(v) = expand_static(value, static_env) {
+                        static_env.insert(variable.clone(), v);
+                    } else {
+                        static_env.remove(variable);
+                    }
+                }
+                // file不存在なら継続条件をfalseにし，存在すれば保存済み内容と由来を読む．
+                I::Read {
+                    variable,
+                    path,
+                    trim,
+                } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                    self.observe(j, frame, &n);
+                    let content = Self::state(frame, &format!("{n}_content"));
+                    let mut cases = Vec::new();
+                    for v in &self.scalars {
+                        let out = if *trim {
+                            v.replace(['\r', '\n'], "")
+                        } else {
+                            v.trim_end_matches('\n').into()
+                        };
+                        if self.scalars.contains(&out) {
+                            cases.push(format!("{content} = {} : {};", atom(v), atom(&out)));
+                        }
+                    }
+                    let v = self.define(format!(
+                        "case {} TRUE : {}; esac",
+                        cases.join(" "),
+                        atom(OTHER)
+                    ));
+                    frame.locals.insert(variable.clone(), v);
+                    frame.origins.insert(
+                        variable.clone(),
+                        Self::state(frame, &format!("{n}_untrusted")),
+                    );
+                    frame
+                        .shared
+                        .insert(variable.clone(), Self::state(frame, &format!("{n}_shared")));
+                    static_env.remove(variable);
+                }
+                // digestの読取りは検査操作であり，内容の利用履歴とは区別する．
+                // digest計算そのものは検査用読取りなので，内容利用のlatchには加えない．
+                I::Digest { variable, path } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                    frame
+                        .locals
+                        .insert(variable.clone(), Self::state(frame, &format!("{n}_digest")));
+                    frame.origins.insert(
+                        variable.clone(),
+                        Self::state(frame, &format!("{n}_untrusted")),
+                    );
+                    frame.shared.insert(variable.clone(), "FALSE".into());
+                    static_env.remove(variable);
+                }
+                I::Observe { path } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                    self.observe(j, frame, &n);
+                }
+                I::AssertFile { path } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                }
+                // 新しいbyte列で上書きし，古いfileの由来は値・制御への依存がある場合だけ引き継ぐ．
+                I::Write { path, value } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    let v = self.shell_value(j, s, value, frame)?;
+                    let hash = self.digest_expr(&v, &atom(OTHER));
+                    self.put(frame, &n, "TRUE".into());
+                    let origin = or([
+                        self.influence(j),
+                        frame.control.clone(),
+                        self.value_origin(j, s, value, frame, false),
+                    ]);
+                    let shared = or([
+                        frame.shared_control.clone(),
+                        self.value_origin(j, s, value, frame, true),
+                    ]);
+                    self.put(frame, &format!("{n}_untrusted"), origin);
+                    self.put(frame, &format!("{n}_shared"), shared);
+                    if self.track_contents {
+                        self.put(frame, &format!("{n}_content"), v);
+                        if self.track_digests {
+                            self.put(frame, &format!("{n}_digest"), hash);
+                        }
+                    }
+                }
+                // 存在・内容・共有物経由・由来を同じ時点のコピー元からまとめて引き継ぐ．
+                I::Copy { from, to } => {
+                    let n = self.shell_path(j, s, from, static_env)?;
+                    let t = self.shell_path(j, s, to, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                    for suffix in ["", "_shared", "_untrusted", "_content", "_digest"] {
+                        if suffix == "_digest" && !self.track_digests {
+                            continue;
+                        }
+                        if !self.track_contents && ["_content", "_digest"].contains(&suffix) {
+                            continue;
+                        }
+                        let v = Self::state(frame, &format!("{n}{suffix}"));
+                        let v = if suffix == "_untrusted" {
+                            or([v, self.influence(j)])
+                        } else {
+                            v
+                        };
+                        self.put(frame, &format!("{t}{suffix}"), v);
+                    }
+                }
+                // 現在のfile状態を消すが，以前の利用を記録したlatchは消さない．
+                I::Remove { path } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    for suffix in ["", "_shared", "_untrusted"] {
+                        self.put(frame, &format!("{n}{suffix}"), "FALSE".into());
+                    }
+                }
+                // command fileの同じキーへ再度書いた場合は最後の値を残し，次stepから参照させる．
+                I::Output { key, value } | I::Environment { key, value } => {
+                    let n = if matches!(item, I::Output { .. }) {
+                        self.slots[&(j, s, key.clone())].clone()
+                    } else {
+                        self.dynamic_env[&(j, key.clone())].clone()
+                    };
+                    let v = self.shell_value(j, s, value, frame)?;
+                    let origin = or([
+                        frame.control.clone(),
+                        self.value_origin(j, s, value, frame, false),
+                    ]);
+                    let shared = or([
+                        frame.shared_control.clone(),
+                        self.value_origin(j, s, value, frame, true),
+                    ]);
+                    self.put(frame, &format!("{n}_untrusted"), origin);
+                    self.put(frame, &format!("{n}_shared"), shared);
+                    self.put(frame, &n, v);
+                }
+                // 両branchのframeを独立に作り，非実行側の代入が混ざらないようにする．
+                I::Branch {
+                    left,
+                    right,
+                    equal,
+                    yes,
+                    no,
+                } => {
+                    let branch_origin = or([
+                        frame.control.clone(),
+                        self.value_origin(j, s, left, frame, false),
+                        self.value_origin(j, s, right, frame, false),
+                    ]);
+                    let branch_shared = or([
+                        frame.shared_control.clone(),
+                        self.value_origin(j, s, left, frame, true),
+                        self.value_origin(j, s, right, frame, true),
+                    ]);
+                    let left = self.shell_value(j, s, left, frame)?;
+                    let right = self.shell_value(j, s, right, frame)?;
+                    let cond = self.define(format!(
+                        "({left}) {} ({right})",
+                        if *equal { "=" } else { "!=" }
+                    ));
+                    let mut a = frame.clone();
+                    let mut b = frame.clone();
+                    a.control = branch_origin.clone();
+                    b.control = branch_origin;
+                    a.shared_control = branch_shared.clone();
+                    b.shared_control = branch_shared;
+                    a.alive = self.define(and([frame.alive.clone(), cond.clone()]));
+                    b.alive = self.define(and([frame.alive.clone(), not(&cond)]));
+                    let mut ea = static_env.clone();
+                    let mut eb = static_env.clone();
+                    self.instructions(j, s, yes, &mut a, &mut ea)?;
+                    self.instructions(j, s, no, &mut b, &mut eb)?;
+                    for k in a
+                        .state
+                        .keys()
+                        .chain(b.state.keys())
+                        .cloned()
+                        .collect::<BTreeSet<_>>()
+                    {
+                        let v = self.define(format!(
+                            "case {cond} : {}; TRUE : {}; esac",
+                            Self::state(&a, &k),
+                            Self::state(&b, &k)
+                        ));
+                        frame.state.insert(k, v);
+                    }
+                    for k in a
+                        .locals
+                        .keys()
+                        .chain(b.locals.keys())
+                        .cloned()
+                        .collect::<BTreeSet<_>>()
+                    {
+                        let v = self.define(format!(
+                            "case {cond} : {}; TRUE : {}; esac",
+                            a.locals.get(&k).cloned().unwrap_or(atom("")),
+                            b.locals.get(&k).cloned().unwrap_or(atom(""))
+                        ));
+                        frame.locals.insert(k, v);
+                    }
+                    for shared in [false, true] {
+                        let ma = if shared { &a.shared } else { &a.origins };
+                        let mb = if shared { &b.shared } else { &b.origins };
+                        for k in ma.keys().chain(mb.keys()).cloned().collect::<BTreeSet<_>>() {
+                            let v = self.define(format!(
+                                "case {cond} : {}; TRUE : {}; esac",
+                                ma.get(&k).cloned().unwrap_or("FALSE".into()),
+                                mb.get(&k).cloned().unwrap_or("FALSE".into())
+                            ));
+                            if shared {
+                                frame.shared.insert(k, v);
+                            } else {
+                                frame.origins.insert(k, v);
+                            }
+                        }
+                    }
+                    frame.alive = self.define(or([a.alive, b.alive]));
+                    frame.completed = self.define(or([a.completed, b.completed]));
+                    static_env.retain(|k, v| ea.get(k) == Some(v) && eb.get(k) == Some(v));
+                }
+                I::AssertLength { variable, length } => {
+                    let v = frame
+                        .locals
+                        .get(variable)
+                        .ok_or("length対象が未定義です")?
+                        .clone();
+                    let g = or(self
+                        .scalars
+                        .iter()
+                        .filter(|s| s.as_str() != OTHER && s.len() == *length)
+                        .map(|s| format!("{v} = {}", atom(s))));
+                    self.require_content_match(frame, &v, g);
+                }
+                I::AssertCharacters { variable, allowed } => {
+                    let v = frame
+                        .locals
+                        .get(variable)
+                        .ok_or("文字種検査対象が未定義です")?
+                        .clone();
+                    let g = or(self
+                        .scalars
+                        .iter()
+                        .filter(|s| {
+                            s.as_str() != OTHER
+                                && !s.is_empty()
+                                && s.bytes().all(|c| {
+                                    if allowed == "sha" {
+                                        c.is_ascii_digit() || (b'a'..=b'f').contains(&c)
+                                    } else {
+                                        c.is_ascii_alphanumeric() || b"._/-".contains(&c)
+                                    }
+                                })
+                        })
+                        .map(|s| format!("{v} = {}", atom(s))));
+                    self.require_content_match(frame, &v, g);
+                }
+                // 具体的な候補は照合し，otherの一致可否は未知のままSMVへ残す．
+                I::AssertRegex { path, pattern } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    self.require(frame, Self::state(frame, &n));
+                    let v = Self::state(frame, &format!("{n}_content"));
+                    let re = regex::Regex::new(pattern).map_err(|e| e.to_string())?;
+                    let known = or(self
+                        .scalars
+                        .iter()
+                        .filter(|s| s.as_str() != OTHER && s.lines().any(|l| re.is_match(l)))
+                        .map(|s| format!("{v} = {}", atom(s))));
+                    let unknown = format!("regex_other_j{j}_s{s}_{}", self.serial);
+                    self.serial += 1;
+                    self.ts.input(&unknown, "boolean");
+                    self.require(
+                        frame,
+                        or([known, and([format!("{v} = {}", atom(OTHER)), unknown])]),
+                    );
+                }
+                // exitで後続命令を止めても，既に成功した書込みやoutputは保持する．
+                I::Display {
+                    variables,
+                    contexts,
+                } => {
+                    for key in variables {
+                        let v = Value::Template(format!("${key}"));
+                        let origin = self.value_origin(j, s, &v, frame, false);
+                        let shared = self.value_origin(j, s, &v, frame, true);
+                        self.derived_use(j, &frame.alive, origin, shared);
+                    }
+                    for raw in contexts {
+                        let origin = self.context_origin(j, raw, false);
+                        let shared = self.context_origin(j, raw, true);
+                        self.derived_use(j, &frame.alive, origin, shared);
+                    }
+                }
+                I::Exit { success } => {
+                    if *success {
+                        frame.completed =
+                            self.define(or([frame.completed.clone(), frame.alive.clone()]));
+                    }
+                    frame.alive = "FALSE".into();
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn require_content_match(&mut self, frame: &mut Frame, value: &str, known: String) {
+        // otherの記号自体の長さや文字種は，実際の内容を表さない．
+        // shortcut: other上の検査を独立な可能性とし，複数検査の相関が必要なら内容の抽象領域を拡張する．
+        let unknown = format!("content_match_{}", self.serial);
+        self.serial += 1;
+        self.ts.input(&unknown, "boolean");
+        self.require(
+            frame,
+            or([known, and([format!("{value} = {}", atom(OTHER)), unknown])]),
+        );
+    }
+    /// step全体の最終値を1つのnext更新へまとめ，途中失敗時も成功済みprefixの効果を残す．
+    pub(super) fn lower_program(
+        &mut self,
+        j: usize,
+        s: usize,
+        program: &Program,
+        execute: &str,
+    ) -> Result<String, String> {
+        let mut f = Frame {
+            locals: BTreeMap::new(),
+            origins: BTreeMap::new(),
+            shared: BTreeMap::new(),
+            control: or([
+                self.context_origin(j, &self.input.jobs[j].condition.clone(), false),
+                self.context_origin(j, &self.input.jobs[j].steps[s].condition.clone(), false),
+            ]),
+            shared_control: or([
+                self.context_origin(j, &self.input.jobs[j].condition.clone(), true),
+                self.context_origin(j, &self.input.jobs[j].steps[s].condition.clone(), true),
+            ]),
+            state: BTreeMap::new(),
+            alive: execute.into(),
+            completed: "FALSE".into(),
+        };
+        self.derived_use(j, execute, f.control.clone(), f.shared_control.clone());
+        self.instructions(
+            j,
+            s,
+            &program.instructions,
+            &mut f,
+            &mut self.input.jobs[j].steps[s].env.clone(),
+        )?;
+        // prefixの出力は後のexit 1でも残る．最終成功guardだけで全効果を消さない．
+        for (n, v) in f.state {
+            self.ts.update(&n, execute.into(), v);
+        }
+        Ok(or([f.alive, f.completed]))
+    }
+}

@@ -1,0 +1,261 @@
+//! YAMLの静的matrixと文字列templateを展開し，jobインスタンスを作る．
+//! 入力はYAMLの値，出力は有限のmatrix候補であり，実行時の式はここで確定しない．
+//! parserがこの候補ごとにJobを作り，compilerが各Jobの実行をSMVへ変換する．
+use serde_json::{Map, Value};
+use std::collections::BTreeMap;
+
+pub type Bindings = BTreeMap<String, String>;
+
+/// scalarだけを文字列化する．配列やmappingを空文字へ潰すと条件を失うため拒否する．
+pub fn scalar(value: &Value) -> Result<String, String> {
+    match value {
+        Value::String(s) => Ok(s.clone()),
+        Value::Bool(b) => Ok(b.to_string()),
+        Value::Number(n) => Ok(n.to_string()),
+        _ => Err("matrix/envには文字列・数値・Booleanのscalarを指定してください".into()),
+    }
+}
+
+/// matrixの直積，exclude，includeを適用する．上限を超えた候補は切り捨てない．
+pub fn matrix(value: &Value) -> Result<Vec<Bindings>, String> {
+    // matrixがないjobも，空の割当てを持つ1つのjobとして後段へ渡す．
+    if value.is_null() {
+        return Ok(vec![Bindings::new()]);
+    }
+    let map = value
+        .as_object()
+        .ok_or("matrixは静的mappingのみ対応します")?;
+    let mut originals = vec![Map::new()];
+    let mut axes = Vec::new();
+    for (key, values) in map {
+        if key == "include" || key == "exclude" {
+            continue;
+        }
+        axes.push(key.clone());
+        let values = values.as_array().ok_or("matrixの各軸には配列が必要です")?;
+        // 例：osが2候補，versionが3候補なら，このループを経て6つの割当てになる．
+        let mut expanded = Vec::new();
+        for current in &originals {
+            for value in values {
+                let mut candidate = current.clone();
+                candidate.insert(key.clone(), value.clone());
+                expanded.push(candidate);
+                if expanded.len() > 32 {
+                    return Err("matrix候補数32の上限を超えました".into());
+                }
+            }
+        }
+        originals = expanded;
+    }
+    // includeだけのmatrixでは，空のjobを勝手に1つ追加しない．
+    if axes.is_empty() && map.contains_key("include") {
+        originals.clear();
+    }
+    let entries = |key: &str| -> Result<Vec<Map<String, Value>>, String> {
+        match map.get(key) {
+            None => Ok(vec![]),
+            Some(v) => v
+                .as_array()
+                .ok_or(format!("matrix.{key}には配列が必要です"))?
+                .iter()
+                .map(|entry| {
+                    entry
+                        .as_object()
+                        .cloned()
+                        .ok_or("include/excludeの要素はmappingが必要です".into())
+                })
+                .collect(),
+        }
+    };
+    let excluded = entries("exclude")?;
+    // excludeは指定された全キーが一致する候補だけを取り除く．
+    originals.retain(|candidate| {
+        !excluded
+            .iter()
+            .any(|e| e.iter().all(|(k, v)| candidate.get(k) == Some(v)))
+    });
+    let mut result = originals.clone();
+    for extra in entries("include")? {
+        let mut matched = false;
+        // 追加された候補へ次のincludeを再適用せず，元の直積から残った候補だけを調べる．
+        for (index, original) in originals.iter().enumerate() {
+            let compatible = extra
+                .iter()
+                .all(|(k, v)| !axes.contains(k) || original.get(k) == Some(v));
+            if compatible {
+                result[index].extend(extra.clone());
+                matched = true;
+            }
+        }
+        // 元の軸を上書きするincludeは，新しい独立したjobとして追加する．
+        if !matched {
+            result.push(extra);
+        }
+        if result.len() > 32 {
+            return Err("matrix候補数32の上限を超えました".into());
+        }
+    }
+    if result.is_empty() {
+        return Err("matrix展開後の候補が空です".into());
+    }
+    result
+        .iter()
+        .map(|candidate| {
+            let mut bindings = Bindings::new();
+            matrix_bindings(candidate, "", &mut bindings)?;
+            Ok(bindings)
+        })
+        .collect()
+}
+
+fn matrix_bindings(
+    values: &Map<String, Value>,
+    prefix: &str,
+    bindings: &mut Bindings,
+) -> Result<(), String> {
+    // include/excludeの照合を済ませた後で，参照先のscalarをドット区切りのキーへ展開する．
+    for (key, value) in values {
+        if key.contains('.') {
+            return Err(format!(
+                "matrixのキーにドットを含む場合は未対応: {prefix}{key}"
+            ));
+        }
+        let name = format!("{prefix}{key}");
+        if let Some(object) = value.as_object() {
+            if object.is_empty() {
+                return Err(format!("空のmatrixオブジェクトは未対応: {name}"));
+            }
+            matrix_bindings(object, &format!("{name}."), bindings)?;
+        } else {
+            bindings.insert(name, scalar(value)?);
+        }
+    }
+    Ok(())
+}
+
+/// 確定済みのmatrix/envだけをtemplateへ埋め込む．未知の式はそのまま残す．
+pub fn template(raw: &str, bindings: &Bindings) -> String {
+    let mut output = String::new();
+    let mut rest = raw;
+    while let Some(start) = rest.find("${{") {
+        output.push_str(&rest[..start]);
+        let Some(end) = rest[start + 3..].find("}}") else {
+            output.push_str(&rest[start..]);
+            return output;
+        };
+        let end = start + 3 + end;
+        let key = rest[start + 3..end].trim();
+        // 値が分からない場合に空文字へ置換せず，後段の診断へ到達させる．
+        output.push_str(
+            bindings
+                .get(key)
+                .map(String::as_str)
+                .unwrap_or(&rest[start..end + 2]),
+        );
+        rest = &rest[end + 2..];
+    }
+    output.push_str(rest);
+    output
+}
+
+/// 文字列を再帰的に展開する．mappingのキーは識別子なので書き換えない．
+pub fn value(raw: &Value, bindings: &Bindings) -> Value {
+    match raw {
+        Value::String(s) => Value::String(template(s, bindings)),
+        Value::Array(a) => Value::Array(a.iter().map(|v| value(v, bindings)).collect()),
+        Value::Object(m) => Value::Object(
+            m.iter()
+                .map(|(k, v)| (k.clone(), value(v, bindings)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// runs-onだけで，既知matrix値と文字列の既定ラベルを選ぶ式を扱う．
+pub fn matrix_runner(raw: &Value, matrix: &Bindings) -> Value {
+    use crate::expression::{Expr, parse};
+    let Some(text) = raw.as_str().filter(|s| s.trim_start().starts_with("${{")) else {
+        return raw.clone();
+    };
+    if let Expr::Or(left, right) = parse(text) {
+        if let (Expr::Reference(reference), Expr::Text(fallback)) = (*left, *right) {
+            if let Some(key) = reference.strip_prefix("matrix.") {
+                if let Some(label) = matrix.get(key) {
+                    if label.is_empty() {
+                        return Value::String(fallback);
+                    }
+                    if ["ubuntu-", "windows-", "macos-"]
+                        .iter()
+                        .any(|prefix| label.starts_with(prefix))
+                    {
+                        return Value::String(label.clone());
+                    }
+                } else if let Some((parent, _)) = key.rsplit_once('.') {
+                    // 親objectを確認してから，存在しない子だけをnullとして扱う．
+                    let parent = format!("{parent}.");
+                    let descendants = format!("{key}.");
+                    if matrix.keys().any(|k| k.starts_with(&parent))
+                        && !matrix.keys().any(|k| k.starts_with(&descendants))
+                    {
+                        return Value::String(fallback);
+                    }
+                }
+            }
+        }
+    }
+    raw.clone()
+}
+
+/// workflow→job→stepの順でenvを重ねるためのmappingを読む．
+pub fn environment(value: &Value) -> Result<Bindings, String> {
+    if value.is_null() {
+        return Ok(Bindings::new());
+    }
+    value
+        .as_object()
+        .ok_or("envにはmappingが必要です")?
+        .iter()
+        .map(|(k, v)| Ok((k.clone(), scalar(v)?)))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn include_does_not_extend_previously_added_combinations() {
+        let result=matrix(&json!({"fruit":["apple","pear"],"animal":["cat","dog"],"include":[{"color":"green"},{"color":"pink","animal":"cat"},{"fruit":"apple","shape":"circle"},{"fruit":"banana"},{"fruit":"banana","animal":"cat"}]})).unwrap();
+        assert_eq!(result.len(), 6);
+        assert_eq!(result[0]["color"], "pink");
+        assert_eq!(result[4].len(), 1);
+    }
+    #[test]
+    fn exclusions_and_bound_are_explicit() {
+        assert_eq!(
+            matrix(&json!({"os":["linux","windows"],"exclude":[{"os":"windows"}]}))
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(matrix(&json!({"n":(0..33).collect::<Vec<_>>()})).is_err());
+    }
+
+    #[test]
+    fn object_axes_preserve_whole_values_during_include_and_exclude() {
+        let result = matrix(&json!({
+            "build": [{"os":"linux","debug":true},{"os":"windows","debug":false}],
+            "exclude": [{"build":{"os":"windows","debug":false}}],
+            "include": [
+                {"build":{"os":"linux","debug":true},"name":"original"},
+                {"build":{"os":"linux","debug":"true"},"name":"additional"}
+            ]
+        }))
+        .unwrap();
+        assert_eq!(result.len(), 2);
+        assert_eq!(result[0]["build.os"], "linux");
+        assert_eq!(result[0]["name"], "original");
+        assert_eq!(result[1]["name"], "additional");
+    }
+}

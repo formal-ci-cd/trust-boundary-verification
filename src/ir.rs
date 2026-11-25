@@ -1,0 +1,236 @@
+//! YAMLの見た目から独立して，workflow・job・stepと解析条件を保持する．
+//! Serializeは，この構造をsource mapのJSONにも出力するための指定である．
+//! parserが作ったデータをcompilerへ渡し，manifestへ保存する型をまとめる．
+//! Optionは未指定と明示値，enumは操作の種類を区別し，未信頼性と権限を混ぜない．
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// 未対応を到達性とは分けて記録し，モデル内の不達を安全保証として表示しない．
+#[derive(Debug, Clone, Serialize)]
+pub struct Diagnostic {
+    /// 集計やテストで参照する診断コード．表示文の変更と識別を切り離す．
+    pub code: String,
+    /// 元YAMLのファイル名と論理path．実ファイルを変更するためのpathではない．
+    pub source: String,
+    /// 未対応の効果や条件を説明する文．CTLの真偽とは別の情報として残す．
+    pub message: String,
+}
+
+/// 文字列の辞書を各所へ渡す代わりに，対応する操作をenumの選択肢で表す．
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "kind")]
+pub enum Operation {
+    Write {
+        path: String,
+    },
+    Copy {
+        from: String,
+        to: String,
+    },
+    Remove {
+        path: String,
+    },
+    Read {
+        path: String,
+    },
+    Checkout,
+    Upload {
+        name: String,
+        path: String,
+        include_hidden_files: bool,
+        if_no_files_found: String,
+        overwrite: bool,
+    },
+    Download {
+        /// 候補Artifactのname selector．
+        name: String,
+        /// 取得後のworkspace内の復元先．保存元pathと同じである必要はない．
+        path: String,
+        /// trueならworkflow_run.idで選ばれた上流run，falseなら同じrunを取得元にする．
+        upstream: bool,
+        source_run: Option<String>,
+        /// 対応済みのGITHUB_TOKEN参照があるかを示し，実tokenは取得しない．
+        authenticated: bool,
+    },
+    Cache {
+        /// 保存keyまたは主検索key．
+        key: String,
+        /// 保存元・復元先となる追跡領域．
+        path: String,
+        /// 主keyの検索で見つからない場合に，順に試すprefix列．
+        restore_keys: Vec<String>,
+        /// 明示saveまたはcombined Actionのpost-saveを持つかを示す．
+        save: bool,
+        /// main stepでCache検索を行うかを示す．
+        restore: bool,
+        /// trueなら検索結果だけを出力し，fileの復元・transfer履歴を更新しない．
+        lookup: bool,
+        /// 検証用のopaqueなversion同値性ラベル．実サービスのhashと混同しない．
+        version: Option<String>,
+    },
+    /// 閉じた契約を命令列として保持し，順序・分岐・output/env更新を失わない．
+    Program {
+        program: crate::shell::Program,
+    },
+    NoEffect,
+    /// 本文を実行せず，追跡中のfileを生成・削除・保持し，読む可能性をモデル化する．
+    Opaque {
+        script: String,
+    },
+    /// 公式Action以外の転送を，公式Artifact/Cache経路として代用しない．
+    Unsupported {
+        action: String,
+    },
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Step {
+    /// YAMLのstep id，または省略時に付ける内部ID．steps contextの参照に使う．
+    pub id: String,
+    /// workflow/jobのenvへstep指定を重ねた静的環境を保持する．
+    pub env: BTreeMap<String, String>,
+    pub env_overrides: BTreeMap<String, String>,
+    /// このstepを元YAMLへ戻すための位置情報．
+    pub source: String,
+    /// 元のif式．compilerがASTへ解析し，現在のcontextでSMVのguardへ変換する．
+    pub condition: String,
+    /// 失敗時のoutcomeを残したまま，conclusionを成功として扱うかを示す．
+    pub continue_on_error: bool,
+    /// このstepに対応する局所操作またはAction契約の効果列．
+    pub operations: Vec<Operation>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Job {
+    /// 展開後の識別子．matrixの各組合せを別jobとして区別する．
+    pub id: String,
+    /// 元YAMLのjob ID．needsの参照を全matrixインスタンスへ展開するために保持する．
+    pub original_id: String,
+    /// このjobインスタンスに割り当てた静的matrix値．他候補とは別の実行状態を持つ．
+    pub matrix: BTreeMap<String, String>,
+    /// workflowとjobの宣言を重ねた静的env．stepの上書きはStep側へ保持する．
+    pub env: BTreeMap<String, String>,
+    /// 明示modeがなければNoneとし，政策版とイベントから既定値を導出する．
+    pub cache_mode: Option<String>,
+    pub fail_fast: bool,
+    pub max_parallel: Option<usize>,
+    pub outputs: BTreeMap<String, String>,
+    /// ModelInput.workflows配列の添字．同名jobでも所属runを区別する．
+    pub run: usize,
+    /// 依存先の展開後job ID．matrixの元job名はparserで全インスタンスへ展開する．
+    pub needs: Vec<String>,
+    /// job開始時に評価するif式．step内のifとは参照するstatusが異なる．
+    pub condition: String,
+    /// Noneは上位から継承，空mappingは明示的に権限なしという違いを保つ．
+    pub permissions: Option<BTreeMap<String, String>>,
+    /// runs-onから導出したOS．未確認のself-hosted labelはUnknownと診断する．
+    pub runner_os: String,
+    /// このjob内で順に実行するstep列．別jobのstepとはschedulerで交互に進み得る．
+    pub steps: Vec<Step>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Trigger {
+    /// onに宣言されたイベント名．同じworkflowに複数のTriggerを保持できる．
+    pub event: String,
+    /// typesで指定されたactivity．省略時は対応するイベントの既定候補を使う．
+    pub activities: Vec<String>,
+    /// 順序を保持したbranch filter．!patternによる除外も元の位置で評価する．
+    pub branches: Vec<String>,
+    /// workflow_run.workflowsの名前列．run間の接続先を決める情報である．
+    pub upstream_names: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Workflow {
+    /// workflow単位のconcurrency group．有限run間で競合し得るかを調べるために保持する．
+    pub concurrency: Option<String>,
+    pub cancel_in_progress: String,
+    /// 入力順に付けるrun0などのID．workflow定義と，モデル内の有限な1実行を結び付ける．
+    pub id: String,
+    /// workflow_run.workflowsと照合するYAMLのname．
+    pub name: String,
+    /// 入力したYAMLの識別情報．
+    pub source: String,
+    /// 宣言された全イベントを保持し，最初のイベントだけへ固定しない．
+    pub triggers: Vec<Trigger>,
+    /// jobに指定がない場合に継承するworkflowレベルの権限．
+    pub permissions: Option<BTreeMap<String, String>>,
+    /// ModelInput.jobsの添字列．上流run全体の完了を調べるときに使う．
+    pub jobs: Vec<usize>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ModelInput {
+    pub workflows: Vec<Workflow>,
+    pub jobs: Vec<Job>,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Restrictions {
+    #[serde(default)]
+    /// runごとの部分制約．省略されたフィールドは候補探索を残す．
+    pub runs: Vec<RunRestriction>,
+    /// permissions未指定時のrepository既定write権限．全runで同じ値を参照する．
+    pub repository_default_write: Option<bool>,
+    /// fork PRへwrite tokenを提供するrepository設定．runごとに別の値にはしない．
+    pub send_write_tokens: Option<bool>,
+    /// true/falseなら操作の成否を固定し，省略時は各stepでNuSMVが選択する．
+    pub operation_outcome: Option<bool>,
+    /// 過去事例と現行modeの規則を混ぜないため，政策版を明示的に保持する．
+    pub cache_policy: Option<String>,
+    #[serde(default)]
+    pub files: Vec<FileRestriction>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RunRestriction {
+    /// 入力順のrun IDまたは一意なworkflow名．指定先の曖昧さは入力エラーにする．
+    pub run: String,
+    /// 指定すれば宣言eventの候補をこの値へ制約する．
+    pub event: Option<String>,
+    /// eventに整合するactivity候補を制約する．
+    pub activity: Option<String>,
+    /// PR headがforkかどうか．non-PRとtrueの組合せは許可しない．
+    pub fork: Option<bool>,
+    /// PRのbase，またはモデル内でのrunのbranch条件．
+    pub base_branch: Option<String>,
+    /// PR headとworkflow_runの上流branch照合に使う条件．
+    pub head_branch: Option<String>,
+    /// repositoryの共有default branchを制約する．
+    pub default_branch: Option<String>,
+    /// 後続workflowの定義がdefault branch上に存在するかを制約する．
+    pub workflow_present: Option<bool>,
+    /// runs-onから確定するOSと矛盾しないことを検査する．
+    pub runner_os: Option<String>,
+}
+
+impl ModelInput {
+    pub fn diagnostic(&mut self, code: &str, source: &str, message: &str) {
+        // 同じ警告が多数の候補から出ても，内容と位置が同じなら1件にまとめる．
+        if !self
+            .diagnostics
+            .iter()
+            .any(|d| d.code == code && d.source == source && d.message == message)
+        {
+            self.diagnostics.push(Diagnostic {
+                code: code.into(),
+                source: source.into(),
+                message: message.into(),
+            });
+        }
+    }
+}
+
+/// 研究用の有限入力内容．checkout後のfile在庫・内容を明示条件で制約する．
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileRestriction {
+    pub run: String,
+    pub path: String,
+    pub contents: Vec<String>,
+}

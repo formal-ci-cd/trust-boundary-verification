@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "references": {
+    "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/restore/action.yml",
+      "metadataSha256": "61905d8302128bb10c34397b7147058ade82ce2b85816b1531f31d65f3918c56",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache/restore@v4": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/restore/action.yml",
+      "metadataSha256": "61905d8302128bb10c34397b7147058ade82ce2b85816b1531f31d65f3918c56",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/save/action.yml",
+      "metadataSha256": "9f3f665720a6cfc4d47b7994e316ab5b12b39a5b0a2dea5d179baa012e50f46a",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache/save@v4": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/save/action.yml",
+      "metadataSha256": "9f3f665720a6cfc4d47b7994e316ab5b12b39a5b0a2dea5d179baa012e50f46a",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809": {
+      "revision": "0400d5f644dc74513175e3cd8d07132dd4860809",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0400d5f644dc74513175e3cd8d07132dd4860809/action.yml",
+      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+      "source": "https://github.com/actions/cache/tree/0400d5f644dc74513175e3cd8d07132dd4860809/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09"
+      },
+      "reviewed": "2026-11-25",
+      "scope": "bounded cache effects; toolkit 4.0.5 differs in archive size limits and reservation/finalization diagnostics outside the model"
+    },
+    "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/action.yml",
+      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache@v4": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/action.yml",
+      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/checkout@11d5960a326750d5838078e36cf38b85af677262": {
+      "revision": "11d5960a326750d5838078e36cf38b85af677262",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+        "fork-checkout-opt-in"
+      ],
+      "defaults": {
+        "repository": "${{ github.repository }}",
+        "token": "${{ github.token }}",
+        "ssh-strict": true,
+        "ssh-user": "git",
+        "persist-credentials": true,
+        "clean": true,
+        "filter": null,
+        "sparse-checkout": null,
+        "sparse-checkout-cone-mode": true,
+        "fetch-depth": 1,
+        "fetch-tags": false,
+        "show-progress": true,
+        "lfs": false,
+        "submodules": false,
+        "set-safe-directory": true,
+        "allow-unsafe-pr-checkout": false
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/checkout/11d5960a326750d5838078e36cf38b85af677262/action.yml",
+      "metadataSha256": "6188f6991491ed38977347cdaad0b0cd921a6d6232892363c91f433c22954f4f",
+      "source": "https://github.com/actions/checkout/tree/11d5960a326750d5838078e36cf38b85af677262/src",
+      "sourceFiles": {
+        "src/input-helper.ts": "0bcab16b2b550f1b92c6176b5f842500febee3ae8c8051cb62a95264d40db0af",
+        "src/unsafe-pr-checkout-helper.ts": "2a85a505501aa1dc748affb48f45c8eae98315774532ef3f2e49e91b45cf6906"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/checkout@v4": {
+      "revision": "11d5960a326750d5838078e36cf38b85af677262",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+        "fork-checkout-opt-in"
+      ],
+      "defaults": {
+        "repository": "${{ github.repository }}",
+        "token": "${{ github.token }}",
+        "ssh-strict": true,
+        "ssh-user": "git",
+        "persist-credentials": true,
+        "clean": true,
+        "filter": null,
+        "sparse-checkout": null,
+        "sparse-checkout-cone-mode": true,
+        "fetch-depth": 1,
+        "fetch-tags": false,
+        "show-progress": true,
+        "lfs": false,
+        "submodules": false,
+        "set-safe-directory": true,
+        "allow-unsafe-pr-checkout": false
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/checkout/11d5960a326750d5838078e36cf38b85af677262/action.yml",
+      "metadataSha256": "6188f6991491ed38977347cdaad0b0cd921a6d6232892363c91f433c22954f4f",
+      "source": "https://github.com/actions/checkout/tree/11d5960a326750d5838078e36cf38b85af677262/src",
+      "sourceFiles": {
+        "src/input-helper.ts": "0bcab16b2b550f1b92c6176b5f842500febee3ae8c8051cb62a95264d40db0af",
+        "src/unsafe-pr-checkout-helper.ts": "2a85a505501aa1dc748affb48f45c8eae98315774532ef3f2e49e91b45cf6906"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093": {
+      "revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/d3f86a106a0bac45b974a628896c90dbdf5c8093/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/d3f86a106a0bac45b974a628896c90dbdf5c8093/src",
+      "sourceFiles": {
+        "src/download-artifact.ts": "1c67eb1bb4f77a462522341189f433422c4d35a6999d0dea2a1846e6edfedd80"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/download-artifact@v4": {
+      "revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/d3f86a106a0bac45b974a628896c90dbdf5c8093/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/d3f86a106a0bac45b974a628896c90dbdf5c8093/src",
+      "sourceFiles": {
+        "src/download-artifact.ts": "1c67eb1bb4f77a462522341189f433422c4d35a6999d0dea2a1846e6edfedd80"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02": {
+      "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/ea165f8d65b6e75b540449e92b4886f43607fa02/action.yml",
+      "metadataSha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+      "source": "https://github.com/actions/upload-artifact/tree/ea165f8d65b6e75b540449e92b4886f43607fa02/src",
+      "sourceFiles": {
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/upload-artifact@v4": {
+      "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "major": 4,
+      "runtime": "node20",
+      "features": [],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/ea165f8d65b6e75b540449e92b4886f43607fa02/action.yml",
+      "metadataSha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+      "source": "https://github.com/actions/upload-artifact/tree/ea165f8d65b6e75b540449e92b4886f43607fa02/src",
+      "sourceFiles": {
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    }
+  }
+}

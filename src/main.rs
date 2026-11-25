@@ -1,0 +1,243 @@
+//! CLIの入力検査とfile保存を担当する．変換規則はlibraryへ分離する．
+//! compileはYAMLと条件からSMV/manifestを保存し，verifyは生成済みSMVから検証logを保存する．
+// 条件判定と値の取出しを分けて読めるよう，入れ子のifを許す．
+#![allow(clippy::collapsible_if)]
+use std::{
+    env,
+    fs::{self, OpenOptions},
+    io::Write,
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
+use workflow_smv::{
+    compiler, conditional,
+    ir::{Restrictions, RunRestriction},
+    parser, verification,
+};
+fn boolean(s: &str) -> Result<bool, String> {
+    // 文字列falseを「空ではないのでtrue」と扱わず，指定されたBooleanとして厳密に読む．
+    match s {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err(format!("true/falseで指定してください: {s}")),
+    }
+}
+fn save(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    // 出力先の親だけを作成する．既存の検証結果を削除する処理は行わない．
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+    }
+    // create_newは既存fileもsymlinkも上書きせず，事前確認との時間差による上書きを防ぐ．
+    let mut f = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    f.write_all(bytes).map_err(|e| e.to_string())
+}
+fn main() -> ExitCode {
+    // 入力不正や検証失敗は非0で終了し，正常終了と区別する．
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("エラー: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+/// 引数を変換用と検証用に分け，不正入力・I/O失敗を呼出し元へ返す．
+fn run() -> Result<(), String> {
+    // 実行ファイル名を除く引数を配列へ集め，compileとverifyの入口を選ぶ．
+    let args: Vec<_> = env::args().skip(1).collect();
+    if args.is_empty() || args[0] == "--help" {
+        println!(
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+        );
+        return Ok(());
+    }
+    if args[0] == "verify" {
+        // verifyは生成済みSMVを入力とし，YAMLの解析をやり直さない．
+        let model = PathBuf::from(args.get(1).ok_or("SMVのpathが必要です")?);
+        let mut log = None;
+        // NuSMVの既定上限は300秒とし，--timeoutで秒数を指定できるようにする．
+        let mut timeout = 300;
+        let mut condition = None;
+        let mut i = 2;
+        // オプション名と次の値を1組ずつ読み，値が欠けていればエラーを返す．
+        while i < args.len() {
+            let value = args.get(i + 1).ok_or("オプションの値が必要です")?;
+            match args[i].as_str() {
+                "--log" => log = Some(PathBuf::from(value)),
+                // 条件の完全名を受け，通常検証の代わりにtrue/falseの両側検査へ進める．
+                "--condition" => condition = Some(value.clone()),
+                "--timeout" => {
+                    timeout = value
+                        .parse::<u64>()
+                        .map_err(|_| "timeoutは秒数を指定してください")?
+                }
+                _ => return Err(format!("未知の引数: {}", args[i])),
+            }
+            i += 2;
+        }
+        if timeout == 0 {
+            return Err("timeoutは1秒以上にしてください".into());
+        }
+        let log = log.ok_or("--logが必要です")?;
+        if let Some(condition) = condition {
+            let report = conditional::verify_condition(&model, &log, timeout, &condition)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+            );
+            if report
+                .checks
+                .iter()
+                .any(|c| !c.result.status.starts_with("completed-"))
+            {
+                return Err("条件別の検査が未完了または初期集合が空です".into());
+            }
+            return Ok(());
+        }
+        let result = verification::verify(&model, &log, timeout)?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
+        );
+        if !result.status.starts_with("completed-") {
+            return Err(result.status);
+        }
+        return Ok(());
+    }
+    if args[0] != "compile" {
+        return Err("compileまたはverifyを指定してください".into());
+    }
+    let (mut inputs, mut output, mut scenario) = (vec![], None, None);
+    // run指定がなければ最初の入力run0を制約する．他runの条件を暗黙に一緒に固定しない．
+    let mut cli = RunRestriction {
+        run: "run0".into(),
+        ..Default::default()
+    };
+    let mut restrictions = Restrictions::default();
+    let mut cli_used = false;
+    let mut i = 1;
+    while i < args.len() {
+        // オプションでない引数はYAMLの入力pathとして順番を保持する．
+        if !args[i].starts_with('-') {
+            inputs.push(PathBuf::from(&args[i]));
+            i += 1;
+            continue;
+        }
+        let value = args.get(i + 1).ok_or("オプションの値が必要です")?;
+        match args[i].as_str() {
+            "--output" => output = Some(PathBuf::from(value)),
+            // 部分条件JSONのpathを受け取る．この時点ではSMVを書き換えない．
+            "--scenario" => scenario = Some(PathBuf::from(value)),
+            "--run" => cli.run = value.clone(),
+            // --runで選んだrunの宣言event候補を制約する．
+            "--event" => {
+                cli.event = Some(value.clone());
+                cli_used = true
+            }
+            // eventに対応するactivity候補を，指定値へ制限する．
+            "--activity" => {
+                cli.activity = Some(value.clone());
+                cli_used = true
+            }
+            // true/falseを厳密に読み，forkとeventの整合性はcompilerで検査する．
+            "--fork" => {
+                cli.fork = Some(boolean(value)?);
+                cli_used = true
+            }
+            // PR baseまたはrunのbranch条件を制約する．全runを同じbranchにする指定ではない．
+            "--base-branch" => {
+                cli.base_branch = Some(value.clone());
+                cli_used = true
+            }
+            // PR headとworkflow_runの上流branchの候補を制約する．
+            "--head-branch" => {
+                cli.head_branch = Some(value.clone());
+                cli_used = true
+            }
+            // repositoryで共有するdefault branchを制約する．他runの指定と矛盾すれば拒否する．
+            "--default-branch" => {
+                cli.default_branch = Some(value.clone());
+                cli_used = true
+            }
+            // 後続workflowがdefault branch上に存在するかを制約する．
+            "--workflow-present" => {
+                cli.workflow_present = Some(boolean(value)?);
+                cli_used = true
+            }
+            "--runner-os" => {
+                cli.runner_os = Some(value.clone());
+                cli_used = true
+            }
+            // YAMLのpermissionsが未指定の場合に参照する，共有のrepository既定値を制約する．
+            "--repository-default-write" => {
+                restrictions.repository_default_write = Some(boolean(value)?)
+            }
+            // fork PRへのwrite token提供設定を制約する．
+            "--send-write-tokens" => restrictions.send_write_tokens = Some(boolean(value)?),
+            "--operation-outcome" => restrictions.operation_outcome = Some(boolean(value)?),
+            // 履歴版のCache規則か現行mode規則かを選び，異なる時期の仮定を混ぜない．
+            "--cache-policy" => restrictions.cache_policy = Some(value.clone()),
+            _ => return Err(format!("未知の引数: {}", args[i])),
+        }
+        i += 2;
+    }
+    if let Some(path) = scenario {
+        // scenarioの未知キーはdeny_unknown_fieldsで拒否し，誤字を無視した解析を避ける．
+        let loaded: Restrictions =
+            serde_json::from_str(&fs::read_to_string(&path).map_err(|e| e.to_string())?)
+                .map_err(|e| format!("scenario: {e}"))?;
+        // JSONとCLIの競合は，暗黙の優先順位で上書きせず入力エラーにする．
+        if (loaded.repository_default_write.is_some()
+            && restrictions.repository_default_write.is_some())
+            || (loaded.send_write_tokens.is_some() && restrictions.send_write_tokens.is_some())
+            || (loaded.operation_outcome.is_some() && restrictions.operation_outcome.is_some())
+        {
+            return Err("JSONとCLIのrepository/成否条件が重複しています".into());
+        }
+        if loaded.cache_policy.is_some() && restrictions.cache_policy.is_some() {
+            return Err("JSONとCLIのcache_policyが重複しています".into());
+        }
+        restrictions.cache_policy = restrictions.cache_policy.or(loaded.cache_policy);
+        restrictions.repository_default_write = restrictions
+            .repository_default_write
+            .or(loaded.repository_default_write);
+        restrictions.send_write_tokens =
+            restrictions.send_write_tokens.or(loaded.send_write_tokens);
+        restrictions.operation_outcome =
+            restrictions.operation_outcome.or(loaded.operation_outcome);
+        restrictions.files = loaded.files;
+        restrictions.runs = loaded.runs;
+    }
+    // 実際にrun条件が指定された場合だけ追加し，空のrun指定でJSON条件を上書きしない．
+    if cli_used {
+        restrictions.runs.push(cli);
+    }
+    let output = output.ok_or("--outputが必要です")?;
+    // SMVの隣に同名.map.jsonを置き，検証時に条件・診断・元YAMLの対応を読めるようにする．
+    let map = PathBuf::from(format!("{}.map.json", output.display()));
+    for p in [&output, &map] {
+        if fs::symlink_metadata(p).is_ok() {
+            return Err(format!("出力先が既に存在します: {}", p.display()));
+        }
+    }
+    // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
+    let compiled = compiler::compile(parser::parse_workflows(&inputs)?, restrictions)?;
+    let manifest = serde_json::to_vec_pretty(&compiled.manifest).map_err(|e| e.to_string())?;
+    // 両方の生成が成功した後に新規保存し，I/O失敗も?で正常終了へ紛れ込ませない．
+    save(&map, &manifest)?;
+    save(&output, compiled.smv.as_bytes())?;
+    println!(
+        "SMV: {}\nIR・条件・診断: {}\n主判定: {}\n範囲: {}",
+        output.display(),
+        map.display(),
+        compiled.manifest.primary_property,
+        compiled.manifest.verdict
+    );
+    Ok(())
+}

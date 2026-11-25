@@ -1,0 +1,2341 @@
+//! IRを有限状態のSMVへ変換する．実行条件・scheduler・file・共有物を同じモデルへ接続する．
+//! Python版の呼出しや到達性の事前計算は行わず，未対応範囲をmanifestへ記録する．
+//! 入力はModelInputと部分条件，出力はSMV文字列とmanifestであり，検証プロセスは起動しない．
+//! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
+mod programs;
+mod snapshots;
+use crate::{
+    cache,
+    expression::{self, Expr},
+    filters,
+    ir::*,
+    smv::{TransitionSystem, and, atom, not, or},
+};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet};
+
+const PR_DRAFT: &str = "github.event.pull_request.draft";
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ExternalCondition {
+    // 条件名はevent/forkなどの意味上の名前であり，SMV上の記号とは分けて保持する．
+    pub name: String,
+    pub symbol: String,
+    // 実行前に選び得る値の有限集合．complete=falseなら実環境全体を網羅した集合ではない．
+    pub domain: Vec<String>,
+    // repository共有の条件か，run固有の条件かを復号時に区別する．
+    pub owner: String,
+    pub complete: bool,
+}
+#[derive(Debug, Clone, Serialize)]
+pub struct SharedObject {
+    pub id: String,
+    // 保存元jobの添字を保持し，nameが同じでも別runのobjectを混ぜない．
+    pub job: usize,
+    pub step: usize,
+    pub name: String,
+    pub path: String,
+    pub cache: bool,
+    // 明示versionの同値性ラベル．Noneでは有限同値類を探索する．
+    pub version: Option<String>,
+    // combined Cacheの保存を通常step終了と分離し，post hookで実行するかを示す．
+    pub post: bool,
+    pub include_hidden_files: bool,
+}
+#[derive(Debug, Clone, Serialize)]
+pub struct MemberSnapshot {
+    pub object: String,
+    pub relative_path: String,
+    pub presence: String,
+    pub origin: String,
+    pub source_file: Option<String>,
+}
+#[derive(Serialize)]
+pub struct Manifest {
+    pub members: Vec<MemberSnapshot>,
+    pub schema_version: u32,
+    pub analysis_mode: String,
+    pub primary_property: String,
+    pub ir: ModelInput,
+    pub external_conditions: Vec<ExternalCondition>,
+    pub objects: Vec<SharedObject>,
+    pub variables: BTreeMap<String, crate::smv::Variable>,
+    pub properties: BTreeMap<String, String>,
+    pub coverage: Vec<String>,
+    pub verdict: String,
+    pub cache_policy: String,
+}
+pub struct Compiled {
+    pub smv: String,
+    pub manifest: Manifest,
+}
+struct Compiler {
+    input: ModelInput,
+    restrictions: Restrictions,
+    ts: TransitionSystem,
+    conditions: Vec<ExternalCondition>,
+    objects: Vec<SharedObject>,
+    members: Vec<MemberSnapshot>,
+    // 辞書のキーをjob添字とpathの組にし，同じjobの繰返し参照を同じ状態変数へ結び付ける．
+    files: BTreeMap<(usize, String), String>,
+    up: Vec<Option<usize>>,
+    /// envやsteps contextを解決する際に，現在処理中のstepを示す．job ifではNoneとする．
+    evaluating_step: Option<usize>,
+    scalars: BTreeSet<String>,
+    slots: BTreeMap<(usize, usize, String), String>,
+    dynamic_env: BTreeMap<(usize, String), String>,
+    serial: usize,
+    track_contents: bool,
+    track_digests: bool,
+}
+fn b(value: bool) -> String {
+    if value { "TRUE" } else { "FALSE" }.into()
+}
+fn pc(j: usize) -> String {
+    format!("pc_j{j}")
+}
+fn finished(j: usize) -> String {
+    format!("{} in {{done, failed, skipped, cancelled}}", pc(j))
+}
+
+pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled, String> {
+    // 有限状態モデルの上限を検査し，超過分のjob/stepを黙って切り捨てない．
+    if input.jobs.len() > 32 || input.jobs.iter().any(|j| j.steps.len() > 64) {
+        return Err("job数32，job当たりstep数64の上限を超えました".into());
+    }
+    // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
+    let mut c = Compiler {
+        up: vec![None; input.workflows.len()],
+        input,
+        restrictions,
+        ts: TransitionSystem::default(),
+        conditions: vec![],
+        objects: vec![],
+        members: vec![],
+        files: BTreeMap::new(),
+        evaluating_step: None,
+        scalars: BTreeSet::new(),
+        slots: BTreeMap::new(),
+        dynamic_env: BTreeMap::new(),
+        serial: 0,
+        track_contents: false,
+        track_digests: false,
+    };
+    // 先に変数と条件を宣言する．入力矛盾が見つかれば?で生成を中断する．
+    c.ts.constants
+        .extend(["success", "failure", "cancelled", "skipped", "pending"].map(atom));
+    c.prepare_scalars()?;
+    c.prepare()?;
+    c.check_bounded_concurrency();
+    // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
+    c.transitions()?;
+    // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
+    let smv = c.ts.render();
+    let diagnostics = c
+        .input
+        .diagnostics
+        .iter()
+        .any(|d| d.code != "NoModeledSharedObject");
+    let no_objects = c.objects.is_empty();
+    // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
+    let manifest = Manifest {
+        schema_version: 2,
+        analysis_mode: "official-shared-state".into(),
+        primary_property: "no_possible_privileged_untrusted_use".into(),
+        // 元のIRと記号表を両方残し，反例からYAMLの操作へ戻れるようにする．
+        ir: c.input,
+        external_conditions: c.conditions,
+        objects: c.objects,
+        members:c.members,
+        variables: c.ts.variables,
+        properties: c.ts.properties,
+        // 機能の未対応がある場合は，後のCTLがtrueでもcoverageの不足を消さない．
+        verdict: if diagnostics { "unknown-coverage" } else if no_objects {"no-modeled-shared-object"} else { "finite-model-only" }.into(),
+        cache_policy: c.restrictions.cache_policy.unwrap_or("github-current-2026-11-14".into()),
+        coverage: vec![
+            "最初のworkflowは宣言triggerに整合する実行が開始済みであり，paths/paths-ignoreの起動判定は既に満たされたと仮定する".into(),
+            "入力workflowごとに有限な1 runだけを含める．concurrencyは入力run間の非競合を確認し，競合候補がある場合は診断する．外部の同時runは含めない".into(),
+            "入力した有限runが保存する公式Artifact/Cacheだけを対象とし，既存のremote objectは含めない".into(),
+            "PR生成過程の未信頼性を追い，攻撃成功・権限操作の成功は判定しない".into(),
+            "branchはYAMLのliteralと代表値であり，自由文字列全体の網羅性は保証しない".into(),
+            "未知プログラムのfile変更と読取りは可能性であり，実行した事実ではない".into(),
+            "取消はstep境界でのjob単位の外部中断を過大近似する．concurrency groupとShell途中の取消は厳密には再現しない".into(),
+            "fairnessは付けずidle遷移を許す．検査はAG !Pの反例による存在到達性".into(),
+        ],
+    };
+    Ok(Compiled { smv, manifest })
+}
+impl Compiler {
+    /// 文字列候補をSMVの列挙型へ変換し，外部条件名との対応を保存する．
+    fn condition(
+        &mut self,
+        name: &str,
+        symbol: String,
+        domain: Vec<String>,
+        owner: String,
+        complete: bool,
+    ) {
+        // domain内の文字列をSMV用の記号へ変換し，列挙型の候補列を作る．
+        let values = domain
+            .iter()
+            .map(|v| atom(v))
+            .collect::<Vec<_>>()
+            .join(", ");
+        self.ts.frozen(&symbol, &format!("{{{values}}}"), &owner);
+        // 元の条件名とSMV記号を対応付け，反例の値を人間向けの名前へ復号できるようにする．
+        self.conditions.push(ExternalCondition {
+            name: name.into(),
+            symbol,
+            domain,
+            owner,
+            complete,
+        });
+    }
+    /// 実行中に変わらないBooleanを宣言し，明示値があれば初期条件で制限する．
+    fn boolean_condition(&mut self, name: &str, symbol: &str, value: Option<bool>, owner: &str) {
+        self.ts.frozen(symbol, "boolean", owner);
+        // 条件を指定した場合だけINITで固定する．省略時はdomain全体を初期候補として残す．
+        if let Some(v) = value {
+            self.ts.initial.push(format!("{symbol} = {}", b(v)));
+        }
+        self.conditions.push(ExternalCondition {
+            name: name.into(),
+            symbol: symbol.into(),
+            domain: vec!["false".into(), "true".into()],
+            owner: owner.into(),
+            complete: true,
+        });
+    }
+    /// 入力順のrun IDまたはworkflow名に一致する部分条件を取り出す．
+    fn restrict(&self, r: usize) -> RunRestriction {
+        let mut result = RunRestriction::default();
+        for item in &self.restrictions.runs {
+            if item.run == format!("run{r}") || item.run == self.input.workflows[r].name {
+                // 同じrunの指定はprepareで重複検査するため，上書きによる矛盾隠しは起こさない．
+                result = item.clone();
+            }
+        }
+        result
+    }
+    /// 条件の矛盾を調べ，すべてのrun・job・file・objectの状態変数を先に宣言する．
+    fn prepare(&mut self) -> Result<(), String> {
+        if self
+            .restrictions
+            .cache_policy
+            .as_ref()
+            .is_some_and(|p| p != "github-current-2026-11-14" && p != "github-historical-2025")
+        {
+            return Err("未対応cache_policyです".into());
+        }
+        if self.restrictions.cache_policy.as_deref() == Some("github-historical-2025")
+            && self.input.jobs.iter().any(|j| j.cache_mode.is_some())
+        {
+            return Err("historical政策にcache-modeは適用できません".into());
+        }
+        // 同じrunがIDとworkflow名の両方で二重指定される場合も検出するため，解決後の添字を記録する．
+        let mut targets = BTreeSet::new();
+        for item in &self.restrictions.runs {
+            let found: Vec<_> = self
+                .input
+                .workflows
+                .iter()
+                .enumerate()
+                .filter(|(_, w)| w.id == item.run || w.name == item.run)
+                .collect();
+            // 指定先が存在しない場合も，workflow名が重複して曖昧な場合も入力エラーにする．
+            if found.len() != 1 {
+                return Err(format!("run指定が未定義または曖昧です: {}", item.run));
+            }
+            if !targets.insert(found[0].0) {
+                return Err(format!("同じrunへの条件指定が重複しています: {}", item.run));
+            }
+        }
+        self.boolean_condition(
+            "repository_default_write",
+            "repository_default_write",
+            self.restrictions.repository_default_write,
+            "repository",
+        );
+        self.boolean_condition(
+            "send_write_tokens",
+            "send_write_tokens",
+            self.restrictions.send_write_tokens,
+            "repository",
+        );
+        self.ts
+            .input("actor", &format!("0..{}", self.input.jobs.len()));
+        // 操作の成否は各遷移で選ぶ入力にし，実行全体の固定条件と混ぜない．
+        self.ts.input("operation_success", "boolean");
+        self.ts.frozen(
+            "event_literals",
+            &format!(
+                "{{{}}}",
+                [
+                    "push",
+                    "pull_request",
+                    "pull_request_target",
+                    "workflow_run",
+                    "workflow_dispatch"
+                ]
+                .map(atom)
+                .join(", ")
+            ),
+            "イベント比較で使う定数の宣言",
+        );
+        self.ts.frozen(
+            "conclusion_literals",
+            &format!("{{{}, {}}}", atom("success"), atom("failure")),
+            "workflow conclusion values",
+        );
+        // 転送・利用の各段階を別の履歴とし，downloadしただけで利用済みと判定しない．
+        for name in [
+            "transfer",
+            "untrusted_saved",
+            "untrusted_transfer",
+            "privileged_untrusted_download",
+            "untrusted_use",
+            "privileged_untrusted_use",
+            "possible_privileged_untrusted_use",
+        ] {
+            self.ts.boolean(name, false, "property history");
+            self.ts
+                .properties
+                .insert(format!("no_{name}"), format!("AG !{name}"));
+        }
+        // repositoryのdefault branchを全runで共有し，後続filterのliteralも候補へ含める．
+        let mut repository_branches: BTreeSet<String> =
+            BTreeSet::from(["main".into(), "release".into(), "__other_branch__".into()]);
+        for w in &self.input.workflows {
+            for t in &w.triggers {
+                for v in &t.branches {
+                    if let Some(example) = filters::representative(v) {
+                        repository_branches.insert(example);
+                    }
+                }
+            }
+        }
+        // 同じリポジトリのdefault branchを，runごとに矛盾する値へ固定していないか確認する．
+        // onのfilterだけでなく，ifに現れるbranch literalも有限候補へ含める．
+        for job in &self.input.jobs {
+            repository_branches.extend(expression::branch_literals(&expression::parse(
+                &job.condition,
+            )));
+            for step in &job.steps {
+                repository_branches.extend(expression::branch_literals(&expression::parse(
+                    &step.condition,
+                )));
+            }
+        }
+        let default_values: BTreeSet<_> = self
+            .restrictions
+            .runs
+            .iter()
+            .filter_map(|r| r.default_branch.as_ref())
+            .collect();
+        if default_values.len() > 1 {
+            return Err("同じrepositoryのdefault_branch指定が矛盾しています".into());
+        }
+        for fixed in &self.restrictions.runs {
+            for v in [
+                &fixed.base_branch,
+                &fixed.head_branch,
+                &fixed.default_branch,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                repository_branches.insert(v.clone());
+            }
+        }
+        self.condition(
+            "default_branch",
+            "repository_default_branch".into(),
+            repository_branches.iter().cloned().collect(),
+            "repository".into(),
+            false,
+        );
+        for r in 0..self.input.workflows.len() {
+            let w = self.input.workflows[r].clone();
+            let fixed = self.restrict(r);
+            if r == 0 && fixed.workflow_present == Some(false) {
+                return Err(
+                    "最初のworkflowは開始済みなのでworkflow_present=falseは矛盾します".into(),
+                );
+            }
+            if fixed.event.as_deref() == Some("push")
+                && fixed.base_branch.is_some()
+                && fixed.head_branch.is_some()
+                && fixed.base_branch != fixed.head_branch
+            {
+                return Err(format!(
+                    "run{r}: pushのhead/base branch指定が矛盾しています"
+                ));
+            }
+            self.ts.frozen(
+                &format!("pr_scope_r{r}"),
+                &format!("{{{}}}", atom(&format!("pr-scope-run{r}"))),
+                "PR cache scope",
+            );
+            let events: Vec<_> = w.triggers.iter().map(|t| t.event.clone()).collect();
+            // 明示eventは宣言されたonの候補と照合し，未宣言eventの空モデルを作らない．
+            if let Some(e) = &fixed.event {
+                if !events.contains(e) {
+                    return Err(format!("run{r}: 未宣言event {e}"));
+                }
+            }
+            self.condition(
+                "event",
+                format!("event_r{r}"),
+                events.clone(),
+                w.id.clone(),
+                true,
+            );
+            if let Some(e) = &fixed.event {
+                self.ts.initial.push(format!("event_r{r} = {}", atom(e)));
+            }
+            self.boolean_condition("fork", &format!("fork_r{r}"), fixed.fork, &w.id);
+            // forkという条件が成立し得るのはPR系イベントの場合だけとし，pushとの不正な組合せを除く．
+            let pr = or([
+                format!("event_r{r} = {}", atom("pull_request")),
+                format!("event_r{r} = {}", atom("pull_request_target")),
+            ]);
+            self.ts.initial.push(format!("fork_r{r} -> {pr}"));
+            if fixed.fork == Some(true)
+                && !events
+                    .iter()
+                    .any(|e| ["pull_request", "pull_request_target"].contains(&e.as_str()))
+            {
+                return Err(format!("run{r}: fork=trueが宣言eventと矛盾しています"));
+            }
+            if fixed.fork == Some(true)
+                && fixed
+                    .event
+                    .as_ref()
+                    .is_some_and(|e| !["pull_request", "pull_request_target"].contains(&e.as_str()))
+            {
+                return Err(format!("run{r}: fork=trueとeventが矛盾しています"));
+            }
+            // 共有候補をrunごとにコピーし，明示branchやfilterに必要な値を追加する．
+            let mut branches = repository_branches.clone();
+            for trigger in &w.triggers {
+                for branch in &trigger.branches {
+                    if filters::representative(branch).is_none() {
+                        self.input.diagnostic(
+                            "branch-pattern",
+                            &w.source,
+                            "このbranch globは未対応のため，filter成否を未知条件として保持する",
+                        );
+                    }
+                }
+            }
+            for v in [
+                &fixed.base_branch,
+                &fixed.head_branch,
+                &fixed.default_branch,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                branches.insert(v.clone());
+            }
+            // base/head/defaultを別の条件として保持し，その後のINITで共有関係を制約する．
+            for (name, value) in [
+                ("base_branch", &fixed.base_branch),
+                ("head_branch", &fixed.head_branch),
+                ("default_branch", &fixed.default_branch),
+            ] {
+                let symbol = format!("{name}_r{r}");
+                self.condition(
+                    name,
+                    symbol.clone(),
+                    branches.iter().cloned().collect(),
+                    w.id.clone(),
+                    false,
+                );
+                if let Some(v) = value {
+                    self.ts.initial.push(format!("{symbol} = {}", atom(v)));
+                }
+            }
+            self.ts
+                .initial
+                .push(format!("default_branch_r{r} = repository_default_branch"));
+            self.ts.initial.push(format!(
+                "event_r{r} = {} -> head_branch_r{r} = base_branch_r{r}",
+                atom("push")
+            ));
+            self.ts.initial.push(format!(
+                "event_r{r} = {} -> base_branch_r{r} = default_branch_r{r}",
+                atom("workflow_run")
+            ));
+            self.boolean_condition(
+                "workflow_present",
+                &format!("workflow_present_r{r}"),
+                if r == 0 {
+                    Some(true)
+                } else {
+                    fixed.workflow_present
+                },
+                &w.id,
+            );
+            // 宣言eventに対応するactivity候補を集める．eventと独立な自由文字列にはしない．
+            let mut activities = BTreeSet::new();
+            for trigger in &w.triggers {
+                let a: Vec<String> = if !trigger.activities.is_empty() {
+                    trigger.activities.clone()
+                } else {
+                    match trigger.event.as_str() {
+                        "pull_request" | "pull_request_target" => {
+                            vec!["opened".into(), "synchronize".into(), "reopened".into()]
+                        }
+                        "workflow_run" => vec!["completed".into()],
+                        _ => vec!["none".into()],
+                    }
+                };
+                activities.extend(a);
+                if ![
+                    "push",
+                    "pull_request",
+                    "pull_request_target",
+                    "workflow_run",
+                    "workflow_dispatch",
+                ]
+                .contains(&trigger.event.as_str())
+                {
+                    self.input.diagnostic(
+                        "event-semantics",
+                        &w.source,
+                        &format!("{}の詳細意味論は未移植", trigger.event),
+                    );
+                }
+            }
+            if let Some(v) = &fixed.activity {
+                if !activities.contains(v) {
+                    return Err(format!("run{r}: activityが宣言と矛盾しています: {v}"));
+                }
+            }
+            self.condition(
+                "activity",
+                format!("activity_r{r}"),
+                activities.into_iter().collect(),
+                w.id.clone(),
+                true,
+            );
+            if let Some(v) = &fixed.activity {
+                self.ts.initial.push(format!("activity_r{r} = {}", atom(v)));
+            }
+            // eventとactivityの合法な組をORでまとめ，候補同士の相関をINITへ残す．
+            if let (Some(event), Some(activity)) = (&fixed.event, &fixed.activity) {
+                if let Some(t) = w.triggers.iter().find(|t| t.event == *event) {
+                    let allowed = if !t.activities.is_empty() {
+                        t.activities.clone()
+                    } else {
+                        match event.as_str() {
+                            "pull_request" | "pull_request_target" => {
+                                vec!["opened".into(), "synchronize".into(), "reopened".into()]
+                            }
+                            "workflow_run" => vec!["completed".into()],
+                            _ => vec!["none".into()],
+                        }
+                    };
+                    if !allowed.contains(activity) {
+                        return Err(format!("run{r}: event/activityの明示指定が矛盾しています"));
+                    }
+                }
+            }
+            let mut event_activity = vec![];
+            for t in &w.triggers {
+                let values = if !t.activities.is_empty() {
+                    t.activities.clone()
+                } else {
+                    match t.event.as_str() {
+                        "pull_request" | "pull_request_target" => {
+                            vec!["opened".into(), "synchronize".into(), "reopened".into()]
+                        }
+                        "workflow_run" => vec!["completed".into()],
+                        _ => vec!["none".into()],
+                    }
+                };
+                event_activity.push(and([
+                    format!("event_r{r} = {}", atom(&t.event)),
+                    or(values
+                        .iter()
+                        .map(|a| format!("activity_r{r} = {}", atom(a)))),
+                ]));
+            }
+            self.ts.initial.push(or(event_activity));
+            // workflow_runが指定した上流workflow名を取り出し，入力順だけで接続先を決めない．
+            let names: Vec<_> = w
+                .triggers
+                .iter()
+                .filter(|t| t.event == "workflow_run")
+                .flat_map(|t| t.upstream_names.clone())
+                .collect();
+            let sources: Vec<_> = self
+                .input
+                .workflows
+                .iter()
+                .enumerate()
+                .filter(|(i, p)| *i != r && names.contains(&p.name))
+                .map(|(i, _)| i)
+                .collect();
+            // 上流候補が1つに定まらなければ入力エラーにし，架空の接続を補わない．
+            if r == 0 && !names.is_empty() {
+                // 最初のrunは開始済みなので，過去の上流runを今回の後続runへ誤接続しない．
+                self.input.diagnostic("root-workflow-run-context",&w.source,"最初のworkflow_runの上流は開始前の外部runであり，その保存物・metadataは未モデル化");
+            } else if !names.is_empty() {
+                if sources.len() != 1 {
+                    return Err(format!("run{r}: workflow_runの上流を一意に決定できません"));
+                }
+                self.up[r] = Some(sources[0]);
+            }
+            // rootは開始済みなので，branch filterに整合する候補だけを初期状態へ残す．
+            if r == 0 {
+                if let Some(branch) = &fixed.base_branch {
+                    let possible = w
+                        .triggers
+                        .iter()
+                        .filter(|t| fixed.event.as_ref().is_none_or(|e| t.event == *e))
+                        .any(|t| filters::branch_filter(&t.branches, branch) != Some(false));
+                    if !possible {
+                        return Err(format!(
+                            "run{r}: base_branchがbranch filterと矛盾しています"
+                        ));
+                    }
+                }
+                let valid = self.trigger(r);
+                self.ts.initial.push(valid);
+            }
+        }
+        // workflow_runの循環は，永久待機による空虚な安全判定になるため拒否する．
+        // 上流参照を順にたどり，workflow_runの循環による永久待機を拒否する．
+        for r in 0..self.up.len() {
+            let mut seen = BTreeSet::new();
+            let mut cursor = Some(r);
+            while let Some(i) = cursor {
+                if !seen.insert(i) {
+                    return Err("workflow_run接続に循環があります".into());
+                }
+                cursor = self.up[i];
+            }
+        }
+        self.ts
+            .input("cancel_job", &format!("0..{}", self.input.jobs.len()));
+        self.ts
+            .constraints
+            .push("cancel_job != 0 -> actor = 0".into());
+        for j in 0..self.input.jobs.len() {
+            let job = self.input.jobs[j].clone();
+            if job.max_parallel == Some(0) {
+                return Err("matrix max-parallelは1以上です".into());
+            }
+            self.ts.boolean(&format!("cancelled_j{j}"), false, &job.id);
+            let cancellation = format!("cancel_job = {}", j + 1);
+            self.ts
+                .constraints
+                .push(format!("{cancellation} -> {}", not(&finished(j))));
+            self.ts.latch(&format!("cancelled_j{j}"), cancellation);
+            let fixed = self.restrict(job.run);
+            if fixed
+                .runner_os
+                .as_ref()
+                .is_some_and(|s| job.runner_os != "Unknown" && *s != job.runner_os)
+            {
+                return Err(format!("{}: runs-onとrunner_osが矛盾しています", job.id));
+            }
+            self.ts.frozen(
+                &format!("runner_os_j{j}"),
+                &format!("{{{}}}", atom(&job.runner_os)),
+                &job.id,
+            );
+            // 待機，各step，Cache post処理，終端状態をPCの列挙値として宣言する．
+            let positions = std::iter::once("waiting".into())
+                .chain((0..job.steps.len()).map(|i| format!("s{i}")))
+                .chain(
+                    (0..job
+                        .steps
+                        .iter()
+                        .filter(|s| {
+                            s.operations.iter().any(|op| {
+                                matches!(
+                                    op,
+                                    Operation::Cache {
+                                        save: true,
+                                        restore: true,
+                                        ..
+                                    }
+                                )
+                            })
+                        })
+                        .count())
+                        .map(|i| format!("post{i}")),
+                )
+                .chain([
+                    "done".into(),
+                    "failed".into(),
+                    "skipped".into(),
+                    "cancelled".into(),
+                ])
+                .collect::<Vec<_>>()
+                .join(", ");
+            self.ts.declare(
+                &pc(j),
+                "VAR",
+                &format!("{{{positions}}}"),
+                Some("waiting"),
+                &job.id,
+            );
+            self.ts
+                .boolean(&format!("had_failure_j{j}"), false, &job.id);
+            // enumerateでstepの添字と内容を同時に取り，状態記号と元YAMLの位置を対応付ける．
+            for (s, step) in job.steps.iter().enumerate() {
+                let domain = format!(
+                    "{{{}, {}, {}, {}}}",
+                    atom("pending"),
+                    atom("success"),
+                    atom("failure"),
+                    atom("skipped")
+                );
+                // outcomeとconclusionを別々に宣言し，失敗そのものとcontinue-on-error適用後の扱いを分ける．
+                for role in ["outcome", "conclusion"] {
+                    self.ts.declare(
+                        &format!("{role}_j{j}_s{s}"),
+                        "VAR",
+                        &domain,
+                        Some(&atom("pending")),
+                        &step.source,
+                    );
+                }
+                for operation in &step.operations {
+                    match operation {
+                        Operation::Program { program } => {
+                            if let Err(message) = self.prepare_program(j, s, program) {
+                                self.input.diagnostic(
+                                    "shell-program-domain",
+                                    &step.source,
+                                    &message,
+                                );
+                                self.input.jobs[j].steps[s].operations = vec![Operation::Opaque {
+                                    script: format!("{program:?}"),
+                                }];
+                            }
+                        }
+                        Operation::Write { path }
+                        | Operation::Remove { path }
+                        | Operation::Read { path } => {
+                            self.file(j, path);
+                        }
+                        // コピー元とコピー先を先に宣言し，後段の更新が同じfile変数を参照できるようにする．
+                        Operation::Copy { from, to } => {
+                            self.file(j, from);
+                            self.file(j, to);
+                        }
+                        Operation::Upload { name, path, .. } => {
+                            self.file(j, path);
+                            self.object(j, s, name, path, false, None, false);
+                        }
+                        Operation::Download { path, .. } => {
+                            self.file(j, path);
+                        }
+                        Operation::Cache {
+                            key,
+                            path,
+                            save,
+                            restore,
+                            ..
+                        } => {
+                            self.file(j, path);
+                            if *save {
+                                self.object(
+                                    j,
+                                    s,
+                                    key,
+                                    path,
+                                    true,
+                                    match operation {
+                                        Operation::Cache { version, .. } => version.clone(),
+                                        _ => None,
+                                    },
+                                    *restore,
+                                );
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        let cache_count = self.objects.iter().filter(|o| o.cache).count();
+        if cache_count > 0 {
+            self.ts.declare(
+                "cache_clock",
+                "VAR",
+                &format!("0..{cache_count}"),
+                Some("0"),
+                "Cache保存順",
+            );
+        }
+        let mut versions: BTreeSet<String> = self
+            .input
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .flat_map(|s| s.operations.iter())
+            .filter_map(|op| match op {
+                Operation::Cache {
+                    version: Some(v), ..
+                } => Some(atom(v)),
+                _ => None,
+            })
+            .collect();
+        let cache_operations = self
+            .input
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .filter(|s| {
+                s.operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::Cache { .. }))
+            })
+            .count();
+        for n in 0..cache_operations {
+            versions.insert(format!("version{n}"));
+        }
+        let domain = format!(
+            "{{{}}}",
+            versions.into_iter().collect::<Vec<_>>().join(", ")
+        );
+        for j in 0..self.input.jobs.len() {
+            for si in 0..self.input.jobs[j].steps.len() {
+                let step = self.input.jobs[j].steps[si].clone();
+                for op in &step.operations {
+                    if let Operation::Cache { version, .. } = op {
+                        let symbol = format!("version_j{j}_s{si}");
+                        self.ts.frozen(&symbol, &domain, &step.source);
+                        if let Some(v) = version {
+                            self.ts.initial.push(format!("{symbol} = {}", atom(v)));
+                        } else {
+                            self.input.diagnostic(
+                                "cache-version",
+                                &step.source,
+                                "version同値性は有限候補であり，サービスのhashそのものではない",
+                            );
+                        }
+                        let hit = format!("cache_hit_j{j}_s{si}");
+                        self.ts.declare(
+                            &hit,
+                            "VAR",
+                            &format!("{{{}, {}, {}}}", atom(""), atom("true"), atom("false")),
+                            Some(&atom("")),
+                            &step.source,
+                        );
+                    }
+                }
+            }
+        }
+        if self.objects.is_empty() {
+            self.input.diagnostic(
+                "NoModeledSharedObject",
+                "model",
+                "モデル内で保存可能な公式Artifact/Cache objectが宣言されていない",
+            );
+        }
+        self.prepare_members();
+        self.prepare_contents();
+        // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．
+        Ok(())
+    }
+    /// 同じjob・同じpathには同じ変数を返し，別jobのworkspaceは分離する．
+    fn file(&mut self, j: usize, path: &str) -> String {
+        // 同じjob/pathの再参照なら既存の状態変数を返し，読み書きの相関を保持する．
+        if let Some(name) = self.files.get(&(j, path.into())) {
+            return name.clone();
+        }
+        // job添字を記号へ含め，同じpathでも別jobのworkspaceは共有しない．
+        let name = format!("file_j{j}_{}", atom(path));
+        self.ts.boolean(&name, false, path);
+        self.ts.boolean(&format!("{name}_shared"), false, path);
+        self.ts.boolean(&format!("{name}_untrusted"), false, path);
+        self.files.insert((j, path.into()), name.clone());
+        name
+    }
+    // 保存元job/step，識別情報，保存方式を呼出し箇所で明示する．
+    #[allow(clippy::too_many_arguments)]
+    fn object(
+        &mut self,
+        j: usize,
+        s: usize,
+        name: &str,
+        path: &str,
+        cache: bool,
+        version: Option<String>,
+        post: bool,
+    ) {
+        // 保存操作ごとに共有物IDを割り当て，nameが一致するだけの別objectを区別する．
+        let id = format!("object_{}", self.objects.len());
+        self.ts
+            .boolean(&id, false, &self.input.jobs[j].steps[s].source);
+        self.ts.boolean(
+            &format!("{id}_untrusted"),
+            false,
+            &self.input.jobs[j].steps[s].source,
+        );
+        if post {
+            self.ts.boolean(
+                &format!("{id}_armed"),
+                false,
+                "combined Cache post-save registration",
+            );
+        }
+        if cache {
+            self.ts
+                .defines
+                .insert(format!("{id}_version"), format!("version_j{j}_s{s}"));
+            let count = self
+                .input
+                .jobs
+                .iter()
+                .flat_map(|j| j.steps.iter())
+                .filter(|s| {
+                    s.operations
+                        .iter()
+                        .any(|op| matches!(op, Operation::Cache { save: true, .. }))
+                })
+                .count();
+            self.ts.declare(
+                &format!("{id}_epoch"),
+                "VAR",
+                &format!("0..{count}"),
+                Some("0"),
+                "Cache保存時刻",
+            );
+        }
+        self.objects.push(SharedObject {
+            id,
+            job: j,
+            step: s,
+            name: name.into(),
+            path: path.into(),
+            cache,
+            version,
+            post,
+            include_hidden_files: self.input.jobs[j].steps[s].operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::Upload {
+                        include_hidden_files: true,
+                        ..
+                    }
+                )
+            }),
+        });
+    }
+    /// 同じjobの同じ未知式を共有Booleanとして保持し，未対応診断を付ける．
+    fn unknown(&mut self, j: usize, raw: &str) -> String {
+        // 同じjobの同じ未知式は同じFROZENVARへ戻し，参照するたびに抽選し直さない．
+        let name = format!("unknown_j{j}_{}", atom(raw));
+        self.ts.frozen(&name, "boolean", raw);
+        self.input.diagnostic(
+            "expression",
+            &self.input.jobs[j].id.clone(),
+            &format!("未移植式をBooleanの未知条件として保持: {raw}"),
+        );
+        name
+    }
+    /// 対応contextを，外部条件の記号または導出式へ結び付ける．
+    fn reference(&mut self, j: usize, value: &str) -> Option<String> {
+        // jobの所属runを取り出し，その実行で共有するevent・branch等を参照する．
+        let r = self.input.jobs[j].run;
+        let up = self.up[r];
+        if let Some(key) = value.strip_prefix("env.") {
+            let overrides = self
+                .evaluating_step
+                .and_then(|s| self.input.jobs[j].steps[s].env_overrides.get(key))
+                .is_some();
+            if !overrides {
+                if let Some(slot) = self.dynamic_env.get(&(j, key.into())) {
+                    return Some(slot.clone());
+                }
+            }
+            let env = self
+                .evaluating_step
+                .and_then(|s| self.input.jobs[j].steps[s].env.get(key))
+                .or(self.input.jobs[j].env.get(key))
+                .cloned();
+            if let Some(v) = env {
+                if v.contains("${{") {
+                    return None;
+                }
+                return Some(self.literal(&v));
+            }
+        }
+        if let Some(key) = value.strip_prefix("matrix.") {
+            if let Some(v) = self.input.jobs[j].matrix.get(key).cloned() {
+                return Some(self.literal(&v));
+            }
+        }
+        if let Some(rest) = value.strip_prefix("steps.") {
+            if let Some((id, key)) = rest.split_once(".outputs.") {
+                if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
+                    if let Some(slot) = self.slots.get(&(j, s, key.into())) {
+                        return Some(slot.clone());
+                    }
+                }
+                if key == "cache-hit" {
+                    if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
+                        if self.input.jobs[j].steps[s]
+                            .operations
+                            .iter()
+                            .any(|op| matches!(op, Operation::Cache { .. }))
+                        {
+                            return Some(format!("cache_hit_j{j}_s{s}"));
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(rest) = value.strip_prefix("steps.") {
+            for suffix in ["outcome", "conclusion"] {
+                if let Some(id) = rest.strip_suffix(&format!(".{suffix}")) {
+                    if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
+                        return Some(format!("{suffix}_j{j}_s{s}"));
+                    }
+                }
+            }
+        }
+        if let Some(rest) = value.strip_prefix("needs.") {
+            if let Some((id, key)) = rest.split_once(".outputs.") {
+                let owner = self.input.jobs.iter().position(|n| {
+                    n.run == r && n.id == id && self.input.jobs[j].needs.contains(&n.id)
+                });
+                if let Some(owner) = owner {
+                    if let Some(raw) = self.input.jobs[owner].outputs.get(key).cloned() {
+                        let old = self.evaluating_step.take();
+                        let result = self.string_expr(owner, &expression::parse(&raw));
+                        self.evaluating_step = old;
+                        return Some(result);
+                    }
+                }
+            }
+        }
+        match value {
+            "github.event_name" => Some(format!("event_r{r}")),
+            "github.event.pull_request.head.repo.fork" => Some(format!("fork_r{r}")),
+            "github.event.action" => Some(format!(
+                "case activity_r{r} = {} : {}; TRUE : activity_r{r}; esac",
+                atom("none"),
+                atom("")
+            )),
+            "github.base_ref" => Some(format!(
+                "case event_r{r} in {{{}, {}}} : base_branch_r{r}; TRUE : {}; esac",
+                atom("pull_request"),
+                atom("pull_request_target"),
+                atom("")
+            )),
+            "github.head_ref" => Some(format!(
+                "case event_r{r} in {{{}, {}}} : head_branch_r{r}; TRUE : {}; esac",
+                atom("pull_request"),
+                atom("pull_request_target"),
+                atom("")
+            )),
+            "github.event.repository.default_branch" => Some(format!("default_branch_r{r}")),
+            "runner.os" => Some(format!("runner_os_j{j}")),
+            "github.event.workflow_run.event"
+            | "github.event.workflow_run.head_branch"
+            | "github.event.workflow_run.conclusion"
+                if !self.input.workflows[r]
+                    .triggers
+                    .iter()
+                    .any(|trigger| trigger.event == "workflow_run") =>
+            {
+                // workflow_runイベントがなければ，payloadの欠損を既存の空文字表現へ写す．
+                Some(self.literal(""))
+            }
+            "github.event.workflow_run.event" => up.map(|u| {
+                format!(
+                    "case event_r{r} = {} : event_r{u}; TRUE : {}; esac",
+                    atom("workflow_run"),
+                    atom("")
+                )
+            }),
+            "github.event.workflow_run.head_branch" => up.map(|u| {
+                format!(
+                    "case event_r{r} = {} : head_branch_r{u}; TRUE : {}; esac",
+                    atom("workflow_run"),
+                    atom("")
+                )
+            }),
+            "github.event.workflow_run.conclusion" => up.map(|u| {
+                format!(
+                    "case event_r{r} != {} : {}; {} : {}; {} : {}; TRUE : {}; esac",
+                    atom("workflow_run"),
+                    atom(""),
+                    or(self.input.workflows[u]
+                        .jobs
+                        .iter()
+                        .map(|i| format!("{} = cancelled", pc(*i)))),
+                    atom("cancelled"),
+                    or(self.input.workflows[u]
+                        .jobs
+                        .iter()
+                        .map(|i| format!("{} = failed", pc(*i)))),
+                    atom("failure"),
+                    atom("success")
+                )
+            }),
+            _ => None,
+        }
+    }
+    fn draft_truth(&mut self, j: usize) -> String {
+        let r = self.input.jobs[j].run;
+        let workflow = &self.input.workflows[r];
+        let pr_events: Vec<_> = workflow
+            .triggers
+            .iter()
+            .filter(|trigger| {
+                matches!(
+                    trigger.event.as_str(),
+                    "pull_request" | "pull_request_target"
+                )
+            })
+            .map(|trigger| format!("event_r{r} = {}", atom(&trigger.event)))
+            .collect();
+        let draft = format!("pr_draft_r{r}");
+        if pr_events.is_empty() {
+            return b(false);
+        }
+        if !self.ts.variables.contains_key(&draft) {
+            let owner = workflow.id.clone();
+            let pr = or(pr_events);
+            // 同じrunの全jobでdraftの値を共有し，PR以外の欠損値は偽として扱う．
+            self.boolean_condition("pr_draft", &draft, None, &owner);
+            self.ts.initial.push(format!("{draft} -> {pr}"));
+            // draftを変更するactivityでは，変更後の値だけを候補にする．
+            for (activity, value) in [("converted_to_draft", true), ("ready_for_review", false)] {
+                let activity = self.literal(activity);
+                self.ts.initial.push(format!(
+                    "({pr} & activity_r{r} = {activity}) -> ({draft} = {})",
+                    b(value)
+                ));
+            }
+        }
+        draft
+    }
+    /// 式の構文木を再帰的に走査し，SMVのBoolean式または列挙値へ変換する．
+    fn expr(&mut self, j: usize, e: &Expr) -> String {
+        match e {
+            Expr::Bool(v) => b(*v),
+            Expr::Text(s) => self.literal(s),
+            Expr::Reference(s) => self.reference(j, s).unwrap_or_else(|| self.unknown(j, s)),
+            Expr::And(a, c) => {
+                let a = self.truth(j, a);
+                let c = self.truth(j, c);
+                and([a, c])
+            }
+            Expr::Or(a, c) => {
+                let a = self.truth(j, a);
+                let c = self.truth(j, c);
+                or([a, c])
+            }
+            Expr::Not(a) => not(&self.truth(j, a)),
+            Expr::Equal(a, c, eq) => {
+                // 欠損のnullとBooleanは緩い等値比較で数値になり，null == falseが成立する．
+                for (reference, literal) in [(&**a, &**c), (&**c, &**a)] {
+                    if let (Expr::Reference(name), Expr::Bool(value)) = (reference, literal) {
+                        if name == PR_DRAFT {
+                            let draft = self.draft_truth(j);
+                            return if value == eq { draft } else { not(&draft) };
+                        }
+                    }
+                }
+                if let (Expr::Reference(name), Expr::Text(value)) = (&**a, &**c) {
+                    if name == "runner.os" && self.input.jobs[j].runner_os != "Unknown" {
+                        return b(self.input.jobs[j].runner_os.eq_ignore_ascii_case(value) == *eq);
+                    }
+                    if name == "github.event_name"
+                        && !self.input.workflows[self.input.jobs[j].run]
+                            .triggers
+                            .iter()
+                            .any(|t| t.event.eq_ignore_ascii_case(value))
+                    {
+                        return b(!*eq);
+                    }
+                }
+                // 未解決contextの値をBooleanと文字列で比較せず，式全体を未知条件にする．
+                if matches!(&**a,Expr::Reference(s) if self.reference(j,s).is_none())
+                    || matches!(&**c,Expr::Reference(s) if self.reference(j,s).is_none())
+                {
+                    return self.unknown(j, &format!("{e:?}"));
+                }
+                let mut left = self.expr(j, a);
+                let mut right = self.expr(j, c);
+                let boolean = |expr: &Expr, value: &str, ts: &TransitionSystem| {
+                    matches!(
+                        expr,
+                        Expr::Bool(_)
+                            | Expr::Equal(..)
+                            | Expr::And(..)
+                            | Expr::Or(..)
+                            | Expr::Not(_)
+                            | Expr::Function(_)
+                    ) || ts
+                        .variables
+                        .get(value)
+                        .is_some_and(|v| v.domain == "boolean")
+                };
+                if !boolean(a, &left, &self.ts) && !boolean(c, &right, &self.ts) {
+                    let mut texts = self.scalars.clone();
+                    for condition in &self.conditions {
+                        texts.extend(condition.domain.clone());
+                    }
+                    for expr in [&**a, &**c] {
+                        if let Expr::Text(text) = expr {
+                            texts.insert(text.clone());
+                        }
+                    }
+                    left = self.casefold(j, &left, &texts);
+                    right = self.casefold(j, &right, &texts);
+                }
+                format!("({left} {} {right})", if *eq { "=" } else { "!=" })
+            }
+            Expr::Function(name) => match name.as_str() {
+                "always" => "TRUE".into(),
+                "success" if self.evaluating_step.is_none() => and(self.input.jobs[j]
+                    .needs
+                    .iter()
+                    .filter_map(|name| {
+                        self.input
+                            .jobs
+                            .iter()
+                            .position(|n| n.run == self.input.jobs[j].run && n.id == *name)
+                    })
+                    .map(|n| format!("{} = done", pc(n)))),
+                "failure" if self.evaluating_step.is_none() => {
+                    let mut visited = BTreeSet::new();
+                    self.ancestors(j, &mut visited);
+                    or(visited.iter().map(|n| format!("{} = failed", pc(*n))))
+                }
+                "success" => and([
+                    not(&format!("had_failure_j{j}")),
+                    not(&format!("cancelled_j{j}")),
+                ]),
+                "failure" => format!("had_failure_j{j}"),
+                "cancelled" if self.evaluating_step.is_none() => {
+                    let mut visited = BTreeSet::new();
+                    self.ancestors(j, &mut visited);
+                    or(std::iter::once(format!("cancelled_j{j}")).chain(
+                        visited
+                            .into_iter()
+                            .map(|i| format!("{} = cancelled", pc(i))),
+                    ))
+                }
+                "cancelled" => format!("cancelled_j{j}"),
+                _ => self.unknown(j, name),
+            },
+            Expr::Unsupported(s) => self.unknown(j, s),
+        }
+    }
+    /// failure()は直接needsだけでなく，その祖先jobの失敗も参照する．
+    fn ancestors(&self, j: usize, visited: &mut BTreeSet<usize>) {
+        for name in &self.input.jobs[j].needs {
+            if let Some(n) = self
+                .input
+                .jobs
+                .iter()
+                .position(|n| n.run == self.input.jobs[j].run && n.id == *name)
+            {
+                if visited.insert(n) {
+                    self.ancestors(n, visited);
+                }
+            }
+        }
+    }
+    fn literal(&mut self, value: &str) -> String {
+        let token = atom(value);
+        if !self.ts.variables.values().any(|v| {
+            v.domain
+                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .any(|v| v == token)
+        }) {
+            self.ts.constants.insert(token.clone());
+        }
+        token
+    }
+    // ifは値そのものではなくtruthinessを使う．outputの文字列"false"は空でないためtrueである．
+    // GitHub式のASCII文字列比較は大文字小文字を区別しない．Actionのname/path照合とは別の規則である．
+    fn casefold(&mut self, j: usize, value: &str, texts: &BTreeSet<String>) -> String {
+        let mut cases = Vec::new();
+        for text in texts {
+            if !text.is_ascii() {
+                self.input.diagnostic(
+                    "expression-unicode-case",
+                    &self.input.jobs[j].id.clone(),
+                    "非ASCII文字列のcase比較は完全には対応しない",
+                );
+                continue;
+            }
+            let lower = text.to_ascii_lowercase();
+            if lower != *text {
+                cases.push(format!(
+                    "({value}) = {} : {};",
+                    self.literal(text),
+                    self.literal(&lower)
+                ));
+            }
+        }
+        if cases.is_empty() {
+            value.into()
+        } else {
+            format!("case {} TRUE : {value}; esac", cases.join(" "))
+        }
+    }
+    fn truth(&mut self, j: usize, e: &Expr) -> String {
+        match e {
+            Expr::Text(s) => b(!s.is_empty()),
+            Expr::Reference(name) if name == PR_DRAFT => self.draft_truth(j),
+            Expr::Reference(_) => {
+                let value = self.expr(j, e);
+                if self
+                    .ts
+                    .variables
+                    .get(&value)
+                    .is_some_and(|v| v.domain == "boolean")
+                {
+                    value
+                } else {
+                    format!("({value}) != {}", self.literal(""))
+                }
+            }
+            _ => self.expr(j, e),
+        }
+    }
+    // command fileとenvは文字列であり，Boolean条件をSMVのenumへ明示的に変換する．
+    fn string_expr(&mut self, j: usize, e: &Expr) -> String {
+        if let Expr::And(a, c) | Expr::Or(a, c) = e {
+            let guard = self.truth(j, a);
+            let a = self.string_expr(j, a);
+            let c = self.string_expr(j, c);
+            return if matches!(e, Expr::And(..)) {
+                format!("case {guard} : {c}; TRUE : {a}; esac")
+            } else {
+                format!("case {guard} : {a}; TRUE : {c}; esac")
+            };
+        }
+        let value = self.expr(j, e);
+        let boolean = matches!(
+            e,
+            Expr::Bool(_)
+                | Expr::Equal(..)
+                | Expr::Not(_)
+                | Expr::Function(_)
+                | Expr::Unsupported(_)
+        ) || self
+            .ts
+            .variables
+            .get(&value)
+            .is_some_and(|v| v.domain == "boolean");
+        if boolean {
+            format!(
+                "case {value} : {}; TRUE : {}; esac",
+                self.literal("true"),
+                self.literal("false")
+            )
+        } else {
+            value
+        }
+    }
+    fn guard(&mut self, j: usize, raw: &str) -> String {
+        self.truth(j, &expression::parse(raw))
+    }
+    /// job→workflow→repositoryの順に権限を決め，fork PRのwrite制限を重ねる．
+    fn privilege(&self, j: usize, scope: &str) -> String {
+        let job = &self.input.jobs[j];
+        let r = job.run;
+        let workflow = &self.input.workflows[r];
+        // jobに明示permissionsがあればworkflow指定と足し合わせず，job指定で置き換える．
+        let p = job.permissions.as_ref().or(workflow.permissions.as_ref());
+        let level = match p {
+            Some(p) => p
+                .get(scope)
+                .or(p.get("*"))
+                .map(String::as_str)
+                .unwrap_or("none"),
+            None => "default",
+        };
+        let right = if scope == "any-write" {
+            match p {
+                Some(p) => b(p.values().any(|v| v == "write")),
+                None => "repository_default_write".into(),
+            }
+        } else {
+            match level {
+                "write" => "TRUE".into(),
+                "read" if scope == "actions" => "TRUE".into(),
+                // restricted既定値はcontents/packagesのreadだけであり，actions:readは自動付与しない．
+                "default" if scope == "actions" => "repository_default_write".into(),
+                "default" => "repository_default_write".into(),
+                _ => "FALSE".into(),
+            }
+        };
+        // fork PRでwrite token提供が無効なら，YAMLのwrite指定にも制限を重ねる．
+        let restricted = and([
+            format!("event_r{r} = {}", atom("pull_request")),
+            format!("fork_r{r}"),
+            not("send_write_tokens"),
+        ]);
+        // fork PRのwrite制限は読取り権限を消さないため，actions読取りの判定をwriteとは分ける．
+        if scope == "actions" {
+            right
+        } else {
+            and([right, not(&restricted)])
+        }
+    }
+    fn influence(&self, j: usize) -> String {
+        format!(
+            "event_r{} = {}",
+            self.input.jobs[j].run,
+            atom("pull_request")
+        )
+    }
+    /// 宣言イベントの候補ごとに，branch・activity・上流完了を結合する．
+    fn trigger(&mut self, r: usize) -> String {
+        let w = self.input.workflows[r].clone();
+        // 複数onイベントをそれぞれ条件式にし，どれか1つが成立すれば起動候補にする．
+        let mut guards = vec![];
+        for t in &w.triggers {
+            let mut parts = vec![format!("event_r{r} = {}", atom(&t.event))];
+            let branch_run = if t.event == "workflow_run" {
+                self.up[r].unwrap_or(r)
+            } else {
+                r
+            };
+            if !t.branches.is_empty() {
+                let name = if t.event == "workflow_run" {
+                    "head_branch"
+                } else {
+                    "base_branch"
+                };
+                let domain = self
+                    .conditions
+                    .iter()
+                    .find(|c| c.owner == format!("run{branch_run}") && c.name == name)
+                    .map(|c| c.domain.clone())
+                    .unwrap_or_default();
+                if domain
+                    .iter()
+                    .any(|v| filters::branch_filter(&t.branches, v).is_none())
+                {
+                    let unknown = format!("branch_filter_r{r}_{}", atom(&t.event));
+                    self.ts.frozen(&unknown, "boolean", "未対応branch filter");
+                    parts.push(unknown);
+                } else {
+                    parts.push(or(domain
+                        .iter()
+                        .filter(|v| filters::branch_filter(&t.branches, v) == Some(true))
+                        .map(|v| format!("{name}_r{branch_run} = {}", atom(v)))));
+                }
+            }
+            if !t.activities.is_empty() {
+                parts.push(or(t
+                    .activities
+                    .iter()
+                    .map(|a| format!("activity_r{r} = {}", atom(a)))));
+            }
+            if t.event == "workflow_run" && r != 0 {
+                // 後続workflow_runは，上流名が一致するrunの全job完了を待つ．
+                if let Some(up) = self.up[r] {
+                    if !t.upstream_names.contains(&self.input.workflows[up].name) {
+                        parts.push("FALSE".into());
+                    }
+                    parts.push(and(self.input.workflows[up]
+                        .jobs
+                        .iter()
+                        .map(|j| finished(*j))));
+                    parts.push(format!("workflow_present_r{r}"));
+                    parts.push(format!("activity_r{r} = {}", atom("completed")));
+                } else {
+                    parts.push("FALSE".into());
+                }
+            }
+            guards.push(and(parts));
+        }
+        or(guards)
+    }
+    fn files_under(&self, j: usize, path: &str) -> Vec<(String, String)> {
+        self.files
+            .iter()
+            // 保存元または復元先の領域に含まれる，同じjobの追跡fileだけを選ぶ．
+            .filter(|((owner, p), _)| {
+                *owner == j && (*p == path || p.starts_with(&format!("{path}/")))
+            })
+            .map(|((_, p), n)| (p.clone(), n.clone()))
+            .collect()
+    }
+    /// 存在するfileを保存する遷移に，objectの存在と未信頼性の更新を追加する．
+    // nameだけでなく明示run IDも一致させ，不明selectorを同runへ誤接続しない．
+    // groupの固定prefix/suffixだけで非競合を証明できる場合は，未対応の競合制御がpropertyへ影響しない．
+    fn check_bounded_concurrency(&mut self) {
+        fn disjoint(a: &str, b: &str) -> bool {
+            let a = a.to_lowercase();
+            let b = b.to_lowercase();
+            if !a.contains("${{") && !b.contains("${{") {
+                return a != b;
+            }
+            let ap = a.split("${{").next().unwrap();
+            let bp = b.split("${{").next().unwrap();
+            let suffix = |s: &str| {
+                s.rsplit_once("}}")
+                    .map(|(_, x)| x.to_string())
+                    .unwrap_or_else(|| s.to_string())
+            };
+            let sa = suffix(&a);
+            let sb = suffix(&b);
+            (!ap.starts_with(bp) && !bp.starts_with(ap))
+                || (!sa.ends_with(&sb) && !sb.ends_with(&sa))
+        }
+        for a in 0..self.input.workflows.len() {
+            let Some(left) = self.input.workflows[a].concurrency.clone() else {
+                continue;
+            };
+            let left = if self.input.workflows[a].name != self.input.workflows[a].id {
+                left.replace("${{ github.workflow }}", &self.input.workflows[a].name)
+            } else {
+                left
+            };
+            for b in a + 1..self.input.workflows.len() {
+                let Some(right) = self.input.workflows[b].concurrency.clone() else {
+                    continue;
+                };
+                let right = if self.input.workflows[b].name != self.input.workflows[b].id {
+                    right.replace("${{ github.workflow }}", &self.input.workflows[b].name)
+                } else {
+                    right
+                };
+                if !disjoint(&left, &right) {
+                    self.input.diagnostic(
+                        "concurrency-overlap",
+                        &self.input.workflows[b].source.clone(),
+                        "入力runのgroupが競合し得る．待機順・取消条件は厳密には未対応",
+                    );
+                }
+            }
+        }
+    }
+    fn download_source(
+        &self,
+        r: usize,
+        upstream: bool,
+        explicit: Option<&str>,
+        authenticated: bool,
+    ) -> Option<usize> {
+        if !authenticated {
+            return Some(r);
+        }
+        if upstream {
+            return self.up[r];
+        }
+        match explicit {
+            None => Some(r),
+            Some(id) => self.input.workflows.iter().position(|w| w.id == id),
+        }
+    }
+    fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
+        let files = self.files_under(obj.job, &obj.path);
+        if obj.cache || obj.include_hidden_files {
+            return files;
+        }
+        // 単一fileを直接指定した場合はそのbasenameを，directory指定は探索rootと子孫の各成分を検査する．
+        files
+            .into_iter()
+            .filter(|(p, _)| {
+                let relative = if p == &obj.path {
+                    p.rsplit('/').next().unwrap_or("")
+                } else {
+                    &p[obj.path.rfind('/').unwrap_or(0) + 1..]
+                };
+                !relative.split('/').any(|part| part.starts_with('.'))
+            })
+            .collect()
+    }
+    fn save(&mut self, obj: &SharedObject, guard: String) {
+        // 保存元pathそのものと配下の追跡fileを集め，少なくとも1つ存在することを要求する．
+        let files = self.object_files(obj);
+        // directory相当のpathでは，配下に存在する追跡fileがあれば保存可能とする．
+        let exists = or(files.iter().map(|(_, n)| n.clone()));
+        let mut requirements = vec![guard, exists, not(&obj.id)];
+        // Cache保存にはmode，既存entryとの衝突，保存clock上限を追加する．
+        if obj.cache {
+            requirements.push(self.cache_mode(obj.job, true));
+            // 同じscope/key/versionの既存Cacheがあれば，別の保存操作でも内容を上書きしない．
+            let collisions = or(self
+                .objects
+                .iter()
+                .filter(|other| other.cache && other.id != obj.id && other.name == obj.name)
+                .map(|other| {
+                    and([
+                        other.id.clone(),
+                        format!(
+                            "({}) = ({})",
+                            self.scope(self.input.jobs[other.job].run),
+                            self.scope(self.input.jobs[obj.job].run)
+                        ),
+                        format!("{}_version = {}_version", other.id, obj.id),
+                    ])
+                }));
+            requirements.push(not(&collisions));
+            let bound = self.objects.iter().filter(|o| o.cache).count();
+            requirements.push(format!("cache_clock < {bound}"));
+        }
+        let effect = and(requirements);
+        if obj.cache {
+            // 保存成功時だけepochを付け，後のprefix候補選択で新旧を比較できるようにする．
+            self.ts.update(
+                &format!("{}_epoch", obj.id),
+                effect.clone(),
+                "cache_clock + 1".into(),
+            );
+            self.ts
+                .update("cache_clock", effect.clone(), "cache_clock + 1".into());
+        }
+        self.ts.latch(&obj.id, effect.clone());
+        // 内容のtaintだけでなく，PRが生成過程を制御できることも未信頼性へ含める．
+        let origin = or(std::iter::once(self.influence(obj.job))
+            .chain(files.iter().map(|(_, n)| format!("{n}_untrusted"))));
+        self.ts.update(
+            &format!("{}_untrusted", obj.id),
+            effect.clone(),
+            origin.clone(),
+        );
+        self.save_members(&obj.id, &effect, &origin);
+        self.ts.latch("untrusted_saved", and([effect, origin]));
+    }
+    /// 選択された保存物の由来を復元先へ渡し，転送履歴を記録する．
+    fn restore(&mut self, j: usize, step: usize, path: &str, obj: &SharedObject, guard: String) {
+        // 取得操作ごとの選択入力を用意し，候補のどのobjectを復元したかを決める．
+        let selected = format!("choice_j{j}_s{step}");
+        self.ts
+            .input(&selected, &format!("0..{}", self.objects.len()));
+        // 選択入力の0は未選択用に残し，登録済みobjectは添字+1で表す．
+        let index = self.objects.iter().position(|o| o.id == obj.id).unwrap() + 1;
+        // 選択・保存物の存在・呼出し元の認証等が同時に成立した場合だけ復元する．
+        let effect = and([guard, obj.id.clone(), format!("{selected} = {index}")]);
+        let files = self.files_under(j, path);
+        // 復元領域に属する追跡fileごとに，member存在とobject由来を同じguardで更新する．
+        for (p, n) in files {
+            let (present, origin) = self.member_value(&obj.id, path, &p, obj.cache);
+            let member_effect = and([effect.clone(), present.clone()]);
+            self.restore_contents(&obj.id, path, &p, &n, &member_effect);
+            self.ts.update(&n, member_effect.clone(), present.clone());
+            self.ts
+                .update(&format!("{n}_shared"), member_effect.clone(), present);
+            self.ts
+                .update(&format!("{n}_untrusted"), member_effect, origin);
+        }
+        self.ts.latch("transfer", effect.clone());
+        // 通常のtransferと，未信頼なobjectのtransferを別々に記録する．
+        let untrusted = and([effect, format!("{}_untrusted", obj.id)]);
+        self.ts.latch("untrusted_transfer", untrusted.clone());
+        self.ts.latch(
+            "privileged_untrusted_download",
+            and([untrusted, self.privilege(j, "any-write")]),
+        );
+    }
+    fn scope(&self, r: usize) -> String {
+        format!(
+            "case event_r{r} = {} : {}; TRUE : base_branch_r{r}; esac",
+            atom("pull_request"),
+            atom(&format!("pr-scope-run{r}"))
+        )
+    }
+    /// 1つの操作をguard付き更新へ変換し，実行と成功の条件を使い分ける．
+    fn operation(&mut self, j: usize, s: usize, op: &Operation, success: &str, execute: &str) {
+        match op {
+            // 既知の書込みは現在の由来を置き換え，過去の復元由来をそのまま残さない．
+            Operation::Write { path } => {
+                let n = self.file(j, path);
+                self.ts.update(&n, success.into(), "TRUE".into());
+                self.ts
+                    .update(&format!("{n}_shared"), success.into(), "FALSE".into());
+                self.ts
+                    .update(&format!("{n}_untrusted"), success.into(), self.influence(j));
+            }
+            Operation::Remove { path } => {
+                let n = self.file(j, path);
+                self.ts.update(&n, success.into(), "FALSE".into());
+                self.ts
+                    .update(&format!("{n}_shared"), success.into(), "FALSE".into());
+                self.ts
+                    .update(&format!("{n}_untrusted"), success.into(), "FALSE".into());
+            }
+            // 元fileの存在・由来をコピー先へ渡し，現在のPR制御影響も加える．
+            Operation::Copy { from, to } => {
+                let f = self.file(j, from);
+                let t = self.file(j, to);
+                self.ts.update(&t, success.into(), f.clone());
+                self.ts.update(
+                    &format!("{t}_shared"),
+                    success.into(),
+                    format!("{f}_shared"),
+                );
+                self.ts.update(
+                    &format!("{t}_untrusted"),
+                    success.into(),
+                    or([self.influence(j), format!("{f}_untrusted")]),
+                );
+            }
+            // 明示Readは，実行成功・file存在・そのfileの未信頼性が重なる時点だけを観測する．
+            Operation::Read { path } => {
+                let n = self.file(j, path);
+                let read = and([
+                    success.into(),
+                    n.clone(),
+                    format!("{n}_untrusted"),
+                    format!("{n}_shared"),
+                ]);
+                self.ts.latch("untrusted_use", read.clone());
+                let privileged = and([read, self.privilege(j, "any-write")]);
+                self.ts
+                    .latch("privileged_untrusted_use", privileged.clone());
+                self.ts
+                    .latch("possible_privileged_untrusted_use", privileged);
+            }
+            Operation::Checkout => {
+                for (_, n) in self.files_under(j, "/workspace") {
+                    let present = format!("checkout_{}", n);
+                    self.ts
+                        .frozen(&present, "boolean", "checkout file presence");
+                    self.unknown_contents(j, &n, success);
+                    self.ts.update(&n, success.into(), present.clone());
+                    self.ts
+                        .update(&format!("{n}_shared"), success.into(), "FALSE".into());
+                    self.ts.update(
+                        &format!("{n}_untrusted"),
+                        success.into(),
+                        and([present, self.influence(j)]),
+                    );
+                }
+            }
+            // 未知コードはexecuteで副作用を持てるため，最終的に失敗する実行の途中の生成も残す．
+            Operation::Opaque { .. } => {
+                let files: Vec<_> = self
+                    .files
+                    .iter()
+                    .filter(|((owner, _), _)| *owner == j)
+                    .map(|(_, n)| n.clone())
+                    .collect();
+                // 未知コードが実際に読んだと断言せず，読む場合と読まない場合を別の入力で探索する．
+                let may_read = format!("may_read_j{j}_s{s}");
+                self.ts.input(&may_read, "boolean");
+                let source = or(files
+                    .iter()
+                    .map(|n| and([n.clone(), format!("{n}_untrusted"), format!("{n}_shared")])));
+                let possible = and([execute.into(), may_read, source]);
+                self.ts.latch(
+                    "possible_privileged_untrusted_use",
+                    and([possible.clone(), self.privilege(j, "any-write")]),
+                );
+                let derived_shared = possible.clone();
+                let origin = or([self.influence(j), possible]);
+                // 未知プログラムが触り得る有限の追跡fileについて，保持・削除・生成の候補を作る．
+                for n in files {
+                    let choice = format!("write_j{j}_s{s}_{n}");
+                    self.ts
+                        .input(&choice, "{keep_file, remove_file, create_file}");
+                    let remove = and([execute.into(), format!("{choice} = remove_file")]);
+                    let create = and([execute.into(), format!("{choice} = create_file")]);
+                    self.ts.update(&n, remove.clone(), "FALSE".into());
+                    self.ts
+                        .update(&format!("{n}_shared"), remove.clone(), "FALSE".into());
+                    self.ts
+                        .update(&format!("{n}_untrusted"), remove, "FALSE".into());
+                    self.unknown_contents(j, &n, &create);
+                    self.ts.update(&n, create.clone(), "TRUE".into());
+                    self.ts.update(
+                        &format!("{n}_shared"),
+                        create.clone(),
+                        derived_shared.clone(),
+                    );
+                    self.ts
+                        .update(&format!("{n}_untrusted"), create, origin.clone());
+                }
+            }
+            Operation::Upload {
+                name,
+                path: _,
+                overwrite,
+                ..
+            } => {
+                if *overwrite {
+                    let object = self
+                        .objects
+                        .iter()
+                        .find(|o| o.job == j && o.step == s && !o.cache)
+                        .unwrap();
+                    let present = or(self.object_files(object).iter().map(|(_, n)| n.clone()));
+                    let deletion = format!("artifact_delete_j{j}_s{s}");
+                    self.ts.input(&deletion, "boolean");
+                    let guard = and([execute.into(), present, deletion]);
+                    for other in self.objects.clone().iter().filter(|o| {
+                        !o.cache
+                            && o.name == *name
+                            && self.input.jobs[o.job].run == self.input.jobs[j].run
+                            && !(o.job == j && o.step == s)
+                    }) {
+                        self.ts.update(&other.id, guard.clone(), "FALSE".into());
+                    }
+                }
+
+                let objects = self.objects.clone();
+                for obj in objects
+                    .iter()
+                    .filter(|o| !o.cache && o.job == j && o.step == s)
+                {
+                    self.save(obj, success.into());
+                }
+            }
+            Operation::Download {
+                name,
+                path,
+                upstream,
+                authenticated,
+                source_run,
+            } => {
+                let r = self.input.jobs[j].run;
+                // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
+                let source =
+                    self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
+                let objects = self.objects.clone();
+                for obj in &objects {
+                    if obj.cache
+                        || obj.name != *name
+                        || Some(self.input.jobs[obj.job].run) != source
+                    {
+                        continue;
+                    }
+                    let auth = if source.is_some_and(|source| source != r) {
+                        and([
+                            b(*authenticated),
+                            self.privilege(j, "actions"),
+                            if *upstream {
+                                format!("event_r{r} = {}", atom("workflow_run"))
+                            } else {
+                                "TRUE".into()
+                            },
+                        ])
+                    } else {
+                        "TRUE".into()
+                    };
+                    self.restore(j, s, path, obj, and([success.into(), auth]));
+                }
+            }
+            Operation::Cache {
+                key,
+                path,
+                restore_keys,
+                restore,
+                save,
+                lookup,
+                ..
+            } => self.cache_operation(
+                j,
+                s,
+                key,
+                path,
+                restore_keys,
+                *restore,
+                *save,
+                *lookup,
+                success,
+            ),
+            Operation::Program { .. } | Operation::NoEffect | Operation::Unsupported { .. } => {}
+        }
+    }
+    /// modeの省略時はイベントと保存scopeから既定権限を導出する．
+    fn cache_mode(&self, j: usize, write: bool) -> String {
+        let job = &self.input.jobs[j];
+        if let Some(mode) = &job.cache_mode {
+            return b(if write {
+                mode == "write" || mode == "write-only"
+            } else {
+                mode == "read" || mode == "write"
+            });
+        }
+        if !write || self.restrictions.cache_policy.as_deref() == Some("github-historical-2025") {
+            return "TRUE".into();
+        }
+        let r = job.run;
+        // 低信頼イベントがdefault branchへ解決されるときだけ，既定の保存を制限する．
+        // 現行政策で既定のwriteを許すイベントだけを列挙し，未宣言eventの比較記号は生成しない．
+        let trusted = or([
+            "push",
+            "workflow_dispatch",
+            "repository_dispatch",
+            "delete",
+            "registry_package",
+            "page_build",
+            "schedule",
+            "pull_request",
+        ]
+        .iter()
+        .filter(|e| {
+            self.input.workflows[r]
+                .triggers
+                .iter()
+                .any(|t| t.event == **e)
+        })
+        .map(|e| format!("event_r{r} = {}", atom(e))));
+        or([
+            trusted,
+            format!("({}) != default_branch_r{r}", self.scope(r)),
+        ])
+    }
+
+    /// Cache検索を，scope優先→key順位→新しい保存epochの順で比較する．
+    #[allow(clippy::too_many_arguments)]
+    fn cache_operation(
+        &mut self,
+        j: usize,
+        s: usize,
+        key: &str,
+        path: &str,
+        restore_keys: &[String],
+        restore: bool,
+        save: bool,
+        lookup: bool,
+        success: &str,
+    ) {
+        let r = self.input.jobs[j].run;
+        let objects = self.objects.clone();
+        // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
+        let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
+        if restore {
+            for obj in objects.iter().filter(|o| o.cache) {
+                // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
+                let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
+                    continue;
+                };
+                let source = self.input.jobs[obj.job].run;
+                let source_scope = self.scope(source);
+                // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
+                let same = format!("({source_scope}) = ({})", self.scope(r));
+                let pr = or(["pull_request", "pull_request_target"]
+                    .iter()
+                    .filter(|e| {
+                        self.input.workflows[r]
+                            .triggers
+                            .iter()
+                            .any(|t| t.event == **e)
+                    })
+                    .map(|e| format!("event_r{r} = {}", atom(e))));
+                // PR系ではbase branchも可視にするが，同じscopeとして既に採用した候補を二重計上しない．
+                let base = and([
+                    pr,
+                    format!("({source_scope}) = base_branch_r{r}"),
+                    not(&same),
+                ]);
+                // default branchの検索は現在scopeとbase branchで該当しない候補へ限定する．
+                let default = and([
+                    format!("({source_scope}) = default_branch_r{r}"),
+                    not(&same),
+                    not(&base),
+                ]);
+                for (scope_rank, visible) in [same, base, default].into_iter().enumerate() {
+                    // versionは保存操作と取得操作の共有記号を比較し，別々の抽選にしない．
+                    let available = and([
+                        obj.id.clone(),
+                        visible,
+                        format!("{}_version = version_j{j}_s{s}", obj.id),
+                        self.cache_mode(j, false),
+                    ]);
+                    candidates.push((obj.clone(), available, scope_rank, rank));
+                }
+            }
+        }
+        let mut eligible = Vec::new();
+        for (obj, available, scope_rank, key_rank) in &candidates {
+            // 自分より優先される「現在存在する候補」が1つでもあれば，自分を選択肢から外す．
+            let better = or(candidates
+                .iter()
+                .filter_map(|(other, g, other_scope, other_key)| {
+                    if other_scope < scope_rank
+                        || (other_scope == scope_rank && other_key < key_rank)
+                    {
+                        Some(g.clone())
+                    } else if other_scope == scope_rank
+                        && other_key == key_rank
+                        && other.id != obj.id
+                    {
+                        Some(and([
+                            g.clone(),
+                            format!("{}_epoch > {}_epoch", other.id, obj.id),
+                        ]))
+                    } else {
+                        None
+                    }
+                }));
+            eligible.push((obj.clone(), and([available.clone(), not(&better)])));
+        }
+        // 優先順位を満たす候補が1つ以上あるかを計算し，hit/missとselector制約で共有する．
+        let hit = or(eligible.iter().map(|(_, g)| g.clone()));
+        // cache-hit=trueは主keyの完全一致に限定し，restore-keyによる取得とは分ける．
+        let exact = or(eligible
+            .iter()
+            .filter(|(obj, _)| obj.name == key)
+            .map(|(_, g)| g.clone()));
+        if restore {
+            // missは空文字，prefix hitはfalse，主key完全一致はtrueとして後続ifから参照する．
+            let value = format!(
+                "case {exact} : {}; {hit} : {}; TRUE : {}; esac",
+                atom("true"),
+                atom("false"),
+                atom("")
+            );
+            self.ts
+                .update(&format!("cache_hit_j{j}_s{s}"), success.into(), value);
+            if !lookup {
+                let choice = format!("choice_j{j}_s{s}");
+                self.ts.input(&choice, &format!("0..{}", objects.len()));
+                // 同じeligible集合から，選択入力で実際に選んだobjectの条件を作る．
+                let selected = or(eligible.iter().map(|(obj, g)| {
+                    let index = objects
+                        .iter()
+                        .position(|o| o.id == obj.id)
+                        .expect("登録済みobject")
+                        + 1;
+                    and([g.clone(), format!("{choice} = {index}")])
+                }));
+                // hitなのにchoice=0で復元を省略するような架空の遷移を禁止する．
+                self.ts
+                    .constraints
+                    .push(format!("({success} & {hit}) -> {selected}"));
+                self.ts
+                    .constraints
+                    .push(format!("({success} & !({hit})) -> {choice} = 0"));
+                for (obj, guard) in &eligible {
+                    self.restore(j, s, path, obj, and([success.into(), guard.clone()]));
+                }
+            }
+        }
+        if save {
+            for obj in objects
+                .iter()
+                .filter(|o| o.cache && o.job == j && o.step == s)
+            {
+                // main stepでは保存を実行せず，post-saveしてよい条件だけを記録する．
+                if restore {
+                    // combined Actionはexact hit時に同じkeyをpost-saveし直さない．
+                    self.ts.latch(
+                        &format!("{}_armed", obj.id),
+                        and([success.into(), not(&exact)]),
+                    );
+                } else {
+                    self.save(obj, success.into());
+                }
+            }
+        }
+    }
+
+    /// job開始，step順，失敗後のskip，post-saveをschedulerの選択へ接続する．
+    fn transitions(&mut self) -> Result<(), String> {
+        for j in 0..self.input.jobs.len() {
+            let job = self.input.jobs[j].clone();
+            let r = job.run;
+            // actor=0はidleとして残し，job jを動かす入力にはj+1を割り当てる．
+            let choose = format!("actor = {}", j + 1);
+            // needsのjob IDを全体配列の添字へ解決し，同じrunに属する依存先だけを参照する．
+            let needs: Vec<_> = job
+                .needs
+                .iter()
+                .filter_map(|name| {
+                    self.input
+                        .jobs
+                        .iter()
+                        .position(|n| n.run == r && n.id == *name)
+                })
+                .collect();
+            // 失敗やskipも完了として待機を解除するが，開始可能かは次の成功条件で別途判定する．
+            let needs_done = and(needs.iter().map(|i| finished(*i)));
+            // 通常のjobはneedsが全て成功した場合に限り開始する．always/failureなどの明示指定とは区別する．
+            let needs_success = and(needs.iter().map(|i| format!("{} = done", pc(*i))));
+            // 後続workflowは，上流runのpost処理も含む全jobが終端へ到達するまで待つ．
+            let upstream_done = if let Some(u) = self.up[r] {
+                or([
+                    format!("event_r{r} != {}", atom("workflow_run")),
+                    and(self.input.workflows[u].jobs.iter().map(|i| finished(*i))),
+                ])
+            } else {
+                "TRUE".into()
+            };
+            // schedulerがこのjobを選び，依存jobと上流runが終了して初めて開始判定へ進める．
+            let capacity = if let Some(limit) = job.max_parallel {
+                let active = self
+                    .input
+                    .jobs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, other)| other.run == r && other.original_id == job.original_id)
+                    .map(|(i, _)| {
+                        format!(
+                            "(case {} != waiting & !({}) : 1; TRUE : 0; esac)",
+                            pc(i),
+                            finished(i)
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                format!("({}) < {limit}", active.join(" + "))
+            } else {
+                "TRUE".into()
+            };
+            let ready = and([
+                capacity,
+                choose.clone(),
+                format!("{} = waiting", pc(j)),
+                needs_done,
+                upstream_done,
+            ]);
+            // 最初のworkflowは起動済みなので，後続workflowだけに起動可否の遷移条件を課す．
+            let trigger = if r == 0 {
+                "TRUE".into()
+            } else {
+                self.trigger(r)
+            };
+            // job ifのstatus関数は依存jobの結果を見るため，stepの評価contextを外す．
+            self.evaluating_step = None;
+            let condition = self.guard(j, &job.condition);
+            // 文字列にalways()が含まれるだけではstatus指定とせず，AST内の実際の関数呼出しを調べる．
+            let conditional = expression::has_status(&expression::parse(&job.condition));
+            let enabled = and([
+                trigger,
+                condition,
+                if conditional {
+                    "TRUE".into()
+                } else {
+                    and([needs_success, not(&format!("cancelled_j{j}"))])
+                },
+            ]);
+            self.ts.update(
+                &pc(j),
+                and([ready.clone(), enabled.clone()]),
+                if job.steps.is_empty() {
+                    "done".into()
+                } else {
+                    "s0".into()
+                },
+            );
+            self.ts.update(
+                &pc(j),
+                and([ready, not(&enabled)]),
+                format!("case cancelled_j{j} : cancelled; TRUE : skipped; esac"),
+            );
+            let has_post = self.objects.iter().any(|o| o.job == j && o.post);
+            // 各jobの待機・step・post位置でだけactor選択を許し，終端jobを無意味に実行し直さない．
+            let mut legal = vec![format!("{} = waiting", pc(j))];
+            let post_objects: Vec<_> = self
+                .objects
+                .iter()
+                .filter(|o| o.job == j && o.post)
+                .rev()
+                .cloned()
+                .collect();
+            for index in 0..post_objects.len() {
+                legal.push(format!("{} = post{index}", pc(j)));
+            }
+            for (s, step) in job.steps.iter().enumerate() {
+                let at = format!("{} = s{s}", pc(j));
+                legal.push(at.clone());
+                // actorと現在PCが一致するstepだけがこの遷移で進む．別jobのstep更新は起こさない．
+                let selected = and([choose.clone(), at]);
+                self.evaluating_step = Some(s);
+                // このstepのenvと，それまでに保存されたoutput/statusでifを評価する．
+                let condition = self.guard(j, &step.condition);
+                let special = expression::has_status(&expression::parse(&step.condition));
+                let enabled = and([
+                    condition,
+                    if special {
+                        "TRUE".into()
+                    } else {
+                        and([
+                            not(&format!("had_failure_j{j}")),
+                            not(&format!("cancelled_j{j}")),
+                        ])
+                    },
+                ]);
+                // 実行される条件と，さらに成功する条件を分離し，skipを実行失敗と混同しない．
+                let execute = and([selected.clone(), enabled.clone()]);
+                // 明示したoperation_outcomeがあれば固定し，なければ遷移入力operation_successで成否を探索する．
+                let outcome = self
+                    .restrictions
+                    .operation_outcome
+                    .map(b)
+                    .unwrap_or("operation_success".into());
+                // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
+                let mut success_condition = vec![outcome];
+                for op in &step.operations {
+                    match op {
+                        Operation::Program { program } => {
+                            success_condition.push(self.lower_program(j, s, program, &execute)?);
+                        }
+                        Operation::Upload {
+                            name,
+                            path: _,
+                            if_no_files_found,
+                            overwrite,
+                            ..
+                        } => {
+                            let object = self
+                                .objects
+                                .iter()
+                                .find(|o| o.job == j && o.step == s && !o.cache)
+                                .unwrap();
+                            let present =
+                                or(self.object_files(object).iter().map(|(_, n)| n.clone()));
+                            let duplicates = or(self
+                                .objects
+                                .iter()
+                                .filter(|o| {
+                                    !o.cache
+                                        && o.name == *name
+                                        && self.input.jobs[o.job].run == r
+                                        && !(o.job == j && o.step == s)
+                                })
+                                .map(|o| o.id.clone()));
+                            let collision = if *overwrite {
+                                let deletion = format!("artifact_delete_j{j}_s{s}");
+                                self.ts.input(&deletion, "boolean");
+                                or([not(&duplicates), deletion])
+                            } else {
+                                not(&duplicates)
+                            };
+                            let found = and([present.clone(), collision]);
+                            success_condition.push(if if_no_files_found == "error" {
+                                found
+                            } else {
+                                or([not(&present), found])
+                            });
+                        }
+                        Operation::Read { path } | Operation::Copy { from: path, .. } => {
+                            success_condition.push(self.file(j, path));
+                        }
+                        Operation::Download {
+                            name,
+                            upstream,
+                            authenticated,
+                            source_run,
+                            ..
+                        } => {
+                            let source = self.download_source(
+                                r,
+                                *upstream,
+                                source_run.as_deref(),
+                                *authenticated,
+                            );
+                            let choice = format!("choice_j{j}_s{s}");
+                            self.ts
+                                .input(&choice, &format!("0..{}", self.objects.len()));
+                            let candidates = or(self
+                                .objects
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, o)| {
+                                    !o.cache
+                                        && o.name == *name
+                                        && Some(self.input.jobs[o.job].run) == source
+                                })
+                                .map(|(index, o)| {
+                                    and([o.id.clone(), format!("{choice} = {}", index + 1)])
+                                }));
+                            let auth = if source.is_some_and(|source| source != r) {
+                                and([b(*authenticated), self.privilege(j, "actions")])
+                            } else {
+                                "TRUE".into()
+                            };
+                            success_condition.push(and([candidates, auth]));
+                        }
+                        _ => {}
+                    }
+                }
+                let outcome = and(success_condition);
+                // 実行条件と操作前提・成否が全て成立したときだけ，成功時の効果を適用する．
+                let success = and([execute.clone(), outcome.clone()]);
+                let failure = and([execute.clone(), not(&outcome)]);
+                for role in ["outcome", "conclusion"] {
+                    let target = format!("{role}_j{j}_s{s}");
+                    self.ts.update(&target, success.clone(), atom("success"));
+                    self.ts.update(
+                        &target,
+                        failure.clone(),
+                        atom(if role == "conclusion" && step.continue_on_error {
+                            "success"
+                        } else {
+                            "failure"
+                        }),
+                    );
+                    self.ts.update(
+                        &target,
+                        and([selected.clone(), not(&enabled)]),
+                        atom("skipped"),
+                    );
+                }
+                // step失敗後もPCを進め，通常stepをskipし，always()/failure()のstepは評価できる．
+                if !step.continue_on_error {
+                    if job.fail_fast {
+                        for (other, sibling) in self.input.jobs.iter().enumerate() {
+                            if other != j
+                                && sibling.run == r
+                                && sibling.original_id == job.original_id
+                            {
+                                self.ts.latch(
+                                    &format!("cancelled_j{other}"),
+                                    and([failure.clone(), not(&finished(other))]),
+                                );
+                            }
+                        }
+                    }
+                    self.ts.latch(&format!("had_failure_j{j}"), failure);
+                }
+                // 最後でなければ次stepへ進み，最後なら失敗履歴とpost処理の有無から終端を決める．
+                let next = if s + 1 < job.steps.len() {
+                    format!("s{}", s + 1)
+                } else {
+                    format!(
+                        "case cancelled_j{j} : cancelled; had_failure_j{j} | ({} & !{}) : failed; TRUE : {}; esac",
+                        if step.continue_on_error {
+                            "FALSE"
+                        } else {
+                            &enabled
+                        },
+                        outcome,
+                        if has_post { "post0" } else { "done" }
+                    )
+                };
+                self.ts.update(&pc(j), selected, next);
+                // このstepに対応する操作へ，同じexecute/successの式を渡して更新規則を追加する．
+                for op in &step.operations {
+                    self.operation(j, s, op, &success, &execute);
+                }
+            }
+            self.ts
+                .constraints
+                .push(format!("{choose} -> {}", or(legal)));
+            // post hookを逆順に1つずつ処理し，最後の保存を終えてからrun完了を公開する．
+            for (index, obj) in post_objects.iter().enumerate() {
+                let selected = and([choose.clone(), format!("{} = post{index}", pc(j))]);
+                self.save(
+                    obj,
+                    and([
+                        selected.clone(),
+                        format!("{}_armed", obj.id),
+                        not(&format!("cancelled_j{j}")),
+                    ]),
+                );
+                let next = if index + 1 < post_objects.len() {
+                    format!("post{}", index + 1)
+                } else {
+                    "done".into()
+                };
+                self.ts.update(&pc(j), selected, next);
+            }
+        }
+        Ok(())
+    }
+}

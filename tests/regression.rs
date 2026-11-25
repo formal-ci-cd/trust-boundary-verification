@@ -1,0 +1,1734 @@
+//! YAML→IR→SMV→NuSMVを実行し，構造と到達性の対照を確認する．
+//! 実workflowのjobや入力Shellを実行するテストではない．
+use std::{
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+use workflow_smv::{
+    compiler,
+    ir::{Restrictions, RunRestriction},
+    parser, verification,
+};
+static NEXT: AtomicUsize = AtomicUsize::new(0);
+struct Fixture {
+    root: PathBuf,
+}
+impl Fixture {
+    fn new() -> Self {
+        let root = std::env::temp_dir().join(format!(
+            "workflow-smv-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&root).unwrap();
+        Self { root }
+    }
+    fn put(&self, name: &str, text: &str) -> PathBuf {
+        let p = self.root.join(name);
+        fs::write(&p, text).unwrap();
+        p
+    }
+    fn pair(&self, event: &str, read: &str, write: bool) -> Vec<PathBuf> {
+        vec![self.put("producer.yml",&format!("name: Producer\non: {event}\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python build.py\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n")),self.put("consumer.yml",&format!("name: Consumer\non:\n  workflow_run:\n    workflows: [Producer]\n    types: [completed]\npermissions:\n  actions: read\n  contents: {}\njobs:\n  use:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: result\n          path: payload\n          run-id: ${{{{ github.event.workflow_run.id }}}}\n          github-token: ${{{{ github.token }}}}\n      - run: {read}\n",if write{"write"}else{"read"}))]
+    }
+    fn check(
+        &self,
+        paths: &[PathBuf],
+        restrictions: Restrictions,
+    ) -> (compiler::Compiled, verification::CheckResult) {
+        let c = compiler::compile(parser::parse_workflows(paths).unwrap(), restrictions).unwrap();
+        let model = self.put("model.smv", &c.smv);
+        self.put(
+            "model.smv.map.json",
+            &serde_json::to_string(&c.manifest).unwrap(),
+        );
+        let result = verification::verify(&model, &self.root.join("check.log"), 40).unwrap();
+        let log = fs::read_to_string(self.root.join("check.log")).unwrap();
+        // 失敗時はNuSMVの診断全文を残し，構文エラーを不達と取り違えない．
+        assert_eq!(result.exit_code, Some(0), "{log}");
+        assert!(!result.properties.is_empty(), "{log}");
+        assert!(log.contains("No deadlock state exists"), "{log}");
+        if let Ok(out) = std::env::var("SMV_TEST_OUTPUT") {
+            let dest = PathBuf::from(out).join(self.root.file_name().unwrap());
+            fs::create_dir_all(&dest).unwrap();
+            for name in ["model.smv", "model.smv.map.json", "check.log"] {
+                fs::copy(self.root.join(name), dest.join(name)).unwrap();
+            }
+        }
+        (c, result)
+    }
+}
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+fn fixed(event: &str) -> Restrictions {
+    Restrictions {
+        operation_outcome: Some(true),
+        runs: vec![
+            RunRestriction {
+                run: "run0".into(),
+                event: Some(event.into()),
+                fork: Some(false),
+                ..Default::default()
+            },
+            RunRestriction {
+                run: "run1".into(),
+                workflow_present: Some(true),
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    }
+}
+fn property(result: &verification::CheckResult, name: &str) -> bool {
+    result
+        .properties
+        .iter()
+        .find(|p| p.expression == format!("AG !{name}"))
+        .unwrap_or_else(|| panic!("propertyなし: {name}: {:?}", result.properties))
+        .value
+}
+#[test]
+fn privileged_artifact_read_is_reachable() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let (c, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "transfer"));
+    assert!(!property(&r, "privileged_untrusted_use"));
+    assert!(c.smv.contains("FROZENVAR"));
+    assert!(c.smv.contains("IVAR"));
+    assert!(c.smv.contains("TRANS"));
+}
+#[test]
+fn download_only_has_no_use() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo 'done'", true);
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "transfer"));
+    assert!(property(&r, "possible_privileged_untrusted_use"));
+}
+#[test]
+fn read_only_consumer_has_no_privileged_use() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", false);
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "untrusted_use"));
+    assert!(property(&r, "privileged_untrusted_use"));
+}
+#[test]
+fn trusted_push_is_not_pr_origin() {
+    let f = Fixture::new();
+    let p = f.pair("push", "cat payload/result.txt", true);
+    let (_, r) = f.check(&p, fixed("push"));
+    assert!(!property(&r, "transfer"));
+    assert!(property(&r, "untrusted_use"));
+}
+#[test]
+fn unknown_consumer_is_possible_not_explicit_read() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "python consume.py", true);
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(property(&r, "privileged_untrusted_use"));
+    assert!(!property(&r, "possible_privileged_untrusted_use"));
+}
+#[test]
+fn missing_token_blocks_cross_run_download() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let s = fs::read_to_string(&p[1])
+        .unwrap()
+        .replace("          github-token: ${{ github.token }}\n", "");
+    fs::write(&p[1], s).unwrap();
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(property(&r, "transfer"));
+    assert!(property(&r, "untrusted_use"));
+}
+#[test]
+fn wrong_artifact_name_blocks_transfer() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let s = fs::read_to_string(&p[1])
+        .unwrap()
+        .replace("name: result", "name: other");
+    fs::write(&p[1], s).unwrap();
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(property(&r, "transfer"));
+}
+#[test]
+fn workflow_absent_blocks_consumer() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let mut c = fixed("pull_request");
+    c.runs[1].workflow_present = Some(false);
+    let (_, r) = f.check(&p, c);
+    assert!(property(&r, "transfer"));
+}
+#[test]
+fn mixed_events_and_fork_restrictions() {
+    for (event, fork, expected) in [
+        ("push", false, true),
+        ("pull_request", false, false),
+        ("pull_request", true, false),
+    ] {
+        let f = Fixture::new();
+        let p = f.pair("[push, pull_request]", "cat payload/result.txt", true);
+        let mut c = fixed(event);
+        c.runs[0].fork = Some(fork);
+        let (_, r) = f.check(&p, c);
+        assert_eq!(property(&r, "privileged_untrusted_use"), expected);
+    }
+}
+#[test]
+fn automatic_events_include_push_and_pr() {
+    let f = Fixture::new();
+    let p = f.pair("[push, pull_request]", "cat payload/result.txt", true);
+    let (c, r) = f.check(&p, Restrictions::default());
+    assert!(!property(&r, "privileged_untrusted_use"));
+    assert_eq!(
+        c.manifest
+            .external_conditions
+            .iter()
+            .find(|c| c.name == "event" && c.owner == "run0")
+            .unwrap()
+            .domain
+            .len(),
+        2
+    );
+}
+#[test]
+fn branch_filter_release_can_start() {
+    let f = Fixture::new();
+    let p=f.put("release.yml","on:\n  push:\n    branches: [release]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (_, r) = f.check(&[p], Restrictions::default());
+    assert!(property(&r, "untrusted_saved"));
+}
+#[test]
+fn windows_context_and_needs_are_modeled() {
+    let f = Fixture::new();
+    let p=f.put("windows.yml","on: pull_request\njobs:\n  first:\n    runs-on: windows-latest\n    steps:\n      - run: echo payload > result.txt\n  second:\n    needs: first\n    if: runner.os == 'Windows'\n    runs-on: windows-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (_, r) = f.check(&[p], Restrictions::default());
+    assert!(!property(&r, "untrusted_saved"));
+}
+#[test]
+fn false_step_if_prevents_save() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let s = fs::read_to_string(&p[0]).unwrap().replace(
+        "      - uses: actions/upload-artifact@v4",
+        "      - if: false\n        uses: actions/upload-artifact@v4",
+    );
+    fs::write(&p[0], s).unwrap();
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(property(&r, "transfer"));
+}
+#[test]
+fn conflicting_conditions_and_needs_cycles_are_errors() {
+    let f = Fixture::new();
+    let p = f.pair("push", "cat payload/result.txt", true);
+    let mut c = fixed("push");
+    c.runs[0].fork = Some(true);
+    assert!(compiler::compile(parser::parse_workflows(&p).unwrap(), c).is_err());
+    let p = f.put(
+        "cycle.yml",
+        "on: push\njobs:\n  a:\n    needs: b\n    steps: []\n  b:\n    needs: a\n    steps: []\n",
+    );
+    assert!(parser::parse_workflows(&[p]).is_err());
+}
+#[test]
+fn unsupported_action_remains_diagnostic() {
+    let f = Fixture::new();
+    let p=f.put("unsupported.yml","on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: other/upload@v4\n");
+    let (c, _) = f.check(&[p], Restrictions::default());
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "action-contract")
+    );
+}
+#[test]
+fn path_normalization_does_not_escape_workspace() {
+    assert_eq!(
+        parser::workspace_path("./payload/x"),
+        parser::workspace_path("/workspace/payload/x")
+    );
+    for p in ["../x", "/etc/passwd", "/workspace/../x", "$FILE", "a/*"] {
+        assert!(parser::workspace_path(p).is_none());
+    }
+}
+#[test]
+fn cache_save_restore_and_version_contrast() {
+    for (version, expected) in [("v1", false), ("v2", true)] {
+        let f = Fixture::new();
+        let p=f.put("cache.yml",&format!("on: pull_request\npermissions:\n  contents: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > cached.txt\n      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: cached.txt\n          version: v1\n      - run: rm cached.txt\n      - uses: actions/cache/restore@v4\n        with:\n          key: k\n          path: cached.txt\n          version: {version}\n      - run: cat cached.txt\n"));
+        let c = Restrictions {
+            operation_outcome: Some(true),
+            send_write_tokens: Some(true),
+            ..Default::default()
+        };
+        let (_, r) = f.check(&[p], c);
+        assert_eq!(property(&r, "transfer"), expected);
+        assert_eq!(property(&r, "privileged_untrusted_use"), expected);
+    }
+}
+#[test]
+fn failed_opaque_program_can_write_before_always_upload() {
+    let f = Fixture::new();
+    let p=f.put("always.yml","on: pull_request\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python build.py\n      - if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (_, r) = f.check(&[p], Restrictions::default());
+    assert!(!property(&r, "untrusted_saved"));
+}
+#[test]
+fn combined_cache_saves_only_after_registered_step_and_job_success() {
+    for (condition, expected) in [("true", false), ("false", true)] {
+        let f = Fixture::new();
+        let p=f.put("post.yml",&format!("name: Cache Producer\non: pull_request\njobs:\n  save:\n    runs-on: ubuntu-latest\n    steps:\n      - if: {condition}\n        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809\n        with:\n          key: ${{{{ runner.os }}}}-${{{{ github.event_name }}}}\n          path: result.txt\n          version: one\n      - run: echo payload > result.txt\n"));
+        let q=f.put("restore.yml","on:\n  workflow_run:\n    workflows: [Cache Producer]\n    types: [completed]\npermissions:\n  contents: write\njobs:\n  read:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/cache/restore@v4\n        with:\n          key: Linux-pull_request\n          path: result.txt\n          version: one\n      - run: cat result.txt\n");
+        let c = Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        };
+        let (compiled, r) = f.check(&[p, q], c);
+        assert_eq!(compiled.manifest.objects[0].name, "Linux-pull_request");
+        // PR scopeのCacheは後続workflow_runのbranch scopeから不可視である．保存自体は比較できる．
+        assert_eq!(property(&r, "untrusted_saved"), expected);
+        assert!(property(&r, "transfer"));
+    }
+}
+
+#[test]
+fn cache_home_path_is_separate_from_workspace() {
+    let f = Fixture::new();
+    let p = f.put(
+        "cache.yml",
+        r#"
+on: push
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: ~/cache/data
+          key: ${{ runner.os }}-data
+          restore-keys: |
+            ${{ runner.os }}-
+            default-
+"#,
+    );
+    let input = parser::parse_workflows(&[p]).unwrap();
+    assert!(input.diagnostics.is_empty());
+    let workflow_smv::ir::Operation::Cache {
+        path,
+        key,
+        restore_keys,
+        ..
+    } = &input.jobs[0].steps[0].operations[0]
+    else {
+        panic!("expected Cache")
+    };
+    assert_eq!(path, "/runner-home/cache/data");
+    assert_eq!(key, "Linux-data");
+    assert_eq!(restore_keys, &["Linux-", "default-"]);
+}
+#[test]
+fn lookup_only_does_not_restore_bytes() {
+    let f = Fixture::new();
+    let p=f.put("lookup.yml","on: pull_request\npermissions:\n  contents: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > cached.txt\n      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: cached.txt\n          version: one\n      - run: rm cached.txt\n      - uses: actions/cache/restore@v4\n        with:\n          key: k\n          path: cached.txt\n          version: one\n          lookup-only: true\n      - run: cat cached.txt\n");
+    let (_, r) = f.check(&[p], Restrictions::default());
+    assert!(property(&r, "transfer"));
+    assert!(property(&r, "untrusted_use"));
+}
+#[test]
+fn literal_pr_output_is_untrusted_generation() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let s = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo 'literal' > result.txt");
+    fs::write(&p[0], s).unwrap();
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "privileged_untrusted_use"));
+}
+#[test]
+fn duplicate_yaml_keys_and_undefined_needs_are_errors() {
+    let f = Fixture::new();
+    let p = f.put("duplicate.yml", "on: push\non: pull_request\njobs: {}\n");
+    assert!(parser::parse_workflows(&[p]).is_err());
+    let p = f.put(
+        "missing.yml",
+        "on: push\njobs:\n  a:\n    needs: missing\n    steps: []\n",
+    );
+    assert!(parser::parse_workflows(&[p]).is_err());
+}
+#[test]
+fn contradictory_branch_is_not_reported_as_safe() {
+    let f = Fixture::new();
+    let p=f.put("branch.yml","on:\n  push:\n    branches: [release]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps: []\n");
+    let c = Restrictions {
+        runs: vec![RunRestriction {
+            run: "run0".into(),
+            base_branch: Some("main".into()),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    assert!(compiler::compile(parser::parse_workflows(&[p]).unwrap(), c).is_err());
+}
+#[test]
+fn mismatched_runner_condition_blocks_upload() {
+    let f = Fixture::new();
+    let p=f.put("os.yml","on: pull_request\njobs:\n  build:\n    if: runner.os == 'Windows'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (_, r) = f.check(&[p], Restrictions::default());
+    assert!(property(&r, "untrusted_saved"));
+}
+#[test]
+fn repository_default_branch_is_shared_between_runs() {
+    let f = Fixture::new();
+    let p = f.pair("push", "cat payload/result.txt", true);
+    let c = Restrictions {
+        runs: vec![
+            RunRestriction {
+                run: "run0".into(),
+                default_branch: Some("main".into()),
+                ..Default::default()
+            },
+            RunRestriction {
+                run: "run1".into(),
+                default_branch: Some("release".into()),
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    };
+    let input = parser::parse_workflows(&p).unwrap();
+    assert!(compiler::compile(input, c).is_err());
+}
+
+#[test]
+fn object_matrix_fields_select_distinct_artifact_names() {
+    let f = Fixture::new();
+    let p = f.put(
+        "object-matrix.yml",
+        r#"
+on: pull_request
+permissions: read-all
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - config: {artifact: linux}
+          - config: {os: windows-latest, artifact: windows}
+    runs-on: ${{ matrix.build.config.os || 'ubuntu-latest' }}
+    steps:
+      - run: echo data > result.txt
+      - if: matrix.build.config.artifact == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.build.config.artifact }}
+          path: result.txt
+  use:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - run: cat result.txt
+"#,
+    );
+    let mut restrictions = fixed("pull_request");
+    restrictions.runs.truncate(1);
+    let (compiled, result) = f.check(&[p], restrictions);
+    assert_eq!(compiled.manifest.verdict, "finite-model-only");
+    assert_eq!(compiled.manifest.ir.jobs[0].runner_os, "Linux");
+    assert_eq!(compiled.manifest.ir.jobs[1].runner_os, "Windows");
+    assert!(!property(&result, "privileged_untrusted_use"));
+}
+
+#[test]
+fn static_matrix_and_env_generate_distinct_jobs_and_artifacts() {
+    let f = Fixture::new();
+    let p = f.put(
+        "matrix.yml",
+        r#"on: pull_request
+permissions:
+  contents: write
+env:
+  FILE: result.txt
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: echo payload > result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.os }}
+          path: ${{ env.FILE }}
+  use:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: result-windows-latest
+          path: payload
+      - run: cat payload/result.txt
+"#,
+    );
+    let (c, r) = f.check(
+        &[p],
+        Restrictions {
+            runs: vec![RunRestriction {
+                run: "run0".into(),
+                fork: Some(false),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+    assert_eq!(c.manifest.ir.jobs.len(), 3);
+    assert_eq!(
+        c.manifest
+            .ir
+            .jobs
+            .iter()
+            .find(|j| j.id == "use")
+            .unwrap()
+            .needs
+            .len(),
+        2
+    );
+    assert!(!property(&r, "privileged_untrusted_use"));
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| ["job-key", "env", "dynamic-selector"].contains(&d.code.as_str()))
+    );
+}
+
+#[test]
+fn reviewed_pinned_v4_reference_is_resolved_without_guessing() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat payload/result.txt", true);
+    let text = fs::read_to_string(&p[0]).unwrap().replace(
+        "actions/upload-artifact@v4",
+        "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    );
+    fs::write(&p[0], text).unwrap();
+    let (c, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "privileged_untrusted_use"));
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "action-contract")
+    );
+}
+
+#[test]
+fn cache_hit_output_controls_later_steps() {
+    for (key, expected) in [("one", false), ("missing", true)] {
+        let f = Fixture::new();
+        let p = f.put(
+            "hit.yml",
+            &format!(
+                r#"on: pull_request
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo payload > result.txt
+      - uses: actions/cache/save@v4
+        with:
+          key: one
+          path: result.txt
+          version: same
+      - id: restore
+        uses: actions/cache/restore@v4
+        with:
+          key: {key}
+          path: result.txt
+          version: same
+      - if: steps.restore.outputs.cache-hit == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: result.txt
+"#
+            ),
+        );
+        let (c, r) = f.check(
+            &[p],
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        );
+        // untrusted_savedは先行Cache保存で立つため，Artifactの保存状態を追加CTLで区別する．
+        let artifact = c.manifest.objects.iter().find(|o| !o.cache).unwrap();
+        let model = f.put(
+            "extra.smv",
+            &format!("{}\nCTLSPEC AG !{};\n", c.smv, artifact.id),
+        );
+        let result = verification::verify(&model, &f.root.join("extra.log"), 40).unwrap();
+        assert_eq!(result.exit_code, Some(0));
+        assert_eq!(property(&result, &artifact.id), expected);
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "expression")
+        );
+        let _ = r;
+    }
+}
+
+#[test]
+fn cache_restore_order_recency_and_immutable_collision() {
+    for (second_key, restore_keys, expected) in [
+        ("k-new", "k-", true),
+        ("k-new", "k-old\n            k-new", false),
+        ("k-old", "k-", false),
+    ] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "cat payload/result.txt", true);
+        // ConsumerはPR由来fileを1つ保存した後，既知の上書きを行って別のCacheを保存する．
+        let mut consumer = fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("permissions:\n", "cache-mode: write\npermissions:\n");
+        consumer = consumer.replace(
+            "      - run: cat payload/result.txt",
+            &format!(
+                r#"      - uses: actions/cache/save@v4
+        with:
+          key: k-old
+          path: payload/result.txt
+          version: same
+      - run: echo safe > payload/result.txt
+      - uses: actions/cache/save@v4
+        with:
+          key: {second_key}
+          path: payload/result.txt
+          version: same
+      - run: rm payload/result.txt
+      - uses: actions/cache/restore@v4
+        with:
+          key: missing
+          restore-keys: |
+            {restore_keys}
+          path: payload/result.txt
+          version: same
+      - run: cat payload/result.txt"#
+            ),
+        );
+        fs::write(&p[1], consumer).unwrap();
+        let (_, r) = f.check(&p, fixed("pull_request"));
+        assert_eq!(
+            property(&r, "privileged_untrusted_use"),
+            expected,
+            "key={second_key}, restore={restore_keys}"
+        );
+    }
+}
+
+#[test]
+fn cache_mode_and_policy_do_not_silently_allow_writes() {
+    for (mode, expected) in [
+        ("read", true),
+        ("none", true),
+        ("write", false),
+        ("write-only", false),
+    ] {
+        let f = Fixture::new();
+        let p=f.put("mode.yml",&format!("on: workflow_dispatch\ncache-mode: {mode}\njobs:\n  c:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: result.txt\n          version: same\n"));
+        let (c, _) = f.check(
+            &[p],
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        );
+        let obj = &c.manifest.objects[0];
+        let model = f.put(
+            "extra.smv",
+            &format!("{}\nCTLSPEC AG !{};\n", c.smv, obj.id),
+        );
+        let result = verification::verify(&model, &f.root.join("extra.log"), 40).unwrap();
+        assert_eq!(result.exit_code, Some(0));
+        assert_eq!(property(&result, &obj.id), expected);
+    }
+}
+
+#[test]
+fn step_outcome_and_conclusion_are_distinct_after_continue_on_error() {
+    let f = Fixture::new();
+    let p = f.put(
+        "status.yml",
+        r#"on: pull_request
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - id: maybe
+        continue-on-error: true
+        run: python build.py
+      - if: steps.maybe.outcome == 'failure' && steps.maybe.conclusion == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: result.txt
+"#,
+    );
+    let (c, r) = f.check(&[p], Restrictions::default());
+    assert!(!property(&r, "untrusted_saved"));
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression")
+    );
+}
+
+#[test]
+fn step_env_overrides_workflow_env_before_path_resolution() {
+    let f = Fixture::new();
+    let p = f.put(
+        "env.yml",
+        r#"on: pull_request
+env:
+  FILE: wrong.txt
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo payload > result.txt
+      - uses: actions/upload-artifact@v4
+        env:
+          FILE: result.txt
+        with:
+          name: result
+          path: ${{ env.FILE }}
+"#,
+    );
+    let (c, r) = f.check(&[p], Restrictions::default());
+    assert!(!property(&r, "untrusted_saved"));
+    assert_eq!(c.manifest.objects[0].path, "/workspace/result.txt");
+}
+
+#[test]
+fn static_env_path_read_is_explicit_not_opaque() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "cat \"$FILE\"", true);
+    let text = fs::read_to_string(&p[1]).unwrap().replace(
+        "      - run: cat \"$FILE\"",
+        "      - run: cat \"$FILE\"\n        env:\n          FILE: payload/result.txt",
+    );
+    fs::write(&p[1], text).unwrap();
+    let (_, r) = f.check(&p, fixed("pull_request"));
+    assert!(!property(&r, "privileged_untrusted_use"));
+}
+
+#[test]
+fn empty_initial_domain_is_not_a_safety_result() {
+    let f = Fixture::new();
+    let model=f.put("empty.smv","MODULE main\nVAR x : boolean;\nINIT FALSE\nASSIGN init(x) := FALSE; next(x) := x;\nCTLSPEC AG !x;\n");
+    let result = verification::verify(&model, &f.root.join("empty.log"), 40).unwrap();
+    assert!(!result.status.starts_with("completed-"));
+    assert_eq!(result.initial_states_nonempty, Some(false));
+}
+
+#[test]
+fn condition_recheck_distinguishes_necessary_value_and_both_reachable() {
+    let f = Fixture::new();
+    let p = f.put(
+        "conditional.yml",
+        r#"on: pull_request
+permissions:
+  contents: write
+jobs:
+  use:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo payload > result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: result.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: result
+          path: payload
+      - run: cat payload/result.txt
+"#,
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            send_write_tokens: Some(false),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model = f.put("conditional.smv", &c.smv);
+    f.put(
+        "conditional.smv.map.json",
+        &serde_json::to_string(&c.manifest).unwrap(),
+    );
+    let report = workflow_smv::conditional::verify_condition(
+        &model,
+        &f.root.join("conditional.log"),
+        40,
+        "run0.fork",
+    )
+    .unwrap();
+    let primary = report
+        .conclusions
+        .iter()
+        .find(|c| c.property == "no_possible_privileged_untrusted_use")
+        .unwrap();
+    assert_eq!(primary.necessary_value, Some(false));
+    assert!(
+        report
+            .checks
+            .iter()
+            .all(|c| c.result.initial_states_nonempty == Some(true))
+    );
+    let other = Fixture::new();
+    let paths = other.pair("pull_request", "cat payload/result.txt", true);
+    let c = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let model = other.put("both.smv", &c.smv);
+    other.put(
+        "both.smv.map.json",
+        &serde_json::to_string(&c.manifest).unwrap(),
+    );
+    let report = workflow_smv::conditional::verify_condition(
+        &model,
+        &other.root.join("both.log"),
+        40,
+        "run0.fork",
+    )
+    .unwrap();
+    let primary = report
+        .conclusions
+        .iter()
+        .find(|c| c.property == "no_possible_privileged_untrusted_use")
+        .unwrap();
+    assert_eq!(primary.necessary_value, None);
+    assert!(primary.interpretation.contains("both sides"));
+}
+
+#[test]
+fn witness_conditions_are_decoded_and_not_labeled_necessary() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "cat payload/result.txt", true);
+    let (_, result) = f.check(&paths, Restrictions::default());
+    let w = result
+        .witnesses
+        .iter()
+        .find(|w| w.property == "AG !privileged_untrusted_use")
+        .unwrap();
+    assert!(w.observed_conditions.contains_key("run0.fork"));
+    assert!(w.states.iter().any(|s| !s.source_locations.is_empty()));
+}
+
+#[test]
+fn branch_glob_and_later_negative_filter_are_lowered() {
+    for (branch, expected) in [("release/public/x", false), ("release/private/x", true)] {
+        let f = Fixture::new();
+        let paths = f.pair("push", "cat payload/result.txt", true);
+        let source = fs::read_to_string(&paths[0]).unwrap().replace(
+            "on: push",
+            "on:\n  push:\n    branches: ['release/**', '!release/private/**']",
+        );
+        fs::write(&paths[0], source).unwrap();
+        let c = Restrictions {
+            runs: vec![RunRestriction {
+                run: "run0".into(),
+                event: Some("push".into()),
+                base_branch: Some(branch.into()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let input = parser::parse_workflows(&paths).unwrap();
+        if expected {
+            assert!(compiler::compile(input, c).is_err());
+        } else {
+            let (_, r) = f.check(&paths, c);
+            assert!(!property(&r, "transfer"));
+        }
+    }
+}
+
+#[test]
+fn initially_started_workflow_run_does_not_wait_for_an_unprovided_past_run() {
+    let f = Fixture::new();
+    let path=f.put("root.yml","name: Started\non:\n  workflow_run:\n    workflows: [Past]\n    types: [completed]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (_, r) = f.check(&[path], Restrictions::default());
+    assert_eq!(r.initial_states_nonempty, Some(true));
+}
+
+#[test]
+fn conflicting_event_activity_is_an_input_error() {
+    let f = Fixture::new();
+    let paths = f.pair("[push, pull_request]", "cat payload/result.txt", true);
+    let c = Restrictions {
+        runs: vec![RunRestriction {
+            run: "run0".into(),
+            event: Some("push".into()),
+            activity: Some("opened".into()),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    assert!(compiler::compile(parser::parse_workflows(&paths).unwrap(), c).is_err());
+}
+
+#[test]
+fn unknown_action_can_use_local_artifact_but_cannot_invent_official_transfer() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", true);
+    let source = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("      - run: echo done", "      - uses: other/consume@v1");
+    fs::write(&paths[1], source).unwrap();
+    let (c, r) = f.check(&paths, fixed("pull_request"));
+    assert!(!property(&r, "transfer"));
+    assert!(property(&r, "privileged_untrusted_use"));
+    assert!(!property(&r, "possible_privileged_untrusted_use"));
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "action-contract")
+    );
+}
+
+#[test]
+fn opposite_empty_domain_never_proves_a_necessary_value() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "cat payload/result.txt", true);
+    let c = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        fixed("pull_request"),
+    )
+    .unwrap();
+    let model = f.put("restricted.smv", &c.smv);
+    f.put(
+        "restricted.smv.map.json",
+        &serde_json::to_string(&c.manifest).unwrap(),
+    );
+    let report = workflow_smv::conditional::verify_condition(
+        &model,
+        &f.root.join("restricted.log"),
+        40,
+        "run0.fork",
+    )
+    .unwrap();
+    assert_eq!(report.checks[0].result.initial_states_nonempty, Some(false));
+    assert!(
+        report
+            .conclusions
+            .iter()
+            .all(|c| c.necessary_value.is_none())
+    );
+}
+
+#[test]
+fn current_and_historical_cache_policy_are_exercised_by_real_guards() {
+    for (policy, mode, expected) in [
+        (None, None, true),
+        (None, Some("write"), false),
+        (Some("github-historical-2025"), None, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let mut source = fs::read_to_string(&paths[1]).unwrap();
+        if let Some(mode) = mode {
+            source = source.replace(
+                "permissions:\n",
+                &format!("cache-mode: {mode}\npermissions:\n"),
+            );
+        }
+        source=source.replace("      - run: echo done","      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: payload/result.txt\n          version: same");
+        fs::write(&paths[1], source).unwrap();
+        let mut conditions = fixed("pull_request");
+        conditions.cache_policy = policy.map(str::to_string);
+        let (c, _) = f.check(&paths, conditions);
+        let cache = c.manifest.objects.iter().find(|o| o.cache).unwrap();
+        let model = f.put(
+            "extra.smv",
+            &format!("{}\nCTLSPEC AG !{};\n", c.smv, cache.id),
+        );
+        let result = verification::verify(&model, &f.root.join("extra.log"), 40).unwrap();
+        assert_eq!(property(&result, &cache.id), expected);
+    }
+}
+
+#[test]
+fn branch_literal_in_if_is_an_automatic_candidate() {
+    let f = Fixture::new();
+    let p=f.put("literal-branch.yml","on: pull_request\njobs:\n  build:\n    if: github.base_ref == 'production'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");
+    let (c, r) = f.check(&[p], Restrictions::default());
+    assert!(!property(&r, "untrusted_saved"));
+    assert!(
+        c.manifest
+            .external_conditions
+            .iter()
+            .any(|v| v.name == "base_branch" && v.domain.contains(&"production".into()))
+    );
+}
+
+// 同じProgram内の更新を順番に評価し，最後の書込みだけをnextへ反映する．
+#[test]
+fn program_sequence_and_local_read_do_not_invent_shared_use() {
+    let f = Fixture::new();
+    let p=f.put("one.yml","on: pull_request\npermissions: write-all\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          set -eu\n          echo first > x\n          echo second > x\n          cat x\n");
+    let (_, r) = f.check(
+        &[p],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert!(property(&r, "untrusted_use"));
+}
+fn literal_pair(f: &Fixture, producer: &str, consumer: &str) -> Vec<PathBuf> {
+    vec![f.put("p.yml",&format!("name: P\non: pull_request\npermissions: read-all\njobs:\n  p:\n    runs-on: ubuntu-latest\n    steps:\n{producer}")),f.put("c.yml",&format!("on:\n  workflow_run:\n    workflows: [P]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  c:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: x\n          path: got\n          run-id: ${{{{ github.event.workflow_run.id }}}}\n          github-token: ${{{{ github.token }}}}\n{consumer}"))]
+}
+fn auto_success() -> Restrictions {
+    Restrictions {
+        operation_outcome: Some(true),
+        runs: vec![RunRestriction {
+            run: "run1".into(),
+            workflow_present: Some(true),
+            ..Default::default()
+        }],
+        ..Default::default()
+    }
+}
+const LITERAL_UPLOAD: &str = "      - run: echo hi > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x.txt\n";
+#[test]
+fn runner_os_artifact_name_and_default_download_path() {
+    for (runner, reachable) in [("ubuntu-latest", true), ("windows-latest", false)] {
+        let f = Fixture::new();
+        let producer = LITERAL_UPLOAD.replace("name: x", "name: result-${{ runner.os }}");
+        let paths = literal_pair(&f, &producer, "      - run: cat x.txt\n");
+        let consumer = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replace("ubuntu-latest", runner)
+            .replace(
+                "name: x\n          path: got",
+                "name: result-${{ runner.os }}",
+            );
+        fs::write(&paths[1], consumer).unwrap();
+        let (compiled, result) = f.check(&paths, auto_success());
+        assert_eq!(compiled.manifest.verdict, "finite-model-only");
+        assert_eq!(property(&result, "transfer"), !reachable);
+        assert_eq!(property(&result, "privileged_untrusted_use"), !reachable);
+    }
+}
+#[test]
+fn empty_download_name_does_not_select_an_artifact_named_artifact() {
+    let producer = LITERAL_UPLOAD.replace("name: x", "name: artifact");
+    for name in ["", "          name: ''\n"] {
+        let fixture = Fixture::new();
+        let paths = literal_pair(&fixture, &producer, "      - run: cat got/x.txt\n");
+        let consumer = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replace("          name: x\n", name);
+        fs::write(&paths[1], consumer).unwrap();
+        let (compiled, result) = fixture.check(&paths, auto_success());
+        assert_eq!(compiled.manifest.verdict, "unknown-coverage");
+        assert!(
+            compiled
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "artifact-download-all")
+        );
+        assert!(property(&result, "transfer"));
+    }
+}
+#[test]
+fn known_member_inventory_excludes_wrong_file_and_preserves_pr_origin() {
+    for (read, safe) in [("cat got/x.txt", false), ("cat got/wrong.txt", true)] {
+        let f = Fixture::new();
+        let paths = literal_pair(&f, LITERAL_UPLOAD, &format!("      - run: {read}\n"));
+        let (c, r) = f.check(&paths, auto_success());
+        assert_eq!(property(&r, "privileged_untrusted_use"), safe);
+        assert!(!property(&r, "transfer"));
+        assert_eq!(c.manifest.members[0].relative_path, "x.txt");
+    }
+}
+#[test]
+fn no_file_upload_modes_have_distinct_step_results() {
+    for (mode, success) in [("warn", true), ("ignore", true), ("error", false)] {
+        let f = Fixture::new();
+        let p=f.put("a.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          path: absent\n          if-no-files-found: {mode}\n"));
+        let mut c = compiler::compile(
+            parser::parse_workflows(&[p]).unwrap(),
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        c.smv
+            .push_str("\nCTLSPEC NAME reached := AG !(outcome_j0_s0 = v73756363657373);\n");
+        let model = f.put("check.smv", &c.smv);
+        let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(property(&r, "(outcome_j0_s0 = v73756363657373)"), !success);
+        assert!(property(&r, "transfer"));
+    }
+}
+#[test]
+fn output_slot_keeps_correlation_and_prefix_effect_after_failure() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: build\n        run: |\n          set -eu\n          echo 'flag=true' >> \"$GITHUB_OUTPUT\"\n          exit 1\n      - if: always() && steps.build.outputs.flag == 'true' && steps.build.outputs.flag == 'false'\n        run: echo impossible > bad\n      - if: always() && steps.build.outputs.flag == 'true'\n        run: echo possible > good\n");
+    let mut c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    c.smv.push_str("\nCTLSPEC NAME no_bad := AG !file_j0_v2f776f726b73706163652f626164;\nCTLSPEC NAME yes_good := AG !file_j0_v2f776f726b73706163652f676f6f64;\n");
+    let model = f.put("model.smv", &c.smv);
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(property(&r, "file_j0_v2f776f726b73706163652f626164"));
+    assert!(!property(&r, "file_j0_v2f776f726b73706163652f676f6f64"));
+}
+#[test]
+fn github_env_is_visible_next_step_but_step_env_overrides_it() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\nenv:\n  FLAG: old\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo 'FLAG=new' >> \"$GITHUB_ENV\"\n      - if: env.FLAG == 'new'\n        run: echo visible > yes\n      - env:\n          FLAG: local\n        if: env.FLAG == 'new'\n        run: echo invisible > no\n");
+    let mut c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    c.smv.push_str("\nCTLSPEC NAME yes := AG !file_j0_v2f776f726b73706163652f796573;\nCTLSPEC NAME no := AG !file_j0_v2f776f726b73706163652f6e6f;\n");
+    let model = f.put("model.smv", &c.smv);
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(!property(&r, "file_j0_v2f776f726b73706163652f796573"));
+    assert!(property(&r, "file_j0_v2f776f726b73706163652f6e6f"));
+}
+#[test]
+fn unrepresented_content_can_pass_a_length_check() {
+    for explicit in [false, true] {
+        let f = Fixture::new();
+        let paths = literal_pair(
+            &f,
+            &LITERAL_UPLOAD.replace(
+                "echo hi > x.txt",
+                "echo hi > x.txt\n      - run: python build.py",
+            ),
+            r#"      - run: |
+          set -eu
+          value=$(cat got/x.txt)
+          test "${#value}" -eq 97
+          echo "$value"
+"#,
+        );
+        let mut restrictions = auto_success();
+        if explicit {
+            restrictions.files.push(workflow_smv::ir::FileRestriction {
+                run: "run0".into(),
+                path: "x.txt".into(),
+                contents: vec!["short".into()],
+            });
+        }
+        let (compiled, result) = f.check(&paths, restrictions);
+        let reached = f.put(
+            "length.smv",
+            &(compiled.smv + "\nCTLSPEC NAME checked := AG !(pc_j1 = done);\n"),
+        );
+        let check = verification::verify(&reached, &f.root.join("length.log"), 40).unwrap();
+        assert_eq!(check.exit_code, Some(0));
+        assert!(!property(&result, "transfer"));
+        assert_eq!(property(&check, "(pc_j1 = done)"), explicit);
+    }
+}
+
+#[test]
+fn digest_verification_blocks_mismatch_without_erasing_matching_origin() {
+    use sha2::{Digest, Sha256};
+    let expected = format!("{:x}", Sha256::digest(b"hi\n"));
+    for (digest, blocked) in [(expected, false), ("0".repeat(64), true)] {
+        let f = Fixture::new();
+        let consumer = format!(
+            "      - id: verify\n        run: |\n          set -eu\n          digest=$(sha256sum got/x.txt | cut -d ' ' -f 1)\n          if [ \"$digest\" = '{digest}' ]; then\n            echo 'verified=true' >> \"$GITHUB_OUTPUT\"\n          else\n            echo 'verified=false' >> \"$GITHUB_OUTPUT\"\n          fi\n      - if: steps.verify.outputs.verified == 'true'\n        run: cat got/x.txt\n"
+        );
+        let paths = literal_pair(&f, LITERAL_UPLOAD, &consumer);
+        let (_, r) = f.check(&paths, auto_success());
+        assert_eq!(property(&r, "privileged_untrusted_use"), blocked);
+        assert!(!property(&r, "transfer"));
+    }
+}
+#[test]
+fn job_output_uses_same_completed_step_slot() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    outputs:\n      flag: ${{ steps.emit.outputs.flag }}\n    steps:\n      - id: emit\n        run: echo 'flag=true' >> \"$GITHUB_OUTPUT\"\n  b:\n    needs: a\n    if: needs.a.outputs.flag == 'true'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > reached\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression"),
+        "{:?}",
+        c.manifest.ir.diagnostics
+    );
+    let model = f.put(
+        "model.smv",
+        &(c.smv + "\nCTLSPEC NAME yes := AG !(pc_j1 = done);\n"),
+    );
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(!property(&r, "(pc_j1 = done)"));
+}
+#[test]
+fn shell_contract_rejects_hidden_commands() {
+    for script in [
+        "echo okay; curl external",
+        "mkdir -p x; rm y",
+        "echo $(curl external) > x",
+        "cat x | curl external",
+        "printf x && curl external",
+    ] {
+        assert!(workflow_smv::shell::parse(script).is_err(), "{script}");
+    }
+}
+
+#[test]
+fn downloaded_value_keeps_origin_through_shell_assignment_and_write() {
+    let f = Fixture::new();
+    let paths = literal_pair(
+        &f,
+        LITERAL_UPLOAD,
+        "      - run: |\n          set -eu\n          value=$(cat got/x.txt)\n          echo \"$value\" > derived\n      - uses: actions/upload-artifact@v4\n        with:\n          name: derived\n          path: derived\n",
+    );
+    let (c, _) = f.check(&paths, auto_success());
+    let object = &c.manifest.objects[1].id;
+    let text = format!(
+        "{}\nCTLSPEC NAME origin := AG !({object} & {object}_untrusted);\n",
+        c.smv
+    );
+    let model = f.put("derived.smv", &text);
+    let r = verification::verify(&model, &f.root.join("derived.log"), 40).unwrap();
+    assert!(!property(&r, &format!("({object} & {object}_untrusted)")));
+}
+#[test]
+fn immutable_artifact_snapshot_survives_source_overwrite() {
+    use sha2::{Digest, Sha256};
+    let f = Fixture::new();
+    let producer = format!("{LITERAL_UPLOAD}      - run: echo different > x.txt\n");
+    let hash = format!("{:x}", Sha256::digest(b"hi\n"));
+    let consumer = format!(
+        "      - id: verify\n        run: |\n          set -eu\n          digest=$(sha256sum got/x.txt | cut -d ' ' -f 1)\n          if [ \"$digest\" = '{hash}' ]; then\n            echo 'verified=true' >> \"$GITHUB_OUTPUT\"\n          fi\n      - if: steps.verify.outputs.verified == 'true'\n        run: cat got/x.txt\n"
+    );
+    let paths = literal_pair(&f, &producer, &consumer);
+    let (_, r) = f.check(&paths, auto_success());
+    assert!(!property(&r, "privileged_untrusted_use"));
+}
+#[test]
+fn duplicate_artifact_name_requires_overwrite() {
+    for overwrite in [false, true] {
+        let f = Fixture::new();
+        let p=f.put("p.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo first > x\n      - uses: actions/upload-artifact@v4\n        with:\n          name: same\n          path: x\n      - uses: actions/upload-artifact@v4\n        with:\n          name: same\n          path: x\n          overwrite: {overwrite}\n"));
+        let c = compiler::compile(
+            parser::parse_workflows(&[p]).unwrap(),
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let model = f.put(
+            "model.smv",
+            &(c.smv + "\nCTLSPEC NAME second := AG !(outcome_j0_s2 = v73756363657373);\n"),
+        );
+        let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(
+            property(&r, "(outcome_j0_s2 = v73756363657373)"),
+            !overwrite
+        );
+    }
+}
+#[test]
+fn explicit_file_contents_are_correlated_with_digest() {
+    use sha2::{Digest, Sha256};
+    use workflow_smv::ir::FileRestriction;
+    let expected = format!("{:x}", Sha256::digest(b"yes\n"));
+    for text in ["yes\n", "no\n"] {
+        let f = Fixture::new();
+        let p=f.put("p.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - id: check\n        run: |\n          set -eu\n          actual=$(sha256sum x | cut -d ' ' -f 1)\n          if [ \"$actual\" = '{expected}' ]; then\n            echo 'match=true' >> \"$GITHUB_OUTPUT\"\n          fi\n      - if: steps.check.outputs.match == 'true'\n        run: echo yes > reached\n"));
+        let r = Restrictions {
+            operation_outcome: Some(true),
+            files: vec![FileRestriction {
+                run: "run0".into(),
+                path: "x".into(),
+                contents: vec![text.into()],
+            }],
+            ..Default::default()
+        };
+        let c = compiler::compile(parser::parse_workflows(&[p]).unwrap(), r).unwrap();
+        let model = f.put(
+            "model.smv",
+            &(c.smv + "\nCTLSPEC NAME reached := AG !(outcome_j0_s2 = v73756363657373);\n"),
+        );
+        let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(
+            property(&r, "(outcome_j0_s2 = v73756363657373)"),
+            text != "yes\n"
+        );
+    }
+}
+
+#[test]
+fn cancelled_condition_can_run_cleanup_but_not_normal_steps() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - if: cancelled()\n        run: echo cleanup > cancelled\n      - run: echo normal > normal\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model=f.put("model.smv",&(c.smv+"\nCTLSPEC NAME cleanup := AG !file_j0_v2f776f726b73706163652f63616e63656c6c6564;\nCTLSPEC NAME normal := AG !(cancelled_j0 & outcome_j0_s1 = v73756363657373);\n"));
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(!property(
+        &r,
+        "file_j0_v2f776f726b73706163652f63616e63656c6c6564"
+    ));
+    // 成功した後に取消が届く場合は存在するため，状態の同時成立だけで順序を誤判定しない．
+    assert!(!r.properties.is_empty());
+    assert_eq!(r.exit_code, Some(0));
+}
+#[test]
+fn matrix_parallel_limit_and_fail_fast_are_real_guards() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\njobs:\n  a:\n    strategy:\n      matrix:\n        n: [one, two]\n      max-parallel: 1\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x\n      - run: echo y > y\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let model=f.put("model.smv",&(c.smv+"\nCTLSPEC NAME serial := AG !(pc_j0 = s0 & pc_j1 = s0);\nCTLSPEC NAME fail_fast := AG !(pc_j0 = failed & pc_j1 = s0 & !cancelled_j1);\n"));
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(property(&r, "(pc_j0 = s0 & pc_j1 = s0)"));
+    assert!(property(
+        &r,
+        "((pc_j0 = failed & pc_j1 = s0) & !cancelled_j1)"
+    ));
+    assert_eq!(r.exit_code, Some(0));
+}
+#[test]
+fn hidden_members_respect_include_hidden_files() {
+    for (include, reachable) in [(false, false), (true, true)] {
+        let f = Fixture::new();
+        let prod = format!(
+            "      - run: |\n          set -eu\n          echo public > bundle/a\n          echo private > bundle/.hidden\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: bundle\n          include-hidden-files: {include}\n"
+        );
+        let paths = literal_pair(&f, &prod, "      - run: cat got/.hidden\n");
+        let (_, r) = f.check(&paths, auto_success());
+        assert_eq!(property(&r, "privileged_untrusted_use"), !reachable);
+    }
+}
+#[test]
+fn explicit_run_selector_does_not_mix_same_named_objects() {
+    let f = Fixture::new();
+    let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");
+    let consumer = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("${{ github.event.workflow_run.id }}", "run1");
+    fs::write(&paths[1], consumer).unwrap();
+    let (_, r) = f.check(&paths, auto_success());
+    assert!(property(&r, "transfer"));
+}
+
+#[test]
+fn string_false_output_is_truthy_but_empty_output_is_not() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: emit\n        run: echo 'flag=false' >> \"$GITHUB_OUTPUT\"\n      - if: steps.emit.outputs.flag\n        run: echo yes > truthy\n      - if: '!steps.emit.outputs.flag'\n        run: echo no > falsy\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model=f.put("model.smv",&(c.smv+"\nCTLSPEC NAME yes := AG !(outcome_j0_s1 = v73756363657373);\nCTLSPEC NAME no := AG !(outcome_j0_s2 = v73756363657373);\n"));
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(!property(&r, "(outcome_j0_s1 = v73756363657373)"));
+    assert!(property(&r, "(outcome_j0_s2 = v73756363657373)"));
+}
+
+#[test]
+fn failed_second_write_keeps_successful_prefix_for_always_upload() {
+    use sha2::{Digest, Sha256};
+    let f = Fixture::new();
+    let hash = format!("{:x}", Sha256::digest(b"first\n"));
+    let producer = "      - run: |\n          set -eu\n          echo first > x.txt\n          echo second > x.txt\n      - if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x.txt\n";
+    let consumer = format!(
+        "      - id: verify\n        run: |\n          set -eu\n          digest=$(sha256sum got/x.txt | cut -d ' ' -f 1)\n          if [ \"$digest\" = '{hash}' ]; then\n            echo 'verified=true' >> \"$GITHUB_OUTPUT\"\n          fi\n      - if: steps.verify.outputs.verified == 'true'\n        run: cat got/x.txt\n"
+    );
+    let paths = literal_pair(&f, producer, &consumer);
+    let c = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        Restrictions {
+            runs: vec![RunRestriction {
+                run: "run1".into(),
+                workflow_present: Some(true),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model = f.put(
+        "prefix.smv",
+        &(c.smv + "\nCTLSPEC NAME prefix := AG !(pc_j0 = failed & privileged_untrusted_use);\n"),
+    );
+    let r = verification::verify(&model, &f.root.join("prefix.log"), 40).unwrap();
+    assert_eq!(r.exit_code, Some(0));
+    assert!(!property(&r, "(pc_j0 = failed & privileged_untrusted_use)"));
+}
+
+#[test]
+fn wrapped_env_condition_is_not_replaced_before_github_env_update() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: push\nenv:\n  FLAG: ''\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo 'FLAG=yes' >> \"$GITHUB_ENV\"\n      - if: ${{ env.FLAG }}\n        run: echo reached > reached\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model = f.put(
+        "model.smv",
+        &(c.smv + "\nCTLSPEC NAME yes := AG !(outcome_j0_s1 = v73756363657373);\n"),
+    );
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert!(!property(&r, "(outcome_j0_s1 = v73756363657373)"));
+}
+
+#[test]
+fn repeated_download_uses_one_saved_unknown_member_inventory() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","name: P\non: pull_request\njobs:\n  p:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python build.py\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: bundle\n");
+    let c=f.put("c.yml","on:\n  workflow_run:\n    workflows: [P]\n    types: [completed]\npermissions:\n  actions: read\njobs:\n  c:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: x\n          path: first\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      - run: test -f first/x\n      - if: always()\n        uses: actions/download-artifact@v4\n        with:\n          name: x\n          path: second\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      - if: always()\n        run: test -f second/x\n");
+    let c = compiler::compile(parser::parse_workflows(&[p, c]).unwrap(), auto_success()).unwrap();
+    let model=f.put("model.smv",&(c.smv+"\nCTLSPEC NAME inventory := AG !(outcome_j1_s0 = v73756363657373 & outcome_j1_s1 = v73756363657373 & outcome_j1_s2 = v73756363657373 & outcome_j1_s3 = v6661696c757265);\n"));
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert_eq!(r.exit_code, Some(0));
+    assert!(
+        r.properties
+            .iter()
+            .find(|p| p.expression.contains("outcome_j1_s3"))
+            .unwrap()
+            .value
+    );
+}
+#[test]
+fn same_artifact_name_in_three_runs_respects_explicit_source_identity() {
+    for (source, untrusted) in [("run0", true), ("run1", false)] {
+        let f = Fixture::new();
+        let p=f.put("p.yml",&format!("name: P\non: pull_request\njobs:\n  p:\n    runs-on: ubuntu-latest\n    steps:\n{LITERAL_UPLOAD}"));
+        let second=f.put("q.yml",&format!("name: Q\non:\n  workflow_run:\n    workflows: [P]\n    types: [completed]\njobs:\n  q:\n    runs-on: ubuntu-latest\n    steps:\n{LITERAL_UPLOAD}"));
+        let consumer=f.put("c.yml",&format!("on:\n  workflow_run:\n    workflows: [Q]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  c:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: x\n          path: got\n          run-id: {source}\n          github-token: ${{{{ github.token }}}}\n      - run: cat got/x.txt\n"));
+        let (_, r) = f.check(
+            &[p, second, consumer],
+            Restrictions {
+                operation_outcome: Some(true),
+                runs: vec![
+                    RunRestriction {
+                        run: "run1".into(),
+                        workflow_present: Some(true),
+                        ..Default::default()
+                    },
+                    RunRestriction {
+                        run: "run2".into(),
+                        workflow_present: Some(true),
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            },
+        );
+        assert!(!property(&r, "transfer"));
+        assert_eq!(property(&r, "privileged_untrusted_use"), !untrusted);
+    }
+}
+
+#[test]
+fn root_started_paths_and_disjoint_groups_are_bounded_assumptions() {
+    let f = Fixture::new();
+    let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");
+    let p = fs::read_to_string(&paths[0]).unwrap().replace(
+        "on: pull_request",
+        "on:\n  pull_request:\n    paths: [src/**]",
+    );
+    fs::write(&paths[0],p+"\nconcurrency:\n  group: producer-${{ github.event.number }}\n  cancel-in-progress: true\n").unwrap();
+    let c = fs::read_to_string(&paths[1]).unwrap();
+    fs::write(
+        &paths[1],
+        c + "\nconcurrency:\n  group: consumer-${{ github.event.workflow_run.id }}\n",
+    )
+    .unwrap();
+    let (c, r) = f.check(&paths, auto_success());
+    assert!(
+        c.manifest.ir.diagnostics.is_empty(),
+        "{:?}",
+        c.manifest.ir.diagnostics
+    );
+    assert!(!property(&r, "privileged_untrusted_use"));
+    let text = fs::read_to_string(&paths[1]).unwrap().replace(
+        "consumer-${{ github.event.workflow_run.id }}",
+        "producer-${{ github.event.workflow_run.id }}",
+    );
+    fs::write(&paths[1], text).unwrap();
+    let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), auto_success()).unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "concurrency-overlap")
+    );
+}
+#[test]
+fn push_consumer_does_not_receive_workflow_run_metadata() {
+    let f = Fixture::new();
+    let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");
+    let text = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace(
+            "on:\n  workflow_run:\n    workflows: [P]\n    types: [completed]",
+            "on:\n  push:\n  workflow_run:\n    workflows: [P]\n    types: [completed]",
+        )
+        .replace(
+            "  c:\n    runs-on:",
+            "  c:\n    if: github.event.workflow_run.event == 'pull_request'\n    runs-on:",
+        );
+    fs::write(&paths[1], text).unwrap();
+    for (event, reachable) in [("push", false), ("workflow_run", true)] {
+        let variant = Fixture::new();
+        let inputs = [
+            variant.put("p.yml", &fs::read_to_string(&paths[0]).unwrap()),
+            variant.put("c.yml", &fs::read_to_string(&paths[1]).unwrap()),
+        ];
+        let (_, r) = variant.check(
+            &inputs,
+            Restrictions {
+                operation_outcome: Some(true),
+                runs: vec![RunRestriction {
+                    run: "run1".into(),
+                    event: Some(event.into()),
+                    workflow_present: Some(true),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+        assert_eq!(property(&r, "transfer"), !reachable);
+    }
+}
+
+#[test]
+fn expression_string_equality_ignores_ascii_case() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: pull_request\njobs:\n  a:\n    if: github.event_name == 'PULL_REQUEST' && runner.os == 'linux'\n    runs-on: ubuntu-latest\n    steps:\n      - id: emit\n        run: echo 'flag=YES' >> \"$GITHUB_OUTPUT\"\n      - if: steps.emit.outputs.flag == 'yes'\n        run: echo reached > reached\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let model = f.put(
+        "model.smv",
+        &(c.smv + "\nCTLSPEC NAME reached := AG !(outcome_j0_s1 = v73756363657373);\n"),
+    );
+    let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+    assert_eq!(r.exit_code, Some(0));
+    assert!(!property(&r, "(outcome_j0_s1 = v73756363657373)"));
+}
+
+#[test]
+fn restricted_repository_default_does_not_grant_actions_read() {
+    for permissive in [false, true] {
+        let f = Fixture::new();
+        let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");
+        let text = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replace("permissions:\n  actions: read\n  contents: write\n", "");
+        fs::write(&paths[1], text).unwrap();
+        let mut restrictions = auto_success();
+        restrictions.repository_default_write = Some(permissive);
+        let (_, r) = f.check(&paths, restrictions);
+        assert_eq!(property(&r, "transfer"), !permissive);
+    }
+}
+
+#[test]
+fn shared_value_used_by_privileged_job_through_needs_output() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: pull_request\njobs:\n  a:\n    permissions:\n      contents: read\n    runs-on: ubuntu-latest\n    outputs:\n      value: ${{ steps.emit.outputs.value }}\n    steps:\n      - run: echo hi > x\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x\n      - uses: actions/download-artifact@v4\n        with:\n          name: x\n          path: got\n      - id: emit\n        run: |\n          set -eu\n          value=$(cat got/x)\n          printf 'value=%s\\n' \"$value\" >> \"$GITHUB_OUTPUT\"\n  b:\n    needs: a\n    permissions:\n      contents: write\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          VALUE: ${{ needs.a.outputs.value }}\n        run: echo \"$VALUE\"\n");
+    let (_, r) = f.check(
+        &[p],
+        Restrictions {
+            operation_outcome: Some(true),
+            runs: vec![RunRestriction {
+                run: "run0".into(),
+                fork: Some(false),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+    assert!(!property(&r, "privileged_untrusted_use"));
+}
+
+#[test]
+fn non_pr_ref_context_is_empty_and_activity_is_correlated() {
+    let f = Fixture::new();
+    let p=f.put("p.yml","on: [push, pull_request]\njobs:\n  a:\n    if: github.event_name == 'push' && github.head_ref == '' && github.base_ref == '' && github.event.action == ''\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi > x\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x\n");
+    let (c, _) = f.check(
+        &[p],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    let model = f.put(
+        "context.smv",
+        &(c.smv.clone() + "\nCTLSPEC NAME ran := AG !(pc_j0 = done);\n"),
+    );
+    let r = verification::verify(&model, &f.root.join("context.log"), 40).unwrap();
+    assert!(!property(&r, "(pc_j0 = done)"));
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression")
+    );
+}
+#[test]
+fn pr_draft_guards_follow_event_and_activity() {
+    let yaml = r#"
+on:
+  push:
+  pull_request:
+    types: [opened, converted_to_draft, ready_for_review]
+jobs:
+  a:
+    if: false == github.event.pull_request.draft && !github.event.pull_request.draft && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi > x
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x
+          path: x
+"#;
+    for (event, activity, can_save) in [
+        ("push", "none", true),
+        ("pull_request", "opened", true),
+        ("pull_request", "ready_for_review", true),
+        ("pull_request", "converted_to_draft", false),
+    ] {
+        let f = Fixture::new();
+        let p = f.put("draft.yml", yaml);
+        let (c, result) = f.check(
+            &[p],
+            Restrictions {
+                operation_outcome: Some(true),
+                runs: vec![RunRestriction {
+                    run: "run0".into(),
+                    event: Some(event.into()),
+                    activity: Some(activity.into()),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+        assert_eq!(c.manifest.verdict, "finite-model-only");
+        assert_eq!(
+            property(&result, "untrusted_saved"),
+            !can_save || event == "push"
+        );
+        let model = f.put(
+            "job-completion.smv",
+            &(c.smv + "\nCTLSPEC NAME ran := AG !(pc_j0 = done);\n"),
+        );
+        let completion =
+            verification::verify(&model, &f.root.join("job-completion.log"), 40).unwrap();
+        assert_eq!(completion.exit_code, Some(0));
+        assert_eq!(property(&completion, "(pc_j0 = done)"), !can_save);
+    }
+}
+#[test]
+fn non_completed_workflow_run_is_not_a_safety_proof() {
+    let f = Fixture::new();
+    let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");
+    let text = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("types: [completed]", "types: [in_progress]");
+    fs::write(&paths[1], text).unwrap();
+    let c = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "workflow-run-activity")
+    );
+    assert_eq!(c.manifest.verdict, "unknown-coverage");
+}

@@ -88,6 +88,8 @@ struct Compiler {
     serial: usize,
     track_contents: bool,
     track_digests: bool,
+    file_length_checks: BTreeMap<(String, bool), Vec<programs::FileLengthCheck>>,
+    content_changes: BTreeMap<String, Vec<String>>,
 }
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
@@ -128,6 +130,8 @@ pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled
         serial: 0,
         track_contents: false,
         track_digests: false,
+        file_length_checks: BTreeMap::new(),
+        content_changes: BTreeMap::new(),
     };
     // 先に変数と条件を宣言する．入力矛盾が見つかれば?で生成を中断する．
     c.ts.constants
@@ -137,6 +141,7 @@ pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled
     c.check_bounded_concurrency();
     // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
     c.transitions()?;
+    c.correlate_file_lengths();
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
     let smv = c.ts.render();
     let diagnostics = c
@@ -1912,6 +1917,7 @@ impl Compiler {
             // 既知の書込みは現在の由来を置き換え，過去の復元由来をそのまま残さない．
             Operation::Write { path } => {
                 let n = self.file(j, path);
+                self.content_changed(&format!("{n}_content"), success);
                 self.ts.update(&n, success.into(), "TRUE".into());
                 self.ts
                     .update(&format!("{n}_shared"), success.into(), "FALSE".into());
@@ -1930,6 +1936,7 @@ impl Compiler {
             Operation::Copy { from, to } => {
                 let f = self.file(j, from);
                 let t = self.file(j, to);
+                self.content_changed(&format!("{t}_content"), success);
                 self.ts.update(&t, success.into(), f.clone());
                 self.ts.update(
                     &format!("{t}_shared"),

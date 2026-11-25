@@ -34,6 +34,12 @@ struct LengthChecks {
     reads: BTreeMap<(String, bool), String>,
     outcomes: BTreeMap<String, BTreeMap<usize, String>>,
 }
+
+pub(super) struct FileLengthCheck {
+    step: usize,
+    length: usize,
+    choice: String,
+}
 // Literalはそのままの文字列，Templateは後で変数を解決する文字列として扱う．
 fn raw(v: &Value) -> &str {
     match v {
@@ -392,8 +398,9 @@ impl Compiler {
             self.input.diagnostic("content-abstraction",&p,"未知内容は有限の観測候補とotherで表す．otherの検査結果を含む反例は可能性であり，具体的な攻撃入力を保証しない");
         }
         let content = self.choice("content_choice", &values);
-        self.ts
-            .update(&format!("{n}_content"), guard.into(), content.clone());
+        let symbol = format!("{n}_content");
+        self.content_changed(&symbol, guard);
+        self.ts.update(&symbol, guard.into(), content.clone());
         if !self.track_digests {
             return;
         }
@@ -464,6 +471,8 @@ impl Compiler {
             .iter()
             .find(|m| m.object == object && m.relative_path == relative)
         {
+            let presence = m.presence.clone();
+            self.content_changed(&format!("{n}_content"), guard);
             for suffix in ["content", "digest"] {
                 if suffix == "digest" && !self.track_digests {
                     continue;
@@ -471,7 +480,7 @@ impl Compiler {
                 self.ts.update(
                     &format!("{n}_{suffix}"),
                     guard.into(),
-                    format!("{}_{suffix}", m.presence),
+                    format!("{presence}_{suffix}"),
                 );
             }
         }
@@ -489,6 +498,10 @@ impl Compiler {
     }
     // aliveがtrueの経路だけへ代入し，後の代入が前の代入を上書きする順序を保つ．
     fn put(&mut self, frame: &mut Frame, n: &str, value: String) {
+        // step自体ではなく，実際に書込み命令まで到達した経路でだけ長さの状態を更新する．
+        if n.starts_with("file_") && n.ends_with("_content") {
+            self.content_changed(n, &frame.alive);
+        }
         let old = Self::state(frame, n);
         let expr = format!("case {} : {value}; TRUE : {old}; esac", frame.alive);
         let alias = self.define(expr);
@@ -969,6 +982,20 @@ impl Compiler {
                                 .push(format!("{choice} -> !({previous})"));
                         }
                         choices.insert(*length, choice.clone());
+                        if let Some((source, _)) =
+                            lengths.reads.iter().find(|((content, _), read)| {
+                                *read == &v && self.ts.variables.contains_key(content)
+                            })
+                        {
+                            self.file_length_checks
+                                .entry(source.clone())
+                                .or_default()
+                                .push(FileLengthCheck {
+                                    step: s,
+                                    length: *length,
+                                    choice: choice.clone(),
+                                });
+                        }
                         choice
                     };
                     self.require_content_match(frame, &v, g, unknown);
@@ -1064,6 +1091,45 @@ impl Compiler {
             or([known, and([format!("{value} = {}", atom(OTHER)), unknown])]),
         );
     }
+    pub(super) fn content_changed(&mut self, content: &str, guard: &str) {
+        if self.track_contents {
+            self.content_changes
+                .entry(content.into())
+                .or_default()
+                .push(guard.into());
+        }
+    }
+
+    pub(super) fn correlate_file_lengths(&mut self) {
+        for ((content, trim), checks) in &self.file_length_checks {
+            if checks.iter().all(|check| check.step == checks[0].step) {
+                continue;
+            }
+            // 未列挙内容の長さを，検査で使う長さと「どれにも一致しない」0に分ける．
+            let lengths: BTreeSet<_> = checks.iter().map(|check| check.length).collect();
+            let categories: BTreeMap<_, _> = lengths.into_iter().zip(1..).collect();
+            let domain = format!("0..{}", categories.len());
+            let state = format!(
+                "unknown_length_{content}_{}",
+                if *trim { "trim" } else { "cat" }
+            );
+            let source = self.ts.variables[content].source.clone();
+            self.ts.declare(&state, "VAR", &domain, None, &source);
+            if let Some(guards) = self.content_changes.get(content) {
+                let replacement = format!("new_{state}");
+                self.ts.input(&replacement, &domain);
+                self.ts
+                    .update(&state, or(guards.iter().cloned()), replacement);
+            }
+            for check in checks {
+                let category = categories[&check.length];
+                self.ts
+                    .constraints
+                    .push(format!("({} <-> {state} = {category})", check.choice));
+            }
+        }
+    }
+
     /// step全体の最終値を1つのnext更新へまとめ，途中失敗時も成功済みprefixの効果を残す．
     pub(super) fn lower_program(
         &mut self,

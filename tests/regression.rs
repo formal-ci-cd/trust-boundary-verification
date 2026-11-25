@@ -1599,6 +1599,49 @@ fn unrepresented_content_length_follows_the_value_within_a_step() {
 }
 
 #[test]
+fn unrepresented_content_length_is_preserved_across_steps_until_a_write() {
+    for (between, second, blocked) in [
+        ("".to_string(), 97, false),
+        ("".to_string(), 98, true),
+        (
+            "      - run: |\n          if [ 'no' = 'yes' ]; then\n            echo x > got/x.txt\n          fi\n".into(),
+            98,
+            true,
+        ),
+        (format!("      - run: echo {} > got/x.txt\n", "a".repeat(98)), 98, false),
+        ("      - run: python rewrite.py\n".into(), 98, false),
+    ] {
+        let f = Fixture::new();
+        let producer = LITERAL_UPLOAD.replace(
+            "echo hi > x.txt",
+            "echo hi > x.txt\n      - run: python build.py",
+        );
+        let consumer = format!(
+            r#"      - run: |
+          set -eu
+          value=$(cat got/x.txt)
+          test "${{#value}}" -eq 97
+{between}      - run: |
+          set -eu
+          value=$(cat got/x.txt)
+          test "${{#value}}" -eq {second}
+"#
+        );
+        let paths = literal_pair(&f, &producer, &consumer);
+        let mut compiled =
+            compiler::compile(parser::parse_workflows(&paths).unwrap(), auto_success()).unwrap();
+        assert!(compiled.manifest.ir.diagnostics.iter().any(|d| d.code == "content-abstraction"));
+        compiled.smv.push_str("\nCTLSPEC NAME checked := AG !(pc_j1 = done);\n");
+        let model = f.put("checked.smv", &compiled.smv);
+        let result = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(result.exit_code, Some(0));
+        assert_eq!(result.initial_states_nonempty, Some(true));
+        assert!(!property(&result, "transfer"));
+        assert_eq!(property(&result, "(pc_j1 = done)"), blocked, "{between:?}, {second}");
+    }
+}
+
+#[test]
 fn digest_verification_blocks_mismatch_without_erasing_matching_origin() {
     use sha2::{Digest, Sha256};
     let expected = format!("{:x}", Sha256::digest(b"hi\n"));

@@ -34,9 +34,11 @@
 
 ## 実行条件
 
-最初のworkflowは宣言triggerに整合する実行が開始済みとする．後続workflow_runは上流workflow名，activity，branch filter，上流全jobのpost処理を含む完了，default branch上でのworkflow存在を条件にする．最初のworkflow自体がworkflow_runの場合，開始前の外部runを後続の入力runへ誤接続せず，そのmetadataと既存remote objectは未モデル化として診断する．
+最初のworkflowは宣言triggerに整合する実行が開始済みとする．後続workflow_runは上流workflow名，activity，branch filter，上流全jobのpost処理を含む完了，default branch上でのworkflow存在を条件にする．最初のworkflow自体がworkflow_runの場合，開始前の上流runを入力外の実行として区別する．
 
 `github.event.pull_request.draft`の真偽判定とBoolean literalとの等値・非等値比較を扱う．同じrun内で1つの値を共有し，PR系eventの`converted_to_draft`はtrue，`ready_for_review`はfalseに制約する．PR以外では欠損値が偽として働き，`draft == false`も成立する．workflow_runを宣言していないworkflowでは，対応済みのworkflow_run metadata参照を欠損として扱う．
+
+最初の入力workflowが`workflow_run: completed`で，入力外の上流runの`conclusion`を参照する場合，終了結果を同じrun内の全jobで共有する有限候補として扱う．それ以外の外部metadataや外部runの保存物は未モデル化であり，診断を残す．
 
 宣言event，対応activity，fork，branch，repository既定write権限，forkへのwrite token提供，後続workflow存在を探索し，明示CLI/JSONで制約する．repository設定とdefault branchは全runで共有する．repository_default_write=falseはrestricted既定値を表し，permissions省略時のactions:readは与えない．actions:readの明示指定はこの既定値と別に扱う．根拠は[公式repository設定](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)（2026-11-24参照）である．runs-onから既知OSを導出し，異なるOSを勝手に選び直さない．
 

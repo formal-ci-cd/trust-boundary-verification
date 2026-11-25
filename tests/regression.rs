@@ -1898,6 +1898,50 @@ jobs:
     }
 }
 #[test]
+fn root_workflow_run_jobs_share_the_external_conclusion() {
+    let f = Fixture::new();
+    let p = f.put(
+        "external-conclusion.yml",
+        r#"
+on:
+  workflow_run:
+    workflows: [External]
+    types: [completed]
+jobs:
+  first:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo first
+  matching:
+    needs: first
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo matching
+  opposite:
+    needs: first
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo opposite
+"#,
+    );
+    let mut restrictions = fixed("workflow_run");
+    restrictions.runs.truncate(1);
+    let compiled = compiler::compile(parser::parse_workflows(&[p]).unwrap(), restrictions).unwrap();
+    assert_eq!(compiled.manifest.verdict, "unknown-coverage");
+    let probe = f.put(
+        "external-conclusion.smv",
+        &(compiled.smv + "\nCTLSPEC AG !(pc_j1 = done);\nCTLSPEC AG !(pc_j2 = done);\n"),
+    );
+    let result = verification::verify(&probe, &f.root.join("external-conclusion.log"), 40).unwrap();
+    assert_eq!(result.exit_code, Some(0));
+    assert!(!property(&result, "(pc_j1 = done)"));
+    assert!(property(&result, "(pc_j2 = done)"));
+}
+
+#[test]
 fn non_completed_workflow_run_is_not_a_safety_proof() {
     let f = Fixture::new();
     let paths = literal_pair(&f, LITERAL_UPLOAD, "      - run: cat got/x.txt\n");

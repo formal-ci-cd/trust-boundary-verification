@@ -582,7 +582,7 @@ impl Compiler {
             // 上流候補が1つに定まらなければ入力エラーにし，架空の接続を補わない．
             if r == 0 && !names.is_empty() {
                 // 最初のrunは開始済みなので，過去の上流runを今回の後続runへ誤接続しない．
-                self.input.diagnostic("root-workflow-run-context",&w.source,"最初のworkflow_runの上流は開始前の外部runであり，その保存物・metadataは未モデル化");
+                self.input.diagnostic("root-workflow-run-context",&w.source,"最初のworkflow_runの上流は開始前の外部runであり，その保存物と未対応metadataは未モデル化");
             } else if !names.is_empty() {
                 if sources.len() != 1 {
                     return Err(format!("run{r}: workflow_runの上流を一意に決定できません"));
@@ -1071,6 +1071,42 @@ impl Compiler {
                     atom("")
                 )
             }),
+            "github.event.workflow_run.conclusion"
+                if r == 0
+                    && up.is_none()
+                    && self.input.workflows[r].triggers.iter().any(|t| {
+                        t.event == "workflow_run" && t.activities.as_slice() == ["completed"]
+                    }) =>
+            {
+                // 入力外の同じ上流runを参照するjob間で，終了結果を抽選し直さない．
+                let symbol = "external_upstream_conclusion_r0";
+                if !self.ts.variables.contains_key(symbol) {
+                    self.condition(
+                        "external_upstream_conclusion",
+                        symbol.into(),
+                        [
+                            "action_required",
+                            "cancelled",
+                            "failure",
+                            "neutral",
+                            "skipped",
+                            "stale",
+                            "success",
+                            "timed_out",
+                        ]
+                        .into_iter()
+                        .map(str::to_string)
+                        .collect(),
+                        self.input.workflows[r].id.clone(),
+                        false,
+                    );
+                }
+                Some(format!(
+                    "case event_r{r} = {} : {symbol}; TRUE : {}; esac",
+                    atom("workflow_run"),
+                    atom("")
+                ))
+            }
             "github.event.workflow_run.conclusion" => up.map(|u| {
                 format!(
                     "case event_r{r} != {} : {}; {} : {}; {} : {}; TRUE : {}; esac",

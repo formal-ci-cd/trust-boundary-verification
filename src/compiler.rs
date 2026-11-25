@@ -1539,6 +1539,46 @@ impl Compiler {
             Some(id) => self.input.workflows.iter().position(|w| w.id == id),
         }
     }
+    fn artifact_candidates(
+        &self,
+        j: usize,
+        s: usize,
+        name: &str,
+        source: Option<usize>,
+    ) -> Vec<(usize, SharedObject, Option<String>)> {
+        let slot = expression::step_output_template(name).and_then(|(id, key)| {
+            // まだ実行していないstepの値を，取得名へ先取りしない．
+            let owner = self.input.jobs[j].steps[..s]
+                .iter()
+                .position(|step| step.id == id)?;
+            self.slots.get(&(j, owner, key.into()))
+        });
+        self.objects
+            .iter()
+            .enumerate()
+            .filter(|(_, obj)| !obj.cache && Some(self.input.jobs[obj.job].run) == source)
+            .filter_map(|(index, obj)| {
+                if let Some(slot) = slot {
+                    // Action入力は前後の空白を除く．空名・未列挙値は名前付き取得に含めない．
+                    let guards = self
+                        .scalars
+                        .iter()
+                        .filter(|value| {
+                            value.as_str() != programs::OTHER
+                                && !value.trim().is_empty()
+                                && value.trim() == obj.name
+                        })
+                        .map(|value| format!("{slot} = {}", atom(value)))
+                        .collect::<Vec<_>>();
+                    if !guards.is_empty() {
+                        return Some((index + 1, obj.clone(), Some(or(guards))));
+                    }
+                    return None;
+                }
+                (!name.contains("${{") && obj.name == name).then(|| (index + 1, obj.clone(), None))
+            })
+            .collect()
+    }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
         let files = self.files_under(obj.job, &obj.path);
         if obj.cache || obj.include_hidden_files {
@@ -1805,14 +1845,7 @@ impl Compiler {
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
                 let source =
                     self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
-                let objects = self.objects.clone();
-                for obj in &objects {
-                    if obj.cache
-                        || obj.name != *name
-                        || Some(self.input.jobs[obj.job].run) != source
-                    {
-                        continue;
-                    }
+                for (_, obj, name_guard) in self.artifact_candidates(j, s, name, source) {
                     let auth = if source.is_some_and(|source| source != r) {
                         and([
                             b(*authenticated),
@@ -1826,7 +1859,13 @@ impl Compiler {
                     } else {
                         "TRUE".into()
                     };
-                    self.restore(j, s, path, obj, and([success.into(), auth]));
+                    self.restore(
+                        j,
+                        s,
+                        path,
+                        &obj,
+                        and([success.into(), auth].into_iter().chain(name_guard)),
+                    );
                 }
             }
             Operation::Cache {
@@ -2238,16 +2277,12 @@ impl Compiler {
                             self.ts
                                 .input(&choice, &format!("0..{}", self.objects.len()));
                             let candidates = or(self
-                                .objects
-                                .iter()
-                                .enumerate()
-                                .filter(|(_, o)| {
-                                    !o.cache
-                                        && o.name == *name
-                                        && Some(self.input.jobs[o.job].run) == source
-                                })
-                                .map(|(index, o)| {
-                                    and([o.id.clone(), format!("{choice} = {}", index + 1)])
+                                .artifact_candidates(j, s, name, source)
+                                .into_iter()
+                                .map(|(index, obj, name_guard)| {
+                                    and([obj.id, format!("{choice} = {index}")]
+                                        .into_iter()
+                                        .chain(name_guard))
                                 }));
                             let auth = if source.is_some_and(|source| source != r) {
                                 and([b(*authenticated), self.privilege(j, "actions")])

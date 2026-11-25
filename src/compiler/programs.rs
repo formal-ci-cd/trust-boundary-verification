@@ -8,7 +8,7 @@ use crate::{
 };
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-const OTHER: &str = "__unrepresented_content__";
+pub(super) const OTHER: &str = "__unrepresented_content__";
 #[derive(Clone)]
 struct Frame {
     // キーはShell変数名，値はその変数を表すSMV式である．

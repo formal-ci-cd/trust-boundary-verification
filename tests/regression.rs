@@ -1143,6 +1143,48 @@ fn runner_os_artifact_name_and_default_download_path() {
     }
 }
 #[test]
+fn step_output_selects_only_the_named_artifact_from_the_source_run() {
+    for (name, transferred, used) in [
+        (" x ", true, true),
+        ("other", true, false),
+        ("X", false, false),
+        ("", false, false),
+    ] {
+        let f = Fixture::new();
+        let producer = format!(
+            "{LITERAL_UPLOAD}      - run: echo decoy > other.txt\n      - uses: actions/upload-artifact@v4\n        with: {{name: other, path: other.txt}}\n"
+        );
+        let paths = literal_pair(&f, &producer, "      - run: cat got/x.txt\n");
+        let consumer = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replacen(
+                "      - uses: actions/download-artifact@v4",
+                &format!(
+                    "      - id: choose\n        run: echo 'name={name}' >> \"$GITHUB_OUTPUT\"\n      - uses: actions/download-artifact@v4"
+                ),
+                1,
+            )
+            .replace("name: x", "name: ${{ steps.choose.outputs.name }}");
+        fs::write(&paths[1], consumer).unwrap();
+        let (compiled, result) = f.check(&paths, auto_success());
+        assert!(
+            compiled
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "artifact-selector-domain")
+        );
+        assert_eq!(property(&result, "transfer"), !transferred, "{name:?}");
+        assert_eq!(
+            property(&result, "privileged_untrusted_use"),
+            !used,
+            "{name:?}"
+        );
+    }
+}
+
+#[test]
 fn empty_download_name_does_not_select_an_artifact_named_artifact() {
     let producer = LITERAL_UPLOAD.replace("name: x", "name: artifact");
     for name in ["", "          name: ''\n"] {

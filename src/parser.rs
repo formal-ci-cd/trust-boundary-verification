@@ -2,7 +2,7 @@
 //! 対応する操作だけを抽出し，その他はOpaqueまたは診断として後段へ渡す．
 //! 入力はYAMLのpath列，出力はModelInputと診断であり，CLIから呼び出される．
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
-use crate::{expansion, ir::*, shell as structured};
+use crate::{expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::Path};
 
@@ -205,7 +205,16 @@ fn operation(
         ("key", &cache_key),
         ("restore-keys", &cache_prefixes),
     ] {
-        if value.contains("${{") {
+        if key == "name"
+            && name == "actions/download-artifact"
+            && expression::step_output_template(value).is_some()
+        {
+            input.diagnostic(
+                "artifact-selector-domain",
+                source,
+                "step outputの列挙済みの名前を照合する．空の名前による全件取得・未列挙値・未対応outputは範囲外",
+            );
+        } else if value.contains("${{") {
             input.diagnostic(
                 "dynamic-selector",
                 source,

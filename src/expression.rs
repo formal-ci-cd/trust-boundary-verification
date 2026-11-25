@@ -13,6 +13,18 @@ pub enum Expr {
     Function(String),
     Unsupported(String),
 }
+
+/// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
+pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
+    let raw = raw.trim().strip_prefix("${{")?.strip_suffix("}}")?.trim();
+    let (step, output) = raw.strip_prefix("steps.")?.split_once(".outputs.")?;
+    let identifier = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+    };
+    (identifier(step) && identifier(output)).then_some((step, output))
+}
 fn split<'a>(s: &'a str, op: &str) -> Option<(&'a str, &'a str)> {
     // 括弧の内側を分割しないため，開いた括弧の数を数える．
     let mut depth = 0i32;

@@ -1724,7 +1724,8 @@ impl Compiler {
                     .map(|(_, n)| n.clone())
                     .collect();
                 // 未知コードが実際に読んだと断言せず，読む場合と読まない場合を別の入力で探索する．
-                let may_read = format!("may_read_j{j}_s{s}");
+                // 1遷移では同じjobのstepが1つだけ動き，IVARは次の遷移で選び直せる．
+                let may_read = format!("may_read_j{j}");
                 self.ts.input(&may_read, "boolean");
                 let source = or(files
                     .iter()
@@ -1738,7 +1739,7 @@ impl Compiler {
                 let origin = or([self.influence(j), possible]);
                 // 未知プログラムが触り得る有限の追跡fileについて，保持・削除・生成の候補を作る．
                 for n in files {
-                    let choice = format!("write_j{j}_s{s}_{n}");
+                    let choice = format!("write_{n}");
                     self.ts
                         .input(&choice, "{keep_file, remove_file, create_file}");
                     let remove = and([execute.into(), format!("{choice} = remove_file")]);

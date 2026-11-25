@@ -276,6 +276,57 @@ fn cache_save_restore_and_version_contrast() {
     }
 }
 #[test]
+fn opaque_steps_share_inputs_but_choose_effects_independently() {
+    let f = Fixture::new();
+    let p = f.put(
+        "opaque.yml",
+        r#"
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python prepare.py
+      - run: test -f x.txt
+      - run: python cleanup.py
+      - run: cat x.txt
+"#,
+    );
+    let (compiled, _) = f.check(
+        &[p],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    let file = format!("file_j0_{}", workflow_smv::smv::atom("/workspace/x.txt"));
+    assert!(
+        compiled
+            .manifest
+            .variables
+            .contains_key(&format!("write_{file}"))
+    );
+    assert_eq!(
+        compiled
+            .manifest
+            .variables
+            .keys()
+            .filter(|key| key.starts_with("write_"))
+            .count(),
+        1
+    );
+    // 最初の未知stepで作成し，中間のtestを通り，次の未知stepで消した経路を確認する．
+    let probe =
+        format!("\nCTLSPEC NAME independent := AG !((pc_j0 = s3) & !had_failure_j0 & !{file});\n");
+    let model = f.put("opaque-probe.smv", &(compiled.smv + &probe));
+    let result = verification::verify(&model, &f.root.join("opaque-probe.log"), 40).unwrap();
+    assert_eq!(result.exit_code, Some(0));
+    assert!(result.properties.iter().any(|p| {
+        p.expression.contains("pc_j0 = s3") && p.expression.contains(&file) && !p.value
+    }));
+}
+
+#[test]
 fn failed_opaque_program_can_write_before_always_upload() {
     let f = Fixture::new();
     let p=f.put("always.yml","on: pull_request\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python build.py\n      - if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n");

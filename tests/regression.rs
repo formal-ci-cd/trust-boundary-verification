@@ -454,6 +454,81 @@ jobs:
 }
 
 #[test]
+fn cache_primary_key_expands_optional_matrix_scalar() {
+    let f = Fixture::new();
+    let p = f.put(
+        "matrix-cache.yml",
+        r#"
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - runner: basic
+            details: {mode: debug}
+          - runner: custom
+            profile: one
+            details: {mode: debug}
+    steps:
+      - id: restore
+        uses: actions/cache/restore@v4
+        with:
+          key: cache-${{ matrix.runner }}-profile-${{ matrix.Profile }}
+          path: cache.txt
+          version: one
+      - uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+          path: cache.txt
+          version: one
+      - uses: actions/cache/restore@v4
+        with:
+          key: ${{ matrix.details }}
+          path: elsewhere.txt
+          version: one
+      - uses: actions/cache/save@v4
+        with:
+          key: ${{ matrix.absent }}
+          path: elsewhere.txt
+          version: one
+"#,
+    );
+    let model = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let names: Vec<&str> = model
+        .manifest
+        .objects
+        .iter()
+        .map(|o| o.name.as_str())
+        .collect();
+    assert_eq!(names, ["cache-basic-profile-", "cache-custom-profile-one"]);
+    assert!(
+        model
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "cache-key")
+    );
+    assert_eq!(
+        model
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "dynamic-selector")
+            .map(|d| d.source.rsplit_once(':').unwrap().1)
+            .collect::<Vec<_>>(),
+        ["jobs.build.steps[2]"]
+    );
+}
+
+#[test]
 fn combined_cache_saves_only_after_registered_step_and_job_success() {
     for (condition, expected) in [("true", false), ("false", true)] {
         let f = Fixture::new();

@@ -135,6 +135,44 @@ fn matrix_bindings(
 
 /// 確定済みのmatrix/envだけをtemplateへ埋め込む．未知の式はそのまま残す．
 pub fn template(raw: &str, bindings: &Bindings) -> String {
+    render_template(raw, |key| bindings.get(key).map(String::as_str))
+}
+
+pub(crate) fn cache_key_template(
+    raw: &str,
+    bindings: &Bindings,
+    matrix: Option<&Bindings>,
+) -> String {
+    render_template(raw, |key| {
+        if let Some(value) = bindings.get(key) {
+            return Some(value.as_str());
+        }
+        let matrix = matrix?;
+        let (context, field) = key.split_once('.')?;
+        if !context.eq_ignore_ascii_case("matrix")
+            || !field.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+            || !field
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        {
+            return None;
+        }
+        if let Some((_, value)) = matrix
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case(field))
+        {
+            return Some(value.as_str());
+        }
+        // オブジェクト自体への参照は空にせず，静的matrixに存在しない単純な属性だけ空へ展開する．
+        (!matrix.keys().any(|name| {
+            name.split_once('.')
+                .is_some_and(|(root, _)| root.eq_ignore_ascii_case(field))
+        }))
+        .then_some("")
+    })
+}
+
+fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut output = String::new();
     let mut rest = raw;
     while let Some(start) = rest.find("${{") {
@@ -146,12 +184,7 @@ pub fn template(raw: &str, bindings: &Bindings) -> String {
         let end = start + 3 + end;
         let key = rest[start + 3..end].trim();
         // 値が分からない場合に空文字へ置換せず，後段の診断へ到達させる．
-        output.push_str(
-            bindings
-                .get(key)
-                .map(String::as_str)
-                .unwrap_or(&rest[start..end + 2]),
-        );
+        output.push_str(resolve(key).unwrap_or(&rest[start..end + 2]));
         rest = &rest[end + 2..];
     }
     output.push_str(rest);

@@ -95,6 +95,7 @@ pub fn workspace_path(path: &str) -> Option<String> {
 fn operation(
     raw: &Value,
     selector_bindings: &expansion::Bindings,
+    matrix: Option<&expansion::Bindings>,
     source: &str,
     input: &mut ModelInput,
 ) -> Vec<Operation> {
@@ -198,8 +199,10 @@ fn operation(
     let path = path.unwrap_or_default();
     // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
     let supplied_name = expansion::template(&text(&with["name"]), selector_bindings);
-    let cache_key = expansion::template(&text(&with["key"]), selector_bindings);
-    let cache_prefixes = expansion::template(&text(&with["restore-keys"]), selector_bindings);
+    let matrix = matrix.filter(|_| name.starts_with("actions/cache"));
+    let cache_key = expansion::cache_key_template(&text(&with["key"]), selector_bindings, matrix);
+    let cache_prefixes =
+        expansion::cache_key_template(&text(&with["restore-keys"]), selector_bindings, matrix);
     for (key, value) in [
         ("name", supplied_name.as_str()),
         ("key", &cache_key),
@@ -341,6 +344,7 @@ fn operation(
             let key = cache_key.trim().to_owned();
             if key.is_empty() {
                 input.diagnostic("cache-key", source, "keyが空である");
+                return vec![Operation::Unsupported { action: reference }];
             }
             // restore-keysは改行ごとに候補を分け，記述順を保ったままCache検索へ渡す．
             let restore_keys = cache_prefixes
@@ -507,13 +511,13 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     &expansion::matrix_runner(&definition["runs-on"], &matrix),
                     &bindings,
                 );
-                instances.push((id, original.clone(), matrix, job));
+                instances.push((id, original.clone(), matrix, job, has_matrix));
                 if input.jobs.len() + instances.len() > 32 {
                     return Err("job数32の上限を超えました".into());
                 }
             }
         }
-        for (id, original_id, matrix, job) in instances {
+        for (id, original_id, matrix, job, has_matrix) in instances {
             // envの上書き順はworkflowよりjobを優先する．
             let mut env = workflow_env.clone();
             env.extend(expansion::environment(&job["env"])?);
@@ -602,7 +606,13 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                         input.diagnostic("step-key", &ss, &format!("{key}は未移植"));
                     }
                 }
-                let operations = operation(&step, &selector_bindings, &ss, &mut input);
+                let operations = operation(
+                    &step,
+                    &selector_bindings,
+                    has_matrix.then_some(&matrix),
+                    &ss,
+                    &mut input,
+                );
                 // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．
                 let coe = match &step["continue-on-error"] {
                     Value::Null => false,

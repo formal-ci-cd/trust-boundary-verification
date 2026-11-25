@@ -94,6 +94,8 @@ uploadでも，同じjobの先行stepが分岐なしで対象outputへ空でな�
 
 単体の`cache/save`は，静的なキーで検索する先行`cache/restore`の`cache-primary-key`も参照できる．保存候補には検索に使った主キーを登録する．prefix hitの一致キーやmissで変化せず，復元stepがskipしたときは保存しない．失敗時には主キー公開の前後を探索する．サービスが検索前に正常終了する場合や動的な主キーには診断を残す．[公式restore実装](https://github.com/actions/cache/blob/0057852bfaa89a56745cba8c7296529d2fc39830/src/restoreImpl.ts)
 
+静的matrixのjobでCacheのキーとrestore-keysが存在しない単純なmatrix属性を参照するときは，空文字へ展開する．オブジェクト自体への参照や一般式は診断に残す．[GitHub Actionsのcontext参照規則](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)
+
 Cache Actionの`~/`で始まる単一の静的pathは，checkout先から独立したrunner home内のpathへ変換する．Shellでの任意のhome展開や実runnerのfilesystemは再現しない．
 
 検索順は現在scope→PR base scope→default branchとし，各scope内で主key完全一致→主key prefix→restore-keysの記述順に検索する．同順位の候補は保存epochが新しいものを優先する．scopeとversionの一致，現在存在する候補だけで順位を計算する．同じscope/key/versionのCacheは書き換えない．lookup-onlyはcache-hitだけを更新し，復元やtransferを発生させない．cache-hitは主key完全一致が`'true'`，prefix hitが`'false'`，missが空文字である．後続ifは同じoutput状態を参照する．

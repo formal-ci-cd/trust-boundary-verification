@@ -352,6 +352,46 @@ fn combined_cache_saves_only_after_registered_step_and_job_success() {
 }
 
 #[test]
+fn post_saved_cache_is_visible_only_to_other_jobs() {
+    let f = Fixture::new();
+    let p = f.put(
+        "post-cache.yml",
+        r#"
+on: pull_request
+cache-mode: write
+permissions: read-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v4
+        with: {key: sample, path: cache.txt, version: one}
+      - uses: actions/cache/restore@v4
+        id: before_post
+        with: {key: sample, path: cache.txt, version: one}
+      - if: steps.before_post.outputs.cache-hit == ''
+        run: echo sample > cache.txt
+  consume:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: {key: sample, path: cache.txt, version: one}
+      - run: cat cache.txt
+"#,
+    );
+    let mut restrictions = fixed("pull_request");
+    restrictions.runs.truncate(1);
+    let (model, result) = f.check(&[p], restrictions);
+    assert!(!model.manifest.variables.contains_key("choice_j0_s0"));
+    assert!(!model.manifest.variables.contains_key("choice_j0_s1"));
+    assert!(model.manifest.variables.contains_key("choice_j1_s0"));
+    assert!(!property(&result, "privileged_untrusted_use"));
+}
+
+#[test]
 fn cache_home_path_is_separate_from_workspace() {
     let f = Fixture::new();
     let p = f.put(

@@ -1910,7 +1910,11 @@ impl Compiler {
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         if restore {
-            for obj in objects.iter().filter(|o| o.cache) {
+            for obj in objects
+                .iter()
+                .filter(|o| o.cache && !(o.post && o.job == j))
+            {
+                // 同じjobのpost保存は全stepの後にだけ実行されるため，そのjobの復元からは見えない．
                 // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
                 let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
                     continue;
@@ -1993,7 +1997,7 @@ impl Compiler {
             );
             self.ts
                 .update(&format!("cache_hit_j{j}_s{s}"), success.into(), value);
-            if !lookup {
+            if !lookup && !eligible.is_empty() {
                 let choice = format!("choice_j{j}_s{s}");
                 self.ts.input(&choice, &format!("0..{}", objects.len()));
                 // 同じeligible集合から，選択入力で実際に選んだobjectの条件を作る．

@@ -5,7 +5,8 @@
 | 種別 | 原本 | YAMLのSHA-256 |
 | --- | --- | --- |
 | Artifact | [datahub-project/analytics-agent の publish.yml](https://github.com/datahub-project/analytics-agent/blob/f305017b2d8857a8de366aa6999acd8861b26546/.github/workflows/publish.yml) | `c2dff8f7bb856fcb63ccdbce4015c9c6b20b20d6fb557607409be26cd4f4d229` |
-| Cache | [game-ci/unity-builder の build-tests-windows.yml](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/.github/workflows/build-tests-windows.yml) | `541dad30cd250347e486c5f1a27751a87c8e0af2c23c838c858170678af30108` |
+| Cache（Windows） | [game-ci/unity-builder の build-tests-windows.yml](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/.github/workflows/build-tests-windows.yml) | `541dad30cd250347e486c5f1a27751a87c8e0af2c23c838c858170678af30108` |
+| Cache（macOS） | [game-ci/unity-builder の build-tests-mac.yml](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/.github/workflows/build-tests-mac.yml) | `408b7e2409dc346d7e4d808d5df4d3457ebfc0522ede1e533e37f103bc08c5cf` |
 
 ## 原本の取得と再検査
 
@@ -18,6 +19,8 @@ curl -fSs https://raw.githubusercontent.com/datahub-project/analytics-agent/f305
   -o "$case_dir/analytics-agent.yml"
 curl -fSs https://raw.githubusercontent.com/game-ci/unity-builder/107e018f9df656df4d66d24cff5eb903171214e3/.github/workflows/build-tests-windows.yml \
   -o "$case_dir/unity-builder.yml"
+curl -fSs https://raw.githubusercontent.com/game-ci/unity-builder/107e018f9df656df4d66d24cff5eb903171214e3/.github/workflows/build-tests-mac.yml \
+  -o "$case_dir/unity-builder-mac.yml"
 shasum -a 256 "$case_dir"/*.yml
 ```
 
@@ -25,9 +28,9 @@ shasum -a 256 "$case_dir"/*.yml
 
 ```sh
 docker compose build model
-for name in analytics-agent unity-builder; do
+container_dir="/out/${case_dir##*/}"
+for name in analytics-agent unity-builder unity-builder-mac; do
   host_dir="$case_dir/$name"
-  container_dir="/out/${case_dir##*/}"
   mkdir -p "$host_dir"
   docker compose run --rm --user "$(id -u):$(id -g)" model \
     workflow-smv compile "$container_dir/$name.yml" \
@@ -45,6 +48,44 @@ done
 | 原本 | モデル化できた範囲 | 残る不確実性 |
 | --- | --- | --- |
 | analytics-agent | 同じrunで名前付きArtifact `dist` の保存と取得をモデル化した．NuSMVで `transfer` と，`contents: write` を明示する `github-release` の取得step成功に到達した． | タグ制約，第三者Actionの効果，ディレクトリ内の未追跡メンバーが残るため `completed-with-unknown-coverage`． |
-| unity-builder | 15個のmatrix jobのうち13個で，単体の `cache/restore` と `cache/save` が同じ主キーを使う保存候補を生成した． | 2個では `matrix.projectPath` のないpathが未解決．入力外の在庫とCacheのversion同値性にも条件が残る．検査は120秒で `timeout`．上限6 GiBに対しメモリのピークは約3.62 GiBで，cgroupのOOM記録はゼロだった． |
+| unity-builder（Windows，1 run） | 15個のmatrix jobのうち13個で保存候補を生成した．復元より後にしか実行されない同じjob内の保存を除くと，入力内に復元候補は残らない．SMVは1,298,780から907,549バイトに縮小した． | 2個では `matrix.projectPath` のないpathが未解決．入力外の在庫，Cacheのversion同値性にも条件が残る．再検査も120秒で `timeout`．上限6 GiB，ピーク約4.11 GiB，OOM記録はゼロだった． |
+| unity-builder（macOS，1 run） | 8個のmatrix jobのうち6個で保存候補を生成した． | 原本1 runの通常検査は120秒で `timeout`．入力外の在庫と，`matrix.projectPath` のない2個のpathが未確定． |
+| unity-builder（macOS，2 run） | 同じSHAの原本を2回のpushとして入力した．NuSMVの有界探索で，先のrunのCache保存から，次のrunの同じmatrix構成でのexact hitに到達した．この反例は10遷移だった． | 取得後のローカルAction `./` の読取り，実リポジトリの既定write権限，version同値性，run間のconcurrency制御が未確定． |
+
+Windows原本の別計測では，NuSMVを詳細出力付きで30秒動かした．モデル構築は終了し，停止時の最終段階は遷移の全域性とデッドロックの検査だった．
 
 analytics-agentで取得jobを指定して再検査する場合は，SMVのコピーへ `CTLSPEC NAME release_job_download := AG !(outcome_j1_s1 = v73756363657373);` を追加する．`j1` は `github-release`，`s1` はその取得step，`v73756363657373` は `success` に対応する．`model.smv.map.json` の `ir.jobs` で番号を照合できる．
+
+### macOS原本を2回のpushとして検査する
+
+```sh
+pair=unity-builder-mac-two-runs
+mkdir "$case_dir/$pair"
+cat > "$case_dir/$pair/scenario.json" <<'EOF'
+{
+  "operation_outcome": true,
+  "runs": [
+    {"run":"run0","event":"push","base_branch":"main","head_branch":"main","default_branch":"main"},
+    {"run":"run1","event":"push","base_branch":"main","head_branch":"main","default_branch":"main","workflow_present":true}
+  ]
+}
+EOF
+docker compose run --rm --user "$(id -u):$(id -g)" model \
+  workflow-smv compile "$container_dir/unity-builder-mac.yml" "$container_dir/unity-builder-mac.yml" \
+  --scenario "$container_dir/$pair/scenario.json" --output "$container_dir/$pair/model.smv"
+sed '/^CTLSPEC /d' "$case_dir/$pair/model.smv" > "$case_dir/$pair/transfer-probe.smv"
+printf '\nINVARSPEC !transfer;\n' >> "$case_dir/$pair/transfer-probe.smv"
+cat > "$case_dir/$pair/transfer-probe.nusmv" <<EOF
+set verbose_level 1
+read_model -i $container_dir/$pair/transfer-probe.smv
+go_bmc
+bmc_pick_state -r
+check_invar_bmc_inc -a zigzag -k 24
+quit
+EOF
+docker compose run --rm --user "$(id -u):$(id -g)" model \
+  timeout -k 5 90 NuSMV -source "$container_dir/$pair/transfer-probe.nusmv" \
+  > "$case_dir/$pair/transfer-probe.log" 2>&1
+```
+
+`INVARSPEC !transfer` の反例を取得の到達証拠に使う．上限24遷移で反例が出なかった場合は，この手順から不達を結論づけない．

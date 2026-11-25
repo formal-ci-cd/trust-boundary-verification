@@ -1508,6 +1508,62 @@ fn unrepresented_content_can_pass_a_length_check() {
 }
 
 #[test]
+fn unrepresented_content_length_follows_the_value_within_a_step() {
+    for (operation, second, blocked) in [
+        ("copy=$value".to_string(), 97, false),
+        ("copy=$value".to_string(), 98, true),
+        ("copy=$(cat got/x.txt)".to_string(), 98, true),
+        (
+            format!(
+                "echo {} > got/x.txt\n          copy=$(cat got/x.txt)",
+                "a".repeat(98)
+            ),
+            98,
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let producer = LITERAL_UPLOAD.replace(
+            "echo hi > x.txt",
+            "echo hi > x.txt\n      - run: python build.py",
+        );
+        let consumer = format!(
+            r#"      - run: |
+          set -eu
+          value=$(cat got/x.txt)
+          test "${{#value}}" -eq 97
+          {operation}
+          test "${{#copy}}" -eq {second}
+"#,
+        );
+        let paths = literal_pair(&f, &producer, &consumer);
+        let mut compiled =
+            compiler::compile(parser::parse_workflows(&paths).unwrap(), auto_success()).unwrap();
+        assert!(
+            compiled
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "content-abstraction")
+        );
+        compiled
+            .smv
+            .push_str("\nCTLSPEC NAME checked := AG !(pc_j1 = done);\n");
+        let model = f.put("checked.smv", &compiled.smv);
+        let result = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(result.exit_code, Some(0));
+        assert_eq!(result.initial_states_nonempty, Some(true));
+        assert!(!property(&result, "transfer"));
+        assert_eq!(
+            property(&result, "(pc_j1 = done)"),
+            blocked,
+            "{operation}, {second}"
+        );
+    }
+}
+
+#[test]
 fn digest_verification_blocks_mismatch_without_erasing_matching_origin() {
     use sha2::{Digest, Sha256};
     let expected = format!("{:x}", Sha256::digest(b"hi\n"));

@@ -27,6 +27,13 @@ struct Frame {
     // exit 0の経路はaliveをfalseにしても成功として残す．
     completed: String,
 }
+
+#[derive(Default)]
+struct LengthChecks {
+    // 同一の内容式を同じ方法で読んだ場合は，別のShell変数でも同じ値になる．
+    reads: BTreeMap<(String, bool), String>,
+    outcomes: BTreeMap<String, BTreeMap<usize, String>>,
+}
 // Literalはそのままの文字列，Templateは後で変数を解決する文字列として扱う．
 fn raw(v: &Value) -> &str {
     match v {
@@ -671,6 +678,7 @@ impl Compiler {
         items: &[I],
         frame: &mut Frame,
         static_env: &mut BTreeMap<String, String>,
+        lengths: &mut LengthChecks,
     ) -> Result<(), String> {
         for item in items {
             // file操作ごとの失敗でそこで停止できるようにし，後続失敗時も成功済みprefixの効果を残す．
@@ -722,23 +730,32 @@ impl Compiler {
                     self.require(frame, Self::state(frame, &n));
                     self.observe(j, frame, &n);
                     let content = Self::state(frame, &format!("{n}_content"));
-                    let mut cases = Vec::new();
-                    for v in &self.scalars {
-                        let out = if *trim {
-                            v.replace(['\r', '\n'], "")
-                        } else {
-                            v.trim_end_matches('\n').into()
-                        };
-                        if self.scalars.contains(&out) {
-                            cases.push(format!("{content} = {} : {};", atom(v), atom(&out)));
-                        }
-                    }
-                    let v = self.define(format!(
-                        "case {} TRUE : {}; esac",
-                        cases.join(" "),
-                        atom(OTHER)
-                    ));
-                    frame.locals.insert(variable.clone(), v);
+                    let v = lengths
+                        .reads
+                        .entry((content.clone(), *trim))
+                        .or_insert_with(|| {
+                            let mut cases = Vec::new();
+                            for v in &self.scalars {
+                                let out = if *trim {
+                                    v.replace(['\r', '\n'], "")
+                                } else {
+                                    v.trim_end_matches('\n').into()
+                                };
+                                if self.scalars.contains(&out) {
+                                    cases.push(format!(
+                                        "{content} = {} : {};",
+                                        atom(v),
+                                        atom(&out)
+                                    ));
+                                }
+                            }
+                            self.define(format!(
+                                "case {} TRUE : {}; esac",
+                                cases.join(" "),
+                                atom(OTHER)
+                            ))
+                        });
+                    frame.locals.insert(variable.clone(), v.clone());
                     frame.origins.insert(
                         variable.clone(),
                         Self::state(frame, &format!("{n}_untrusted")),
@@ -878,8 +895,8 @@ impl Compiler {
                     b.alive = self.define(and([frame.alive.clone(), not(&cond)]));
                     let mut ea = static_env.clone();
                     let mut eb = static_env.clone();
-                    self.instructions(j, s, yes, &mut a, &mut ea)?;
-                    self.instructions(j, s, no, &mut b, &mut eb)?;
+                    self.instructions(j, s, yes, &mut a, &mut ea, lengths)?;
+                    self.instructions(j, s, no, &mut b, &mut eb, lengths)?;
                     for k in a
                         .state
                         .keys()
@@ -939,7 +956,22 @@ impl Compiler {
                         .iter()
                         .filter(|s| s.as_str() != OTHER && s.len() == *length)
                         .map(|s| format!("{v} = {}", atom(s))));
-                    self.require_content_match(frame, &v, g);
+                    let choices = lengths.outcomes.entry(v.clone()).or_default();
+                    let unknown = if let Some(choice) = choices.get(length) {
+                        choice.clone()
+                    } else {
+                        let choice = self.unknown_content_match();
+                        if !choices.is_empty() {
+                            // 同じ値は相異なる長さを同時に満たせない．全て不一致の候補も残す．
+                            let previous = or(choices.values().cloned());
+                            self.ts
+                                .constraints
+                                .push(format!("{choice} -> !({previous})"));
+                        }
+                        choices.insert(*length, choice.clone());
+                        choice
+                    };
+                    self.require_content_match(frame, &v, g, unknown);
                 }
                 I::AssertCharacters { variable, allowed } => {
                     let v = frame
@@ -962,7 +994,8 @@ impl Compiler {
                                 })
                         })
                         .map(|s| format!("{v} = {}", atom(s))));
-                    self.require_content_match(frame, &v, g);
+                    let unknown = self.unknown_content_match();
+                    self.require_content_match(frame, &v, g, unknown);
                 }
                 // 具体的な候補は照合し，otherの一致可否は未知のままSMVへ残す．
                 I::AssertRegex { path, pattern } => {
@@ -1012,12 +1045,20 @@ impl Compiler {
         Ok(())
     }
 
-    fn require_content_match(&mut self, frame: &mut Frame, value: &str, known: String) {
-        // otherの記号自体の長さや文字種は，実際の内容を表さない．
-        // shortcut: other上の検査を独立な可能性とし，複数検査の相関が必要なら内容の抽象領域を拡張する．
+    fn unknown_content_match(&mut self) -> String {
         let unknown = format!("content_match_{}", self.serial);
         self.serial += 1;
         self.ts.input(&unknown, "boolean");
+        unknown
+    }
+    fn require_content_match(
+        &mut self,
+        frame: &mut Frame,
+        value: &str,
+        known: String,
+        unknown: String,
+    ) {
+        // otherの記号自体の長さや文字種は，実際の内容を表さない．
         self.require(
             frame,
             or([known, and([format!("{value} = {}", atom(OTHER)), unknown])]),
@@ -1054,6 +1095,7 @@ impl Compiler {
             &program.instructions,
             &mut f,
             &mut self.input.jobs[j].steps[s].env.clone(),
+            &mut LengthChecks::default(),
         )?;
         // prefixの出力は後のexit 1でも残る．最終成功guardだけで全効果を消さない．
         for (n, v) in f.state {

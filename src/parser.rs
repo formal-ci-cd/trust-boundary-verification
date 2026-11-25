@@ -127,8 +127,16 @@ fn operation(
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
     if let Some(script) = raw.get("run") {
         let script = text(script);
-        if run_directory_resolved && let Ok(program) = structured::parse(&script) {
-            return vec![Operation::Program { program }];
+        if run_directory_resolved {
+            if let Ok(program) = structured::parse(&script) {
+                return vec![Operation::Program { program }];
+            }
+            // 追跡fileへの過大近似だけでは，Shellの効果を網羅したと判断できない．
+            input.diagnostic(
+                "shell-contract",
+                source,
+                "未対応のrun本文は追跡fileへの未知操作として近似する",
+            );
         }
         // 閉じた契約で読めない本文は実行せず，保守的な局所効果へ戻す．
         if script.contains("GITHUB_ENV") || script.contains("GITHUB_OUTPUT") {

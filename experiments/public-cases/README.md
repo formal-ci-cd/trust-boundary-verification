@@ -52,7 +52,11 @@ done
 | unity-builder（macOS，1 run） | 8個のmatrix jobのうち6個で保存候補を生成した． | 原本1 runの通常検査は120秒で `timeout`．入力外の在庫と，`matrix.projectPath` のない2個のpathが未確定． |
 | unity-builder（macOS，2 run） | 同じSHAの原本を2回のpushとして入力した．NuSMVの有界探索で，先のrunのCache保存から，次のrunの同じmatrix構成でのexact hitに到達した．この反例は10遷移だった． | 取得後のローカルAction `./` の読取り，実リポジトリの既定write権限，version同値性，run間のconcurrency制御が未確定． |
 
-macOS原本では，`Library`の復元先と，後続の`uses: ./`に渡す`projectPath`が同じmatrix要素を参照する．固定SHAのActionは，解決した`projectPath`をGameCI CLIに渡す．workflowに`cliVersion`指定がなく，Actionは既定の`latest`を使う．取得した`Library`のどのfileを読むかは，実験時のCLIとUnity実行系の特定が必要なため未確定とした．[Actionのエントリポイント](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/src/index.ts) [CLI引数の組立て](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/src/build-args.ts)
+macOS原本では，`Library`の復元先と，後続の`uses: ./`に渡す`projectPath`が同じmatrix要素を参照する．固定SHAのActionは，解決した`projectPath`をGameCI CLIに渡す．workflowに`cliVersion`指定がなく，Actionは既定の`latest`を使う．取得した`Library`のどのfileを読むかは未確定である．[Actionのエントリポイント](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/src/index.ts) [CLI引数の組立て](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/src/build-args.ts)
+
+公開run `43752898202`の8件の`Run ./`は，2026-11-15の19:34:50〜20:26:00 UTCに実行された．この時間帯は`v0.1.75`の公開後，`v0.1.76`の公開（同日22:19:25 UTC）前に当たる．Actionは`latest`をGitHub Releasesのタグへ解決してから取得するため，`v0.1.75`が当時の候補となる．実行ログの取得はHTTP 403で，実際に使用したタグは確定できていない．[公開ジョブ記録](https://api.github.com/repos/game-ci/unity-builder/actions/runs/43752898202/jobs) [CLIリリース](https://github.com/game-ci/cli/releases) [版の解決処理](https://github.com/game-ci/unity-builder/blob/107e018f9df656df4d66d24cff5eb903171214e3/src/download-cli.ts)
+
+候補版`v0.1.75`（`70b81773dd8e49537991389b7bd90b8fa89ccef1`）では，macOSのビルドスクリプトが同じプロジェクトのパスをUnityエディタの`-projectPath`へ渡す．このソースで確認できたのはプロジェクトの受渡しまでで，復元した`Library`内の個々の読取りはモデル上も未確定とする．[候補版のmacOSビルドスクリプト](https://github.com/game-ci/cli/blob/70b81773dd8e49537991389b7bd90b8fa89ccef1/dist/platforms/mac/steps/build.sh)
 
 Windows原本の別計測では，NuSMVを詳細出力付きで30秒動かした．モデル構築は終了し，停止時の最終段階は遷移の全域性とデッドロックの検査だった．
 

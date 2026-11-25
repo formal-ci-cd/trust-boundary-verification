@@ -223,6 +223,29 @@ fn unknown_consumer_is_possible_not_explicit_read() {
     assert!(!property(&r, "possible_privileged_untrusted_use"));
 }
 #[test]
+fn unsupported_shell_is_unknown_even_when_transfer_is_unreachable() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "python consume.py", true);
+    // 保存側は有限契約に収め，未知なのは名前が一致しない取得の後のShellだけにする．
+    let producer = fs::read_to_string(&paths[0])
+        .unwrap()
+        .replace("python build.py", "echo payload > result.txt");
+    fs::write(&paths[0], producer).unwrap();
+    let consumer = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("          name: result", "          name: missing");
+    fs::write(&paths[1], consumer).unwrap();
+
+    let (compiled, result) = f.check(&paths, fixed("pull_request"));
+    assert!(property(&result, "transfer"));
+    assert!(property(&result, "possible_privileged_untrusted_use"));
+    assert_eq!(compiled.manifest.verdict, "unknown-coverage");
+    assert_eq!(result.status, "completed-with-unknown-coverage");
+    assert!(compiled.manifest.ir.diagnostics.iter().any(|d| {
+        d.code == "shell-contract" && d.source.ends_with("consumer.yml:jobs.use.steps[1]")
+    }));
+}
+#[test]
 fn missing_token_blocks_cross_run_download() {
     let f = Fixture::new();
     let p = f.pair("pull_request", "cat payload/result.txt", true);
@@ -1290,6 +1313,11 @@ jobs:
     );
     let other = Fixture::new();
     let paths = other.pair("pull_request", "cat payload/result.txt", true);
+    // 両側の到達性を比較する対照に未対応Shellが入らないよう，保存fileを明示する．
+    let producer = fs::read_to_string(&paths[0])
+        .unwrap()
+        .replace("python build.py", "echo payload > result.txt");
+    fs::write(&paths[0], producer).unwrap();
     let c = compiler::compile(
         parser::parse_workflows(&paths).unwrap(),
         Restrictions::default(),

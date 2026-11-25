@@ -65,6 +65,8 @@ pub enum Operation {
         restore: bool,
         /// trueなら検索結果だけを出力し，fileの復元・transfer履歴を更新しない．
         lookup: bool,
+        /// 検索結果が空なら復元stepを失敗させる．前方一致は検索成功に含める．
+        fail_on_miss: bool,
         /// 検証用のopaqueなversion同値性ラベル．実サービスのhashと混同しない．
         version: Option<String>,
     },

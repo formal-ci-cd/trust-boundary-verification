@@ -100,6 +100,8 @@ Cache Actionの`~/`で始まる単一の静的pathは，checkout先から独立�
 
 検索順は現在scope→PR base scope→default branchとし，各scope内で主key完全一致→主key prefix→restore-keysの記述順に検索する．同順位の候補は保存epochが新しいものを優先する．scopeとversionの一致，現在存在する候補だけで順位を計算する．同じscope/key/versionのCacheは書き換えない．lookup-onlyはcache-hitだけを更新し，復元やtransferを発生させない．cache-hitは主key完全一致が`'true'`，prefix hitが`'false'`，missが空文字である．後続ifは同じoutput状態を参照する．
 
+`actions/cache`と`actions/cache/restore`では，`fail-on-cache-miss: true`を指定し，有限モデル内の検索で候補が見つからなければstepを失敗にする．前方一致と`lookup-only`での一致も検索成功に含める．指定を静的に解決できない場合は診断を残す．[actions/cache v4の復元処理](https://github.com/actions/cache/blob/v4/src/restoreImpl.ts)
+
 combined Actionはmain stepで保存せず，exact hitでないこととjob成功を満たしたpost hookで保存する．post hookを1つずつ進め，保存epochの順序を保持し，最後のpost処理後にrun完了を公開する．この検索・不変性の根拠は[GitHub公式Cache資料](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)（2026-11-14参照）と既存の研究仕様である．
 
 同じjobの復元候補には先行stepの即時保存だけを含める．後続stepとpost hookの保存はその復元時点の在庫に入らない．別jobの保存については実行順をモデルで探索する．

@@ -2216,6 +2216,103 @@ impl Compiler {
         ])
     }
 
+    /// 復元の成否と選択順位に使う候補を同じ条件で列挙する．
+    fn cache_candidates(
+        &self,
+        j: usize,
+        s: usize,
+        key: &str,
+        restore_keys: &[String],
+    ) -> Vec<(SharedObject, String, usize, usize)> {
+        let r = self.input.jobs[j].run;
+        // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
+        let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
+        // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
+        for obj in self
+            .objects
+            .iter()
+            .filter(|o| o.cache && (o.job != j || (!o.post && o.step < s)))
+        {
+            // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
+            let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
+                continue;
+            };
+            let source = self.input.jobs[obj.job].run;
+            let source_scope = self.scope(source);
+            // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
+            let same = format!("({source_scope}) = ({})", self.scope(r));
+            let pr = or(["pull_request", "pull_request_target"]
+                .iter()
+                .filter(|e| {
+                    self.input.workflows[r]
+                        .triggers
+                        .iter()
+                        .any(|t| t.event == **e)
+                })
+                .map(|e| format!("event_r{r} = {}", atom(e))));
+            // PR系ではbase branchも可視にするが，同じscopeとして既に採用した候補を二重計上しない．
+            let base = and([
+                pr,
+                format!("({source_scope}) = base_branch_r{r}"),
+                not(&same),
+            ]);
+            // default branchの検索は現在scopeとbase branchで該当しない候補へ限定する．
+            let default = and([
+                format!("({source_scope}) = default_branch_r{r}"),
+                not(&same),
+                not(&base),
+            ]);
+            for (scope_rank, visible) in [same, base, default].into_iter().enumerate() {
+                // versionは保存操作と取得操作の共有記号を比較し，別々の抽選にしない．
+                let available = and([
+                    obj.id.clone(),
+                    visible,
+                    format!("{}_version = version_j{j}_s{s}", obj.id),
+                    self.cache_mode(j, false),
+                ]);
+                candidates.push((obj.clone(), available, scope_rank, rank));
+            }
+        }
+        candidates
+    }
+
+    /// 主キーと代替キーのどれかに一致する保存物が，検索時点で存在するかを調べる．
+    fn cache_restore_found(
+        &self,
+        j: usize,
+        s: usize,
+        key: &str,
+        restore_keys: &[String],
+        save: bool,
+    ) -> String {
+        let candidates = |requested: &str| {
+            or(self
+                .cache_candidates(j, s, requested, restore_keys)
+                .into_iter()
+                .map(|(_, available, _, _)| available))
+        };
+        if !save && expression::step_output_template(key).is_some() {
+            let Some(slot) = self.selector_output(j, s, key) else {
+                return "FALSE".into();
+            };
+            return or(self.scalars.iter().filter_map(|value| {
+                let requested = value.trim();
+                (!requested.is_empty() && value != programs::OTHER)
+                    .then(|| and([format!("{slot} = {}", atom(value)), candidates(requested)]))
+            }));
+        }
+        or(self
+            .save_selectors(j, s, key)
+            .into_iter()
+            .map(|(key, selected)| {
+                let found = candidates(&key);
+                match selected {
+                    Some(guard) => and([guard, found]),
+                    None => found,
+                }
+            }))
+    }
+
     /// Cache検索を，scope優先→key順位→新しい保存epochの順で比較する．
     #[allow(clippy::too_many_arguments)]
     fn cache_operation(
@@ -2230,57 +2327,12 @@ impl Compiler {
         lookup: bool,
         success: &str,
     ) {
-        let r = self.input.jobs[j].run;
         let objects = self.objects.clone();
-        // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
-        let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
-        if restore {
-            // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
-            for obj in objects
-                .iter()
-                .filter(|o| o.cache && (o.job != j || (!o.post && o.step < s)))
-            {
-                // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
-                let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
-                    continue;
-                };
-                let source = self.input.jobs[obj.job].run;
-                let source_scope = self.scope(source);
-                // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
-                let same = format!("({source_scope}) = ({})", self.scope(r));
-                let pr = or(["pull_request", "pull_request_target"]
-                    .iter()
-                    .filter(|e| {
-                        self.input.workflows[r]
-                            .triggers
-                            .iter()
-                            .any(|t| t.event == **e)
-                    })
-                    .map(|e| format!("event_r{r} = {}", atom(e))));
-                // PR系ではbase branchも可視にするが，同じscopeとして既に採用した候補を二重計上しない．
-                let base = and([
-                    pr,
-                    format!("({source_scope}) = base_branch_r{r}"),
-                    not(&same),
-                ]);
-                // default branchの検索は現在scopeとbase branchで該当しない候補へ限定する．
-                let default = and([
-                    format!("({source_scope}) = default_branch_r{r}"),
-                    not(&same),
-                    not(&base),
-                ]);
-                for (scope_rank, visible) in [same, base, default].into_iter().enumerate() {
-                    // versionは保存操作と取得操作の共有記号を比較し，別々の抽選にしない．
-                    let available = and([
-                        obj.id.clone(),
-                        visible,
-                        format!("{}_version = version_j{j}_s{s}", obj.id),
-                        self.cache_mode(j, false),
-                    ]);
-                    candidates.push((obj.clone(), available, scope_rank, rank));
-                }
-            }
-        }
+        let candidates = if restore {
+            self.cache_candidates(j, s, key, restore_keys)
+        } else {
+            Vec::new()
+        };
         let mut eligible = Vec::new();
         for (obj, available, scope_rank, key_rank) in &candidates {
             // 自分より優先される「現在存在する候補」が1つでもあれば，自分を選択肢から外す．
@@ -2498,8 +2550,22 @@ impl Compiler {
                     .map(b)
                     .unwrap_or("operation_success".into());
                 // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
-                let mut success_condition = vec![outcome];
+                let mut success_condition = vec![outcome.clone()];
+                let mut cache_miss = None;
                 for op in &step.operations {
+                    if let Operation::Cache {
+                        key,
+                        restore_keys,
+                        save,
+                        restore: true,
+                        fail_on_miss: true,
+                        ..
+                    } = op
+                    {
+                        let found = self.cache_restore_found(j, s, key, restore_keys, *save);
+                        cache_miss = Some(and([execute.clone(), outcome.clone(), not(&found)]));
+                        success_condition.push(found);
+                    }
                     match op {
                         Operation::Program { program } => {
                             success_condition.push(self.lower_program(j, s, program, &execute)?);
@@ -2611,7 +2677,9 @@ impl Compiler {
                 let primary_key = format!("cache_primary_key_j{j}_s{s}");
                 if self.ts.variables.contains_key(&primary_key) {
                     // 主キーは検索前に公開する．失敗時は公開の前後どちらで失敗したかを探索する．
-                    let mut published = success.clone();
+                    // 検索結果が空で失敗する場合も，検索前に設定した主キーは残る．
+                    let mut published = cache_miss
+                        .map_or_else(|| success.clone(), |miss| or([success.clone(), miss]));
                     if self.restrictions.operation_outcome != Some(true) {
                         let after_output = format!("restore_failed_after_output_j{j}_s{s}");
                         self.ts.input(&after_output, "boolean");

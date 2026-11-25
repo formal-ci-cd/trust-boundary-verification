@@ -163,6 +163,14 @@ fn operation(
         ],
         "actions/download-artifact" => &["name", "path", "run-id", "github-token", "repository"],
         "actions/checkout" => &["ref", "persist-credentials", "fetch-depth"],
+        "actions/cache" | "actions/cache/restore" => &[
+            "key",
+            "path",
+            "restore-keys",
+            "lookup-only",
+            "fail-on-cache-miss",
+            "version",
+        ],
         _ => &["key", "path", "restore-keys", "lookup-only", "version"],
     };
     if let Some(map) = with.as_object() {
@@ -353,13 +361,32 @@ fn operation(
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
                 .collect();
+            let mut cache_flag = |key: &str| {
+                with.get(key).is_some_and(|value| {
+                    let flag = expansion::template(&text(value), selector_bindings);
+                    if flag.contains("${{")
+                        || !(value.is_string() || value.is_boolean() || value.is_number())
+                    {
+                        input.diagnostic(
+                            "action-input",
+                            source,
+                            &format!("{key}の指定を静的に解決できない"),
+                        );
+                    }
+                    // 公式Actionは大小文字を区別せず，true以外の文字列では有効にしない．
+                    flag.trim().eq_ignore_ascii_case("true")
+                })
+            };
+            let lookup = cache_flag("lookup-only");
+            let fail_on_miss = name != "actions/cache/save" && cache_flag("fail-on-cache-miss");
             vec![Operation::Cache {
                 key,
                 path,
                 restore_keys,
                 save: name != "actions/cache/restore",
                 restore: name != "actions/cache/save",
-                lookup: with["lookup-only"] == true || with["lookup-only"] == "true",
+                lookup,
+                fail_on_miss,
                 version: with.get("version").map(text),
             }]
         }

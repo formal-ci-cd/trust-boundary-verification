@@ -657,6 +657,74 @@ jobs:
     assert_eq!(restore_keys, &["Linux-", "default-"]);
 }
 #[test]
+fn cache_fail_on_miss_respects_fallback_and_continue_on_error() {
+    for (combined, key, prefix, fail, lookup, allow_error, cache_hit, later) in [
+        (false, "old", "absent", "true", "false", false, "true", true),
+        (true, "new", "ol", "true", "false", false, "false", true),
+        (false, "new", "ol", "true", "TrUE", false, "false", true),
+        (false, "new", "absent", "TrUe", "false", false, "", false),
+        (true, "new", "absent", "true", "false", true, "", true),
+        (false, "new", "absent", "false", "false", false, "", true),
+    ] {
+        let action = if combined { "cache" } else { "cache/restore" };
+        let f = Fixture::new();
+        let p = f.put(
+            "cache.yml",
+            &format!(
+                r#"
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo payload > cached.txt
+      - uses: actions/cache/save@v4
+        with: {{key: old, path: cached.txt, version: one}}
+      - uses: actions/{action}@v4
+        continue-on-error: {allow_error}
+        with:
+          key: {key}
+          path: cached.txt
+          restore-keys: {prefix}
+          fail-on-cache-miss: '{fail}'
+          lookup-only: '{lookup}'
+          version: one
+      - run: echo finished > marker.txt
+"#,
+            ),
+        );
+        let mut restrictions = fixed("push");
+        restrictions.runs.truncate(1);
+        let mut compiled =
+            compiler::compile(parser::parse_workflows(&[p]).unwrap(), restrictions).unwrap();
+        assert!(compiled.manifest.ir.diagnostics.is_empty());
+
+        // Cacheのstep自体の失敗と，continue-on-error後の通常step到達を別々に検査する．
+        let miss = cache_hit.is_empty();
+        let failure = format!("(outcome_j0_s2 = {})", workflow_smv::smv::atom("failure"));
+        let following = format!("(outcome_j0_s3 = {})", workflow_smv::smv::atom("success"));
+        let reported_hit = format!("(cache_hit_j0_s2 = {})", workflow_smv::smv::atom(cache_hit));
+        compiled.smv.push_str(&format!(
+            "\nCTLSPEC NAME restore_failed := AG !{failure};\nCTLSPEC NAME following_step := AG !{following};\nCTLSPEC NAME restore_output := AG !{reported_hit};\n"
+        ));
+        let model = f.put("cache.smv", &compiled.smv);
+        let result = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(result.exit_code, Some(0));
+        assert_eq!(result.initial_states_nonempty, Some(true));
+        assert_eq!(
+            property(&result, &failure),
+            !(fail.eq_ignore_ascii_case("true") && miss)
+        );
+        assert_eq!(property(&result, &following), !later);
+        assert!(!property(&result, &reported_hit));
+        assert_eq!(
+            property(&result, "transfer"),
+            lookup.eq_ignore_ascii_case("true") || miss
+        );
+    }
+}
+
+#[test]
 fn lookup_only_does_not_restore_bytes() {
     let f = Fixture::new();
     let p=f.put("lookup.yml","on: pull_request\npermissions:\n  contents: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > cached.txt\n      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: cached.txt\n          version: one\n      - run: rm cached.txt\n      - uses: actions/cache/restore@v4\n        with:\n          key: k\n          path: cached.txt\n          version: one\n          lookup-only: true\n      - run: cat cached.txt\n");
@@ -1705,6 +1773,43 @@ fn digest_verification_blocks_mismatch_without_erasing_matching_origin() {
         assert!(!property(&r, "transfer"));
     }
 }
+#[test]
+fn a2_workflow_reaches_use_only_after_matching_digest() {
+    let workflows = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let paths = [
+        workflows.join("artifact-a1-pr-producer.yml"),
+        workflows.join("artifact-a2-safe-consumer.yml"),
+    ];
+    // A2の信頼済みdigestはpublish=falseのbyte列に対応する．YAMLは原本を読むだけである．
+    for (content, digest_matches) in [("publish=false\n", true), ("publish=true\n", false)] {
+        let f = Fixture::new();
+        let mut restrictions = fixed("pull_request");
+        restrictions.runs[0].fork = Some(true);
+        restrictions.files.push(workflow_smv::ir::FileRestriction {
+            run: "run0".into(),
+            path: ".research-artifact-input/payload.txt".into(),
+            contents: vec![content.into()],
+        });
+        let (_, result) = f.check(&paths, restrictions);
+        assert_eq!(result.status, "completed-within-finite-model");
+        assert!(!property(&result, "transfer"));
+        assert_eq!(property(&result, "untrusted_use"), !digest_matches);
+        assert!(property(&result, "privileged_untrusted_use"));
+        if digest_matches {
+            assert!(result.witnesses.iter().any(|witness| {
+                witness.property == "AG !untrusted_use"
+                    && witness.states.iter().any(|state| {
+                        state.source_locations.iter().any(|source| {
+                            source.ends_with(
+                                "artifact-a2-safe-consumer.yml:jobs.consume-after-verification.steps[2]",
+                            )
+                        })
+                    })
+            }));
+        }
+    }
+}
+
 #[test]
 fn job_output_uses_same_completed_step_slot() {
     let f = Fixture::new();

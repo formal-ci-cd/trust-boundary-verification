@@ -92,6 +92,13 @@ struct Compiler {
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
 }
+fn selector_guard(mut choices: Vec<String>) -> String {
+    if choices.len() == 1 {
+        choices.pop().unwrap()
+    } else {
+        or(choices)
+    }
+}
 fn pc(j: usize) -> String {
     format!("pc_j{j}")
 }
@@ -737,7 +744,7 @@ impl Compiler {
                         }
                         Operation::Upload { name, path, .. } => {
                             self.file(j, path);
-                            if let Some((name, _)) = self.literal_save_selector(j, s, name) {
+                            for (name, _) in self.save_selectors(j, s, name) {
                                 self.object(j, s, &name, path, false, None, false);
                             }
                         }
@@ -749,6 +756,7 @@ impl Compiler {
                             path,
                             save,
                             restore,
+                            version,
                             ..
                         } => {
                             self.file(j, path);
@@ -756,32 +764,20 @@ impl Compiler {
                                 let primary = (!restore)
                                     .then(|| self.cache_primary_key_source(j, s, key))
                                     .flatten();
-                                let key = if let Some((owner, key)) = primary {
+                                let keys = if let Some((owner, key)) = primary {
                                     let key = key.to_owned();
                                     self.ts.boolean(
                                         &format!("cache_primary_key_j{j}_s{owner}"),
                                         false,
                                         &self.input.jobs[j].steps[owner].source,
                                     );
-                                    Some(key)
+                                    vec![(key, None)]
                                 } else {
-                                    self.literal_save_selector(j, s, key).map(|(key, _)| key)
+                                    self.save_selectors(j, s, key)
                                 };
-                                let Some(key) = key else {
-                                    continue;
-                                };
-                                self.object(
-                                    j,
-                                    s,
-                                    &key,
-                                    path,
-                                    true,
-                                    match operation {
-                                        Operation::Cache { version, .. } => version.clone(),
-                                        _ => None,
-                                    },
-                                    *restore,
-                                );
+                                for (key, _) in keys {
+                                    self.object(j, s, &key, path, true, version.clone(), *restore);
+                                }
                             }
                         }
                         _ => {}
@@ -789,7 +785,7 @@ impl Compiler {
                 }
             }
         }
-        let cache_count = self.objects.iter().filter(|o| o.cache).count();
+        let cache_count = self.cache_save_count();
         if cache_count > 0 {
             self.ts.declare(
                 "cache_clock",
@@ -1725,49 +1721,82 @@ impl Compiler {
         let key = key.trim();
         (!key.is_empty() && !key.contains("${{")).then_some((owner, key))
     }
-    fn literal_save_selector(
-        &self,
-        j: usize,
-        s: usize,
-        selector: &str,
-    ) -> Option<(String, Option<String>)> {
+    fn save_selectors(&self, j: usize, s: usize, selector: &str) -> Vec<(String, Option<String>)> {
+        fn literals(items: &[shell::Instruction], key: &str, values: &mut BTreeSet<String>) {
+            for item in items {
+                match item {
+                    shell::Instruction::Output {
+                        key: written,
+                        value: shell::Value::Literal(value),
+                    } if written == key && !value.trim().is_empty() && value != programs::OTHER => {
+                        values.insert(value.clone());
+                    }
+                    shell::Instruction::Branch { yes, no, .. } => {
+                        literals(yes, key, values);
+                        literals(no, key, values);
+                    }
+                    _ => {}
+                }
+            }
+        }
         let Some((id, key)) = expression::step_output_template(selector) else {
-            return Some((selector.into(), None));
+            return vec![(selector.into(), None)];
         };
-        let owner = self.input.jobs[j].steps[..s]
+        let Some(owner) = self.input.jobs[j].steps[..s]
             .iter()
-            .position(|step| step.id == id)?;
-        let slot = self.slots.get(&(j, owner, key.into()))?;
+            .position(|step| step.id == id)
+        else {
+            return vec![];
+        };
+        let Some(slot) = self.slots.get(&(j, owner, key.into())) else {
+            return vec![];
+        };
         let [Operation::Program { program }] =
             self.input.jobs[j].steps[owner].operations.as_slice()
         else {
-            return None;
+            return vec![];
         };
-        if program
-            .instructions
+        let mut values = BTreeSet::new();
+        literals(&program.instructions, key, &mut values);
+        let mut names: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        // 候補は分岐のliteralから集め，実際にoutputへ残った値だけで保存を選ぶ．
+        for value in values {
+            names
+                .entry(value.trim().into())
+                .or_default()
+                .push(format!("{slot} = {}", atom(&value)));
+        }
+        names
+            .into_iter()
+            .map(|(name, guards)| (name, Some(selector_guard(guards))))
+            .collect()
+    }
+    fn artifact_save_candidates(
+        &self,
+        j: usize,
+        s: usize,
+        name: &str,
+    ) -> Vec<(SharedObject, Option<String>)> {
+        self.save_selectors(j, s, name)
+            .into_iter()
+            .map(|(name, selection)| {
+                let object = self
+                    .objects
+                    .iter()
+                    .find(|o| !o.cache && o.job == j && o.step == s && o.name == name)
+                    .expect("登録済みArtifact候補");
+                (object.clone(), selection)
+            })
+            .collect()
+    }
+    fn cache_save_count(&self) -> usize {
+        // 同じstepのキー候補は排他的なので，保存時刻の上限はstepの数で足りる．
+        self.objects
             .iter()
-            .any(|i| matches!(i, shell::Instruction::Branch { .. }))
-        {
-            return None;
-        }
-        // 単一literalのoutputだけを候補にし，実行前にoutputの値が決まったとは仮定しない．
-        let mut outputs = program.instructions.iter().filter(|instruction| {
-            matches!(instruction, shell::Instruction::Output { key: written, .. } if written == key)
-        });
-        let shell::Instruction::Output {
-            value: shell::Value::Literal(value),
-            ..
-        } = outputs.next()?
-        else {
-            return None;
-        };
-        if outputs.next().is_some() || value.trim().is_empty() || value == programs::OTHER {
-            return None;
-        }
-        Some((
-            value.trim().into(),
-            Some(format!("{slot} = {}", atom(value))),
-        ))
+            .filter(|o| o.cache)
+            .map(|o| (o.job, o.step))
+            .collect::<BTreeSet<_>>()
+            .len()
     }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
         let files = self.files_under(obj.job, &obj.path);
@@ -1813,7 +1842,7 @@ impl Compiler {
                     ])
                 }));
             requirements.push(not(&collisions));
-            let bound = self.objects.iter().filter(|o| o.cache).count();
+            let bound = self.cache_save_count();
             requirements.push(format!("cache_clock < {bound}"));
         }
         let effect = and(requirements);
@@ -1996,38 +2025,25 @@ impl Compiler {
                 overwrite,
                 ..
             } => {
-                let Some((name, selection)) = self.literal_save_selector(j, s, name) else {
-                    return;
-                };
-                if *overwrite {
-                    let object = self
-                        .objects
-                        .iter()
-                        .find(|o| o.job == j && o.step == s && !o.cache)
-                        .unwrap();
-                    let present = or(self.object_files(object).iter().map(|(_, n)| n.clone()));
-                    let deletion = format!("artifact_delete_j{j}_s{s}");
-                    self.ts.input(&deletion, "boolean");
-                    let guard = and([execute.into(), present, deletion]
-                        .into_iter()
-                        .chain(selection.clone()));
-                    for other in self.objects.clone().iter().filter(|o| {
-                        !o.cache
-                            && o.name == name
-                            && self.input.jobs[o.job].run == self.input.jobs[j].run
-                            && !(o.job == j && o.step == s)
-                    }) {
-                        self.ts.update(&other.id, guard.clone(), "FALSE".into());
+                for (object, selection) in self.artifact_save_candidates(j, s, name) {
+                    if *overwrite {
+                        let present = or(self.object_files(&object).iter().map(|(_, n)| n.clone()));
+                        let deletion = format!("artifact_delete_j{j}_s{s}");
+                        self.ts.input(&deletion, "boolean");
+                        let guard = and([execute.into(), present, deletion]
+                            .into_iter()
+                            .chain(selection.clone()));
+                        for other in self.objects.iter().filter(|o| {
+                            !o.cache
+                                && o.name == object.name
+                                && self.input.jobs[o.job].run == self.input.jobs[j].run
+                                && !(o.job == j && o.step == s)
+                        }) {
+                            self.ts.update(&other.id, guard.clone(), "FALSE".into());
+                        }
                     }
-                }
-
-                let objects = self.objects.clone();
-                for obj in objects
-                    .iter()
-                    .filter(|o| !o.cache && o.job == j && o.step == s)
-                {
                     self.save(
-                        obj,
+                        &object,
                         selection
                             .as_ref()
                             .map_or_else(|| success.into(), |g| and([success.into(), g.clone()])),
@@ -2129,20 +2145,26 @@ impl Compiler {
                     return;
                 }
                 // combined Actionでは，post保存に登録した具体キーで復元も照合する．
-                let Some((key, _)) = self.literal_save_selector(j, s, key) else {
-                    return;
-                };
-                self.cache_operation(
-                    j,
-                    s,
-                    &key,
-                    path,
-                    restore_keys,
-                    *restore,
-                    *save,
-                    *lookup,
-                    success,
-                );
+                let keys = self.save_selectors(j, s, key);
+                let has_alternatives = keys.len() > 1;
+                for (key, selection) in keys {
+                    let guard = if has_alternatives {
+                        and([success.into()].into_iter().chain(selection))
+                    } else {
+                        success.into()
+                    };
+                    self.cache_operation(
+                        j,
+                        s,
+                        &key,
+                        path,
+                        restore_keys,
+                        *restore,
+                        *save,
+                        *lookup,
+                        &guard,
+                    );
+                }
             }
             Operation::Program { .. } | Operation::NoEffect | Operation::Unsupported { .. } => {}
         }
@@ -2320,7 +2342,7 @@ impl Compiler {
         if save {
             for obj in objects
                 .iter()
-                .filter(|o| o.cache && o.job == j && o.step == s)
+                .filter(|o| o.cache && o.job == j && o.step == s && o.name == key)
             {
                 // main stepでは保存を実行せず，post-saveしてよい条件だけを記録する．
                 if restore {
@@ -2428,17 +2450,16 @@ impl Compiler {
                 and([ready, not(&enabled)]),
                 format!("case cancelled_j{j} : cancelled; TRUE : skipped; esac"),
             );
-            let has_post = self.objects.iter().any(|o| o.job == j && o.post);
             // 各jobの待機・step・post位置でだけactor選択を許し，終端jobを無意味に実行し直さない．
             let mut legal = vec![format!("{} = waiting", pc(j))];
-            let post_objects: Vec<_> = self
-                .objects
-                .iter()
-                .filter(|o| o.job == j && o.post)
-                .rev()
-                .cloned()
-                .collect();
-            for index in 0..post_objects.len() {
+            // キー候補が複数でも，元のCache stepに対応するpost hookは1回だけ実行する．
+            let mut by_step: BTreeMap<usize, Vec<SharedObject>> = BTreeMap::new();
+            for object in self.objects.iter().filter(|o| o.job == j && o.post) {
+                by_step.entry(object.step).or_default().push(object.clone());
+            }
+            let post_hooks: Vec<_> = by_step.into_values().rev().collect();
+            let has_post = !post_hooks.is_empty();
+            for index in 0..post_hooks.len() {
                 legal.push(format!("{} = post{index}", pc(j)));
             }
             for (s, step) in job.steps.iter().enumerate() {
@@ -2483,46 +2504,44 @@ impl Compiler {
                             overwrite,
                             ..
                         } => {
-                            let Some((name, selection)) = self.literal_save_selector(j, s, name)
-                            else {
-                                success_condition.push("FALSE".into());
-                                continue;
-                            };
-                            let object = self
-                                .objects
-                                .iter()
-                                .find(|o| o.job == j && o.step == s && !o.cache)
-                                .unwrap();
-                            let present =
-                                or(self.object_files(object).iter().map(|(_, n)| n.clone()));
-                            let duplicates = or(self
-                                .objects
-                                .iter()
-                                .filter(|o| {
-                                    !o.cache
-                                        && o.name == name
-                                        && self.input.jobs[o.job].run == r
-                                        && !(o.job == j && o.step == s)
+                            let choices = self
+                                .artifact_save_candidates(j, s, name)
+                                .into_iter()
+                                .map(|(object, selection)| {
+                                    let present = or(self
+                                        .object_files(&object)
+                                        .iter()
+                                        .map(|(_, n)| n.clone()));
+                                    let duplicates = or(self
+                                        .objects
+                                        .iter()
+                                        .filter(|o| {
+                                            !o.cache
+                                                && o.name == object.name
+                                                && self.input.jobs[o.job].run == r
+                                                && !(o.job == j && o.step == s)
+                                        })
+                                        .map(|o| o.id.clone()));
+                                    let collision = if *overwrite {
+                                        let deletion = format!("artifact_delete_j{j}_s{s}");
+                                        self.ts.input(&deletion, "boolean");
+                                        or([not(&duplicates), deletion])
+                                    } else {
+                                        not(&duplicates)
+                                    };
+                                    let found = and([present.clone(), collision]);
+                                    let ready = if if_no_files_found == "error" {
+                                        found
+                                    } else {
+                                        or([not(&present), found])
+                                    };
+                                    match selection {
+                                        Some(guard) => and([guard, ready]),
+                                        None => ready,
+                                    }
                                 })
-                                .map(|o| o.id.clone()));
-                            let collision = if *overwrite {
-                                let deletion = format!("artifact_delete_j{j}_s{s}");
-                                self.ts.input(&deletion, "boolean");
-                                or([not(&duplicates), deletion])
-                            } else {
-                                not(&duplicates)
-                            };
-                            let found = and([present.clone(), collision]);
-                            let ready = if if_no_files_found == "error" {
-                                found
-                            } else {
-                                or([not(&present), found])
-                            };
-                            success_condition.push(if let Some(name_guard) = selection {
-                                and([name_guard, ready])
-                            } else {
-                                ready
-                            });
+                                .collect();
+                            success_condition.push(selector_guard(choices));
                         }
                         Operation::Read { path } | Operation::Copy { from: path, .. } => {
                             success_condition.push(self.file(j, path));
@@ -2537,11 +2556,12 @@ impl Compiler {
                                 continue;
                             }
                             // 実行時のoutputが空・未解決なら，名前付き保存を成立させない．
-                            let guard = self
-                                .literal_save_selector(j, s, key)
-                                .and_then(|(_, guard)| guard)
-                                .unwrap_or_else(|| "FALSE".into());
-                            success_condition.push(guard);
+                            let choices = self
+                                .save_selectors(j, s, key)
+                                .into_iter()
+                                .filter_map(|(_, guard)| guard)
+                                .collect();
+                            success_condition.push(selector_guard(choices));
                         }
                         Operation::Download {
                             name,
@@ -2652,17 +2672,19 @@ impl Compiler {
                 .constraints
                 .push(format!("{choose} -> {}", or(legal)));
             // post hookを逆順に1つずつ処理し，最後の保存を終えてからrun完了を公開する．
-            for (index, obj) in post_objects.iter().enumerate() {
+            for (index, objects) in post_hooks.iter().enumerate() {
                 let selected = and([choose.clone(), format!("{} = post{index}", pc(j))]);
-                self.save(
-                    obj,
-                    and([
-                        selected.clone(),
-                        format!("{}_armed", obj.id),
-                        not(&format!("cancelled_j{j}")),
-                    ]),
-                );
-                let next = if index + 1 < post_objects.len() {
+                for obj in objects {
+                    self.save(
+                        obj,
+                        and([
+                            selected.clone(),
+                            format!("{}_armed", obj.id),
+                            not(&format!("cancelled_j{j}")),
+                        ]),
+                    );
+                }
+                let next = if index + 1 < post_hooks.len() {
                     format!("post{}", index + 1)
                 } else {
                     "done".into()

@@ -2236,6 +2236,99 @@ fn upload_name_from_prior_step_output_selects_the_named_artifact() {
     }
 }
 #[test]
+fn branching_step_output_selects_only_the_saved_artifact_name() {
+    for (branch, transfers) in [("topic", true), ("other", false)] {
+        let f = Fixture::new();
+        let producer = format!(
+            "      - run: echo content > x.txt\n{BRANCH_SELECTOR}      - uses: actions/upload-artifact@v4\n        with:\n          name: ${{{{ steps.choose.outputs.selected }}}}\n          path: x.txt\n"
+        );
+        let paths = literal_pair(&f, &producer, "      - run: cat got/x.txt\n");
+        let mut restrictions = auto_success();
+        restrictions.runs.push(RunRestriction {
+            run: "run0".into(),
+            head_branch: Some(branch.into()),
+            ..Default::default()
+        });
+        let (compiled, result) = f.check(&paths, restrictions);
+        assert!(!property(&result, "untrusted_saved"), "{branch}");
+        assert_eq!(property(&result, "transfer"), !transfers, "{branch}");
+        let names: Vec<_> = compiled
+            .manifest
+            .objects
+            .iter()
+            .map(|o| o.name.as_str())
+            .collect();
+        assert_eq!(names, ["x", "y"]);
+    }
+}
+
+const BRANCH_SELECTOR: &str = r#"      - id: choose
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -eu
+          if [ "$BRANCH" = 'topic' ]; then
+            echo 'selected=x' >> "$GITHUB_OUTPUT"
+          else
+            echo 'selected=y' >> "$GITHUB_OUTPUT"
+          fi
+"#;
+
+#[test]
+fn branching_step_output_keeps_the_chosen_cache_key_through_save() {
+    for action in ["actions/cache/save@v4", "actions/cache@v4"] {
+        for (branch, transfers) in [("topic", true), ("other", false)] {
+            let f = Fixture::new();
+            let path = f.put(
+                "branch-cache.yml",
+                &format!(
+                    r#"
+on: pull_request
+cache-mode: write
+permissions: read-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo content > cache.txt
+{BRANCH_SELECTOR}      - uses: {action}
+        with:
+          key: ${{{{ steps.choose.outputs.selected }}}}
+          path: cache.txt
+          version: one
+  consume:
+    needs: build
+    permissions: {{contents: write}}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: {{key: x, path: cache.txt, version: one}}
+      - run: cat cache.txt
+"#
+                ),
+            );
+            let mut restrictions = fixed("pull_request");
+            restrictions.runs.truncate(1);
+            restrictions.runs[0].head_branch = Some(branch.into());
+            let (compiled, result) = f.check(&[path], restrictions);
+            assert!(!property(&result, "untrusted_saved"), "{action}, {branch}");
+            assert_eq!(
+                property(&result, "privileged_untrusted_use"),
+                !transfers,
+                "{action}, {branch}"
+            );
+            let names: Vec<_> = compiled
+                .manifest
+                .objects
+                .iter()
+                .map(|o| o.name.as_str())
+                .collect();
+            assert_eq!(names, ["x", "y"]);
+        }
+    }
+}
+
+#[test]
 fn step_output_cache_save_key_matches_static_restore_key() {
     for (restore_key, write, transferred) in [
         ("sample", true, true),

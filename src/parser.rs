@@ -215,7 +215,7 @@ fn operation(
             input.diagnostic(
                 "artifact-upload-selector-domain",
                 source,
-                "先行stepが1つのliteralとして宣言する名前を照合する．空値・複数候補・未対応outputは範囲外",
+                "先行stepのliteralを名前候補とし，実際のoutputを照合する．空値・未列挙値・未対応outputは範囲外",
             );
         } else if key == "name"
             && name == "actions/download-artifact"
@@ -239,7 +239,7 @@ fn operation(
                 {
                     "先行cache/restoreの静的主キーを照合する．動的キー・サービスの早期正常終了は範囲外"
                 } else {
-                    "先行stepが1つのliteralとして宣言するキーを照合する．空値・複数候補・未対応outputは範囲外"
+                    "先行stepのliteralをキー候補とし，実際のoutputを照合する．空値・未列挙値・未対応outputは範囲外"
                 },
             );
         } else if key == "key"

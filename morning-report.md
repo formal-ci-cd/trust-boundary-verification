@@ -37,7 +37,7 @@
 
 1. Windows 原本の 2 性質（`untrusted_saved`・`possible_privileged_untrusted_use`）は BMC k=200 目標未達（bound 81 でローカル kill）。リモート CTL の答えを主結果にする
 2. `ghsa-phf6` の修正後 YAML は上流のファイル移動で取得不能（pre のみで運用）
-3. **ローカル検証の遅化（01:2x 所見）**: 同一バイナリ・同一入力で analytics 単独（53 KB モデル）の CTL が 18:56 当時は 45 秒未満完了 → 01:00 以降は 240 秒タイムアウト（9 分以上未完）。固定 68 構成（小モデル）は正常通過。有力仮説は Docker のメモリ変更・再起動で amd64 NuSMV エミュレーション経路が悪化（10 倍以上）。对策済み: 中〜大モデル検証は iisec-ml（x86_64 原生）へ移行。840 秒再実行が完走すれば速度問題、未完なら別要因を追う
+3. **ローカル検証の遅化（01:37 確定）**: 同一バイナリ・同一入力の analytics 単独（53 KB モデル）CTL が、18:56 当時は 45 秒未満完了 → 深夜は **840 秒でタイムアウト（CPU pinned、約 19 倍以上の遅化）**。1 分間の user 時間 13 分 45 秒＝演算そのものが遅い。Docker のメモリ変更・再起動（00:20〜00:45）で amd64 のエミュレーション経路が悪化したとみられる。**朝のあなた向けチェック: Docker Desktop → Settings → General/Resource の「Use Rosetta for Linux」「VirtioFS」の有無。設定確認か Docker 再起動で戻る可能性が高い。私はユーザー環境の Docker を勝手に再起動していない**
 4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
 ## 次の一手（朝のあなた向け）

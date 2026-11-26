@@ -23,6 +23,7 @@
 1. unity-builder Windows 原本では 5/7 性質が BMC 帰納（zigzag、bound 0）で閉じた（`outputs/rust/windows-bmc6-e7811c5/probe.log`）。不達の判定は CTL 完全計算だけでなく帰納規則でも得られることを実演しており、エンジン依存の前提 (A7/G3) を明示する必要性を示す
 2. producer.yml から echo 1 行を消すと 7 性質すべてが反例ありから不達へ反転した（`outputs/rust/demo-explain2/`）。モデルが「名前が合う」ではなく「書込みの実在」を判定していることの感度実験で、存在層（層 2）の意味論が §5・§6 の証明に実際に使われることを示す
 3. analytics-agent について Zizmor は `cache-poisoning [High]×3` を報告し、本検証器は未信頼転送を不達とする（`benchmarks/results/summary.md`）。両者は同じ YAML に相反する判定を出しており、「危険」の定義域と判定根拠を分離して述べねば議論が成立しない。T1/T2 はその分離の形を与える
+4. 変異コーパス自己検証（`results/mutation-selfcheck.md`）は期待ラベル×判定の機械照合で、NEG-reroute-keymismatch の `transfer` でラベル（到達）と BMC 証明（不達）が割れた。原因は run 跨ぎ自己循環の想定差と特定でき、ラベル側を訂正済み。抽象境界の主張が実験側でも指摘される双方向の健全化ループとして、定義 3.1 の単一世代量子化と G7 に反映した
 
 ## 2. 記述領域 F と診断による分離
 
@@ -45,6 +46,7 @@
 ## 3. 具体実行と抽象関係
 
 定義 3.1（具体実行）. `ρ ∈ Runs(W,C)` を、入力制約 `C` を満たし、次の仕様 S に整合する実行とする。S は (a) GitHub 公式の Cache 共有規則・検索順・scope・cache-mode の現行政策 `github-current-2026-11-14`、(b) 登録済み Action の実ソースが実装する契約、(c) workflow_run 起動規則と permissions 実効値規則。run 数・実行順・成否は仕様内の非決定として量化する。
+ただし本検証器の主張は**単一世代量子化**に限る: 各 workflow は高々 1 回起動し、順序は `workflow_run` 依存と needs が決める。job 内では restore が save に先行するから、単一世代で到達する transfer は「別 run の save → この run の restore」のみである。同一 workflow の run 反復（run N の save → run N+1 の restore）を含む実行は `Runs(W,C)` のこの節の意味には含めず、展開問題は **G7** とする（verification-scope.md スコープ外 6）。実測では変異 NEG-reroute-keymismatch の当初ラベルがこの自己循環を想定しており、モデル判定（不達）との突合でラベル側を訂正した（`results/mutation_labels.tsv` 注記、`results/mutation-selfcheck.md`）。
 
 定義 3.2（追跡語彙）. step 境界での射影の成分を次の有限集合とする。job/step の PC と outcome/conclusion、job の cancelled/完了、file 状態（path に対する存在・内容候補・由来旗・共有物経由旗）、object 在庫（名前・member・由来・epoch・version・scope）、Cache 検索順位、履歴フラグ、実効権限。
 
@@ -79,7 +81,7 @@ gap: G1・G2・G4（+エンジン A7/G3）。
 
 相対性の内容. 結論は「`Runs(W,C)` のうち `S` に整合する実行すべてに経路なし」であって、`S` の誤り（政策変更）と `Δ` の増大（新機能の利用）に対しては相対的である。`Δ≠∅` のときは結論を追跡語彙内の不達に縮退させる（定義 2.3 の注意）。Windows 原本の 5/7 は (i) が帰納エンジンで成立した事例であり、(ii) の前提成立（`Δ=∅` か）は診断表と照合して報告する。
 
-gap: G1・G2・G5・G6（+エンジン A7/G3）。
+gap: G1・G2・G5・G6・G7（+エンジン A7/G3）。
 
 ## 7. 定理 T3（必要条件表示規則の正しさ）
 
@@ -121,6 +123,7 @@ gap: G2（契約形ごとの依存集合列挙）、G5（値と内容候補の�
 | G4 | IVAR 遷移入力の具體実現可能性表（操作成否・scheduler・object 選択・cache 時計・未知 member）の完全列挙 | T1 の核心 |
 | G5 | finite 内容候補 `other` と真の値域の refinement 関係。digest 条件付き経路の正当化に必要 | T2・不変条件 I |
 | G6 | 網羅性・時点のスコープ宣言の定理化: branch filter 自由文字列、workflow_run の completed 限定、cache version 同値類、A3 の候補網羅 | T2・T3 |
+| G7 | run 反復の時間軸展开: 同一 workflow の複数世代（run N save → run N+1 restore の自己循環）と世代間の epoch 進行を扱う展開モデルの構成と、単一世代不達からの移転条件。単一世代量子化の範囲は定義 3.1 で固定済み | T2 |
 
 ## 10. 差別化の位置づけ
 

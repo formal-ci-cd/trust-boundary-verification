@@ -17,5 +17,5 @@ jobs:
           github-token: ${{ github.token }}
       - uses: actions/cache/save@v4
         with:
-          path: dist.tar
-          key: unity-cache-shared-v1
+          path: test-project/Library
+          key: Library-v2-test-project-macos-StandaloneOSX-6000.0.36f1-il2cpp-true-subtarget-player-Assets/Settings/Build Profiles/Sample macOS Build Profile.asset

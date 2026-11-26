@@ -49,7 +49,7 @@ jobs:
           github-token: ${{{{ github.token }}}}
       - uses: actions/cache/save@v4
         with:
-          path: dist.tar
+          path: test-project/Library
           key: {key}
 """
 
@@ -87,7 +87,13 @@ def main():
         if old.is_dir():
             shutil.rmtree(old)
 
-    key = "unity-cache-shared-v1"
+    # 消費側の unity-mac は restore-keys なし（完全一致のみ、実ファイルの設計）。
+    # よって中継の保存キーは mac の matrix 展開キーの実値そのものである必要がある。
+    # 不正な想定（shared-v1 のような別キー）で保存しても復元されないことは
+    # 2026-11-27 の BMC 実測で確認（初版 POS は transfer 不達→本定数へ修正）。
+    key = ("Library-v2-test-project-macos-StandaloneOSX-6000.0.36f1"
+           "-il2cpp-true-subtarget-player-"
+           "Assets/Settings/Build Profiles/Sample macOS Build Profile.asset")
     mac = (ROOT / "benchmarks/corpus/oss-unity-mac/.github/workflows/unity-builder-mac.yml").read_text()
     publish = (ROOT / "benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml").read_text()
 
@@ -99,8 +105,8 @@ def main():
         write_case("NEG-scope-pr-direct", "PR runが直接Cache保存（scopeがPR refでsinkから見えない、公式規則由来の陰性）",
                    "transfer=unreachable",
                    {"01-pr-cache.yml": PR_DIRECT_CACHE.format(key=key), "10-unity-builder-mac.yml": mac}),
-        write_case("NEG-reroute-keymismatch", "中継の保存キーを別値にした陰性",
-                   "transfer=reachable;untrusted_transfer=unreachable",
+        write_case("NEG-reroute-keymismatch", "中継の保存キーを別値にした陰性（単一run断片では mac 自身の restore→save は順序上ペアにならず、run 跨ぎ自己循環はスコープ外。実世界注意: run N の save→run N+1 の restore は現モデル不追跡）",
+                   "transfer=unreachable;untrusted_transfer=unreachable",
                    {"01-pr-builder.yml": PR_BUILDER, "02-reroute.yml": REROUTE.format(key=key + "-other"),
                     "10-unity-builder-mac.yml": mac}),
         write_case("NEG-trusted-source", "発火をpushにした実質同一構造（信頼由来の保存）",

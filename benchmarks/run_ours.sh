@@ -3,14 +3,16 @@
 # 使い方: bash benchmarks/run_ours.sh [構成id ...]  （省略時は corpus 全体）
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+CORPUS="${CORPUS_DIR:-$ROOT/benchmarks/corpus}"
+CORPUS_C="/repo${CORPUS#"$ROOT"}"
 mkdir -p "$ROOT/benchmarks/results/ours"
 SELECTED=("$@")
 ids() {
   if [ ${#SELECTED[@]} -gt 0 ]; then printf '%s\n' "${SELECTED[@]}"
-  else for d in "$ROOT"/benchmarks/corpus/*/; do basename "$d"; done; fi
+  else for d in "$CORPUS"/*/; do basename "$d"; done; fi
 }
 for id in $(ids); do
-  dir="$ROOT/benchmarks/corpus/$id"
+  dir="$CORPUS/$id"
   [ -d "$dir/.github/workflows" ] || { echo "スキップ（corpusにない）: $id"; continue; }
   out="$ROOT/benchmarks/results/ours/$id.json"
   [ -s "$out" ] && { echo "既存: $id"; continue; }
@@ -18,7 +20,7 @@ for id in $(ids); do
     run --rm -T --no-deps dev bash -c "
       set -uo pipefail
       cd /repo
-      ymls=\$(ls benchmarks/corpus/$id/.github/workflows/*.yml | sort)
+      ymls=\$(ls ${CORPUS_C}/$id/.github/workflows/*.yml | sort)
       /tmp/target/debug/workflow-smv compile \$ymls --output /tmp/m.smv > /tmp/compile.log 2>&1 || { echo '{\"status\":\"compile-failed\"}' > /repo/benchmarks/results/ours/$id.json; exit 0; }
       timeout 300 /tmp/target/debug/workflow-smv verify /tmp/m.smv --log /tmp/check.log --timeout 240 > /tmp/r.json 2>/dev/null
       rc=\$?

@@ -1,0 +1,4751 @@
+[
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 95,
+              "column": 8
+            },
+            "end_point": {
+              "row": 98,
+              "column": 56
+            },
+            "offset_span": {
+              "start": 3602,
+              "end": 3732
+            }
+          },
+          "feature": "name: Checkout repository\n        uses: actions/checkout@v6\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "contents: write is overly broad at the workflow level",
+          "route": {
+            "route": [
+              {
+                "Key": "permissions"
+              },
+              {
+                "Key": "contents"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 18,
+              "column": 2
+            },
+            "end_point": {
+              "row": 18,
+              "column": 17
+            },
+            "offset_span": {
+              "start": 404,
+              "end": 419
+            }
+          },
+          "feature": "  contents: write",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "pull-requests: write is overly broad at the workflow level",
+          "route": {
+            "route": [
+              {
+                "Key": "permissions"
+              },
+              {
+                "Key": "pull-requests"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 19,
+              "column": 2
+            },
+            "end_point": {
+              "row": 19,
+              "column": 22
+            },
+            "offset_span": {
+              "start": 422,
+              "end": 442
+            }
+          },
+          "feature": "  pull-requests: write",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "dangerous-triggers",
+    "desc": "use of fundamentally insecure workflow trigger",
+    "url": "https://docs.zizmor.sh/audits/#dangerous-triggers",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this workflow",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 11,
+              "column": 22
+            },
+            "offset_span": {
+              "start": 29,
+              "end": 260
+            }
+          },
+          "feature": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n  pull_request_review:\n    types: [submitted]\n  check_suite:\n    types: [completed]\n  workflow_run:\n    workflows: [\"Python CI\", \"Security Scan\"]\n    types: [completed]",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "workflow_run is almost always used insecurely",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 9,
+              "column": 2
+            },
+            "end_point": {
+              "row": 9,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 178,
+              "end": 190
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 41,
+              "column": 8
+            },
+            "end_point": {
+              "row": 50,
+              "column": 12
+            },
+            "offset_span": {
+              "start": 1348,
+              "end": 1768
+            }
+          },
+          "feature": "name: Check bot type\n        id: check\n        run: |\n          if [ \"${{ github.actor }}\" == \"dependabot[bot]\" ]; then\n            echo \"is-dependabot=true\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=false\" >> $GITHUB_OUTPUT\n          elif [ \"${{ github.actor }}\" == \"renovate[bot]\" ]; then\n            echo \"is-dependabot=false\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=true\" >> $GITHUB_OUTPUT\n          fi",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 7,
+              "fragment": {
+                "Raw": "github.actor"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 44,
+              "column": 20
+            },
+            "end_point": {
+              "row": 44,
+              "column": 32
+            },
+            "offset_span": {
+              "start": 1422,
+              "end": 1434
+            }
+          },
+          "feature": "|\n          if [ \"${{ github.actor }}\" == \"dependabot[bot]\" ]; then\n            echo \"is-dependabot=true\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=false\" >> $GITHUB_OUTPUT\n          elif [ \"${{ github.actor }}\" == \"renovate[bot]\" ]; then\n            echo \"is-dependabot=false\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=true\" >> $GITHUB_OUTPUT\n          fi",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 43,
+              "column": 8
+            },
+            "end_point": {
+              "row": 43,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 1395,
+              "end": 1398
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 41,
+              "column": 8
+            },
+            "end_point": {
+              "row": 50,
+              "column": 12
+            },
+            "offset_span": {
+              "start": 1348,
+              "end": 1768
+            }
+          },
+          "feature": "name: Check bot type\n        id: check\n        run: |\n          if [ \"${{ github.actor }}\" == \"dependabot[bot]\" ]; then\n            echo \"is-dependabot=true\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=false\" >> $GITHUB_OUTPUT\n          elif [ \"${{ github.actor }}\" == \"renovate[bot]\" ]; then\n            echo \"is-dependabot=false\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=true\" >> $GITHUB_OUTPUT\n          fi",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 156,
+              "fragment": {
+                "Raw": "github.actor"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 47,
+              "column": 22
+            },
+            "end_point": {
+              "row": 47,
+              "column": 34
+            },
+            "offset_span": {
+              "start": 1601,
+              "end": 1613
+            }
+          },
+          "feature": "|\n          if [ \"${{ github.actor }}\" == \"dependabot[bot]\" ]; then\n            echo \"is-dependabot=true\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=false\" >> $GITHUB_OUTPUT\n          elif [ \"${{ github.actor }}\" == \"renovate[bot]\" ]; then\n            echo \"is-dependabot=false\" >> $GITHUB_OUTPUT\n            echo \"is-renovate=true\" >> $GITHUB_OUTPUT\n          fi",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 43,
+              "column": 8
+            },
+            "end_point": {
+              "row": 43,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 1395,
+              "end": 1398
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 5
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 132,
+              "column": 8
+            },
+            "end_point": {
+              "row": 143,
+              "column": 81
+            },
+            "offset_span": {
+              "start": 4803,
+              "end": 5271
+            }
+          },
+          "feature": "name: Post test results\n        if: always()\n        run: |\n          if [ \"${{ job.status }}\" == \"success\" ]; then\n            echo \"✅ Tests passed - safe to auto-merge\"\n          else\n            echo \"⚠️ Tests had issues - manual review recommended\"\n          fi\n\n  # =============================================================================\n  # Auto-Approve Dependabot PRs\n  # =============================================================================",
+          "comments": [
+            "# =============================================================================",
+            "# Auto-Approve Dependabot PRs",
+            "# ============================================================================="
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 5
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 7,
+              "fragment": {
+                "Raw": "job.status"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 135,
+              "column": 20
+            },
+            "end_point": {
+              "row": 135,
+              "column": 30
+            },
+            "offset_span": {
+              "start": 4883,
+              "end": 4893
+            }
+          },
+          "feature": "|\n          if [ \"${{ job.status }}\" == \"success\" ]; then\n            echo \"✅ Tests passed - safe to auto-merge\"\n          else\n            echo \"⚠️ Tests had issues - manual review recommended\"\n          fi",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 5
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 134,
+              "column": 8
+            },
+            "end_point": {
+              "row": 134,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 4856,
+              "end": 4859
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 155,
+              "column": 8
+            },
+            "end_point": {
+              "row": 166,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 5835,
+              "end": 6472
+            }
+          },
+          "feature": "name: Approve patch updates\n        if: needs.dependabot-metadata.outputs.update-type == 'version-update:semver-patch'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 135,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 161,
+              "column": 30
+            },
+            "end_point": {
+              "row": 161,
+              "column": 80
+            },
+            "offset_span": {
+              "start": 6147,
+              "end": 6197
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 157,
+              "column": 8
+            },
+            "end_point": {
+              "row": 157,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 5962,
+              "end": 5965
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 155,
+              "column": 8
+            },
+            "end_point": {
+              "row": 166,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 5835,
+              "end": 6472
+            }
+          },
+          "feature": "name: Approve patch updates\n        if: needs.dependabot-metadata.outputs.update-type == 'version-update:semver-patch'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 205,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.previous-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 162,
+              "column": 26
+            },
+            "end_point": {
+              "row": 162,
+              "column": 76
+            },
+            "offset_span": {
+              "start": 6227,
+              "end": 6277
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 157,
+              "column": 8
+            },
+            "end_point": {
+              "row": 157,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 5962,
+              "end": 5965
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 155,
+              "column": 8
+            },
+            "end_point": {
+              "row": 166,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 5835,
+              "end": 6472
+            }
+          },
+          "feature": "name: Approve patch updates\n        if: needs.dependabot-metadata.outputs.update-type == 'version-update:semver-patch'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 270,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.new-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 163,
+              "column": 21
+            },
+            "end_point": {
+              "row": 163,
+              "column": 66
+            },
+            "offset_span": {
+              "start": 6302,
+              "end": 6347
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Patch update passed all checks.\n          \n          - Update type: Patch\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 157,
+              "column": 8
+            },
+            "end_point": {
+              "row": 157,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 5962,
+              "end": 5965
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 168,
+              "column": 8
+            },
+            "end_point": {
+              "row": 185,
+              "column": 81
+            },
+            "offset_span": {
+              "start": 6482,
+              "end": 7455
+            }
+          },
+          "feature": "name: Approve minor dev dependencies\n        if: >\n          needs.dependabot-metadata.outputs.update-type == 'version-update:semver-minor' && \n          needs.dependabot-metadata.outputs.dependency-type == 'direct:development'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  # =============================================================================\n  # Auto-Merge Dependabot PRs\n  # =============================================================================",
+          "comments": [
+            "# =============================================================================",
+            "# Auto-Merge Dependabot PRs",
+            "# ============================================================================="
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 167,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 176,
+              "column": 30
+            },
+            "end_point": {
+              "row": 176,
+              "column": 80
+            },
+            "offset_span": {
+              "start": 6935,
+              "end": 6985
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 172,
+              "column": 8
+            },
+            "end_point": {
+              "row": 172,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 6718,
+              "end": 6721
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 168,
+              "column": 8
+            },
+            "end_point": {
+              "row": 185,
+              "column": 81
+            },
+            "offset_span": {
+              "start": 6482,
+              "end": 7455
+            }
+          },
+          "feature": "name: Approve minor dev dependencies\n        if: >\n          needs.dependabot-metadata.outputs.update-type == 'version-update:semver-minor' && \n          needs.dependabot-metadata.outputs.dependency-type == 'direct:development'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  # =============================================================================\n  # Auto-Merge Dependabot PRs\n  # =============================================================================",
+          "comments": [
+            "# =============================================================================",
+            "# Auto-Merge Dependabot PRs",
+            "# ============================================================================="
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 237,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.previous-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 177,
+              "column": 26
+            },
+            "end_point": {
+              "row": 177,
+              "column": 76
+            },
+            "offset_span": {
+              "start": 7015,
+              "end": 7065
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 172,
+              "column": 8
+            },
+            "end_point": {
+              "row": 172,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 6718,
+              "end": 6721
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 168,
+              "column": 8
+            },
+            "end_point": {
+              "row": 185,
+              "column": 81
+            },
+            "offset_span": {
+              "start": 6482,
+              "end": 7455
+            }
+          },
+          "feature": "name: Approve minor dev dependencies\n        if: >\n          needs.dependabot-metadata.outputs.update-type == 'version-update:semver-minor' && \n          needs.dependabot-metadata.outputs.dependency-type == 'direct:development'\n        run: |\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  # =============================================================================\n  # Auto-Merge Dependabot PRs\n  # =============================================================================",
+          "comments": [
+            "# =============================================================================",
+            "# Auto-Merge Dependabot PRs",
+            "# ============================================================================="
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 302,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.new-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 178,
+              "column": 21
+            },
+            "end_point": {
+              "row": 178,
+              "column": 66
+            },
+            "offset_span": {
+              "start": 7090,
+              "end": 7135
+            }
+          },
+          "feature": "|\n          gh pr review \"$PR_URL\" --approve --body \"✅ **Auto-approved**: Minor dev dependency update passed all checks.\n          \n          - Update type: Minor (dev dependency)\n          - Dependencies: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New: ${{ needs.dependabot-metadata.outputs.new-version }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-approve"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 172,
+              "column": 8
+            },
+            "end_point": {
+              "row": 172,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 6718,
+              "end": 6721
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 245,
+              "column": 8
+            },
+            "end_point": {
+              "row": 266,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 10171,
+              "end": 11092
+            }
+          },
+          "feature": "name: Comment on major update\n        run: |\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 176,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 252,
+              "column": 25
+            },
+            "end_point": {
+              "row": 252,
+              "column": 75
+            },
+            "offset_span": {
+              "start": 10455,
+              "end": 10505
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 246,
+              "column": 8
+            },
+            "end_point": {
+              "row": 246,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 10209,
+              "end": 10212
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 245,
+              "column": 8
+            },
+            "end_point": {
+              "row": 266,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 10171,
+              "end": 11092
+            }
+          },
+          "feature": "name: Comment on major update\n        run: |\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 254,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.previous-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 253,
+              "column": 34
+            },
+            "end_point": {
+              "row": 253,
+              "column": 84
+            },
+            "offset_span": {
+              "start": 10543,
+              "end": 10593
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 246,
+              "column": 8
+            },
+            "end_point": {
+              "row": 246,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 10209,
+              "end": 10212
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 245,
+              "column": 8
+            },
+            "end_point": {
+              "row": 266,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 10171,
+              "end": 11092
+            }
+          },
+          "feature": "name: Comment on major update\n        run: |\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 327,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.new-version"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 254,
+              "column": 29
+            },
+            "end_point": {
+              "row": 254,
+              "column": 74
+            },
+            "offset_span": {
+              "start": 10626,
+              "end": 10671
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"⚠️ **Major version update detected - Manual review required**\n          \n          This update requires manual review before merging.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Previous version: ${{ needs.dependabot-metadata.outputs.previous-version }}\n          - New version: ${{ needs.dependabot-metadata.outputs.new-version }}\n          - Update type: **MAJOR** ⚠️\n          \n          **Please check for:**\n          - [ ] Breaking changes in the changelog\n          - [ ] API compatibility\n          - [ ] Deprecation warnings\n          - [ ] Migration guide\n          \n          This PR will **NOT** be auto-merged.\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "major-update-notify"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 246,
+              "column": 8
+            },
+            "end_point": {
+              "row": 246,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 10209,
+              "end": 10212
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 288,
+              "column": 8
+            },
+            "end_point": {
+              "row": 304,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 11939,
+              "end": 12628
+            }
+          },
+          "feature": "name: Comment on security update\n        run: |\n          gh pr comment \"$PR_URL\" --body \"🔒 **Security Update - Priority Review**\n          \n          This is a security-related dependency update.\n          \n          **Please prioritize:**\n          - [ ] Review the security advisory\n          - [ ] Test in staging environment\n          - [ ] Deploy promptly if critical\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 275,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 300,
+              "column": 25
+            },
+            "end_point": {
+              "row": 300,
+              "column": 75
+            },
+            "offset_span": {
+              "start": 12375,
+              "end": 12425
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"🔒 **Security Update - Priority Review**\n          \n          This is a security-related dependency update.\n          \n          **Please prioritize:**\n          - [ ] Review the security advisory\n          - [ ] Test in staging environment\n          - [ ] Deploy promptly if critical\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 289,
+              "column": 8
+            },
+            "end_point": {
+              "row": 289,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 11980,
+              "end": 11983
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 288,
+              "column": 8
+            },
+            "end_point": {
+              "row": 304,
+              "column": 47
+            },
+            "offset_span": {
+              "start": 11939,
+              "end": 12628
+            }
+          },
+          "feature": "name: Comment on security update\n        run: |\n          gh pr comment \"$PR_URL\" --body \"🔒 **Security Update - Priority Review**\n          \n          This is a security-related dependency update.\n          \n          **Please prioritize:**\n          - [ ] Review the security advisory\n          - [ ] Test in staging environment\n          - [ ] Deploy promptly if critical\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 348,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.update-type"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 301,
+              "column": 29
+            },
+            "end_point": {
+              "row": 301,
+              "column": 74
+            },
+            "offset_span": {
+              "start": 12458,
+              "end": 12503
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"🔒 **Security Update - Priority Review**\n          \n          This is a security-related dependency update.\n          \n          **Please prioritize:**\n          - [ ] Review the security advisory\n          - [ ] Test in staging environment\n          - [ ] Deploy promptly if critical\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "security-update"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 289,
+              "column": 8
+            },
+            "end_point": {
+              "row": 289,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 11980,
+              "end": 11983
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 327,
+              "column": 8
+            },
+            "end_point": {
+              "row": 346,
+              "column": 31
+            },
+            "offset_span": {
+              "start": 13471,
+              "end": 14356
+            }
+          },
+          "feature": "name: Comment on test failure\n        run: |\n          gh pr comment \"$PR_URL\" --body \"❌ **Dependabot PR Tests Failed**\n          \n          The automated tests for this dependency update have failed.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\n          \n          **Next steps:**\n          1. Review the test failures in the checks tab\n          2. Determine if the failure is related to this update\n          3. Apply fixes or close this PR if incompatible\n          \n          **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        continue-on-error: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 154,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 334,
+              "column": 25
+            },
+            "end_point": {
+              "row": 334,
+              "column": 75
+            },
+            "offset_span": {
+              "start": 13733,
+              "end": 13783
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"❌ **Dependabot PR Tests Failed**\n          \n          The automated tests for this dependency update have failed.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\n          \n          **Next steps:**\n          1. Review the test failures in the checks tab\n          2. Determine if the failure is related to this update\n          3. Apply fixes or close this PR if incompatible\n          \n          **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 328,
+              "column": 8
+            },
+            "end_point": {
+              "row": 328,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 13509,
+              "end": 13512
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 327,
+              "column": 8
+            },
+            "end_point": {
+              "row": 346,
+              "column": 31
+            },
+            "offset_span": {
+              "start": 13471,
+              "end": 14356
+            }
+          },
+          "feature": "name: Comment on test failure\n        run: |\n          gh pr comment \"$PR_URL\" --body \"❌ **Dependabot PR Tests Failed**\n          \n          The automated tests for this dependency update have failed.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\n          \n          **Next steps:**\n          1. Review the test failures in the checks tab\n          2. Determine if the failure is related to this update\n          3. Apply fixes or close this PR if incompatible\n          \n          **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"\n        env:\n          PR_URL: ${{ github.event.pull_request.html_url }}\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        continue-on-error: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 227,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.update-type"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 335,
+              "column": 29
+            },
+            "end_point": {
+              "row": 335,
+              "column": 74
+            },
+            "offset_span": {
+              "start": 13816,
+              "end": 13861
+            }
+          },
+          "feature": "|\n          gh pr comment \"$PR_URL\" --body \"❌ **Dependabot PR Tests Failed**\n          \n          The automated tests for this dependency update have failed.\n          \n          **Details:**\n          - Package: ${{ needs.dependabot-metadata.outputs.dependency-names }}\n          - Update type: ${{ needs.dependabot-metadata.outputs.update-type }}\n          \n          **Next steps:**\n          1. Review the test failures in the checks tab\n          2. Determine if the failure is related to this update\n          3. Apply fixes or close this PR if incompatible\n          \n          **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "failure-notification"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 328,
+              "column": 8
+            },
+            "end_point": {
+              "row": 328,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 13509,
+              "end": 13512
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 366,
+              "column": 8
+            },
+            "end_point": {
+              "row": 394,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 15156,
+              "end": 17013
+            }
+          },
+          "feature": "name: Generate Summary\n        run: |\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 117,
+              "fragment": {
+                "Raw": "github.actor"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 370,
+              "column": 29
+            },
+            "end_point": {
+              "row": 370,
+              "column": 41
+            },
+            "offset_span": {
+              "start": 15344,
+              "end": 15356
+            }
+          },
+          "feature": "|\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 367,
+              "column": 8
+            },
+            "end_point": {
+              "row": 367,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 15187,
+              "end": 15190
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 366,
+              "column": 8
+            },
+            "end_point": {
+              "row": 394,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 15156,
+              "end": 17013
+            }
+          },
+          "feature": "name: Generate Summary\n        run: |\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 185,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.update-type"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 371,
+              "column": 37
+            },
+            "end_point": {
+              "row": 371,
+              "column": 82
+            },
+            "offset_span": {
+              "start": 15422,
+              "end": 15467
+            }
+          },
+          "feature": "|\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 367,
+              "column": 8
+            },
+            "end_point": {
+              "row": 367,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 15187,
+              "end": 15190
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 366,
+              "column": 8
+            },
+            "end_point": {
+              "row": 394,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 15156,
+              "end": 17013
+            }
+          },
+          "feature": "name: Generate Summary\n        run: |\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 287,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.dependency-names"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 372,
+              "column": 38
+            },
+            "end_point": {
+              "row": 372,
+              "column": 88
+            },
+            "offset_span": {
+              "start": 15534,
+              "end": 15584
+            }
+          },
+          "feature": "|\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 367,
+              "column": 8
+            },
+            "end_point": {
+              "row": 367,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 15187,
+              "end": 15190
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "template-injection",
+    "desc": "code injection via template expansion",
+    "url": "https://docs.zizmor.sh/audits/#template-injection",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 366,
+              "column": 8
+            },
+            "end_point": {
+              "row": 394,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 15156,
+              "end": 17013
+            }
+          },
+          "feature": "name: Generate Summary\n        run: |\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "may expand into attacker-controllable code",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 901,
+              "fragment": {
+                "Raw": "needs.dependabot-metadata.outputs.update-type"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 383,
+              "column": 27
+            },
+            "end_point": {
+              "row": 383,
+              "column": 72
+            },
+            "offset_span": {
+              "start": 16258,
+              "end": 16303
+            }
+          },
+          "feature": "|\n          echo \"## 🤖 Dependabot Auto-Merge Summary\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Bot:** ${{ github.actor }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Update Type:** ${{ needs.dependabot-metadata.outputs.update-type }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"**Dependencies:** ${{ needs.dependabot-metadata.outputs.dependency-names }}\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Step | Status |\" >> $GITHUB_STEP_SUMMARY\n          echo \"|------|--------|\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Metadata | ${{ needs.dependabot-metadata.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Tests | ${{ needs.test-dependabot-pr.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Approve | ${{ needs.auto-approve.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"| Auto-Merge | ${{ needs.auto-merge.result }} |\" >> $GITHUB_STEP_SUMMARY\n          echo \"\" >> $GITHUB_STEP_SUMMARY\n          \n          # Determine action taken\n          UPDATE_TYPE=\"${{ needs.dependabot-metadata.outputs.update-type }}\"\n          \n          if [ \"$UPDATE_TYPE\" == \"version-update:semver-patch\" ]; then\n            echo \"✅ **Patch update**: Auto-approved and queued for merge if tests pass.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-minor\" ]; then\n            echo \"✅ **Minor update**: Auto-approved for dev dependencies, queued for merge.\" >> $GITHUB_STEP_SUMMARY\n          elif [ \"$UPDATE_TYPE\" == \"version-update:semver-major\" ]; then\n            echo \"⚠️ **Major update**: Requires manual review. Auto-merge disabled.\" >> $GITHUB_STEP_SUMMARY\n          else\n            echo \"ℹ️ **Update type unknown**: Manual review recommended.\" >> $GITHUB_STEP_SUMMARY\n          fi\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this run block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-summary"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 367,
+              "column": 8
+            },
+            "end_point": {
+              "row": 367,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 15187,
+              "end": 15190
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "replace expression with environment variable",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 52,
+              "column": 8
+            },
+            "end_point": {
+              "row": 59,
+              "column": 29
+            },
+            "offset_span": {
+              "start": 1778,
+              "end": 2056
+            }
+          },
+          "feature": "name: Fetch Dependabot metadata\n        if: steps.check.outputs.is-dependabot == 'true'\n        id: metadata\n        uses: dependabot/fetch-metadata@v2\n        with:\n          github-token: \"${{ secrets.GITHUB_TOKEN }}\"\n          alert-lookup: true\n          compat-lookup: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "dependabot/fetch-metadata@v2"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 55,
+              "column": 14
+            },
+            "end_point": {
+              "row": 55,
+              "column": 42
+            },
+            "offset_span": {
+              "start": 1901,
+              "end": 1929
+            }
+          },
+          "feature": "dependabot/fetch-metadata@v2",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 95,
+              "column": 8
+            },
+            "end_point": {
+              "row": 98,
+              "column": 56
+            },
+            "offset_span": {
+              "start": 3602,
+              "end": 3732
+            }
+          },
+          "feature": "name: Checkout repository\n        uses: actions/checkout@v6\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v6"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 96,
+              "column": 14
+            },
+            "end_point": {
+              "row": 96,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 3642,
+              "end": 3661
+            }
+          },
+          "feature": "actions/checkout@v6",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 100,
+              "column": 8
+            },
+            "end_point": {
+              "row": 104,
+              "column": 22
+            },
+            "offset_span": {
+              "start": 3742,
+              "end": 3869
+            }
+          },
+          "feature": "name: Set up Python\n        uses: actions/setup-python@v6\n        with:\n          python-version: '3.12'\n          cache: 'pip'",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "test-dependabot-pr"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/setup-python@v6"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 101,
+              "column": 14
+            },
+            "end_point": {
+              "row": 101,
+              "column": 37
+            },
+            "offset_span": {
+              "start": 3776,
+              "end": 3799
+            }
+          },
+          "feature": "actions/setup-python@v6",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-merge"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 199,
+              "column": 8
+            },
+            "end_point": {
+              "row": 207,
+              "column": 31
+            },
+            "offset_span": {
+              "start": 8102,
+              "end": 8444
+            }
+          },
+          "feature": "name: Wait for required checks\n        uses: lewagon/wait-on-check-action@v1.5.0\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          check-name: 'Python CI'\n          repo-token: ${{ secrets.GITHUB_TOKEN }}\n          wait-interval: 20\n          allowed-conclusions: success,skipped\n        continue-on-error: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "auto-merge"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "lewagon/wait-on-check-action@v1.5.0"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 200,
+              "column": 14
+            },
+            "end_point": {
+              "row": 200,
+              "column": 49
+            },
+            "offset_span": {
+              "start": 8147,
+              "end": 8182
+            }
+          },
+          "feature": "lewagon/wait-on-check-action@v1.5.0",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "bot-conditions",
+    "desc": "spoofable bot actor check",
+    "url": "https://docs.zizmor.sh/audits/#bot-conditions",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "name"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 28,
+              "column": 4
+            },
+            "end_point": {
+              "row": 28,
+              "column": 29
+            },
+            "offset_span": {
+              "start": 710,
+              "end": 735
+            }
+          },
+          "feature": "    name: Dependabot Metadata",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/dependabot-auto-merge.yml"
+            }
+          },
+          "annotation": "actor context may be spoofable",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "dependabot-metadata"
+              },
+              {
+                "Key": "if"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Regex": "github\\.actor\\s+==\\s+'dependabot\\[bot\\]'"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 31,
+              "column": 8
+            },
+            "end_point": {
+              "row": 31,
+              "column": 41
+            },
+            "offset_span": {
+              "start": 794,
+              "end": 827
+            }
+          },
+          "feature": "github.actor == 'dependabot[bot]' || github.actor == 'renovate[bot]'",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "notify-discord"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 39,
+              "column": 8
+            },
+            "end_point": {
+              "row": 40,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 789,
+              "end": 848
+            }
+          },
+          "feature": "name: Checkout Repository\n        uses: actions/checkout@v6",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "dangerous-triggers",
+    "desc": "use of fundamentally insecure workflow trigger",
+    "url": "https://docs.zizmor.sh/audits/#dangerous-triggers",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "this workflow",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 23,
+              "column": 16
+            },
+            "offset_span": {
+              "start": 35,
+              "end": 550
+            }
+          },
+          "feature": "on:\n  push:\n    branches: [main, master]\n  issues:\n    types: [opened, closed, reopened]\n  workflow_run:\n    workflows: [\"Test Coverage\", \"Security Scan\", \"CI/CD Pipeline\"]\n    types: [completed]\n  workflow_dispatch:\n    inputs:\n      message:\n        description: 'Test message'\n        required: true\n        default: 'ZenClaw Test Notification'\n      channel:\n        description: 'Channel type'\n        required: true\n        default: 'logs'\n        type: choice\n        options:\n        - logs\n        - alerts",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "workflow_run is almost always used insecurely",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 7,
+              "column": 2
+            },
+            "end_point": {
+              "row": 7,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 126,
+              "end": 138
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "notify-discord"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 39,
+              "column": 8
+            },
+            "end_point": {
+              "row": 40,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 789,
+              "end": 848
+            }
+          },
+          "feature": "name: Checkout Repository\n        uses: actions/checkout@v6",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "notify-discord"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v6"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 40,
+              "column": 14
+            },
+            "end_point": {
+              "row": 40,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 829,
+              "end": 848
+            }
+          },
+          "feature": "actions/checkout@v6",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "notify-discord"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 55,
+              "column": 8
+            },
+            "end_point": {
+              "row": 59,
+              "column": 32
+            },
+            "offset_span": {
+              "start": 1328,
+              "end": 1491
+            }
+          },
+          "feature": "name: Setup Python\n        if: steps.check-secret.outputs.has_secret == 'true'\n        uses: actions/setup-python@v6\n        with:\n          python-version: '3.11'",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/ghsa-f67f-post/.github/workflows/zenclaw-discord.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "notify-discord"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/setup-python@v6"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 57,
+              "column": 14
+            },
+            "end_point": {
+              "row": 57,
+              "column": 37
+            },
+            "offset_span": {
+              "start": 1421,
+              "end": 1444
+            }
+          },
+          "feature": "actions/setup-python@v6",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  }
+]

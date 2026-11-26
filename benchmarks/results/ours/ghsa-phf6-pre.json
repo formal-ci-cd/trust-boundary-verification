@@ -1,0 +1,37 @@
+{
+  "status": "completed-with-unknown-coverage",
+  "exit_code": 0,
+  "seconds": 0.053642167,
+  "initial_states_nonempty": true,
+  "properties": [
+    {
+      "expression": "AG !privileged_untrusted_download",
+      "value": true
+    },
+    {
+      "expression": "AG !privileged_untrusted_use",
+      "value": true
+    },
+    {
+      "expression": "AG !transfer",
+      "value": true
+    },
+    {
+      "expression": "AG !untrusted_saved",
+      "value": true
+    },
+    {
+      "expression": "AG !untrusted_transfer",
+      "value": true
+    },
+    {
+      "expression": "AG !untrusted_use",
+      "value": true
+    },
+    {
+      "expression": "AG !possible_privileged_untrusted_use",
+      "value": true
+    }
+  ],
+  "witnesses": []
+}

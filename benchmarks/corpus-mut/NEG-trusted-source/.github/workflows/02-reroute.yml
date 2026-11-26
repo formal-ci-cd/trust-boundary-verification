@@ -1,0 +1,21 @@
+name: Cache Reroute
+on:
+  workflow_run:
+    workflows: [PR Builder]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  reroute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/cache/save@v4
+        with:
+          path: dist.tar
+          key: unity-cache-shared-v1

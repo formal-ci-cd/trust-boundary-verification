@@ -1,0 +1,6 @@
+# オーバーナイト評価専用のオーバーライド. devのメモリ上限を環境変数で可変にする.
+# 使い方: docker compose -f compose.yaml -f compose.overnight.yaml run ...
+# 通常評価(compose.yaml単独)ではdevのmem_limit=4gがそのまま使われる.
+services:
+  dev:
+    mem_limit: ${EV_MEMORY_LIMIT:-3584m}

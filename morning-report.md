@@ -45,6 +45,7 @@
 1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）
 2. **リモート 3 レーン健全稼働を確認**（CTL 96 GiB / oss4 / mut。`docker ps` の Image 列で照合 — Command 列 grep は偽阴性になる）
 3. **予期しない発見: 変異モデルの CTL が重い**。BASE-publish-alone（53 KB モデル）がリモート原生 x86_64 でも 25 分超。原因の候補は unknown-local の非決定性による CTL 不動点の状態空間拡大。**保険として BMC レーンを追加展開**（`run_mut_bmc.sh`、zigzag k=40、7 性質の per-bound 判定 + コンパイル済みモデルを `mut-bmc/` に保存）。CTL 不達でも BMC で部分裁定が出る二重化
+4. **自己検証ループが設計欠陥を検出した（02:10 頃）**: BMC 最初の実行で POS-reroute-unity の `transfer` が不達。原因はコーパス側のキー不一致 — 中継workflowは `unity-cache-shared-v1` で保存していたが、実 unity-mac の restore は `Library-v2-<matrix…>`（restore-keys なしの完全一致設計）。**当初の POS は経路が実在しなかった**。中継の保存キーを mac の matrix 実値 1 組合せに修正して再生成・再実行中（コミット `0ac01c4`）。併走する発見として、NEG-keymismatch の当初ラベル（transfer=reachable）は run 跨ぎ自己循環（run N save→run N+1 restore）を想定したもので、単一 run 断片では成立しない。ラベル訂正 + 理論稿に gap **G7（run 反復の時間軸展开）** を追加、verification-scope.md のスコープ外 6 項に明記
 
 ## 次の一手（朝のあなた向け）
 

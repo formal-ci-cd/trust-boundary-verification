@@ -25,15 +25,15 @@
 
 ## 2. 03:27 以降、HEAD バイナリで動いているもの
 
-iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo build --locked --offline`（8.5 秒）→ `/mnt/1ssd/ito/tbv/target/debug/workflow-smv`（sha256 は `tbv/target/sha256.txt`）。
+iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo build --locked --offline`（8.5 秒）→ `/mnt/1ssd/ito/tbv/target/debug/workflow-smv`（**sha256 `d3865a4fa5ab49ec40e7593f5f01bb257e7c471e9dc5b7e34d266bc91e87795b`**、HEAD `c0f5aff`）。
 
-| レーン | 内容 | 状態（04:10） |
+| レーン | 内容 | 状態（04:35） |
 |---|---|---|
-| `mut-bmc-head/` | 変異 5 構成 × zigzag k=40 | **完走** |
-| `deep-head/` | analytics 全 5 workflow モデルを保存、3 性質の k=120 | モデル保存済。 probes は 1 件も bound 0 に達せず（下記 §4 の未解決） |
-| `k60/` | 同上を k=60、1 性質ずつ、終了コードをログに残す形で再走 | 実行中（~04:4x） |
-| `ctl-head/` | analytics 全 5 workflow の CTL、その後 変異 CTL 5 件（各 900 秒） | 実行中（~35 分） |
-| Windows 原本 CTL | 907 KB モデル、96 GiB/14 core、上限 168 時間 | 起動に失敗 → スモークテスト中（§5） |
+| `mut-bmc-head/` | 変異 5 構成 × zigzag k=40 | **完走**（§3 の表） |
+| `k60/` | analytics 全 5 workflow、3 性質 zigzag k=60 | **完走**（Q6 三値裁定、`benchmarks/q6-adjudication.md`） |
+| `ctl-head/` | analytics 全 5 workflow CTL（04:33 で 60 分上限に到達する見込み）→ 変異 CTL 5 件（各 900 秒上限） | 実行中 |
+| `ours-head/` | corpus 14 + corpus-mut 5 の run_ours 相当（CTL 600 秒上限） | 実行中（04:35〜） |
+| `win-ctl/` | Windows 原本 CTL 907 KB、96 GiB/14 core、上限 168 時間 | 04:09 再走済み（§4c） |
 
 古いレガシーレーン（`run_mut.sh` / `run_oss4.sh` / `run_q6_split.sh`）は pkill + docker stop で停止済み。並行しすぎないためです。
 
@@ -71,9 +71,9 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 
 ## 4. 未解決の問題（朝のあなたに渡す 3 点）
 
-**4a. analytics 全 5 workflow モデルでの BMC が bound 0 に到達しない。** モデルは 145 KB で、同一モデルの k=40 は旧バイナリで完走していました。HEAD 版の `deep-head/*.probe.log` は NuSMV のバナーと警告だけで終わっています。`k60/` レーンでは `EXIT <code>` を必ず追記するようにしたので、終了理由（タイムアウト / 異常終了）が初めて見えます。ここが壊れているなら、大きい入力での BMC が使えないという別の実務課題です。
+**4a. k=120 の BMC が死に、k=60 は完走した。** analytics 全 5 workflow（145 KB）で、`deep-head/`（k=120・16 GiB・4500 秒）は 3 本ともバナー-only で異常終了。同じマシン・同じメモリで `k60/`（1 性質ずつ・3000 秒）は 3 本とも `EXIT 0` で bound 60 まで完走した。k=120 の encoding か 4500 秒どちらかの壁（おそらくメモリ）。**k 上限を実運用で 60 近辺に置く判断の根拠**になる。深堀するなら 32 GiB 以上 + `EXIT` ログ必須
 
-**4b. NuSMV の警告「cannot assign value 2 to variable cache_clock」。** `cache_clock : 0..1` に対して `cache_clock + 1` の枝があり、保存回数の上限が 1 として宣言されているのに増加分が 2 に届く形で出力されています。実際に `next(cache_clock)` の case 分岐は 1 本だけなので動作としては壊れていませんが、宣言域と更新の対応が崩れているのは事実です（`compiler.rs` の `cache_save_count` は「同じ step のキー候補は排他的なので step 数で足りる」という前提）。保存 step が多い実例では域が足りるか、朝に確認したい箇所です。
+**4b. 「cannot assign value 2 to variable cache_clock」警告 — 実害なしと確認。** 詳細追跡結果: HEAD の full モデルではキャッシュ保存 step が 1 件だけ登録（他 workflow の cache は dynamic key でスコープ外）→ 宣言域 `0..1` は登録済み増分サイトと整合。警告は (a) `cache_clock+1` の静的型幅（ガード `cache_clock < 1` で dead な枝にも発光）と (b) `object_0_epoch := cache_clock + 1` の同型警告で、実際の過不足なし。保存 step の多い Windows モデルは `0..13` で問題なし。**動作は正しいが警告ログが誤解を招く** — 型幅をガード実効上限+1 で宣言する改善は cosmetics として後日
 
 **4c. Windows 原本 CTL — 原因判明・04:09 再走**。夜間の失敗は 2 件重なっていた: (1) 01:38 開始の初回（旧バイナリ）は 03:2x のレーン整理で私が docker stop した（137）。(2) 03:32 の HEAD 再走は、ラッパが `check.log` を上書きしない安全設計（`File exists (os error 17)`）で、旧ログが残っていたため起動直後に exit 1 していた。04:09 にログを掃除して再走（96 GiB/14 core、上限 168 時間、stderr は `win-ctl/run.log`）。BMC 帰納で 5/7 性質は不達証明済み（`outputs/rust/windows-bmc6-e7811c5/probe.log`、bound 0）で、残る 2 性質（`untrusted_saved`・`possible_privileged_untrusted_use`）の主経路が CTL。完走しなければ BMC 深堀（k=200 超）が代替だが、907 KB での到達性は未知
 

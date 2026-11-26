@@ -1,0 +1,13 @@
+name: Boundary Producer
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'payload' > result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: result.txt

@@ -1,0 +1,7 @@
+# CodeQL CLIを linux-arm64 で原生実行するための薄いイメージ.
+# .tools/codeql（バンドル）と .tools/codeql-home（クエリパッケージ保存）は起動時にマウントする.
+# build: docker build --platform linux/arm64 -f benchmarks/Dockerfile.codeql -t tbv-codeql:local benchmarks/
+FROM --platform=linux/arm64 debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl unzip git \
+ && rm -rf /var/lib/apt/lists/*

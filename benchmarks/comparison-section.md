@@ -27,7 +27,7 @@
 2. analytics-agent で Zizmor の `cache-poisoning [High]×3` と本検証器の「未信頼転送不達」が相反。**裁定は Q6 メモのとおり入力範囲の問題**。リモートで全 5 workflow 単一入力の実験を実行中。裁定結果の 3 分岐（本検証器が反例=Zizmor 正当の具体的証拠 / 不達=誤検出量化の例 / unknown=抽象限界の例）
 3. 陰性系（同名別 run・キー不一致・scope 規則・信頼源）に対する Zizmor の挙動は、**誤検出率の分母**として使える
 4. 本検証器側の代価も正直に書く: 実 workflow の多くが `unknown-coverage`（第三者 Action・動的 path・実行時版解決）。不達の証明は「フラグメント内」の限定付き
-5. **判定方法の二重化（計測事実に基づく方法論）**: 変異コーパスの BASE 構成（53 KB モデル）で CTL 不動点が原生 x86_64・96 GiB 環境でも 25 分超で閉じない事例が出た。unknown-local の非決定性がCTL状態空間を膨張させる経路がある。よって本実験の裁定は **CTL（完走時）と BMC zigzag（k 帰納）の二経路**で取り、不一致がなければ BMC 帰納証明を不達の実質根拠とする。到達側は BMC 反例（BASE の `transfer` は bound 11 で CE）が最短証拠になる
+5. **判定方法の二重化（計測事実に基づく方法論。03:30 改訂）**: unknown-local 効果のステップ粒度化リファイン（job あたり 1 選択→job×step 選択）以後、53 KB の実モデル CTL が原生 x86_64 でも 600 秒級タイムアウトする一方、リファイン前モデルは 1.3 秒完走、同一モデルの BMC zigzag は k=19 で秒速閉局（`outputs/rust/oss-evaluation-82f228b/` 旧モデル vs `outputs/rust/analytics-today-e7811c5.smv`、remote 実測）。つまり**精密化した抽象は CTL のみで裁定不能になりうる** — 本実験の裁定は BMC zigzag を主、CTL を完走時の確認経路とする。到達側は BMC 反例（BASE の `transfer` bound 11、POS の `untrusted_transfer` k=40 内）が最短証拠。改善余地（ステップ選択の初期凍結化）は Limitations/future work
 
 ## 変異コーパス結果（2026-11-27 03:00 確定、`results/mutation-selfcheck.md`）
 

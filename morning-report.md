@@ -37,7 +37,7 @@
 
 1. Windows 原本の 2 性質（`untrusted_saved`・`possible_privileged_untrusted_use`）は BMC k=200 目標未達（bound 81 でローカル kill）。リモート CTL の答えを主結果にする
 2. `ghsa-phf6` の修正後 YAML は上流のファイル移動で取得不能（pre のみで運用）
-3. **ローカル検証の遅化（01:37 確定）**: 同一バイナリ・同一入力の analytics 単独（53 KB モデル）CTL が、18:56 当時は 45 秒未満完了 → 深夜は **840 秒でタイムアウト（CPU pinned、約 19 倍以上の遅化）**。1 分間の user 時間 13 分 45 秒＝演算そのものが遅い。Docker のメモリ変更・再起動（00:20〜00:45）で amd64 のエミュレーション経路が悪化したとみられる。**朝のあなた向けチェック: Docker Desktop → Settings → General/Resource の「Use Rosetta for Linux」「VirtioFS」の有無。設定確認か Docker 再起動で戻る可能性が高い。私はユーザー環境の Docker を勝手に再起動していない**
+3. **「ローカル遅化」説は誤診でした（03:30 訂正）**: 同一環境・同一リモートで、昨日 16:44 ビルドの analytics モデル（52 KB）CTL が **1.3 秒完走**、現 HEAD の同一 YAML からのモデル（53 KB）CTL は **600・150・5100 秒すべてタイムアウト**（原生 x86_64・BMC は k=19 で秒速閉局）。差分は unknown-local 効果の**ステップ粒度化リファイン**（旧: job あたり write/may_read 各 1、新: job×step で各 3 値選択。`diff` 実測: 3+3 変数 → 10+10 変数）。各ステップ選択が自由入力として TRANS に効くため CTL 不動点の状態空間が組合せ爆発。Docker Desktop の設定確認は不要。帰結: (a) 深夜の 840 秒失敗は遅化でなく正当なモデルコスト、(b) **CTL 単独では実用破綻、zigzag BMC が主判定**という方法論がデータ付きで確立、(c) エンジニアリング改善余地あり — ステップ選択の初期凍結化または該当 pc 外での定数化で CTL が戻る可能性（次の作業候補）
 4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
 ## 事故と再走（02:44 記録）

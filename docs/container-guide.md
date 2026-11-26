@@ -42,7 +42,7 @@ exit
 
 ```sh
 docker compose build dev
-docker compose run --rm dev cargo test --locked --offline
+docker compose run --rm --no-deps dev python3 experiments/evaluate.py controls
 docker compose run --rm dev cargo fmt --all -- --check
 docker compose run --rm dev cargo clippy --locked --offline --all-targets -- -D warnings
 ```

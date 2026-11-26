@@ -2,7 +2,7 @@
 
 PRなどの外部の人が影響できる実行で保存されたArtifact／Cacheが，後続のwrite権限を持つjobへ渡り，利用される経路を調べる．保存・取得の対象はGitHub公式のArtifact／Cache Actionとする．
 
-YAML → RustのIR → SMV → NuSMVの順に処理する．Rustは実行条件，状態，遷移を生成し，到達可能性はNuSMVが探索する．入力したShellやActionの実コードは実行しない．Pythonは使用しない．
+YAML → RustのIR → SMV → NuSMVの順に処理する．Rustは実行条件，状態，遷移を生成し，到達可能性はNuSMVが探索する．入力したShellやActionの実コードは実行しない．変換器本体にはPythonを使用しない．
 
 ## 実行
 
@@ -30,6 +30,10 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 ```
 
 `outputs/rust/demo-001/`にSMV，IR・条件・診断を含む`.map.json`，検証logの3ファイルができる．
+
+## 評価
+
+回帰テストと公開OSSの固定入力は，[共通の評価手順](experiments/public-cases/README.md#評価コマンド)から実行する．モデル上の転送・未信頼な由来・write権限下の利用を別々に記録する．
 
 ## 条件を制限する
 

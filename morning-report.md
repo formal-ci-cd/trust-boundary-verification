@@ -41,6 +41,12 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 
 ## 3. HEAD で確定した結果
 
+### 変異 CTL（HEAD、`outputs/rust/ctl-head/`）— 旧バイナリとの対照が劇的
+
+- BASE-publish-alone: **CTL 1.8 秒で 7 性質完走**（旧バイナリでは 3300 秒タイムアウト）。判定は BMC・ラベルと 7/7 一致
+- keymismatch / scope: CTL 900 秒上限で不達側は BMC 証明が担う（不達証明済み 2+2 件）。trusted-source は実行中
+- corpus 側（`ours-head/`）: analytics 単独 0.7 秒完走、unity mac/windows は CTL 600 秒不達 → BMC レーン追加（`unity-bmc/`、k=40、05:0x〜）
+
 ### 変異コーパス（`benchmarks/results/mutation-selfcheck.md`）
 
 期待ラベル × 判定: **一致 8 / 不一致 0 / 未決 3**。HEAD バイナリの BMC（`mut-bmc-head`）で再確認しました。

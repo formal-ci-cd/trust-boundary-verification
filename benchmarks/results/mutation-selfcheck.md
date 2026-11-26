@@ -12,6 +12,6 @@
 | NEG-reroute-keymismatch | possible_privileged_untrusted_use | unreachable | — | — | ? |
 | NEG-trusted-source | transfer | reachable | — | reachable | ○ |
 | NEG-trusted-source | untrusted_saved | unreachable | — | — | ? |
-| BASE-publish-alone | untrusted_transfer | unreachable | — | unreachable | ○ |
+| BASE-publish-alone | untrusted_transfer | unreachable | unreachable | unreachable | ○ |
 
 一致 8 / 不一致 0 / 未決 3

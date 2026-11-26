@@ -60,7 +60,8 @@ def ours_summary(case):
     if status.startswith("completed"):
         return f"{status.replace('completed-', '')} / 反例 {len(false_props)}"
     # CTL 不決なら BMC probe.log をフォールバック表示
-    for bmc_dir in (ROOT.parent / "outputs" / "rust" / "mut-bmc",
+    for bmc_dir in (ROOT.parent / "outputs" / "rust" / "mut-bmc-head",
+                    ROOT.parent / "outputs" / "rust" / "mut-bmc",
                     ROOT.parent / "outputs" / "rust" / "oss-bmc"):
         log = bmc_dir / f"{case}.probe.log"
         if log.is_file():

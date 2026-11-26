@@ -36,16 +36,18 @@ def ctl_props(cid):
 
 
 def bmc_props(cid):
-    log = BMC_DIR / f"{cid}.probe.log"
-    if not log.is_file():
-        return None
-    txt = log.read_text(errors="replace")
-    v = {}
-    for m in TRUE_RE.finditer(txt):
-        v[m.group(1)] = "unreachable"  # BMC 不変量証明 = CTLSPEC 不達と同一方向
-    for m in FALSE_RE.finditer(txt):
-        v[m.group(1)] = "reachable"
-    return v
+    # HEAD ビルドの結果を優先、legacy（11/24 バイナリ）へフォールバック
+    for bmc in (BMC_DIR.parent / "mut-bmc-head", BMC_DIR):
+        log = bmc / f"{cid}.probe.log"
+        if log.is_file():
+            txt = log.read_text(errors="replace")
+            v = {}
+            for m in TRUE_RE.finditer(txt):
+                v[m.group(1)] = "unreachable"  # BMC 不変量証明 = CTLSPEC 不達と同一方向
+            for m in FALSE_RE.finditer(txt):
+                v[m.group(1)] = "reachable"
+            return v
+    return None
 
 
 def main():

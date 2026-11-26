@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""ZizmorとCodeQLの結果を構成別に1表へ集計する.
+
+使い方: python3 benchmarks/summarize.py
+出力: benchmarks/results/summary.md （構成 × ルール id の検出表）
+"""
+import json
+import csv
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RES = ROOT / "results"
+OUT = RES / "summary.md"
+
+
+def zizmor_rules(case):
+    path = RES / "zizmor" / f"{case}.json"
+    if not path.is_file() or path.stat().st_size == 0:
+        return None
+    try:
+        data = json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return "parse-error"
+    findings = data if isinstance(data, list) else data.get("findings", [])
+    agg = {}
+    for f in findings:
+        rule = f.get("ident", "unknown")
+        sev = (f.get("determinations") or {}).get("severity", "?")
+        key = f"{rule} [{sev}]"
+        agg[key] = agg.get(key, 0) + 1
+    return agg
+
+
+def codeql_rules(case):
+    path = RES / "codeql" / f"{case}.sarif"
+    if not path.is_file() or path.stat().st_size == 0:
+        return None
+    data = json.loads(path.read_text())
+    rules = {}
+    for run in data.get("runs", []):
+        titles = {r.get("id"): r.get("shortDescription", {}).get("text", "")
+                  for tool in [run.get("tool", {}).get("driver", {})]
+                  for r in tool.get("rules", [])}
+        for result in run.get("results", []):
+            rid = result.get("ruleId", "?")
+            rules[rid] = rules.get(rid, 0) + 1
+    return rules
+
+
+def main():
+    cases = sorted(p.stem for p in (RES / "zizmor").glob("*.json"))
+    md = ["# Zizmor と CodeQL の検出比較", "",
+          "| 構成 | Zizmor | CodeQL |", "|---|---|---|"]
+    for case in cases:
+        z = zizmor_rules(case)
+        c = codeql_rules(case)
+        fmt = lambda d: "実行失敗・空" if d is None else (
+            d if isinstance(d, str) else ("検出なし" if not d else "; ".join(
+                f"{k}×{v}" for k, v in sorted(d.items()))))
+        md.append(f"| {case} | {fmt(z)} | {fmt(c)} |")
+    OUT.write_text("\n".join(md) + "\n")
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()

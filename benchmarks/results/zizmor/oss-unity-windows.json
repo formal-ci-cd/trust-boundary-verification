@@ -1,0 +1,1160 @@
+[
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 54,
+              "column": 8
+            },
+            "end_point": {
+              "row": 67,
+              "column": 50
+            },
+            "offset_span": {
+              "start": 1851,
+              "end": 2503
+            }
+          },
+          "feature": "uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on GitHub-hosted runners, unrelated to\n      # the cache key itself. A per-step timeout doesn't bound an implicit\n      # post-run cleanup step, only an explicit step does - and caching is a\n      # pure optimization, so losing one save is far cheaper than a job\n      # stuck \"in_progress\" for well over an hour.",
+          "comments": [
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on GitHub-hosted runners, unrelated to",
+            "# the cache key itself. A per-step timeout doesn't bound an implicit",
+            "# post-run cleanup step, only an explicit step does - and caching is a",
+            "# pure optimization, so losing one save is far cheaper than a job",
+            "# stuck \"in_progress\" for well over an hour."
+          ]
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 2
+            },
+            "end_point": {
+              "row": 217,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 193,
+              "end": 8845
+            }
+          },
+          "feature": "  buildForAllPlatformsWindows:\n    name: ${{ matrix.targetPlatform }} on ${{ matrix.unityVersion }}\n    # Dependabot-triggered runs receive no Actions secrets, so the Unity\n    # licence these builds need is absent. Ubuntu builds (embedded licence)\n    # and the Tests job still cover dependency bumps.\n    if: github.actor != 'dependabot[bot]'\n    runs-on: windows-2022\n    # See build-tests-mac.yml's matching comment - a per-step timeout doesn't\n    # bound an action's own implicit post-run cleanup step, only a job-level\n    # timeout does.\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        projectPath:\n          - test-project\n        unityVersion:\n          - 2021.3.45f2\n          - 2022.3.62f3\n          - 2023.2.22f1\n        targetPlatform:\n          - Android # Build an Android apk.\n          - StandaloneWindows64 # Build a Windows 64-bit standalone.\n          - WSAPlayer # Build a UWP App\n          - tvOS # Build an Apple TV XCode project\n        enableGpu:\n          - false\n        include:\n          # Additionally test enableGpu build for a standalone windows target\n          - projectPath: test-project\n            unityVersion: 2023.2.2f1\n            targetPlatform: StandaloneWindows64\n            enableGpu: true\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneWindows64\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneWindows64\n            buildProfile: 'Assets/Settings/Build Profiles/Sample Windows Build Profile.asset'\n\n    steps:\n      ###########################\n      #         Checkout        #\n      ###########################\n      - uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on GitHub-hosted runners, unrelated to\n      # the cache key itself. A per-step timeout doesn't bound an implicit\n      # post-run cleanup step, only an explicit step does - and caching is a\n      # pure optimization, so losing one save is far cheaper than a job\n      # stuck \"in_progress\" for well over an hour.\n      - uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-windows-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################\n      - name: Set Scripting Backend To il2cpp\n        run: |\n          Move-Item -Path \"./test-project/ProjectSettings/ProjectSettingsIl2cpp.asset\" -Destination \"./test-project/ProjectSettings/ProjectSettings.asset\" -Force\n\n      ###########################\n      #    Docker Readiness     #\n      ###########################\n      - name: Ensure Docker daemon is ready\n        timeout-minutes: 2\n        shell: powershell\n        run: |\n          $maxRetries = 10\n          $retryDelay = 6\n          for ($i = 0; $i -lt $maxRetries; $i++) {\n            $svc = Get-Service docker -ErrorAction SilentlyContinue\n            if ($svc -and $svc.Status -eq 'Running') {\n              docker version 2>$null\n              if ($LASTEXITCODE -eq 0) {\n                Write-Host \"Docker is ready.\"\n                exit 0\n              }\n            }\n            if ($svc -and $svc.Status -eq 'Stopped') {\n              Write-Host \"Docker service stopped, attempting to start...\"\n              Start-Service docker -ErrorAction SilentlyContinue\n            }\n            Write-Host \"Waiting for Docker daemon (attempt $($i+1)/$maxRetries)...\"\n            Start-Sleep -Seconds $retryDelay\n          }\n          Write-Error \"Docker daemon did not start within $($maxRetries * $retryDelay) seconds\"\n          exit 1\n\n      ###########################\n      #          Build          #\n      ###########################\n      - name: Build\n        uses: ./\n        id: build-1\n        continue-on-error: true\n        timeout-minutes: 30\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          buildProfile: ${{ matrix.buildProfile }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      - name: Sleep for Retry\n        if: ${{ steps.build-1.outcome == 'failure' }}\n        run: |\n          Start-Sleep -s 120\n\n      - name: Build Retry 1\n        uses: ./\n        id: build-2\n        continue-on-error: true\n        timeout-minutes: 30\n        if: steps.build-1.outcome == 'failure'\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      - name: Sleep for Retry\n        if: ${{ steps.build-1.outcome == 'failure' && steps.build-2.outcome == 'failure' }}\n        run: |\n          Start-Sleep -s 240\n\n      - name: Build Retry 2\n        uses: ./\n        id: build-3\n        timeout-minutes: 30\n        if: ${{ steps.build-1.outcome == 'failure' && steps.build-2.outcome == 'failure' }}\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      ###########################\n      #          Upload         #\n      ###########################\n      - uses: actions/upload-artifact@v4\n        with:\n          name:\n            Build ${{ matrix.targetPlatform }} on Windows (${{ matrix.unityVersion }})${{ matrix.enableGpu && ' With\n            GPU' || '' }}${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.\n      - if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": [
+            "# Dependabot-triggered runs receive no Actions secrets, so the Unity",
+            "# licence these builds need is absent. Ubuntu builds (embedded licence)",
+            "# and the Tests job still cover dependency bumps.",
+            "# See build-tests-mac.yml's matching comment - a per-step timeout doesn't",
+            "# bound an action's own implicit post-run cleanup step, only a job-level",
+            "# timeout does.",
+            "# Build an Android apk.",
+            "# Build a Windows 64-bit standalone.",
+            "# Build a UWP App",
+            "# Build an Apple TV XCode project",
+            "# Additionally test enableGpu build for a standalone windows target",
+            "###########################",
+            "#         Checkout        #",
+            "###########################",
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on GitHub-hosted runners, unrelated to",
+            "# the cache key itself. A per-step timeout doesn't bound an implicit",
+            "# post-run cleanup step, only an explicit step does - and caching is a",
+            "# pure optimization, so losing one save is far cheaper than a job",
+            "# stuck \"in_progress\" for well over an hour.",
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################",
+            "###########################",
+            "#    Docker Readiness     #",
+            "###########################",
+            "###########################",
+            "#          Build          #",
+            "###########################",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "###########################",
+            "#          Upload         #",
+            "###########################",
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 2
+            },
+            "end_point": {
+              "row": 217,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 193,
+              "end": 8845
+            }
+          },
+          "feature": "  buildForAllPlatformsWindows:\n    name: ${{ matrix.targetPlatform }} on ${{ matrix.unityVersion }}\n    # Dependabot-triggered runs receive no Actions secrets, so the Unity\n    # licence these builds need is absent. Ubuntu builds (embedded licence)\n    # and the Tests job still cover dependency bumps.\n    if: github.actor != 'dependabot[bot]'\n    runs-on: windows-2022\n    # See build-tests-mac.yml's matching comment - a per-step timeout doesn't\n    # bound an action's own implicit post-run cleanup step, only a job-level\n    # timeout does.\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        projectPath:\n          - test-project\n        unityVersion:\n          - 2021.3.45f2\n          - 2022.3.62f3\n          - 2023.2.22f1\n        targetPlatform:\n          - Android # Build an Android apk.\n          - StandaloneWindows64 # Build a Windows 64-bit standalone.\n          - WSAPlayer # Build a UWP App\n          - tvOS # Build an Apple TV XCode project\n        enableGpu:\n          - false\n        include:\n          # Additionally test enableGpu build for a standalone windows target\n          - projectPath: test-project\n            unityVersion: 2023.2.2f1\n            targetPlatform: StandaloneWindows64\n            enableGpu: true\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneWindows64\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneWindows64\n            buildProfile: 'Assets/Settings/Build Profiles/Sample Windows Build Profile.asset'\n\n    steps:\n      ###########################\n      #         Checkout        #\n      ###########################\n      - uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on GitHub-hosted runners, unrelated to\n      # the cache key itself. A per-step timeout doesn't bound an implicit\n      # post-run cleanup step, only an explicit step does - and caching is a\n      # pure optimization, so losing one save is far cheaper than a job\n      # stuck \"in_progress\" for well over an hour.\n      - uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-windows-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################\n      - name: Set Scripting Backend To il2cpp\n        run: |\n          Move-Item -Path \"./test-project/ProjectSettings/ProjectSettingsIl2cpp.asset\" -Destination \"./test-project/ProjectSettings/ProjectSettings.asset\" -Force\n\n      ###########################\n      #    Docker Readiness     #\n      ###########################\n      - name: Ensure Docker daemon is ready\n        timeout-minutes: 2\n        shell: powershell\n        run: |\n          $maxRetries = 10\n          $retryDelay = 6\n          for ($i = 0; $i -lt $maxRetries; $i++) {\n            $svc = Get-Service docker -ErrorAction SilentlyContinue\n            if ($svc -and $svc.Status -eq 'Running') {\n              docker version 2>$null\n              if ($LASTEXITCODE -eq 0) {\n                Write-Host \"Docker is ready.\"\n                exit 0\n              }\n            }\n            if ($svc -and $svc.Status -eq 'Stopped') {\n              Write-Host \"Docker service stopped, attempting to start...\"\n              Start-Service docker -ErrorAction SilentlyContinue\n            }\n            Write-Host \"Waiting for Docker daemon (attempt $($i+1)/$maxRetries)...\"\n            Start-Sleep -Seconds $retryDelay\n          }\n          Write-Error \"Docker daemon did not start within $($maxRetries * $retryDelay) seconds\"\n          exit 1\n\n      ###########################\n      #          Build          #\n      ###########################\n      - name: Build\n        uses: ./\n        id: build-1\n        continue-on-error: true\n        timeout-minutes: 30\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          buildProfile: ${{ matrix.buildProfile }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      - name: Sleep for Retry\n        if: ${{ steps.build-1.outcome == 'failure' }}\n        run: |\n          Start-Sleep -s 120\n\n      - name: Build Retry 1\n        uses: ./\n        id: build-2\n        continue-on-error: true\n        timeout-minutes: 30\n        if: steps.build-1.outcome == 'failure'\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      - name: Sleep for Retry\n        if: ${{ steps.build-1.outcome == 'failure' && steps.build-2.outcome == 'failure' }}\n        run: |\n          Start-Sleep -s 240\n\n      - name: Build Retry 2\n        uses: ./\n        id: build-3\n        timeout-minutes: 30\n        if: ${{ steps.build-1.outcome == 'failure' && steps.build-2.outcome == 'failure' }}\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          enableGpu: ${{ matrix.enableGpu }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          allowDirtyBuild: true\n      # We use dirty build because we are replacing the default project settings file above\n\n      ###########################\n      #          Upload         #\n      ###########################\n      - uses: actions/upload-artifact@v4\n        with:\n          name:\n            Build ${{ matrix.targetPlatform }} on Windows (${{ matrix.unityVersion }})${{ matrix.enableGpu && ' With\n            GPU' || '' }}${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.\n      - if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": [
+            "# Dependabot-triggered runs receive no Actions secrets, so the Unity",
+            "# licence these builds need is absent. Ubuntu builds (embedded licence)",
+            "# and the Tests job still cover dependency bumps.",
+            "# See build-tests-mac.yml's matching comment - a per-step timeout doesn't",
+            "# bound an action's own implicit post-run cleanup step, only a job-level",
+            "# timeout does.",
+            "# Build an Android apk.",
+            "# Build a Windows 64-bit standalone.",
+            "# Build a UWP App",
+            "# Build an Apple TV XCode project",
+            "# Additionally test enableGpu build for a standalone windows target",
+            "###########################",
+            "#         Checkout        #",
+            "###########################",
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on GitHub-hosted runners, unrelated to",
+            "# the cache key itself. A per-step timeout doesn't bound an implicit",
+            "# post-run cleanup step, only an explicit step does - and caching is a",
+            "# pure optimization, so losing one save is far cheaper than a job",
+            "# stuck \"in_progress\" for well over an hour.",
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################",
+            "###########################",
+            "#    Docker Readiness     #",
+            "###########################",
+            "###########################",
+            "#          Build          #",
+            "###########################",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "###########################",
+            "#          Upload         #",
+            "###########################",
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 54,
+              "column": 8
+            },
+            "end_point": {
+              "row": 67,
+              "column": 50
+            },
+            "offset_span": {
+              "start": 1851,
+              "end": 2503
+            }
+          },
+          "feature": "uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on GitHub-hosted runners, unrelated to\n      # the cache key itself. A per-step timeout doesn't bound an implicit\n      # post-run cleanup step, only an explicit step does - and caching is a\n      # pure optimization, so losing one save is far cheaper than a job\n      # stuck \"in_progress\" for well over an hour.",
+          "comments": [
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on GitHub-hosted runners, unrelated to",
+            "# the cache key itself. A per-step timeout doesn't bound an implicit",
+            "# post-run cleanup step, only an explicit step does - and caching is a",
+            "# pure optimization, so losing one save is far cheaper than a job",
+            "# stuck \"in_progress\" for well over an hour."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 54,
+              "column": 14
+            },
+            "end_point": {
+              "row": 54,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 1857,
+              "end": 1876
+            }
+          },
+          "feature": "actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 68,
+              "column": 8
+            },
+            "end_point": {
+              "row": 80,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 2512,
+              "end": 3231
+            }
+          },
+          "feature": "uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-windows-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################",
+          "comments": [
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################"
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/cache/restore@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 68,
+              "column": 14
+            },
+            "end_point": {
+              "row": 68,
+              "column": 38
+            },
+            "offset_span": {
+              "start": 2518,
+              "end": 2542
+            }
+          },
+          "feature": "actions/cache/restore@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 9
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 194,
+              "column": 8
+            },
+            "end_point": {
+              "row": 209,
+              "column": 45
+            },
+            "offset_span": {
+              "start": 7799,
+              "end": 8557
+            }
+          },
+          "feature": "uses: actions/upload-artifact@v4\n        with:\n          name:\n            Build ${{ matrix.targetPlatform }} on Windows (${{ matrix.unityVersion }})${{ matrix.enableGpu && ' With\n            GPU' || '' }}${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.",
+          "comments": [
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 9
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/upload-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 194,
+              "column": 14
+            },
+            "end_point": {
+              "row": 194,
+              "column": 40
+            },
+            "offset_span": {
+              "start": 7805,
+              "end": 7831
+            }
+          },
+          "feature": "actions/upload-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 10
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 210,
+              "column": 8
+            },
+            "end_point": {
+              "row": 217,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 8566,
+              "end": 8845
+            }
+          },
+          "feature": "if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 10
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/cache/save@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 211,
+              "column": 14
+            },
+            "end_point": {
+              "row": 211,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 8632,
+              "end": 8653
+            }
+          },
+          "feature": "actions/cache/save@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "self-repository",
+    "desc": "use GitHub's dedicated self-repository syntax",
+    "url": "https://docs.zizmor.sh/audits/#self-repository",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 4
+              },
+              {
+                "Key": "name"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 116,
+              "column": 8
+            },
+            "end_point": {
+              "row": 116,
+              "column": 19
+            },
+            "offset_span": {
+              "start": 4647,
+              "end": 4658
+            }
+          },
+          "feature": "name: Build",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "use '$/...' instead of './...'",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 4
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "./"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 117,
+              "column": 14
+            },
+            "end_point": {
+              "row": 117,
+              "column": 16
+            },
+            "offset_span": {
+              "start": 4673,
+              "end": 4675
+            }
+          },
+          "feature": "./",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "rewrite './...' to '$/...'",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "self-repository",
+    "desc": "use GitHub's dedicated self-repository syntax",
+    "url": "https://docs.zizmor.sh/audits/#self-repository",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 6
+              },
+              {
+                "Key": "name"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 143,
+              "column": 8
+            },
+            "end_point": {
+              "row": 143,
+              "column": 27
+            },
+            "offset_span": {
+              "start": 5687,
+              "end": 5706
+            }
+          },
+          "feature": "name: Build Retry 1",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "use '$/...' instead of './...'",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 6
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "./"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 144,
+              "column": 14
+            },
+            "end_point": {
+              "row": 144,
+              "column": 16
+            },
+            "offset_span": {
+              "start": 5721,
+              "end": 5723
+            }
+          },
+          "feature": "./",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "rewrite './...' to '$/...'",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "self-repository",
+    "desc": "use GitHub's dedicated self-repository syntax",
+    "url": "https://docs.zizmor.sh/audits/#self-repository",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 8
+              },
+              {
+                "Key": "name"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 170,
+              "column": 8
+            },
+            "end_point": {
+              "row": 170,
+              "column": 27
+            },
+            "offset_span": {
+              "start": 6769,
+              "end": 6788
+            }
+          },
+          "feature": "name: Build Retry 2",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+            }
+          },
+          "annotation": "use '$/...' instead of './...'",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsWindows"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 8
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "./"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 171,
+              "column": 14
+            },
+            "end_point": {
+              "row": 171,
+              "column": 16
+            },
+            "offset_span": {
+              "start": 6803,
+              "end": 6805
+            }
+          },
+          "feature": "./",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "rewrite './...' to '$/...'",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  }
+]

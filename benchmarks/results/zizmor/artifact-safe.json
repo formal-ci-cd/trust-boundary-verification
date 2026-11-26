@@ -1,0 +1,211 @@
+[
+  {
+    "ident": "dangerous-triggers",
+    "desc": "use of fundamentally insecure workflow trigger",
+    "url": "https://docs.zizmor.sh/audits/#dangerous-triggers",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/artifact-safe/.github/workflows/artifact-safe-consumer.yml"
+            }
+          },
+          "annotation": "this workflow",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 5,
+              "column": 22
+            },
+            "offset_span": {
+              "start": 114,
+              "end": 191
+            }
+          },
+          "feature": "on:\n  workflow_run:\n    workflows: [Artifact Producer]\n    types: [completed]",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/artifact-safe/.github/workflows/artifact-safe-consumer.yml"
+            }
+          },
+          "annotation": "workflow_run is almost always used insecurely",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 3,
+              "column": 2
+            },
+            "end_point": {
+              "row": 3,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 120,
+              "end": 132
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/artifact-safe/.github/workflows/artifact-safe-consumer.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "consume"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 8
+            },
+            "end_point": {
+              "row": 18,
+              "column": 100
+            },
+            "offset_span": {
+              "start": 284,
+              "end": 579
+            }
+          },
+          "feature": "uses: actions/download-artifact@v4\n        with:\n          name: payload\n          path: payload\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      # PR由来の場合は読取りstepを実行しない．Artifactの取得は共通で行う．",
+          "comments": [
+            "# PR由来の場合は読取りstepを実行しない．Artifactの取得は共通で行う．"
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/artifact-safe/.github/workflows/artifact-safe-consumer.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "consume"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/download-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 14
+            },
+            "end_point": {
+              "row": 12,
+              "column": 42
+            },
+            "offset_span": {
+              "start": 290,
+              "end": 318
+            }
+          },
+          "feature": "actions/download-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  }
+]

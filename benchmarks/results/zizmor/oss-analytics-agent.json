@@ -1,0 +1,2426 @@
+[
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 8
+            },
+            "end_point": {
+              "row": 12,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 149,
+              "end": 174
+            }
+          },
+          "feature": "uses: actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 81,
+              "column": 8
+            },
+            "end_point": {
+              "row": 81,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 2056,
+              "end": 2081
+            }
+          },
+          "feature": "uses: actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": []
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 0,
+              "column": 0
+            },
+            "end_point": {
+              "row": 94,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 0,
+              "end": 2374
+            }
+          },
+          "feature": "name: Publish to PyPI\n\non:\n  push:\n    tags:\n      - \"v*\"\n\njobs:\n  build:\n    name: Build distribution\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n        with:\n          enable-cache: true\n\n      - name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n\n      - name: Install pnpm\n        run: npm install -g pnpm\n\n      - name: Build frontend\n        run: cd frontend && pnpm install --frozen-lockfile && pnpm build\n\n      - name: Validate tag matches package version\n        run: |\n          PKG_VERSION=$(uv run python -c \"import importlib.metadata; print(importlib.metadata.version('datahub-analytics-agent'))\")\n          TAG_VERSION=\"${GITHUB_REF_NAME#v}\"\n          if [ \"$PKG_VERSION\" != \"$TAG_VERSION\" ]; then\n            echo \"ERROR: pyproject.toml version ($PKG_VERSION) does not match tag ($TAG_VERSION)\"\n            exit 1\n          fi\n          echo \"✓ Version $PKG_VERSION matches tag $GITHUB_REF_NAME\"\n\n      - name: Build package\n        run: uv build --wheel\n\n      - name: Build connector packages\n        run: |\n          for connector in connectors/*/; do\n            (cd \"$connector\" && uv build --wheel --out-dir ../../dist/)\n          done\n\n      - name: Upload dist artifacts\n        uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist/\n\n  publish-pypi:\n    name: Publish to PyPI\n    needs: build\n    runs-on: ubuntu-latest\n    steps:\n      - name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n\n      - name: Publish to PyPI\n        env:\n          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}\n        run: uv publish dist/*.whl --check-url https://pypi.org/simple/\n\n  github-release:\n    name: Create GitHub Release\n    needs: build\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n    steps:\n      - uses: actions/checkout@v4\n\n      - name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/\n\n      - name: Create release\n        uses: softprops/action-gh-release@v2\n        with:\n          files: dist/*\n          generate_release_notes: false\n",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 8,
+              "column": 2
+            },
+            "end_point": {
+              "row": 53,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 67,
+              "end": 1434
+            }
+          },
+          "feature": "  build:\n    name: Build distribution\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n        with:\n          enable-cache: true\n\n      - name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n\n      - name: Install pnpm\n        run: npm install -g pnpm\n\n      - name: Build frontend\n        run: cd frontend && pnpm install --frozen-lockfile && pnpm build\n\n      - name: Validate tag matches package version\n        run: |\n          PKG_VERSION=$(uv run python -c \"import importlib.metadata; print(importlib.metadata.version('datahub-analytics-agent'))\")\n          TAG_VERSION=\"${GITHUB_REF_NAME#v}\"\n          if [ \"$PKG_VERSION\" != \"$TAG_VERSION\" ]; then\n            echo \"ERROR: pyproject.toml version ($PKG_VERSION) does not match tag ($TAG_VERSION)\"\n            exit 1\n          fi\n          echo \"✓ Version $PKG_VERSION matches tag $GITHUB_REF_NAME\"\n\n      - name: Build package\n        run: uv build --wheel\n\n      - name: Build connector packages\n        run: |\n          for connector in connectors/*/; do\n            (cd \"$connector\" && uv build --wheel --out-dir ../../dist/)\n          done\n\n      - name: Upload dist artifacts\n        uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 8,
+              "column": 2
+            },
+            "end_point": {
+              "row": 53,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 67,
+              "end": 1434
+            }
+          },
+          "feature": "  build:\n    name: Build distribution\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n        with:\n          enable-cache: true\n\n      - name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n\n      - name: Install pnpm\n        run: npm install -g pnpm\n\n      - name: Build frontend\n        run: cd frontend && pnpm install --frozen-lockfile && pnpm build\n\n      - name: Validate tag matches package version\n        run: |\n          PKG_VERSION=$(uv run python -c \"import importlib.metadata; print(importlib.metadata.version('datahub-analytics-agent'))\")\n          TAG_VERSION=\"${GITHUB_REF_NAME#v}\"\n          if [ \"$PKG_VERSION\" != \"$TAG_VERSION\" ]; then\n            echo \"ERROR: pyproject.toml version ($PKG_VERSION) does not match tag ($TAG_VERSION)\"\n            exit 1\n          fi\n          echo \"✓ Version $PKG_VERSION matches tag $GITHUB_REF_NAME\"\n\n      - name: Build package\n        run: uv build --wheel\n\n      - name: Build connector packages\n        run: |\n          for connector in connectors/*/; do\n            (cd \"$connector\" && uv build --wheel --out-dir ../../dist/)\n          done\n\n      - name: Upload dist artifacts\n        uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist/",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 55,
+              "column": 2
+            },
+            "end_point": {
+              "row": 72,
+              "column": 71
+            },
+            "offset_span": {
+              "start": 1438,
+              "end": 1902
+            }
+          },
+          "feature": "  publish-pypi:\n    name: Publish to PyPI\n    needs: build\n    runs-on: ubuntu-latest\n    steps:\n      - name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n\n      - name: Publish to PyPI\n        env:\n          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}\n        run: uv publish dist/*.whl --check-url https://pypi.org/simple/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 55,
+              "column": 2
+            },
+            "end_point": {
+              "row": 72,
+              "column": 71
+            },
+            "offset_span": {
+              "start": 1438,
+              "end": 1902
+            }
+          },
+          "feature": "  publish-pypi:\n    name: Publish to PyPI\n    needs: build\n    runs-on: ubuntu-latest\n    steps:\n      - name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/\n\n      - name: Install uv\n        uses: astral-sh/setup-uv@v5\n\n      - name: Publish to PyPI\n        env:\n          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}\n        run: uv publish dist/*.whl --check-url https://pypi.org/simple/",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "use-trusted-publishing",
+    "desc": "prefer trusted publishing for authentication",
+    "url": "https://docs.zizmor.sh/audits/#use-trusted-publishing",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 69,
+              "column": 8
+            },
+            "end_point": {
+              "row": 72,
+              "column": 71
+            },
+            "offset_span": {
+              "start": 1742,
+              "end": 1902
+            }
+          },
+          "feature": "name: Publish to PyPI\n        env:\n          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}\n        run: uv publish dist/*.whl --check-url https://pypi.org/simple/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 72,
+              "column": 8
+            },
+            "end_point": {
+              "row": 72,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 1839,
+              "end": 1842
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this command",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Regex": "uv\\s+publish\\s+dist/\\*\\.whl\\s+\\-\\-check\\-url\\s+https://pypi\\.org/simple/"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 72,
+              "column": 13
+            },
+            "end_point": {
+              "row": 72,
+              "column": 71
+            },
+            "offset_span": {
+              "start": 1844,
+              "end": 1902
+            }
+          },
+          "feature": "uv publish dist/*.whl --check-url https://pypi.org/simple/",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 8
+            },
+            "end_point": {
+              "row": 12,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 149,
+              "end": 174
+            }
+          },
+          "feature": "uses: actions/checkout@v4",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 14
+            },
+            "end_point": {
+              "row": 12,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 155,
+              "end": 174
+            }
+          },
+          "feature": "actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 14,
+              "column": 8
+            },
+            "end_point": {
+              "row": 17,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 184,
+              "end": 279
+            }
+          },
+          "feature": "name: Install uv\n        uses: astral-sh/setup-uv@v5\n        with:\n          enable-cache: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "astral-sh/setup-uv@v5"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 15,
+              "column": 14
+            },
+            "end_point": {
+              "row": 15,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 215,
+              "end": 236
+            }
+          },
+          "feature": "astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 19,
+              "column": 8
+            },
+            "end_point": {
+              "row": 22,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 289,
+              "end": 388
+            }
+          },
+          "feature": "name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/setup-node@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 20,
+              "column": 14
+            },
+            "end_point": {
+              "row": 20,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 324,
+              "end": 345
+            }
+          },
+          "feature": "actions/setup-node@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 8
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 49,
+              "column": 8
+            },
+            "end_point": {
+              "row": 53,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 1309,
+              "end": 1434
+            }
+          },
+          "feature": "name: Upload dist artifacts\n        uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 8
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/upload-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 50,
+              "column": 14
+            },
+            "end_point": {
+              "row": 50,
+              "column": 40
+            },
+            "offset_span": {
+              "start": 1351,
+              "end": 1377
+            }
+          },
+          "feature": "actions/upload-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 60,
+              "column": 8
+            },
+            "end_point": {
+              "row": 64,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 1541,
+              "end": 1670
+            }
+          },
+          "feature": "name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/download-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 61,
+              "column": 14
+            },
+            "end_point": {
+              "row": 61,
+              "column": 42
+            },
+            "offset_span": {
+              "start": 1585,
+              "end": 1613
+            }
+          },
+          "feature": "actions/download-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 66,
+              "column": 8
+            },
+            "end_point": {
+              "row": 67,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 1680,
+              "end": 1732
+            }
+          },
+          "feature": "name: Install uv\n        uses: astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "astral-sh/setup-uv@v5"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 67,
+              "column": 14
+            },
+            "end_point": {
+              "row": 67,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 1711,
+              "end": 1732
+            }
+          },
+          "feature": "astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 81,
+              "column": 8
+            },
+            "end_point": {
+              "row": 81,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 2056,
+              "end": 2081
+            }
+          },
+          "feature": "uses: actions/checkout@v4",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 81,
+              "column": 14
+            },
+            "end_point": {
+              "row": 81,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 2062,
+              "end": 2081
+            }
+          },
+          "feature": "actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 83,
+              "column": 8
+            },
+            "end_point": {
+              "row": 87,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 2091,
+              "end": 2220
+            }
+          },
+          "feature": "name: Download dist artifacts\n        uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist/",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/download-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 84,
+              "column": 14
+            },
+            "end_point": {
+              "row": 84,
+              "column": 42
+            },
+            "offset_span": {
+              "start": 2135,
+              "end": 2163
+            }
+          },
+          "feature": "actions/download-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 89,
+              "column": 8
+            },
+            "end_point": {
+              "row": 94,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 2230,
+              "end": 2374
+            }
+          },
+          "feature": "name: Create release\n        uses: softprops/action-gh-release@v2\n        with:\n          files: dist/*\n          generate_release_notes: false\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "softprops/action-gh-release@v2"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 90,
+              "column": 14
+            },
+            "end_point": {
+              "row": 90,
+              "column": 44
+            },
+            "offset_span": {
+              "start": 2265,
+              "end": 2295
+            }
+          },
+          "feature": "softprops/action-gh-release@v2",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "cache-poisoning",
+    "desc": "runtime artifacts potentially vulnerable to a cache poisoning attack",
+    "url": "https://docs.zizmor.sh/audits/#cache-poisoning",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "generally used when publishing artifacts generated at runtime",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 5,
+              "column": 12
+            },
+            "offset_span": {
+              "start": 23,
+              "end": 57
+            }
+          },
+          "feature": "on:\n  push:\n    tags:\n      - \"v*\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 15,
+              "column": 8
+            },
+            "end_point": {
+              "row": 15,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 209,
+              "end": 236
+            }
+          },
+          "feature": "        uses: astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "enables caching explicitly here",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "with"
+              },
+              {
+                "Key": "enable-cache"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 17,
+              "column": 10
+            },
+            "end_point": {
+              "row": 17,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 261,
+              "end": 279
+            }
+          },
+          "feature": "          enable-cache: true",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 14,
+              "column": 8
+            },
+            "end_point": {
+              "row": 17,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 184,
+              "end": 279
+            }
+          },
+          "feature": "name: Install uv\n        uses: astral-sh/setup-uv@v5\n        with:\n          enable-cache: true",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "Set enable-cache: false to disable caching",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "cache-poisoning",
+    "desc": "runtime artifacts potentially vulnerable to a cache poisoning attack",
+    "url": "https://docs.zizmor.sh/audits/#cache-poisoning",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "generally used when publishing artifacts generated at runtime",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 5,
+              "column": 12
+            },
+            "offset_span": {
+              "start": 23,
+              "end": 57
+            }
+          },
+          "feature": "on:\n  push:\n    tags:\n      - \"v*\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "omitting `package-manager-cache` enables caching",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 20,
+              "column": 8
+            },
+            "end_point": {
+              "row": 20,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 318,
+              "end": 345
+            }
+          },
+          "feature": "        uses: actions/setup-node@v4",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 19,
+              "column": 8
+            },
+            "end_point": {
+              "row": 22,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 289,
+              "end": 388
+            }
+          },
+          "feature": "name: Set up Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "cache-poisoning",
+    "desc": "runtime artifacts potentially vulnerable to a cache poisoning attack",
+    "url": "https://docs.zizmor.sh/audits/#cache-poisoning",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "generally used when publishing artifacts generated at runtime",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 0
+            },
+            "end_point": {
+              "row": 5,
+              "column": 12
+            },
+            "offset_span": {
+              "start": 23,
+              "end": 57
+            }
+          },
+          "feature": "on:\n  push:\n    tags:\n      - \"v*\"",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "omitting `enable-cache` enables caching for this action version",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 67,
+              "column": 8
+            },
+            "end_point": {
+              "row": 67,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 1705,
+              "end": 1732
+            }
+          },
+          "feature": "        uses: astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "publish-pypi"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 66,
+              "column": 8
+            },
+            "end_point": {
+              "row": 67,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 1680,
+              "end": 1732
+            }
+          },
+          "feature": "name: Install uv\n        uses: astral-sh/setup-uv@v5",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "Set enable-cache: false to disable caching",
+        "key": {
+          "Local": {
+            "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "superfluous-actions",
+    "desc": "action functionality is already included by the runner",
+    "url": "https://docs.zizmor.sh/audits/#superfluous-actions",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Informational",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "name"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 89,
+              "column": 8
+            },
+            "end_point": {
+              "row": 89,
+              "column": 28
+            },
+            "offset_span": {
+              "start": 2230,
+              "end": 2250
+            }
+          },
+          "feature": "name: Create release",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "use `gh release` in a script step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "softprops/action-gh-release@v2"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 90,
+              "column": 14
+            },
+            "end_point": {
+              "row": 90,
+              "column": 44
+            },
+            "offset_span": {
+              "start": 2265,
+              "end": 2295
+            }
+          },
+          "feature": "softprops/action-gh-release@v2",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "github-release"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 2
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 89,
+              "column": 8
+            },
+            "end_point": {
+              "row": 94,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 2230,
+              "end": 2374
+            }
+          },
+          "feature": "name: Create release\n        uses: softprops/action-gh-release@v2\n        with:\n          files: dist/*\n          generate_release_notes: false\n",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "adhoc-packages",
+    "desc": "ad-hoc installation of packages",
+    "url": "https://docs.zizmor.sh/audits/#adhoc-packages",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 3
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 24,
+              "column": 8
+            },
+            "end_point": {
+              "row": 25,
+              "column": 32
+            },
+            "offset_span": {
+              "start": 398,
+              "end": 449
+            }
+          },
+          "feature": "name: Install pnpm\n        run: npm install -g pnpm",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 3
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 25,
+              "column": 8
+            },
+            "end_point": {
+              "row": 25,
+              "column": 11
+            },
+            "offset_span": {
+              "start": 425,
+              "end": 428
+            }
+          },
+          "feature": "run",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "/Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml"
+            }
+          },
+          "annotation": "installs a package outside of a lockfile",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 3
+              },
+              {
+                "Key": "run"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Regex": "npm\\s+install\\s+\\-g\\s+pnpm"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 25,
+              "column": 13
+            },
+            "end_point": {
+              "row": 25,
+              "column": 32
+            },
+            "offset_span": {
+              "start": 430,
+              "end": 449
+            }
+          },
+          "feature": "npm install -g pnpm",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  }
+]

@@ -1,0 +1,127 @@
+# soundness の形式化 — 定理文草案（理論章スケッチ）
+
+状態: 草案。証明未完了の箇所は gap 番号（G1〜G6）で明示する。対応実装は HEAD `e7811c5`、意味論の一次資料は [semantics.md](semantics.md)、判定の層分解は [verification-scope.md](verification-scope.md)。
+
+## 0. 記法
+
+| 記号 | 意味 |
+|---|---|
+| `W` | 入力された workflow 群（YAML）と入力制約 `C`（scenario JSON・CLI 凍結値）の組 |
+| `F` | 記述領域である閉じた契約フラグメント（§2） |
+| `Δ(W)` | 診断集合。空なら未知領域なし |
+| `M(W)` | 変換器が生成する有限遷移系（SMV） |
+| `φ` | 履歴（`transfer`・`untrusted_saved`・…・`possible_privileged_untrusted_use` のいずれか）。性質は `AG ¬φ` として検査する |
+| `ρ` | 具体実行。`Runs(W,C)` は仮定（§4）のもとで「実在しうる」実行の集合 |
+| `π` | `M(W)` の経路。NuSMV の反例は `observed_conditions` と状態差分として与えられる |
+| `match(ρ)` | `ρ` を step 境界で追跡語彙（PC・成否・file・object・在庫・epoch・履歴）へ射影したもの |
+| `U(v)` | 値・ファイル・object の由来旗（§8 の帰納定義） |
+
+## 1. 動機
+
+実測 3 件が、形式化が支えるべき 3 つの主張の型を示している。
+
+1. unity-builder Windows 原本では 5/7 性質が BMC 帰納（zigzag、bound 0）で閉じた（`outputs/rust/windows-bmc6-e7811c5/probe.log`）。不達の判定は CTL 完全計算だけでなく帰納規則でも得られることを実演しており、エンジン依存の前提 (A7/G3) を明示する必要性を示す
+2. producer.yml から echo 1 行を消すと 7 性質すべてが反例ありから不達へ反転した（`outputs/rust/demo-explain2/`）。モデルが「名前が合う」ではなく「書込みの実在」を判定していることの感度実験で、存在層（層 2）の意味論が §5・§6 の証明に実際に使われることを示す
+3. analytics-agent について Zizmor は `cache-poisoning [High]×3` を報告し、本検証器は未信頼転送を不達とする（`benchmarks/results/summary.md`）。両者は同じ YAML に相反する判定を出しており、「危険」の定義域と判定根拠を分離して述べねば議論が成立しない。T1/T2 はその分離の形を与える
+
+## 2. 記述領域 F と診断による分離
+
+定義 2.1（フラグメント）. workflow 群 `W` が `F` に属するのは、次をすべて満たすとき、かつそのときのみとする。
+
+1. 外部条件（event・activity・fork・branch・default branch・repository 既定 write 権限・write token・後続 workflow 存在）がすべて有限候補（FROZENVAR）内で解決する
+2. matrix は静的 include/exclude で、軸は scalar または scalar の葉を持つオブジェクト（展開済み job 内で dot 参照）。fail-fast・max-parallel は登録形の範囲
+3. env は workflow→job→step の静的展開のみ。動的 env 依存の path を含まない
+4. `uses` は `assets/action-references.json` に登録された review 済み SHA の checkout v4・upload/download-artifact v4・cache（combined）・cache/restore・cache/save のみ
+5. 各 `run` の本文全体が閉じた契約表（semantics.md §「Action契約と局所処理」表、7 類）に載る形のみで構成される。失敗し得る命令を含む複数命令列は `set -e` をもつ
+6. 共有物の name・path・key は静的値または単一の `steps.<id>.outputs.<key>` 参照で、解決値が列挙候補内
+7. workflow_run 接続は上流名・activity・branch filter・completed 時点・default branch 上の存在として登録形で決まる
+
+定義 2.2（診断集合）. `Δ(W)` は `W` のうち上記を破る箇所および未解決値の診断（`shell-contract`、未解決 path、未知 selector、動的 restore-keys、未指定 version、未対応 timing など）の集合。`W ∉ F ⇔ Δ(W) ≠ ∅` と同値に定義する。
+
+定義 2.3（判定領域）. 検査状態を `completed-within-finite-model`（`Δ=∅` かつ検査完了）、`completed-with-unknown-coverage`（`Δ≠∅` かつ検査完了）、`completed-no-modeled-shared-object`、`empty-initial-domain`、`non-total-model`、timeout・verification-failed に分離する。真偽判定は後者の 3 つと分離して記録する（semantics.md §「検証結果と条件付き反例」）。
+
+注意. `Δ≠∅` のとき、未知局所処理は追跡語彙への may 効果（keep/remove/create × may-read）として接続される。may 抽象は追跡語彙の外（ネットワーク送信、未追跡 path、外部 side effect）を含まないため、`Δ≠∅` の下での不達は「追跡語彙内の経路なし」以上の主張を持たない。これは「モデル内の CTL が true でも元 workflow 全体の安全性とは扱わない」という実装方針の定式化である。
+
+## 3. 具体実行と抽象関係
+
+定義 3.1（具体実行）. `ρ ∈ Runs(W,C)` を、入力制約 `C` を満たし、次の仕様 S に整合する実行とする。S は (a) GitHub 公式の Cache 共有規則・検索順・scope・cache-mode の現行政策 `github-current-2026-11-14`、(b) 登録済み Action の実ソースが実装する契約、(c) workflow_run 起動規則と permissions 実効値規則。run 数・実行順・成否は仕様内の非決定として量化する。
+
+定義 3.2（追跡語彙）. step 境界での射影の成分を次の有限集合とする。job/step の PC と outcome/conclusion、job の cancelled/完了、file 状態（path に対する存在・内容候補・由来旗・共有物経由旗）、object 在庫（名前・member・由来・epoch・version・scope）、Cache 検索順位、履歴フラグ、実効権限。
+
+定義 3.3（抽象関係）. `ρ ≼ π` は `match(ρ)` が `π` の追跡語彙投影と全 step 境界で一致することをいう。`M(W)` は IVAR として scheduler・操作成否・object 選択・未知効果選択を持つから、`M(W)` の経路集合は一般に具体実行の像より大きい（may 方向）。
+
+## 4. 仮定
+
+- A1（Action 契約実在性）: 登録 SHA の Action は §2.4 の契約を実装する。`action-references.json` は review 記録であり、本研究でコードを再実行した記録ではない（semantics.md §「Action契約と局所処理」）。契約の形式文書化と実ソースとの対応証明は **G1**
+- A2（政策実在性）: Cache の検索順（現在 scope→PR base→default branch、完全一致→prefix→restore-keys 記述順、同順位は新 epoch 優先）と不変性（同一 scope/key/version は書き換えない）、cache-mode 導出、Artifact の検索・token 対応、workflow_run 起動条件が、政策版 `github-current-2026-11-14` の公式資料と参照 SHA 固定の登録実装と一致する
+- A3（有限候補網羅性）: 意思決定に関わる外部条件・値・時計（event/activity/fork/branch/repository 設定/run 数/file 内容候補/保存 epoch/step output 値）の列挙候補集合が、`Runs(W,C)` に現れうる値を含む。branch filter の自由文字列は網羅とみなさない（semantics.md §「実行条件」）ため、含み方はスコープ宣言として **G6** に置く
+- A4（内容抽象適合）: file 内容は finite literal 群 ∪ {other} で表し、具体内容が candidate の指す値域に含まれることをもって適合とする。other 由来の digest 一致は具体的な preimage の存在を意味しない（semantics.md §「内容を明示した対照」）。値相等価類と真の値域の refinement 関係は **G5**
+- A5（未知効果の過大近似方向）: `Δ≠∅` の run の局所効果は追跡語彙上の may 選択（keep/remove/create × may-read）であり、常に診断を伴う
+- A6（scheduler 実現性）: job 順・post hook 順・step 境界取消は遷移入力として探索される。各モデル遷移の入力値に具体実行上の来歴があることの完全列挙は **G4**
+- A7（エンジン正しさ）: NuSMV 2.6.0 が本システム生成 SMV 構文（FROZENVAR/IVAR/INIT/ASSIGN/TRANS/CTLSPEC）に対して正しく、`-ctt`（tableau 変換）による CTL 判定と `check_invar_bmc_inc`（zigzag 帰納）の soundness が成り立つ。engine 側依存は **G3**。付随論点: idle 許し・fairness なしが履歴到達型の性質に及ぼさない影響の定式化も G3 に含む
+- A8（初期域と全域性）: 初期集合非空は CTLSPEC FALSE probe で確認ずみとして扱い、`empty-initial-domain`・`non-total-model`・検証失敗は到達性の真偽から分離する
+
+## 5. 定理 T1（反例の実現性）
+
+主張. `W ∈ F`（`Δ(W)=∅`）とし、`π` を `M(W)` における `AG ¬φ` の反例とする。`Θ(π) = observed_conditions ∪ observed_model_assumptions ∪ (経路で使われた IVAR 入力)` が実現可能である、すなわち G4 の実現性表に従い各入力に `Runs(W,C)` 内の来歴が存在するなら、A1〜A4・A6・A7 のもと、`match(ρ) ≼ π` かつ `ρ` が `φ` に到達する `ρ ∈ Runs(W,C)` が存在する。
+
+証明スケッチ. `π` の長さに関する帰納。base は初期制約と probe（A8）から `INIT` の具体化。inductive step では遷移ごとに、(i) FROZENVAR 値は `C` と整合する外部条件の実現（A2）、(ii) 操作成否の IVAR は契約が許す失敗・取消・I/O 成否の実現（A1・A6・G4 の該当行）、(iii) object 選択・Cache 時計は先行保存の在庫と epoch 全順序との整合（A2 の不変性）、(iv) 未知 member 選択は A4 の候補実現、を組み合わせる。契約表の各形の state 変換が concrete semantics の該当形への制限と一致することは G2 のlemma群。`Δ=∅` より may 効果は現れない。□
+
+反例の責任. 定理が「反例は反証義務を負う」ことの形を与える: 反例とともに `Θ(π)` が報告され、実現可能性の判定はこの集合の membership に帰着する。`Δ≠∅` では may 効果（例: 未知 create の遷移）に来歴がない可能性があり主張が落ちる。これは「未知局所効果の過大近似による架空の反例」（semantics.md §「残る実装項目」）の定式化である。
+
+gap: G1・G2・G4（+エンジン A7/G3）。
+
+## 6. 定理 T2（不達の相対性）
+
+主張. (i) `M(W)` の検査が完了し `AG ¬φ = true`（CTL 計算、または `check_invar_bmc_inc` の帰納成立）ならば、A7 のもと `M(W)` のいかなる経路も `φ` を含めない。すなわち抽象意味論での不達が成立する。(ii) さらに `Δ(W)=∅` かつ A1〜A6 が成り立ち、A3 の網羅性が `W` の意思決定に現れる全値を含むなら、`Runs(W,C)` のいかなる実行も `φ` に到達しない。
+
+証明スケッチ. (i) は engine の判定の意味論。(ii) は simulation を構成して示す。関係 `R ⊆ Runs × Paths(M)` を「step 境界で追跡語彙が一致」とし、各具体遷移に対し `M(W)` 側の追走遷移列を構成する。閉じた契約形は G2 の一致 lemma、サービス操作（保存・検索・復元）は A2 が仕様どおりの挙動を保障、実行順は A6 の探索が全 step 境界順を過大に含む。よって `ρ` が `φ` に到達するなら `match(ρ)` は `φ` を含むモデル経路となり、contrapositive が (ii)。抽象方向（may・scheduler 総探索・検索順の候補化）は「具体辺 ⊆ モデル辺」の形に揃っており、この一方向性が不達側の主張を支える。□
+
+相対性の内容. 結論は「`Runs(W,C)` のうち `S` に整合する実行すべてに経路なし」であって、`S` の誤り（政策変更）と `Δ` の増大（新機能の利用）に対しては相対的である。`Δ≠∅` のときは結論を追跡語彙内の不達に縮退させる（定義 2.3 の注意）。Windows 原本の 5/7 は (i) が帰納エンジンで成立した事例であり、(ii) の前提成立（`Δ=∅` か）は診断表と照合して報告する。
+
+gap: G1・G2・G5・G6（+エンジン A7/G3）。
+
+## 7. 定理 T3（必要条件表示規則の正しさ）
+
+主張. `c` を FROZENVAR の Boolean 条件（例 `run0.fork`）とし、`M_c`・`M_¬c` は同一モデルに `c` の初期条件を両側へ加えたものとする。次が成り立つなら、モデル内で `φ` に到達する初期状態はすべて `c` を満たす。すなわち `c` は有限モデル内の `φ` の必要条件である。
+
+1. `Init(M_c) ≠ ∅` かつ `Init(M_¬c) ≠ ∅`（A8 の probe で確認）
+2. 両検査が完了し `Δ(W)=∅`
+3. `M_c ⊨ ¬AG¬φ`（片側到達）かつ `M_¬c ⊨ AG¬φ`（他側不達）
+
+証明. `c` は FROZENVAR により全経路で不変。よって `Init(M) = Init(M_c) ⊎ Init(M_¬c)` の非交和であり、経路は初期状態を決めれば一意に探索されるから `Reach(φ) ⊆ Reach(M_c) ∪ Reach(M_¬c)`。3 より `Reach(M_¬c) = ∅` であるから `Reach(φ) ⊆ ⟦c⟧`。両側非空の要件は、分割が退化した場合（`c` が唯一の候補値）に「必要条件」が内容を持たなくなることを排除する。□
+
+スコープ. 結論は有限候補集合内の主張である。具体実行への移転は A3 の網羅性（G6）を前提とする追加補題が必要で、非 Boolean 値の「値レベルの必要条件」との区別を表示面でも保つ（semantics.md §「A1〜A5の読取り方」の「どの内容条件でどの property に到達するか」の比較はこれに対応）。両側到達時は十分性のみが示され必要条件は表示しない、片側空・unknown・timeout でも表示しない、という現行規則は定理の前提と 1 対 1 に対応する。
+
+gap: G6（+A8 の probe 正確性は G3 に含む）。
+
+## 8. 由来旗 U の帰納定義と不変条件
+
+定義 8.1（最小不動点）. `U` を以下の規則で閉じる最小集合とする。
+
+- P1（生成）: fork・PR 由来 event の実行で checkout されるファイルは PR 側リポジトリの内容を載せるため `U=true`。default branch 上の信頼済み実行の checkout は `U=false`
+- P2（閉じた契約書込み）: 派生値 `v := f(D)`（D は読んだ値・ファイルの集合）に対し `U(v) = ⋁_{d∈D} U(d)`。**無条件の literal 上書きのみ** `D=∅` として旗を消す。復元 file の値や条件に依存する派生書込みは `D ≠ ∅` として継承する（semantics.md §「Artifact」）
+- P3（共有物中継）: object の旗は保存瞬間の member 旗の snapshot。復元は file 旗を object の旗に設定し、加えて `via_shared` 旗を立てる。同じ object の再取得で存在・内容・由来を選び直さない
+- P4（チャネル）: `echo 'key=value' >> $GITHUB_OUTPUT` の値の旗が `steps.<id>.outputs.<key>` へ乗り、job outputs、needs/env 経由で保持される。その値を download name・cache key・保存 path の選択に使う場合、選択成立条件も旗を継承する
+- P5（利用記録と分離公理）: `U=true` の file を内容として読んだ操作は利用履歴に記録する。**ゲート目的の検査専用読取り（digest 比較・`test -f`・診断表示）は内容利用を成立させない**（A2 の分離、semantics.md §「A1〜A5の読取り方」）。ただし由来旗そのものは P2〜P4 の規則で残る
+
+不変条件 I（旗の健全性）. 任意の到達可能状態・任意の追跡値 `v` について、「`v` が PR 影響の入力に data dependency をもつ」なら `U(v)=true`。
+
+証明方針. 遷移数に関する帰納。step ごと、出力値の依存集合 `D` が契約表の形ごとに列挙済みで、かつ P2 の join 閉包と P3/P4 の中継規則が `D` 全体を覆うことを形ごとに確認する（G2 の lemma 群と共用）。無条件 literal 上書きの行のみが reset を許し、その成立条件（`D` が空であること = 復元 file への依存がないこと）が各行の証明義務となる。反転: `flag off ∧ PR 由来利用` の状態は `AG ¬(…)` の反例として機械検査可能であり、この不変条件は回帰性質として実装できる。
+
+gap: G2（契約形ごとの依存集合列挙）、G5（値と内容候補の等価類対応が `D` の定義に必要）。
+
+## 9. gap 集
+
+| id | 内容 | 依存する主張 |
+|---|---|---|
+| G1 | Action v4 契約の形式文書化（操作ごとの precondition・effect）と実ソースとの対応証明。現状は review 記録 | T1・T2 |
+| G2 | 閉じた契約表（7 類、単位の形で約 20 行）と shell 具体 semantics の一致 lemma。grep の既知候補評価と POSIX ERE の差異を含む | T1・T2・不変条件 I |
+| G3 | NuSMV エンジン意味論依存: `-ctt` tableau 判定、zigzag 帰納規則の soundness、idle 許し・fairness なしの CTL 不変性 | T1・T2・T3（前提 A7） |
+| G4 | IVAR 遷移入力の具體実現可能性表（操作成否・scheduler・object 選択・cache 時計・未知 member）の完全列挙 | T1 の核心 |
+| G5 | finite 内容候補 `other` と真の値域の refinement 関係。digest 条件付き経路の正当化に必要 | T2・不変条件 I |
+| G6 | 網羅性・時点のスコープ宣言の定理化: branch filter 自由文字列、workflow_run の completed 限定、cache version 同値類、A3 の候補網羅 | T2・T3 |
+
+## 10. 差別化の位置づけ
+
+パターン静的解析（Zizmor・CodeQL の actions クエリ）は「YAML の形が危ない集合に属するか」の帰属判定であり、経路の実在性も不達の証明も出力しない。本検証器の主張の構造は、一方向健全性の組になる: 過大近似方向（may 抽象・scheduler 総探索）が T2 により不達に証拠力を与え、同じ過大近似が T1 により反例に実現条件（`Θ(π)` の提示義務）を課す。analytics-agent での Zizmor `cache-poisoning ×3` と不達の不一致は、裁定不能な対立ではなく、「定義域の差を §2 で固定し、不達主張は T2、反例主張は T1 の責任ルールで評価する」という比較の枠組みそのものを要求している。差別化はこの枠組みの説明として書く。

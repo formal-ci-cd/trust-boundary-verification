@@ -41,9 +41,9 @@ def main():
 
     advisories, seen = [], set()
     for page in range(1, args.pages + 1):
-        data, _, status = get(f"{API}/advisories?ecosystem=github_actions&per_page=100&page={page}&type=reviewed")
-        if status != 200 or not isinstance(data, list):
-            print(f"page {page}: HTTP {status} で停止")
+        data, _, status = get(f"{API}/advisories?ecosystem=actions&per_page=100&page={page}")
+        if status != 200 or not isinstance(data, list) or not data:
+            print(f"page {page}: HTTP {status} / 空 / 終了")
             break
         for a in data:
             if a.get("ghsa_id") not in seen:

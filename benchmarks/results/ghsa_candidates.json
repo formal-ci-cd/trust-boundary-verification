@@ -1,0 +1,558 @@
+{
+ "n_total": 64,
+ "n_tier_a": 20,
+ "n_tier_b": 44,
+ "tier_a": [
+  {
+   "ghsa_id": "GHSA-rm8w-w798-g545",
+   "cve": "CVE-2026-123796",
+   "summary": "compose-lint: Incomplete fix for GHSA-jf3h-8jvx-vcrg: a run stopped at the finding limit quotes a secret from a CI-generated `.env`",
+   "severity": "low",
+   "published": "2026-11-10T15:57:22Z",
+   "packages": [
+    "compose-lint",
+    "tmatens/compose-lint"
+   ],
+   "references": [
+    "https://github.com/tmatens/compose-lint/security/advisories/GHSA-rm8w-w798-g545",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-123796",
+    "https://github.com/tmatens/compose-lint/pull/978",
+    "https://github.com/tmatens/compose-lint/commit/31ec460399e06e98aa0d1cc578368a1960a8a0b3",
+    "https://github.com/tmatens/compose-lint/releases/tag/v0.33.0",
+    "https://github.com/advisories/GHSA-rm8w-w798-g545"
+   ],
+   "url": "https://github.com/advisories/GHSA-rm8w-w798-g545"
+  },
+  {
+   "ghsa_id": "GHSA-jf3h-8jvx-vcrg",
+   "cve": "CVE-2026-123372",
+   "summary": "compose-lint: A pull request can make compose-lint quote a secret from a CI-generated `.env` into its findings",
+   "severity": "low",
+   "published": "2026-11-10T15:57:05Z",
+   "packages": [
+    "compose-lint",
+    "tmatens/compose-lint"
+   ],
+   "references": [
+    "https://github.com/tmatens/compose-lint/security/advisories/GHSA-jf3h-8jvx-vcrg",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-123372",
+    "https://github.com/tmatens/compose-lint/pull/944",
+    "https://github.com/tmatens/compose-lint/commit/977da9724789264c2662afe47f79220e915442c2",
+    "https://github.com/tmatens/compose-lint/releases/tag/v0.32.0",
+    "https://github.com/advisories/GHSA-jf3h-8jvx-vcrg"
+   ],
+   "url": "https://github.com/advisories/GHSA-jf3h-8jvx-vcrg"
+  },
+  {
+   "ghsa_id": "GHSA-6f4g-xm8v-pgv6",
+   "cve": "CVE-2026-123369",
+   "summary": "compose-lint: Compose file text can issue GitHub Actions workflow commands through the compose-lint Action",
+   "severity": "medium",
+   "published": "2026-11-10T15:56:59Z",
+   "packages": [
+    "tmatens/compose-lint",
+    "compose-lint"
+   ],
+   "references": [
+    "https://github.com/tmatens/compose-lint/security/advisories/GHSA-6f4g-xm8v-pgv6",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-123369",
+    "https://github.com/tmatens/compose-lint/pull/918",
+    "https://github.com/tmatens/compose-lint/commit/672bd11145621f787c295fb11f3a859cdec1b38d",
+    "https://github.com/tmatens/compose-lint/releases/tag/v0.31.0",
+    "https://github.com/advisories/GHSA-6f4g-xm8v-pgv6"
+   ],
+   "url": "https://github.com/advisories/GHSA-6f4g-xm8v-pgv6"
+  },
+  {
+   "ghsa_id": "GHSA-6wcv-rj3c-mhv3",
+   "cve": "CVE-2026-123368",
+   "summary": "compose-lint: .env read through a symlink outside the project can expose the CI job's environment",
+   "severity": "low",
+   "published": "2026-11-10T15:56:56Z",
+   "packages": [
+    "compose-lint",
+    "tmatens/compose-lint"
+   ],
+   "references": [
+    "https://github.com/tmatens/compose-lint/security/advisories/GHSA-6wcv-rj3c-mhv3",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-123368",
+    "https://github.com/tmatens/compose-lint/pull/917",
+    "https://github.com/tmatens/compose-lint/commit/c43204ad4dab11d54e20574a52bc4e5835246ca5",
+    "https://github.com/tmatens/compose-lint/releases/tag/v0.31.0",
+    "https://github.com/advisories/GHSA-6wcv-rj3c-mhv3"
+   ],
+   "url": "https://github.com/advisories/GHSA-6wcv-rj3c-mhv3"
+  },
+  {
+   "ghsa_id": "GHSA-jj69-4grx-fqj5",
+   "cve": null,
+   "summary": "Duplicate Advisory: Gemini CLI: Remote Code Execution via workspace trust and tool allowlisting bypasses",
+   "severity": "critical",
+   "published": "2026-06-24T15:31:46Z",
+   "packages": [
+    "google-github-actions/run-gemini-cli"
+   ],
+   "references": [
+    "https://github.com/google-github-actions/run-gemini-cli/security/advisories/GHSA-wpqr-6v78-jr5g",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-12537",
+    "https://github.com/advisories/GHSA-jj69-4grx-fqj5"
+   ],
+   "url": "https://github.com/advisories/GHSA-jj69-4grx-fqj5"
+  },
+  {
+   "ghsa_id": "GHSA-8q5r-mmjf-575q",
+   "cve": "CVE-2026-47751",
+   "summary": "Claude Code Action: Malicious MCP Server Configuration in PRs Enables Remote Code Execution and Secret Exfiltration",
+   "severity": "medium",
+   "published": "2026-06-10T19:33:48Z",
+   "packages": [
+    "anthropics/claude-code-action"
+   ],
+   "references": [
+    "https://github.com/anthropics/claude-code-action/security/advisories/GHSA-8q5r-mmjf-575q",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-47751",
+    "https://github.com/anthropics/claude-code-action/pull/1066",
+    "https://github.com/anthropics/claude-code-action/commit/9ddce40de8c1ab71fb6303a125fdad0968dc1312",
+    "https://github.com/anthropics/claude-code-action/releases/tag/v1.0.74",
+    "https://github.com/advisories/GHSA-8q5r-mmjf-575q"
+   ],
+   "url": "https://github.com/advisories/GHSA-8q5r-mmjf-575q"
+  },
+  {
+   "ghsa_id": "GHSA-pqwm-q9pv-ph8r",
+   "cve": "CVE-2026-46420",
+   "summary": "Setup PHP: Command Injection in Repository-Derived PHP Version Resolution",
+   "severity": "medium",
+   "published": "2026-05-20T15:31:52Z",
+   "packages": [
+    "shivammathur/setup-php"
+   ],
+   "references": [
+    "https://github.com/shivammathur/setup-php/security/advisories/GHSA-pqwm-q9pv-ph8r",
+    "https://github.com/shivammathur/setup-php/commit/eeef37e059fb5368a5bc8ed8ce45ff54bd39b80b",
+    "https://github.com/advisories/GHSA-pqwm-q9pv-ph8r"
+   ],
+   "url": "https://github.com/advisories/GHSA-pqwm-q9pv-ph8r"
+  },
+  {
+   "ghsa_id": "GHSA-6p2j-742g-835f",
+   "cve": null,
+   "summary": "actions-mkdocs: Command Injection via issue title in internal GitHub Actions workflow",
+   "severity": "medium",
+   "published": "2026-04-04T06:03:06Z",
+   "packages": [
+    "Tiryoh/actions-mkdocs"
+   ],
+   "references": [
+    "https://github.com/Tiryoh/actions-mkdocs/security/advisories/GHSA-6p2j-742g-835f",
+    "https://github.com/advisories/GHSA-6p2j-742g-835f"
+   ],
+   "url": "https://github.com/advisories/GHSA-6p2j-742g-835f"
+  },
+  {
+   "ghsa_id": "GHSA-69fq-xp46-6x23",
+   "cve": "CVE-2026-33634",
+   "summary": "Trivy ecosystem supply chain was briefly compromised",
+   "severity": "critical",
+   "published": "2026-03-24T17:53:12Z",
+   "packages": [
+    "github.com/aquasecurity/trivy",
+    "aquasecurity/trivy-action",
+    "aquasecurity/setup-trivy"
+   ],
+   "references": [
+    "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-33634",
+    "https://github.com/aquasecurity/trivy/discussions/10425",
+    "https://github.com/BerriAI/litellm/issues/24518",
+    "https://github.com/BerriAI/litellm/issues/24518#issuecomment-4127436387",
+    "https://docs.litellm.ai/blog/security-update-march-2026",
+    "https://futuresearch.ai/blog/litellm-pypi-supply-chain-attack",
+    "https://github.com/pypa/advisory-database/tree/main/vulns/litellm/PYSEC-2026-2.yaml",
+    "https://inspector.pypi.io/project/litellm/1.82.7/packages/79/5f/b6998d42c6ccd32d36e12661f2734602e72a576d52a51f4245aef0b20b4d/litellm-1.82.7-py3-none-any.whl/litellm/proxy/proxy_server.py#line.130",
+    "https://inspector.pypi.io/project/litellm/1.82.8/packages/f6/2c/731b614e6cee0bca1e010a36fd381fba69ee836fe3cb6753ba23ef2b9601/litellm-1.82.8.tar.gz/litellm-1.82.8/litellm_init.pth#line.1",
+    "https://rosesecurity.dev/2026/03/20/typosquatting-trivy.html",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-33634",
+    "https://www.microsoft.com/en-us/security/blog/2026/03/24/detecting-investigating-defending-against-trivy-supply-chain-compromise",
+    "https://www.wiz.io/blog/teampcp-attack-kics-github-action",
+    "https://github.com/team-telnyx/telnyx-python/security/advisories/GHSA-955r-262c-33jc",
+    "https://github.com/advisories/GHSA-69fq-xp46-6x23"
+   ],
+   "url": "https://github.com/advisories/GHSA-69fq-xp46-6x23"
+  },
+  {
+   "ghsa_id": "GHSA-f67f-hcr6-94mf",
+   "cve": null,
+   "summary": "Zen-AI-Pentest has Shell Injection via untrusted issue title in ZenClaw Discord Integration workflow",
+   "severity": "critical",
+   "published": "2026-03-20T21:47:37Z",
+   "packages": [
+    "SHAdd0WTAka/Zen-Ai-Pentest"
+   ],
+   "references": [
+    "https://github.com/SHAdd0WTAka/Zen-Ai-Pentest/security/advisories/GHSA-f67f-hcr6-94mf",
+    "https://github.com/SHAdd0WTAka/Zen-Ai-Pentest/commit/26c4e07df780f11b7e901ad2d88b3dc5ce8a1aca",
+    "https://github.com/advisories/GHSA-f67f-hcr6-94mf"
+   ],
+   "url": "https://github.com/advisories/GHSA-f67f-hcr6-94mf"
+  },
+  {
+   "ghsa_id": "GHSA-f8q5-h5qh-33mh",
+   "cve": "CVE-2026-31976",
+   "summary": "xygeni-action v5 tag poisoned with C2 backdoor",
+   "severity": "critical",
+   "published": "2026-03-11T22:18:44Z",
+   "packages": [
+    "xygeni/xygeni-action"
+   ],
+   "references": [
+    "https://github.com/xygeni/xygeni-action/security/advisories/GHSA-f8q5-h5qh-33mh",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-31976",
+    "https://github.com/xygeni/xygeni-action/issues/54",
+    "https://github.com/advisories/GHSA-f8q5-h5qh-33mh"
+   ],
+   "url": "https://github.com/advisories/GHSA-f8q5-h5qh-33mh"
+  },
+  {
+   "ghsa_id": "GHSA-x6gv-2rvh-qmp6",
+   "cve": null,
+   "summary": "m00nl1ght-dev/steam-workshop-deploy: Exposure of Version-Control Repository to an Unauthorized Control Sphere and Insufficiently Protected Credentials",
+   "severity": "critical",
+   "published": "2025-08-13T23:03:26Z",
+   "packages": [
+    "m00nl1ght-dev/steam-workshop-deploy",
+    "BoldestDungeon/steam-workshop-deploy"
+   ],
+   "references": [
+    "https://github.com/BoldestDungeon/steam-workshop-deploy/security/advisories/GHSA-x6gv-2rvh-qmp6",
+    "https://github.com/BoldestDungeon/steam-workshop-deploy/commit/0ba85729da32108e1cc498d1b3d6760857b5c04d",
+    "https://github.com/BoldestDungeon/steam-workshop-deploy/releases/tag/V2.0.0",
+    "https://github.com/m00nl1ght-dev/steam-workshop-deploy/releases/tag/v4",
+    "https://github.com/m00nl1ght-dev/steam-workshop-deploy/commit/913f0844e2153d798189397036918f4ceb0911e0",
+    "https://github.com/advisories/GHSA-x6gv-2rvh-qmp6"
+   ],
+   "url": "https://github.com/advisories/GHSA-x6gv-2rvh-qmp6"
+  },
+  {
+   "ghsa_id": "GHSA-phf6-hm3h-x8qp",
+   "cve": null,
+   "summary": "Cromwell GitHub Actions Secrets exfiltration via `Issue_comment`",
+   "severity": "critical",
+   "published": "2025-05-28T14:54:20Z",
+   "packages": [
+    "broadinstitute/cromwell"
+   ],
+   "references": [
+    "https://github.com/broadinstitute/cromwell/security/advisories/GHSA-phf6-hm3h-x8qp",
+    "https://github.com/broadinstitute/cromwell/commit/dc2c26abd31149e296f73ce4e43a36c0c0317b0d",
+    "https://github.com/advisories/GHSA-phf6-hm3h-x8qp"
+   ],
+   "url": "https://github.com/advisories/GHSA-phf6-hm3h-x8qp"
+  },
+  {
+   "ghsa_id": "GHSA-mxr3-8whj-j74r",
+   "cve": "CVE-2025-32955",
+   "summary": "Harden-Runner allows evasion of 'disable-sudo' policy",
+   "severity": "medium",
+   "published": "2025-04-22T01:07:03Z",
+   "packages": [
+    "step-security/harden-runner"
+   ],
+   "references": [
+    "https://github.com/step-security/harden-runner/security/advisories/GHSA-mxr3-8whj-j74r",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32955",
+    "https://github.com/step-security/harden-runner/commit/0634a2670c59f64b4a01f0f96f84700a4088b9f0",
+    "https://github.com/step-security/harden-runner/releases/tag/v2.12.0",
+    "https://github.com/advisories/GHSA-mxr3-8whj-j74r"
+   ],
+   "url": "https://github.com/advisories/GHSA-mxr3-8whj-j74r"
+  },
+  {
+   "ghsa_id": "GHSA-26wh-cc3r-w6pj",
+   "cve": "CVE-2025-31479",
+   "summary": "canonical/get-workflow-version-action can leak a partial GITHUB_TOKEN in exception output",
+   "severity": "high",
+   "published": "2025-04-02T22:36:03Z",
+   "packages": [
+    "canonical/get-workflow-version-action"
+   ],
+   "references": [
+    "https://github.com/canonical/get-workflow-version-action/security/advisories/GHSA-26wh-cc3r-w6pj",
+    "https://github.com/canonical/get-workflow-version-action/issues/2",
+    "https://github.com/canonical/get-workflow-version-action/commit/88281a62e96e1c0ef4df30352ae0668a9f3e3369",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-31479",
+    "https://github.com/advisories/GHSA-26wh-cc3r-w6pj"
+   ],
+   "url": "https://github.com/advisories/GHSA-26wh-cc3r-w6pj"
+  },
+  {
+   "ghsa_id": "GHSA-vqf5-2xx6-9wfm",
+   "cve": "CVE-2025-24362",
+   "summary": "GitHub PAT written to debug artifacts",
+   "severity": "high",
+   "published": "2025-01-24T18:44:55Z",
+   "packages": [
+    "github/codeql-action",
+    "github/codeql-action"
+   ],
+   "references": [
+    "https://github.com/github/codeql-action/security/advisories/GHSA-vqf5-2xx6-9wfm",
+    "https://github.com/github/codeql-cli-binaries/security/advisories/GHSA-gqh3-9prg-j95m",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-24362",
+    "https://github.com/github/codeql-action/pull/1074",
+    "https://github.com/github/codeql-action/pull/2482",
+    "https://github.com/github/codeql-action/commit/519de26711ecad48bde264c51e414658a82ef3fa",
+    "https://docs.github.com/en/code-security/code-scanning/troubleshooting-code-scanning/logs-not-detailed-enough",
+    "https://news.ycombinator.com/item?id=43527044",
+    "https://www.praetorian.com/blog/codeqleaked-public-secrets-exposure-leads-to-supply-chain-attack-on-github-codeql",
+    "https://github.com/advisories/GHSA-vqf5-2xx6-9wfm"
+   ],
+   "url": "https://github.com/advisories/GHSA-vqf5-2xx6-9wfm"
+  },
+  {
+   "ghsa_id": "GHSA-5xr6-xhww-33m4",
+   "cve": null,
+   "summary": "Artifact poisoning vulnerability in action-download-artifact v5 and earlier",
+   "severity": "high",
+   "published": "2024-11-25T15:26:43Z",
+   "packages": [
+    "dawidd6/action-download-artifact"
+   ],
+   "references": [
+    "https://github.com/dawidd6/action-download-artifact/security/advisories/GHSA-5xr6-xhww-33m4",
+    "https://github.com/dawidd6/action-download-artifact/commit/bf251b5aa9c2f7eeb574a96ee720e24f801b7c11",
+    "https://www.legitsecurity.com/blog/artifact-poisoning-vulnerability-discovered-in-rust",
+    "https://github.com/advisories/GHSA-5xr6-xhww-33m4"
+   ],
+   "url": "https://github.com/advisories/GHSA-5xr6-xhww-33m4"
+  },
+  {
+   "ghsa_id": "GHSA-cxww-7g56-2vh6",
+   "cve": null,
+   "summary": "@actions/download-artifact has an Arbitrary File Write via artifact extraction",
+   "severity": "high",
+   "published": "2024-09-03T20:55:34Z",
+   "packages": [
+    "actions/download-artifact"
+   ],
+   "references": [
+    "https://github.com/actions/download-artifact/security/advisories/GHSA-cxww-7g56-2vh6",
+    "https://github.com/advisories/GHSA-6q32-hq47-5qq3",
+    "https://snyk.io/research/zip-slip-vulnerability",
+    "https://github.com/actions/download-artifact/releases/tag/v4.1.3",
+    "https://github.com/advisories/GHSA-cxww-7g56-2vh6"
+   ],
+   "url": "https://github.com/advisories/GHSA-cxww-7g56-2vh6"
+  },
+  {
+   "ghsa_id": "GHSA-hw6r-g8gj-2987",
+   "cve": null,
+   "summary": "Actions expression injection in `filter-test-configs` (`GHSL-2023-181`)",
+   "severity": "medium",
+   "published": "2023-08-30T20:47:13Z",
+   "packages": [
+    "https://github.com/pytorch/pytorch/.github/actions/filter-test-configs"
+   ],
+   "references": [
+    "https://github.com/pytorch/pytorch/security/advisories/GHSA-hw6r-g8gj-2987",
+    "https://github.com/advisories/GHSA-hw6r-g8gj-2987"
+   ],
+   "url": "https://github.com/advisories/GHSA-hw6r-g8gj-2987"
+  },
+  {
+   "ghsa_id": "GHSA-h3qr-39j9-4r5v",
+   "cve": "CVE-2023-30853",
+   "summary": "Data written to GitHub Actions Cache may expose secrets",
+   "severity": "high",
+   "published": "2023-05-01T13:42:44Z",
+   "packages": [
+    "gradle/gradle-build-action"
+   ],
+   "references": [
+    "https://github.com/gradle/gradle-build-action/security/advisories/GHSA-h3qr-39j9-4r5v",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-30853",
+    "https://github.com/gradle/gradle-build-action/releases/tag/v2.4.2",
+    "https://github.com/advisories/GHSA-h3qr-39j9-4r5v"
+   ],
+   "url": "https://github.com/advisories/GHSA-h3qr-39j9-4r5v"
+  }
+ ],
+ "tier_b_summaries": [
+  {
+   "ghsa_id": "GHSA-xcf7-88g6-7xr8",
+   "summary": " compose-lint: Workflow command injection through SARIF-directory errors triggered by pull request symlinks "
+  },
+  {
+   "ghsa_id": "GHSA-whr6-fgpq-fpv9",
+   "summary": "compose-lint: A committed symlink makes compose-lint quote a file from outside the project into its output"
+  },
+  {
+   "ghsa_id": "GHSA-88f4-frh5-gmcr",
+   "summary": "compose-lint: A `.compose-lint.yml` symlinked outside the project is read, and a parse error quotes part of the target"
+  },
+  {
+   "ghsa_id": "GHSA-5xjx-3w67-w9x9",
+   "summary": "pypi-publish action revocation of CA in the chain that Sigstore uses in Trusted Publishing and Digital Attestations for PyPI"
+  },
+  {
+   "ghsa_id": "GHSA-2qvg-qr73-mqxp",
+   "summary": "conflibot vulnerable to command injection via crafted pull request branch names under pull_request_target"
+  },
+  {
+   "ghsa_id": "GHSA-c3xh-98xp-6qhf",
+   "summary": "githubtoplanguages: Command Injection via Issue Title in Discord Notification Workflow"
+  },
+  {
+   "ghsa_id": "GHSA-5wxr-w449-57cm",
+   "summary": "Setup PHP: GitHub tokens configured by setup-php may be exposed through pinned affected Composer versions"
+  },
+  {
+   "ghsa_id": "GHSA-wpqr-6v78-jr5g",
+   "summary": "Gemini CLI: Remote Code Execution via workspace trust and tool allowlisting bypasses"
+  },
+  {
+   "ghsa_id": "GHSA-r4fj-r33x-8v88",
+   "summary": "wenxian: Command Injection in GitHub Actions Workflow via `issue_comment.body` "
+  },
+  {
+   "ghsa_id": "GHSA-46g3-37rh-v698",
+   "summary": "Egress Policy Bypass via DNS over HTTPS (DoH) in Harden-Runner (Community Tier)"
+  },
+  {
+   "ghsa_id": "GHSA-g699-3x6g-wm3g",
+   "summary": "Egress Policy Bypass via DNS over TCP in Harden-Runner (Community Tier)"
+  },
+  {
+   "ghsa_id": "GHSA-v53h-f6m7-xcgm",
+   "summary": "Black's vulnerable version parsing leads to RCE in GitHub Action"
+  },
+  {
+   "ghsa_id": "GHSA-9p44-j4g5-cfx5",
+   "summary": "Trivy Action has a script injection via sourced env file in composite action"
+  },
+  {
+   "ghsa_id": "GHSA-r79c-pqj3-577x",
+   "summary": "Super-linter is vulnerable to command injection via crafted filenames in Super-linter Action"
+  },
+  {
+   "ghsa_id": "GHSA-cpmj-h4f6-r6pq",
+   "summary": "Harden-Runner: Bypassing Logging of Outbound Connections Using sendto, sendmsg, and sendmmsg in Harden-Runner (Community Tier)"
+  },
+  {
+   "ghsa_id": "GHSA-pwf7-47c3-mfhx",
+   "summary": "j178/prek-action vulnerable to arbitrary code injection in composite action"
+  },
+  {
+   "ghsa_id": "GHSA-5xq9-5g24-4g6f",
+   "summary": "Argument injection vulnerability in SonarQube Scan Action"
+  },
+  {
+   "ghsa_id": "GHSA-vxmw-7h4f-hqxh",
+   "summary": "PyPI publish GitHub Action vulnerable to injectable expression expansions in action steps"
+  },
+  {
+   "ghsa_id": "GHSA-f79p-9c5r-xg88",
+   "summary": "Command Injection via sonarqube-scan-action GitHub Action"
+  },
+  {
+   "ghsa_id": "GHSA-65rg-554r-9j5x",
+   "summary": "lychee link checking action affected by arbitrary code injection in composite action"
+  },
+  {
+   "ghsa_id": "GHSA-gq52-6phf-x2r6",
+   "summary": "tj-actions/branch-names has a Command Injection Vulnerability"
+  },
+  {
+   "ghsa_id": "GHSA-c5qx-p38x-qf5w",
+   "summary": "RageAgainstThePixel/setup-steamcmd leaked authentication token in job output logs"
+  },
+  {
+   "ghsa_id": "GHSA-mj96-mh85-r574",
+   "summary": "buildalon/setup-steamcmd leaked authentication token in job output logs"
+  },
+  {
+   "ghsa_id": "GHSA-m32f-fjw2-37v3",
+   "summary": "Bullfrog's DNS over TCP bypasses domain filtering"
+  },
+  {
+   "ghsa_id": "GHSA-2487-9f55-2vg9",
+   "summary": "OZI-Project/ozi-publish Code Injection vulnerability"
+  },
+  {
+   "ghsa_id": "GHSA-qmg3-hpqr-gqvc",
+   "summary": "Multiple Reviewdog actions were compromised during a specific time period"
+  },
+  {
+   "ghsa_id": "GHSA-mrrh-fwg8-r2c3",
+   "summary": "tj-actions changed-files through 45.0.7 allows remote attackers to discover secrets by reading actions logs."
+  },
+  {
+   "ghsa_id": "GHSA-g85v-wf27-67xc",
+   "summary": "Harden-Runner has a command injection weaknesses in `setup.ts` and `arc-runner.ts`"
+  },
+  {
+   "ghsa_id": "GHSA-7x29-qqmq-v6qc",
+   "summary": "GitHub Actions Script Injection in `ultralytics/actions`"
+  },
+  {
+   "ghsa_id": "GHSA-xj87-mqvh-88w2",
+   "summary": "fish-shop/syntax-check Improper Neutralization of Delimiters"
+  },
+  {
+   "ghsa_id": "GHSA-7f32-hm4h-w77q",
+   "summary": "github-slug-action use of `set-env` Runner commands which are processed via stdout"
+  },
+  {
+   "ghsa_id": "GHSA-ghm2-rq8q-wrhc",
+   "summary": "Potential Actions command injection in output filenames (GHSL-2023-275)"
+  },
+  {
+   "ghsa_id": "GHSA-mcph-m25j-8j63",
+   "summary": "tj-actions/changed-files has Potential Actions command injection in output filenames (GHSL-2023-271)"
+  },
+  {
+   "ghsa_id": "GHSA-99jg-r3f4-rpxj",
+   "summary": "memory overflow vulnerability in OpenEXR-viewer"
+  },
+  {
+   "ghsa_id": "GHSA-8v8w-v8xg-79rf",
+   "summary": "tj-actions/branch-names's Improper Sanitization of Branch Name Leads to Arbitrary Code Injection"
+  },
+  {
+   "ghsa_id": "GHSA-rg3q-prf8-qxmp",
+   "summary": "Arbitrary command injection in embano1/wip "
+  },
+  {
+   "ghsa_id": "GHSA-6q4m-7476-932w",
+   "summary": "github-slug-action vulnerable to arbitrary code execution"
+  },
+  {
+   "ghsa_id": "GHSA-p756-rfxh-x63h",
+   "summary": "Azure/setup-kubectl: Escalation of privilege vulnerability for v3 and lower"
+  },
+  {
+   "ghsa_id": "GHSA-2c6m-6gqh-6qg3",
+   "summary": "Docker Command Escaping in the GitHub Actions Runner"
+  },
+  {
+   "ghsa_id": "GHSA-f9qj-7gh3-mhj4",
+   "summary": "run-terraform allows for RCE via terraform plan"
+  },
+  {
+   "ghsa_id": "GHSA-4xqx-pqpj-9fqw",
+   "summary": "gajira-create GitHub action vulnerable to arbitrary code execution"
+  },
+  {
+   "ghsa_id": "GHSA-634p-93h9-92vh",
+   "summary": "ghas-to-csv vulnerable to Improper Neutralization of Formula Elements in a CSV File"
+  },
+  {
+   "ghsa_id": "GHSA-g86g-chm8-7r2p",
+   "summary": "check-spelling workflow vulnerable to token leakage via symlink attack"
+  },
+  {
+   "ghsa_id": "GHSA-4mgv-m5cm-f9h7",
+   "summary": "Vault GitHub Action did not correctly mask multi-line secrets in output"
+  }
+ ]
+}

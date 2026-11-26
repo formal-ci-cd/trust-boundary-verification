@@ -1,0 +1,21 @@
+ghsa	class	severity	repo	commit	files	package	label	note
+GHSA-rm8w-w798-g545	A	low				tmatens/compose-lint	compose-lint: Incomplete fix for GHSA-jf3h-8jvx-vcrg: a run stopped at the finding limit quotes a secret from a CI-generated `.env`	workflow YAML修正なし（action実装級）
+GHSA-jf3h-8jvx-vcrg	A	low				tmatens/compose-lint	compose-lint: A pull request can make compose-lint quote a secret from a CI-generated `.env` into its findings	workflow YAML修正なし（action実装級）
+GHSA-6f4g-xm8v-pgv6	A	medium				tmatens/compose-lint	compose-lint: Compose file text can issue GitHub Actions workflow commands through the compose-lint Action	workflow YAML修正なし（action実装級）
+GHSA-6wcv-rj3c-mhv3	A	low				tmatens/compose-lint	compose-lint: .env read through a symlink outside the project can expose the CI job's environment	workflow YAML修正なし（action実装級）
+GHSA-jj69-4grx-fqj5	A	critical				google-github-actions/run-gemini-cli	Duplicate Advisory: Gemini CLI: Remote Code Execution via workspace trust and tool allowlisting bypasses	workflow YAML修正なし（action実装級）
+GHSA-8q5r-mmjf-575q	A	medium				anthropics/claude-code-action	Claude Code Action: Malicious MCP Server Configuration in PRs Enables Remote Code Execution and Secret Exfiltration	workflow YAML修正なし（action実装級）
+GHSA-pqwm-q9pv-ph8r	A	medium				shivammathur/setup-php	Setup PHP: Command Injection in Repository-Derived PHP Version Resolution	workflow YAML修正なし（action実装級）
+GHSA-6p2j-742g-835f	A	medium				Tiryoh/actions-mkdocs	actions-mkdocs: Command Injection via issue title in internal GitHub Actions workflow	workflow YAML修正なし（action実装級）
+GHSA-69fq-xp46-6x23	A	critical				github.com/aquasecurity/trivy	Trivy ecosystem supply chain was briefly compromised	workflow YAML修正なし（action実装級）
+GHSA-f67f-hcr6-94mf	W	critical	SHAdd0WTAka/Zen-Ai-Pentest	26c4e07df780f11b7e901ad2d88b3dc5ce8a1aca	['pre/dependabot-auto-merge.yml', 'post/dependabot-auto-merge.yml', 'pre/telegram-notifications.yml', 'post/telegram-notifications.yml', 'pre/zenclaw-discord.yml', 'post/zenclaw-discord.yml']		Zen-AI-Pentest has Shell Injection via untrusted issue title in ZenClaw Discord Integration workflow	
+GHSA-f8q5-h5qh-33mh	A	critical				xygeni/xygeni-action	xygeni-action v5 tag poisoned with C2 backdoor	workflow YAML修正なし（action実装級）
+GHSA-x6gv-2rvh-qmp6	A	critical				m00nl1ght-dev/steam-workshop-deploy	m00nl1ght-dev/steam-workshop-deploy: Exposure of Version-Control Repository to an Unauthorized Control Sphere and Insufficiently Protected Credentials	workflow YAML修正なし（action実装級）
+GHSA-phf6-hm3h-x8qp	W	critical	broadinstitute/cromwell	dc2c26abd31149e296f73ce4e43a36c0c0317b0d	['pre/scalafmt-fix.yml']		Cromwell GitHub Actions Secrets exfiltration via `Issue_comment`	
+GHSA-mxr3-8whj-j74r	A	medium				step-security/harden-runner	Harden-Runner allows evasion of 'disable-sudo' policy	workflow YAML修正なし（action実装級）
+GHSA-26wh-cc3r-w6pj	A	high				canonical/get-workflow-version-action	canonical/get-workflow-version-action can leak a partial GITHUB_TOKEN in exception output	workflow YAML修正なし（action実装級）
+GHSA-vqf5-2xx6-9wfm	A	high				github/codeql-action	GitHub PAT written to debug artifacts	workflow YAML修正なし（action実装級）
+GHSA-5xr6-xhww-33m4	A	high				dawidd6/action-download-artifact	Artifact poisoning vulnerability in action-download-artifact v5 and earlier	workflow YAML修正なし（action実装級）
+GHSA-cxww-7g56-2vh6	A	high				actions/download-artifact	@actions/download-artifact has an Arbitrary File Write via artifact extraction	workflow YAML修正なし（action実装級）
+GHSA-hw6r-g8gj-2987	A	medium				https://github.com/pytorch/pytorch/.github/actions/filter-test-configs	Actions expression injection in `filter-test-configs` (`GHSL-2023-181`)	workflow YAML修正なし（action実装級）
+GHSA-h3qr-39j9-4r5v	A	high				gradle/gradle-build-action	Data written to GitHub Actions Cache may expose secrets	workflow YAML修正なし（action実装級）

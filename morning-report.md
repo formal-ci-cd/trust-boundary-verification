@@ -18,7 +18,7 @@
 
 ## 稼働中（朝に確認）
 
-- **リモート フル CTL**: Windows 原本、上限 96 GiB・実質タイムアウトなし。見届けジョブ `bash-d28c06acfba242ae`。結果は `outputs/rust/windows-remote-ctl-*.{json,log}` に自動回収される
+- **リモート フル CTL**: Windows 原本、上限 96 GiB・実質タイムアウトなし。**01:38 に経路バグ（ホスト側リダイレクト先をコンテナパスで書いていた）を修正して実起動確認済み**（`win-ctl/run.log` 成長中・CPU pinned）。見届けはローカル `bash-d28c06acfba242ae`、結果は `outputs/rust/windows-remote-ctl-*.{json,log}` に自動回収
 - **リモート 変異コーパス検証**（x86_64 原生・12 GiB/4core）: 5 構成。`iisec-ml:/mnt/1ssd/ito/tbv/mut-results/` に DONE ファイルで完了合図
 - **リモート OSS 4 構成検証**（16 GiB/4core、5100 秒上限）: analytics 単独・**analytics 全 5 workflow（Q6 裁定実験）**・unity mac/windows 単独。`iisec-ml:/mnt/1ssd/ito/tbv/oss-results/` に DONE
 - ローカル 840 秒再検証: analytics 単独（`bash-600e0a20970b4969`）— 下記の遅化仮説の判定用

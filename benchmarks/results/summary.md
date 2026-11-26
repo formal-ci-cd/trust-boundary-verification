@@ -1,5 +1,7 @@
 # Zizmor・CodeQL・本検証器 の検出比較
 
+> 注: 本検証器列の一部は 11/24 イメージ・バイナリ（legacy）での計測を含む。HEAD 再実行（2026-11-27 03:30 以降）が届き次第差し替え。来歴は `morning-report.md` 第2訂正参照。
+
 | 構成 | 本検証器 | Zizmor | CodeQL |
 |---|---|---|---|
 | BASE-publish-alone | CTL不決/BMC: 到達1・不達証明6 | 検出なし | actions/missing-workflow-permissions×2 |

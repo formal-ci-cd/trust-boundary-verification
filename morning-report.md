@@ -40,6 +40,13 @@
 3. **「ローカル遅化」説は誤診でした（03:30 訂正）**: 同一環境・同一リモートで、昨日 16:44 ビルドの analytics モデル（52 KB）CTL が **1.3 秒完走**、現 HEAD の同一 YAML からのモデル（53 KB）CTL は **600・150・5100 秒すべてタイムアウト**（原生 x86_64・BMC は k=19 で秒速閉局）。差分は unknown-local 効果の**ステップ粒度化リファイン**（旧: job あたり write/may_read 各 1、新: job×step で各 3 値選択。`diff` 実測: 3+3 変数 → 10+10 変数）。各ステップ選択が自由入力として TRANS に効くため CTL 不動点の状態空間が組合せ爆発。Docker Desktop の設定確認は不要。帰結: (a) 深夜の 840 秒失敗は遅化でなく正当なモデルコスト、(b) **CTL 単独では実用破綻、zigzag BMC が主判定**という方法論がデータ付きで確立、(c) エンジニアリング改善余地あり — ステップ選択の初期凍結化または該当 pc 外での定数化で CTL が戻る可能性（次の作業候補）
 4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
+## 深夜後半の追記（01:45–02:05）
+
+1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）
+2. **リモート 3 レーン健全稼働を確認**（CTL 96 GiB / oss4 / mut。`docker ps` の Image 列で照合 — Command 列 grep は偽阴性になる）
+3. **予期しない発見: 変異モデルの CTL が重い**。BASE-publish-alone（53 KB モデル）がリモート原生 x86_64 でも 25 分超。原因の候補は unknown-local の非決定性による CTL 不動点の状態空間拡大。**保険として BMC レーンを追加展開**（`run_mut_bmc.sh`、zigzag k=40、7 性質の per-bound 判定 + コンパイル済みモデルを `mut-bmc/` に保存）。CTL 不達でも BMC で部分裁定が出る二重化
+4. **自己検証ループが設計欠陥を検出した（02:10 頃）**: BMC 最初の実行で POS-reroute-unity の `transfer` が不達。原因はコーパス側のキー不一致 — 中継workflowは `unity-cache-shared-v1` で保存していたが、実 unity-mac の restore は `Library-v2-<matrix…>`（restore-keys なしの完全一致設計）。**当初の POS は経路が実在しなかった**。中継の保存キーを mac の matrix 実値 1 組合せに修正して再生成・再実行中（コミット `0ac01c4`）。併走する発見として、NEG-keymismatch の当初ラベル（transfer=reachable）は run 跨ぎ自己循環（run N save→run N+1 restore）を想定したもので、単一 run 断片では成立しない。ラベル訂正 + 理論稿に gap **G7（run 反復の時間軸展开）** を追加、verification-scope.md のスコープ外 6 項に明記
+
 ## 事故と再走（02:44 記録）
 
 - mut-bmc の v3 再展開で自爆2件: (1) 再実行前に `*.smv` を消さなかったため、コンパイラの出力先上書き拒否で 5 構成とも `compile-failed`。(2) v2 レーンを殺さずに再展開したため、書きかけの probe.log をクリーンアップで削除し失った。修正: スクリプトに `rm -f $id.smv` を追加、全削除後に単一レーンで再出発（02:5x〜）。教訓: レーン再展開は「プロセス確認→全成果物削除→単一起動」、上書き拒否は安全装置として正しい
@@ -55,15 +62,10 @@
 - 対応中: リポジトリを iisec-ml へ rsync、原生ビルド（HEAD 322a56f）を再取得し、analytics 単独 CTL（1.3 秒期待の sanity）、Q6 full、変異 BMC、Windows CTL を **HEAD 意味論で再実行**。古い数値は legacy としてラベルを付け直す
 - 教訓（運用）: レーン起動時にバイナリ来歴（`sha256 + git rev`）を結果 JSON に記録する。イメージのデフォルトバイナリを信用しない
 
-## 深夜後半の追記（01:45–02:05）
-
-1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）
-2. **リモート 3 レーン健全稼働を確認**（CTL 96 GiB / oss4 / mut。`docker ps` の Image 列で照合 — Command 列 grep は偽阴性になる）
-3. **予期しない発見: 変異モデルの CTL が重い**。BASE-publish-alone（53 KB モデル）がリモート原生 x86_64 でも 25 分超。原因の候補は unknown-local の非決定性による CTL 不動点の状態空間拡大。**保険として BMC レーンを追加展開**（`run_mut_bmc.sh`、zigzag k=40、7 性質の per-bound 判定 + コンパイル済みモデルを `mut-bmc/` に保存）。CTL 不達でも BMC で部分裁定が出る二重化
-4. **自己検証ループが設計欠陥を検出した（02:10 頃）**: BMC 最初の実行で POS-reroute-unity の `transfer` が不達。原因はコーパス側のキー不一致 — 中継workflowは `unity-cache-shared-v1` で保存していたが、実 unity-mac の restore は `Library-v2-<matrix…>`（restore-keys なしの完全一致設計）。**当初の POS は経路が実在しなかった**。中継の保存キーを mac の matrix 実値 1 組合せに修正して再生成・再実行中（コミット `0ac01c4`）。併走する発見として、NEG-keymismatch の当初ラベル（transfer=reachable）は run 跨ぎ自己循環（run N save→run N+1 restore）を想定したもので、単一 run 断片では成立しない。ラベル訂正 + 理論稿に gap **G7（run 反復の時間軸展开）** を追加、verification-scope.md のスコープ外 6 項に明記
-
 ## 次の一手（朝のあなた向け）
 
-1. リモート CTL の結果を見て Windows 原本の 7 性質を確定 → 理論稿 §1 の動機 1 と gap G3 を更新
-2. Q6 裁定実験（analytics-agent 全 5 workflow）の判定を `benchmarks/q6-adjudication.md` に追記
-3. コーパス第 2 弾の設計判断: GHSA 経路級の公開広告が少ないため、mutation 生成（実 OSS workflow に既知の陽性パターンを注入）を主供給源にするか
+1. **HEAD 再実行の結果確認**（03:30 以降に remote レーン稼働）: `ctl-head/`（Q6 full + 変異 CTL 5 件）、`mut-bmc-head/`（変異 BMC）、Windows CTL（HEAD バイナリで再走、`win-ctl/done-head.txt`）。揃ったら summary/self-check/Q6 の legacy マークを外して確定
+2. 固定 68 スイートの HEAD 再検証（legacy 数値との差分チェック。モデルは再コンパイル必要。1 レーン 30 分程度）
+3. 運用の再発防止: 検証結果 JSON に `bin_sha256 + git_rev` を記録（run ラッパに 10 行程度の追加）。イメージのデフォルトバイナリを信用しない運用を README 化
+4. Windows 原本 7 性質が揃ったら理論稿 §1 動機 1・G3 の更新（BMC 帰納 5 + CTL 残り 2 の表）
+5. コーパス第 2 弾の設計判断: GHSA 経路級の公開広告が少ないため、mutation 生成（実 OSS workflow に既知の陽性パターンを注入）を主供給源にするか

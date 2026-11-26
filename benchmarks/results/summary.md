@@ -2,11 +2,11 @@
 
 | 構成 | 本検証器 | Zizmor | CodeQL |
 |---|---|---|---|
-| BASE-publish-alone | verify-failed-or-timeout | 検出なし | actions/missing-workflow-permissions×2 |
-| NEG-reroute-keymismatch | verify-failed-or-timeout | 検出なし | actions/missing-workflow-permissions×1 |
-| NEG-scope-pr-direct | verify-failed-or-timeout | 検出なし | actions/missing-workflow-permissions×1 |
-| NEG-trusted-source | verify-failed-or-timeout | 検出なし | actions/missing-workflow-permissions×1 |
-| POS-reroute-unity | verify-failed-or-timeout | 検出なし | — |
+| BASE-publish-alone | CTL不決/BMC: 到達1・不達証明6 | 検出なし | actions/missing-workflow-permissions×2 |
+| NEG-reroute-keymismatch | CTL不決/BMC: 到達3・不達証明2 | 検出なし | actions/missing-workflow-permissions×1 |
+| NEG-scope-pr-direct | CTL不決/BMC: 到達2・不達証明2 | 検出なし | actions/missing-workflow-permissions×1 |
+| NEG-trusted-source | CTL不決/BMC: 到達1・不達証明2 | 検出なし | actions/missing-workflow-permissions×1 |
+| POS-reroute-unity | CTL不決/BMC: 到達3・不達証明2 | 検出なし | actions/missing-workflow-permissions×1 |
 | artifact-positive | with-unknown-coverage / 反例 1 | dangerous-triggers [High]×1; unpinned-uses [High]×3 | 検出なし |
 | artifact-safe | with-unknown-coverage / 反例 0 | dangerous-triggers [High]×1; unpinned-uses [High]×1 | 検出なし |
 | boundary-download-only | with-unknown-coverage / 反例 0 | dangerous-triggers [High]×1; unpinned-uses [High]×1 | 検出なし |
@@ -17,7 +17,7 @@
 | ghsa-phf6-pre | with-unknown-coverage / 反例 0 | artipacked [Medium]×1; dangerous-triggers [High]×2; excessive-permissions [Medium]×1; self-repository [Low]×1; template-injection [High]×2; template-injection [Informational]×1; template-injection [Low]×1; unpinned-uses [High]×1 | actions/code-injection/critical×2; actions/missing-workflow-permissions×1; actions/untrusted-checkout/critical×1 |
 | hazmat-cache-poisoning | with-unknown-coverage / 反例 0 | cache-poisoning [High]×2; excessive-permissions [Medium]×3; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×2 |
 | hazmat-workflow-run | with-unknown-coverage / 反例 0 | dangerous-triggers [High]×1; excessive-permissions [Medium]×1 | actions/missing-workflow-permissions×1 |
-| oss-analytics-agent | verify-failed-or-timeout | adhoc-packages [Low]×1; artipacked [Medium]×2; cache-poisoning [High]×3; excessive-permissions [Medium]×3; superfluous-actions [Informational]×1; unpinned-uses [High]×9; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×2 |
-| oss-analytics-agent-full | verify-failed-or-timeout | adhoc-packages [Low]×1; artipacked [Medium]×10; cache-poisoning [High]×3; excessive-permissions [Medium]×12; superfluous-actions [Informational]×1; unpinned-uses [High]×33; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×9 |
+| oss-analytics-agent | CTL不決/BMC: 到達1・不達証明6 | adhoc-packages [Low]×1; artipacked [Medium]×2; cache-poisoning [High]×3; excessive-permissions [Medium]×3; superfluous-actions [Informational]×1; unpinned-uses [High]×9; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×2 |
+| oss-analytics-agent-full | CTL不決/BMC: 到達1・不達証明2 | adhoc-packages [Low]×1; artipacked [Medium]×10; cache-poisoning [High]×3; excessive-permissions [Medium]×12; superfluous-actions [Informational]×1; unpinned-uses [High]×33; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×9 |
 | oss-unity-mac | verify-failed-or-timeout | artipacked [Medium]×1; excessive-permissions [Medium]×1; self-repository [Low]×1; unpinned-uses [High]×4 | actions/missing-workflow-permissions×1 |
 | oss-unity-windows | verify-failed-or-timeout | artipacked [Medium]×1; excessive-permissions [Medium]×1; self-repository [Low]×3; unpinned-uses [High]×4 | actions/missing-workflow-permissions×1 |

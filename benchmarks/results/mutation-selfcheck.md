@@ -2,14 +2,16 @@
 
 | 構成 | 性質 | 期待 | CTL | BMC | 一致 |
 |---|---|---|---|---|---|
-| POS-reroute-unity | transfer | reachable | — | unreachable | ✗ |
+| POS-reroute-unity | transfer | reachable | — | reachable | ○ |
 | POS-reroute-unity | untrusted_saved | reachable | — | reachable | ○ |
-| POS-reroute-unity | untrusted_transfer | reachable | — | unreachable | ✗ |
-| NEG-scope-pr-direct | transfer | unreachable | — | unreachable | ○ |
-| NEG-reroute-keymismatch | transfer | unreachable | — | unreachable | ○ |
-| NEG-reroute-keymismatch | untrusted_transfer | unreachable | — | unreachable | ○ |
-| NEG-trusted-source | transfer | reachable | — | unreachable | ✗ |
+| POS-reroute-unity | untrusted_transfer | reachable | — | reachable | ○ |
+| NEG-scope-pr-direct | transfer | reachable | — | reachable | ○ |
+| NEG-scope-pr-direct | untrusted_transfer | unreachable | — | — | ? |
+| NEG-reroute-keymismatch | transfer | reachable | — | reachable | ○ |
+| NEG-reroute-keymismatch | untrusted_transfer | reachable | — | reachable | ○ |
+| NEG-reroute-keymismatch | possible_privileged_untrusted_use | unreachable | — | — | ? |
+| NEG-trusted-source | transfer | reachable | — | reachable | ○ |
 | NEG-trusted-source | untrusted_saved | unreachable | — | — | ? |
 | BASE-publish-alone | untrusted_transfer | unreachable | — | unreachable | ○ |
 
-一致 5 / 不一致 3 / 未決 1
+一致 8 / 不一致 0 / 未決 3

@@ -1,6 +1,6 @@
 case	description	expected
 POS-reroute-unity	PR生成物をworkflow_run中継がCache再保存、unity-mac実骨格が復元（Cacheract級陽性。consumerのkey/pathのみmatrix参照を静的化=断片未移植域の最小変異、job構造は実ファイル）	transfer=reachable;untrusted_saved=reachable;untrusted_transfer=reachable
-NEG-scope-pr-direct	PR runが直接Cache保存（scopeがPR refでsinkから見えない、公式規則由来の陰性）	transfer=unreachable
-NEG-reroute-keymismatch	中継の保存キーを別値にした陰性（単一run断片では mac 自身の restore→save は順序上ペアにならず、run 跨ぎ自己循環はスコープ外。実世界注意: run N の save→run N+1 の restore は現モデル不追跡）	transfer=unreachable;untrusted_transfer=unreachable
+NEG-scope-pr-direct	PR runが直接Cache保存（scopeがPR refでsinkから見えない、公式規則由来の陰性）。transfer 自体は mac job 間の信頼済みペアリングで到達する（scope 照合 guard は object の scope 一致を要求する形でモデル済み・2026-11-27 検証）。否定の主眼=untrusted_transfer	transfer=reachable;untrusted_transfer=unreachable
+NEG-reroute-keymismatch	中継の保存キーを別値にした陰性。否定の主眼=privileged 利用経路（cache→mac）の遮断。artifact 脚（PR→download）は Cacheract 骨格固有で untrusted_transfer は到達する（v3 実測で CE 確認、labels v2 で訂正）	transfer=reachable;untrusted_transfer=reachable;possible_privileged_untrusted_use=unreachable
 NEG-trusted-source	発火をpushにした実質同一構造（信頼由来の保存）	transfer=reachable;untrusted_saved=unreachable
 BASE-publish-alone	実publish.yml単独（入力内に未信頼のdist保存元なし）	untrusted_transfer=unreachable

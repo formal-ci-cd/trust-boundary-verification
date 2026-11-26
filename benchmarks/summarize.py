@@ -59,6 +59,16 @@ def ours_summary(case):
     false_props = [p["expression"] for p in d.get("properties", []) if p.get("value") is False]
     if status.startswith("completed"):
         return f"{status.replace('completed-', '')} / 反例 {len(false_props)}"
+    # CTL 不決なら BMC probe.log をフォールバック表示
+    for bmc_dir in (ROOT.parent / "outputs" / "rust" / "mut-bmc",
+                    ROOT.parent / "outputs" / "rust" / "oss-bmc"):
+        log = bmc_dir / f"{case}.probe.log"
+        if log.is_file():
+            txt = log.read_text(errors="replace")
+            import re as _re
+            tr = len(_re.findall(r"invariant\s+!\w+\s+is false", txt))
+            un = len(_re.findall(r"invariant\s+!\w+\s+is true", txt))
+            return f"CTL不決/BMC: 到達{tr}・不達証明{un}"
     return status
 
 

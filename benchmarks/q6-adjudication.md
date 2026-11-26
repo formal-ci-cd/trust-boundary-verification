@@ -32,6 +32,19 @@ Zizmor の警告が入力外を向いているなら、検証可能な形は「�
 - 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検出**の例として定量化できる
 - 一部 unknown → 抽象の限界（実行時版解決など）の具体例として C 方向（入力の具体化）へ繰す
 
+## 裁定結果（HEAD 意味論 k=60 まで、2026-11-27 04:20 — 確定形）
+
+| 性質 | k=60 zigzag（HEAD バイナリ） | 解釈 |
+|---|---|---|
+| `transfer` | 到達（k=40 で CE） | 入内に保存→取得の実経路あり |
+| `untrusted_saved` | **到達（CE@bound 9）** | PR 影響下の公式保存が実在（ci 系 upload） |
+| `untrusted_transfer` | **k=60 未決** | Zizmor cache-poisoning×3 の主張に対応する経路は、到達も不達も示せず |
+| `privileged_untrusted_download` | k=40 未決 | 同上（権限付き取得に限定） |
+| `untrusted_use` / `privileged_untrusted_use` | 不達証明 | 追跡語彙内で利用履歴は立たない |
+| `possible_privileged_untrusted_use` | k=60 未決 | 総合判定も未決のまま |
+
+**裁定の現在形（第 3 分岐の具体例）**: 核心の `untrusted_transfer` は決定的（decidable）でなく、本検証器の裁定地平は k≈60 / 145 KB モデルに観測される。Zizmor の警告は「対応経路の実在」でも「誤検出」でもなく、**この入力では未決定** — 本検証器が「未決」と明記できることが、クラス所属だけを返す静的解析との型違いとして報告する（危険の主張を（到達・不達・未決+理由診断）の三値で返す設計）。単独 publish.yml 入力では全 7 性質が k=19 で閉じており（`untrusted_transfer` 不達証明）、入力の絞り方によっては決定的になることも併記。CTL レーン（60 分上限）は 04:33 までに結果があれば追記。
+
 ## 裁定結果（BMC 一次計測 2026-11-27 02:0x — CTL と深堀 BMC で確定へ）
 
 - 実行: `iisec-ml:/mnt/1ssd/ito/tbv/oss-bmc/oss-analytics-agent-full.probe.log`（zigzag k=40、7 性質）。CTL レーン（5100 秒上限）と深堀き BMC（`full-deep.probe.log`、untrusted_transfer/untrusted_saved のみ k=120）を実行中

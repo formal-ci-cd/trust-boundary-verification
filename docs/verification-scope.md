@@ -55,6 +55,7 @@
 4. 未知式間の値相関、GitHub 式の一般的な型変換
 5. 任意プログラムの全 data/control dependency、OIDC/secret、Composite Action
 6. 同一 workflow の run 反復による時系列循環（run N の save → run N+1 の restore）。モデルは各 workflow の実行を 1 回ずつ生成し、`workflow_run` 依存と job 順序で整序する。job 内でも restore は save に先行するため、単一 run 断片で到达する transfer は「別 run の save → この run の restore」のみ。run 跨ぎの自己循環は実在の Cache 汚染経路だが本断片の不追跡（`mutation_labels.tsv` の NEG-reroute-keymismatch 注記）
+7. 式を含む Cache key/path（matrix 参照など、断片定義 2.6 の静的値/単一 steps-output 参照を超えるもの）。診断 `dynamic-selector`（「key/path の動的式解決は未移植」）を伴い、当該 save/restore 操作自体が追跡語彙に接続されない。実 unity-builder-mac の restore（`key: Library-v2-${{ matrix… }}`）が該当し、単独入力の反例 0 は「キー照合に到達しない」ことに由来する（2026-11-27 実測、`outputs/rust/mut-bmc/POS-reroute-unity.smv.map.json` の診断）。不達の主張は定義 2.3 の注意のとおり追跡語彙内のみで、この層の越え方は key 式の値域解決という別タスク（G6 の系譜）
 
 ## 実測の足跡（各層が動き続ける証拠）
 

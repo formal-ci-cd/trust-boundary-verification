@@ -32,7 +32,14 @@ Zizmor の警告が入力外を向いているなら、検証可能な形は「�
 - 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検出**の例として定量化できる
 - 一部 unknown → 抽象の限界（実行時版解決など）の具体例として C 方向（入力の具体化）へ繰す
 
-## 裁定結果（リモート計測待ち — 届き次第この節を埋める）
+## 裁定結果（BMC 一次計測 2026-11-27 02:0x — CTL と深堀 BMC で確定へ）
+
+- 実行: `iisec-ml:/mnt/1ssd/ito/tbv/oss-bmc/oss-analytics-agent-full.probe.log`（zigzag k=40、7 性質）。CTL レーン（5100 秒上限）と深堀き BMC（`full-deep.probe.log`、untrusted_transfer/untrusted_saved のみ k=120）を実行中
+- 一次判定（5 workflow 単一入力）: `transfer` **到達**（CE あり）、`untrusted_use`・`privileged_untrusted_use` **不達証明**、`untrusted_saved`・`untrusted_transfer`・`privileged_untrusted_download`・`possible_privileged_untrusted_use` **k=40 未決**
+- 読み: Zizmor の cache-poisoning×3 が主張する「未信頼ソースがリリースの読み取り側に届く」命題は核心の `untrusted_transfer` が未決であり、**現時点で矛盾は解消していない**。深堀結果で上記 3 分岐のいずれかに確定させる
+- 単独入力の BMC（k=19 で全性質閉局）: CTL の 840 秒タイムアウト（ローカル遅化）に対し原生 BMC は即座 — 方法論二重化の実益その 1
+
+## 分岐の事先確定（いずれの結果でも記述は確定済み）
 
 - 実行: `iisec-ml:/mnt/1ssd/ito/tbv/oss-results/oss-analytics-agent-full.json`（単一入力で 5 workflow、CTL 5100 秒上限、 collector が `benchmarks/results/ours/` へ自動回収）
 - 分岐のどれに入っても記述は確定済み:

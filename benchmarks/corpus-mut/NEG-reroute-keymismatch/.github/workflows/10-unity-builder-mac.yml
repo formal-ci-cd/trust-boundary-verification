@@ -62,12 +62,12 @@ jobs:
       - uses: actions/cache/restore@v4
         id: cache-restore
         with:
-          path: ${{ matrix.projectPath }}/Library
+          path: test-project/Library
           # One cache per build configuration and no prefix fallback: a Library
           # remembers the settings of the build that produced it (such as the
           # standalone subtarget), so restoring another configuration's Library
           # changes what gets built. Bump the version to discard every Library cache.
-          key: Library-v2-${{ matrix.projectPath }}-macos-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}
+          key: Library-v2-test-project-macos-StandaloneOSX-6000.0.36f1-il2cpp-true-subtarget-player-Assets/Settings/Build Profiles/Sample macOS Build Profile.asset
 
       ###########################
       #  Set Scripting Backend  #
@@ -118,5 +118,5 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         with:
-          path: ${{ matrix.projectPath }}/Library
-          key: ${{ steps.cache-restore.outputs.cache-primary-key }}
+          path: test-project/Library
+          key: Library-v2-test-project-macos-StandaloneOSX-6000.0.36f1-il2cpp-true-subtarget-player-Assets/Settings/Build Profiles/Sample macOS Build Profile.asset

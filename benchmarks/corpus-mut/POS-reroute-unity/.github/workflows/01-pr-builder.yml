@@ -8,8 +8,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo 'untrusted-from-pr' > dist.tar
+      - run: mkdir -p test-project/Library && echo 'untrusted-from-pr' > test-project/Library/state.unitylib
       - uses: actions/upload-artifact@v4
         with:
           name: pr-dist
-          path: dist.tar
+          path: test-project/Library

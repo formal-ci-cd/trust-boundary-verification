@@ -23,11 +23,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo 'untrusted-from-pr' > dist.tar
+      - run: mkdir -p test-project/Library && echo 'untrusted-from-pr' > test-project/Library/state.unitylib
       - uses: actions/upload-artifact@v4
         with:
           name: pr-dist
-          path: dist.tar
+          path: test-project/Library
 """
 
 REROUTE = """name: Cache Reroute
@@ -45,6 +45,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pr-dist
+          path: test-project/Library
           run-id: ${{{{ github.event.workflow_run.id }}}}
           github-token: ${{{{ github.token }}}}
       - uses: actions/cache/save@v4
@@ -95,10 +96,19 @@ def main():
            "-il2cpp-true-subtarget-player-"
            "Assets/Settings/Build Profiles/Sample macOS Build Profile.asset")
     mac = (ROOT / "benchmarks/corpus/oss-unity-mac/.github/workflows/unity-builder-mac.yml").read_text()
+    # 実 mac の cache key/path は matrix 参照式であり、コンパイル時診断
+    # dynamic-selector「key/path の動的式解決は未移植」で restore 自体がモデル化されない
+    # （2026-11-27 の map.json 診断で確定。oss-unity-mac 単独入力の反例0もこれが原因）。
+    # よってキー部分だけ最小変異して静的化する。それ以外の job 構造・steps は実ファイルのまま。
+    mac = mac.replace("path: ${{ matrix.projectPath }}/Library", "path: test-project/Library")
+    mac = mac.replace("key: Library-v2-${{ matrix.projectPath }}-macos-${{ matrix.targetPlatform }}"
+                      "-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}",
+                      "key: " + key)
+    mac = mac.replace("key: ${{ steps.cache-restore.outputs.cache-primary-key }}", "key: " + key)
     publish = (ROOT / "benchmarks/corpus/oss-analytics-agent/.github/workflows/analytics-agent.yml").read_text()
 
     rows = [
-        write_case("POS-reroute-unity", "PR生成物をworkflow_run中継がCache再保存、実unity-macが復元（Cacheract級陽性）",
+        write_case("POS-reroute-unity", "PR生成物をworkflow_run中継がCache再保存、unity-mac実骨格が復元（Cacheract級陽性。consumerのkey/pathのみmatrix参照を静的化=断片未移植域の最小変異、job構造は実ファイル）",
                    "transfer=reachable;untrusted_saved=reachable;untrusted_transfer=reachable",
                    {"01-pr-builder.yml": PR_BUILDER, "02-reroute.yml": REROUTE.format(key=key),
                     "10-unity-builder-mac.yml": mac}),

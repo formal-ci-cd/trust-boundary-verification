@@ -36,8 +36,9 @@ Zizmor の警告が入力外を向いているなら、検証可能な形は「�
 
 - 実行: `iisec-ml:/mnt/1ssd/ito/tbv/oss-bmc/oss-analytics-agent-full.probe.log`（zigzag k=40、7 性質）。CTL レーン（5100 秒上限）と深堀き BMC（`full-deep.probe.log`、untrusted_transfer/untrusted_saved のみ k=120）を実行中
 - 一次判定（5 workflow 単一入力）: `transfer` **到達**（CE あり）、`untrusted_use`・`privileged_untrusted_use` **不達証明**、`untrusted_saved`・`untrusted_transfer`・`privileged_untrusted_download`・`possible_privileged_untrusted_use` **k=40 未決**
-- 読み: Zizmor の cache-poisoning×3 が主張する「未信頼ソースがリリースの読み取り側に届く」命題は核心の `untrusted_transfer` が未決であり、**現時点で矛盾は解消していない**。深堀結果で上記 3 分岐のいずれかに確定させる
-- 単独入力の BMC（k=19 で全性質閉局）: CTL の 840 秒タイムアウト（ローカル遅化）に対し原生 BMC は即座 — 方法論二重化の実益その 1
+- 深堀 BMC 第 1 次（2 性質同梱 k=120、5100 秒）は go_bmc の初期化段階で bound 0 に到達できず打ち切り（`full-deep.probe.log` はバナーまで、encoding 段の壁）。同一モデルの k=40 は数分で完走していたので、1 性質ずつ k=80 に分けて再試行中（`q6-untrusted_transfer.probe.log` / `q6-untrusted_saved.probe.log`、上限 2400 秒×2）
+- 追記（03:30）: analytics 単独の CTL は原生 x86_64 でも 600 秒不達（旧粒度モデルなら 1.3 秒の対照あり、`morning-report.md` の訂正節）。本節の CTL 経路は期待薄、BMC 主判定の方針どおり
+- 単独入力の BMC（k=19 で全性質閉局）は即座。同一入力の CTL は旧粒度モデルで 1.3 秒→新粒度で 600 秒不達（前項）— 方法論二重化の実益その 1
 
 ## 分岐の事先確定（いずれの結果でも記述は確定済み）
 

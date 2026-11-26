@@ -40,6 +40,12 @@
 3. **ローカル検証の遅化（01:37 確定）**: 同一バイナリ・同一入力の analytics 単独（53 KB モデル）CTL が、18:56 当時は 45 秒未満完了 → 深夜は **840 秒でタイムアウト（CPU pinned、約 19 倍以上の遅化）**。1 分間の user 時間 13 分 45 秒＝演算そのものが遅い。Docker のメモリ変更・再起動（00:20〜00:45）で amd64 のエミュレーション経路が悪化したとみられる。**朝のあなた向けチェック: Docker Desktop → Settings → General/Resource の「Use Rosetta for Linux」「VirtioFS」の有無。設定確認か Docker 再起動で戻る可能性が高い。私はユーザー環境の Docker を勝手に再起動していない**
 4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
+## 事故と再走（02:44 記録）
+
+- mut-bmc の v3 再展開で自爆2件: (1) 再実行前に `*.smv` を消さなかったため、コンパイラの出力先上書き拒否で 5 構成とも `compile-failed`。(2) v2 レーンを殺さずに再展開したため、書きかけの probe.log をクリーンアップで削除し失った。修正: スクリプトに `rm -f $id.smv` を追加、全削除後に単一レーンで再出発（02:5x〜）。教訓: レーン再展開は「プロセス確認→全成果物削除→単一起動」、上書き拒否は安全装置として正しい
+- 変異 CTL の BASE 構成が原生 x86_64・12 GiB で **3300 秒タイムアウト**（53 KB モデル）。CTL のみでの裁定が実際に破綻する実例であり、BMC zigzag 併用の方法論（comparison §4.5）の主要データ
+- Q6 深堀 BMC（`untrusted_transfer`・`untrusted_saved` のみ k=120）は 03:30 期限で継続中
+
 ## 深夜後半の追記（01:45–02:05）
 
 1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）

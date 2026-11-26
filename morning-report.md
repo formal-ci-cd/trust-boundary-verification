@@ -40,6 +40,12 @@
 3. **ローカル検証の遅化（01:37 確定）**: 同一バイナリ・同一入力の analytics 単独（53 KB モデル）CTL が、18:56 当時は 45 秒未満完了 → 深夜は **840 秒でタイムアウト（CPU pinned、約 19 倍以上の遅化）**。1 分間の user 時間 13 分 45 秒＝演算そのものが遅い。Docker のメモリ変更・再起動（00:20〜00:45）で amd64 のエミュレーション経路が悪化したとみられる。**朝のあなた向けチェック: Docker Desktop → Settings → General/Resource の「Use Rosetta for Linux」「VirtioFS」の有無。設定確認か Docker 再起動で戻る可能性が高い。私はユーザー環境の Docker を勝手に再起動していない**
 4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
+## 深夜後半の追記（01:45–02:05）
+
+1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）
+2. **リモート 3 レーン健全稼働を確認**（CTL 96 GiB / oss4 / mut。`docker ps` の Image 列で照合 — Command 列 grep は偽阴性になる）
+3. **予期しない発見: 変異モデルの CTL が重い**。BASE-publish-alone（53 KB モデル）がリモート原生 x86_64 でも 25 分超。原因の候補は unknown-local の非決定性による CTL 不動点の状態空間拡大。**保険として BMC レーンを追加展開**（`run_mut_bmc.sh`、zigzag k=40、7 性質の per-bound 判定 + コンパイル済みモデルを `mut-bmc/` に保存）。CTL 不達でも BMC で部分裁定が出る二重化
+
 ## 次の一手（朝のあなた向け）
 
 1. リモート CTL の結果を見て Windows 原本の 7 性質を確定 → 理論稿 §1 の動機 1 と gap G3 を更新

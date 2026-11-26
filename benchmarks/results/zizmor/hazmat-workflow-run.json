@@ -1,0 +1,189 @@
+[
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus/hazmat-workflow-run/.github/workflows/workflow-run.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "vulnerable"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 22,
+              "column": 2
+            },
+            "end_point": {
+              "row": 30,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 663,
+              "end": 838
+            }
+          },
+          "feature": "  vulnerable:\n    runs-on: ubuntu-latest\n\n    steps:\n      - run: |\n          echo \"does something sensitive here!\"\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus/hazmat-workflow-run/.github/workflows/workflow-run.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "vulnerable"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 22,
+              "column": 2
+            },
+            "end_point": {
+              "row": 30,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 663,
+              "end": 838
+            }
+          },
+          "feature": "  vulnerable:\n    runs-on: ubuntu-latest\n\n    steps:\n      - run: |\n          echo \"does something sensitive here!\"\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "dangerous-triggers",
+    "desc": "use of fundamentally insecure workflow trigger",
+    "url": "https://docs.zizmor.sh/audits/#dangerous-triggers",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus/hazmat-workflow-run/.github/workflows/workflow-run.yml"
+            }
+          },
+          "annotation": "this workflow",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 16,
+              "column": 0
+            },
+            "end_point": {
+              "row": 19,
+              "column": 21
+            },
+            "offset_span": {
+              "start": 540,
+              "end": 653
+            }
+          },
+          "feature": "on:\n  # NOT OK: allows trivial third-party access to the upstream's context\n  workflow_run:\n    workflows: [\"CI\"]",
+          "comments": [
+            "# NOT OK: allows trivial third-party access to the upstream's context"
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus/hazmat-workflow-run/.github/workflows/workflow-run.yml"
+            }
+          },
+          "annotation": "workflow_run is almost always used insecurely",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 18,
+              "column": 2
+            },
+            "end_point": {
+              "row": 18,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 618,
+              "end": 630
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  }
+]

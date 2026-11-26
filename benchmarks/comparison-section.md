@@ -29,8 +29,17 @@
 4. 本検証器側の代価も正直に書く: 実 workflow の多くが `unknown-coverage`（第三者 Action・動的 path・実行時版解決）。不達の証明は「フラグメント内」の限定付き
 5. **判定方法の二重化（計測事実に基づく方法論）**: 変異コーパスの BASE 構成（53 KB モデル）で CTL 不動点が原生 x86_64・96 GiB 環境でも 25 分超で閉じない事例が出た。unknown-local の非決定性がCTL状態空間を膨張させる経路がある。よって本実験の裁定は **CTL（完走時）と BMC zigzag（k 帰納）の二経路**で取り、不一致がなければ BMC 帰納証明を不達の実質根拠とする。到達側は BMC 反例（BASE の `transfer` は bound 11 で CE）が最短証拠になる
 
+## 変異コーパス結果（2026-11-27 03:00 確定、`results/mutation-selfcheck.md`）
+
+期待ラベル×本検証器判定: **一致 8 / 不一致 0 / 未決 3**（未決は深堀 BMC 帰結待ち）。Zizmor は変異 5 構成すべて 0 件、CodeQL は衛生級（missing-workflow-permissions）のみで cache/artifact poisoning 系クエリの発火なし — 単一 workflow のパターン集合では workflow_run 中継+Cache 再保存の跨スコープ連鎖を表現できない。
+
+自己検証ループ自体が成果物になった点も報告に書く:
+1. 初版 POS はキー不一致で経路不実在（BMC が不達と出し、設計想定と衝突）→ 実 mac の restore key が matrix 参照式で `dynamic-selector` 未移植、restore 自体が非モデル化と特定 → consumer の key/path 静的化で再構成
+2. NEG 2 構成の当初ラベルはプロパティ族の意味を過小指定していた: artifact 脚は Cacheract 骨格固有で untrusted_transfer 到達、mac job 間 trusted ペアリングで transfer 到達。どちらも CE の状態列溯源で原因を特定し、否定の主眼を `possible_privileged_untrusted_use` / `untrusted_transfer` へ絞り込み訂正（モデル側は scope 照合 guard の実在を確認、変更なし）
+3. CTL 単独では BASE（53 KB）が原生 x86_64 で 3300 秒タイムアウト。BMC zigzag（k=40 以内）が 5 構成全判定を出した — 二経路方法論の実益
+
 ## リモート回収後の手順（TODO）
 
-1. `mut-results` と照合: 期待ラベル × 本検証器判定の一貫表を作る（変異コーパスは本検証器の自己検証に使う設計なので一致が期待値。不一致はバグか抽象の穴として issue 化）
-2. `oss-results` の analytics 全 5 workflow 判定を q6-adjudication.md に追記し、上の 2 を確定
-3. Windows 原本 CTL 完走なら、7 性質の完全な判定表（BMC 帰納 5 + CTL 残り 2）を「大規模実例での決定性」の実績として § に置く
+1. ~~`mut-results` と照合~~ **完了**（上段。BMC 主経路・CTL は BASE 3300 秒不決、NEG-keymismatch の CTL は 03:0x 時点で Lane 継続中）
+2. `oss-results` の analytics 全 5 workflow 判定を q6-adjudication.md に追記し、上の 2 を確定 — **BMC 一次判定まで完了**（核心の `untrusted_transfer` は k=40 未決 → k=120 深堀実行中 03:30 期限）
+3. Windows 原本 CTL 完走なら、7 性質の完全な判定表（BMC 帰納 5 + CTL 残り 2）を「大規模実例での決定性」の実績として § に置く — 実行継続（~12 時間経過）

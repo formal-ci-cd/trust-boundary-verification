@@ -47,17 +47,34 @@ def codeql_rules(case):
     return rules
 
 
+def ours_summary(case):
+    path = RES / "ours" / f"{case}.json"
+    if not path.is_file() or path.stat().st_size == 0:
+        return None
+    try:
+        d = json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return "parse-error"
+    status = d.get("status", "?")
+    false_props = [p["expression"] for p in d.get("properties", []) if p.get("value") is False]
+    if status.startswith("completed"):
+        return f"{status.replace('completed-', '')} / 反例 {len(false_props)}"
+    return status
+
+
 def main():
-    cases = sorted(p.stem for p in (RES / "zizmor").glob("*.json"))
-    md = ["# Zizmor と CodeQL の検出比較", "",
-          "| 構成 | Zizmor | CodeQL |", "|---|---|---|"]
+    cases = sorted(set(p.stem for p in (RES / "zizmor").glob("*.json")) |
+                   set(p.stem for p in (RES / "ours").glob("*.json")))
+    md = ["# Zizmor・CodeQL・本検証器 の検出比較", "",
+          "| 構成 | 本検証器 | Zizmor | CodeQL |", "|---|---|---|---|"]
     for case in cases:
         z = zizmor_rules(case)
         c = codeql_rules(case)
-        fmt = lambda d: "実行失敗・空" if d is None else (
+        o = ours_summary(case)
+        fmt = lambda d: "—" if d is None else (
             d if isinstance(d, str) else ("検出なし" if not d else "; ".join(
                 f"{k}×{v}" for k, v in sorted(d.items()))))
-        md.append(f"| {case} | {fmt(z)} | {fmt(c)} |")
+        md.append(f"| {case} | {fmt(o)} | {fmt(z)} | {fmt(c)} |")
     OUT.write_text("\n".join(md) + "\n")
     print(OUT)
 

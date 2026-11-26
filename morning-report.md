@@ -19,7 +19,9 @@
 ## 稼働中（朝に確認）
 
 - **リモート フル CTL**: Windows 原本、上限 96 GiB・実質タイムアウトなし。見届けジョブ `bash-d28c06acfba242ae`。結果は `outputs/rust/windows-remote-ctl-*.{json,log}` に自動回収される
-- **corpus 3 ツール一括計測**: 新 7 構成（GHSA pre/post×4、hazmat×2、analytics-agent 全 5 workflow）に Zizmor/CodeQL/本検証器。ジョブ `bash-de0a0759173e41bc`
+- **リモート 変異コーパス検証**（x86_64 原生・12 GiB/4core）: 5 構成。`iisec-ml:/mnt/1ssd/ito/tbv/mut-results/` に DONE ファイルで完了合図
+- **リモート OSS 4 構成検証**（16 GiB/4core、5100 秒上限）: analytics 単独・**analytics 全 5 workflow（Q6 裁定実験）**・unity mac/windows 単独。`iisec-ml:/mnt/1ssd/ito/tbv/oss-results/` に DONE
+- ローカル 840 秒再検証: analytics 単独（`bash-600e0a20970b4969`）— 下記の遅化仮説の判定用
 
 ## コミット履歴（夜分の作業、すべて戻せる）
 
@@ -35,7 +37,8 @@
 
 1. Windows 原本の 2 性質（`untrusted_saved`・`possible_privileged_untrusted_use`）は BMC k=200 目標未達（bound 81 でローカル kill）。リモート CTL の答えを主結果にする
 2. `ghsa-phf6` の修正後 YAML は上流のファイル移動で取得不能（pre のみで運用）
-3. ローカル Docker（23.4 GiB）ではこのモデルの CTL は通らない。以降大物検証は iisec-ml 基準（96 GiB・14 core 上限で他ユーザーに配慮）
+3. **ローカル検証の遅化（01:2x 所見）**: 同一バイナリ・同一入力で analytics 単独（53 KB モデル）の CTL が 18:56 当時は 45 秒未満完了 → 01:00 以降は 240 秒タイムアウト（9 分以上未完）。固定 68 構成（小モデル）は正常通過。有力仮説は Docker のメモリ変更・再起動で amd64 NuSMV エミュレーション経路が悪化（10 倍以上）。对策済み: 中〜大モデル検証は iisec-ml（x86_64 原生）へ移行。840 秒再実行が完走すれば速度問題、未完なら別要因を追う
+4. `ghsa-f67f`（Zen-Ai-Pentest）pre/post はコンパイル拒否: 「run2: workflow_run の上流を一意的に決定できません」。複数候補がある workflow_run 接続は現フラグメント外の宣言。Limitations の実例として記録
 
 ## 次の一手（朝のあなた向け）
 

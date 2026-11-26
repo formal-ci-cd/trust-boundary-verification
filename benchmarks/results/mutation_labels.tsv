@@ -1,6 +1,6 @@
 case	description	expected
 POS-reroute-unity	PR生成物をworkflow_run中継がCache再保存、実unity-macが復元（Cacheract級陽性）	transfer=reachable;untrusted_saved=reachable;untrusted_transfer=reachable
 NEG-scope-pr-direct	PR runが直接Cache保存（scopeがPR refでsinkから見えない、公式規則由来の陰性）	transfer=unreachable
-NEG-reroute-keymismatch	中継の保存キーを別値にした陰性	transfer=reachable;untrusted_transfer=unreachable
+NEG-reroute-keymismatch	中継の保存キーを別値にした陰性（単一run断片では mac 自身の restore→save は順序上ペアにならず、run 跨ぎ自己循環はスコープ外。実世界注意: run N の save→run N+1 の restore は現モデル不追跡）	transfer=unreachable;untrusted_transfer=unreachable
 NEG-trusted-source	発火をpushにした実質同一構造（信頼由来の保存）	transfer=reachable;untrusted_saved=unreachable
 BASE-publish-alone	実publish.yml単独（入力内に未信頼のdist保存元なし）	untrusted_transfer=unreachable

@@ -29,7 +29,7 @@
 
 Zizmor の警告が入力外を向いているなら、検証可能な形は「リポジトリの全 workflow を入力に足して、汚染ソースが実在するか決める」こと。それを `benchmarks/corpus/oss-analytics-agent-full/`（ci.yml・docker.yml・helm.yml・integration-ollama.yml・publish.yml の 5 枚）で実行中。結果の分岐:
 - 本検証器が未信頼転送の反例を出す → Zizmor の警告が**正当な経路を示していた**具体的証拠（本検証器の経路出力でどの workflow 対か特定できる）
-- 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検潮压**の例として定量化できる
+- 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検出**の例として定量化できる
 - 一部 unknown → 抽象の限界（実行時版解決など）の具体例として C 方向（入力の具体化）へ繰す
 
 ## 付録（同時期の付随観察）

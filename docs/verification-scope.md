@@ -54,6 +54,7 @@
 3. 既存 remote object・任意 repository・glob や複数 path・artifact-ids 取得・空名全件取得、動的 restore-keys
 4. 未知式間の値相関、GitHub 式の一般的な型変換
 5. 任意プログラムの全 data/control dependency、OIDC/secret、Composite Action
+6. 同一 workflow の run 反復による時系列循環（run N の save → run N+1 の restore）。モデルは各 workflow の実行を 1 回ずつ生成し、`workflow_run` 依存と job 順序で整序する。job 内でも restore は save に先行するため、単一 run 断片で到达する transfer は「別 run の save → この run の restore」のみ。run 跨ぎの自己循環は実在の Cache 汚染経路だが本断片の不追跡（`mutation_labels.tsv` の NEG-reroute-keymismatch 注記）
 
 ## 実測の足跡（各層が動き続ける証拠）
 

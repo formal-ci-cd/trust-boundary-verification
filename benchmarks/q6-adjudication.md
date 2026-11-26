@@ -32,6 +32,14 @@ Zizmor の警告が入力外を向いているなら、検証可能な形は「�
 - 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検出**の例として定量化できる
 - 一部 unknown → 抽象の限界（実行時版解決など）の具体例として C 方向（入力の具体化）へ繰す
 
+## 裁定結果（リモート計測待ち — 届き次第この節を埋める）
+
+- 実行: `iisec-ml:/mnt/1ssd/ito/tbv/oss-results/oss-analytics-agent-full.json`（単一入力で 5 workflow、CTL 5100 秒上限、 collector が `benchmarks/results/ours/` へ自動回収）
+- 分岐のどれに入っても記述は確定済み:
+  1. `AG ¬untrusted_transfer` が false（反例）→ Zizmor の警告に対応する実経路が特定された例。反例の workflow 対（保存 run → 取得 job）を本検証器の `observed_conditions` から引用して貼る
+  2. 不達（`Δ=∅` なら完全、`Δ≠∅` なら追跡語彙内）→ Zizmor `cache-poisoning×3` は入力範囲では警告根拠が特定できない例。Zizmor の 3 件の location（tag リリーストリガー宣言）と、本検証器が各 workflow の save/restore をどこまで結んだかの対照表を添付
+  3. timeout / `verification-failed` → 大規模入力での計算限界の実例。BMC zigzag（追加レーン可）に切り替え、判定が付いた bound までを部分結果として報告
+
 ## 付録（同時期の付随観察）
 
 - GHSA アクション級 18 件のうち `GHSA-cxww-7g56-2vh6`（@actions/download-artifact の Zip Slip 級）は「公式契約が内容保存を仮定する範囲の外」の例で、本研究中の範囲外宣言の裏付けとして Limitations に置ける

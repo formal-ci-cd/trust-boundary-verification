@@ -23,7 +23,7 @@
 
 ---
 
-## 2. 03:27 以降、HEAD バイナリで動いているもの
+## 2. 03:27 以降、HEAD バイナリで動いたもの（05:45 現在）
 
 iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo build --locked --offline`（8.5 秒）→ `/mnt/1ssd/ito/tbv/target/debug/workflow-smv`（**sha256 `d3865a4fa5ab49ec40e7593f5f01bb257e7c471e9dc5b7e34d266bc91e87795b`**、HEAD `c0f5aff`）。
 
@@ -31,9 +31,10 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 |---|---|---|
 | `mut-bmc-head/` | 変異 5 構成 × zigzag k=40 | **完走**（§3 の表） |
 | `k60/` | analytics 全 5 workflow、3 性質 zigzag k=60 | **完走**（Q6 三値裁定、`benchmarks/q6-adjudication.md`） |
-| `ctl-head/` | analytics 全 5 workflow CTL（04:33 で 60 分上限に到達する見込み）→ 変異 CTL 5 件（各 900 秒上限） | 実行中 |
-| `ours-head/` | corpus 14 + corpus-mut 5 の run_ours 相当（CTL 600 秒上限） | 実行中（04:35〜） |
-| `win-ctl/` | Windows 原本 CTL 907 KB、96 GiB/14 core、上限 168 時間 | 04:09 再走済み（§4c） |
+| `ctl-head/` | analytics 全 5 workflow CTL + 変異 CTL 5 件（各 900 秒上限） | **完走**（05:35）。BASE 1.8 秒完走、他 4 件は CTL 上限到達 → BMC が裁定を担う（下表）。full analytics CTL は 3600 秒 timeout |
+| `ours-head/` | corpus 14 + corpus-mut 5 の run_ours 相当（CTL 600 秒上限） | corpus/* 完走・corpus-mut 分は CTL 上限組（冗長なので朝に止めて可） |
+| `unity-bmc/` | 実 unity mac/windows + full の BMC k=40（HEAD） | **完走**。unity 単独: 到達 0・不達証明 5（断片内は clean、cache 脚は dynamic-selector で元々非モデル） |
+| `win-ctl/` | Windows 原本 CTL 907 KB、96 GiB/14 core、上限 168 時間 | 実行中（04:09 〜、不動点計算継続中。朝に `win-ctl/done-head.txt` が無ければ未完走） |
 
 古いレガシーレーン（`run_mut.sh` / `run_oss4.sh` / `run_q6_split.sh`）は pkill + docker stop で停止済み。並行しすぎないためです。
 

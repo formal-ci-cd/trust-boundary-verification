@@ -46,6 +46,15 @@
 - 変異 CTL の BASE 構成が原生 x86_64・12 GiB で **3300 秒タイムアウト**（53 KB モデル）。CTL のみでの裁定が実際に破綻する実例であり、BMC zigzag 併用の方法論（comparison §4.5）の主要データ
 - Q6 深堀 BMC（`untrusted_transfer`・`untrusted_saved` のみ k=120）は 03:30 期限で継続中
 
+## 第 2 の訂正（03:45）— dev イメージのバイナリが古かった（真因）
+
+03:30 の訂正も半分誤りだった。docker イメージ内の `/tmp/target/debug/workflow-smv` の mtime は **11/24 14:02**、すなわち job 粒度リファイン `0a5cb50`（11/25 10:29「perf: reuse opaque step inputs」）**より前**のビルド。`docker compose build dev` は cargo レイヤーのキャッシュを再生しただけで、イメージは更新されていなかった。
+
+- 「step 粒度で CTL 爆発」は HEAD の話ではなく **11/24 バイナリの話**。HEAD（job 粒度再利用）は 1.3 秒側の高速版を既に実装済み
+- 今夜の主结果（固定 68 スイート、corpus run_ours、BMC 全レーン、Q6 一次判定、変異自己検証 v3）は **11/24 意味論で出た数値**。意味論差分は 3 コミット（不透明入力の再利用・同一 job 復元の枝刈り・named download の step outputs 解決）で、判定に効く可能性がある
+- 対応中: リポジトリを iisec-ml へ rsync、原生ビルド（HEAD 322a56f）を再取得し、analytics 単独 CTL（1.3 秒期待の sanity）、Q6 full、変異 BMC、Windows CTL を **HEAD 意味論で再実行**。古い数値は legacy としてラベルを付け直す
+- 教訓（運用）: レーン起動時にバイナリ来歴（`sha256 + git rev`）を結果 JSON に記録する。イメージのデフォルトバイナリを信用しない
+
 ## 深夜後半の追記（01:45–02:05）
 
 1. **基準の欠落を補充**: hazmat 2 構成の Zizmor/CodeQL、`oss-analytics-agent-full` の Zizmor（`cache-poisoning High×3` を再取得、前回 0 バイト事故）と CodeQL（9 結果 = hygiene 級のみ）。変異 5 構成の CodeQL も完走 — **POS（Cacheract 級陽性）に CodeQL の cache-poisoning 系クエリは不発、`missing-workflow-permissions`（衛生級）のみ**。Zizmor も変異 5 構成で 0 件（単一 workflow のパターン集合では cross-workflow 連鎖を表現できないことの直接証拠）

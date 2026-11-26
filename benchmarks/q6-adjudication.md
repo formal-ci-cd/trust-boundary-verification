@@ -1,0 +1,39 @@
+# Q6 裁定: Zizmor cache-poisoning×3（analytics-agent）× 本検証器の不達
+
+対象: `benchmarks/corpus/oss-analytics-agent/`（datahub-project/analytics-agent publish.yml、SHA-256 c2dff8f7…固定）。
+計測: Zizmor 1.33.1（`benchmarks/results/zizmor/oss-analytics-agent.json`）、本検証器 @HEAD `e7811c5`（`benchmarks/results/ours/oss-analytics-agent.json`、2026-11-27 予定）。
+
+## Zizmor のルール意味（docs.zizmor.sh/audits/#cache-poisoning、2026-11-27 取得）
+
+2 つの原語を別々に報告する**単一 workflow 内パターン**判定:
+1. リリース系 workflow でのキャッシュ**読み取り**（汚染済みソースが存在しうる）
+2. 危険トリガー下で `cache-mode: write`/`write-only` を明示したキャッシュ**書き込み**（汚染ソースたりうる）
+
+ソース（書き込み側）とシンク（読み取り側）の**対応付けは行わない**。報告は workflow 単位の属性である。
+
+## analytics-agent での実際の検出位置
+
+3 件のうち確認できた位置は `on: push: tags: v*` のトリガー宣言（annotation: "generally used when publishing artifacts generated at runtime"）。つまりルールは「tag リリース workflow が実行時生成物をキャッシュ経由で読む形」という**クラス所属**を報告している。
+
+## 本検証器の判定（同一 YAML、単独入力）
+
+- `transfer` reachable（同じ run 内の保存→復元は到達）
+- `untrusted_transfer` / `privileged_untrusted_use` 不達（入力内に未信頼由来の保存元が存在しない）
+- 判定は `completed-with-unknown-coverage`（tag 制約・第三者 Action・実行時版解決が残るため実構成は unknown）
+
+## 裁定
+
+**矛盾ではない。命題が違う。**
+- Zizmor: 「この workflow は汚染ソースが**入りうるクラス**に属す」— 入力外（リポジトリの他 workflow・他 run）の可能性の宣言
+- 本検証器: 「入力内に対応する汚染ソースは**存在しない**。入力外は unknown と明記」
+
+Zizmor の警告が入力外を向いているなら、検証可能な形は「リポジトリの全 workflow を入力に足して、汚染ソースが実在するか決める」こと。それを `benchmarks/corpus/oss-analytics-agent-full/`（ci.yml・docker.yml・helm.yml・integration-ollama.yml・publish.yml の 5 枚）で実行中。結果の分岐:
+- 本検証器が未信頼転送の反例を出す → Zizmor の警告が**正当な経路を示していた**具体的証拠（本検証器の経路出力でどの workflow 対か特定できる）
+- 不達（unknown なし）→ Zizmor の 3 件はこの入力範囲では**誤検潮压**の例として定量化できる
+- 一部 unknown → 抽象の限界（実行時版解決など）の具体例として C 方向（入力の具体化）へ繰す
+
+## 付録（同時期の付随観察）
+
+- GHSA アクション級 18 件のうち `GHSA-cxww-7g56-2vh6`（@actions/download-artifact の Zip Slip 級）は「公式契約が内容保存を仮定する範囲の外」の例で、本研究中の範囲外宣言の裏付けとして Limitations に置ける
+- `GHSA-h3qr-39j9-4r5v`（Cache 書込み経由の秘密露出）は本追跡語彙の秘密の部で未対応（OIDC/secret 除外）の根拠として同様に置ける
+- `corpus-ghsa/ghsa-phf6-*` は修正後コミット参照がデフォルト分支から解決不能（上流でファイル移動）。pre のみの構成として運用

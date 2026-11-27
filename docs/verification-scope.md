@@ -66,7 +66,7 @@
   1. oss-unity-mac / oss-unity-windows: `untrusted_saved`、`possible_privileged_untrusted_use`
   2. oss-analytics-agent-full: `untrusted_transfer`、`privileged_untrusted_download`、`possible_privileged_untrusted_use`
   3. 変異 v4: POS-matrix-reroute の `privileged_untrusted_download`・`possible_privileged_untrusted_use`、BASE-unity-mac の `possible_privileged_untrusted_use`、NEG-matrix-keymismatch の `possible_privileged_untrusted_use`
-- 進行中の攻め口: リモート `win-bmc` レーンが 2119832 世代 Windows モデルで単独目的方式（`goalmgr push` + `check_bmc -bound 120` を性質ごとに直列）を試行中（2026-11-28、`untrusted_saved` / `possible_privileged_untrusted_use` の 2 本）
+- 進行中の攻め口: リモート `win-bmc` レーンが 2119832 世代 Windows モデル（`win-ctl/model-new.smv` と sha256 同一）で単独目的方式（`goalmgr push` + `check_bmc -bound 120` を性質ごとに直列）を試行中（`untrusted_saved` / `possible_privileged_untrusted_use` の 2 本）。初回試行（11-28 00:36 開始・3 h タイムアウト）は期限到達で終了し、出力が `docker logs` のみで `--rm` 削除とともに失われて判定は残らなかった（教訓: 長距離レーンの出力はバインドマウント上のファイルへリダイレクトし `stdbuf -oL` で行バッファリング）。再試行を 04:07 から 6 h 枠で走行中（`win-bmc-rerun`、40 g メモリ上限）
 
 ## 実測の足跡（各層が動き続ける証拠）
 

@@ -34,4 +34,10 @@ services:
     cpus: 2
     volumes:
       - .:/repo:rw
+      # target をnamed volumeへ（初回はイメージ内容で初期化され、以降のビルドが
+      # コンテナ間で持続する）。イメージ焼付の旧バイナリを参照する事故の根絶が目的。
+      - rust-target:/tmp/target
     working_dir: /repo
+
+volumes:
+  rust-target:

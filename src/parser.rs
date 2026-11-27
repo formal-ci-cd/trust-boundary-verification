@@ -315,6 +315,16 @@ fn operation(
             vec![Operation::Checkout]
         }
         "actions/upload-artifact" => {
+            // 解決後nameが空ならGitHubではupload-artifactがエラーになりartifactは存在しない．
+            // 空名を転送語彙に載せず，全件取得downloadとの照合で反例を捏造しない．
+            if artifact_name.trim().is_empty() {
+                input.diagnostic(
+                    "artifact-name-empty",
+                    source,
+                    "解決後のartifact nameが空のため保存候補に登録しない（GitHubでは実行時エラー）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
             let mode = if with["if-no-files-found"].is_null() {
                 "warn".into()
             } else {
@@ -608,17 +618,23 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
             };
             let mut selector_bindings = expansion::Bindings::new();
             if os != "Unknown" {
-                selector_bindings.insert("runner.os".into(), os.into());
+                selector_bindings.insert("runner.os".into(), expansion::Binding::string(os));
             }
             if let [trigger] = workflow.triggers.as_slice()
                 && trigger.event != "workflow_call"
             {
-                selector_bindings.insert("github.event_name".into(), trigger.event.clone());
+                selector_bindings.insert(
+                    "github.event_name".into(),
+                    expansion::Binding::string(trigger.event.clone()),
+                );
             }
             if let Some(name) = raw["name"].as_str()
                 && workflow.triggers.iter().all(|t| t.event != "workflow_call")
             {
-                selector_bindings.insert("github.workflow".into(), name.into());
+                selector_bindings.insert(
+                    "github.workflow".into(),
+                    expansion::Binding::string(name),
+                );
             }
             let mut steps = vec![];
             // 展開後jobのstepsを取り出す．reusable workflowを通常jobとして読み飛ばさない．
@@ -717,8 +733,8 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     } else {
                         text(&step["id"])
                     },
-                    env: step_env,
-                    env_overrides: expansion::environment(&raw_step["env"])?,
+                    env: expansion::texts(step_env),
+                    env_overrides: expansion::texts(expansion::environment(&raw_step["env"])?),
                     working_directory,
                     source: ss,
                     condition: text(&step["if"]),
@@ -751,10 +767,10 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                 id: id.clone(),
                 original_id,
                 fail_fast: !matrix.is_empty() && job["strategy"]["fail-fast"] != false,
-                matrix,
-                env,
+                matrix: expansion::texts(matrix),
+                env: expansion::texts(env),
                 max_parallel: job["strategy"]["max-parallel"].as_u64().map(|n| n as usize),
-                outputs: expansion::environment(&job["outputs"])?,
+                outputs: expansion::texts(expansion::environment(&job["outputs"])?),
                 cache_mode: cache_mode(job.get("cache-mode").or(raw.get("cache-mode")))?,
                 run: ri,
                 needs: strings(&job["needs"]),

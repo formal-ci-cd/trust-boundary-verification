@@ -2845,3 +2845,40 @@ fn matrix_names_and_cache_keys_resolve_like_github() {
     assert_eq!(selector.len(), 1);
     assert!(selector.iter().all(|m| m.contains("name")));
 }
+
+#[test]
+fn upload_with_resolved_empty_name_is_rejected_not_phantom() {
+    // matrix job の単独 `${{ matrix.absent }}` は空文字へ解決する．
+    // GitHubではupload-artifactがエラーになりartifactは存在しないので，
+    // 空名を転送語彙に載せず診断だけ残すことを確認する．
+    let f = Fixture::new();
+    let yml = f.put(
+        "emptyname.yml",
+        "name: E\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  b:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        version: [1]\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${{ matrix.absent }}\n          path: build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: Real-${{ matrix.version }}\n          path: build\n",
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[yml]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let uploads: Vec<_> = c
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .flat_map(|j| j.steps.iter().flat_map(|s| s.operations.iter()))
+        .filter_map(|o| match o {
+            workflow_smv::ir::Operation::Upload { name, .. } => Some(name.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(uploads, ["Real-1"]);
+    let empty: Vec<_> = c
+        .manifest
+        .ir
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "artifact-name-empty")
+        .collect();
+    assert_eq!(empty.len(), 1);
+}

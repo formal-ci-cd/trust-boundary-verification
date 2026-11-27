@@ -1863,13 +1863,19 @@ impl Compiler {
         let effect = and(requirements);
         if obj.cache {
             // 保存成功時だけepochを付け，後のprefix候補選択で新旧を比較できるようにする．
-            self.ts.update(
-                &format!("{}_epoch", obj.id),
-                effect.clone(),
-                "cache_clock + 1".into(),
-            );
-            self.ts
-                .update("cache_clock", effect.clone(), "cache_clock + 1".into());
+            // cache_clock + 1 をそのまま割り当てると，NuSMV 2.6.0のBMCが合成ガード下で
+            // 宣言ドメイン最大+1の値を静的に評価し "cannot assign value" 警告を出す
+            // (宣言幅を広げても警告値がずれるだけで消えない)．ガードは既に
+            // cache_clock < bound を含むため，vごとに cache_clock = v : v + 1 へ
+            // 列挙する．宣言ドメイン全体で元の式と逐点的に同一であり，
+            // 到達集合・単調時計意味は不変，宣言文も不変のままで警告が消える．
+            let bound = self.cache_save_count();
+            for v in 0..bound {
+                let arm = and([effect.clone(), format!("cache_clock = {v}")]);
+                self.ts
+                    .update(&format!("{}_epoch", obj.id), arm.clone(), (v + 1).to_string());
+                self.ts.update("cache_clock", arm, (v + 1).to_string());
+            }
         }
         self.ts.latch(&obj.id, effect.clone());
         // 内容のtaintだけでなく，PRが生成過程を制御できることも未信頼性へ含める．

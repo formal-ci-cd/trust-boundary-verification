@@ -152,10 +152,90 @@ SMV 側のラベル変化（追跡語彙への射影。`o0` は (a) の object�
 
 残る未決点（本文 (a)(d) の細分化を含む。優先順）。
 
-1. 命題 A.5 の配置条件 (P): 飽和代表の INIT 配置（epoch と insertion-index の制約）が具体選択と整合する件の検証。未証明点 (a) の残務
+1. 命題 A.5 の配置条件 (P): 本ファイル次節 A.4 で反証済み（反例 A.6。補題 A.7 より非退化の W では配置では成らない）。残務は A.4 末尾の 3 件に置換: `≼_φ` の定義と旗閉包証明、保存側の対応遷移（未証明点 (a) の拡張）、内容一致の G5 移管
 2. 救済案の時間基盤: 実時間時計 `t` の A3 候補網羅と G4 実現可能性表への転記、`L(σ)` の政策値化、epoch 辞書順の `(t, cache_clock)` への組み直し。未証明点 (d) の残務
 3. 反例 A.3 の分岐と取消の相互作用（未証明点 (c) の concurrency 取消）は未着手
 4. 飽和 object 数の状態コスト（未証明点 (e)）は未着手
+
+## A.4 配置条件 (P) の反例。同一 restore 点での順位先取り
+
+要注意（A.2・A.3 との矛盾の記録）。本節は命題 A.5 の配置条件 (P) を非退化の W で反証する。破れは配置の不出来ではなく配置の存在そのものに関わる。よって前の記述は次の 3 点で含みが変わる。第一に [A.2 命題 A.5](#a2-restore-点飽和の同時選択の非一意性と全順序案) の「反例 A.3 の決着のつかない対は insertion-index で切れて、`a ⪯ b` の分岐のみが残る」はモデル内部の主張としては成るが、シミュレーション上の主張としては成らない（`⪯` 最小は具体選択に追随しない。反例 A.6）。第二に A.3 の残る未決点 #1「(P) の検証」の内容は、本節の救済 A.8 による関係の置換に置き換わる。第三に定義 A.4（`⪯` が全順序であること）と反例 A.3 の位置づけ（健全性の反例ではない）は不変。付随してもう一つ: 反例 A.3 の q0 の解析（`eligible = {a, b}`）は、主 key `build-1` の飽和代表が a・b を先取りしないことを暗黙に仮定している。これが成るのは `SaveSig` の `Σ` が保存側に宣言された key に限られる場合だけで、restore 側の宣言 key も積に含まれば q0 の eligible は空になる。`SaveSig` の範囲限定は本文定義 9.6 の未確認点として残す。本節の反例 A.6 はその限定に依存しない（σ_b が保存手順の実署名として陽に W へ現れる）。
+
+本節局所の記法: `Cand_sat(r)` は restore 点 r の飽和候補集合（定義 9.6 の (σ × r) 代表の σ の集合）。`Best(π, r)` は経路 π の具体 restore が r で hit して選んだ署名。`≼_φ` は救済 A.8 の φ 射影一致。
+
+反例 A.6（順位先取り。2 workflow・2 save・1 restore。k=1 で足りる）。断片 `F` 内（key は静的解決、登録 Action、動的先選択なし）で version は両側明示値 v に固定（A3-V の明示ケース。ゲートは syntactic equality で近似残りが消える）。2 つめの save `s_b` は restore `r` と同一 job の後続 step に置く（job 内で restore は save に先行する。定義 3.1）。
+
+```yaml
+# (s_a) workflow 1: seed。main への push。build-alpha を保存
+name: seed
+on:
+  push:
+    branches: [main]
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/save@v4          # 登録形 cache/save
+        with:
+          path: ~/.npm
+          key: build-alpha
+
+# (r, s_b) workflow 2: consume。seed の completed で起動。
+#     r で主 key build-1（restore-keys build-）を復元し、その後 s_b で
+#     build-1 を保存する。r の時点で σ_b は世代内・step 順とも未保存。
+name: consume
+on:
+  workflow_run:
+    workflows: [seed]
+    types: [completed]
+jobs:
+  use:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4        # 登録形 cache/restore
+        with:
+          path: ~/.npm
+          key: build-1
+          restore-keys: |
+            build-
+      - uses: actions/cache/save@v4
+        with:
+          path: ~/.npm
+          key: build-1
+```
+
+σ_a = (main, `build-alpha`, v)、σ_b = (main, `build-1`, v) とおく。σ_b は s_b の保存署名として W に現れるので、`SaveSig(W)` の範囲解釈に依らず membership が決まる。
+
+具体側。経路 π*: `s_a` 成功で o_a（σ_a、epoch (1,1)）が在庫（k=1）。restore r の候補は {o_a} のみ。r での順位は σ_b が 0（主 key 完全一致）、σ_a が 3（`build-` prefix 一致。`3 + 2i` の `i = 0`。src/cache.rs:5–26）。scope は両者 main（scope_rank 一致）。具体 restore は o_a を hit で選ぶ。この遷移はすべての k ≥ 1 で `M_k(W)` の遷移である。
+
+飽和側。`Cand_sat(r) ∋ rep_{σ_a,r}, rep_{σ_b,r}`（定義 9.6。restore 点より後続に保存される署名の代表も置く。これこそ定理 9.8 スケッチ (3) の σ' の状況である）。`⪯` の比較は第一成分 scope_rank が一致、第二成分 key_rank が 0 < 3 で決着し、epoch（第 3 キー）と insertion-index（第 4 キー）の値は比較に届かない。定義 A.4 の eligible 制限を使えば飽和 restore は `rep_{σ_b,r}` を強制選択する。制限を外しても既存の better 節（scope か順位が厳密に優越すれば排除。`let better = or(...)`、src/compiler.rs:2347–2370）が `rep_{σ_a,r}` を eligible から外す。いずれの場合も `M_sat^pt(W)` 側に π* の restore と一致する遷移がなく、シミュレーション辺が欠ける。よって (P) は (π*, r) で破れる。
+
+配置の case 分解。`rep_{σ_a,r}` を救いうる INIT の次元は 4 つあるがすべて通らない。
+
+| 次元 | 通らない理由 |
+|---|---|
+| epoch（第 3 キー） | `⪯` は第二成分 key_rank で決着済み。比較に届かない |
+| insertion-index（第 4 キー） | 同上 |
+| version ラベル | 両側明示値 v。不一致化は別署名になる |
+| 代表の存在 | 飽和は定義により全 σ ∈ `SaveSig(W)` へ代表を置く |
+
+よって「代表 epoch と具体 run 順序のつじつま」を確認する前に、静的な順位で破れる。定義 9.6 の σ 単位 epoch 最大を含む epoch の順序制約の類では、この反例は防げない。
+
+破れの分類。P-1（静的厳密先取り）: r の時点で未保存（後続でのみ保存、または W 全体で未保存）の σ′ の代表が (scope_rank, key_rank) の厳密小で先行する。反例 A.6 は P-1 であり、`build-1` の保存手順を消しても（σ_b が Σ に残る範囲解釈では）同じ先取りが起きる。P-2（選択の経路依存）: σ_a と σ_c が同静的順位で、seed の 2 保存の成否 IVAR により一方だけ保存される 2 経路がそれぞれ σ_a・σ_c を選ぶと、`⪯` 最小は配置で決まり π に依存しないので、両経路に同時に追随できない。P-2 は反例 A.3 の同順位対を選択側から見たもの。
+
+補題 A.7（障害判定と退化ケースの特徴づけ）. 次の (a)(b) のいずれかが成れば、INIT の epoch と insertion-index の任意の配置に対して (P) は r で偽である。(a) `Best(·, r)` が経路に依存する。(b) ある経路 π と、`⪯` の第 1・2 成分が `Best(π, r)` より厳密に小さい `Cand_sat(r)` の元 σ′ が存在する。理由は (a) が `⪯` 最小の一意性、(b) が第 1・2 成分が (σ, r) の静的値であり後続キーで覆せないこと。逆に `Best(·, r)` が恒値 σ* で厳密先行の可視 σ′ がなければ、r で (P) を満たす配置は存在する（同静的順位の競合は insertion-index を σ* の代表側で厳密に小さくして決着する。σ 単位 epoch 最大のもとでは全代表が epoch 域の上限で第 3 キーが退化するので第 4 キーに委ねる。代表は restore 点ごとに複製されるので、異なる restore 点の要求は対象を共有せず同時にとれる）。以上より (P) が W の全経路で成るのは、各 restore 点の選択が退化しているとき（常に同一 σ が選ばれ、厳密先行の飽和候補がない）、かつそのときのみである。退化ケースは定理 9.7 の非交差条件 (ii) と同じ近傍にあり、飽和はそこで選択を変えない。非退化の W で必要なのは配置でなく関係の置換である。
+
+救済 A.8（1 案: 関係を φ 射影リフティングへ置き換える。`⪯` は遷移関係を制限しない）. 配置を追うのをやめる。追跡語彙のうち φ の履歴旗が依存する成分（由来旗 U_out、via_shared、transfer / untrusted_saved ラッチ）に制限した一致 `≼_φ` を定義する。遷移関係は現状の eligible 判定と choice IVAR のまま据え置く: (scope_rank, key_rank, epoch) 判定 + eligible 中自由選択（src/compiler.rs:2394–2408。A.4 の insertion-index 節と eligible 縮約はモデルから導入しない）。定理が要求する関係を、同時一意化されたステップ一致ではなく、経路別の旗リフティングに置き換える: `M_k(W)` の任意の φ 到達経路 π に対し、`M_sat^pt(W)` に同じ φ 射影をもつ経路が存在する。r での選択は飽和の順位で強制されても（P-1）、代表の U と member 存在は INIT 自由（定義 9.6）なので、実際に選ばれた代表の旗で、具体が選んだ σ の旗を再現できる。反例 A.3 の `U=true` 分岐は余分な分岐として残り `AG ¬φ` を不利にするが、これは may 過大近似の本性であり、修復せず受け入れる（完備側の定理の前提を重くする方向なので移転は壊れない）。`⪯` は完備側証明での決定化（余分な分岐へ入らないための枝選び）の定義補助としてのみ残す。
+
+実装との距離は 0 行: src/compiler.rs:2394–2408 は A.8 の前提とする IVAR 自由選択であり、撤回するのは未実装のモデル側追加（A.2 対応表の insertion-index の行）だけである。配置の注意 1 点: 飽和代表の epoch は具体の保存時刻を反映せず共通値にとる。同静的順位・同一 epoch なら better 節は両者を生かし witness が追随できるが、反映した瞬間 `other_epoch > obj_epoch` で一方が ineligible になり、P-2 が配置由来の実障害に変わる。
+
+隣接する破れ（記録。`≼_φ` が必要になる別の動機）。r の主 key は静的解決値なので、飽和モデルは rank 0 の (scope, 主 key, v) 代表を常に持ち、hit が恒真になる。よって具体の miss 遷移（先行保存が失敗した経路）は full ステップ一致でも対応を欠く。これは (P) の文面（オブジェクト選んだ restore についてのみ述べる）には含まれないが、full の関係がステップ単位一致を諦めざるを得ないことを示す。`≼_φ` の側では miss を U=false 代表の hit で受ける（非信頼転送なしの同値）。
+
+本方針での残務（A.3 の残る未決点の更新。#2〜#4 は不変。旧 #1 は A.6・A.7 により反証なので、次の 3 件に置換）。
+
+1. `≼_φ` のリフティング関係の定義と、φ 型別（transfer、untrusted_saved、possible_privileged_untrusted_use）の旗閉包の証明。miss 側を U=false 代表で受ける件の旗閉包を含む
+2. 保存側の対応遷移: 具体の σ の保存成功は、飽和モデルでは代表が σ を占有するため衝突ゲート（not-collisions、src/compiler.rs:1843–1859）で遮られる。省略される保存の latch（src/compiler.rs:1880）・epoch 付与（src/compiler.rs:1861–1877）・履歴旗との対応は新規の証明義務で、未証明点 (a) の拡張。参考: [§9.2 未証明点 (a)](theory-soundness-draft.md#92-g7-k世代展開と飽和移転)
+3. 内容レベルの一致は `≼_φ` で保持されない。digest・内容条件依存の経路はスコープ外に落ち、G5 の refinement 義務へ委ねる（スケッチ (1) の内容対応の後継）
 
 ## 出典（保持期限の数値）
 

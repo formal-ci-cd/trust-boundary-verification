@@ -387,6 +387,112 @@ fn cache_save_restore_and_version_contrast() {
     }
 }
 #[test]
+fn matrix_cache_path_and_key_resolve_to_objects() {
+    // matrix参照を含むcacheのpath/keyを、展開済みinstanceの静的値で解決しobject登録する．
+    let f = Fixture::new();
+    let producer = f.put(
+        "producer.yml",
+        r#"
+name: Producer
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20]
+    steps:
+      - run: mkdir -p "${{ matrix.node }}-cache/deps" && echo payload > "${{ matrix.node }}-cache/deps/p.txt"
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.node }}-cache/deps
+          key: deps-${{ matrix.node }}
+"#,
+    );
+    let consumer = f.put(
+        "consumer.yml",
+        r#"
+on:
+  workflow_run:
+    workflows: [Producer]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  use:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: restored/deps
+          key: deps-20
+      - run: cat restored/deps/p.txt
+"#,
+    );
+    let parsed =
+        parser::parse_workflows(&[producer.clone(), consumer.clone()]).unwrap();
+    assert!(
+        !parsed
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "workspace-path" || d.code == "dynamic-selector"),
+        "matrix解決済みのcache stepにpath/key診断が残っている: {:?}",
+        parsed
+            .diagnostics
+            .iter()
+            .map(|d| (&d.code, &d.source))
+            .collect::<Vec<_>>()
+    );
+    let c = Restrictions {
+        operation_outcome: Some(true),
+        send_write_tokens: Some(true),
+        ..Default::default()
+    };
+    let (compiled, r) = f.check(&[producer, consumer], c);
+    let cache_objects: Vec<String> = compiled
+        .manifest
+        .objects
+        .iter()
+        .filter(|o| o.cache)
+        .map(|o| format!("{}@{}", o.name, o.path))
+        .collect();
+    assert!(
+        cache_objects.iter().any(|n| n.starts_with("deps-20@")
+            && n.ends_with("20-cache/deps")),
+        "解決済みkey/pathのcache objectが見つからない: {cache_objects:?}"
+    );
+    assert!(property(&r, "transfer"), "matrix解決cacheのtransferが到達しなかった");
+}
+#[test]
+fn dynamic_cache_path_still_rejected_with_diagnostic() {
+    // matrix外の動的参照（step output）は従来の通りworkspace-path診断でUnsupportedへ戻す．
+    let f = Fixture::new();
+    let p = f.put(
+        "dyn.yml",
+        r#"
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo x >> "$GITHUB_OUTPUT"
+        id: probe
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.probe.outputs.dir }}
+          key: k
+"#,
+    );
+    let parsed = parser::parse_workflows(&[p]).unwrap();
+    assert!(
+        parsed.diagnostics.iter().any(|d| d.code == "workspace-path"),
+        "step output pathがworkspace-path診断にならなかった"
+    );
+}
+#[test]
 fn opaque_steps_share_inputs_but_choose_effects_independently() {
     let f = Fixture::new();
     let p = f.put(

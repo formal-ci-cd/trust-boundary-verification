@@ -214,8 +214,9 @@ fn operation(
         }
     }
     // with.pathをモデル内のpathへ変換し，動的pathや対象外rootを検出する．
-    // matrixインスタンスは展開時点で確定しているので，keyと同じ静的解決をpathにも適用する．
-    let mut raw_path = expansion::selector_text(&text(&with["path"]), selector_bindings, matrix);
+    // matrix参照は job 展開時の expansion::value が with.path まで書き換えているため，
+    // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path が弾き診断を出す。
+    let mut raw_path = text(&with["path"]);
     // Cache Actionの~/はrunnerのhomeを表し，checkout先へは重ねない．
     if name.starts_with("actions/cache") {
         if let Some(rest) = raw_path.trim().strip_prefix("~/") {

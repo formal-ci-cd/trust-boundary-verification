@@ -34,7 +34,7 @@
 期待ラベル×本検証器判定: **一致 8 / 不一致 0 / 未決 3**（未決は深堀 BMC 帰結待ち）。Zizmor は変異 5 構成すべて 0 件、CodeQL は衛生級（missing-workflow-permissions）のみで cache/artifact poisoning 系クエリの発火なし — 単一 workflow のパターン集合では workflow_run 中継+Cache 再保存の跨スコープ連鎖を表現できない。
 
 自己検証ループ自体が成果物になった点も報告に書く:
-1. 初版 POS はキー不一致で経路不実在（BMC が不達と出し、設計想定と衝突）→ 実 mac の restore key が matrix 参照式で `dynamic-selector` 未移植、restore 自体が非モデル化と特定 → consumer の key/path 静的化で再構成
+1. 初版 POS はキー不一致で経路不実在（BMC が不達と出し、設計想定と衝突）→ 原因は実 mac の restore が `Library-v2-…` の完全一致のみで restore-keys を持たず、中継側 key と一致しなかったこと。**11-28 訂正**: 「restore key が matrix 参照式で `dynamic-selector` 未移植、restore 自体が非モデル化」の説は撤回（実測: matrix 参照は job 展開時に解決され restore/save は接続済み。mac 6・windows 13 cache object）。consumer の key/path 静的化は完全一致を満たす変異として有効なのでコーパスは有効なまま
 2. NEG 2 構成の当初ラベルはプロパティ族の意味を過小指定していた: artifact 脚は Cacheract 骨格固有で untrusted_transfer 到達、mac job 間 trusted ペアリングで transfer 到達。どちらも CE の状態列溯源で原因を特定し、否定の主眼を `possible_privileged_untrusted_use` / `untrusted_transfer` へ絞り込み訂正（モデル側は scope 照合 guard の実在を確認、変更なし）
 3. CTL 単独では BASE（53 KB）が原生 x86_64 で 3300 秒タイムアウト。BMC zigzag（k=40 以内）が 5 構成全判定を出した — 二経路方法論の実益
 

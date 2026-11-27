@@ -33,7 +33,7 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 | `k60/` | analytics 全 5 workflow、3 性質 zigzag k=60 | **完走**（Q6 三値裁定、`benchmarks/q6-adjudication.md`） |
 | `ctl-head/` | analytics 全 5 workflow CTL + 変異 CTL 5 件（各 900 秒上限） | **完走**（05:35）。BASE 1.8 秒完走、他 4 件は CTL 上限到達 → BMC が裁定を担う（下表）。full analytics CTL は 3600 秒 timeout |
 | `ours-head/` | corpus 14 + corpus-mut 5 の run_ours 相当（CTL 600 秒上限） | corpus/* 完走・corpus-mut 分は CTL 上限組（冗長なので朝に止めて可） |
-| `unity-bmc/` | 実 unity mac/windows + full の BMC k=40（HEAD） | **完走**。unity 単独: 到達 0・不達証明 5（断片内は clean、cache 脚は dynamic-selector で元々非モデル） |
+| `unity-bmc/` | 実 unity mac/windows + full の BMC k=40（HEAD） | **完走**。unity 単独: 到達 0・不達証明 5（※「cache 脚は元々非モデル」は 11-28 追記で撤回。cache 脚は接続済みのモデルでの結果） |
 | `win-ctl/` | Windows 原本 CTL 907 KB、96 GiB/14 core、上限 168 時間 | 実行中（04:09 〜、不動点計算継続中。朝に `win-ctl/done-head.txt` が無ければ未完走） |
 
 古いレガシーレーン（`run_mut.sh` / `run_oss4.sh` / `run_q6_split.sh`）は pkill + docker stop で停止済み。並行しすぎないためです。
@@ -63,7 +63,7 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 ### 自己検証ループが実際に効いた（論文に書ける材料）
 
 1. 初版 POS は経路が実在しなかった。中継 workflow が `unity-cache-shared-v1` で保存していたのに対し、実 unity-builder-mac の restore は `Library-v2-${{ matrix… }}` の完全一致のみ（restore-keys なし）。BMC が不達と出し、設計想定と衝突して発覚
-2. さらに、実 mac の key/path は matrix 参照式なのでコンパイル時診断 `dynamic-selector: keyの動的式解決は未移植` が出て **restore 操作自体が追跡語彙に接続されない**ことも判明（単独 oss-unity-mac で反例 0 だった真因）。consumer の key/path だけ静的化する最小変異にした。`docs/verification-scope.md` のスコープ外 7 項に明記
+2. ~~さらに、実 mac の key/path は matrix 参照式なのでコンパイル時診断 `dynamic-selector: keyの動的式解決は未移植` が出て **restore 操作自体が追跡語彙に接続されない**ことも判明（単独 oss-unity-mac で反例 0 だった真因）。consumer の key/path だけ静的化する最小変異にした。~~ → **11-28 追記で撤回**。実測（HEAD バイナリでの全 corpus map 照合）では restore/save は matrix 解決済みで接続されており（mac 6・windows 13 cache object）、単独 oss-unity-mac で反例 0 の真因は「到達経路の実在性」だけだった。consumer の静的化は key 完全一致要件を満たす変異として有効なのでコーパスはそのまま
 3. NEG 2 構成はラベル側が過小指定だった。CE の状態列を追うと、artifact 脚（PR→download）は Cacheract 骨格固有で untrusted_transfer に到達し、mac job 間は信頼済みペアリングで transfer に到達する。否定の主眼を `possible_privileged_untrusted_use` / `untrusted_transfer` に絞り込み、ラベルを v2 に訂正。**モデル側は変更なし**（scope 照合 guard が `object_0 ∧ scope(r0)=scope(r1)` の形で出力されていることを SMV 直接確認）
 4. 理论稿に **G7（run 反復の時間軸展开）** を追加。単一世代量子化を定義 3.1 で明文化し、実証データ（NEG-reroute-keymismatch のラベル訂正）を動機として引用した
 
@@ -80,7 +80,7 @@ iisec-ml（原生 x86_64・28 core）へリポジトリを rsync し、`cargo bu
 
 **4a. k=120 の BMC が死に、k=60 は完走した。** analytics 全 5 workflow（145 KB）で、`deep-head/`（k=120・16 GiB・4500 秒）は 3 本ともバナー-only で異常終了。同じマシン・同じメモリで `k60/`（1 性質ずつ・3000 秒）は 3 本とも `EXIT 0` で bound 60 まで完走した。k=120 の encoding か 4500 秒どちらかの壁（おそらくメモリ）。**k 上限を実運用で 60 近辺に置く判断の根拠**になる。深堀するなら 32 GiB 以上 + `EXIT` ログ必須
 
-**4b. 「cannot assign value 2 to variable cache_clock」警告 — 実害なしと確認。** 詳細追跡結果: HEAD の full モデルではキャッシュ保存 step が 1 件だけ登録（他 workflow の cache は dynamic key でスコープ外）→ 宣言域 `0..1` は登録済み増分サイトと整合。警告は (a) `cache_clock+1` の静的型幅（ガード `cache_clock < 1` で dead な枝にも発光）と (b) `object_0_epoch := cache_clock + 1` の同型警告で、実際の過不足なし。保存 step の多い Windows モデルは `0..13` で問題なし。**動作は正しいが警告ログが誤解を招く** — 型幅をガード実効上限+1 で宣言する改善は cosmetics として後日
+**4b. 「cannot assign value 2 to variable cache_clock」警告 — 実害なしと確認。** 詳細追跡結果: HEAD の full モデルではキャッシュ保存 step が 1 件だけ登録（※11-28 追記で括弧書きを訂正: 「他 workflow の cache は dynamic key でスコープ外」は誤りで、analytics-full 内には cache step が 1 件しか存在しない。除外自体は起きていない）→ 宣言域 `0..1` は登録済み増分サイトと整合。警告は (a) `cache_clock+1` の静的型幅（ガード `cache_clock < 1` で dead な枝にも発光）と (b) `object_0_epoch := cache_clock + 1` の同型警告で、実際の過不足なし。保存 step の多い Windows モデルは `0..13` で問題なし。**動作は正しいが警告ログが誤解を招く** — 型幅をガード実効上限+1 で宣言する改善は cosmetics として後日
 
 **4c. Windows 原本 CTL — 原因判明・04:09 再走**。夜間の失敗は 2 件重なっていた: (1) 01:38 開始の初回（旧バイナリ）は 03:2x のレーン整理で私が docker stop した（137）。(2) 03:32 の HEAD 再走は、ラッパが `check.log` を上書きしない安全設計（`File exists (os error 17)`）で、旧ログが残っていたため起動直後に exit 1 していた。04:09 にログを掃除して再走（96 GiB/14 core、上限 168 時間、stderr は `win-ctl/run.log`）。BMC 帰納で 5/7 性質は不達証明済み（`outputs/rust/windows-bmc6-e7811c5/probe.log`、bound 0）で、残る 2 性質（`untrusted_saved`・`possible_privileged_untrusted_use`）の主経路が CTL。完走しなければ BMC 深堀（k=200 超）が代替だが、907 KB での到達性は未知
 
@@ -103,3 +103,15 @@ ssh iisec@iisec-ml 'cd /mnt/1ssd/ito/tbv && \
 3. イメージ来歴の再発防止を 10 行だけ実装（結果 JSON に `bin_sha256 + git_rev`）
 4. 4c の smokes テスト結果を見て Windows CTL を張り直す
 5. 固定 68 スイートの HEAD 再検証を張るか決める（legacy 数値との差分確認。1 レーン 30 分程度）
+
+---
+
+## 追記 2026-11-28 00:30 — 2 件の撤回（対照実験による）
+
+**1. 「実 unity の cache 脚は dynamic-selector で非モデル」は誤り。** HEAD バイナリで全 corpus を再コンパイルし map を直接確認: oss-unity-mac の cache object **6 件**・oss-unity-windows **13 件**、key/path は解決済み（`/workspace/test-project/Library` 等）で**修正前から接続済み**。機構: `expansion::value` が job 展開時に `with.path` 内の `${{ matrix.* }}` まで書換えるため、`operation()` に届く時点でリテラル。`docs/verification-scope.md` 7 項（11-27 に正しく記載済み）と朝の報告が矛盾していた（E6 違反）。
+
+**2. 朝の評価 #1「top fix = path に selector_text を適用」も撤回。** クリーンな HEAD~1 worktree からビルドして対照した結果、修正前後で (a) 実 corpus の step 操作列・cache object 数（6/13）・診断カウントが完全一致、(b) 追加した回帰テスト 2 本も修正前ソースで通過（0.5 秒/本）。当該 1 行は**無効果と実証されたため revert 済み**（`git log` で追跡可能）。残るのは挙動を固定する回帰テスト 2 本（regression 102 green）。
+
+**3. 実unity の唯一の残余は仕様側のスコープ線:** `workspace-path` ×2 = axis 欠け include 行の壊れ combination（mac j6/j7）。欠損 scalar → 空展開 → path が `/Library`（workspace 外 root）で追跡語彙に接続しない。GitHub も同款の壊れた絶対 path になるため欠陥ではなくスコープ明記のまま。
+
+**4. 結果への含意:** unity-bmc の「到達 0・不達証明 5」は cache 脚が接続されたモデルでの判定であり、朝の説明より**強い（安全側の）結果**。未決 2 性質（`untrusted_saved` / `possible_privileged_untrusted_use`、windows k=40）の深追い BMC が次の本命。

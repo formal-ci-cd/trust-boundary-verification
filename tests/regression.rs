@@ -2788,3 +2788,60 @@ jobs:
         assert_eq!(property(&probe, combined), !rearm, "{prior_key}, if={save}");
     }
 }
+#[test]
+fn matrix_names_and_cache_keys_resolve_like_github() {
+    // 実unity-builderの形（axis+独立include行）で，nameの条件式と欠損matrix scalarを
+    // GitHubの描画どおりへ解決し，github context参照は原文+診断へ残すことを確認する．
+    let f = Fixture::new();
+    let yml = f.put(
+        "matrix.yml",
+        "name: M\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  b:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        version: [1]\n        include:\n          - version: 2\n            enableGpu: true\n    steps:\n      - uses: actions/cache/restore@v4\n        with:\n          path: proj-${{ matrix.version }}-lib\n          key: k-${{ matrix.version }}-${{ matrix.buildProfile }}\n      - uses: actions/upload-artifact@v4\n        with:\n          name: Build ${{ matrix.version }}${{ matrix.enableGpu && ' With GPU' || '' }}\n          path: build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: Raw${{ steps.g.outputs.k && ' X' || '' }}\n          path: build\n",
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[yml]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let jobs = &c.manifest.ir.jobs;
+    assert_eq!(jobs.len(), 2);
+    let mut names = vec![];
+    let mut keys = vec![];
+    let mut paths = vec![];
+    for job in jobs {
+        for step in &job.steps {
+            for operation in &step.operations {
+                match operation {
+                    workflow_smv::ir::Operation::Upload { name, .. } => names.push(name.clone()),
+                    workflow_smv::ir::Operation::Cache { key, path, .. } => {
+                        keys.push(key.clone());
+                        paths.push(path.clone());
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    // enableGpuのinclude行だけGPU文言が付き，欠損buildProfileは空へ展開される．
+    assert_eq!(
+        names,
+        [
+            "Build 1",
+            "Raw${{ steps.g.outputs.k && ' X' || '' }}",
+            "Build 2 With GPU",
+            "Raw${{ steps.g.outputs.k && ' X' || '' }}",
+        ]
+    );
+    assert_eq!(keys, ["k-1-", "k-2-"]);
+    assert_eq!(paths, ["/workspace/proj-1-lib", "/workspace/proj-2-lib"]);
+    // 解決不能なsteps output参照だけdynamic-selector診断が残る（同一sourceの診断は1件にまとまる）．
+    let selector: Vec<_> = c
+        .manifest
+        .ir
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "dynamic-selector")
+        .map(|d| d.message.clone())
+        .collect();
+    assert_eq!(selector.len(), 1);
+    assert!(selector.iter().all(|m| m.contains("name")));
+}

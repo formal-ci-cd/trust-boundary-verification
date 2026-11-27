@@ -55,11 +55,11 @@
 4. 未知式間の値相関、GitHub 式の一般的な型変換
 5. 任意プログラムの全 data/control dependency、OIDC/secret、Composite Action
 6. 同一 workflow の run 反復による時系列循環（run N の save → run N+1 の restore）。モデルは各 workflow の実行を 1 回ずつ生成し、`workflow_run` 依存と job 順序で整序する。job 内でも restore は save に先行するため、単一 run 断片で到达する transfer は「別 run の save → この run の restore」のみ。run 跨ぎの自己循環は実在の Cache 汚染経路だが本断片の不追跡（`mutation_labels.tsv` の NEG-reroute-keymismatch 注記）
-7. 式を含む Cache key/path（matrix 参照など、断片定義 2.6 の静的値/単一 steps-output 参照を超えるもの）。診断 `dynamic-selector`（「key/path の動的式解決は未移植」）を伴い、当該 save/restore 操作自体が追跡語彙に接続されない。実 unity-builder-mac の restore（`key: Library-v2-${{ matrix… }}`）が該当し、単独入力の反例 0 は「キー照合に到達しない」ことに由来する（2026-11-27 実測、`outputs/rust/mut-bmc/POS-reroute-unity.smv.map.json` の診断）。不達の主張は定義 2.3 の注意のとおり追跡語彙内のみで、この層の越え方は key 式の値域解決という別タスク（G6 の系譜）
+7. 式を含む Cache key・Artifact name・path のうち**静的に解決できない残り**。matrix 参照は解決済みで、object 派生のない欠損 scalar は空へ展開する（GitHub の描画と一致）。name では matrix/env の scalar に対する `&&`・`||`・`!` を短絡評価し、真偽は「非空 ∧ `false` ∧ 0 以外」（YAML の quoted `'false'` は scalar 化後区別できず偽に寄る、既知の近似）。式内の steps output・github context 参照、比較演算、一般的な型変換は解決せず原文のまま残し、診断 `dynamic-selector` を出す。matrix の axis を欠く壊れ include 行は解決後の path が workspace/temp/home 外の絶対 path（実 unity-builder の `${{ matrix.projectPath }}` 欠落 → `/Library`）となり、診断 `workspace-path` で追跡語彙に接続しない。実 unity-builder-mac/windows では restore/save の key・path と全 instance の Artifact name が解決され、cache 脚は壊れ include 行以外接続された（2026-11-27、`tmp-probe` 相当の実測を回帰テストへ移行）
 
 ## 実測の足跡（各層が動き続ける証拠）
 
-- 回帰: `cargo test` 106 + 固定 68 構成が HEAD（`e7811c5`）で全一致（`outputs/rust/overnight-20261126/report.md`）
+- 回帰: `cargo test` 109（単体 11 + 回帰 98）が HEAD で全一致。固定 68 構成の HEAD 実績は `outputs/rust/overnight-20261126/report.md`
 - 不達証明の実演: unity-builder Windows 原本で 5/7 性質が BMC 帰納で閉じた（`outputs/rust/windows-bmc6-e7811c5/probe.log`）
 - 反例パスの実演: 固定構成 01 の 6 遷移の反例と、条件凍結済み実行条件セット（`outputs/rust/evaluation-9hltdpre/01/result.json`）
 - 層 2 の反転実験: echo 削除による全性質 True 化（`outputs/rust/demo-explain2/`）

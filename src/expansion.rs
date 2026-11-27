@@ -172,6 +172,113 @@ pub(crate) fn cache_key_template(
     })
 }
 
+/// Artifact・Cacheのname selectorを解決する．単独参照はcache_key_templateと同じ規則で，
+/// さらにmatrix/envのscalarだけで決まる && ・ || ・ ! の式を短絡評価する．
+/// 未解決要素が残る式は空にせずそのまま残し，後段のdynamic-selector診断へ渡す。
+pub(crate) fn selector_text(raw: &str, bindings: &Bindings, matrix: Option<&Bindings>) -> String {
+    let mut output = String::new();
+    let mut rest = raw;
+    while let Some(start) = rest.find("${{") {
+        output.push_str(&rest[..start]);
+        let Some(end) = rest[start + 3..].find("}}") else {
+            output.push_str(&rest[start..]);
+            return output;
+        };
+        let end = start + 3 + end;
+        let key = rest[start + 3..end].trim();
+        let resolved = if key.contains(|c: char| ['&', '|', '!', '\'', '=', '(', ')'].contains(&c))
+        {
+            selector_expression(key, bindings, matrix)
+        } else {
+            selector_reference(key, bindings, matrix).map(str::to_owned)
+        };
+        // 解決できない参照は原文ままとし，判定不能を空文字で黙殺しない．
+        output.push_str(resolved.as_deref().unwrap_or(&rest[start..end + 2]));
+        rest = &rest[end + 2..];
+    }
+    output.push_str(rest);
+    output
+}
+
+/// 解決済み値の真偽をGitHub Actionsの流儀で決める．空文字と"false"と0は偽，他は真．
+/// YAMLのscalarは文字列化済みのため，quoted 'false'と区別しない（境界として明記）．
+fn truthy(value: &str) -> bool {
+    !value.is_empty()
+        && !value.eq_ignore_ascii_case("false")
+        && !matches!(value.parse::<f64>(), Ok(n) if n == 0.0)
+}
+
+fn selector_reference<'a>(
+    key: &str,
+    bindings: &'a Bindings,
+    matrix: Option<&'a Bindings>,
+) -> Option<&'a str> {
+    if let Some(value) = bindings.get(key) {
+        return Some(value.as_str());
+    }
+    let matrix = matrix?;
+    let (context, field) = key.split_once('.')?;
+    if !context.eq_ignore_ascii_case("matrix") {
+        return None;
+    }
+    // 大小文字を区別しない完全一致．object軸のdotted field（build.os）も含む．
+    if let Some((_, value)) = matrix
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case(field))
+    {
+        return Some(value.as_str());
+    }
+    // 単純identifierで，かつobject派生を持たない欠損scalarだけ空へ展開する（cache keyと同じ規則）．
+    let simple = field.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && field
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+    let object_descendant = matrix.keys().any(|name| {
+        name.split_once('.')
+            .is_some_and(|(root, _)| root.eq_ignore_ascii_case(field))
+    });
+    (!object_descendant && simple).then_some("")
+}
+
+/// matrix/envのscalarとliteralだけで決まる式の値を文字列で返す．
+/// ==などの未対応要素や解決不能参照はNoneとし，診断を残す．
+fn selector_expression(
+    key: &str,
+    bindings: &Bindings,
+    matrix: Option<&Bindings>,
+) -> Option<String> {
+    use crate::expression::{Expr, parse};
+    fn eval(expr: &Expr, bindings: &Bindings, matrix: Option<&Bindings>) -> Option<String> {
+        match expr {
+            Expr::Text(text) => Some(text.clone()),
+            Expr::Bool(value) => Some(value.to_string()),
+            Expr::Reference(name) => selector_reference(name, bindings, matrix).map(str::to_owned),
+            Expr::Not(inner) => {
+                let value = eval(inner, bindings, matrix)?;
+                Some((!truthy(&value)).to_string())
+            }
+            Expr::And(left, right) => {
+                let value = eval(left, bindings, matrix)?;
+                if truthy(&value) {
+                    eval(right, bindings, matrix)
+                } else {
+                    Some(value)
+                }
+            }
+            Expr::Or(left, right) => {
+                let value = eval(left, bindings, matrix)?;
+                if truthy(&value) {
+                    Some(value)
+                } else {
+                    eval(right, bindings, matrix)
+                }
+            }
+            _ => None,
+        }
+    }
+    eval(&parse(key), bindings, matrix)
+}
+
 fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut output = String::new();
     let mut rest = raw;
@@ -290,5 +397,70 @@ mod tests {
         assert_eq!(result[0]["build.os"], "linux");
         assert_eq!(result[0]["name"], "original");
         assert_eq!(result[1]["name"], "additional");
+    }
+
+    fn gpu_matrix(enable_gpu: &str) -> Bindings {
+        let mut m = Bindings::new();
+        m.insert("targetPlatform".into(), "StandaloneWindows64".into());
+        m.insert("enableGpu".into(), enable_gpu.into());
+        m
+    }
+
+    #[test]
+    fn selector_text_resolves_matrix_and_conditions_like_github() {
+        let m = gpu_matrix("true");
+        let raw = "Build ${{ matrix.targetPlatform }}${{ matrix.enableGpu && ' With GPU' || '' }}${{ matrix.buildProfile && '  With Profile' || '' }}";
+        assert_eq!(
+            selector_text(raw, &Bindings::new(), Some(&m)),
+            "Build StandaloneWindows64 With GPU"
+        );
+        // enableGpu=false（YAML boolがscalar化した値）は偽でGPU文言が消える．
+        let m = gpu_matrix("false");
+        assert_eq!(
+            selector_text(raw, &Bindings::new(), Some(&m)),
+            "Build StandaloneWindows64"
+        );
+        // 演算の途中にあるobject派生のない欠損scalarは空へ展開し，後段の||を選ぶ．
+        assert_eq!(
+            selector_text(
+                "${{ matrix.absent && 'A' || 'B' }}",
+                &Bindings::new(),
+                Some(&m)
+            ),
+            "B"
+        );
+    }
+
+    #[test]
+    fn selector_text_keeps_unresolvable_expressions_verbatim() {
+        let m = gpu_matrix("true");
+        // step outputとgithub contextは解決せず原文のまま（後段が診断する）．
+        for raw in [
+            "x${{ steps.a.outputs.b && ' Y' || '' }}",
+            "x${{ github.event_name == 'push' && ' Y' || '' }}",
+            "x${{ matrix.obj.field && ' Y' || '' }}",
+        ] {
+            assert_eq!(selector_text(raw, &Bindings::new(), Some(&m)), raw);
+        }
+        // object配下のfieldが存在する場合はmatrix値で解決する．
+        let mut obj = Bindings::new();
+        obj.insert("build.os".into(), "linux".into());
+        assert_eq!(
+            selector_text(
+                "${{ matrix.build.os && ' L' || '' }}",
+                &Bindings::new(),
+                Some(&obj)
+            ),
+            " L"
+        );
+    }
+
+    #[test]
+    fn selector_text_resolves_bare_absent_matrix_field_empty() {
+        let m = gpu_matrix("true");
+        assert_eq!(
+            selector_text("n-${{ matrix.absent }}", &Bindings::new(), Some(&m)),
+            "n-"
+        );
     }
 }

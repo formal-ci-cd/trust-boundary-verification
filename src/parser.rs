@@ -239,7 +239,8 @@ fn operation(
     }
     let path = path.unwrap_or_default();
     // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
-    let supplied_name = expansion::template(&text(&with["name"]), selector_bindings);
+    // nameはArtifact object名そのものなので，matrixのstatic解決と限定的な式評価まで行う．
+    let supplied_name = expansion::selector_text(&text(&with["name"]), selector_bindings, matrix);
     let matrix = matrix.filter(|_| name.starts_with("actions/cache"));
     let cache_key = expansion::cache_key_template(&text(&with["key"]), selector_bindings, matrix);
     let cache_prefixes =

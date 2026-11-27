@@ -1,6 +1,6 @@
 # Zizmor・CodeQL・本検証器 の検出比較
 
-> 注: 本検証器列は 2026-11-27 の HEAD（8321fa5 世代）実測。CTL 600 秒レーン（`outputs/rust/ours-head/`）の不決分を BMC fallback（`outputs/rust/unity-bmc/`）で補完した値で、legacy（11/24 イメージ）は含まない。来歴は `morning-report.md` 第2訂正参照。8321fa5 以降の HEAD（名前解決・偽定性・時刻分岐の各修正、2119832）では本検証器列の再実行が進行中（BMC: `outputs/rust/ours-bmc-2119832/`、CTL: リモート `win-ctl/`）。差分確定時に本表と注を更新する。
+> 注: 本検証器列は 2026-11-27 の HEAD（8321fa5 世代）実測。CTL 600 秒レーン（`outputs/rust/ours-head/`）の不決分を BMC fallback（`outputs/rust/unity-bmc/`）で補完した値で、legacy（11/24 イメージ）は含まない。来歴は `morning-report.md` 第2訂正参照。以降の HEAD（名前解決・偽定性・時刻分岐の各修正、2119832）での再実行は BMC レーンが完了し、12 構成の判定・反例 k 値とも上表と完全一致（`outputs/rust/ours-bmc-2119832/compare-table.md`、割り当て警告は消滅）。CTL レーンはリモートで旧・新世代の 2 本が走行中で、決着時に本注を更新する。
 
 | 構成 | 本検証器 | Zizmor | CodeQL |
 |---|---|---|---|

@@ -54,7 +54,7 @@ adee6dd 系の名前解決・偽定性修正と cache_clock 分岐列挙（`28c7
 | 構成 | 判定（k ≤ 40） | §1 の記録との関係 |
 |---|---|---|
 | POS-matrix-reroute | 到達 3（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）/ 証明 2（untrusted_use・privileged_untrusted_use）/ 未決 2 | §1 の 3 到達は k 値まで一致。未実施の 4 性質に初判定 |
-| BASE-unity-mac | transfer・untrusted_transfer 不達証明 / 証明 計3 / 未決 1 | §1 と一致。未実施 3 性質に初判定 |
+| BASE-unity-mac | 証明 5（transfer・untrusted_transfer・untrusted_use・privileged_untrusted_use・privileged_untrusted_download）/ 未決 2（untrusted_saved・possible_privileged_untrusted_use） | §1 の不達証明 2 脚は一致。未実施 5 性質に初判定（証明 3 増・未決 2） |
 | NEG-matrix-keymismatch | 到達 3（5/3/5）/ 証明 3（privileged_untrusted_download・untrusted_use・privileged_untrusted_use）/ 未決 1（possible_privileged_untrusted_use） | 初 BMC |
 
 ラベル整合: `mutation_labels_v4.tsv` の NEG の主眼は cache 脚（reroute save → mac restore）の遮断で、artifact 脚（PR upload → reroute download）は Cacheract 骨格固有のまま到達する期待値が既に明記済み。到達した 3 性質（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）はこの期待どおり（v3 の NEG-reroute-keymismatch と同一パターン）。ラベルが不達を期待する `possible_privileged_untrusted_use` は k ≤ 40 で未決（矛盾ではなく未証明）。全 12 構成で BMC の割り当て警告 0 件（旧ログ 12〜18 件 → `28c78c3` で消滅）。

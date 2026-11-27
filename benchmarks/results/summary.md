@@ -23,3 +23,15 @@
 | oss-analytics-agent-full | CTL不決/BMC: 到達2・不達証明2 | adhoc-packages [Low]×1; artipacked [Medium]×10; cache-poisoning [High]×3; excessive-permissions [Medium]×12; superfluous-actions [Informational]×1; unpinned-uses [High]×33; use-trusted-publishing [Informational]×1 | actions/missing-workflow-permissions×9 |
 | oss-unity-mac | CTL不決/BMC: 到達0・不達証明5 | artipacked [Medium]×1; excessive-permissions [Medium]×1; self-repository [Low]×1; unpinned-uses [High]×4 | actions/missing-workflow-permissions×1 |
 | oss-unity-windows | CTL不決/BMC: 到達0・不達証明5 | artipacked [Medium]×1; excessive-permissions [Medium]×1; self-repository [Low]×3; unpinned-uses [High]×4 | actions/missing-workflow-permissions×1 |
+
+## 変異コーパス v4（2026-11-27）
+
+コーパス: `benchmarks/corpus-mut-v4/`（BASE-unity-mac / POS-matrix-reroute / NEG-matrix-keymismatch）。ラベル期待は `mutation_labels_v4.tsv`。本検証器列は BMC 判定のみ（CTL レーンは未実施）。内訳は `outputs/rust/ours-bmc-2119832/results.json` の実測値そのもので、方法記録は `mutation-bmc-v4.md` §5。
+
+| 構成 | 本検証器 (BMC k≤40) | Zizmor | CodeQL |
+|---|---|---|---|
+| BASE-unity-mac | 到達 0・証明 5・未決 2（未決: untrusted_saved / possible_privileged_untrusted_use） | artipacked [Medium]×1; excessive-permissions [Medium]×1; self-repository [Low]×1; unpinned-uses [High]×4 | actions/missing-workflow-permissions×1 |
+| NEG-matrix-keymismatch | 到達 3（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）・証明 3・未決 1（possible_privileged_untrusted_use） | artipacked [Medium]×1; dangerous-triggers [High]×1; excessive-permissions [Medium]×1; self-repository [Low]×1; unpinned-uses [High]×7 | actions/missing-workflow-permissions×1 |
+| POS-matrix-reroute | 到達 3（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）・証明 2・未決 2（privileged_untrusted_download / possible_privileged_untrusted_use） | artipacked [Medium]×1; dangerous-triggers [High]×1; excessive-permissions [Medium]×1; self-repository [Low]×1; unpinned-uses [High]×7 | actions/missing-workflow-permissions×1 |
+
+> 注: 本検証器列は BMC（NuSMV 2.6.0 zigzag k-induction、k ≤ 40、プロパティ 7 本/構成。`outputs/rust/ours-bmc-2119832/results.json`、HEAD 2119832 系バイナリ、ビルドは `cargo build --locked` 同起動内）。判定・k 値とラベル整合の手順は `mutation-bmc-v4.md` §5 参照。Zizmor は 1.33.1（`.tools/bin/zizmor --format json <コーパス dir>`、既定のオフラインモード。上表の既存 17 構成と同じ集計: ident + severity 別件数）。CodeQL は `run_baselines.sh` と同法（linux/arm64 コンテナ `tbv-codeql:local`、CodeQL CLI 2.27.6、`codeql database create --language=actions` → `codeql database analyze --download codeql/actions-queries`、クエリパック 0.6.41）。両ツール生成果（JSON/SARIF）は書き込みスコープ制約によりリポジトリ外 `/tmp/v4-baselines/`（ホスト）に退避済みで、`results/zizmor/`・`results/codeql/` への配置は lead 判断。`selfcheck_mut.py` は v4 ラベルを統合済み（v3+v4 統合で一致 15 / 不一致 0 / 未決 4、`mutation-selfcheck.md`）。

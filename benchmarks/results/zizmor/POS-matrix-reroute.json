@@ -1,0 +1,1333 @@
+[
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/01-pr-builder.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 8
+            },
+            "end_point": {
+              "row": 15,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 258,
+              "end": 366
+            }
+          },
+          "feature": "uses: actions/upload-artifact@v4\n        with:\n          name: pr-dist\n          path: test-project/Library\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/01-pr-builder.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "build"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/upload-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 14
+            },
+            "end_point": {
+              "row": 11,
+              "column": 40
+            },
+            "offset_span": {
+              "start": 264,
+              "end": 290
+            }
+          },
+          "feature": "actions/upload-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "dangerous-triggers",
+    "desc": "use of fundamentally insecure workflow trigger",
+    "url": "https://docs.zizmor.sh/audits/#dangerous-triggers",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "this workflow",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 1,
+              "column": 0
+            },
+            "end_point": {
+              "row": 4,
+              "column": 22
+            },
+            "offset_span": {
+              "start": 20,
+              "end": 90
+            }
+          },
+          "feature": "on:\n  workflow_run:\n    workflows: [PR Builder]\n    types: [completed]",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "workflow_run is almost always used insecurely",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 2
+            },
+            "end_point": {
+              "row": 2,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 26,
+              "end": 38
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "reroute"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 8
+            },
+            "end_point": {
+              "row": 17,
+              "column": 43
+            },
+            "offset_span": {
+              "start": 200,
+              "end": 407
+            }
+          },
+          "feature": "uses: actions/download-artifact@v4\n        with:\n          name: pr-dist\n          path: test-project/Library\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "reroute"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/download-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 12,
+              "column": 14
+            },
+            "end_point": {
+              "row": 12,
+              "column": 42
+            },
+            "offset_span": {
+              "start": 206,
+              "end": 234
+            }
+          },
+          "feature": "actions/download-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "reroute"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 18,
+              "column": 8
+            },
+            "end_point": {
+              "row": 22,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 416,
+              "end": 596
+            }
+          },
+          "feature": "uses: actions/cache/save@v4\n        with:\n          path: test-project/Library\n          key: Library-v2-test-project-macos-StandaloneOSX-2021.3.45f2-il2cpp-true-subtarget-player-\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "reroute"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/cache/save@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 18,
+              "column": 14
+            },
+            "end_point": {
+              "row": 18,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 422,
+              "end": 443
+            }
+          },
+          "feature": "actions/cache/save@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "artipacked",
+    "desc": "credential persistence through GitHub Actions artifacts",
+    "url": "https://docs.zizmor.sh/audits/#artipacked",
+    "determinations": {
+      "confidence": "Low",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "does not set persist-credentials: false",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 46,
+              "column": 8
+            },
+            "end_point": {
+              "row": 60,
+              "column": 49
+            },
+            "offset_span": {
+              "start": 1558,
+              "end": 2274
+            }
+          },
+          "feature": "uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on macOS runners (unrelated to the\n      # cache key itself - confirmed by reproducing it again after fixing a\n      # real key collision here). A per-step timeout doesn't bound an\n      # implicit post-run cleanup step, only an explicit step does - and\n      # caching is a pure optimization, so losing one save is far cheaper\n      # than a job stuck \"in_progress\" for 1.5h+.",
+          "comments": [
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on macOS runners (unrelated to the",
+            "# cache key itself - confirmed by reproducing it again after fixing a",
+            "# real key collision here). A per-step timeout doesn't bound an",
+            "# implicit post-run cleanup step, only an explicit step does - and",
+            "# caching is a pure optimization, so losing one save is far cheaper",
+            "# than a job stuck \"in_progress\" for 1.5h+."
+          ]
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set persist-credentials: false",
+        "key": {
+          "Local": {
+            "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  },
+  {
+    "ident": "excessive-permissions",
+    "desc": "overly broad permissions",
+    "url": "https://docs.zizmor.sh/audits/#excessive-permissions",
+    "determinations": {
+      "confidence": "Medium",
+      "severity": "Medium",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this job",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 2
+            },
+            "end_point": {
+              "row": 122,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 191,
+              "end": 5153
+            }
+          },
+          "feature": "  buildForAllPlatformsMacOS:\n    name: ${{ matrix.targetPlatform }} on ${{ matrix.unityVersion }}\n    # Dependabot-triggered runs receive no Actions secrets, so the Unity\n    # licence these builds need is absent. Ubuntu builds (embedded licence)\n    # and the Tests job still cover dependency bumps.\n    if: github.actor != 'dependabot[bot]'\n    runs-on: macos-latest\n    # Kept as a backstop even after splitting the cache save below into its\n    # own bounded step: real builds finish in well under 40m, so this only\n    # fires if something else entirely hangs.\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        projectPath:\n          - test-project\n        unityVersion:\n          - 2021.3.45f2\n          - 2022.3.62f3\n          - 2023.2.22f1\n        targetPlatform:\n          - StandaloneOSX # Build a MacOS executable\n          - iOS # Build an iOS executable\n        include:\n          # Additionally test enableGpu build for a standalone windows target\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneOSX\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneOSX\n            buildProfile: 'Assets/Settings/Build Profiles/Sample macOS Build Profile.asset'\n\n    steps:\n      ###########################\n      #         Checkout        #\n      ###########################\n      - uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on macOS runners (unrelated to the\n      # cache key itself - confirmed by reproducing it again after fixing a\n      # real key collision here). A per-step timeout doesn't bound an\n      # implicit post-run cleanup step, only an explicit step does - and\n      # caching is a pure optimization, so losing one save is far cheaper\n      # than a job stuck \"in_progress\" for 1.5h+.\n      - uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-macos-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################\n      - name: Set Scripting Backend To il2cpp\n        run: |\n          mv -f \"./test-project/ProjectSettings/ProjectSettingsIl2cpp.asset\" \"./test-project/ProjectSettings/ProjectSettings.asset\"\n\n      ###########################\n      #          Build          #\n      ###########################\n      - uses: ./\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          buildProfile: ${{ matrix.buildProfile }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          # We use dirty build because we are replacing the default project settings file above\n          allowDirtyBuild: true\n\n      ###########################\n      #          Upload         #\n      ###########################\n      - uses: actions/upload-artifact@v4\n        with:\n          name: Build ${{ matrix.targetPlatform }} on MacOS (${{ matrix.unityVersion }})${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.\n      - if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": [
+            "# Dependabot-triggered runs receive no Actions secrets, so the Unity",
+            "# licence these builds need is absent. Ubuntu builds (embedded licence)",
+            "# and the Tests job still cover dependency bumps.",
+            "# Kept as a backstop even after splitting the cache save below into its",
+            "# own bounded step: real builds finish in well under 40m, so this only",
+            "# fires if something else entirely hangs.",
+            "# Build a MacOS executable",
+            "# Build an iOS executable",
+            "# Additionally test enableGpu build for a standalone windows target",
+            "###########################",
+            "#         Checkout        #",
+            "###########################",
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on macOS runners (unrelated to the",
+            "# cache key itself - confirmed by reproducing it again after fixing a",
+            "# real key collision here). A per-step timeout doesn't bound an",
+            "# implicit post-run cleanup step, only an explicit step does - and",
+            "# caching is a pure optimization, so losing one save is far cheaper",
+            "# than a job stuck \"in_progress\" for 1.5h+.",
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################",
+            "###########################",
+            "#          Build          #",
+            "###########################",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "###########################",
+            "#          Upload         #",
+            "###########################",
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "default permissions used due to no permissions: block",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 11,
+              "column": 2
+            },
+            "end_point": {
+              "row": 122,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 191,
+              "end": 5153
+            }
+          },
+          "feature": "  buildForAllPlatformsMacOS:\n    name: ${{ matrix.targetPlatform }} on ${{ matrix.unityVersion }}\n    # Dependabot-triggered runs receive no Actions secrets, so the Unity\n    # licence these builds need is absent. Ubuntu builds (embedded licence)\n    # and the Tests job still cover dependency bumps.\n    if: github.actor != 'dependabot[bot]'\n    runs-on: macos-latest\n    # Kept as a backstop even after splitting the cache save below into its\n    # own bounded step: real builds finish in well under 40m, so this only\n    # fires if something else entirely hangs.\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        projectPath:\n          - test-project\n        unityVersion:\n          - 2021.3.45f2\n          - 2022.3.62f3\n          - 2023.2.22f1\n        targetPlatform:\n          - StandaloneOSX # Build a MacOS executable\n          - iOS # Build an iOS executable\n        include:\n          # Additionally test enableGpu build for a standalone windows target\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneOSX\n          - unityVersion: 6000.0.36f1\n            targetPlatform: StandaloneOSX\n            buildProfile: 'Assets/Settings/Build Profiles/Sample macOS Build Profile.asset'\n\n    steps:\n      ###########################\n      #         Checkout        #\n      ###########################\n      - uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on macOS runners (unrelated to the\n      # cache key itself - confirmed by reproducing it again after fixing a\n      # real key collision here). A per-step timeout doesn't bound an\n      # implicit post-run cleanup step, only an explicit step does - and\n      # caching is a pure optimization, so losing one save is far cheaper\n      # than a job stuck \"in_progress\" for 1.5h+.\n      - uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-macos-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################\n      - name: Set Scripting Backend To il2cpp\n        run: |\n          mv -f \"./test-project/ProjectSettings/ProjectSettingsIl2cpp.asset\" \"./test-project/ProjectSettings/ProjectSettings.asset\"\n\n      ###########################\n      #          Build          #\n      ###########################\n      - uses: ./\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          buildProfile: ${{ matrix.buildProfile }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          # We use dirty build because we are replacing the default project settings file above\n          allowDirtyBuild: true\n\n      ###########################\n      #          Upload         #\n      ###########################\n      - uses: actions/upload-artifact@v4\n        with:\n          name: Build ${{ matrix.targetPlatform }} on MacOS (${{ matrix.unityVersion }})${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.\n      - if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": [
+            "# Dependabot-triggered runs receive no Actions secrets, so the Unity",
+            "# licence these builds need is absent. Ubuntu builds (embedded licence)",
+            "# and the Tests job still cover dependency bumps.",
+            "# Kept as a backstop even after splitting the cache save below into its",
+            "# own bounded step: real builds finish in well under 40m, so this only",
+            "# fires if something else entirely hangs.",
+            "# Build a MacOS executable",
+            "# Build an iOS executable",
+            "# Additionally test enableGpu build for a standalone windows target",
+            "###########################",
+            "#         Checkout        #",
+            "###########################",
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on macOS runners (unrelated to the",
+            "# cache key itself - confirmed by reproducing it again after fixing a",
+            "# real key collision here). A per-step timeout doesn't bound an",
+            "# implicit post-run cleanup step, only an explicit step does - and",
+            "# caching is a pure optimization, so losing one save is far cheaper",
+            "# than a job stuck \"in_progress\" for 1.5h+.",
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################",
+            "###########################",
+            "#          Build          #",
+            "###########################",
+            "# We use dirty build because we are replacing the default project settings file above",
+            "###########################",
+            "#          Upload         #",
+            "###########################",
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 46,
+              "column": 8
+            },
+            "end_point": {
+              "row": 60,
+              "column": 49
+            },
+            "offset_span": {
+              "start": 1558,
+              "end": 2274
+            }
+          },
+          "feature": "uses: actions/checkout@v4\n        with:\n          lfs: true\n\n      ###########################\n      #     Cache (restore)     #\n      ###########################\n      # Split from the save side (below) rather than the combined\n      # actions/cache@v4: that action's implicit post-run save has been\n      # observed hanging indefinitely on macOS runners (unrelated to the\n      # cache key itself - confirmed by reproducing it again after fixing a\n      # real key collision here). A per-step timeout doesn't bound an\n      # implicit post-run cleanup step, only an explicit step does - and\n      # caching is a pure optimization, so losing one save is far cheaper\n      # than a job stuck \"in_progress\" for 1.5h+.",
+          "comments": [
+            "###########################",
+            "#     Cache (restore)     #",
+            "###########################",
+            "# Split from the save side (below) rather than the combined",
+            "# actions/cache@v4: that action's implicit post-run save has been",
+            "# observed hanging indefinitely on macOS runners (unrelated to the",
+            "# cache key itself - confirmed by reproducing it again after fixing a",
+            "# real key collision here). A per-step timeout doesn't bound an",
+            "# implicit post-run cleanup step, only an explicit step does - and",
+            "# caching is a pure optimization, so losing one save is far cheaper",
+            "# than a job stuck \"in_progress\" for 1.5h+."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 0
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/checkout@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 46,
+              "column": 14
+            },
+            "end_point": {
+              "row": 46,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 1564,
+              "end": 1583
+            }
+          },
+          "feature": "actions/checkout@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 61,
+              "column": 8
+            },
+            "end_point": {
+              "row": 73,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 2283,
+              "end": 3000
+            }
+          },
+          "feature": "uses: actions/cache/restore@v4\n        id: cache-restore\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          # One cache per build configuration and no prefix fallback: a Library\n          # remembers the settings of the build that produced it (such as the\n          # standalone subtarget), so restoring another configuration's Library\n          # changes what gets built. Bump the version to discard every Library cache.\n          key: Library-v2-${{ matrix.projectPath }}-macos-${{ matrix.targetPlatform }}-${{ matrix.unityVersion }}-il2cpp-true-subtarget-player-${{ matrix.buildProfile }}\n\n      ###########################\n      #  Set Scripting Backend  #\n      ###########################",
+          "comments": [
+            "# One cache per build configuration and no prefix fallback: a Library",
+            "# remembers the settings of the build that produced it (such as the",
+            "# standalone subtarget), so restoring another configuration's Library",
+            "# changes what gets built. Bump the version to discard every Library cache.",
+            "###########################",
+            "#  Set Scripting Backend  #",
+            "###########################"
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 1
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/cache/restore@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 61,
+              "column": 14
+            },
+            "end_point": {
+              "row": 61,
+              "column": 38
+            },
+            "offset_span": {
+              "start": 2289,
+              "end": 2313
+            }
+          },
+          "feature": "actions/cache/restore@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 4
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 101,
+              "column": 8
+            },
+            "end_point": {
+              "row": 114,
+              "column": 45
+            },
+            "offset_span": {
+              "start": 4177,
+              "end": 4865
+            }
+          },
+          "feature": "uses: actions/upload-artifact@v4\n        with:\n          name: Build ${{ matrix.targetPlatform }} on MacOS (${{ matrix.unityVersion }})${{ matrix.buildProfile && '  With Build Profile' || '' }}\n          path: build\n          retention-days: 14\n\n      ###########################\n      #      Cache (save)       #\n      ###########################\n      # A bounded, non-fatal step (unlike the combined action's implicit\n      # post-run save): a hang here is killed after 5m instead of stalling\n      # the whole job, and continue-on-error means a failed/timed-out save\n      # never fails the build - only a real cache miss on the next run,\n      # which is a much cheaper failure mode.",
+          "comments": [
+            "###########################",
+            "#      Cache (save)       #",
+            "###########################",
+            "# A bounded, non-fatal step (unlike the combined action's implicit",
+            "# post-run save): a hang here is killed after 5m instead of stalling",
+            "# the whole job, and continue-on-error means a failed/timed-out save",
+            "# never fails the build - only a real cache miss on the next run,",
+            "# which is a much cheaper failure mode."
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 4
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/upload-artifact@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 101,
+              "column": 14
+            },
+            "end_point": {
+              "row": 101,
+              "column": 40
+            },
+            "offset_span": {
+              "start": 4183,
+              "end": 4209
+            }
+          },
+          "feature": "actions/upload-artifact@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "unpinned-uses",
+    "desc": "unpinned action reference",
+    "url": "https://docs.zizmor.sh/audits/#unpinned-uses",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 5
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Hidden"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 115,
+              "column": 8
+            },
+            "end_point": {
+              "row": 122,
+              "column": 0
+            },
+            "offset_span": {
+              "start": 4874,
+              "end": 5153
+            }
+          },
+          "feature": "if: steps.cache-restore.outputs.cache-hit != 'true'\n        uses: actions/cache/save@v4\n        timeout-minutes: 5\n        continue-on-error: true\n        with:\n          path: ${{ matrix.projectPath }}/Library\n          key: ${{ steps.cache-restore.outputs.cache-primary-key }}\n",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "action is not pinned to a hash (required by blanket policy)",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 5
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "actions/cache/save@v4"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 116,
+              "column": 14
+            },
+            "end_point": {
+              "row": 116,
+              "column": 35
+            },
+            "offset_span": {
+              "start": 4940,
+              "end": 4961
+            }
+          },
+          "feature": "actions/cache/save@v4",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": []
+  },
+  {
+    "ident": "self-repository",
+    "desc": "use GitHub's dedicated self-repository syntax",
+    "url": "https://docs.zizmor.sh/audits/#self-repository",
+    "determinations": {
+      "confidence": "High",
+      "severity": "Low",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "this step",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 3
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 81,
+              "column": 8
+            },
+            "end_point": {
+              "row": 100,
+              "column": 33
+            },
+            "offset_span": {
+              "start": 3305,
+              "end": 4168
+            }
+          },
+          "feature": "uses: ./\n        env:\n          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}\n          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}\n          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}\n        with:\n          buildName: 'GameCI Test Build'\n          projectPath: ${{ matrix.projectPath }}\n          unityVersion: ${{ matrix.unityVersion }}\n          targetPlatform: ${{ matrix.targetPlatform }}\n          buildProfile: ${{ matrix.buildProfile }}\n          customParameters: -profile SomeProfile -someBoolean -someValue exampleValue\n          # We use dirty build because we are replacing the default project settings file above\n          allowDirtyBuild: true\n\n      ###########################\n      #          Upload         #\n      ###########################",
+          "comments": [
+            "# We use dirty build because we are replacing the default project settings file above",
+            "###########################",
+            "#          Upload         #",
+            "###########################"
+          ]
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+            }
+          },
+          "annotation": "use '$/...' instead of './...'",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "buildForAllPlatformsMacOS"
+              },
+              {
+                "Key": "steps"
+              },
+              {
+                "Index": 3
+              },
+              {
+                "Key": "uses"
+              }
+            ]
+          },
+          "feature_kind": {
+            "Subfeature": {
+              "after": 0,
+              "fragment": {
+                "Raw": "./"
+              }
+            }
+          },
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 81,
+              "column": 14
+            },
+            "end_point": {
+              "row": 81,
+              "column": 16
+            },
+            "offset_span": {
+              "start": 3311,
+              "end": 3313
+            }
+          },
+          "feature": "./",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "rewrite './...' to '$/...'",
+        "key": {
+          "Local": {
+            "verbatim_path": "benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/10-unity-builder-mac.yml"
+          }
+        },
+        "disposition": "unsafe"
+      }
+    ]
+  }
+]

@@ -13,5 +13,13 @@
 | NEG-trusted-source | transfer | reachable | — | reachable | ○ |
 | NEG-trusted-source | untrusted_saved | unreachable | — | — | ? |
 | BASE-publish-alone | untrusted_transfer | unreachable | unreachable | unreachable | ○ |
+| BASE-unity-mac | transfer | unreachable | — | unreachable | ○ |
+| BASE-unity-mac | untrusted_transfer | unreachable | — | unreachable | ○ |
+| POS-matrix-reroute | transfer | reachable | — | reachable | ○ |
+| POS-matrix-reroute | untrusted_saved | reachable | — | reachable | ○ |
+| POS-matrix-reroute | untrusted_transfer | reachable | — | reachable | ○ |
+| NEG-matrix-keymismatch | transfer | reachable | — | reachable | ○ |
+| NEG-matrix-keymismatch | untrusted_transfer | reachable | — | reachable | ○ |
+| NEG-matrix-keymismatch | possible_privileged_untrusted_use | unreachable | — | — | ? |
 
-一致 8 / 不一致 0 / 未決 3
+一致 15 / 不一致 0 / 未決 4

@@ -46,3 +46,15 @@ probe = SMV の CTLSPEC 除去 + `INVARSPEC !prop;` 付加。`timeout -k 5 240 N
   1. artifact object 名が解決される: `Build ... (2021.3.45f2)${{ matrix.buildProfile && '  With Build Profile' || '' }}` → `Build StandaloneOSX on MacOS (2021.3.45f2)` (buildProfile 欠落は falsy で空、GitHub 描画一致)。
   2. dynamic-selector 診断が 1 → 0 (steps[4] の name 動的式)。
   3. .smv の差分 hunks は壊れ include 実例 2 つの upload guard 周辺 16 行 (object 名変更に伴う選択式の変化) で、cache key/path 解決ロジックの差はない。
+
+## 5. HEAD 2119832 再検証（2026-11-27 夕、`outputs/rust/ours-bmc-2119832/`）
+
+adee6dd 系の名前解決・偽定性修正と cache_clock 分岐列挙（`28c78c3`/`2119832`）込みの HEAD で v4 の BMC を全再実行した。結果:
+
+| 構成 | 判定（k ≤ 40） | §1 の記録との関係 |
+|---|---|---|
+| POS-matrix-reroute | 到達 3（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）/ 証明 2（untrusted_use・privileged_untrusted_use）/ 未決 2 | §1 の 3 到達は k 値まで一致。未実施の 4 性質に初判定 |
+| BASE-unity-mac | transfer・untrusted_transfer 不達証明 / 証明 計3 / 未決 1 | §1 と一致。未実施 3 性質に初判定 |
+| NEG-matrix-keymismatch | 到達 3（5/3/5）/ 証明 3（privileged_untrusted_download・untrusted_use・privileged_untrusted_use）/ 未決 1（possible_privileged_untrusted_use） | 初 BMC |
+
+ラベル整合: `mutation_labels_v4.tsv` の NEG の主眼は cache 脚（reroute save → mac restore）の遮断で、artifact 脚（PR upload → reroute download）は Cacheract 骨格固有のまま到達する期待値が既に明記済み。到達した 3 性質（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）はこの期待どおり（v3 の NEG-reroute-keymismatch と同一パターン）。ラベルが不達を期待する `possible_privileged_untrusted_use` は k ≤ 40 で未決（矛盾ではなく未証明）。全 12 構成で BMC の割り当て警告 0 件（旧ログ 12〜18 件 → `28c78c3` で消滅）。

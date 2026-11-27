@@ -57,6 +57,17 @@
 6. 同一 workflow の run 反復による時系列循環（run N の save → run N+1 の restore）。モデルは各 workflow の実行を 1 回ずつ生成し、`workflow_run` 依存と job 順序で整序する。job 内でも restore は save に先行するため、単一 run 断片で到达する transfer は「別 run の save → この run の restore」のみ。run 跨ぎの自己循環は実在の Cache 汚染経路だが本断片の不追跡（`mutation_labels.tsv` の NEG-reroute-keymismatch 注記）
 7. 式を含む Cache key・Artifact name・path のうち**静的に解決できない残り**。matrix 参照は解決済みで、object 派生のない欠損 scalar は空へ展開する（GitHub の描画と一致）。name では matrix と静的束縛（runner/github）の scalar に対する `&&`・`||`・`!` を短絡評価し（`env` は step レベルの事前置換で解決済み）、真偽は YAML の出自型基準で runner の `IsFalsy` と一致する: 空文字・YAML Boolean `false`・数値 `0` のみ偽で、quoted `'false'`・`'0'` は文字列として真。束縛値に含まれる `${{` は再展開しない（GitHub も値をデータとして再評価せず、原文が残って `dynamic-selector` へ落ちる）。式の終端 `}}` は引用符の外だけで閉じる（runner の TemplateReader と同じく `' }} '` は閉じない）。単独の `true`/`false`/`null` リテラルは `true`/`false`/空へ描画し、matrix のない job の欠損 scalar 参照も空へ描画する。Upload の解決後 name が空のときは GitHub で実行時エラーとなり artifact が存在しないため、保存候補に登録せず診断 `artifact-name-empty` を出す。式内の steps output・github context 参照、比較演算、一般的な型変換は解決せず原文のまま残し、診断 `dynamic-selector` を出す。matrix の axis を欠く壊れ include 行は解決後の path が workspace/temp/home 外の絶対 path（実 unity-builder の `${{ matrix.projectPath }}` 欠落 → `/Library`）となり、診断 `workspace-path` で追跡語彙に接続しない。実 unity-builder-mac/windows では restore/save の key・path と全 instance の Artifact name が解決され、cache 脚は壊れ include 行以外接続された（2026-11-27、`tmp-probe` 相当の実測を回帰テストへ移行）
 
+## 検証器実行の限界実測（CTL と k 拡張、2026-11-27/28）
+
+- CTL（`NuSMV -ctt`）は unity-builder 系で決着しない。Windows 原本 907 KB（adee6dd より前の世代の生成、走行 19.8 h）は **0/7 決着**、peak RSS 36.2 GB（`remote win-ctl/result.json`: status `verification-failed`、seconds 71181、properties 空）。2119832 世代モデル（1.07 MB）は **9.2 h で 0/7**、RSS 26.4 GB の上昇継続中に実行コンテナの終了で途切れた（検証判定ではなく基盤理由。以後、長距離レーンはコンテナ CMD に依存させない）
+- 変異モデル 14 MB（POS-reroute-unity）の CTL は 6 h タイムアウトで **0/7**、RSS 21.8 GB。14 MB 級の CTL は実用の範囲外と結論する
+- BMC zigzag の実用的境界は **k≤40**（12 構成完走・判定不変、`outputs/rust/ours-bmc-2119832/`、再現は `benchmarks/bmc_lane/`）。k=120 は決着せず: oss-unity-mac は 4 h で判定 0、oss-analytics-agent-full は既知結果（transfer k=12 の再現を含む）を出したのち NuSMV 内部の Minisat OOM で abort（詳細 `outputs/rust/k120-2119832/README.md`）
+- k≤40 で**未決の性質**（反例なし・不達証明もなし。「偽」ではない）:
+  1. oss-unity-mac / oss-unity-windows: `untrusted_saved`、`possible_privileged_untrusted_use`
+  2. oss-analytics-agent-full: `untrusted_transfer`、`privileged_untrusted_download`、`possible_privileged_untrusted_use`
+  3. 変異 v4: POS-matrix-reroute の `privileged_untrusted_download`・`possible_privileged_untrusted_use`、BASE-unity-mac の `possible_privileged_untrusted_use`、NEG-matrix-keymismatch の `possible_privileged_untrusted_use`
+- 進行中の攻め口: リモート `win-bmc` レーンが 2119832 世代 Windows モデルで単独目的方式（`goalmgr push` + `check_bmc -bound 120` を性質ごとに直列）を試行中（2026-11-28、`untrusted_saved` / `possible_privileged_untrusted_use` の 2 本）
+
 ## 実測の足跡（各層が動き続ける証拠）
 
 - 回帰: `cargo test` 115（単体 15 + 回帰 100）が HEAD で全一致。固定 68 構成の HEAD 実績は `outputs/rust/overnight-20261126/report.md`

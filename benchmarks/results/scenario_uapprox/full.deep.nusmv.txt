@@ -1,0 +1,4 @@
+read_model -i /Users/bob/Documents/GitHub/trust-boundary-verification/outputs/rust/ours-bmc-2119832/POS-matrix-reroute.probe.smv
+go_bmc
+check_invar_bmc_inc -a zigzag -k 80
+quit

@@ -1,0 +1,4 @@
+read_model -i /Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/results/scenario_uapprox/POS-matrix-reroute.S4.uapprox.smv
+go_bmc
+check_invar_bmc_inc -a zigzag -k 80
+quit

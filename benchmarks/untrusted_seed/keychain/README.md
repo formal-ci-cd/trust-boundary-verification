@@ -106,3 +106,22 @@ j2..j9）は PR を取りえない**。
   agent-full 3 項目と NEG-matrix-keymismatch 1 項目が
   **機械検証付き不達証明**に格上げ。docs/verification-scope.md の未決リストは
   読取専用のため本 README が記録（親判断で本文へ反映可）。
+
+## POS-matrix-reroute（lead 実装、2026-11-28 夕）
+
+- 動機: pos-scenario の構造解析（`benchmarks/results/scenario_uapprox/README.md`）が
+  「reroute job の cache save 守護 `scope != default_branch` が `workflow_run` +
+  INIT の branch 相等で定数 FALSE」を実証。これを帰納不変条件に翻訳。
+- download 単独: `kc_aux := !object_1 & !object_1_untrusted & (base_branch_r1 = default_branch_r1)`
+  （3 条）。TRUE 源 4 本すべて `object_1` または定数 FALSE ゲート経由。zigzag k≤5 `is true`。
+- possible 側: 同相等 + file_j2..j9 の untrusted 旗 14 本 + object_N_untrusted 15 本 +
+  **object_N_member_*_untrusted 7 本** の 36 条束。zigzag k≤5 で両 INVARSPEC `is true`。
+- 教訓 1: **k 誘導の仮題は INIT を継承しない**。凍結変数同士の本等（`base_branch_r1 =
+  default_branch_r1`）は定数畳み込みで消えないため、束に明示しないと仮題状態が壊す
+  （k≤5 で判定不明のまま打ち返しになる。反例は出ない）。
+- 教訓 2: **member 旗を束に載せると restore 経路が閉じる**。restore hit の
+  書き込み先は object 単位の旗でなく `object_N_member_<path>_untrusted`。
+- 含意: POS の cache 脚はコンパイラ生成モデルで構造的に不発。v4 設計意図
+  （`mutation_gen_v4.py` の reroute save 先行）との不整合は設計-vs-モデル論点として
+  scope doc に記録（バグ断定はしない）。リモート k=120 部分判定（7 旗形式、
+  `outputs/rust/k120-6p/`）とも矛盾なし。

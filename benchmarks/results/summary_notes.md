@@ -2,4 +2,4 @@
 
 > **未信頼な由来の不達を確認した追加検査**　`BASE-publish-alone`、`BASE-unity-mac`、`NEG-trusted-source`、`oss-analytics-agent`、`oss-unity-mac`、`oss-unity-windows` の6構成で、保存・転送・取得・利用に関する未信頼由来の6つの履歴変数がいずれも立たないことをNuSMV 2.7.0で確認した。各構成の保存済みモデルに、これらの履歴変数と関連する由来変数が常に偽という不変条件を置き、深さ3以下の帰納検査で6件すべてが `is true` だった。元の比較表の判定・件数は各測定時点の値で、ここに追加検査を記録する。通常の保存・取得の到達性や、実環境での安全性はこの不変条件の対象外。手順は [シード補題の評価記録](../untrusted_seed/README.md)、保存済みモデルとログは `outputs/rust/seed-lemma/<id>.seedinv-v2.smv` と `<id>.prove-v2.log` を参照。
 >
-> **未決として残した結果**　`oss-analytics-agent-full` の3性質、`POS-matrix-reroute` の2性質、`NEG-matrix-keymismatch` の1性質は未決として報告する。これらについては有界探索で具体モデルの反例も不達証明も得られていない。飽和モデル側で得た反例は、具体モデル側の到達を確定しない。内訳と探索条件は [検証範囲と限界](../../docs/verification-scope.md) を参照。
+> **かつて未決だった結果は解消済み（2026-11-28 夕）**　`oss-analytics-agent-full` の3性質、`POS-matrix-reroute` の2性質、`NEG-matrix-keymismatch` の1性質は、構成別の帰納不変条件（key 鎖補題）による不達証明を得た（NuSMV 2.7.0、zigzag k≤5、判定 `is true`）。`POS-matrix-reroute` の cache 脚は生成モデルの cache 書き込みゲートで発火しない（設計が想定した cache 経路は実現せず、到達検出は artifact 経路の k=5 でなされている）。飽和モデル側で得た反例は、具体モデル側の到達を確定しない。証明の内訳は [検証範囲と限界](../../docs/verification-scope.md) と `benchmarks/untrusted_seed/keychain/` を参照。

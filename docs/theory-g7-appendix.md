@@ -237,6 +237,179 @@ jobs:
 2. 保存側の対応遷移: 具体の σ の保存成功は、飽和モデルでは代表が σ を占有するため衝突ゲート（not-collisions、src/compiler.rs:1843–1859）で遮られる。省略される保存の latch（src/compiler.rs:1880）・epoch 付与（src/compiler.rs:1861–1877）・履歴旗との対応は新規の証明義務で、未証明点 (a) の拡張。参考: [§9.2 未証明点 (a)](theory-soundness-draft.md#92-g7-k世代展開と飽和移転)
 3. 内容レベルの一致は `≼_φ` で保持されない。digest・内容条件依存の経路はスコープ外に落ち、G5 の refinement 義務へ委ねる（スケッチ (1) の内容対応の後継）
 
+## A.5 救済 A.8 義務①: ≼_φ の定義と旗閉包
+
+A.4 残務 1（「`≼_φ` のリフティング関係の定義と、φ 型別（transfer、untrusted_saved、possible_privileged_untrusted_use）の旗閉包の証明。miss 側を U=false 代表で受ける件の旗閉包を含む」）を本節で扱う。追跡語彙 V_φ の定義（定義 A.9）、対応関係 ≼_φ の確定（定義 A.10）、飽和表現の符号化条件 C1〜C3（定義 A.11）を置き、restore 可用性（補題 A.12）、担ぎ手（キャリア）補題（補題 A.13）、転送系・利用系の旗閉包（補題 A.14・補題 A.15）まで閉じる。他方、untrusted_saved については救済 A.8 の現状パッケージで旗閉包が成立しない（反例 A.16）。これは閉包の欠落（不完全性）ではなく、飽和側 AG ¬φ から具体側非到達を演じる推論の健全性破綻である。また代表のメンバ領域を保存側にとる読みでは利用系も破れる（反例 A.17）。C3 は実装上の選択肢ではなく反例レベルで必要である。既存行は編集しないので、A.4 残務リストとの対応関係は本節末尾の対応表で述べる。行番号は HEAD e190bce で再検証した値である（前文の作業ツリー表記規約に従う）。
+
+前提（A.4 から引き継ぎ）。飽和表現 M_sat^pt(W) は restore 点 pt ごとに各 σ ∈ Sig_k^pt(W) の代表 o_σ^pt を初期在庫に置き、選択は ⪯^pt（定義 A.4 の ⪯ を restore 点に局所化したもの）で固定される。代表の epoch は具体の保存時刻を反映しない共通値にとる（A.4 配置の注意。同一 epoch なら better 節の epoch 比較が全代表に対して FALSE になる）。選択器は現状の eligible 判定と choice IVAR のまま（src/compiler.rs:2351–2411）、保存側は現状の符号化（src/compiler.rs:1834–1891）に従う。本節の定義・補題はすべてこの前提の下で述べる。
+
+### 定義 A.9（追跡語彙 V_φ = Φ_hist ∪ Φ_sup と実装変数への対応）
+
+Φ_hist は判定対象の履歴旗そのものからなる。7 旗すべて src/compiler.rs:314–327 のループで boolean・初期 FALSE・CTLSPEC `no_X = AG !X`（src/compiler.rs:324–326）として宣言される。latch は update(name, guard, "TRUE")（src/smv.rs:99–102）なので単調であり、各旗は経路上で一度 TRUE なら以降 TRUE である。
+
+| Φ_hist の旗 | latch 地点 | 発火条件（guard） |
+|---|---|---|
+| transfer | src/compiler.rs:1914 | restore 遷移 effect（src/compiler.rs:1901）= 成功 ∧ available ∧ ¬better ∧ 対象 object の存在 ∧ choice = index |
+| untrusted_saved | src/compiler.rs:1890 | save effect（src/compiler.rs:1839–1863）∧ origin（src/compiler.rs:1882–1883） |
+| untrusted_transfer | src/compiler.rs:1917 | transfer の effect ∧ {id}_untrusted（src/compiler.rs:1916） |
+| privileged_untrusted_download | src/compiler.rs:1918–1921 | untrusted_transfer ∧ privilege(j, "any-write")（src/compiler.rs:1478–1518） |
+| untrusted_use | src/compiler.rs:1977 | Read 成功 ∧ n ∧ n_untrusted ∧ n_shared（src/compiler.rs:1970–1976） |
+| privileged_untrusted_use | src/compiler.rs:1979–1980 | untrusted_use ∧ privilege(j, "any-write") |
+| possible_privileged_untrusted_use | src/compiler.rs:1981–1982（Read 形）、src/compiler.rs:2016–2019（Opaque 形） | Read 形: privileged_untrusted_use と同一条件。Opaque 形: 実行 ∧ may_read（src/compiler.rs:2010–2011）∧ ⋁_p (n_p ∧ n_p,untrusted ∧ n_p,shared)（src/compiler.rs:2012–2014）∧ privilege(j, "any-write") |
+
+Φ_sup は Φ_hist の発火条件が読む支持フラグであり、旗閉包の帰納構成（補題 A.13）で一致を要求する対象である。
+
+| 役割 | 実装変数 | 宣言 | 主更新点 |
+|---|---|---|---|
+| ファイル存在 | `file_j{j}_〈path atom〉` | src/compiler.rs:891 | restore src/compiler.rs:1908（値 = 復元 member の存在）、Write src/compiler.rs:1937、checkout・opaque create |
+| U_out（ファイル来歴旗） | `…_untrusted` | src/compiler.rs:893 | restore src/compiler.rs:1911–1912（値 = 復元 member の origin）、Write src/compiler.rs:1941（値 = influence(j)）、Copy src/compiler.rs:1963–1966 |
+| via_shared（共有物経由旗） | `…_shared` | src/compiler.rs:892 | restore src/compiler.rs:1909–1910（値 = 復元 member の存在）、Write・checkout・remove = FALSE（例 src/compiler.rs:1939）、opaque create src/compiler.rs:2037–2040（値 = possible） |
+| object 存在 latch | `object_N` | src/compiler.rs:912–913 | save で latch（src/compiler.rs:1880）。代表は初期 TRUE |
+| object 来歴 snapshot | `object_N_untrusted` | src/compiler.rs:914–917 | src/compiler.rs:1884–1888（値 = influence ∨ ⋁ 保存時 member の U_out）。参照は src/compiler.rs:1916 |
+| member 存在 | `object_N_member_〈rel atom〉_present` | src/compiler/snapshots.rs:107–111 | save_members src/compiler/snapshots.rs:140–141（既知 member は保存時ファイル値、未知 member は IVAR src/compiler/snapshots.rs:135–137） |
+| member 来歴 | `object_N_member_〈rel atom〉_untrusted` | src/compiler/snapshots.rs:109–111 | save_members src/compiler/snapshots.rs:142–143 |
+
+V_φ に含めない変数と理由: `object_N_epoch`（src/compiler.rs:941–948、1872–1876）と `cache_clock`（src/compiler.rs:806–811、1877）は選択補助で Φ_hist に直接読まれない。`choice_j{j}_s{s}`（src/compiler.rs:2393–2395）は自由入力。version 共有記号 `version_j{j}_s{s}`（DEFINE src/compiler.rs:927–929）は Φ_sup の値ではなく経路間で「選ばれる」対象である。scope・event の FROZENVAR は比較せず σ̂ 構成で π と一致させる（補題 A.12）。`cache_hit_j{j}_s{s}`（src/compiler.rs:2385–2392）は Φ_hist に読まれないが後続 save の発火を変えるので、その不一致は要注意 A.18 に記録する。内容・digest（src/compiler/programs.rs:474）は追跡しない（残務 R-4）。
+
+### 定義 A.10（φ 射影とリフティング関係 ≼_φ。「同一 φ 射影」の確定）
+
+経路 π に対して Φhist(π) := { c ∈ Φ_hist | π 上に c が TRUE の状態がある } とおく（latch 単調性より終端 valuation と等しい）。「π の φ 射影」の π と σ 間の一致の取り決めとして、次の部分版（リフティング版）を ≼_φ として採用する:
+
+> π ≼_φ σ ⟺ Φhist(π) ⊆ Φhist(σ)。
+
+対応する旗閉包条件（φ 別形）は次の通り。
+
+> 各 φ ∈ Φ_hist と、φ ∈ Φhist(π) である M_k(W) の経路 π に対し、φ ∈ Φhist(σ) である M_sat^pt(W) の経路 σ が存在する。
+
+決定とその理由: 「V_φ の各時点一致」は採用しない。第一にステップ構造が異なる（M_k は job 写像を世代数 k 持つが M_sat^pt は単一世代で在庫が INIT に事前注入されている）ため、ステップ添字の正準対応が存在しない。これは A.4 隣接する破れが full ステップ一致について記録した障害そのものである。第二に A.8 が受容する over-approximation（miss 側を hit で受ける余分な発火、P-1 由来の選択強制）により、値の一致はそもそも達成不可能である。他方 Φ_hist は単調 latch のみからなり、AG ¬φ の移転（定理 9.8 の系）が必要とするのは到達真値の保存、すなわち到達集合の包含だけである。したがって部分版が「同一 φ 射影」の weakest な定式化として正しい。双方向包含である一致版 π ≡_φ σ は採用しない（miss 経路が反証。要注意 A.18）。なお AG ¬φ は旗ごとに別 CTLSPEC として検査される（src/compiler.rs:324–326）ので、φ 別形が移転に十分である。全 φ 同時の包含（同一 σ̂ が Φhist(π) ⊆ Φhist(σ̂) を満す形）は本節では主張しない（残務 R-3）。
+
+### 定義 A.11（飽和表現の符号化条件 C1〜C3）
+
+主文定義 9.6 は代表の初期在庫化までしか述べず、以下の 3 点を固定していない。本節の補題はこれらを仮定し、A.16・A.17 と R-2 でその必要性を確定する。
+
+1. C1（version 固定）: 代表 rep(σ, pt) の `{rep}_version` は σ の version ラベルに固定される（DEFINE は src/compiler.rs:927–929 と同形。候補判定 src/compiler.rs:2286 の version 一致が σ のラベルと一致する）。
+2. C2（候補フィルタ通過）: rep(σ, pt) の (job, step) 割当ては、代表を置くすべての restore 点 pt = (j, s) で候補フィルタ（src/compiler.rs:2247–2251: o.job ≠ j または (!o.post ∧ o.step < s)）を通過する。初期在庫はどの restore 点からも読めるべきである。
+3. C3（メンバ領域の restore 点側構築）: rep(σ, pt) のメンバ領域は pt 側の経路で構築する。すなわち pt が読み出す追跡ファイル p ∈ files_under(j, P_pt) ごとに member 変数組 `{rep}_member_〈rel(p)〉_present` / `_untrusted`（src/compiler/snapshots.rs:107–111 対応）を持ち、その INIT 値は自由である。
+
+C3 は定義 9.6 の「代表の member 存在・来歴旗 U は INIT 自由」の領域指定である。必要性は反例 A.17 が示す。
+
+### 補題 A.12（restore の可用性: 飽和側 hit と選択可能性）
+
+C1〜C3 を仮定する。π を M_k(W) の経路、r = (j, s) を restore 点とし、π 上の r の restore 遷移 e が発火している（hit TRUE、選ばれた object の signature を σ*、発火世代を n とする）とき、次の σ̂ の初期化を採る: event・branch FROZENVAR・version 記号・fork・send_write_tokens の各値を π の世代 n の値と一致させる。このとき M_sat^pt(W) の r において hit が TRUE であり、eligible 集合は空でない。
+
+証明. σ* は実際に π で選ばれた signature（保存側の σ）なので、A.8 により代表 rep(σ*, r) が初期在庫に存在する。C2 で候補フィルタを通過し、key_rank（src/cache.rs:5–26）は静的値なので階級 ≠ ⊥ は具体側と同じ。available（src/compiler.rs:2283–2288）を確認する: rep.id = TRUE（初期在庫）、visible は σ* と scope 式が同一なので選んだ event 値の下で一致する（π の e 発火がこの候補の可用性の証拠である）、version 一致は C1、cache_mode（src/compiler.rs:2196–2233）は FROZENVAR のみで決まり一致する。よって available(rep(σ*, r)) = TRUE で候補集合は空でない。better 節（src/compiler.rs:2355–2373）は、(a) 静的階級 (scope_rank, key_rank) が厳密に優れる候補の available ガードの論理和、(b) 同一静的階級の他候補に対して `other_epoch > obj_epoch` とその available ガードの論理和からなる（同一スコープの順序保証は src/compiler.rs:2356–2361）。available の中で静的階級が最小の候補 top を取ると、(a) の項は FALSE、(b) の項は全代表の epoch が共通値なので FALSE（A.4 配置の注意）である。よって top ∈ eligible（src/compiler.rs:2374）で eligible ≠ ∅、hit = ⋁ eligible（src/compiler.rs:2377–2378）は TRUE。制約 (success ∧ hit) → selected（src/compiler.rs:2406–2408）は choice := top の index（choice IVAR src/compiler.rs:2393–2395、selected 節 src/compiler.rs:2397–2404）で満たされる。restore 遷移（src/compiler.rs:2412–2414 → fn restore）が発火可能な形になる。□
+
+### 補題 A.13（担ぎ手: 代表による具体 restore の Φ_sup 効果の承継）
+
+C1〜C3 を仮定する。補題 A.12 の状況で、飽和側が選んだ eligible の元 top（選択强制により具体の σ* と object 同一性が変わりうる。P-1）に対し、代表の INIT 値の割り当てとして、restore(top) 遷移の r における Φ_sup 効果が π の e の Φ_sup 効果と全ファイルで一致するものが存在する。
+
+証明. restore 本体（src/compiler.rs:1904–1913）のファイルループは対象 object に依存せず files_under(j, P_r) を走り、ファイルごとの更新値は member_value（src/compiler/snapshots.rs:147–180）が返す 3 つの member 量のみである: n := present（src/compiler.rs:1908）、n_shared := present（src/compiler.rs:1909–1910）、n_untrusted := origin（src/compiler.rs:1911–1912）。member_value は復元先相対パスで選ばれた object のメンバと完全一致を解決する。π 上の e の効果は、O の時点での member snapshot（presence, origin）を用いて各ファイルへ (n := presence, shared := presence, untrusted := origin) を書き込むもの（保存時の値・未知 member の IVAR 値は src/compiler/snapshots.rs:123–145）である。そこで rep(top, r) の INIT に対し、C3 のメンバ網羅性により各 p ∈ files_under(j, P_r) で `{rep}_member_〈rel(p)〉_present` := π の時点での presence、`_untrusted` := 時点での origin を割り当てる。さらに rep の `{rep}_untrusted` := π での O_untrusted の時点値（使用箇所 src/compiler.rs:1916）を割り当てる。member_effect = effect ∧ present（src/compiler.rs:1905–1906）で guard も一致するため、restore(top) の Φ_sup の更新値・ガード・非更新（present = FALSE のファイル）まで e と一致する。内容・digest（restore_contents、src/compiler/programs.rs:474）は V_φ 外なので一致を要求しない（残務 R-4）。□
+
+### 補題 A.14（転送系旗の閉包）
+
+C1〜C3 を仮定する。φ ∈ {transfer, untrusted_transfer, privileged_untrusted_download} に対し旗閉包（定義 A.10 の φ 別形）が成立する。
+
+証明. π が φ に到達し、その発火遷移を e、restore 点を r、世代を n とする（3 旗とも restore 遷移が唯一の latch 地点。src/compiler.rs:1914、1917、1918–1921）。補題 A.12 の構成で σ̂ の r に restore(top) が発火する。Φ_sup の初期化として補題 A.13 の割り当てを採る。
+
+- transfer: effect（src/compiler.rs:1901）が成立し latch（src/compiler.rs:1914）が TRUE。rep の `{id}` latch は初期 TRUE なので effect の object 存在項は自動的に TRUE。
+- untrusted_transfer: 担ぎ手の `{rep}_untrusted` INIT を e の時点の O_untrusted の値（φ 発火には TRUE が必要）に設定すれば src/compiler.rs:1916–1917 が成立。
+- privileged_untrusted_download: 上記 ∧ privilege(j, "any-write")（src/compiler.rs:1918–1921）。privilege は job/step の権限宣言（静的）と event・fork・send_write_tokens の FROZENVAR（src/compiler.rs:1478–1518）のみで決まり、σ̂ の INIT は π の世代 n の値と一致したので、π の e 発火時に成立した条件は σ̂ でも成立する。
+
+latch は単調なので到達旗は σ̂ の終端まで保持され、φ ∈ Φhist(σ̂)。経路の r 以降は scheduler と各 step の success IVAR が自由なので障害はない。□
+
+### 補題 A.15（利用系旗の閉包）
+
+C1〜C3 を仮定する。φ ∈ {untrusted_use, privileged_untrusted_use, possible_privileged_untrusted_use} に対し旗閉包が成立する。
+
+証明. π の φ 発火点を x とする。x は Read（src/compiler.rs:1969–1983）または Opaque（src/compiler.rs:2001–2019）で、発火条件はいずれも job j の追跡ファイル p の 3 組 (n_p, n_p,untrusted, n_p,shared) が TRUE ∧ … を含む（Read: src/compiler.rs:1970–1976。Opaque: witness p の有限論理和 src/compiler.rs:2012–2014 + privilege）。3 組の時点値の最後の書き手は restore（src/compiler.rs:1908–1912）、opaque create（src/compiler.rs:2031–2040: n := TRUE、shared := derived_shared = possible、untrusted := influence ∨ possible に準ずる更新 src/compiler.rs:2021）、copy（src/compiler.rs:1962–1966 の旗写像）のいずれかであり、write（shared := FALSE、src/compiler.rs:1939）、remove、checkout は n_shared に FALSE しか書かない。x 時点の n_shared = TRUE の書手鎖は有限で初期 FALSE から始まるので、鎖の末端は同一 job の restore r' が n_shared に TRUE を書いた事象である。
+
+σ̂ を補題 A.12 と同じ初期化（世代 n の FROZENVAR）で、r' から x までの job 列を replay する（success・may_read・opaque の create IVAR は自由入力なので π と同じ選択を採れる。r' が π で hit していることは鎖の構成から従い、補題 A.12 が r' の restore の再現を与える。r' の担ぎ手には補題 A.13 の割り当てを採る）。このとき chain の各書手の Φ_sup 効果が段階的に一致する: restore は補題 A.13、opaque create は may_read・source（π と一致する Φ_sup の関数）から possible が一致し、copy は旗の写像で決定的。故に x 時点で 3 組 (n_p, n_p,untrusted, n_p,shared) は一致し、privilege は補題 A.14 と同じ理由で一致する。Read 形なら src/compiler.rs:1977、privileged 形なら src/compiler.rs:1979–1980、possible 形なら src/compiler.rs:2016–2019（Opaque）または src/compiler.rs:1981–1982（Read）の latch が発火し、φ ∈ Φhist(σ̂)。□
+
+### 反例 A.16（φ = untrusted_saved の閉包失敗。代表が保存を遮断し k = 1 で健全性破綻）
+
+最小フラグメント（保持期限の数値や PR の内容に依存しない。closed contract の Write 行・restore/save 宣言のみ）:
+
+```yaml
+# w_pr: PR 起動。~/.npm 以下を書いて key build-x で保存。
+#       origin = influence(job) = (event = pull_request)（src/compiler.rs:1882–1883、1520–1525）
+name: w_pr
+on:
+  pull_request:
+jobs:
+  build:
+    steps:
+      - run: echo x > ~/.npm/pkg        # Write 行（n_untrusted := influence = TRUE）
+      - uses: actions/cache/save@v4     # job 内に restore 行なし（job 内順序制約は自明に満たす）
+        with:
+          path: ~/.npm
+          key: build-x
+# w_consume: push run。restore 点 r2 の役割は σ_s の代表の配置のみ（build-x は r2 で静的に match 可能）
+name: w_consume
+on:
+  push:
+    branches: [main]
+jobs:
+  read:
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.npm
+          key: build-x
+```
+
+具体側: M_1(W) の経路で w_pr の save は成功しうる（success IVAR・exists（先行的 Write）・not obj.id・cache_clock 上限は満たせ、not-collisions（src/compiler.rs:1844–1859）は初期在庫空なので TRUE）。effect 成立で origin = TRUE（PR）より untrusted_saved が latch（src/compiler.rs:1890）。よって AG ¬untrusted_saved は具体側で偽。
+
+飽和側: 宣言 save の key build-x は r2 で match 可能なので σ_s = (w_pr の scope ラベル, build-x, v) ∈ Sig_k^{r2}(W) は「SaveSig の Σ を宣言 key 全体とする」「save 側に限る」どちらの読みでも代表 rep(σ_s, r2) を持つ（反証は SaveSig の読み方に依存しない）。rep の初期存在・version 固定（C1）より、w_pr の save ステップの衝突ゲートは同一 name・同一 scope 式（同一 run 由来で両辺同式）・version 一致で発火し、requirements に not(&collisions) を push する箇所（src/compiler.rs:1859）で save 遷移が消える。INIT の event 値が pull_request でない場合、origin = influence ∨ ⋁ U_out はこの経路では成立しない（w_pr 以外に save も PR ファイルもない）ため、いずれにせよ M_sat^pt(W) の全経路で untrusted_saved の latch 地点（src/compiler.rs:1890）は発火しない。よって M_sat^pt(W) ⊨ AG ¬untrusted_saved。
+
+結語: φ = untrusted_saved でリフティング条件が破れ、しかも k = 1 が破れの実例になっている。「M_sat^pt ⊨ AG ¬φ ⟹ 任意の k で非到達」（定理 9.8）は本 φ に対して健全でない。A.4 残務 2（保存側の対応遷移）は不完全性ではなく健全性の義務である。修正案は残務 R-1。
+
+### 反例 A.17（メンバ領域を保存側にとる読みでは利用系も破れる。k = 2 で健全性破綻）
+
+```yaml
+# 単一 workflow、pull_request 起動。k = 2 で untrusted_use に到達（k = 1 は restore が save より前に走り空振り）
+name: w
+on:
+  pull_request:
+jobs:
+  u:
+    steps:
+      - uses: actions/cache/restore@v4   # r: 主 key build-1（静的 rank 0）、restore-keys: build-
+        with:
+          path: ~/.npm
+          key: build-1
+          restore-keys: build-
+      - run: cat ~/.npm/pkg              # Read 行（r の後続 step）
+      - run: echo x > ~/.npm/pkg         # Write 行（n_untrusted := influence = TRUE、src/compiler.rs:1941）
+      - uses: actions/cache/save@v4      # s_x: 保存 key build-x（r の restore-keys で match 可能、rank 3）
+        with:
+          path: ~/.npm
+          key: build-x
+      - uses: actions/cache/save@v4      # s_1: 空経路 ~/.empty の宣言保存。exists = or([]) = FALSE（src/compiler.rs:1839）で具体側で決して成立しない
+        with:
+          path: ~/.empty
+          key: build-1
+```
+
+具体側（M_2 の経路 π）: 世代 1 は restore 空振り、cat 偽、Write、s_x 成功（member origin = pkg の U_out ∨ influence = TRUE）、s_1 失敗。世代 2: r の候補は同一 run（同一 scope 式で可視）の s_x object（rank 3）のみで hit、pkg に (n, n_shared, n_untrusted) = TRUE（src/compiler.rs:1908–1912）、cat が untrusted_use を発火（src/compiler.rs:1969–1977）。AG ¬untrusted_use は偽。
+
+飽和側（代表のメンバ領域を保存側 σ の save step の経路から構築する読み。C3 の失敗形）: σ' = (scope, build-1, v) は宣言 save（s_1）かつ r の主 key なので、どちらの SaveSig 読みでも代表 rep(σ', r) が存在する。rep(σ', r) は rank 0・available（空メンバは available の条件に入らない: src/compiler.rs:2283–2288）なので、better 節の静的階級比較（src/compiler.rs:2356–2372）で σ* = (scope, build-x, v) の代表は ineligible に落とされる。eligible = {rep(σ', r)} で restore はこれを選び、member_value（src/compiler/snapshots.rs:147–180）は保存側空メンバ領域に対して全相対パス FALSE を返すから、present = FALSE で更新自体が guard を通らず（src/compiler.rs:1905–1906）、pkg の 3 組は FALSE のまま。cat は発火せず、shared ∧ untrusted の開始点がないので opaque create の source 条件（src/compiler.rs:2012–2014）も閉じる。よって M_sat^pt(W) ⊨ AG ¬untrusted_use（privileged 形・possible 形も同条件なので同様に真）。リフティング失敗。
+
+結語: C3（定義 A.11 の 3）は実現方針ではなく必要条件である。C3 を課せば rep(σ', r) のメンバは r 側ファイル集合から構築され presence・origin が INIT 自由なので、上記の carrier 経路で補題 A.15 が閉じる（実際には rank 0 キャリアが担ぐことになり、object 同一性の相違は Φ_sup の値で相殺される）。
+
+### 要注意 A.18（miss 側と over-approximation の扱い。A.4 の miss 項目との接続）
+
+A.4 の「miss を U=false 代表の hit で受ける」は定義 A.10 の部分版では次の意味で成立する。miss 経路はそれ自体では φ に到達しないので捕捉不要であり、飽和側が hit を先行させることによる over-fire は A.8 が受容した may 過大評価の側面である。ただし 2 点の限定がある。第一に、U=false 代表が抑止するのは U 系旗（untrusted_transfer、privileged_untrusted_download、利用系）のみで、transfer 自体は代表の restore 発火で成立する（src/compiler.rs:1914 は空 hit にも発火）。したがって「miss 一致」を Φ_hist の到達集合の一致（一致版 ≡_φ）として要求することは不可能であり、部分版を採った根拠の一つである。第二に、miss 先行から post-save（combined の armed、src/compiler.rs:2423–2428）へ至る経路は、飽和側で exact 代表が hit を成立させるため post-save がスキップされ、保存側の旗との対応が保たれない。これは反例 A.16 と同じ保存側の穴であり、残務 R-1 に束ねる。
+
+### A.5 の残務（証明済みとの切り分け）
+
+1. R-1（保存側。A.4 残務 2 の格上げ）: φ = untrusted_saved の旗閉包は現状パッケージで失敗する（反例 A.16。k = 1 で健全性破綻）。修正は次のいずれかを飽和変種に明記すること: (i) 衝突ゲート（src/compiler.rs:1844–1858）のフィルタで代表を除外し、保存を代表との併存分岐として発火させる（飽和モデルでは不破損不変条件 A2 を放棄する形になるが、may の増加は移転推論に対して安全な方向である）、または (ii) 保存を「代表への内容割り当て」としてモデル化し、そのステップで effect ∧ origin（src/compiler.rs:1882–1883、1890）を latch する。いずれでも epoch 付与（src/compiler.rs:1872–1877）と cache_clock（src/compiler.rs:1877）の対応は A.4 残務 2 の文言どおり残る。
+2. R-2（主文固定）: 定義 A.11 の C1〜C3 を主文定義 9.6 に追加する必要がある。特に C3 の失敗が反証レベルの反例になることを反例 A.17 が示す。SaveSig の Σ の範囲（A.4 要注意の未決点）は C2・C3 の領域指定と一体で決めるべきだが、本節の反例 A.16・反例 A.17 が witness に使う σ はいずれも「宣言 save ∧ 当該 restore 点で match 可能」なので、どちらの読みでも成立する。
+3. R-3（全 φ 同時版・一致版）: 本節の閉包は φ 別形である。単一 σ̂ に対する Φhist(π) ⊆ Φhist(σ̂) の全 φ 同時成立、および一致版 π ≡_φ σ は未主張。前者には σ̂ の INIT に π の複数世代の FROZENVAR（event・branch・version 記号）値を併合する整合性の議論が必要で、後者は要注意 A.18 の transfer over-fire で成立しない。
+4. R-4（内容レベル）: 内容・digest は V_φ が保持しない（定義 A.9 末尾）。補題 A.13 も Φ_sup の旗のみ一致させる。A.4 残務 3 の後継として G5 の refinement 義務に委ねる。
+
+A.4 残務リストとの対応（既存行は編集しない）: A.4 #1 は定義 A.9〜A.11・補題 A.12〜A.15 により、untrusted_saved を除いて完了。untrusted_saved は閉包失敗（反例 A.16）として R-1 に移した。miss 側を U=false 代表で受ける件は要注意 A.18 に記録。A.4 #2 は不完全性ではなく健全性の義務として格上げ（R-1）。A.4 #3 は変更なし（R-4 が後継）。新規反例番号は反例 A.16・反例 A.17（A.6 とは別番号）。
+
+
 ## 出典（保持期限の数値）
 
 - [Configuring the retention period for GitHub Actions artifacts and logs（既定 90 日）](https://docs.github.com/en/organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization)

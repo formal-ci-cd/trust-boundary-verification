@@ -129,4 +129,24 @@ assert "不達" not in c and not c.startswith("シードなし"), f"(d) 「不�
 print("PASS (d) 解析不能形 → unknown_arms、conclusion=不定")
 '
 
+# (e) family 変数が偽のときに真になる腕は、参照の有無だけでは判定できない。
+cat > "$TMP/e_negated_family.smv" <<'SMV'
+MODULE main
+VAR
+  u_untrusted : boolean;
+ASSIGN
+  init(u_untrusted) := FALSE;
+  next(u_untrusted) := case
+    !u_untrusted : TRUE;
+    TRUE : u_untrusted;
+  esac;
+SMV
+run_check "$TMP/e_negated_family.smv" | python3 -c '
+import json, sys
+r = json.load(sys.stdin)
+assert r["seeded"] is None, r
+assert r["conclusion"].startswith("不定"), r
+print("PASS (e) 否定された family 参照 → 到達性は未判定")
+'
+
 echo "ALL SELFTESTS PASSED"

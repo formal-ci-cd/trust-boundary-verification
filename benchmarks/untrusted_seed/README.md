@@ -17,19 +17,19 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
    - 全変数の `init` が FALSE であること、TRUE を生む各腕の条件・右辺が
      「PR イベント比較（`event_rN = pull_request[...]`）」か「系内の変数参照」
      でゲートされていることを検査
-   - PR が全イベント域から除外され、違反 0 なら **シードなし**。
-     系の論理和の否定 `!(∨fam)` が候选不変条件
+   - PR が全イベント域から除外され、構文検査の指摘がなくても到達性は未判定とする。
+     系の論理和の否定 `!(∨fam)` を候補の不変条件としてNuSMVで検査する
    - 各モデルの隣に `<model>.probe.smv.invariant.txt`（不変条件の変数列）を書く
 2. `prove.sh`（dev コンテナ内）
    - 既存 INVARSPEC を除去し、単一の `INVARSPEC !(∨fam)` を追加した
      `<id>.seedinv.smv` を生成
    - `NuSMV -source` で `go_bmc; bmc_pick_state -r; check_invar_bmc_inc -a zigzag -k 3`
-   - 決着が `holds` なら **機械検証付きの到達不能証明**（k-induction）。
+   - ログに `is true` が出れば **機械検証付きの到達不能証明**（k-induction）。
      判定は検証器側の決着であり、補題の「なぜ閉じるか」の説明が check.py の構文検査
 
 ## 結果（2026-11-28、HEAD の 2119832 世代モデル）
 
-- シードなし（構文検査 0 違反・PR 域外）: `oss-unity-windows`（系 71 変数）、
+- 構文検査で指摘なし・PR 域外: `oss-unity-windows`（系 71 変数）、
   `oss-unity-mac`（36）、`BASE-unity-mac`（36）、`BASE-publish-alone`（8）、
   `oss-analytics-agent`（8）、`NEG-trusted-source`（49）
 - PR シードあり（補題不适用、taint は実在しうる）: `oss-analytics-agent-full`、
@@ -64,7 +64,7 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
 
 - `check.py` は保守的（DEFINE 参照を追わない）。違反が出る場合、右辺が
   `shell_expr_N` 等の DEFINE 参照か定数 FALSE ガードの死腕の可能性がある。
-  シードなし判定の最終保証は prove.sh の k-induction 側
+  到達性の判定は NuSMV の帰納検査の結果に基づく
 - `NEG-scope-pr-direct` の違反 2 件はいずれも PR あり設定側（補題不适用）で、
   片方は条件が定数 FALSE の死腕、片方は `shell_expr_3` の DEFINE 参照
 - `check.py` は補助の構文検査（出力の `checker_version` 参照）で、判定の根拠は
@@ -74,5 +74,7 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
   `unknown_arms` が非空でより強い安全側結論（PR あり / 違反あり）も無い場合、
   結論は「不定」となり「不達」を主張しない（fail-safe）。また direct 更新しか
   持たなかった latch（`untrusted_use` 等）が family に入るため、v2 で再実行すると
-  上記の系変数カウントは +2〜4 増えるが判定（seeded / 結論）は不変。
+  上記の系変数カウントは +2〜4 増える。
   回帰テスト: `bash check_selftest.sh`
+
+- checker v3 では、指摘がない場合も `seeded: null` として、到達性を断定しない。

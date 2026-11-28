@@ -1,37 +1,15 @@
 #!/usr/bin/env python3
-"""シード補題の機械検査: 未信頼 taint 系の真ソースが存在するかを構文で判定する。
+"""未信頼由来の変数を抽出し、初期値と更新式を構文で点検する。
 
-意味: 追跡済み SMV モデルで、次の各変数は初期値 FALSE で、TRUE になる唯一の
-道は (a) PR イベント比較（`event_rN = v70756c6c5f72657175657374[...]`）または
-(b) 系内の別変数の TRUE 依存、のいずれかである。すべてのイベント域が PR を
-含まなければ、归纳不変条件「系の全変数 FALSE」が 1 遷移で閉じる（シード補題）。
-したがって untrusted_saved / untrusted_transfer / untrusted_use /
-privileged_untrusted_use / privileged_untrusted_download /
-possible_privileged_untrusted_use は全到達可能状態で作動しない。
-
-使い方の詳細は同ディレクトリの README.md。出力は JSON。
-
-checker v2（fail-safe ハードニング、2026-11-28）:
-  - `next(var) := case ... esac;` ブロックに加え、case なし直接更新
-    `next(var) := <単行式>;` を走査する。family 変数（`*_untrusted` 接尾 +
-    LATCHES）への直接更新で、右辺が FALSE・自己参照（stutter）のみでなく、
-    PR アトム（PR_ATOM / PR_TARGET_ATOM）も含ず family 変数参照も含ないものは
-    violation として報告する（v1 は case 形しか見ておらず、直接更新の TRUE 源を
-    「不達」と誤表示し得た）。
-  - 上記どちらの形にも乗らない `next(...)` 更新（同一行 case、エスケープ表記
-    崩れ、パース不能なケース本体など）は UNKNOWN（unknown_arms）として記録し、
-    黙って無視しない。unknown_arms が非空で、より強い安全側結論（PR あり /
-    violation）も無い場合、conclusion は「不定」となり「不達」とは言わない。
-  - init が FALSE でない family 変数（init_bad）を conclusion / seeded に反映
-    （v1 は JSON に書くだけで結論に使っていなかった）。
-  - 判定の最終根拠はあくまで NuSMV ログ（prove.sh の `is true`）。本スクリプトは
-    補助の構文検査であり、安全側に失敗する（OK を出さない）ことを最優先とする。
+出力する不変条件は NuSMV に渡す候補である。変数名の出現から式の真偽は
+確定できないため、構文検査に指摘がなくても到達性は未判定とする。
+使い方は同ディレクトリの README.md を参照する。
 """
 import json
 import re
 import sys
 
-CHECKER_VERSION = "2"
+CHECKER_VERSION = "3"
 
 PR_ATOM = "v70756c6c5f72657175657374"          # pull_request
 PR_TARGET_ATOM = "v70756c6c5f726571756573745f746172676574"  # pull_request_target
@@ -191,7 +169,7 @@ def check(path):
                 )
     # 宣言のみ（更新が一度も現れない）family 名は fam に入れない＝違反にしない。
     # 初期 FALSE の定数 FALSE 変数として無害だから（判定は NuSMV ログ側で担保）。
-    seeded = bool(pr_events) or bool(violations) or bool(init_bad)
+    seeded = True if pr_events or violations or init_bad else None
     if unknown_arms and not (pr_events or violations or init_bad):
         conclusion = (
             "不定（補助検査が全更新形を解析できず。NuSMV ログで確認要）"
@@ -203,10 +181,7 @@ def check(path):
     elif violations:
         conclusion = "違反あり: TRUE の非シード由来源を調査要"
     else:
-        conclusion = (
-            "シードなし: 不変条件 ∧(全変数 FALSE) が 1 遷移で閉じる。"
-            "untrusted 系 latch は全到達可能状態で不達"
-        )
+        conclusion = "不定: 構文上の指摘なし。候補の不変条件を NuSMV で検査する"
     return {
         "file": path,
         "checker_version": CHECKER_VERSION,

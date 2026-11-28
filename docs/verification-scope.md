@@ -62,10 +62,10 @@
 - CTL（`NuSMV -ctt`）は unity-builder 系で決着しない。Windows 原本 907 KB（adee6dd より前の世代の生成、走行 19.8 h）は **0/7 決着**、peak RSS 36.2 GB（`remote win-ctl/result.json`: status `verification-failed`、seconds 71181、properties 空）。2119832 世代モデル（1.07 MB）は **9.2 h で 0/7**、RSS 26.4 GB の上昇継続中に実行コンテナの終了で途切れた（検証判定ではなく基盤理由。以後、長距離レーンはコンテナ CMD に依存させない）
 - 変異モデル 14 MB（POS-reroute-unity）の CTL は 6 h タイムアウトで **0/7**、RSS 21.8 GB。14 MB 級の CTL は実用の範囲外と結論する
 - BMC zigzag の実用的境界は **k≤40**（12 構成完走・判定不変、`outputs/rust/ours-bmc-2119832/`、再現は `benchmarks/bmc_lane/`）。k=120 は決着せず: oss-unity-mac は 4 h で判定 0、oss-analytics-agent-full は既知結果（transfer k=12 の再現を含む）を出したのち NuSMV 内部の Minisat OOM で abort（詳細 `outputs/rust/k120-2119832/README.md`）
-- k≤40 で**未決の性質**（反例なし・不達証明もなし。「偽」ではない）:
-  1. oss-unity-mac / oss-unity-windows: `untrusted_saved`、`possible_privileged_untrusted_use`
-  2. oss-analytics-agent-full: `untrusted_transfer`、`privileged_untrusted_download`、`possible_privileged_untrusted_use`
-  3. 変異 v4: POS-matrix-reroute の `privileged_untrusted_download`・`possible_privileged_untrusted_use`、BASE-unity-mac の `possible_privileged_untrusted_use`、NEG-matrix-keymismatch の `possible_privileged_untrusted_use`
+- k≤40 で**未決の性質**（反例なし・不達証明もなし。「偽」ではない。2026-11-28 のシード補題で unity 系と v4-BASE は解消済み、下記）:
+  1. oss-analytics-agent-full: `untrusted_transfer`、`privileged_untrusted_download`、`possible_privileged_untrusted_use`
+  2. 変異 v4: POS-matrix-reroute の `privileged_untrusted_download`・`possible_privileged_untrusted_use`、NEG-matrix-keymismatch の `possible_privileged_untrusted_use`
+- **シード補題（2026-11-28、機械検証付き不達証明）**: untrusted 系（`*_untrusted` 全変数 + latch 6 個）は初期 FALSE で、TRUE 源は (a) PR イベントの influence、(b) 保存物由来の復元、(c) 既存 untrusted∧shared からの opaque 伝播の 3 系統のみ。(b)(c) は先に untrusted を要求するので、PR が全イベント域から除外された設定では種が存在しない。不変条件 ∧(系全変数 FALSE) を単一 INVARSPEC として `check_invar_bmc_inc -a zigzag -k 3` にかけ、unity-windows（系 71 変数）・unity-mac・BASE-unity-mac・BASE-publish-alone・oss-analytics-agent・NEG-trusted-source の 6 構成で全構成 **2–7 秒で証明成立**。これにより unity-mac/windows の `untrusted_saved`・`possible_privileged_untrusted_use` と BASE-unity-mac の `possible_privileged_untrusted_use`（旧未決 5 ペア）は**不達証明済み**。PR を含む構成（agent-full、reroute/matrix 変異）には不适用で、そちらの未決は genuine のまま。手順と構文検査は `benchmarks/untrusted_seed/`、証明ログ `outputs/rust/seed-lemma/`
 - 攻め口はクローズ（2026-11-28 朝）: 2119832 世代 Windows モデル（1.07 MB）の未決 2 性質へ k 拡張・エンジン差で挑んだ 4 試行すべてが判定ゼロ。単独目的 `check_bmc -bound 120` は 3 h タイムアウト（初回、出力喪失）→ 再試行で **40 g 上限で約 40 分 kernel OOM（EXIT=137）**。`check_bmc -bound 50` は **43 分・RSS 23.4 GiB で kill・判定 0 行**。nuXmv 2.2.0 の `check_invar_ic3` は 3 h・30 GB で **EXIT 124・判定 0**。1 MB 級では BMC k≥50 も CTL も状態爆発が支配的で、残る決着の道は証明側（付録 G7 救済 A.8）かモデル削減（ログ `outputs/rust/k120-2119832/README.md`）
 
 ## 実測の足跡（各層が動き続ける証拠）

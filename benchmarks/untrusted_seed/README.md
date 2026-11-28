@@ -1,0 +1,63 @@
+# untrusted 系 latch のシード補題（seed lemma）
+
+## 問い
+
+unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
+`possible_privileged_untrusted_use` が k≤40 でも決着しなかった。反例は見つからず、
+帰納も閉じない。これは「taint の種がないために空的に不達」であることを
+構文検査 + k-induction で機械的に確定した。
+
+## 手順
+
+1. `check.py <model>.probe.smv ...`
+   - コンパイル済みモデルから untrusted 系（`*_untrusted` 全変数 + latch 6 個
+     `untrusted_saved / untrusted_transfer / untrusted_use /
+     privileged_untrusted_use / possible_privileged_untrusted_use /
+     privileged_untrusted_download`）を収集
+   - 全変数の `init` が FALSE であること、TRUE を生む各腕の条件・右辺が
+     「PR イベント比較（`event_rN = pull_request[...]`）」か「系内の変数参照」
+     でゲートされていることを検査
+   - PR が全イベント域から除外され、違反 0 なら **シードなし**。
+     系の論理和の否定 `!(∨fam)` が候选不変条件
+   - 各モデルの隣に `<model>.probe.smv.invariant.txt`（不変条件の変数列）を書く
+2. `prove.sh`（dev コンテナ内）
+   - 既存 INVARSPEC を除去し、単一の `INVARSPEC !(∨fam)` を追加した
+     `<id>.seedinv.smv` を生成
+   - `NuSMV -source` で `go_bmc; bmc_pick_state -r; check_invar_bmc_inc -a zigzag -k 3`
+   - 決着が `holds` なら **機械検証付きの到達不能証明**（k-induction）。
+     判定は検証器側の決着であり、補題の「なぜ閉じるか」の説明が check.py の構文検査
+
+## 結果（2026-11-28、HEAD の 2119832 世代モデル）
+
+- シードなし（構文検査 0 違反・PR 域外）: `oss-unity-windows`（系 71 変数）、
+  `oss-unity-mac`（36）、`BASE-unity-mac`（36）、`BASE-publish-alone`（8）、
+  `oss-analytics-agent`（8）、`NEG-trusted-source`（49）
+- PR シードあり（補題不适用、taint は実在しうる）: `oss-analytics-agent-full`、
+  `POS-matrix-reroute`、`NEG-matrix-keymismatch`、`POS-reroute-unity`、
+  `NEG-reroute-keymismatch`、`NEG-scope-pr-direct`
+- k-induction 証明結果: **6 構成すべてで `!(∨fam)` が成立**（zigzag、k≤3、
+  2–7 秒／16g 上限、2026-11-28）。ログは `outputs/rust/seed-lemma/<id>.prove.log`
+  （local の Docker が停止中のため remote `tbv-rust-dev:local` で実行。
+  手順は同上、`prove.sh` の NuSMV 起動部を `docker run --rm -v /mnt/1ssd/ito/tbv:/work`
+  系に読み替え）
+
+## 意味
+
+- push / workflow_dispatch のみの設定では untrusted 系 latch は空的に不達。
+  未決だった unity-mac / unity-windows の 2 性質と BASE-unity-mac の
+  `possible_privileged_untrusted_use` は「証明済み・不達」（k-induction の
+  機械検証）に格上げされ、未決リストから外れる
+- PR を含む設定（agent-full、reroute/matrix 変異）には適用できない。
+  ここの未決は genuine のまま
+- 構造的な理由: taint の発生源は (a) PR イベントによる influence、
+  (b) cache/artifact 復元時の保存物由来、(c) opaque 実行による既存
+  untrusted∧shared ファイルからの伝播、の 3 系統だけで、(b)(c) はいずれも
+  先に untrusted を要求する。PR が無ければ種が無く、系は初期 FALSE から動かない
+
+## 既知の注意
+
+- `check.py` は保守的（DEFINE 参照を追わない）。違反が出る場合、右辺が
+  `shell_expr_N` 等の DEFINE 参照か定数 FALSE ガードの死腕の可能性がある。
+  シードなし判定の最終保証は prove.sh の k-induction 側
+- `NEG-scope-pr-direct` の違反 2 件はいずれも PR あり設定側（補題不适用）で、
+  片方は条件が定数 FALSE の死腕、片方は `shell_expr_3` の DEFINE 参照

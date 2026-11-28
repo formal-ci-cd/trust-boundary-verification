@@ -523,6 +523,143 @@ A.5 残務 R-1〜R-4 との対応（既存行は編集しない）:
 
 新規番号: 定義 A.19、反例 A.20、定義 A.21、補題 A.22、補題 A.23、定義 A.24、要注意 A.25（既存 A.1〜A.18 の番号は変更していない）。
 
+## A.7 移転系（φ 別形）の統合と残る義務の精密リスト
+
+本節の判定（先に結論）: A.5・A.6 の旗閉包補題から「単一モデル検査で全 k の不達を演じる推論」を導く**リフティング鎖は、定義 A.26・補題 A.27 の形に直せば任意の k で閉じる**。ただし (1) 補題 A.22 の項目 2（clock 値・collisions 真値の一致要求）は複数世代 π で**反証される**（反例 A.29。項目 2 に依存していた補題 A.23 の証明は置換が必要で、置換版が A.27 (c)）。(2) 未証明点 (b)「epoch 辞書順と PR base 移動」は**系 A.28 の証明には一切入力しない**（効くのは定理 9.7/9.8 側と M_k 定義の定式化。要注意 A.30）。(3) 未証明点 (c) の cancellation は本鎖では一様 ¬cancelled 選択で決着する（要注意 A.31）。(4) 新規の残務として、定義 9.5 の `Sig` の **scope 成分の範囲に per-run の PR スコープ定数（src/compiler.rs:1923–1929 の `pr-scope-run{r}`）を含めないと系 A.28 が破れる**（要注意 A.32）。M_k も M_sat もモデル側には存在しない証明装置であり（実装は単一世代の M(W) のみ）、本節の「モデル検査」は C1′〜C5・(i)⁺ をエンコーダ側へ実装した対象を仮定する命題である（A.6 要注意末尾に継承）。
+
+### A.7.1 移転系（φ 別形）
+
+まず A.12・A.13・A.22 の証明に暗黙的に使われている「π の世代 n の値」を、複数世代 π に対して意味のある形に定式化する。変数は A.1 の救済案・A.3 の訂正に従い 3 種に区別する: **run 凍結値**（`event_r`・`branch_r`・`fork_r`・`send_write_tokens`。src/compiler.rs:2262–2280・1478–1518・1520–1526 が参照するのはこの族）、**repo レベル共有凍結値**（default branch・`repository_default_write`。全 run 共有で 1 個）、**step あたり version 記号**（`version_j{j}_s{s}`。src/compiler.rs:929・1856・2286–2287）。
+
+定義 A.26（π-整合値付け・参照世代）. π を M_k(W) の経路とする。M_sat^{pt,(i)⁺}(W) の INIT の初期値の選択 v が **π-整合的**であるとは、各 workflow（run）g に対して参照世代 n_g ∈ {1,…,k} が存在して次を満たすことをいう。
+1. （単一世代性）σ̂ 構成（定義 A.10 の φ 別形閉包補題の各場合）が π の遷移として参照するのは、同一 run について高々 1 世代 n_g の step のみである。この性質自体が構成義務であり、本節では補題 A.27 の構成で閉じる（書き手鎖の step と e は π の同一 job インスタンスに属する。ファイル旗・選択入力は M_k の展開でインスタンス毎のコピーなので、鎖はインスタンス内に閉じる）。
+2. （run 凍結値）g の run 凍結値は、π における世代 n_g の時点の値にとる。
+3. （共有凍結値）default branch・`repository_default_write` は π の単一の値にとる（これらは世代跨ぎで共有される単一追跡変数であり、A.3 の訂正により FROZENVAR 候補から π が 1 値を固定している）。
+4. （version 記号）π で固定しない。σ̂ に現れる version 比較（オブジェクトの version DEFINE と当該 restore 手順の記号）が一致するように選ぶ（A3-V の自由選択。宣言 step と restore step が同一 step の combined 形では比較が同型で自動的に成立する）。
+
+補題 A.27（世代吸収・carrier 代表化則）. π を任意の k の M_k(W) の経路、φ を任意の履歴旗とし、π が遷移 e で φ を発火させたとする。このとき π-整合的値付け v と、M_sat^{pt,(i)⁺}(W) の経路 σ̂ で、次の規則 (R1)〜(R3) に従い、e に対応する遷移で φ を発火させるものが存在する。
+  (R1) リフティングの carrier は全て代表（end-of-generation 在庫を π の次世代の restore が読む場合、その entry の σ の代表に切り替える。具体 save の replay は行わない）。
+  (R2) 参照世代への run 凍結値の固定は定義 A.26 に従う。
+  (R3) cancelled 入力は一律 FALSE を選ぶ（要注意 A.31）。
+
+証明. 旗族ごとに定義 A.10 の場合を順に追う。σ̂ に置くのは e と、(b) の書き手鎖の遷移のみであり、π の先行する具体 save は (R1) により replay しない（A.22 の項目 1・2 の replay 義務は使わない。項目 2 が複数世代で成立しないことは反例 A.29）。
+(a) `transfer`・`untrusted_transfer`・`privileged_untrusted_download`（A.14 の場合 1 の機構）。e は run w の世代 n の restore 手順 r で、n_w := n。carrier は π の r が選んだ entry の署名 σ の代表 rep(σ, pt)。visibility: 同一 run 宣言（σ の宣言 run = w。run 内 self-loop）なら、`same` 節 `({source_scope}) = ({scope(r)})`（src/compiler.rs:2259）は source 側・復元側が**同一スコープ式そのもの**であり、値付けによらず TRUE — 世代で宣言時点の scope ラベルが如何に移流していても（`scope()` = PR なら `pr-scope-run{r}` 定数、それ以外 `base_branch_r`。src/compiler.rs:1923–1929）可視性は壊れない。別 run v の宣言なら v のステップは σ̂ に現れないので n_v は自由にとれ、π の宣言世代にとって v の visibility 公式（same/base/default の 3 節。src/compiler.rs:2259–2280）の評価値は π の r の可視性判定と同一公式・同一値付けで同じ値 = TRUE となる。version は A.26 4。`cache_mode` read（src/compiler.rs:2196–2233）は w := π 世代 n の値で π と同じ。候補類の eligible は A.12 の「静的階級最小は eligible」論法がそのまま従うが、σ̂ に具体 entry が併存しないため場合分は A.12 より小さい（代表の epoch 共通値で better の epoch 節は全代表に FALSE）。A.13 の INIT 割当（member presence・origin・version DEFINE = π の O の r 時点の値）は世代語彙に依らない自由割当。`privileged` 形の privilege は宣言 permissions の静的値（`any-write` は宣言値、src/compiler.rs:1478–1518）と event・fork・send_write_tokens・`repository_default_write` で決まり、w を世代 n、共有値を π に固定すれば π の e の発火条件と一致する。A.14 の場合 2（同一 job の先行 concrete entry を carrier とする場合）は不要化する — 同 signature の代表が carrier になり、π の先行 entry の member snapshot 値は代表の INIT 自由度で同じ値を置けるから、A.14 末尾の帰納節は (R1) により単一の代表ケースへ畳まれる。
+(b) `untrusted_use`・`privileged_untrusted_use`・`possible_privileged_untrusted_use`（A.15）。e は run w の job j インスタンス（世代 n）の read/opaque-create step で、n_w := n。n_shared・n_untrusted の書き手鎖は同じ job インスタンス内に閉じる（A.15 の「最後の書き手」論法。ファイル旗は M_k の展開でインスタンス毎なので、鎖が他世代のインスタンスへ延びることはない）。鎖末端の restore r′ は同一インスタンス内の step なので同じ値付けで再現され、r′ の carrier が π では end-of-generation entry でも (R1) で代表に切り替わる（r′ の候補類に σ の代表が置けることは定義 A.21 C2′ の配置可能性そのもの。要注意 A.25 の配置曖昧性は本補題の前提としてそのまま残る）。r′ から e までの job 列の replay は単一インスタンス内の replay であり、literal・copy の更新値は event 固定により π と逐語一致、write/read 入力の opaque create・opaque read は自由入力（A.6）で π の値を採る。opaque create の source 条件（ファイル旗の OR）と opaque read の `n_untrusted := TRUE`（src/compiler.rs:2012–2014・2031–2041）は帰納仮定で成立。
+(c) `untrusted_saved`（A.23 の改訂）。e は run w の世代 n の宣言 save（combined の post-save を含む）で、n_w := n。具体 save を replay しないので、e の effect（src/compiler.rs:1839–1861）は — `exists`: e の job のファイル旗は (b) と同じ機構（決定的 write は event 固定で再現、restore 起点は代表 carrier）で成立。`not obj.id`: e は当該 object の唯一の保存遷移なので未 latch。`cache_mode` write: w := 世代 n で π と一致。collisions（src/compiler.rs:1844–1859）: disjunct の対象は具体 entry のみで、replay しないので空 = FALSE（代表は C5 の 2 箇所除外で disjunct 生起側から常に外れる。A.20 の教訓）。`cache_clock < bound`: 保存実績 0 なので bound ≥ 1（src/compiler.rs:1807–1814）で成立。よって effect TRUE。origin = influence ∨ ⋁ file flag — π の e で origin TRUE だった由来が influence なら run 凍結値の一致で再現、ファイル旗なら (b) の carrier 鎖で再現。`untrusted_saved` latch（src/compiler.rs:1890）発火。e が post-save の場合は同 job の主 step の restore を代表 hit ∧ ¬exact（choice IVAR 自由。src/compiler.rs:2413–2428）で armed latch を作り post-save 条件（src/compiler.rs:2766–2776）を通す。epoch 更新（src/compiler.rs:1872–1878）は本節では使わない。いずれの場合も cancelled は (R3) でよく、その正しさは要注意 A.31。□
+
+系 A.28（移転系・φ 別形）. W を固定し、定義 9.6（C1′〜C5・変種 (i)⁺）の代表構築が成された M_sat^{pt,(i)⁺}(W) を考える。単一モデル検査 — プロパティは旗ごとに `AG !φ` が別々に登録される（src/compiler.rs:314–327。`no_transfer` … `no_possible_privileged_untrusted_use` の 7 個）— で「ある旗 φ について `M_sat ⊨ AG ¬φ`」が決着したとする。このとき:
+(i) （リフティング版。本節で閉じた）任意の k と、定義 9.5 と整合する任意の M_k(W) の定式化（FROZENVAR の世代別/共有の読みを含む）について、M_k(W) のいかなる経路も φ に到達しない。
+(ii) （Runs 版。(i) に既存の義務を継いだもの）さらに定理 9.8 の具体鎖 — 各 ρ ∈ Runs_k(W,C) が flag-reach を保って M_k(W) の経路へ射影される（前提 A1〜A6 の世代版。未証明点 (a)〜(c) を含む） — が成立するとき、すべての k で Runs_k(W,C) は φ に到達しない。
+
+証明. (i) 対偶: 経路 π が e で φ に到達 ⟹ 補題 A.27 ⟹ σ̂ が e 対応の遷移で φ を発火 ⟹ `AG ¬φ` に反例。π は e の発火まで入力として与えられ、σ̂ 側は M_sat 固有の単一世代 epoch 語彙でのみ eligibility を計算するので、M_k 側の形式化の選択は (i) の導出に入力されない。(ii) は (i) と具体鎖の連結。□
+
+注記 1. 系 A.28 は定理 9.7 (i)（静的非交差）を仮定として**消費しない**。仮定は定義 9.6 のみである。定理 9.7 の枠組みの中で述べるときは (i) を併記してよいが余剰仮定である。
+注記 2. 仮定「単一モデル検査で決着」は C1′〜C5・(i)⁺ のエンコーダ側実装を要する。実装前の生成物 M(W) には代表がなく、モデル検査は単一世代（定義 3.1）の主張しか与えない。
+注記 3. 仮定は旗別に成ればよく、旗の間の同時充足は不要（リフティングが旗別＝定義 A.10 で、実装の CTLSPEC も旗別なので形も一致する）。残務 R-3（全 φ 同時・一致版）はこの系を通過するために必要でない。
+
+### A.7.2 世代跨ぎの健全性の棚卸し（補題 A.12〜A.15・A.22〜A.23 の読み直し）
+
+(a) 補題ごとの判定。表の「箇所」は壊れうる個所の文言の位置。
+
+| 補題 | 判定 | 箇所と理由 |
+|---|---|---|
+| A.12 | 修復で成立（A.27 (a)） | 証明の FROZENVAR 対応「各…値を π の世代 n の値と一致させる」は単一世代文。複数世代 π では run ごとに参照世代が必要（定義 A.26）。可視性「σ* と scope 式は同一なので選ばれた event の値で match」は、self-loop では式同型（src/compiler.rs:2259）で無条件成立、別 run 宣言では宣言世代への pin で成立。単一の値付けで複数世代を同時に満たそうとすると衝突しうるが、A.27 の構成では 1 run あたり 1 世代しか参照しないので衝突が起きない |
+| A.13 | 修復で成立 | INIT 割当（U・member・version DEFINE）は世代語彙非依存で無傷。無傷でないのは「π 内 r より前の…restore 遷移…の member snapshot を同じ値にとる」の**具体 object carrier 節** — end-of-generation entry を読む帰納段は (R1) で代表 carrier へ畳むまで成立しない |
+| A.14 | 修復で成立（A.27 (a)） | 場合 2「同一 job の先行 concrete entry」は複数世代 π では end-of-generation entry を含み、その snapshot 一致は宣言世代のファイル旗（宣言世代の event に依存する influence。src/compiler.rs:1882–1883・snapshots.rs:125–133）に依存して壊れる。(R1) で不要化 |
+| A.15 | 修復で成立（A.27 (b)） | 「r′ から job 列を replay」は単一 job インスタンス内のみを指すので無傷。壊れうるのは r′ の carrier が end-of-generation entry の場合の A.12/A.13 呼び出し（上 2 行と同じ理由） |
+| A.16・A.17 | 影響なし | k = 1・k = 2 の旗閉包破れの実例。どちらの読みでも同じ結論（世代跨ぎの論点とは独立） |
+| A.22 | **項目 2 が壊れる**（反例 A.29）。項目 1・3 の趣旨は A.27 (a)・(c) に吸収 | 項目 2「cache_clock 値と collisions 部分式の真値が π と一致」は、宣言 step 反復（同一宣言 step が世代 1・2 で発火）と scope 移流の下で同時充足不能。cancelled 一律 FALSE の行は正当（要注意 A.31） |
+| A.23 | 文は成立。証明が A.22 項目 2 を継承していたので置換（A.27 (c)） | 「補題 A.22 の σ̂ を採る」が複数世代 π では構成不能。skip-replay 版で閉じる（この置換なしだと、宣言が 1 step しかない W で「先行 save を clock 一致で replay」が e 自身の遷移を要求して空振りに破れる） |
+
+(b) 反例 A.29（A.22 項目 2 の破れ。k = 2・単一 workflow）。宣言 save step を 1 つしか持たない workflow で、同一宣言 step が 2 世代で発火する経路をつくる。
+
+```yaml
+# 単一 workflow。世代 1 = push dev、世代 2 = pull_request（同じ宣言 step が 2 度発火する）
+name: u
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p ~/.npm
+      - run: echo x > ~/.npm/pkg
+      - uses: actions/cache/save@v4
+        with:
+          path: ~/.npm
+          key: build-k
+```
+
+π（M_k、k = 2、世代別値付け・世代内 clock の読み — 定義 9.5 の「（世代番号, 世代内 cache_clock）」に整合。clock が世代跨ぎ単調だと bound = 宣言 step 数（src/compiler.rs:1807–1814・1861）が単一世代分なので第 2 保存が成立せず、π 自体が作れない。これも M_k 定義が確定すべき点である）: 世代 1 = push・branch dev。save の effect — exists ✓、`cache_mode` write ✓（trusted に push。src/compiler.rs:2211–2233）、collisions 空 ✓、clock 0 < 1 ✓ で発火。entry σ₁ = (dev, build-k, v)（scope(dev) = `base_branch_r` の値 dev。FROZENVAR 候補には trigger の branch リテラルが入る。src/compiler.rs:327–340）。世代 2 = pull_request: 同一宣言 step のコピーの save — `not obj.id` ✓（インスタンス別 object）、collisions の conjunction は version 節が同一宣言 step の記号で TRUE（src/compiler.rs:1856・929）だが scope 節が dev ≠ `pr-scope-run{r}`（src/compiler.rs:1923–1929）で FALSE、`cache_mode` write ✓（trusted に pull_request を宣言済み＋scope ≠ default）、世代内 clock 0 < 1 ✓ で発火。entry σ₂ = (pr-scope-run{u}, build-k, v)。e = 世代 2 の save。
+A.22 がこの π に対して項目 1〜3 を同時充足する σ̂ を要求すると: 項目 2 の「e より前に π で発火した宣言 save 遷移」= 世代 1 の save だが、その宣言 step は **e の遷移そのもの**（単一宣言 step）。M_sat の当該 step の遷移は 1 つしかなく e より前に発火できないから、順序付き replay は像を持たず、項目 2 は充足不能。clock 値一致（π は e 時点で世代内 0 → 1）と collisions 真値一致（π で e 時点で FALSE）も両立しない — 他の宣言 save で replay を代用すると、同一 run の object 同士は collisions の scope 節 `(scope(run)) = (scope(run))` が式同型で TRUE になり（反例 A.20 と同じ構式）、collide して e が塞がる。□（補題文レベルの穴。どの文が駄目か: A.22 項目 2 のみ。項目 3・(R3)・結論 A.23 は A.27 (c) で別途閉じる）
+この反例は φ レベルの健全性破綻を生まない: φ = untrusted_saved に対して A.27 (c) の σ̂ は replay ゼロで collisions 空・clock 0 < bound・origin = influence（event = pull_request 固定）で e を発火させる。壊れたのはリプレイ**請求**であって到達リフトではない。
+
+(c) 要注意 A.30（未証明点 (b) の実際の所在地）。系 A.28 の証明（A.27）は M_k 側の better/eligibility を一度も評価しない — π の step の発火は入力として与えられ、σ̂ の eligibility は M_sat 固有の単一世代 epoch 語彙（代表の epoch 共通値。src/compiler.rs:1872–1878・2355–2373）で自己整合的に決まる。よって「epoch 辞書順と PR base 移動の定式化」(b) は (i) の導出を**通過しない**。効くのは次の 2 経路で、どちらも定理 9.7/9.8 側である: (1) Runs_k(W,C) → M_k(W) の may 過大近似（具体鎖）— 同一 workflow の第 2 run の PR base が変わる concrete 実行を M_k が射影できるか（FROZENVAR の世代別/共有の読み、object のインスタンス複製、clock のリセット、`pr-scope-run{r}` 定数の世代共有性。実 GitHub では PR の cache scope は当該 PR の merge ref で複数 run に共有されるので、定数は run 共通・値は run ごとに別、のどちらが正しいかも含めて確定すべき）。定理 9.8 の前提「同一 scope/key/version の非上書きが経路上で成立」の「経路上」の読みもここに付随する。(2) 定理 9.7 (ii)・定理 9.8 前提の静的検査可能性 — scope 移流を許すと `Sig_k^r(W)` の scope 成分が世代依存になり、「scope 比較不成立」の検査は drift しうる値の範囲（= FROZENVAR 候補の有限積）で量化する必要がある。候補が有限なので判定可能だが、(b) の定式化なしに検査文を書けない。まとめ: (b) は A.7.1 の系には無関係、定理 9.7・9.8 と M_k 定義の義務。
+
+(d) 要注意 A.31（cancellation と replay。未証明点 (c) の本鎖での決着）。A.22 末尾の「cancelled は FALSE を選ぶ」は正当で、次の意味で π に取消がある場合のリプレイを覆す: σ̂ は π で発火した遷移のみを再現対象とし（A.27 は (R1) で replay 自体をほぼ消去）、π 側で取消によりブロックされた遷移は発火していないので再現義務に現れない。σ̂ 側で cancelled_j を一律 FALSE にするのは may の増加であり、到達リフト（σ̂ に e 相当を置く）に対して安全な方向。cancelled は post-save（`armed ∧ ¬cancelled_j`。src/compiler.rs:2766–2776）、operation の execute guard（src/compiler.rs:1347・1353）、needs 伝搬（src/compiler.rs:2511）、job 状態の表示（src/compiler.rs:2526）から参照されるだけで、**いかなる旗の発火条件も cancelled = TRUE を要求しない**。よって一様 FALSE は常に許容され、未証明点 (c) は系 A.28 の証明に現れない。残るのは別経路: (i) M_k 過大近似での取消の世代跨ぎ伝搬（どの世代の job が取消されたかが workflow_run・needs・結論の伝搬を変える — M_k 定義と具体鎖の義務）、(ii) T1 側（σ̂ の ¬cancelled 一様選択の反例 π̂ は実在で非実現の可能性があり、`Θ(π̂)` の実現条件・A7/G3 の義務）。
+
+### A.7.3 残務リスト最終版
+
+| # | 項目 | 系 A.28 の証明への関係 | 区別 | 状態 |
+|---|---|---|---|---|
+| 1 | 補題 A.22 項目 2（clock 値・collisions 真値一致） | 消費しない（A.27 が置換）。本文に A.22 (2) をそのまま写すと穴を持つ | 必須（本鎖） | 本節で修復済（A.27 (c)）。破れは反例 A.29 |
+| 2 | 定義 A.26 の値付けのwell-definedness（衝突なし） | 消費する | 必須（本鎖） | 閉了（A.27 構成。1 run あたり 1 参照世代 + scope 式同型 + 宣言側自由 pin） |
+| 3 | C2′「代表配置の全配置成立」の実現可能性（要注意 A.25 の曖昧さ） | 消費する（carrier 代表化則が全 restore 点の代表を要請） | 必須（本鎖） | 未決（エンコーダ側の配置規則で確定） |
+| 4 | `Sig` の scope 成分の範囲に per-run PR スコープ定数を含むか（要注意 A.32） | 消費する（A.32 が系 A.28 の φ 別形そのものの破れ） | 必須（本文定義 9.5/9.6 の文言 + 実装修正） | 未決 |
+| 5 | 未証明点 (b) epoch 辞書順・PR base 移動（M_k 定義・具体鎖・静的検査） | 本鎖は通過しない（要注意 A.30）。定理 9.8 具体鎖と 9.7 (ii) 検査に必須 | 強化・別経路 | 未決 |
+| 6 | 未証明点 (c) cancellation（世代跨ぎ） | 本鎖では一様 ¬cancelled で決着（要注意 A.31）。T1 実現可能性と M_k 過大近似に残る | 強化・別経路 | 未決 |
+| 7 | 未証明点 (e) NuSMV コスト | 無関係（健全性側は閉じる） | 実装関連（性能） | 未決。drift を許すと代表数 = |scope 候補| × |Σ| × |version 候補| × |restore 点| で増える |
+| 8 | R-3 全 φ 同時版・一致版 | 不要（系 A.28 注記 3） | 一般化 | 未主張 |
+| 9 | R-4 内容レベル → G5 refinement | 消費しない（φ は旗レベル） | 強化 | G5 へ継承 |
+| 10 | SaveSig の Σ 範囲（宣言制約か全 save 署名か） | 閉包は (i)⁺ の宣言制約（C4）で確定済み。残るは定理 9.7/9.8 の SaveSig 条件の文面（π 側の entry は全て宣言 save なので数学的には同一） | 強化（本文文面） | #4 と同時確定 |
+| 11 | C1′〜C5・(i)⁺ のエンコーダ側実装 | 系 A.28 の仮定「単一モデル検査」の実行前提 | 実装関連 | 未実装 |
+| 12 | T1（定理 9.2・9.3 の反例実現可能性・A7/G3） | 消費しない | 別定理 | 未決 |
+
+### A.7.4 いま安全に使える命題
+
+(b)(c) が未決のままでも使える部分:
+
+1. **単一世代（現状の実装・定義 3.1 の量子化）**: A.5・A.6 の旗閉包は k = 1 で無条件に成立している（A.16 系・(i)⁺ 補題群）。生成済み M(W) の `AG ¬φ` 判定 ⇒ 単一世代で非到達。世代問題は現れない。
+2. **定理 9.7 (i) 静的非交差 route**（NEG-reroute 型。key・version の世代不変性と restore 言語の静的非交差で候補類の空性が全世代に不変な構成）: A.7 に依存しない独立の閉経路。`benchmarks` の reroute key 系はこの形で、PR base 移動があっても候補類の空性は rank ⊥・静的比較不成立で決まるので世代跨ぎの影響を受けない。
+3. **M_k-内部版（系 A.28 (i)）— 条件付き**: 表 #3 #4 が決まり、C1′〜C5・(i)⁺ が実装されれば、単一モデル検査 1 回で「任意 k・任意の整合的 M_k 定式化の全経路に非到達」が言える。この段階では (b)(c) を待たない。
+
+待たねばならない部分:
+
+1. **Runs_k レベルへの昇格**（具体実行族の不達主張）: 定理 9.8 具体鎖の世代版 — 未証明点 (a)(b)(c) のうち、リフティングに効かない (b)(c) も含めて Runs → M_k 側で閉じる必要がある（要注意 A.30）。PR あり設定（PR base 移動・fork・multi-event workflow）の多世代攻めはこの鎖が閉じるまで主張できない。
+2. **PR スコープ定数に跨る世代チェーン**（要注意 A.32）: 現状の定義 9.5 の `Sig` の scope 範囲の読みでは系 A.28 自体が破れるので、#4 の確定（scope 範囲に `pr-scope-run{r}` を含む宣言、または M_k で当該可視性を明示的に定義）が系 A.28 を Runs 含めて使う前提。
+3. 全 φ 同時版・一致版（R-3）、内容レベル（R-4 → G5）、反例実現可能性（T1。#12）。
+
+要注意 A.32（scope 範囲の穴 — 系 A.28 の φ 別形破り。定義 9.5 の `Sig` の文言義務）。定義 9.5 は `Sig_k^r(W)` を「branch scope 範囲 × Σ × version 候補の積（または scope 比較不成立による制限）」とするが、**branch scope 範囲**に per-run の PR スコープ定数 `pr-scope-run{r}`（src/compiler.rs:1923–1929。PR run の scope は branch FROZENVAR ではなく run 別定数）を含めない読みを採ると、PR 宣言 entry の signature が `Sig` から落ち、その signature の代表が全 restore 点から消える。M_k 側の読みとして「`pr-scope-run{r}` は run 定数で世代共有」（実 GitHub の PR 間 cache 共有 — merge ref スコープ — に整合する読み）を採ると:
+
+```yaml
+# 反例 A.32 の W（PR 宣言 entry の世代チェーン。k = 2）
+name: u
+on:
+  pull_request:
+    branches: [dev]
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4    # r: 主 key build-k
+        with:
+          path: ~/.npm
+          key: build-k
+      - run: cat ~/.npm/pkg               # read（r の後続）
+      - run: mkdir -p ~/.npm
+      - run: echo x > ~/.npm/pkg
+      - uses: actions/cache/save@v4       # s: 宣言 save。key build-k
+        with:
+          path: ~/.npm
+          key: build-k
+```
+
+π（M_k）: 世代 1 は r 空振り → echo → save 発火（effect ✓。origin = influence = TRUE で世代 1 中に untrusted_saved。entry σ₂ = (pr-scope-run{u}, build-k, v)、U = TRUE）。世代 2: r が当該 entry を hit — `same` 節が `pr-scope-run{u}` = `pr-scope-run{u}` で TRUE（self・rank 0）→ transfer・untrusted_transfer（U = TRUE）→ cat で untrusted_use（世代 2 の file flag は hit の snapshot 更新で TRUE）。すなわち π は transfer・untrusted_transfer・untrusted_use に到達。
+σ̂（M_sat、scope 範囲が branch 候補のみ = 代表不存在の読み）: key build-k の宣言 save はあるが代表が 1 も置かれないので r の候補類は空（具体側も空。C5 無関係）→ hit FALSE → transfer 系不发火。untrusted_use もファイル旗の発生源を失う。M_sat ⊨ AG ¬transfer ∧ AG ¬untrusted_transfer ∧ AG ¬untrusted_use が立つ（untrusted_saved は発火するが旗別仮定に影響しない）。リフティング失敗 = 系 A.28 の健全性破綻。修正は定義 9.5/9.6 の scope 範囲に `pr-scope-run{r}` を含める（代表構築・C2′ の配置はそのまま流用可）ことと、M_k 側でこの定数の世代共有性を確定すること（要注意 A.30 (1) と同一の地点）。この修正が入れば A.27 (a) の self 可視性論法で閉じる。
+
 ## 出典（保持期限の数値）
 
 - [Configuring the retention period for GitHub Actions artifacts and logs（既定 90 日）](https://docs.github.com/en/organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization)

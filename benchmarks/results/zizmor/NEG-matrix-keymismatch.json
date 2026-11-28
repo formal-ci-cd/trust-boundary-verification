@@ -246,16 +246,16 @@
         "concrete": {
           "location": {
             "start_point": {
-              "row": 12,
+              "row": 13,
               "column": 8
             },
             "end_point": {
-              "row": 17,
+              "row": 18,
               "column": 43
             },
             "offset_span": {
-              "start": 200,
-              "end": 407
+              "start": 218,
+              "end": 425
             }
           },
           "feature": "uses: actions/download-artifact@v4\n        with:\n          name: pr-dist\n          path: test-project/Library\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}",
@@ -302,16 +302,16 @@
         "concrete": {
           "location": {
             "start_point": {
-              "row": 12,
+              "row": 13,
               "column": 14
             },
             "end_point": {
-              "row": 12,
+              "row": 13,
               "column": 42
             },
             "offset_span": {
-              "start": 206,
-              "end": 234
+              "start": 224,
+              "end": 252
             }
           },
           "feature": "actions/download-artifact@v4",
@@ -362,16 +362,16 @@
         "concrete": {
           "location": {
             "start_point": {
-              "row": 18,
+              "row": 19,
               "column": 8
             },
             "end_point": {
-              "row": 22,
+              "row": 23,
               "column": 0
             },
             "offset_span": {
-              "start": 416,
-              "end": 596
+              "start": 434,
+              "end": 614
             }
           },
           "feature": "uses: actions/cache/save@v4\n        with:\n          path: test-project/Library\n          key: Library-v3-test-project-macos-StandaloneOSX-2021.3.45f2-il2cpp-true-subtarget-player-\n",
@@ -418,16 +418,16 @@
         "concrete": {
           "location": {
             "start_point": {
-              "row": 18,
+              "row": 19,
               "column": 14
             },
             "end_point": {
-              "row": 18,
+              "row": 19,
               "column": 35
             },
             "offset_span": {
-              "start": 422,
-              "end": 443
+              "start": 440,
+              "end": 461
             }
           },
           "feature": "actions/cache/save@v4",
@@ -437,6 +437,147 @@
     ],
     "ignored": false,
     "fixes": []
+  },
+  {
+    "ident": "cache-poisoning",
+    "desc": "runtime artifacts potentially vulnerable to a cache poisoning attack",
+    "url": "https://docs.zizmor.sh/audits/#cache-poisoning",
+    "determinations": {
+      "confidence": "High",
+      "severity": "High",
+      "persona": "Regular"
+    },
+    "locations": [
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/NEG-matrix-keymismatch/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "this job can write to the cache",
+          "route": {
+            "route": [
+              {
+                "Key": "jobs"
+              },
+              {
+                "Key": "reroute"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 10,
+              "column": 2
+            },
+            "end_point": {
+              "row": 10,
+              "column": 9
+            },
+            "offset_span": {
+              "start": 163,
+              "end": 170
+            }
+          },
+          "feature": "reroute",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/NEG-matrix-keymismatch/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "trigger provides elevated access to external actors",
+          "route": {
+            "route": [
+              {
+                "Key": "on"
+              },
+              {
+                "Key": "workflow_run"
+              }
+            ]
+          },
+          "feature_kind": "KeyOnly",
+          "kind": "Related"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 2,
+              "column": 2
+            },
+            "end_point": {
+              "row": 2,
+              "column": 14
+            },
+            "offset_span": {
+              "start": 26,
+              "end": 38
+            }
+          },
+          "feature": "workflow_run",
+          "comments": []
+        }
+      },
+      {
+        "symbolic": {
+          "key": {
+            "Local": {
+              "verbatim_path": "benchmarks/corpus-mut-v4/NEG-matrix-keymismatch/.github/workflows/02-reroute.yml"
+            }
+          },
+          "annotation": "cache writes enabled here",
+          "route": {
+            "route": [
+              {
+                "Key": "cache-mode"
+              }
+            ]
+          },
+          "feature_kind": "Normal",
+          "kind": "Primary"
+        },
+        "concrete": {
+          "location": {
+            "start_point": {
+              "row": 8,
+              "column": 0
+            },
+            "end_point": {
+              "row": 8,
+              "column": 17
+            },
+            "offset_span": {
+              "start": 137,
+              "end": 154
+            }
+          },
+          "feature": "cache-mode: write",
+          "comments": []
+        }
+      }
+    ],
+    "ignored": false,
+    "fixes": [
+      {
+        "title": "set `cache-mode: none` to disable dangerous cache writes",
+        "key": {
+          "Local": {
+            "verbatim_path": "benchmarks/corpus-mut-v4/NEG-matrix-keymismatch/.github/workflows/02-reroute.yml"
+          }
+        },
+        "disposition": "safe"
+      }
+    ]
   },
   {
     "ident": "artipacked",

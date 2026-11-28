@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 BMC_DIR = ROOT.parent / "outputs" / "rust" / "mut-bmc"
 # v4 の BMC ログ (HEAD 2119832 世代, outputs/rust/ours-bmc-2119832/)
-BMC_DIR_V4 = ROOT.parent / "outputs" / "rust" / "ours-bmc-2119832"
+BMC_DIR_V4 = ROOT.parent / "outputs" / "rust" / "ours-bmc-v4bypass"  # bypass 後コーパス（2026-11-28 夜、旧 2119832 は bypass 前記録）
 DEFAULT_LABELS = ["mutation_labels.tsv", "mutation_labels_v4.tsv"]
 
 # ラベル記述（"transfer=reachable;untrusted_saved=reachable..."）の解析

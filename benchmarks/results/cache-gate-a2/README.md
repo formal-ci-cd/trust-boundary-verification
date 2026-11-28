@@ -41,6 +41,8 @@
 
 ## 4. 設計-vs-モデルの不一致はコーパス側
 
+v3（`benchmarks/corpus-mut/`、凍結）の reroute 系も同じく `cache-mode` 宣言なしなので同じ遮断（既定 read-only）が妥当で、v3 の実測値（artifact 脚の到達・不達判定）はそのままで有効。
+
 `benchmarks/mutation_gen_v4.py:182-190` の POS 説明文「run 順序は 01<02<10 で **reroute の save が mac の restore より先行**」は、既定設定では GitHub で発生し得ない前提。`benchmarks/mutation_gen.py:33-55` の REROUTE テンプレート（corpus 実ファイル `benchmarks/corpus-mut-v4/POS-matrix-reroute/.github/workflows/02-reroute.yml`）に `cache-mode` 宣言は**なし**（grep でゼロ）。
 
 ラベル影響: POS の期待ラベル（`transfer`/`untrusted_saved`/`untrusted_transfer`）は artifact 脚のみで成立済み（`benchmarks/results/scenario_uapprox/README.md` §2-3、到達 k=5/k=3）。cache 脚は `privileged_untrusted_download` と `possible_privileged_untrusted_use` にのみ効く（両方とも POS の期待リスト外）。したがって**現行ラベルは反転しない**。不一致は「設計意図の記述不足」であってラベル破綻ではない。

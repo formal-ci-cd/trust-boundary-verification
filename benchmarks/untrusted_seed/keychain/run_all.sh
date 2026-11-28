@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 REPO=/Users/bob/Documents/GitHub/trust-boundary-verification
 OUT=$REPO/outputs/rust/keychain
 NUSMV=/Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV
-CIDS="oss-analytics-agent-full NEG-matrix-keymismatch POS-matrix-reroute-dl POS-matrix-reroute"
+CIDS="oss-analytics-agent-full NEG-matrix-keymismatch POS-matrix-reroute-dl POS-matrix-reroute NEG-matrix-keymismatch-v4b"
 
 mkdir -p "$OUT"
 python3 gen_keychain.py || { echo GEN-FAILED; exit 1; }

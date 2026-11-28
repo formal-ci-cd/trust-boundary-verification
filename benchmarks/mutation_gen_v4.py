@@ -28,6 +28,16 @@ ROOT = Path(__file__).resolve().parent.parent
 MAC = ROOT / "benchmarks/corpus/oss-unity-mac/.github/workflows/unity-builder-mac.yml"
 OUT = ROOT / "benchmarks/corpus-mut-v4"
 
+# A2 裁定 (2026-11-28): workflow_run 起動は low-trust で、既定では default branch
+# scope の cache 書き込みが read-only ゲート（src/compiler.rs:2235-2256）に不発する。
+# cache 脚を生かす公式手段は bypass 宣言 `cache-mode: write` で、解析は job レベル
+# 優先 → workflow レベルのフォールバック（src/parser.rs:774 `job.get("cache-mode")
+# .or(raw.get("cache-mode"))`、値検査 :832-841）。よって位置は workflow レベル
+# （`jobs:` と同-indent のトップレベル key）。v3 テンプレート（mutation_gen.py）は
+# 凍結なので、v4 側で注入した副本を作る（corpus-mut の YAML は再生成しない）。
+REROUTE_BYPASS = REROUTE.replace("\njobs:", "\ncache-mode: write\njobs:", 1)
+assert REROUTE_BYPASS != REROUTE, "cache-mode: write 注入に失敗"
+
 
 def _scalar(text):
     """YAML の 1 スカラーを素の値へ (コメント除去・quoting 剥がし・trim)."""
@@ -183,10 +193,12 @@ def main():
             "無変異 unity-builder-mac へ, PR artifact を workflow_run 中継が受け取り restore primary key の "
             "完全一致 literal (instance0=${key}) で cache/save する Cacheract 級陽性を接合。"
             "run 順序は 01<02<10 で reroute の save が mac の restore より先行 (単一世代量子化を通過)。"
-            "consumer の key/path は実 matrix 解のまま (v3 の静的化なし)".format(key=key),
+            "consumer の key/path は実 matrix 解のまま (v3 の静的化なし)。"
+            "reroute は workflow_run 起動のため既定は low-trust read-only。"
+            "cache 脚は公式 bypass `cache-mode: write` 依存 (2026-11-28 A2 裁定)".format(key=key),
             "transfer=reachable;untrusted_saved=reachable;untrusted_transfer=reachable",
             {"01-pr-builder.yml": PR_BUILDER,
-             "02-reroute.yml": REROUTE.format(key=key),
+             "02-reroute.yml": REROUTE_BYPASS.format(key=key),
              "10-unity-builder-mac.yml": mac_text}),
         write_case(
             "NEG-matrix-keymismatch",
@@ -195,7 +207,7 @@ def main():
             "artifact 脚 (PR upload → reroute download) は Cacheract 骨格固有で transfer/untrusted_transfer は到達のまま (v3 実測の慣習に従う)",
             "transfer=reachable;untrusted_transfer=reachable;possible_privileged_untrusted_use=unreachable",
             {"01-pr-builder.yml": PR_BUILDER,
-             "02-reroute.yml": REROUTE.format(key=key_neg),
+             "02-reroute.yml": REROUTE_BYPASS.format(key=key_neg),
              "10-unity-builder-mac.yml": mac_text}),
     ]
 

@@ -91,6 +91,27 @@ CONFIG = {
         "aux_exclude": ["object_0_untrusted"],
         "eq": ["base_branch_r1 = default_branch_r1"],
     },
+    # 2026-11-28 深夜: cache-mode: write bypass 入り再生成 corpus
+    # （outputs/rust/ours-bmc-v4bypass、A2 裁定対応）の NEG 側 latch 証明。
+    # download は素朴 INVARSPEC !privileged_untrusted_download 単独で k=1 に閉じた
+    # （候補フィルタ 0 本の実測、ログ /tmp ではなく本節末尾参照）。possible は
+    # 単独 k≤40 未決のままなので aux 束で閉じる。束は POS 型（file_j[2-9] 系 +
+    # object_*_untrusted + member 旗）だが、bypass で TRUE になりうる
+    #   object_1*（reroute の cache save 対象）と object_0*（PR artifact 脚）は
+    # 入れない（file_j1_* は regex の j[2-9] で自然に除外）。
+    "NEG-matrix-keymismatch-v4b": {
+        "model": "/Users/bob/Documents/GitHub/trust-boundary-verification/outputs/rust/ours-bmc-v4bypass/NEG-matrix-keymismatch.probe.smv",
+        "latches": [
+            "privileged_untrusted_download",
+            "possible_privileged_untrusted_use",
+        ],
+        "aux_regex": [
+            r"file_j[2-9]\w*?_untrusted",
+            r"object_\d+_untrusted",
+            r"object_(?!0_|1_)\d+_member\w*_untrusted",
+        ],
+        "aux_exclude": ["object_0_untrusted", "object_1_untrusted"],
+    },
 }
 
 
@@ -121,7 +142,9 @@ def gen(cid, cfg):
     for j, e in enumerate(eqs, 1):
         out.append(f"  kce{j} := ({e});")
     terms = [f"kc{i}" for i in range(1, n + 1)] + [f"kce{j}" for j in range(1, len(eqs) + 1)]
-    out.append("  kc_aux := " + " & ".join(terms) + ";")
+    # aux 無し（素朴 INVARSPEC だけで閉じるか試す構成）は kc_aux := TRUE
+    conj = " & ".join(terms) if terms else "TRUE"
+    out.append("  kc_aux := " + conj + ";")
     latch_conj = " & ".join(f"!{l}" for l in cfg["latches"])
     out.append(f"INVARSPEC kc_aux;")
     out.append(f"INVARSPEC kc_aux & {latch_conj};")

@@ -3,7 +3,7 @@
 """変異コーパス v4 節（benchmarks/results/summary.md 末尾）の実データ再現生成。
 
 入力（読取専用）:
-  - outputs/rust/ours-bmc-2119832/results.json  … 本検証器列（configs[<id>].props の verdict / k）
+  - outputs/rust/ours-bmc-v4bypass/results.json  … 本検証器列（configs[<id>].props の verdict / k）
   - benchmarks/results/zizmor/<id>.json         … Zizmor 列（ident + severity 別件数）
   - benchmarks/results/codeql/<id>.sarif        … CodeQL 列（results[].ruleId 件数）
 
@@ -23,7 +23,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-RESULTS_JSON = os.path.join(ROOT, "outputs", "rust", "ours-bmc-2119832", "results.json")
+RESULTS_JSON = os.path.join(ROOT, "outputs", "rust", "ours-bmc-v4bypass", "results.json")
 ZIZMOR_DIR = os.path.join(ROOT, "benchmarks", "results", "zizmor")
 CODEQL_DIR = os.path.join(ROOT, "benchmarks", "results", "codeql")
 SUMMARY_MD = os.path.join(ROOT, "benchmarks", "results", "summary.md")
@@ -33,30 +33,36 @@ CONFIG_IDS = ["BASE-unity-mac", "NEG-matrix-keymismatch", "POS-matrix-reroute"]
 
 # ---- 歴史的経緯・定型文はリテラル保持（実データから再現しない） ----
 
-HEADING = "## 変異コーパス v4（2026-11-27）"
+HEADING = "## 変異コーパス v4（2026-11-27、cache-mode: write bypass で 2026-11-28 深夜に再実測）"
 
 INTRO = (
     "コーパス: `benchmarks/corpus-mut-v4/`（BASE-unity-mac / POS-matrix-reroute / "
-    "NEG-matrix-keymismatch）。ラベル期待は `mutation_labels_v4.tsv`。本検証器列は BMC "
-    "判定のみ（CTL レーンは未実施）。内訳は `outputs/rust/ours-bmc-2119832/results.json` "
-    "の実測値そのもので、方法記録は `mutation-bmc-v4.md` §5。"
+    "NEG-matrix-keymismatch）。reroute は `workflow_run` 起動のため既定では cache 書き込みが "
+    "read-only ゲートに不発し（A2 裁定 2026-11-28）、POS/NEG の `02-reroute.yml` は公式 bypass "
+    "`cache-mode: write` を workflow レベルに宣言した再生成版。ラベル期待は "
+    "`mutation_labels_v4.tsv`。本検証器列は BMC 判定のみ（CTL レーンは未実施）。内訳は "
+    "`outputs/rust/ours-bmc-v4bypass/results.json` の実測値そのもので、方法は "
+    "`mutation-bmc-v4.md` §5 と同法（`benchmarks/bmc_lane/run_v4bypass.sh`）。"
 )
 
 TABLE_HEADER = "| 構成 | 本検証器 (BMC k≤40) | Zizmor | CodeQL |"
 TABLE_SEP = "|---|---|---|---|"
 
 NOTE = (
-    "> 注: 本検証器列は BMC（NuSMV 2.6.0 zigzag k-induction、k ≤ 40、プロパティ 7 本/構成。"
-    "`outputs/rust/ours-bmc-2119832/results.json`、HEAD 2119832 系バイナリ、ビルドは "
-    "`cargo build --locked` 同起動内）。判定・k 値とラベル整合の手順は `mutation-bmc-v4.md` "
-    "§5 参照。Zizmor は 1.33.1（`.tools/bin/zizmor --format json <コーパス dir>`、既定の"
-    "オフラインモード。上表の既存 17 構成と同じ集計: ident + severity 別件数）。CodeQL は "
-    "`run_baselines.sh` と同法（linux/arm64 コンテナ `tbv-codeql:local`、CodeQL CLI 2.27.6、"
-    "`codeql database create --language=actions` → `codeql database analyze --download "
-    "codeql/actions-queries`、クエリパック 0.6.41）。両ツール生成果（JSON/SARIF）は"
-    "書き込みスコープ制約によりリポジトリ外 `/tmp/v4-baselines/`（ホスト）に退避済みで、"
-    "`results/zizmor/`・`results/codeql/` への配置は lead 判断。`selfcheck_mut.py` は "
-    "v4 ラベルを統合済み（v3+v4 統合で一致 15 / 不一致 0 / 未決 4、`mutation-selfcheck.md`）。"
+    "> 注: 本検証器列は BMC（NuSMV 2.7.0 ローカル、zigzag k-induction、k ≤ 40、プロパティ 7 本/構成。"
+    "`outputs/rust/ours-bmc-v4bypass/results.json`、`benchmarks/bmc_lane/run_v4bypass.sh`、"
+    "HEAD 現行の `cargo build --locked` 同起動内バイナリ）。bypass 前の旧 corpus で走らせた "
+    "`outputs/rust/ours-bmc-2119832/` は記録として保持（旧 corpus の probe はハッシュ固定済みで、"
+    "BASE-unity-mac はコーパス・モデルともに同一: probe.smv バイト一致、判定 7 本すべて不変）。"
+    "Zizmor は 1.33.1 を bypass corpus で再実行（`.tools/bin/zizmor --format json <コーパス dir>`、"
+    "既定のオフラインモード。集計は上表の既存 17 構成と同じ ident + severity 別件数。"
+    "`cache-mode: write` 宣言により POS/NEG で cache-poisoning [High] が新たに検出）。"
+    "CodeQL はコンテナ実行制約で bypass corpus 未再走、`run_baselines.sh` 世代の値（bypass 前 corpus の記録。"
+    "linux/arm64 コンテナ `tbv-codeql:local`、CodeQL CLI 2.27.6、`codeql database create "
+    "--language=actions` → `codeql database analyze --download codeql/actions-queries`、"
+    "クエリパック 0.6.41）。`selfcheck_mut.py` は v4 ラベルを統合済み（v3+v4 統合で一致 15 / "
+    "不一致 0 / 未決 4、`mutation-selfcheck.md`。v4 実測は本節の新レーンへ更新済みだが "
+    "selfcheck の読み先は旧レーンログのまま。更新は lead 判断）。"
 )
 
 NO_FINDINGS = "検出なし"

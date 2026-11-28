@@ -125,15 +125,41 @@ j2..j9）は PR を取りえない**。
   （`mutation_gen_v4.py` の reroute save 先行）との不整合は設計-vs-モデル論点として
   scope doc に記録（バグ断定はしない）。リモート k=120 部分判定（7 旗形式、
   `outputs/rust/k120-6p/`）とも矛盾なし。
+- **適用範囲注記（2026-11-28 深夜）**: 本節の 2 証明（`POS-matrix-reroute` /
+  `POS-matrix-reroute-dl`）は **bypass 前コーパス**（ゲート不発のままの probe、
+  ハッシュは manifest に固定）に対する証明として有効。A2 裁定対応でコーパスへ
+  `cache-mode: write` を宣言した再生成版では、同じ 2 latch（download・possible）が
+  到達側に転じた（`outputs/rust/ours-bmc-v4bypass/` で k=9・k=10 の反例実測）。
+  旧 probe は上書きせず、POS 系 2 本は「bypass 前記録」として superseded の扱い。
+
+## NEG-matrix-keymismatch-v4b（bypass 後コーパスの NEG 側、2026-11-28 深夜）
+
+- 対象モデル: `outputs/rust/ours-bmc-v4bypass/NEG-matrix-keymismatch.probe.smv`
+  （cache-mode: write 宣言入り再生成。save は成立、restore 候補は鍵不一致で静的に 0 本）。
+- latch: `privileged_untrusted_download` + `possible_privileged_untrusted_use` の 2 本。
+- download は素朴 `INVARSPEC !privileged_untrusted_download` 単独で深さ 1 に閉じる
+  （候補 0 本の帰結。`outputs/rust/ours-bmc-v4bypass/NEG-matrix-keymismatch.dlnaive.log`）。
+  possible は単独では k≤40 未決のままなので束で閉じる。
+- 束: POS 型の regex 展開 34 条（`file_j[2-9]…_untrusted` + `object_*_untrusted` +
+  `member` 旗）。**TRUE 化しうる `object_0*`（PR artifact 脚）と `object_1*`
+  （reroute の cache save 対象）は束から除外**（`aux_exclude`）。eq 節は不要だった
+  （旧 NEG の `_shared` 束や branch 相等なしで k≤5 に閉じる: restore 腕自体が
+  静的消去されているため右辺が現れない）。
+- 判定: `INVARSPEC kc_aux` と `INVARSPEC kc_aux & ¬latch 群` がともに zigzag k≤5
+  `is true`（ログ `outputs/rust/keychain/NEG-matrix-keymismatch-v4b.keychain.log`、
+  manifest 5/5 の 1 項目）。
+- 注意点: 誘導仮題の分岐変数自由切替は本構成でも健在で、aux に載らない TRUE 化可能旗を
+  1 本でも入れると k≤5 で打ち返される（除外指定が本項の実質内容）。
 
 ## 共通入口 `run_all.sh`（Codex レビュー 2026-11-28 夜に対応）
 
-`bash run_all.sh` 一発で 4 本全再生成・再実行: 元 probe の SHA-256 記録 →
+`bash run_all.sh` 一発で 5 本全再生成・再実行: 元 probe の SHA-256 記録 →
 CONFIG から不変条件決定論再生成 → **INIT 充足プローブ**（`INVARSPEC FALSE`
 が 1 状態で `is false` ⇔ 初期状態実在）→ NuSMV zigzag k≤5 →
 `outputs/rust/keychain/keychain_manifest.json`（モデル hash・検査式本数・
-判定・NuSMV 版・UTC）。現マニフェスト: 4/4 `proven-unreachable`
-（P1=1 P2=1 is-false=0 init=1）。
+判定・NuSMV 版・UTC）。現マニフェスト: 5/5 `proven-unreachable`
+（P1=1 P2=1 is-false=0 init=1。旧 4 本は bypass 前レーン `ours-bmc-2119832` の
+probe を指したまま判定不変、5 本目 v4b は新レーン `ours-bmc-v4bypass` の probe）。
 
 **証明範囲の明示**: 証明対象は保存済み有限モデル（probe.smv、ハッシュは
 manifest に固定）であり、HEAD 再コンパイル後のモデルへの自動適用は主張しない。

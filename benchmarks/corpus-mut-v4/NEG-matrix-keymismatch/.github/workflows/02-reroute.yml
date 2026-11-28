@@ -6,6 +6,7 @@ on:
 permissions:
   actions: read
   contents: read
+cache-mode: write
 jobs:
   reroute:
     runs-on: ubuntu-latest

@@ -410,6 +410,119 @@ A.4 の「miss を U=false 代表の hit で受ける」は定義 A.10 の部分
 A.4 残務リストとの対応（既存行は編集しない）: A.4 #1 は定義 A.9〜A.11・補題 A.12〜A.15 により、untrusted_saved を除いて完了。untrusted_saved は閉包失敗（反例 A.16）として R-1 に移した。miss 側を U=false 代表で受ける件は要注意 A.18 に記録。A.4 #2 は不完全性ではなく健全性の義務として格上げ（R-1）。A.4 #3 は変更なし（R-4 が後継）。新規反例番号は反例 A.16・反例 A.17（A.6 とは別番号）。
 
 
+## A.6 反例 A.16 の修復: 飽和モデルの保存側変種と untrusted_saved の旗閉包
+
+本節は A.5 残務 R-1 を扱う。lead 決定は変種 (i)（衝突ゲートの disjunction から飽和代表を除外し、具体保存と代表を併存させる may 増加型）の当面採用である。本節では (i) を現状符号化に対する差分として厳密に定義し（定義 A.19）、(i) 単独では保存側の拒否点がもう 1 箇所修復されていないことを反例で示す（反例 A.20: combined Action の armed が在庫由来の第 2 の拒否点）。当該箇所へ除外を拡張した形（定義 A.21。以下 (i)⁺）で保存成功のリプレイ補題（補題 A.22）と φ = untrusted_saved の旗閉包（補題 A.23）が閉じる。R-1 の別分岐が想定した変種 (ii) も定義する（定義 A.24）が、比較（要注意 A.25）により採用せず、(ii) 単独でも A.20 を閉じないことを示す。行番号は HEAD 0e16061 で読み直して再検証した（A.4・A.5 の引用値は本 HEAD と一致。snapshots.rs の save_members だけ関数本体の開始が行 123 であり、本節は 123–145 と引用する）。
+
+前提（A.5 から引き継ぎ）。定義 A.11 の C1〜C3、代表 epoch の共通値（A.5 前提。同一 epoch なら better 節の epoch 比較は代表間で FALSE）、選択器の現状（eligible 判定 + choice IVAR、src/compiler.rs:2351–2411）、保存側の現状符号化 fn save（src/compiler.rs:1834–1891）をそのまま基盤とし、差分は本節の定義に列挙した箇所だけである。
+
+### 定義 A.19（変種 (i): 衝突ゲートから代表を除外した飽和モデル M_sat^{pt,(i)}(W)）
+
+現状エンコーディングに対する差分定義として、次の 5 点からなる。
+
+1. object 領域の区分。`Objects^sat := Objects^dec ⊎ Reps`。`Objects^dec` は W の宣言保存操作から生成される具体 object（コンパイラが src/compiler.rs:949 で登録するもの。保存呼び出し箇所は 2068（Artifact）、2430（cache 直接保存）、2769（combined post-save）の 3 形）、`Reps` は定義 9.6 の飽和代表（(σ, pt) ごと）の集合とし、`Rep(o)` をその所属述語とする。代表の id は初期 TRUE（初期在庫。現状の宣言は boolean 初期 FALSE、src/compiler.rs:912–913）、具体 object は従来どおり初期 FALSE（同上）で保存成功 latch（src/compiler.rs:1880）のみが存在源。cache object の id に FALSE を書く遷移は存在しない（FALSE 書き src/compiler.rs:2065 は `!o.cache` 限定、src/compiler.rs:2059–2066）。よって一度保存が成功すれば併存はその経路内で持続する。
+2. 衝突ゲートの置換（中核差分）。fn save の `if obj.cache` 部（src/compiler.rs:1841）の disjunction（src/compiler.rs:1844–1858）と、それを受ける `requirements.push(not(&collisions))`（src/compiler.rs:1859）を、宣言保存 obj（¬Rep(obj)）に対して次の形へ置き換える。
+
+   > `collisions^{(i)}(obj) := ⋁ { other.id ∧ (scope(source(other)) = scope(source(obj))) ∧ (other_version = obj_version) | other ∈ Objects^dec, other.cache, ¬Rep(other), other.id ≠ obj.id, other.name = obj.name }`
+
+   すなわち disjunction の範囲フィルタ（src/compiler.rs:1847 の述語）に `¬Rep(other)` を 1 節加えるだけである。disjunct の内形（id・scope 比較・version 比較の連言、src/compiler.rs:1849–1857）は不変である。保存要求の残りは不変: guard ∧ exists ∧ not obj.id（src/compiler.rs:1839。not obj.id は自分自身を参照するだけで、代表とは干渉しない）、cache_mode（src/compiler.rs:1842、2196–2233）、`cache_clock < bound`（src/compiler.rs:1860–1861）、epoch・clock の列挙付与（src/compiler.rs:1872–1878）、id latch（1880）、`{obj}_untrusted := origin`（1884–1888、origin は 1882–1883）、save_members（1889、src/compiler/snapshots.rs:123–145）、`latch("untrusted_saved", effect ∧ origin)`（1890）。
+3. A2 非上書きの不変条件の有効範囲。A2 の非上書き不変性は宣言 object 間の対についてのみ保持されると宣言する。disjunction の範囲は `Objects^dec` のままなので、同一 scope・version・key の 2 つめの具体保存は現状モデルと同様に not-collisions で恒久的に遮られる（具体部分モデルは保存ゲートの点で M_k(W) と同一）。代表を含む対（代表↔具体、代表↔代表）については不変性を明示的に放棄する: rep(σ, pt) と σ の宣言保存成功が name・scope 式・version ラベルのすべてで一致したまま併存しうる。これは政策（同一 σ に entry 1 つ）では到達しない状態であり、証明装置としての許容である。言い換えると M_sat^{pt,(i)}(W) の在庫は σ について単射ではない。R-1 の分岐 (i) が「非破損不変条件 A2 を放棄する形」と呼ぶ内容の確定がこれである。
+4. 併存する対の name / scope / version の扱い。(i) は代表を保存側ゲートの範囲から外すので、代表↔代表・代表↔具体の一致条件は保存側にどこにも出現しなくなる。残る出現は restore 側の候補フィルタ（src/compiler.rs:2247–2251）、available（src/compiler.rs:2283–2288）、better 節（src/compiler.rs:2355–2373）だけであり、代表の可用性を保証する側として C1・C2 を次の形で固定する。
+   - C1′（version の字面同一）: rep(σ, pt) の version DEFINE（src/compiler.rs:926–929 と同形）は自らの (job, step) の記号ではなく、σ の宣言操作の version 記号 `version_j{j_σ}_s{s_σ}`（FROZENVAR 宣言と INIT は src/compiler.rs:813–859、保存側は 926–929）へ固定する。これでゲートの version 連言 `{other}_version = {obj}_version`（src/compiler.rs:1856）と available の version 連言（src/compiler.rs:2286）は、σ の宣言 step・当該点では字面同一の式になる。A.16 の衝突論証（「version 一致」）と反例 A.20 の可用性論証はどちらも含意でなく同型を必要とするので、A.5 の C1 をこの字面形に締める。
+   - C2′（scope 式の同式）: rep(σ, pt) の (job, step, post) 割当ては、配置先 pt で候補フィルタ（src/compiler.rs:2247–2251: o.job ≠ j または (!o.post ∧ o.step < s)）を通過し、かつ σ の宣言 run と同一の scope() 式を持つ run に所属する（scope 式は src/compiler.rs:1851–1855 と 2256–2280 で同一の公式、同一 run で十分）。A.16 の「同一 scope 式（同一 run 由来で両辺同式）」の一般化である。
+   併存後、保存済み具体 entry と代表が同一 restore 点で同時に候補になりうる。決着は better 節の epoch 項（src/compiler.rs:2366–2369）がつける: 具体の epoch は保存時刻の値（src/compiler.rs:1872–1878）、代表の epoch は共通値（A.5 前提）なので、保存が先行した後は通常、具体が eligible を取って代表が落ちる。どちらが選ばれても以下の閉包には支障がない（補題 A.23 の担ぎ手分岐）。
+5. 代表の登録制約（C4）。代表登録は object 配列を消費する他の箇所へ漏れない: (a) 保存分岐の object フィルタ（src/compiler.rs:2418–2420: o.cache ∧ o.job = j ∧ o.step = s ∧ o.name = key）に入れない（入れると代表に armed 配線 src/compiler.rs:2425–2428 が生える）。(b) `cache_save_count`（src/compiler.rs:1807–1814）のフィルタから除外する。cache_clock の宣言幅と保存上限は object ベース（src/compiler.rs:803–811、1860–1861）、epoch の宣言域は操作ベース（src/compiler.rs:930–947）であり、代表を数えると両者が乖離して epoch 付与の v+1（src/compiler.rs:1872–1878）が宣言域外になりうる。除外により両モデルの上限は一致する。C4 は飽和構成側の要求であって、SMV の追加遷移を必要としない。
+
+向き。変種 (i) は保存側の純粋な弱化である。置換される disjunction は範囲を絞るだけなので、effect（src/compiler.rs:1863 の連言）は真になる valuation が増え、同一 effect を guard に使う全更新（epoch・clock の列挙 arm、id latch 1880、untrusted・member の更新、latch 1890）が同時に増加する。保存成功遷移集合は増えるだけで減らない。lead 決定の「may 増加型」はこの単調包含の意味で成立する。なお Artifact 保存経路（呼び出し src/compiler.rs:2068–2073）は本変種を必要としない: fn save の cache 節（src/compiler.rs:1841）が適用されず衝突ゲート自体がなく、latch untrusted_saved（1890）は obj.cache と無関係に無条件である。A.16 の穴は cache 保存固有である。
+
+### 反例 A.20（変種 (i) 単独では combined post-save 経路が閉じない。armed が第 2 の拒否点）
+
+最小フラグメント（保持期限・PR 内容に依存しない。単一 workflow、Write 行 1 本と combined Action 1 本）:
+
+```yaml
+# w_comb: pull_request 起動、単一 job。step 0 が Write 行、step 1 が
+#     combined（登録形 actions/cache@v4。restore + post-save 登録）。
+#     pt = step 1 の restore 手順、保存 = 同一 step の post-save。
+name: w_comb
+on:
+  pull_request:
+jobs:
+  build:
+    steps:
+      - run: echo x > ~/.npm/pkg        # Write 行（n_untrusted := influence = TRUE）
+      - uses: actions/cache@v4          # combined（restore + post-save）
+        with:
+          path: ~/.npm
+          key: build-c
+```
+
+具体側（M_1(W)）。pt の候補は空である。同 step の cache object は combined post-save の object 1 本で post = true より候補フィルタ（src/compiler.rs:2247–2251）で除外され、他に先行保存がない。よって hit = or([]) = FALSE（src/compiler.rs:2377）、exact = FALSE（src/compiler.rs:2379–2382）で、armed latch の guard `success ∧ ¬exact`（src/compiler.rs:2425–2428）が step 成功で発火する。post-save の save 呼び出し（src/compiler.rs:2766–2784。guard = post 処理の step 選択 ∧ `{id}_armed` ∧ `¬cancelled_j{j}`、src/compiler.rs:2769–2776）について effect（src/compiler.rs:1839–1863）の各節を確認する: exists = 先行 Write の file 旗 TRUE（src/compiler.rs:1934–1942、旗は 1937）、not obj.id = TRUE（初期 FALSE）、collisions = 宣言保存 object への空 disjunction = FALSE、`cache_clock < 1` = TRUE（この W の上限は 1、src/compiler.rs:1807–1814）、cache_mode の write 許可 = TRUE（pull_request が信頼列挙、src/compiler.rs:2196–2233）。origin = influence(j) ∨ ⋁ file_untrusted = TRUE（event = pull_request、src/compiler.rs:1520–1526、1882–1883）。よって untrusted_saved が latch（src/compiler.rs:1890）し、AG ¬untrusted_saved は具体側 k = 1 で偽。
+
+飽和側（変種 (i)）。combined post-save の object は src/compiler.rs:2418–2420 のフィルタが示すとおり name = 主 key の宣言保存 object なので、σ_c = (宣言 run の scope ラベル, `build-c`, version_j{j}_s{pt}) は宣言 save の署名であり、pt で rank 0（主 key 完全一致）だから「SaveSig の Σ を宣言 key 全体」「save 側に限る」どちらの読みでも rep(σ_c, pt) が存在する。割当ては同一 job の pt より前 step・post = false にとれ、C2′ で scope 同式、C1′ で version 連言（src/compiler.rs:2286）が字面同一、id は初期 TRUE なので available = TRUE は全経路で成立する。他に候補がないので eligible = {rep}、exact（src/compiler.rs:2379–2382）の disjunct に rep の guard（obj.name = key）が入り、exact は全経路 TRUE。armed latch の guard ¬exact が恒久的に FALSE なので armed は決して TRUE にならない。post-save の effect の guard 連言（src/compiler.rs:2771–2775）が全経路 FALSE となり、cache 保存遷移が存在しない。よって M_sat^{pt,(i)}(W) ⊨ AG ¬untrusted_saved で、リフティングは破れる。
+
+診断。保存側の「在庫存在に由来する拒否」は衝突ゲート（src/compiler.rs:1844–1859）だけではない。第 2 の箇所は combined の armed latch（src/compiler.rs:2425–2428）で、latch guard が exact（src/compiler.rs:2379–2382）を読み、exact が飽和代表を読む。A.5 要注意 A.18 の第二限定（miss 先行から post-save へ至る経路で保存側の旗との対応が保たれない件）がまさにこの穴であり、R-1 の閉包には両箇所での代表除外が要る。
+
+### 定義 A.21（変種 (i)⁺: armed ゲートでも代表を除外する）
+
+定義 A.19 に 1 点を加える。armed latch（src/compiler.rs:2425–2428）の guard が使う `exact` を、宣言 object へ制限した disjunction へ置き換える。
+
+   > `exact^{dec}(j, s) := ⋁ { g | (obj, g) ∈ eligible(j, s), obj.name = key, ¬Rep(obj) }`
+
+表示値 cache_hit（src/compiler.rs:2385–2392）と他の exact 消費は full の exact（src/compiler.rs:2379–2382）のまま不変である。向きは (i) と同じく純粋な弱化で、`¬exact^{dec}` は `¬exact` より弱く、armed の latch 集合は増えるだけである。以下、単に「変種 (i)⁺」といえば定義 A.19 + 本定義、「変種 (i) 狭義」といえば定義 A.19 単独を指す。
+
+### 補題 A.22（具体保存のリプレイ。併存する代表は保存 effect を遮らない）
+
+C1′〜C4 と変種 (i)⁺ を仮定する。π を M_k(W) の経路、e を π 上で effect ∧ origin が TRUE となった保存 step（呼出形は 2068 / 2430 / 2769 のいずれか）、e の発火世代を n とする。このとき M_sat^{pt,(i)⁺}(W) の経路 σ̂ で、e の effect 評価時点について次を満たすものが存在する。
+
+1. FROZENVAR（event・branch・fork・send_write_tokens・version 記号）は π の世代 n の値と一致する（補題 A.12 の初期化。代表の version は C1′ で字面固定）。
+2. π で e より前に発火した宣言保存遷移は、σ̂ でも π の保存順ですべて発火し、各時点の cache_clock 値と、宣言 object に制限した collisions 部分式の真値が π と一致する。
+3. e の effect と呼出 guard（2430 経由なら success と selector 条件、2166 経由なら `success ∧ published`、2769 経由なら armed ∧ ¬cancelled_j{j}）の全連言節が σ̂ で同時に TRUE である。
+
+証明. e までの π の発火 step 列（保存関連状態に触れるもの限定）に関する逐次再現。actor 選択（src/compiler.rs:2442 以降の scheduler）、step の success、取消、opaque の `write_〈n〉`（src/compiler.rs:2024–2026）、restore の choice は自由入力なので π の選択を再現できる。flag・member 状態の一致: Write は event 決定的（src/compiler.rs:1937、1940–1941 の influence）、Remove・Checkout は決定的（src/compiler.rs:1943–1950、1984–1998）、Copy は旗写像（src/compiler.rs:1962–1966）、opaque create の旗は possible の式で決定的（src/compiler.rs:2035、2036–2041）。restore step は担ぎ手で分岐する: 担ぎ手が代表なら補題 A.13 の INIT 割当て（C3 の member 網羅）、担ぎ手が併存する具体 object なら、その member snapshot は σ̂ 上で再現済みの保存遷移が作った値であり、既知 member の読み（src/compiler/snapshots.rs:125–133: source file の時点旗 ∨ influence）と未知 member の IVAR（src/compiler/snapshots.rs:134–138）は归纳仮定により π と同じ値を選べる。以下、effect の各節: exists・not obj.id は flag 一致と初期値から π と同形に TRUE。collisions の disjunction は範囲が `Objects^dec` であり、保存順再現により e 評価時点の宣言在庫が π と一致するので（各保存のゲート通過は归纳）、真値が一致し not-collisions は π と同じ TRUE。cache_clock は再現保存 1 回につき 1 進む列挙 arm（src/compiler.rs:1872–1878）で π と同値になり、C4(b) で上限は具体側と同値なので `cache_clock < bound` は π で成立したまま TRUE。呼出 guard: primary-key 形の published マーカー（src/compiler.rs:780–788 で宣言）は検索前の `success ∨ cache_miss` で立つ（src/compiler.rs:2693–2699）ので success 再現で TRUE。post-save 形では、combined の restore step で宣言候補の集合と available 式は π と一致し、better 節（src/compiler.rs:2355–2373）は代表の追加 disjunct で単調に大きくなるだけなので `exact^{dec}(σ̂) ⊆ exact(π) = FALSE`（π で armed が立った以上 exact(π) = FALSE）。よって armed は `success ∧ ¬exact^{dec}` で latch し、cancelled は FALSE を選ぶ。□
+
+### 補題 A.23（φ = untrusted_saved の旗閉包。変種 (i)⁺）
+
+C1′〜C4 と変種 (i)⁺ を仮定する。定義 A.10 の φ 別形（untrusted_saved 版）が成立する。すなわち M_k(W) の任意の経路 π について untrusted_saved ∈ Φhist(π) なら、untrusted_saved ∈ Φhist(σ̂) である M_sat^{pt,(i)⁺}(W) の経路 σ̂ が存在する。
+
+証明. π の latch 地点 e は fn save の exit で effect ∧ origin が TRUE となった保存 step（src/compiler.rs:1890。latch は obj.cache と無関係なので呼出形は A.22 の 3 形を網羅する）。補題 A.22 の σ̂ を採る。effect が e で TRUE であることは A.22 (3)。origin（src/compiler.rs:1882–1883）= influence ∨ ⋁ file_untrusted について: influence 由来なら、influence は event FROZENVAR の比較のみ（src/compiler.rs:1520–1526）で A.22 (1) から成立。file 旗由来なら、A.15 の書き手鎖論法を e の時点に適用する: 旗の最後の書き手鎖（restore 1911–1912、write 1940–1941、copy 1962–1966、opaque create 2035–2041、write/remove/checkout の FALSE 書き）は σ̂ の再現で各段が一致する — restore 段は補題 A.13 の割当てか具体担ぎ手の snapshot 一致（A.22 の归纳）、決定的書き手は A.22 (1) の event 一致。よって origin = TRUE、latch（src/compiler.rs:1890）が発火し、latch 単調性（src/smv.rs:99–102）で旗は終端まで保持される。□
+
+A.12〜A.15 との接続。変種 (i)⁺ は保存側ゲートの弱化のみなので、遷移集合は増え、補題 A.14・A.15 が構成する σ̂ は消えない。唯一の相互作用は、保存成功後の restore 点で候補集合に併存具体 entry が加わる点である。補題 A.12 の結論（hit・eligible 非空）は保つ: 代表が better 節の epoch 項（src/compiler.rs:2366–2369）で落ちるとき、落とした具体 entry が同一静的階級で同時に eligible である。宣言 object 間では (i)⁺ の衝突ゲートが A2 を保つので同一 σ のより先行する entry はなく、代表の共通 epoch は反論の項にならない。補題 A.13 の担ぎ手割当ては場合分に耐える: 担ぎ手が代表なら INIT 割当てがそのまま、具体なら A.22 の归纳で snapshot が一致済み。転送系・利用系の旗閉包（A.14・A.15）はこの分岐付きで不変、反例 A.17 の C3（メンバ領域の restore 点側構築）要求も不変である。A.16 の witness（明示 cache/save）は (i)⁺ で衝突 disjunction が空となり保存遷移が発火、反例 A.20 の witness は exact^{dec} = FALSE で armed が立ち、両ケースが閉じる。
+
+### 定義 A.24（変種 (ii): 保存を代表への内容割り当てとしてモデル化する）
+
+保存 object を別途作らず、宣言 cache 保存（step (j, s)、署名 σ(j, s)）の効果を代表への 1 本の割り当て遷移として定義する。object 領域は Reps ∪ Artifact object。σ ごとに boolean `saved_σ`（初期 FALSE）を置き、保存遷移の effect を
+
+   > `effect^{(ii)} := guard（呼出 guard、A.22 (3) と同じ）∧ exists（src/compiler.rs:1838）∧ ¬saved_σ ∧ cache_mode（1842）∧ cache_clock < bound（1861）`
+
+（衝突 disjunction は `saved_σ` の単調 latch に置換。代表の id は初期 TRUE のまま）として、そのステップで: (a) 全 pt ∈ RepPts(σ) の rep(σ, pt) の member 組へ save_members と同じ値の fan-out 更新（既知 member = 経路上的 file 旗の時点値、未知 member = IVAR、src/compiler/snapshots.rs:125–143 と同形）、(b) 各 rep の `{rep}_untrusted := origin`（src/compiler.rs:1884–1888 と同形）、(c) `saved_σ` latch・cache_clock 進み（src/compiler.rs:1872–1878 と同形）と各 rep の epoch := v+1、(d) 同一遷移で `latch(untrusted_saved, effect^{(ii)} ∧ origin)`（src/compiler.rs:1882–1883、1890 と同形）。restore 側（候補・better・choice）は現状のまま。
+
+### 要注意 A.25（変種 (ii) と (i)⁺ の比較。採用推奨は (i)⁺ のまま）
+
+1. may の向き。(i)⁺ は遷移 guard の点ごとの弱化で、`Trans(M_sat^{pt,(i)⁺}(W)) ⊇ Trans(M_sat^pt(W))` が定義から明瞭（A.19 の向き、A.21）。(ii) は状態同一化であり、保存 step 以降の代表 member・untrusted を concrete 値へ強制的に固定する。純粋な単調包含の方向は失われ、代表の INIT 自由（補題 A.13 の割当て域）は保存 step 前はそのまま、保存 step 後は保存値に拘束される。
+2. 定理 9.8 の移転推論への安全性。移転が要するのは一方向（具体 φ 到達 ⟹ 飽和到達）であり、(i)⁺ の may 増加はその安全側にあり、閉包は補題 A.23 でそのまま成立する（A.8 の受容の延長）。(ii) の喪失遷移は方向を直ちに壊さない — 補題 A.23 と同型のリプレイ補題（fan-out 更新の時点整合）を付け替えれば untrusted_saved 閉包自体は (ii) でも成立する — が、A.13（INIT 自由）と A.15（鎖構成）の証明を「restore 点が保存 step の前後どちらか」の結合義務つきに書き替える必要がある。M_sat^pt の点分離が避けた義務（定理 9.8 スケッチ (3): 同一代表が 2 つの restore 点の要求を同時には満たせない）が、保存 step 以降の σ について再導入される。
+3. 状態コスト。(i)⁺ の追加変数は 0（ゲートフィルタと登録変更のみ）。(ii) は concrete cache object とその member 組を減らす代わりに `saved_σ` を |SaveSig| 本持ち、保存 step ごとに fan-out 幅 |RepPts(σ)| の member 更新式（O(|SaveSig| × restore 点数)）を生成する。飽和 object 数（未証明点 (e)）がコスト支配なので (ii) の正味利得は小さい。
+4. 共通の穴。(ii) は combined post-save の A.20 を単独では閉じない: armed latch（src/compiler.rs:2425–2428）と exact 読み（2379–2382）は restore 側であり、(ii) でも pt に代表は存在して exact は TRUE。定義 A.21 の除外（C5）は保存モデルが (i) でも (ii) でも独立に必要である。保存側の議論は restore 側の拒否点に到達しない。
+5. A.4 残務 2 の 4 項目（epoch 付与・cache_clock・履歴旗・save_members/latch）は (ii) でも割り当て遷移 (a)〜(d) で閉じるが、閉じる場所が object の保存効果から代表への fan-out へ移るだけである。よって lead 決定（当面 (i)）は定義 A.21 の除外と C4 の登録制約を付す限り正しい。本節は (ii) を記録にとどめ採用しない。
+
+### A.6 の残務（証明済みとの切り分け）
+
+1. R-1 は変種 (i)⁺ で閉じた: cache 直接保存（A.16 witness）と combined post-save（A.20 witness）は補題 A.23、Artifact 保存は変種を要さない（衝突ゲートなし、latch 1890 は無条件）。lead 決定文の (i) 狭義は A.20 を閉じないので、決定文言は (i)⁺（保存側衝突ゲート 1 箇所 + restore 側 armed の exact 読み 1 箇所の代表除外）へ改めるべきである。
+2. A.4 残務 2 の対応は (i)⁺ で閉じる: epoch 付与（src/compiler.rs:1872–1878 の列挙 arm は A.22 (2) で π と整合。代表 epoch と具体 epoch の乖離は better 節 2366–2369 が決着し、閉包の障害にならない）、cache_clock（単調時計 src/compiler.rs:803–811、1861、1877 を消費するのは宣言保存のみ。C4(b) で代表を cache_save_count から除外し上限が一致）、履歴旗（latch 1890 の発火は補題 A.23。transfer 系 1914・1917・1918–1921 は無変更）、save_members / latch（1880–1889 は具体 entry で発火、代表の member は INIT 自由のままなので補題 A.13 の割当て域は変わらない）。(ii) を採る場合も同じ 4 項目は定義 A.24 (a)〜(d) で閉じるが、A.13・A.15 の証明書き替え（A.25 (2)）が新たな義務として立つ。
+3. 飽和構成の定義不足（R-2 の拡張）: C4（代表登録の 2418–2420・1807–1814 非参加）と C5（定義 A.21 の除外。衝突ゲート 1844–1859 と armed の exact 読み 2425–2428 の 2 箇所）を主文定義 9.6 に固定する必要がある。固定先は C1〜C3 に C4・C5 を加えた C1′〜C5。
+4. 実装距離（src は本節で変更しない。現状コードに必要な差分の記述）: 1847 のフィルタ述語へ `¬Rep(other)`（1 行）、1808 の cache_save_count フィルタ除外（1 行）、exact^{dec} の導入と 2427 の読み替え（2379–2382 付近 + 約 3 行）、2418–2420 のフィルタ除外（1 行）、代表登録そのもの（初期 TRUE の id、C1′ 固定の version DEFINE、prepare_members src/compiler/snapshots.rs:106–119 による member 組）で、ゲート差分は合計約 6 行 + 登録構築。変種 (i)⁺ は遷移集合を変えるので、実装後にミューテーションコーパスの期待ラベルと判定の再突合が必要である。
+5. まだ閉じないもの: 全 φ 同時版と一致版（補題 A.23 は φ 別形。R-3 から前進しない）。内容・digest レベル（R-4 のまま、G5 refinement の後継）。SaveSig の Σ の範囲解釈は開いたままだが、A.16・A.20 の witness はいずれも「宣言 save ∧ 当該点で match 可能」なので読みによらない（A.5 R-2 の限定は維持）。世代跨ぎ epoch 辞書順（主文未証明点 (b)）を形式化する際、同一 σ の 2 entry（代表・具体）の epoch をどちらが代表値として読ませるかの方針が (b) の議論に追加される（(i)⁺ が新的義務を増やしたのではないが、場合分が増える）。
+
+A.5 残務 R-1〜R-4 との対応（既存行は編集しない）:
+
+| A.5 残務 | A.6 での状態 |
+|---|---|
+| R-1（保存側・untrusted_saved） | 変種 (i)⁺ で閉了（定義 A.19・A.21、補題 A.22・A.23）。(i) 狭義は反例 A.20 で未閉。lead 決定文言を (i)⁺ へ改めることを推奨 |
+| R-2（C1〜C3 の主文固定） | 拡張: 固定先は C1′〜C5。C1′ は version 字面同一（A.19 の 4）、C2′ は scope 式同式、C4 は登録制約、C5 は 2 箇所の代表除外 |
+| R-3（全 φ 同時・一致版） | 変更なし（A.23 は φ 別形） |
+| R-4（内容レベル） | 変更なし（G5 refinement が後継） |
+
+新規番号: 定義 A.19、反例 A.20、定義 A.21、補題 A.22、補題 A.23、定義 A.24、要注意 A.25（既存 A.1〜A.18 の番号は変更していない）。
+
 ## 出典（保持期限の数値）
 
 - [Configuring the retention period for GitHub Actions artifacts and logs（既定 90 日）](https://docs.github.com/en/organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization)

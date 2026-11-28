@@ -2,6 +2,8 @@
 
 対象はGitHub Actionsの公式機能でファイルを保存・取得する構成である。公式Actionの単独・組合せに加え、実行元、取得先、下流の利用の違いを含める。現行Rust版の契約は登録済みv4が中心で、Actionの版と適用するCacheポリシーは入力ごとに記録する。[Artifactの公式資料](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) · [Cacheの公式資料](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) · [Rust版の契約](semantics.md)
 
+具体的なYAMLを起点に調べる場合は、[§7 公式機能を呼び出す最小YAML](#7-公式機能を呼び出す最小yaml)を参照する。
+
 ## 1. 境界違反が成立する条件
 
 次の五つが**同じ経路で、同じファイルまたはその派生データについて**成立した場合に、研究対象の境界違反に到達したと扱う。
@@ -99,9 +101,9 @@ A2のような照合で遮断を主張するには、期待値が独立した信
 | --- | --- | --- | --- | --- |
 | I01 | 同じ名前のArtifactが別runにあり、指定するrunだけが異なる | 両方で取得。選ばれた保存元によって未信頼由来が変わる | [runの選択](../tests/regression.rs#L2318)| テストで被覆 |
 | I02 | 同じ取得指定で、対象runへの読取り権限がある／ない | runの特定とダウンロードの可否を分ける。write権限があっても対象リポジトリでの読取り可否を別に確認する | 未確認。特に別リポジトリ| 部分（PAT-TOKEN）。別リポジトリ案例は未確認のまま |
-| I03 | 同名の置換が成立し、取得が置換より前／後に起きる | 取得済みファイルは元の保存物に対応する。後の取得は新しい保存物に対応する | [同名保存の成否](../tests/regression.rs#L2114)を確認。取得時刻との組合せは未確認| 部分。取得時刻の対は回帰テスト追加中 |
+| I03 | 同名の置換が成立し、取得が置換より前／後に起きる | 取得済みファイルは元の保存物に対応する。後の取得は新しい保存物に対応する | [同名保存の成否](../tests/regression.rs#L2114)を確認。取得時刻との組合せは未確認| テストで被覆（interaction_i03_download_after_same_name_replacement_serves_new_save）。旧保存物への取得が利用に届かないことまでアサート |
 | I04 | 保存元の作業ファイルを書き換え、書換えが保存より前／後に起きる | 保存時点の内容が変わる。取得後の照合はその内容を対象にする | [保存後の書換え](../tests/regression.rs#L2101)を確認| テストで被覆 |
-| I05 | 複数のArtifactを別々に展開する／同じ展開先に同名メンバーを展開する | 分離時は利用ファイルを個別に追える。衝突時に最終内容を確定できなければ保留 | 未確認| 回帰テスト追加中 |
+| I05 | 複数のArtifactを別々に展開する／同じ展開先に同名メンバーを展開する | 分離時は利用ファイルを個別に追える。衝突時に最終内容を確定できなければ保留 | 未確認| テストで被覆（interaction_i05_same_named_member_in_one_destination_resolves_to_last_download）。実装は衝突を保留にせず後勝ち確定で追跡可能 |
 | I06 | 取得時点で、対象Artifactに利用対象のメンバーがある／別メンバーだけがある | Artifactの取得は両方で到達し得る。対象メンバーの取得と利用は別に判定する | 単一ファイルの[パス解決](../tests/regression.rs#L122)を確認。複数メンバーは未確認| コーパスで被覆（PAT-MEMBER-FILTER） |
 
 ### 6.2 Cacheの候補選択と利用可否
@@ -141,3 +143,398 @@ A2のような照合で遮断を主張するには、期待値が独立した信
 | I25 | 閉じた在庫と探索範囲で経路不達を確認できる／外部在庫・外部Actionまたは探索未完了が結論に関わる | 有限モデル上の不達と、入力・対応範囲・計算による判定保留を区別する | [検証範囲と実測の限界](verification-scope.md)| verification-scope.md で被覆 |
 
 ローカルLLMの評価セットには、キー順位、保存時刻、スコープ、版、メンバー、認証とrunの対応、条件分岐を含む12件の期待値がある。保存済み探索ログでは12件すべてで7性質の結果が出ており、write権限下の未信頼利用は明示利用・利用可能性ともに不達だった。これらは条件を固定したモデルの結果である。途中段階の期待値と観測点が一致するかは別途突き合わせる。この12件は本節と重なるため、25組に加算しない。期待値は `benchmarks/results/corpus_pat_labels.tsv`、照合したログは `outputs/rust/corpus-pat/*.probe.log` にある。
+
+## 7. 公式機能を呼び出す最小YAML
+
+通常のArtifact保存は `actions/upload-artifact` で識別できます。Cacheは `actions/cache`、`actions/cache/save`、`actions/cache/restore` のどれかで、保存・復元のタイミングまで区別できます。コンパイラで操作を一意に選ぶ第一段階には **Action名・サブパス・バージョン** を使います。その後で `with` と実行時の文脈を読み、どのファイルが実際に保存・取得されるかを決めます。たとえば、同じCache復元のYAMLでも、在庫が変われば完全一致、前方一致、ミスのいずれにもなり得ます。
+
+以下はGitHub.com向けの自作例です。`- uses:` と `- run:` で始まる断片は `steps:` の中に置きます。run・ArtifactのIDや別リポジトリ名は例示用です。例の対応状況は前節の評価結果や[Rust版の契約](semantics.md)で確認できます。公式仕様にあっても解析できない操作は判定保留にします。
+
+| `uses` のAction名 | 操作 |
+| --- | --- |
+| `actions/upload-artifact` | Artifactに保存する |
+| `actions/download-artifact` | Artifactを取得する |
+| `actions/upload-artifact/merge` | 既存のArtifactを取得し、まとめて再保存する |
+| `actions/cache` | Cacheを復元し、条件を満たしたときにjobの終了時に保存する |
+| `actions/cache/save` | Cacheにその場で保存する |
+| `actions/cache/restore` | Cacheを復元する |
+
+圧縮レベルなど、保存先の識別や取得後に使うファイルを変えない指定は、独立した操作として数えません。Cacheの版を変え得る圧縮方式の違いは復元の条件に含めます。
+
+### 7.1 Artifactを保存する
+
+#### 単一ファイルを保存する
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with: {name: report, path: report.txt}
+```
+
+名前を省略すると `artifact` になります。`path: reports/` ならディレクトリを対象にします。
+
+#### 複数のパス・除外を指定する
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with:
+    name: reports
+    path: |
+      reports/*.txt
+      summary.json
+      !reports/draft.txt
+```
+
+ここで変わるのは、保存物に入るメンバーとアーカイブ内の相対パスです。
+
+#### 隠しファイルを対象に含める
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with: {name: reports, path: reports/, include-hidden-files: true}
+```
+
+#### ファイルがなければ失敗する
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with: {path: report.txt, if-no-files-found: error}
+```
+
+`warn` と `ignore` では対象ファイルがなくても、保存物ができないまま処理が進み得ます。
+
+#### 同名の保存物を置き換える
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with: {name: report, path: report.txt, overwrite: true}
+```
+
+同名の旧Artifactを削除してから新しいIDで作ります。
+
+#### 保持期間を指定する
+
+```yaml
+- uses: actions/upload-artifact@v4
+  with: {path: report.txt, retention-days: 1}
+```
+
+#### 既存のArtifactを結合し、新しく保存する
+
+```yaml
+- uses: actions/upload-artifact/merge@v4
+  with: {name: reports, pattern: 'report-*', separate-directories: true}
+```
+
+このサブアクションは既存のArtifactを取得して再保存します。`separate-directories: false` なら同じ階層にまとめ、`delete-merged: true` なら元のArtifactを削除します。後者は取得候補の在庫も変えます。
+
+#### ZIPにせず単一ファイルを保存する
+
+```yaml
+- uses: actions/upload-artifact@v7
+  with: {path: report.txt, archive: false}
+```
+
+保存名はファイル名です。この入力は登録済みv4契約の外にあります。[v4の入力定義](https://github.com/actions/upload-artifact/blob/v4/action.yml) · [結合用Action](https://github.com/actions/upload-artifact/tree/v4/merge) · [v7の変更](https://github.com/actions/upload-artifact/releases/tag/v7.0.0)
+
+### 7.2 Artifactを取得する
+
+#### 同じrunから名前で取得する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with: {name: report, path: incoming}
+```
+
+同じrunの別jobから取得するときは、jobの `needs` などで保存と取得の順序を確認します。`path` の省略時はワークスペースに展開します。
+
+#### IDで取得する
+
+```yaml
+- uses: actions/download-artifact@v4.3.0
+  with: {artifact-ids: '12345', path: incoming}
+```
+
+複数指定は `'12345,67890'` です。v4の単一ID取得ではArtifact名のサブディレクトリに展開され、v5では指定先へ直接展開されます。
+
+#### 名前のパターンで取得する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with: {pattern: 'report-*', path: incoming}
+```
+
+#### そのrunのArtifactを全件取得する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with: {path: incoming}
+```
+
+#### 複数を同じディレクトリへ展開する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with: {pattern: 'report-*', path: incoming, merge-multiple: true}
+```
+
+既定ではArtifactごとにサブディレクトリを作ります。同じ場所に展開する場合はファイル名の衝突を追います。
+
+#### 同じリポジトリの別runから取得する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with:
+    name: report
+    run-id: '123456789'
+    github-token: ${{ github.token }}
+```
+
+この例ではトークンに対象リポジトリの `actions: read` が必要です。
+
+#### 別リポジトリのrunから取得する
+
+```yaml
+- uses: actions/download-artifact@v4
+  with:
+    name: report
+    repository: example-org/example-repo
+    run-id: '123456789'
+    github-token: ${{ secrets.ARTIFACTS_READ_TOKEN }}
+```
+
+トークンが指定したリポジトリを読み取れることを別途確認します。
+
+#### 展開せず保存する
+
+```yaml
+- uses: actions/download-artifact@v8
+  with: {name: report, path: incoming, skip-decompress: true}
+```
+
+#### 配送時のダイジェスト不一致で失敗する
+
+```yaml
+- uses: actions/download-artifact@v8
+  with: {name: report, digest-mismatch: error}
+```
+
+v8では `error` が既定です。比較対象はGitHubから受け取るダイジェストです。A2で使う独立した信頼済み期待値は、これとは別に確認します。[v4の入力定義](https://github.com/actions/download-artifact/blob/v4/action.yml) · [v5の展開先変更](https://github.com/actions/download-artifact/releases/tag/v5.0.0) · [v8の変更](https://github.com/actions/download-artifact/releases/tag/v8.0.0)
+
+### 7.3 Cacheを保存・復元する
+
+#### 復元と終了時の保存を一体で行う
+
+```yaml
+- uses: actions/cache@v4
+  with: {key: report-v1, path: reports/}
+```
+
+step実行時に復元します。完全一致がなくjobが成功した場合など、保存条件を満たすと終了時に保存します。
+
+#### 指定したstepで保存する
+
+```yaml
+- uses: actions/cache/save@v4
+  with: {key: report-v1, path: reports/}
+```
+
+#### 復元だけを行う
+
+```yaml
+- uses: actions/cache/restore@v4
+  with: {key: report-v1, path: reports/}
+```
+
+この指定でも、主キーの完全一致のほか主キーの前方一致が候補になります。
+
+#### 代替の検索キーを指定する
+
+```yaml
+- uses: actions/cache/restore@v4
+  with:
+    path: reports/
+    key: report-linux-v2
+    restore-keys: |
+      report-linux-
+      report-
+```
+
+候補のスコープとCacheの版が合うことも必要です。複数候補からどれが選ばれるかは在庫に依存します。
+
+#### 一致を調べ、ファイルは復元しない
+
+```yaml
+- uses: actions/cache/restore@v4
+  with: {key: report-v1, path: reports/, lookup-only: true}
+```
+
+`actions/cache` にも同じ指定があります。その場合、`lookup-only` は終了時の保存条件を変更しません。
+
+#### 一致する候補がなければ失敗する
+
+```yaml
+- uses: actions/cache/restore@v4
+  with: {key: report-v1, path: reports/, fail-on-cache-miss: true}
+```
+
+前方一致は候補ありとして扱います。利用側が失敗を受けて停止するかには、stepのエラー継続と後続の条件式も関わります。
+
+#### 複数の保存パスと動的なキーを指定する
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: |
+      reports/
+      summaries/
+    key: report-${{ runner.os }}-${{ hashFiles('reports.lock') }}
+```
+
+キー文字列とサービスのCacheの版を別々に追います。版には保存パスと圧縮方式が関係します。
+
+#### OS間で互換のあるアーカイブを使う
+
+```yaml
+- uses: actions/cache@v4
+  with: {path: reports/, key: report-shared-v1, enableCrossOsArchive: true}
+```
+
+`enableCrossOsArchive` はWindowsランナーを含むOS間の互換性に関わる指定です。キーやスコープの一致は引き続き必要です。
+
+#### 検索の主キーを後続の保存でも使う
+
+```yaml
+- id: restore
+  uses: actions/cache/restore@v4
+  with: {key: report-v2, path: reports/, restore-keys: report-}
+- uses: actions/cache/save@v4
+  if: steps.restore.outputs.cache-hit != 'true'
+  with:
+    key: ${{ steps.restore.outputs.cache-primary-key }}
+    path: reports/
+```
+
+`cache-hit` は完全一致なら `'true'`、前方一致なら `'false'`、ミスなら空文字列です。成果物生成はこの断片の外にあります。[Cache Actionの入力と出力](https://github.com/actions/cache/tree/v4) · [restoreの出力](https://github.com/actions/cache/tree/v4/restore) · [公式の検索順](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-key-matching)
+
+#### jobにCacheへのアクセスを許可する範囲を指定する
+
+次の4行はそれぞれ別のjobを表す設定断片です。各jobには別途 `steps` が必要です。`cache-mode` はworkflowにも置けます。明示したjobの設定が優先されます。
+
+```yaml
+jobs:
+  restore: {runs-on: ubuntu-latest, cache-mode: read}
+  save: {runs-on: ubuntu-latest, cache-mode: write-only}
+  both: {runs-on: ubuntu-latest, cache-mode: write}
+  neither: {runs-on: ubuntu-latest, cache-mode: none}
+```
+
+省略時はイベントなどに応じて既定が決まります。ブランチ・タグ・PRの参照先による在庫の可視性や、リポジトリへの `permissions` は別の条件です。[Cacheアクセスの公式仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode)
+
+### 7.4 別のAction内で公式の保存・取得が動く
+
+次は外側の呼び出し名から内部の保存・取得を識別する必要がある例です。GitHubの依存関係Cache資料に掲載される6種類と、GitHub Pagesの専用Actionを示します。個々の参照版の仕様で、保存パス・キー・タイミングを確認します。[GitHubの依存関係Cache資料](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#setup--actions-for-specific-package-managers)
+
+#### Node.jsの依存関係Cache
+
+```yaml
+- uses: actions/setup-node@v7
+  with: {node-version: '24', cache: npm}
+```
+
+npm、Yarn、pnpmを指定できます。v7では `cache` がなくても、`package.json` の設定によってnpmのCacheが有効になります。
+
+```yaml
+- uses: actions/setup-node@v7
+  with: {node-version: '24', package-manager-cache: false}
+```
+
+後者は自動有効化を止める例です。[setup-node](https://github.com/actions/setup-node#caching-global-packages-data)
+
+#### Pythonの依存関係Cache
+
+```yaml
+- uses: actions/setup-python@v7
+  with: {python-version: '3.13', cache: pip}
+```
+
+`pipenv`、`poetry` も指定でき、保存パスが変わります。[setup-python](https://github.com/actions/setup-python#caching-packages-dependencies)
+
+#### Javaの依存関係・JDKのCache
+
+```yaml
+- uses: actions/setup-java@v6
+  with: {distribution: temurin, java-version: '25', cache: maven}
+```
+
+`gradle`、`sbt` も指定できます。依存関係のCacheを有効にするとJDKのCacheも既定で有効になります。
+
+```yaml
+- uses: actions/setup-java@v6
+  with: {distribution: temurin, java-version: '25', cache-jdk: true}
+```
+
+後者はJDKのみを対象にする例です。`cache-read-only: true` は復元を残して保存を止めます。[setup-java](https://github.com/actions/setup-java#caching-packages-dependencies)
+
+#### Goの依存関係・ビルド出力のCache
+
+```yaml
+- uses: actions/setup-go@v6
+  with: {go-version: '1.25'}
+```
+
+Cacheが既定で有効になる例です。`cache: false` で無効にします。[setup-go](https://github.com/actions/setup-go#caching-dependency-files-and-build-outputs)
+
+#### .NETのNuGet Cache
+
+```yaml
+- uses: actions/setup-dotnet@v6
+  with: {dotnet-version: '8.0.x', cache: true}
+```
+
+通常は `packages.lock.json` が必要です。[setup-dotnet](https://github.com/actions/setup-dotnet#caching-nuget-packages)
+
+#### RubyのBundler Cache
+
+```yaml
+- uses: ruby/setup-ruby@v1
+  with: {ruby-version: '3.4', bundler-cache: true}
+```
+
+GitHubの公式資料が案内するRubyコミュニティのActionです。[setup-ruby](https://github.com/ruby/setup-ruby#bundler)
+
+#### GitHub Pages用のArtifactを保存する
+
+```yaml
+- uses: actions/upload-pages-artifact@v3
+  with: {path: _site/}
+```
+
+内部で公開用ファイルをパッケージ化してArtifactとして保存します。取得側に相当する `actions/deploy-pages` は、PagesのサービスにArtifactを渡す利用経路です。[upload-pages-artifact](https://github.com/actions/upload-pages-artifact) · [deploy-pages](https://github.com/actions/deploy-pages)
+
+```yaml
+- uses: actions/deploy-pages@v4
+  with: {artifact_name: github-pages}
+```
+
+上はAction呼び出しだけを示す断片です。Pagesへのデプロイに必要な権限や環境は、通常のArtifact取得とは別に扱います。
+
+### 7.5 公式CLI・REST APIから取得する
+
+#### GitHub CLIでrunを指定して取得する
+
+```yaml
+- run: gh run download 123456789 --name report --dir incoming
+  env:
+    GH_REPO: ${{ github.repository }}
+    GH_TOKEN: ${{ github.token }}
+```
+
+#### REST APIでIDを指定し、ZIPを取得する
+
+```yaml
+- run: gh api repos/example-org/example-repo/actions/artifacts/12345/zip > report.zip
+  env:
+    GH_TOKEN: ${{ secrets.ARTIFACTS_READ_TOKEN }}
+```
+
+この断片が置くのはZIPファイルです。アーカイブ内のメンバーを使う場合は、その後の展開と利用を別に追います。公開REST APIでのCacheの一覧・削除は在庫管理です。Cacheデータの保存・復元は公式Actionや、対応するサービスを呼び出すツールキットの処理として調べます。再利用ワークフローや独自Actionの中から公式機能を呼ぶ場合は、参照先で上記の操作に対応付けます。呼び出し先を展開できない場合は判定保留にします。[GitHub CLI](https://cli.github.com/manual/gh_run_download) · [Artifact取得API](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) · [Cache管理API](https://docs.github.com/en/rest/actions/cache) · [Actions Toolkit](https://github.com/actions/toolkit)

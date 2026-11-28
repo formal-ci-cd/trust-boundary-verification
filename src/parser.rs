@@ -633,10 +633,8 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
             if let Some(name) = raw["name"].as_str()
                 && workflow.triggers.iter().all(|t| t.event != "workflow_call")
             {
-                selector_bindings.insert(
-                    "github.workflow".into(),
-                    expansion::Binding::string(name),
-                );
+                selector_bindings
+                    .insert("github.workflow".into(), expansion::Binding::string(name));
             }
             let mut steps = vec![];
             // 展開後jobのstepsを取り出す．reusable workflowを通常jobとして読み飛ばさない．

@@ -65,7 +65,9 @@ fn binding(value: &Value) -> Result<Binding, String> {
         }
         Value::Null => Binding::string(String::new()),
         _ => {
-            return Err("matrix/envには文字列・数値・Boolean・nullのscalarを指定してください".into());
+            return Err(
+                "matrix/envには文字列・数値・Boolean・nullのscalarを指定してください".into(),
+            );
         }
     })
 }
@@ -583,8 +585,20 @@ mod tests {
         m.insert("q".into(), Binding::string("false"));
         m.insert("z".into(), Binding::string("0"));
         // YAMLのBoolean falseと数値0だけが偽．
-        m.insert("flag".into(), Binding { text: "false".into(), falsy: true });
-        m.insert("n".into(), Binding { text: "0".into(), falsy: true });
+        m.insert(
+            "flag".into(),
+            Binding {
+                text: "false".into(),
+                falsy: true,
+            },
+        );
+        m.insert(
+            "n".into(),
+            Binding {
+                text: "0".into(),
+                falsy: true,
+            },
+        );
         let cases = [
             ("a${{ matrix.q && 'Y' || 'N' }}", "aY"),
             ("a${{ matrix.z && 'Y' || 'N' }}", "aY"),
@@ -595,7 +609,11 @@ mod tests {
             ("${{ matrix.flag && '0' || 'z' }}", "z"),
         ];
         for (raw, want) in cases {
-            assert_eq!(selector_text(raw, &Bindings::new(), Some(&m)), want, "{raw}");
+            assert_eq!(
+                selector_text(raw, &Bindings::new(), Some(&m)),
+                want,
+                "{raw}"
+            );
         }
     }
 
@@ -618,9 +636,19 @@ mod tests {
     fn quote_delimits_the_expression_end() {
         // 文字列内の }} で式を閉じない（runnerのTemplateReader準拠）．
         let mut m = Bindings::new();
-        m.insert("off".into(), Binding { text: "false".into(), falsy: true });
+        m.insert(
+            "off".into(),
+            Binding {
+                text: "false".into(),
+                falsy: true,
+            },
+        );
         assert_eq!(
-            selector_text("a${{ matrix.off && '}}' || 'A' }}", &Bindings::new(), Some(&m)),
+            selector_text(
+                "a${{ matrix.off && '}}' || 'A' }}",
+                &Bindings::new(),
+                Some(&m)
+            ),
             "aA"
         );
     }
@@ -628,15 +656,25 @@ mod tests {
     #[test]
     fn bare_literals_and_matrix_without_binding_render_like_github() {
         assert_eq!(
-            selector_text("${{ true }}|${{ false }}|${{ null }}", &Bindings::new(), None),
+            selector_text(
+                "${{ true }}|${{ false }}|${{ null }}",
+                &Bindings::new(),
+                None
+            ),
             "true|false|"
         );
         // matrixのないjobでも欠損scalar参照は空文字に描画される．
-        assert_eq!(selector_text("k${{ matrix.absent }}", &Bindings::new(), None), "k");
+        assert_eq!(
+            selector_text("k${{ matrix.absent }}", &Bindings::new(), None),
+            "k"
+        );
         // 大小のみ異なるキーはGitHubでは同一変数扱い．検証器は先頭を選ぶ（決定性）．
         let mut m = Bindings::new();
         m.insert("Foo".into(), Binding::string("A"));
         m.insert("foo".into(), Binding::string("B"));
-        assert_eq!(selector_text("${{ matrix.FOO }}", &Bindings::new(), Some(&m)), "A");
+        assert_eq!(
+            selector_text("${{ matrix.FOO }}", &Bindings::new(), Some(&m)),
+            "A"
+        );
     }
 }

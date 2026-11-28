@@ -1,0 +1,27 @@
+# taxonomy 未網羅①: `if:` 付き cache **save**。未信頼 step output が保存そのものの
+# 発火を支配する（公式 bypass: workflow レベル cache-mode: write で PR 保存を成立させる）。
+name: GAP-COND-SAVE
+on:
+  pull_request:
+    branches: [main]
+cache-mode: write
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - id: g
+        run: |
+          set -euo pipefail
+          mkdir -p poison
+          echo 'go' > poison/flag
+          echo 'evil-payload' > poison/data
+          FLAG=$(tr -d '\r\n' < poison/flag)
+          echo "gate=$FLAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.g.outputs.gate == 'go'
+        with:
+          path: poison
+          key: COND-S
+          version: CS1

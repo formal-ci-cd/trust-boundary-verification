@@ -1,0 +1,27 @@
+# I19 置換側: 取得後、独立した信頼値（静的 literal・未信頼 guard の外）で file を
+# 完全に置換してから読む。モデル規則（semantics.md §Artifact / programs.rs I::Write）は
+# 「既知 literal で無条件に上書きすれば以前の由来を消す」なので、read の由来は消える想定。
+name: GAP-REPLACE-replace Consumer - full replacement before use
+on:
+  workflow_run:
+    workflows: [GAP-REPLACE Producer - PR artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPR-PAYLOAD
+          path: rdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Replace with an independent static value, then read
+        run: |
+          set -euo pipefail
+          echo 'clean-static-value' > rdir/payload.txt
+          request=$(tr -d '\r\n' < rdir/payload.txt)
+          echo "request=$request" >> "$GITHUB_OUTPUT"

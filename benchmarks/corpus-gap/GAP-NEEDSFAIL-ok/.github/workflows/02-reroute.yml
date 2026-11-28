@@ -1,0 +1,34 @@
+# 同 YAML の gate exit 行のみ反転（exit 0）。needs 成功で consume が実行され、
+# download→cat の経路が立つことの対照。compile は fail 対と同じく --operation-outcome なし。
+name: GAP-NF Reroute
+on:
+  workflow_run:
+    workflows: [GAP-NF Producer - PR artifact]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          echo begin
+          exit 0
+  consume:
+    needs: [gate]
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NF-PAYLOAD
+          path: pdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          p=$(tr -d '\r\n' < pdir/payload.txt)
+          echo "p=$p" >> "$GITHUB_OUTPUT"

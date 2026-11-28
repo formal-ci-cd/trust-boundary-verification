@@ -1,0 +1,27 @@
+# I19 派生側: 取得内容から派生値を作って読む。モデル規則は「値や条件が復元 file に
+# 依存する派生書込みでは由来を引き継ぐ」なので、derived.txt の read も未信頼由来で立つ想定。
+name: GAP-REPLACE-derive Consumer - derived value before use
+on:
+  workflow_run:
+    workflows: [GAP-REPLACE Producer - PR artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPR-PAYLOAD
+          path: rdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Derive a value from the artifact and read the derived file
+        run: |
+          set -euo pipefail
+          v=$(tr -d '\r\n' < rdir/payload.txt)
+          echo "wrapped=$v" > rdir/derived.txt
+          w=$(cat rdir/derived.txt)
+          echo "wrapped_value=$w" >> "$GITHUB_OUTPUT"

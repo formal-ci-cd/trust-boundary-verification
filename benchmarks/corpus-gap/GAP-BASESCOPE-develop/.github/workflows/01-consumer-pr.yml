@@ -1,0 +1,27 @@
+# PR consumer（run0）。base scope 順位の実証: scenario JSON で base_branch を固定し、
+# base bucket 候補と default bucket 候補のどちらが復元されるかを marker file の
+# 存在（cat の file 存在要求）で判別する。content は信頼側なので旗は動かず、
+# 判別は aux probe（file 存在）で行う。
+name: GAP-BS Consumer PR
+on:
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: cdir
+          key: BS-K
+          version: BK1
+      - run: |
+          set -euo pipefail
+          a=$(cat cdir/from-develop.txt)
+          echo "a=$a" >> "$GITHUB_OUTPUT"
+      - run: |
+          set -euo pipefail
+          b=$(cat cdir/from-main.txt)
+          echo "b=$b" >> "$GITHUB_OUTPUT"

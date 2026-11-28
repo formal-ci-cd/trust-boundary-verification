@@ -1,0 +1,18 @@
+name: GAP-TAMPER Producer - PR artifact
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p pint
+          echo 'publish=false' > pint/payload.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GAPT-PAYLOAD
+          path: pint

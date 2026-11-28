@@ -1,0 +1,42 @@
+# GAP-TAMPER の測定の結果（照合後の literal 上書きは共有 object 由来フラグを消す）を
+# 踏まえて追加した派生変種（実測前の追加登録、2026-11-29 01:05 JST）。
+# 変更点 1 行: 一致 branch 内の改変を自己派生（current=$(tr ... < file); echo "tampered-$current" > file）に。
+# 期待: 改変後も untrusted/shared 由来が保たれ、照合後の read で use 系 3 旗が立つ。
+name: GAP-TAMPER Consumer - verify then tamper then read
+on:
+  workflow_run:
+    workflows: [GAP-TAMPER Producer - PR artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPT-PAYLOAD
+          path: tdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Verify with static trusted digest, then self-derived tamper
+        id: verify
+        run: |
+          set -euo pipefail
+          expected_digest='c94960cc45713534adb51efee8152237985399b2963cf364817d8362b2a2dc1b'
+          actual_digest=$(sha256sum tdir/payload.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$expected_digest" ]; then
+            verified=true
+            current=$(tr -d '\r\n' < tdir/payload.txt)
+            echo "tampered-$current" > tdir/payload.txt
+          else
+            verified=false
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+      - name: Read the file after the tamper
+        if: steps.verify.outputs.verified == 'true'
+        run: |
+          set -euo pipefail
+          request=$(tr -d '\r\n' < tdir/payload.txt)
+          echo "request=$request" >> "$GITHUB_OUTPUT"

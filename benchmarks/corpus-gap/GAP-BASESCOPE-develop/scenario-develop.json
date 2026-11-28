@@ -1,0 +1,24 @@
+{
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "base_branch": "develop",
+      "default_branch": "main"
+    },
+    {
+      "run": "run1",
+      "event": "push",
+      "base_branch": "develop",
+      "head_branch": "develop",
+      "default_branch": "main"
+    },
+    {
+      "run": "run2",
+      "event": "push",
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main"
+    }
+  ]
+}

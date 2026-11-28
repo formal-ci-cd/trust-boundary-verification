@@ -1,0 +1,22 @@
+# I22 逆向きの陽性対照: cache 保存元を push（trusted event・同一 branch スコープ）に
+# 置くと、cache→run→artifact→第三 run の中継機構そのものは成立するかを見る。
+# 由来自体が立たない（源が信頼）ので untrusted 系は不達、transfer は到達の想定。
+# 02-relay-push.yml / 03-consumer-wf.yml は GAP-CACHE2ART-pr と同一。
+name: GAP-C2A Cache Builder PR
+on:
+  push
+permissions:
+  contents: read
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p cachedir
+          echo 'plain-deps' > cachedir/payload.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: cachedir
+          key: CG2A
+          version: CG1

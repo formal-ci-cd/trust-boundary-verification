@@ -1,0 +1,20 @@
+# base branch（develop）への push 保存。PR consumer の base bucket（順位 1）に映る。
+name: GAP-BS Builder Develop
+on:
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p cachedir
+          echo 'deps-develop' > cachedir/from-develop.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: cachedir
+          key: BS-K
+          version: BK1

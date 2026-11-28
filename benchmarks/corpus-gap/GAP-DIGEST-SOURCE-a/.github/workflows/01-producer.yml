@@ -1,0 +1,16 @@
+name: GAP-DIGEST-SOURCE Producer - PR checkout artifact
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GAPDS-PAYLOAD
+          path: .research-artifact-input/payload.txt
+          if-no-files-found: error

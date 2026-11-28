@@ -1,0 +1,48 @@
+# I18 対照(b): 期待値 slot 自体が取得内容と同じ供給元（同じ run・同じ file 由来の
+# step output）から届く自己参照的照合。実測 digest と期待値が同一 VAR 由来なので
+# 一致が自己同一になり、不一致 branch が到達不能になることを aux probe で示す。
+# 注記: step output の跨 run 転送はモデル範囲外（GitHub 実在の機構でもない）ため、
+# 「PR 側が供給した期待値」は同一 run 内の PR 由来 file から計算された output で代表させる。
+name: GAP-DIGEST-SOURCE-b Consumer - self-referential expected digest
+on:
+  workflow_run:
+    workflows: [GAP-DIGEST-SOURCE Producer - PR checkout artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPDS-PAYLOAD
+          path: dsart
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Publish the expected digest from the artifact itself
+        id: pub
+        run: |
+          set -euo pipefail
+          d=$(sha256sum dsart/payload.txt | cut -d ' ' -f 1)
+          echo "digest=$d" >> "$GITHUB_OUTPUT"
+      - name: Compare against the artifact-derived expected value
+        id: verify
+        env:
+          EXPECTED: ${{ steps.pub.outputs.digest }}
+        run: |
+          set -euo pipefail
+          actual_digest=$(sha256sum dsart/payload.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$EXPECTED" ]; then
+            verified=true
+          else
+            verified=false
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+      - name: Use only when verified
+        if: steps.verify.outputs.verified == 'true'
+        run: |
+          set -euo pipefail
+          request=$(tr -d '\r\n' < dsart/payload.txt)
+          echo "request=$request" >> "$GITHUB_OUTPUT"

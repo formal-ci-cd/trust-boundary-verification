@@ -1,0 +1,26 @@
+# 同 YAML の 1 行反転: if 条件を 'stop' 比較にすると保存 step が発火せず object 不発。
+name: GAP-COND-SAVE
+on:
+  pull_request:
+    branches: [main]
+cache-mode: write
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - id: g
+        run: |
+          set -euo pipefail
+          mkdir -p poison
+          echo 'go' > poison/flag
+          echo 'evil-payload' > poison/data
+          FLAG=$(tr -d '\r\n' < poison/flag)
+          echo "gate=$FLAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.g.outputs.gate == 'stop'
+        with:
+          path: poison
+          key: COND-S
+          version: CS1

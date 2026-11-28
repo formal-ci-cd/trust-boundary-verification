@@ -1,0 +1,36 @@
+# taxonomy 未網羅③: needs 先行 job の失敗 → 後続 skip の連鎖。
+# gate job は exit 1 で確定的に失敗する。consume job（needs [gate]）は
+# needs_success（全 needs job の pc=done）が成立せず skipped になる。
+# 本対の compile は --operation-outcome true を付けない（成功固定を外す）。
+name: GAP-NF Reroute
+on:
+  workflow_run:
+    workflows: [GAP-NF Producer - PR artifact]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          echo begin
+          exit 1
+  consume:
+    needs: [gate]
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NF-PAYLOAD
+          path: pdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          p=$(tr -d '\r\n' < pdir/payload.txt)
+          echo "p=$p" >> "$GITHUB_OUTPUT"

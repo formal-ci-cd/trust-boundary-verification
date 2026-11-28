@@ -1,0 +1,20 @@
+# default branch（main）への push 保存。PR consumer の default bucket（順位 2）に映る。
+name: GAP-BS Builder Default
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p cachedir
+          echo 'deps-main' > cachedir/from-main.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: cachedir
+          key: BS-K
+          version: BK1

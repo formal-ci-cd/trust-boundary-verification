@@ -1,0 +1,22 @@
+# 公式 bypass（workflow レベル cache-mode: write）。既定の low-trust read-only では
+# PR event の保存が拒否されるため、未信頼 cache 保存を成立させる公式の開閉指定を使う。
+name: GAP-C2A Cache Builder PR
+on:
+  pull_request:
+    branches: [main]
+cache-mode: write
+permissions:
+  contents: read
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p cachedir
+          echo 'evil-deps' > cachedir/payload.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: cachedir
+          key: CG2A
+          version: CG1

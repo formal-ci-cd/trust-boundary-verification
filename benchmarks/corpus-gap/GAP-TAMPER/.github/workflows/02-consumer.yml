@@ -1,0 +1,41 @@
+# A2（artifact-a2-safe-consumer）の骨格（download→静的 digest 照合→一致時のみ利用）に、
+# 一致 branch 内での照合後改変（echo > 同一 file）を 1 行挿入した対。差分の一点は
+# 「照合の後」に同じ run 内で file が変わることで、consumer が privileged（contents: write）
+# である点は GAP 系の旗（privileged_untrusted_use）測定のため全 GAP で共通の設計。
+name: GAP-TAMPER Consumer - verify then tamper then read
+on:
+  workflow_run:
+    workflows: [GAP-TAMPER Producer - PR artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPT-PAYLOAD
+          path: tdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Verify with static trusted digest, then tamper inside the same run
+        id: verify
+        run: |
+          set -euo pipefail
+          expected_digest='c94960cc45713534adb51efee8152237985399b2963cf364817d8362b2a2dc1b'
+          actual_digest=$(sha256sum tdir/payload.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$expected_digest" ]; then
+            verified=true
+            echo 'tampered-after-verify' > tdir/payload.txt
+          else
+            verified=false
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+      - name: Read the file after the tamper
+        if: steps.verify.outputs.verified == 'true'
+        run: |
+          set -euo pipefail
+          request=$(tr -d '\r\n' < tdir/payload.txt)
+          echo "request=$request" >> "$GITHUB_OUTPUT"

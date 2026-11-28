@@ -1,0 +1,38 @@
+# I18 対照(a): 期待値は静的 literal（PR 側と無関係な独立した信頼済み入力）。
+# 照合には遮断力がある（不一致 branch が到達可能）ことを aux probe で示す。
+name: GAP-DIGEST-SOURCE-a Consumer - trusted expected digest
+on:
+  workflow_run:
+    workflows: [GAP-DIGEST-SOURCE Producer - PR checkout artifact]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPDS-PAYLOAD
+          path: dsart
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Compare artifact digest against a static trusted literal
+        id: verify
+        run: |
+          set -euo pipefail
+          expected_digest='c94960cc45713534adb51efee8152237985399b2963cf364817d8362b2a2dc1b'
+          actual_digest=$(sha256sum dsart/payload.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$expected_digest" ]; then
+            verified=true
+          else
+            verified=false
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+      - name: Use only when verified
+        if: steps.verify.outputs.verified == 'true'
+        run: |
+          set -euo pipefail
+          request=$(tr -d '\r\n' < dsart/payload.txt)
+          echo "request=$request" >> "$GITHUB_OUTPUT"

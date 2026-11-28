@@ -1,0 +1,22 @@
+name: GAP-C2A Final Consumer
+on:
+  workflow_run:
+    workflows: [GAP-C2A Relay Builder]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAP-C2A-RELAY
+          path: relay
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          q=$(cat relay/payload.txt)
+          echo "q=$q" >> "$GITHUB_OUTPUT"

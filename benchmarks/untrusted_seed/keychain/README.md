@@ -1,0 +1,108 @@
+# key 鎖補題（PR あり設定の untrusted latch 不達証明）
+
+シード補題（`benchmarks/untrusted_seed/README.md`）は PR を含まない設定にしか
+適用できなかった。ここでは PR を含む 2 構成（`ours-bmc-2119832` の probe モデル、
+2026-11-28 の k≤40 レーンで未決だった latch）へ、**鍵・可視性で場合分けした
+強化帰納不変条件**を当てて機械証明を試みた記録。
+
+実行環境: Mac Studio ローカルのみ。
+`/Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV -source <id>.keychain.nusmv.txt`
+（`go_bmc; bmc_pick_state -r; check_invar_bmc_inc -a zigzag -k 5`。判定行は
+`is true` / `is false`）。ログ: `outputs/rust/keychain/<id>.keychain.log`。
+
+## 手順
+
+1. `python3 gen_keychain.py` — probe モデルから CTLSPEC/INVARSPEC 行を除去し、
+   `DEFINE kc1..kcN / kc_aux` + INVARSPEC 3 本を末尾に追加した
+   `<id>.keychain.smv` と実行スクリプト `<id>.keychain.nusmv.txt` を生成。
+   - 1 本目 `INVARSPEC kc_aux;` … 補助鎖自身の閉包（診断）
+   - 2 本目 `INVARSPEC kc_aux & !latch…;` … 強化不変条件（**本証明**）
+   - 3 本目 `INVARSPEC kc_aux -> (!latch…);` … 仕様形の含意（2 本目が成立すれば
+     従って立つ。単独では k-帰納の仮題が aux の FALSE→TRUE 切替を許すため参考）
+2. 上記 NuSMV コマンドで実行。`is false` が出た場合はウィットネスが probe
+   モデル（具体モデルの HEAD 実測版）上の本物の経路なら**到達反例**として報告し、
+   不変条件の設計不足なら作り直す（上限 6 回/構成）。
+
+## oss-analytics-agent-full（未決 3: untrusted_transfer / privileged_untrusted_download / possible_privileged_untrusted_use）
+
+鍵鎖（読み方: 各 aux は FALSE を主張する不変条件。右矢印は「次段の TRUE 源が
+前段で消える」連結点）:
+
+- `event_r4` の値域が `{push}` のみ（モデル VAR 28 行目）→ j8/j9/j10 出現の
+  `event_r4 = pull_request` はすべて定数 FALSE に折りたたまれる。
+- **kc1 `!file_j8_untrusted`**: TRUE 源は (a) checkout 腕 `(checkout_file_j8 & event_r4=PR)` = 定数 FALSE、(b) create 腕 `event_r4=PR ∨ opaque(自分)` = 仮題で FALSE。単独で帰納的。
+- **kc2 `!object_1_untrusted`**: save 腕（j8 s8）の右辺 `(event_r4=PR ∨ file_j8_untrusted)` が kc1 で FALSE。単独では帰納的でなく、kc1 と束にして閉じる。
+- **kc3/kc4 `!file_j9/j10_untrusted`**: restore 腕の右辺が `object_1_untrusted`（kc2 で消える）、checkout 腕は `event_r4=PR` 定数 FALSE、create は opaque 自己参照。
+- **kc5 `!file_j7_shared`**: shared の TRUE 源は create 腕の opaque 自己参照のみ（restore 腕なし）。j7 の taint（`file_j7_untrusted`）自体は `event_r3=PR` で立ちうるが、possible 腕は `untrusted & shared` の積を要求するため shared 側で止まる。
+- latch: `untrusted_transfer`/`privileged_untrusted_download` の腕は `object_1 & choice=2 & … & object_1_untrusted`（kc2）、`possible_privileged_untrusted_use` の生存腕は j7（kc5）・j8/j9/j10（kc1/3/4 の untrusted 積）で消える。他腕は `… & FALSE` の死腕。
+
+### 結果
+
+（判定順: P1=`kc_aux`、P2=`kc_aux & !latch群`＝本証明、P3=含意形。
+NuSMV 2.7.0 ローカル、所要 1 秒。ログ 37/39 行目が P1/P2 の `is true`。
+NuSMV 自身も `WARNING: single-value variable 'event_r4' has been stored as a
+constant` で定数化を確認。）
+
+| latch | 判定 | 根拠 |
+|---|---|---|
+| untrusted_transfer | **不達証明**（k≤5 zigzag） | `outputs/rust/keychain/oss-analytics-agent-full.keychain.log` P2 `is true`（39 行） |
+| privileged_untrusted_download | **不達証明**（同上） | 同上 |
+| possible_privileged_untrusted_use | **不達証明**（同上） | 同上 |
+
+参考: P1（補助鎖のみ）も `is true`。P3（含意形の単独 k-帰納）は bound 5 まで
+判定なし（反例なし。P2 が成立するので含意としての命題自体は導出済み。
+P3 が独立に閉じないのは k-帰納仮題が aux の FALSE→TRUE 切替を許す既定の弱点）。
+
+## NEG-matrix-keymismatch（未決 1: possible_privileged_untrusted_use）
+
+イベント域（モデル VAR 30–32 行目、NuSMV も `event_r0`/`event_r1` の定数化
+WARNING を出す）: `event_r0={pull_request}`、`event_r1={workflow_run}`、
+`event_r2={push, workflow_dispatch}` — **privileged 側の run r2（行列 job
+j2..j9）は PR を取りえない**。
+
+鍵鎖（probe モデルで確認した事実）:
+
+1. taint の種は実在する: j0（run r0、常に PR）の Library ファイルは
+   create 腕 `event_r0=PR` で untrusted 化し、artifact save で
+   `object_0_untrusted` へ伝わる。j1（run r1）の download は
+   `event_r1=workflow_run` ゲート（定数 TRUE）で成立しうる。
+2. **key mismatch で喉が詰まる**: j1 の cache save（`object_1`）のゲートは
+   `(case event_r1=PR: pr-scope-run1; TRUE: base_branch_r1; esac) !=
+   default_branch_r1`（モデル 1588 行目）。モデル 404 行目の
+   `INIT event_r1 = workflow_run -> base_branch_r1 = default_branch_r1` が
+   `event_r1` の値域 `{workflow_run}` と合わせて常に発火するので、この比較は
+   定数 FALSE、`object_1` は保存されない。PR 由来の保存物が r2 の restore
+   候補フィルタへ入る経路はここで消える。
+3. r2 自身の job（j2..j9）の taint ファイル TRUE 源は
+   `event_r2=PR` ゲート（定数 FALSE）と opaque 自己参照のみで untrusted も立たず、
+   latch が要求する積の `*_shared`（j2..j7 build+Library、j8/j9 build の 14 変数）は
+   TRUE 源が同一 job の shared を要求する自己参照チェーンのみ（checkout→FALSE、
+   remove→FALSE、初期 FALSE）。この 14 変数の束（kc1..kc14）で帰納が閉じる。
+   （念のため: cache restore の書き込み先は `cache_hit` 旗のみで
+   taint ファイルへの restore 腕は probe モデルに存在しない。run 跨ぎ自己循環は
+   models 不追跡 = docs/verification-scope.md 限界 6。）
+4. latch の j0 腕は権限ゲートが定数 FALSE の死腕、j1 の復元ファイルは
+   latch 腕に現れない。よって生存腕はすべて kc_aux で消える。
+
+### 結果
+
+| latch | 判定 | 根拠 |
+|---|---|---|
+| possible_privileged_untrusted_use | **不達証明**（k≤5 zigzag、1 秒） | `outputs/rust/keychain/NEG-matrix-keymismatch.keychain.log` P2 `is true`（37 行目）。P1 も `is true`。P3 含意形は bound 5 まで判定なし（反例なし。agent-full と同じ弱点。P2 から従う） |
+
+## 試行記録
+
+- 反復 1（両構成）: 上記 aux で生成・実行。**両構成で反例なし・P1/P2 とも
+  `is true`（zigzag、k≤5、各 1 秒、2026-11-28 Mac Studio ローカル）**。
+  再試行なしで確定。
+- 生成物の来歴: `gen_keychain.py` が probe モデルから CTLSPEC/INVARSPEC 行を
+  除去して末尾へ DEFINE+INVARSPEC 3 本を追加（`diff` で末尾ブロック置換のみを
+  確認）。probe モデル sha256 先頭 16 桁:
+  `oss-analytics-agent-full.probe.smv = e0de83719fc3d110…`、
+  `NEG-matrix-keymismatch.probe.smv = 97b982aff35a3ea2…`。
+- check.py v2/v3 の `unseeded_true_sources` は両構成で空（PR ゲートなし
+  TRUE 源なし、`unknown_arms` も空）で、場合分けの追加ヒントは出なかった。
+- 含意: 2119832 世代の k≤40 未決 6 ペアのうち、本タスク対象の
+  agent-full 3 項目と NEG-matrix-keymismatch 1 項目が
+  **機械検証付き不達証明**に格上げ。docs/verification-scope.md の未決リストは
+  読取専用のため本 README が記録（親判断で本文へ反映可）。

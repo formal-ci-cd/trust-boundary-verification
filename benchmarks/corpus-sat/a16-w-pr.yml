@@ -1,0 +1,12 @@
+# 反例 A.16（付録 G7 A.5）の保存側 w_pr。PR 起動。~/.npm 以下を書いて key build-x で保存。
+name: w_pr
+on:
+  pull_request:
+jobs:
+  build:
+    steps:
+      - run: echo x > ~/.npm/pkg        # Write 行（n_untrusted := influence = TRUE）
+      - uses: actions/cache/save@v4     # job 内に restore 行なし
+        with:
+          path: ~/.npm
+          key: build-x

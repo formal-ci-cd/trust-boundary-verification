@@ -12,3 +12,6 @@ tmp-sweep/
 tmp-v4/
 target-mx
 target-e7811c5
+
+# local CARGO_HOME for sandboxed builds
+.dsh-cargo-home/

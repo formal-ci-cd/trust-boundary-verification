@@ -3,6 +3,7 @@
 //! 入力はModelInputと部分条件，出力はSMV文字列とmanifestであり，検証プロセスは起動しない．
 //! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
 mod programs;
+mod saturation;
 mod snapshots;
 use crate::{
     cache,
@@ -42,6 +43,13 @@ pub struct SharedObject {
     // combined Cacheの保存を通常step終了と分離し，post hookで実行するかを示す．
     pub post: bool,
     pub include_hidden_files: bool,
+    // --saturation で登録した restore 点飽和代表 object。
+    // false（宣言 object と OFF 時全 object）のときは field を出力せず、map.json を現状とバイト同一に保つ。
+    #[serde(skip_serializing_if = "is_false")]
+    pub saturation_rep: bool,
+}
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct MemberSnapshot {
@@ -877,6 +885,7 @@ impl Compiler {
             );
         }
         self.prepare_members();
+        self.register_saturation_reps();
         self.prepare_contents();
         // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．
         Ok(())
@@ -927,21 +936,10 @@ impl Compiler {
             self.ts
                 .defines
                 .insert(format!("{id}_version"), format!("version_j{j}_s{s}"));
-            let count = self
-                .input
-                .jobs
-                .iter()
-                .flat_map(|j| j.steps.iter())
-                .filter(|s| {
-                    s.operations
-                        .iter()
-                        .any(|op| matches!(op, Operation::Cache { save: true, .. }))
-                })
-                .count();
             self.ts.declare(
                 &format!("{id}_epoch"),
                 "VAR",
-                &format!("0..{count}"),
+                &format!("0..{}", self.cache_epoch_domain()),
                 Some("0"),
                 "Cache保存時刻",
             );
@@ -964,7 +962,22 @@ impl Compiler {
                     }
                 )
             }),
+            saturation_rep: false,
         });
+    }
+    /// epoch 宣言域の上限: Cache save 操作を宣言する step 数。操作ベースであり
+    /// 飽和代表 object の登録数に依存しない（定義A.19の4 C4の前提）。
+    fn cache_epoch_domain(&self) -> usize {
+        self.input
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .filter(|s| {
+                s.operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::Cache { save: true, .. }))
+            })
+            .count()
     }
     /// 同じjobの同じ未知式を共有Booleanとして保持し，未対応診断を付ける．
     fn unknown(&mut self, j: usize, raw: &str) -> String {
@@ -1808,7 +1821,8 @@ impl Compiler {
         // 同じstepのキー候補は排他的なので，保存時刻の上限はstepの数で足りる．
         self.objects
             .iter()
-            .filter(|o| o.cache)
+            // C4(b): 飽和代表は cache_clock を消費させず，宣言保存のみの上限と一致させる．
+            .filter(|o| o.cache && !o.saturation_rep)
             .map(|o| (o.job, o.step))
             .collect::<BTreeSet<_>>()
             .len()
@@ -1844,7 +1858,14 @@ impl Compiler {
             let collisions = or(self
                 .objects
                 .iter()
-                .filter(|other| other.cache && other.id != obj.id && other.name == obj.name)
+                // C5 変種(i)（定義A.19の2）: 衝突ゲートの範囲は宣言 object のみ．
+                // 飽和代表を除外して併存を許し，A2 非上書きは宣言 object 間の対のみ保持する．
+                .filter(|other| {
+                    other.cache
+                        && !other.saturation_rep
+                        && other.id != obj.id
+                        && other.name == obj.name
+                })
                 .map(|other| {
                     and([
                         other.id.clone(),
@@ -2380,6 +2401,12 @@ impl Compiler {
             .iter()
             .filter(|(obj, _)| obj.name == key)
             .map(|(_, g)| g.clone()));
+        // 定義A.21 変種(i)⁺: armed の消費箇所だけ exact を宣言 object 制限の exact^dec で読む．
+        // 表示値 cache_hit と他の exact 消費は full exact のまま．代表がないときは exact と同式．
+        let exact_dec = or(eligible
+            .iter()
+            .filter(|(obj, _)| obj.name == key && !obj.saturation_rep)
+            .map(|(_, g)| g.clone()));
         if restore {
             // missは空文字，prefix hitはfalse，主key完全一致はtrueとして後続ifから参照する．
             let value = format!(
@@ -2417,14 +2444,19 @@ impl Compiler {
         if save {
             for obj in objects
                 .iter()
-                .filter(|o| o.cache && o.job == j && o.step == s && o.name == key)
+                // C4(a): 飽和代表を post hook の object フィルタから除外する．
+                // 入れると代表へ armed 配線（2425–2428相当）や save 呼び出しが生える．
+                .filter(|o| {
+                    o.cache && !o.saturation_rep && o.job == j && o.step == s && o.name == key
+                })
             {
                 // main stepでは保存を実行せず，post-saveしてよい条件だけを記録する．
                 if restore {
                     // combined Actionはexact hit時に同じkeyをpost-saveし直さない．
+                    // guard の exact は定義A.21により exact^dec（宣言 object 制限）で読む．
                     self.ts.latch(
                         &format!("{}_armed", obj.id),
-                        and([success.into(), not(&exact)]),
+                        and([success.into(), not(&exact_dec)]),
                     );
                 } else {
                     self.save(obj, success.into());

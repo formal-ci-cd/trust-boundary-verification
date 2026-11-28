@@ -2988,3 +2988,256 @@ fn upload_with_resolved_empty_name_is_rejected_not_phantom() {
         .collect();
     assert_eq!(empty.len(), 1);
 }
+
+// —— restore点飽和モデル（--saturation opt-in）———————————————————————————————
+// 本文定義9.6（C1′〜C5）と付録G7 定義A.19・A.21（変種(i)⁺）の実装検査。
+// デフォルトOFFの出力がHEAD 1db682a（--saturation 導入前）とバイト同一であることも
+// digestで固定する（タスク要件: OFFの生成SMV/map.jsonは現状と同一）。
+mod saturation {
+    use super::*;
+    use sha2::{Digest, Sha256};
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+    };
+    pub(super) fn fixture_yaml(rel: &str) -> PathBuf {
+        // digest固定の比較対象は HEAD 1db682a の CLIを package root から相対pathで
+        // 実行した実測出力なので、path表記も同じ相対表現で揃える。
+        PathBuf::from("benchmarks/corpus-sat").join(rel)
+    }
+    fn sha256_hex(text: &str) -> String {
+        let mut hasher = Sha256::new();
+        hasher.update(text.as_bytes());
+        hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+    fn sat_restrictions() -> Restrictions {
+        Restrictions {
+            saturation: true,
+            ..Default::default()
+        }
+    }
+    /// ASSIGN内の single update block（case〜esac）を切り出す構造検査補助。
+    pub(super) fn update_block<'a>(smv: &'a str, start: &str) -> &'a str {
+        let begin = smv.find(start).unwrap_or_else(|| panic!("blockなし: {start}"));
+        let end = smv[begin..].find("esac;").unwrap_or_else(|| panic!("esacなし: {start}"))
+            + begin
+            + 5;
+        &smv[begin..end]
+    }
+    /// NuSMVへの read_model 相互運用（tests/ の既存慣習どおり NuSMV 依存の shell 実行）。
+    /// flatten_hierarchy + build_flat_model までで止め，状態空間探索（go）は行わない。
+    /// 失敗時（parse error等）は NuSMV が "A model must be read before" を出す。
+    fn nusmv_read_model(f: &Fixture, smv: &str) {
+        let model = f.put("saturation.smv", smv);
+        let mut child = Command::new("NuSMV")
+            .arg("-int")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("NuSMV起動失敗");
+        {
+            let stdin = child.stdin.as_mut().unwrap();
+            write!(
+                stdin,
+                "read_model -i \"{}\"\nflatten_hierarchy\nbuild_flat_model\nquit\n",
+                model.display()
+            )
+            .unwrap();
+        }
+        let out = child.wait_with_output().unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        for bad in [
+            "cannot open input file",
+            "A model must be read before",
+            "syntax error",
+            "Aborting batch mode",
+        ] {
+            assert!(!text.contains(bad), "read_model失敗 ({bad}):\n{text}");
+        }
+    }
+    #[test]
+    fn saturation_default_off_is_byte_identical_to_pre_saturation_head() {
+        // digestは HEAD 1db682a（--saturation 導入前）のコンパイラ実測出力から採った。
+        // 現状のデフォルト（saturation=false）出力が SMV・map.json 双方で同一であること。
+        let corpus = PathBuf::from(
+            "benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml",
+        );
+        let cases = [
+            (
+                vec![fixture_yaml("a16-w-pr.yml"), fixture_yaml("a16-w-consume.yml")],
+                "1b37cb4c7426230aac0ba6c2fa875d751ac27f5d69f7ee7230ba67bf1ae9f21d",
+                "e01b87671a5c4fce6190ab11c2f84497abb6fd389c94182515cf9e93aefb12a3",
+            ),
+            (
+                vec![fixture_yaml("a20-combined.yml")],
+                "43b755f0c20a1299e094c5719bb5f009197a5dd93d963755c5c6492e1ce736c5",
+                "d1105d3eace76ef0cf5e29f896805f75b257f740cb1dcd829a8ae6586d589071",
+            ),
+            (
+                vec![corpus],
+                "188f74eaa340119e7ccb734539f491bb0926359fa0d5f4ba57156c6c5dca39b6",
+                "e4ed0bbdfe5dd91d06a1779047ebd6fc2611ec6eee43c2a855570fdddcadd67f",
+            ),
+        ];
+        for (inputs, smv_digest, map_digest) in cases {
+            let compiled = compiler::compile(
+                parser::parse_workflows(&inputs).unwrap(),
+                Restrictions::default(),
+            )
+            .unwrap();
+            assert_eq!(sha256_hex(&compiled.smv), smv_digest, "SMVが変化");
+            let map = String::from_utf8(serde_json::to_vec_pretty(&compiled.manifest).unwrap())
+                .unwrap();
+            assert_eq!(sha256_hex(&map), map_digest, "map.jsonが変化");
+        }
+    }
+    #[test]
+    fn a16_saturation_collision_gate_reads_declared_only() {
+        let f = Fixture::new();
+        let inputs = vec![fixture_yaml("a16-w-pr.yml"), fixture_yaml("a16-w-consume.yml")];
+        // --saturation なし: 代表は存在しない（map.json に saturation_rep field 自体出ない）。
+        let off = compiler::compile(
+            parser::parse_workflows(&inputs).unwrap(),
+            Restrictions::default(),
+        )
+        .unwrap();
+        assert!(off.manifest.objects.iter().all(|o| !o.saturation_rep));
+        assert!(!serde_json::to_string(&off.manifest).unwrap().contains("saturation_rep"));
+        // --saturation: (σ, pt) 1組 = |SaveSig| 1 × restore点数 1 の代表を登録。
+        let (c, r) = f.check(&inputs, sat_restrictions());
+        let reps: Vec<_> = c.manifest.objects.iter().filter(|o| o.saturation_rep).collect();
+        assert_eq!(reps.len(), 1);
+        assert_eq!(reps[0].name, "build-x");
+        assert_eq!((reps[0].job, reps[0].step, reps[0].post), (0, 1, false));
+        // C1′: id 初期 TRUE（初期在庫），version DEFINE は宣言操作 (j0,s1) の記号へ字面同一。
+        assert!(c.smv.contains("init(object_1) := TRUE;"));
+        assert!(c.smv.contains("object_1_version := version_j0_s1;"));
+        // C5 変種(i): 宣言 save の衝突 disjunction は宣言 object のみ範囲 → 空式 FALSE。
+        // 反例A.16の壊れ（代表 build-x が同一 name/scope/version で衝突し保存を永久遮断）が出ないこと。
+        let save = update_block(&c.smv, "next(object_0) := case");
+        assert!(save.contains("& !(FALSE) & cache_clock < 1"));
+        assert!(!save.contains("object_1"));
+        // 代表は r2 の restore 候補として配線される（候補フィルタ通過，choice index 2）。
+        assert!(c.smv.contains("object_1 & choice_j1_s0 = 2"));
+        // 終端-to-終端: 飽和側で宣言 save が発火し untrusted_saved 到達（A.16 の健全性穴が閉じる）。
+        assert!(!property(&r, "untrusted_saved"));
+        nusmv_read_model(&f, &c.smv);
+    }
+    #[test]
+    fn a20_saturation_armed_reads_declared_only_exact() {
+        let f = Fixture::new();
+        let inputs = vec![fixture_yaml("a20-combined.yml")];
+        let (c, r) = f.check(&inputs, sat_restrictions());
+        let reps: Vec<_> = c.manifest.objects.iter().filter(|o| o.saturation_rep).collect();
+        assert_eq!(reps.len(), 1);
+        // C2′: 同一 run（宣言 run 0），配置先 restore 手順 (0,1) より前 step，post=false。
+        assert_eq!(reps[0].name, "build-c");
+        assert_eq!((reps[0].job, reps[0].step, reps[0].post), (0, 0, false));
+        assert!(c.smv.contains("init(object_1) := TRUE;"));
+        assert!(c.smv.contains("object_1_version := version_j0_s1;"));
+        // C4(a): 代表へ armed 配線は生えない。
+        assert!(!c.smv.contains("object_1_armed"));
+        // 定義A.21: armed latch の guard は exact^dec（宣言 object 制限）を読む。
+        // 候補は代表だけなので full exact なら guard は恒久 FALSE（反例A.20），
+        // exact^dec は空 disjunction FALSE で armed は step 成功で発火する。
+        let armed = update_block(&c.smv, "next(object_0_armed) := case");
+        assert!(armed.contains("!(FALSE)"));
+        assert!(!armed.contains("object_1"));
+        // 表示値 cache_hit は full exact（代表を含む）のまま（A.21 末尾）。
+        let hit = update_block(&c.smv, "next(cache_hit_j0_s1) := case");
+        assert!(hit.contains("object_1"));
+        // post-save の保存遷移は armed を guard に読む（代表自身の save 遷移ではない）。
+        let epoch = update_block(&c.smv, "next(object_0_epoch) := case");
+        assert!(epoch.contains("object_0_armed"));
+        // 終端-to-終端: exact hit 下でも post-save が発火し untrusted_saved 到達（A.20 閉）。
+        assert!(!property(&r, "untrusted_saved"));
+        nusmv_read_model(&f, &c.smv);
+    }
+    #[test]
+    fn corpus_oss_unity_windows_saturation_registration() {
+        let inputs = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml")];
+        let off = compiler::compile(
+            parser::parse_workflows(&inputs).unwrap(),
+            Restrictions::default(),
+        )
+        .unwrap();
+        let sat = compiler::compile(
+            parser::parse_workflows(&inputs).unwrap(),
+            sat_restrictions(),
+        )
+        .unwrap();
+        // (i) 代表数 = |SaveSig| × restore点数（宣言 cache 保存 object から静的解決済み署名のみ）。
+        let declared: Vec<_> = sat
+            .manifest
+            .objects
+            .iter()
+            .filter(|o| o.cache && !o.saturation_rep)
+            .collect();
+        let signatures: std::collections::BTreeSet<(usize, String, String)> = declared
+            .iter()
+            .map(|o| {
+                (
+                    sat.manifest.ir.jobs[o.job].run,
+                    o.name.clone(),
+                    format!("version_j{}_s{}", o.job, o.step),
+                )
+            })
+            .collect();
+        let points = sat
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .flat_map(|s| s.operations.iter())
+            .filter(|op| matches!(op, workflow_smv::ir::Operation::Cache { restore: true, .. }))
+            .count();
+        let reps: Vec<_> = sat
+            .manifest
+            .objects
+            .iter()
+            .filter(|o| o.saturation_rep)
+            .collect();
+        assert_eq!(reps.len(), signatures.len() * points);
+        assert!(!reps.is_empty());
+        // 代表 id は全て初期 TRUE（初期在庫），post=false。
+        for rep in &reps {
+            assert!(sat.smv.contains(&format!("init({}) := TRUE;", rep.id)));
+            assert!(!rep.post);
+        }
+        // (ii) cache_clock 宣言幅と宣言 object の epoch 域は不変（cache_save_count は宣言のみ）。
+        let clock = |smv: &str| -> Vec<String> {
+            smv.lines()
+                .map(str::trim)
+                .filter(|l| l.starts_with("cache_clock : 0.."))
+                .map(str::to_owned)
+                .collect()
+        };
+        assert_eq!(clock(&off.smv), clock(&sat.smv));
+        let epoch = |smv: &str, id: &str| -> String {
+            smv.lines()
+                .map(str::trim)
+                .find(|l| l.starts_with(&format!("{id}_epoch : ")))
+                .unwrap_or_else(|| panic!("epoch宣言なし: {id}"))
+                .to_owned()
+        };
+        for obj in off.manifest.objects.iter().filter(|o| o.cache) {
+            assert_eq!(epoch(&off.smv, &obj.id), epoch(&sat.smv, &obj.id));
+        }
+        // OFF の map.json には saturation_rep field 自体が現れない。
+        assert!(!serde_json::to_string(&off.manifest).unwrap().contains("saturation_rep"));
+        // (iii) NuSMV パーサ互換: read_model + flatten（外部状態探索は行わない）。
+        let f = Fixture::new();
+        nusmv_read_model(&f, &sat.smv);
+    }
+}

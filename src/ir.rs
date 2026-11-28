@@ -188,6 +188,10 @@ pub struct Restrictions {
     /// 過去事例と現行modeの規則を混ぜないため，政策版を明示的に保持する．
     pub cache_policy: Option<String>,
     #[serde(default)]
+    /// restore点飽和モデル M_sat^{pt,(i)⁺}(W) の生成を有効化するオプトイン．
+    /// false（既定）では飽和代表を1つも登録せず，生成SMVとmap.jsonは現状と同一．
+    pub saturation: bool,
+    #[serde(default)]
     pub files: Vec<FileRestriction>,
 }
 

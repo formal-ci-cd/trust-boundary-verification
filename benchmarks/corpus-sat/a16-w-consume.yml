@@ -1,0 +1,12 @@
+# 反例 A.16 の restore 側 w_consume。restore 点 r2（build-x は r2 で静的に match 可能）。
+name: w_consume
+on:
+  push:
+    branches: [main]
+jobs:
+  read:
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.npm
+          key: build-x

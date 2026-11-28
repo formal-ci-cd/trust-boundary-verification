@@ -1,0 +1,13 @@
+# 反例 A.20（付録 G7 A.6）w_comb。単一 job、step 0 が Write 行、step 1 が
+# combined（actions/cache@v4。restore + post-save 登録）。pt = step 1 の restore 手順。
+name: w_comb
+on:
+  pull_request:
+jobs:
+  build:
+    steps:
+      - run: echo x > ~/.npm/pkg        # Write 行（n_untrusted := influence = TRUE）
+      - uses: actions/cache@v4          # combined（restore + post-save）
+        with:
+          path: ~/.npm
+          key: build-c

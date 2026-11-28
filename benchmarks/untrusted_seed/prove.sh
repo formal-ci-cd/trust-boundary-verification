@@ -36,8 +36,9 @@ PYEOF
   t0=$SECONDS
   timeout -k 5 600 NuSMV -source "$OUT/$id.nusmv.txt" > "$OUT/$id.prove.log" 2>&1
   rc=$?
-  verdict=$(grep -cE "holds" "$OUT/$id.prove.log")
-  viol=$(grep -cE "No property violated|property .{0,80}is false|counterexample" "$OUT/$id.prove.log" || true)
-  echo "PROVE $id rc=$rc holds=$viol elapsed=$((SECONDS-t0))s"
+  # zigzag の invariant 判定行は "-- invariant ... is true/false"（"holds" は出ない）。
+  verdict=$(grep -cE "is true" "$OUT/$id.prove.log" || true)
+  viol=$(grep -cE "is false|counterexample" "$OUT/$id.prove.log" || true)
+  echo "PROVE $id rc=$rc true=$verdict false=$viol elapsed=$((SECONDS-t0))s"
 done
 echo ALL-FINISHED

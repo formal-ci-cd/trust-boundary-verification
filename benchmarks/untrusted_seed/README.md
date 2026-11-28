@@ -41,6 +41,11 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
   2026-11-28 以降の運用は **Mac Studio ローカルのみ**:
   `/Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV -source <id>.nusmv-local.txt`
   （32 GB・Docker 不要。ローカル 2.7.0 でも 6/6 成立、最大 4 秒）
+- **checker v2 の拡張リストでの再証明（2026-11-28 午後）**: check.py v2 は
+  変数系を拡げ（75/40/40/10/10/51、case なし direct stutter の latch 追加）、
+  その完全な不変リストでも再証明済み（`<id>.seedinv-v2.smv` →
+  `<id>.prove-v2.log`、NuSMV 2.7.0 ローカル、6/6 `is true`、最長 3 秒）。
+  ログと不変リストの対応は v2 で完全
 
 ## 意味
 
@@ -62,3 +67,12 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
   シードなし判定の最終保証は prove.sh の k-induction 側
 - `NEG-scope-pr-direct` の違反 2 件はいずれも PR あり設定側（補題不适用）で、
   片方は条件が定数 FALSE の死腕、片方は `shell_expr_3` の DEFINE 参照
+- `check.py` は補助の構文検査（出力の `checker_version` 参照）で、判定の根拠は
+  NuSMV ログ（`prove.sh` の k-induction `is true` 決着）側にある
+- checker v2（2026-11-28）から case なし直接更新 `next(var) := <式>;` も走査し、
+  解析できない更新形は黙って無視せず `unknown_arms`（UNKNOWN）に記録する。
+  `unknown_arms` が非空でより強い安全側結論（PR あり / 違反あり）も無い場合、
+  結論は「不定」となり「不達」を主張しない（fail-safe）。また direct 更新しか
+  持たなかった latch（`untrusted_use` 等）が family に入るため、v2 で再実行すると
+  上記の系変数カウントは +2〜4 増えるが判定（seeded / 結論）は不変。
+  回帰テスト: `bash check_selftest.sh`

@@ -3,6 +3,10 @@
 # 1 本の INVARSPEC として k-induction (zigzag) で証明する。
 # check.py が書き出した <probe>.smv.invariant.txt を入力に使う。
 # 使い方: docker compose run --rm -T --no-deps dev bash -c 'cd /repo && bash benchmarks/untrusted_seed/prove.sh'
+# 代替（Docker なしの Mac ローカル、2026-11-28 からの運用）:
+#   seedinv 生成だけローカル python で行い、
+#   /Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV -source <id>.nusmv-local.txt
+#   を直接実行（結果は dev イメージ 2.6.0 と同一判定・6/6 成立）。
 set -uo pipefail
 cd /repo
 OUT=/repo/outputs/rust/seed-lemma

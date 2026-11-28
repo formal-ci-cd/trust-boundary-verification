@@ -36,10 +36,11 @@ unity 系（push / workflow_dispatch 起動のみ）で `untrusted_saved` と
   `POS-matrix-reroute`、`NEG-matrix-keymismatch`、`POS-reroute-unity`、
   `NEG-reroute-keymismatch`、`NEG-scope-pr-direct`
 - k-induction 証明結果: **6 構成すべてで `!(∨fam)` が成立**（zigzag、k≤3、
-  2–7 秒／16g 上限、2026-11-28）。ログは `outputs/rust/seed-lemma/<id>.prove.log`
-  （local の Docker が停止中のため remote `tbv-rust-dev:local` で実行。
-  手順は同上、`prove.sh` の NuSMV 起動部を `docker run --rm -v /mnt/1ssd/ito/tbv:/work`
-  系に読み替え）
+  2–7 秒、2026-11-28）。ログ `outputs/rust/seed-lemma/<id>.prove.log`（NuSMV
+  2.6.0・remote）と `<id>.prove-local27.log`（ローカル再走）。
+  2026-11-28 以降の運用は **Mac Studio ローカルのみ**:
+  `/Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV -source <id>.nusmv-local.txt`
+  （32 GB・Docker 不要。ローカル 2.7.0 でも 6/6 成立、最大 4 秒）
 
 ## 意味
 

@@ -1,6 +1,10 @@
 # Zizmor・CodeQL・本検証器 の検出比較
 
-> 注: 本検証器列は 2026-11-27 の HEAD（8321fa5 世代）実測。CTL 600 秒レーン（`outputs/rust/ours-head/`）の不決分を BMC fallback（`outputs/rust/unity-bmc/`）で補完した値で、corpus 12 構成は 2119832 世代 BMC レーンで再計測し判定・反例 k 値とも完全一致（`outputs/rust/ours-bmc-2119832/compare-table.md`）。JSON 自体の来歴（バイナリ・モデル・入力のハッシュ）は 2026-11-28 以降の新規実行から記録（`benchmarks/run_ours.sh` の provenance）。旧 19 件は `provenance_legacy.tsv` で git rev 同定 2 件・残りは unknown（変異構成の JSON はレーン対応の記録なし）。CTL 深掘りレーンは 2026-11-28 にクローズ（k 拡張・エンジン差の 4 試行すべて判定ゼロ、`outputs/rust/k120-2119832/README.md`）。リモート実行は退役済みで、以後 Mac Studio ローカルのみ。
+> 注: 本検証器列は保存済みの結果を集計した。CTL 600 秒レーン（`outputs/rust/ours-head/`）の未決分には BMC の結果（`outputs/rust/unity-bmc/` 等）を併記した。corpus 12 構成は 2119832 世代 BMC レーンで再計測し判定・反例 k 値とも完全一致（`outputs/rust/ours-bmc-2119832/compare-table.md`）。JSON 自体の来歴（バイナリ・モデル・入力のハッシュ）は 2026-11-28 以降の新規実行から記録（`benchmarks/run_ours.sh` の provenance）。旧19件のモデルハッシュはすべて不明。Gitリビジョンは2件を同定し、残り17件は不明（`provenance_legacy.tsv`）。CTL 深掘りレーンは 2026-11-28 にクローズ（k 拡張・エンジン差の 4 試行すべて判定ゼロ、`outputs/rust/k120-2119832/README.md`）。リモート実行は退役済みで、以後 Mac Studio ローカルのみ。
+
+> **未信頼な由来の不達を確認した追加検査**　`BASE-publish-alone`、`BASE-unity-mac`、`NEG-trusted-source`、`oss-analytics-agent`、`oss-unity-mac`、`oss-unity-windows` の6構成で、保存・転送・取得・利用に関する未信頼由来の6つの履歴変数がいずれも立たないことをNuSMV 2.7.0で確認した。各構成の保存済みモデルに、これらの履歴変数と関連する由来変数が常に偽という不変条件を置き、深さ3以下の帰納検査で6件すべてが `is true` だった。元の比較表の判定・件数は各測定時点の値で、ここに追加検査を記録する。通常の保存・取得の到達性や、実環境での安全性はこの不変条件の対象外。手順は [シード補題の評価記録](../untrusted_seed/README.md)、保存済みモデルとログは `outputs/rust/seed-lemma/<id>.seedinv-v2.smv` と `<id>.prove-v2.log` を参照。
+>
+> **未決として残した結果**　`oss-analytics-agent-full` の3性質、`POS-matrix-reroute` の2性質、`NEG-matrix-keymismatch` の1性質は未決として報告する。これらについては有界探索で具体モデルの反例も不達証明も得られていない。飽和モデル側で得た反例は、具体モデル側の到達を確定しない。内訳と探索条件は [検証範囲と限界](../../docs/verification-scope.md) を参照。
 
 | 構成 | 本検証器 | Zizmor | CodeQL |
 |---|---|---|---|

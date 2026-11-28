@@ -1,0 +1,441 @@
+-- Rust YAML-to-SMV: finite official shared-state model
+MODULE main
+CONSTANTS v, v5f5f756e726570726573656e7465645f636f6e74656e745f5f, v61616161616161616161616161616161616161616161616161616161616161616161616161616161, v63616e63656c6c6564, v6661696c757265, v66616c7365, v6d61696e, v6d61696e0a, v70656e64696e67, v7075626c6973683d66616c7365, v7075626c6973683d66616c73650a, v7075626c6973683d74727565, v7075626c6973683d747275650a, v736b6970706564, v73756363657373, v74727565, v756e74727573746564, v756e747275737465640a;
+FROZENVAR
+  activity_r0 : {v6f70656e6564, v72656f70656e6564, v73796e6368726f6e697a65};
+  activity_r1 : {v636f6d706c65746564};
+  activity_r2 : {v6e6f6e65};
+  base_branch_r0 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  base_branch_r1 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  base_branch_r2 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 : boolean;
+  conclusion_literals : {v73756363657373, v6661696c757265};
+  default_branch_r0 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  default_branch_r1 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  default_branch_r2 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  event_literals : {v70757368, v70756c6c5f72657175657374, v70756c6c5f726571756573745f746172676574, v776f726b666c6f775f72756e, v776f726b666c6f775f6469737061746368};
+  event_r0 : {v70756c6c5f72657175657374};
+  event_r1 : {v776f726b666c6f775f72756e};
+  event_r2 : {v70757368};
+  fork_r0 : boolean;
+  fork_r1 : boolean;
+  fork_r2 : boolean;
+  head_branch_r0 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  head_branch_r1 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  head_branch_r2 : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  pr_scope_r0 : {v70722d73636f70652d72756e30};
+  pr_scope_r1 : {v70722d73636f70652d72756e31};
+  pr_scope_r2 : {v70722d73636f70652d72756e32};
+  repository_default_branch : {v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365};
+  repository_default_write : boolean;
+  runner_os_j0 : {v4c696e7578};
+  runner_os_j1 : {v4c696e7578};
+  runner_os_j2 : {v4c696e7578};
+  send_write_tokens : boolean;
+  version_j1_s1 : {version0, version1};
+  version_j2_s1 : {version0, version1};
+  workflow_present_r0 : boolean;
+  workflow_present_r1 : boolean;
+  workflow_present_r2 : boolean;
+IVAR
+  actor : 0..3;
+  cancel_job : 0..3;
+  choice_j1_s0 : 0..2;
+  choice_j2_s1 : 0..2;
+  may_read_j0 : boolean;
+  object_1_member_v_present_save_choice : boolean;
+  operation_success : boolean;
+  write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 : {keep_file, remove_file, create_file};
+VAR
+  cache_clock : 0..1;
+  cache_hit_j1_s1 : {v, v74727565, v66616c7365};
+  cache_hit_j2_s1 : {v, v74727565, v66616c7365};
+  cancelled_j0 : boolean;
+  cancelled_j1 : boolean;
+  cancelled_j2 : boolean;
+  conclusion_j0_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j0_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j1_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j1_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j2_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j2_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  conclusion_j2_s2 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 : boolean;
+  file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared : boolean;
+  file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted : boolean;
+  file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 : boolean;
+  file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared : boolean;
+  file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted : boolean;
+  file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 : boolean;
+  file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared : boolean;
+  file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted : boolean;
+  had_failure_j0 : boolean;
+  had_failure_j1 : boolean;
+  had_failure_j2 : boolean;
+  object_0 : boolean;
+  object_0_untrusted : boolean;
+  object_1 : boolean;
+  object_1_epoch : 0..1;
+  object_1_member_v_present : boolean;
+  object_1_member_v_untrusted : boolean;
+  object_1_untrusted : boolean;
+  outcome_j0_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j0_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j1_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j1_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j2_s0 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j2_s1 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  outcome_j2_s2 : {v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564};
+  pc_j0 : {waiting, s0, s1, done, failed, skipped, cancelled};
+  pc_j1 : {waiting, s0, s1, done, failed, skipped, cancelled};
+  pc_j2 : {waiting, s0, s1, s2, done, failed, skipped, cancelled};
+  possible_privileged_untrusted_use : boolean;
+  privileged_untrusted_download : boolean;
+  privileged_untrusted_use : boolean;
+  transfer : boolean;
+  untrusted_saved : boolean;
+  untrusted_transfer : boolean;
+  untrusted_use : boolean;
+DEFINE
+  object_1_version := version_j1_s1;
+INIT fork_r0 -> (event_r0 = v70756c6c5f72657175657374 | event_r0 = v70756c6c5f726571756573745f746172676574)
+INIT default_branch_r0 = repository_default_branch
+INIT event_r0 = v70757368 -> head_branch_r0 = base_branch_r0
+INIT event_r0 = v776f726b666c6f775f72756e -> base_branch_r0 = default_branch_r0
+INIT workflow_present_r0 = TRUE
+INIT ((event_r0 = v70756c6c5f72657175657374 & (activity_r0 = v6f70656e6564 | activity_r0 = v73796e6368726f6e697a65 | activity_r0 = v72656f70656e6564)))
+INIT ((event_r0 = v70756c6c5f72657175657374 & (base_branch_r0 = v6d61696e)))
+INIT fork_r1 -> (event_r1 = v70756c6c5f72657175657374 | event_r1 = v70756c6c5f726571756573745f746172676574)
+INIT default_branch_r1 = repository_default_branch
+INIT event_r1 = v70757368 -> head_branch_r1 = base_branch_r1
+INIT event_r1 = v776f726b666c6f775f72756e -> base_branch_r1 = default_branch_r1
+INIT ((event_r1 = v776f726b666c6f775f72756e & (activity_r1 = v636f6d706c65746564)))
+INIT fork_r2 -> (event_r2 = v70756c6c5f72657175657374 | event_r2 = v70756c6c5f726571756573745f746172676574)
+INIT default_branch_r2 = repository_default_branch
+INIT event_r2 = v70757368 -> head_branch_r2 = base_branch_r2
+INIT event_r2 = v776f726b666c6f775f72756e -> base_branch_r2 = default_branch_r2
+INIT ((event_r2 = v70757368 & (activity_r2 = v6e6f6e65)))
+ASSIGN
+  init(cache_clock) := 0;
+  next(cache_clock) := case
+    (((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) & cache_clock = 0) : 1;
+    TRUE : cache_clock;
+  esac;
+  init(cache_hit_j1_s1) := v;
+  next(cache_hit_j1_s1) := cache_hit_j1_s1;
+  init(cache_hit_j2_s1) := v;
+  next(cache_hit_j2_s1) := case
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : case (((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE)) | ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE)))) | ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) : v74727565; (((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE)) | ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE)))) | ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) : v66616c7365; TRUE : v; esac;
+    TRUE : cache_hit_j2_s1;
+  esac;
+  init(cancelled_j0) := FALSE;
+  next(cancelled_j0) := case
+    cancel_job = 1 : TRUE;
+    TRUE : cancelled_j0;
+  esac;
+  init(cancelled_j1) := FALSE;
+  next(cancelled_j1) := case
+    cancel_job = 2 : TRUE;
+    TRUE : cancelled_j1;
+  esac;
+  init(cancelled_j2) := FALSE;
+  next(cancelled_j2) := case
+    cancel_job = 3 : TRUE;
+    TRUE : cancelled_j2;
+  esac;
+  init(conclusion_j0_s0) := v70656e64696e67;
+  next(conclusion_j0_s0) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success)) : v73756363657373;
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 1 & pc_j0 = s0) & !((TRUE & (!(had_failure_j0) & !(cancelled_j0))))) : v736b6970706564;
+    TRUE : conclusion_j0_s0;
+  esac;
+  init(conclusion_j0_s1) := v70656e64696e67;
+  next(conclusion_j0_s1) := case
+    (((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) : v73756363657373;
+    (((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE)))))) : v6661696c757265;
+    ((actor = 1 & pc_j0 = s1) & !((TRUE & (!(had_failure_j0) & !(cancelled_j0))))) : v736b6970706564;
+    TRUE : conclusion_j0_s1;
+  esac;
+  init(conclusion_j1_s0) := v70656e64696e67;
+  next(conclusion_j1_s0) := case
+    (((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) : v73756363657373;
+    (((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE))))) : v6661696c757265;
+    ((actor = 2 & pc_j1 = s0) & !((TRUE & (!(had_failure_j1) & !(cancelled_j1))))) : v736b6970706564;
+    TRUE : conclusion_j1_s0;
+  esac;
+  init(conclusion_j1_s1) := v70656e64696e67;
+  next(conclusion_j1_s1) := case
+    (((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) : v73756363657373;
+    (((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 2 & pc_j1 = s1) & !((TRUE & (!(had_failure_j1) & !(cancelled_j1))))) : v736b6970706564;
+    TRUE : conclusion_j1_s1;
+  esac;
+  init(conclusion_j2_s0) := v70656e64696e67;
+  next(conclusion_j2_s0) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : v73756363657373;
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s0) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : conclusion_j2_s0;
+  esac;
+  init(conclusion_j2_s1) := v70656e64696e67;
+  next(conclusion_j2_s1) := case
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : v73756363657373;
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s1) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : conclusion_j2_s1;
+  esac;
+  init(conclusion_j2_s2) := v70656e64696e67;
+  next(conclusion_j2_s2) := case
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE))) : v73756363657373;
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE)))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s2) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : conclusion_j2_s2;
+  esac;
+  init(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := FALSE;
+  next(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = remove_file) : FALSE;
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file) : TRUE;
+    TRUE : file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279;
+  esac;
+  init(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := FALSE;
+  next(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = remove_file) : FALSE;
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file) : (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & may_read_j0 & ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared)));
+    TRUE : file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared;
+  esac;
+  init(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := FALSE;
+  next(file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = remove_file) : FALSE;
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file) : (event_r0 = v70756c6c5f72657175657374 | (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & may_read_j0 & ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared))));
+    TRUE : file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  esac;
+  init(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := FALSE;
+  next(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := case
+    ((((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) & object_0) : object_0;
+    TRUE : file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279;
+  esac;
+  init(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := FALSE;
+  next(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := case
+    ((((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) & object_0) : object_0;
+    TRUE : file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared;
+  esac;
+  init(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := FALSE;
+  next(file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := case
+    ((((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) & object_0) : object_0_untrusted;
+    TRUE : file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  esac;
+  init(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := FALSE;
+  next(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279;
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    TRUE : file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279;
+  esac;
+  init(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := FALSE;
+  next(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : FALSE;
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_present);
+    TRUE : file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared;
+  esac;
+  init(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := FALSE;
+  next(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : (checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 & event_r2 = v70756c6c5f72657175657374);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_untrusted);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_untrusted);
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & (object_1_member_v_present)) : (object_1_member_v_untrusted);
+    TRUE : file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  esac;
+  init(had_failure_j0) := FALSE;
+  next(had_failure_j0) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success))) : TRUE;
+    (((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE)))))) : TRUE;
+    TRUE : had_failure_j0;
+  esac;
+  init(had_failure_j1) := FALSE;
+  next(had_failure_j1) := case
+    (((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE))))) : TRUE;
+    (((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success))) : TRUE;
+    TRUE : had_failure_j1;
+  esac;
+  init(had_failure_j2) := FALSE;
+  next(had_failure_j2) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : TRUE;
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : TRUE;
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE)))) : TRUE;
+    TRUE : had_failure_j2;
+  esac;
+  init(object_0) := FALSE;
+  next(object_0) := case
+    ((((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) & (file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_0)) : TRUE;
+    TRUE : object_0;
+  esac;
+  init(object_0_untrusted) := FALSE;
+  next(object_0_untrusted) := case
+    ((((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) & (file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_0)) : (event_r0 = v70756c6c5f72657175657374 | file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted);
+    TRUE : object_0_untrusted;
+  esac;
+  init(object_1) := FALSE;
+  next(object_1) := case
+    ((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) : TRUE;
+    TRUE : object_1;
+  esac;
+  init(object_1_epoch) := 0;
+  next(object_1_epoch) := case
+    (((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) & cache_clock = 0) : 1;
+    TRUE : object_1_epoch;
+  esac;
+  init(object_1_member_v_present) := FALSE;
+  next(object_1_member_v_present) := case
+    ((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) : object_1_member_v_present_save_choice;
+    TRUE : object_1_member_v_present;
+  esac;
+  init(object_1_member_v_untrusted) := FALSE;
+  next(object_1_member_v_untrusted) := case
+    ((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) : (object_1_member_v_present_save_choice & (event_r1 = v70756c6c5f72657175657374 | file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted));
+    TRUE : object_1_member_v_untrusted;
+  esac;
+  init(object_1_untrusted) := FALSE;
+  next(object_1_untrusted) := case
+    ((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) : (event_r1 = v70756c6c5f72657175657374 | file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted);
+    TRUE : object_1_untrusted;
+  esac;
+  init(outcome_j0_s0) := v70656e64696e67;
+  next(outcome_j0_s0) := case
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success)) : v73756363657373;
+    (((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 1 & pc_j0 = s0) & !((TRUE & (!(had_failure_j0) & !(cancelled_j0))))) : v736b6970706564;
+    TRUE : outcome_j0_s0;
+  esac;
+  init(outcome_j0_s1) := v70656e64696e67;
+  next(outcome_j0_s1) := case
+    (((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) : v73756363657373;
+    (((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & !((operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE)))))) : v6661696c757265;
+    ((actor = 1 & pc_j0 = s1) & !((TRUE & (!(had_failure_j0) & !(cancelled_j0))))) : v736b6970706564;
+    TRUE : outcome_j0_s1;
+  esac;
+  init(outcome_j1_s0) := v70656e64696e67;
+  next(outcome_j1_s0) := case
+    (((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) : v73756363657373;
+    (((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE))))) : v6661696c757265;
+    ((actor = 2 & pc_j1 = s0) & !((TRUE & (!(had_failure_j1) & !(cancelled_j1))))) : v736b6970706564;
+    TRUE : outcome_j1_s0;
+  esac;
+  init(outcome_j1_s1) := v70656e64696e67;
+  next(outcome_j1_s1) := case
+    (((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) : v73756363657373;
+    (((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 2 & pc_j1 = s1) & !((TRUE & (!(had_failure_j1) & !(cancelled_j1))))) : v736b6970706564;
+    TRUE : outcome_j1_s1;
+  esac;
+  init(outcome_j2_s0) := v70656e64696e67;
+  next(outcome_j2_s0) := case
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : v73756363657373;
+    (((actor = 3 & pc_j2 = s0) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s0) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : outcome_j2_s0;
+  esac;
+  init(outcome_j2_s1) := v70656e64696e67;
+  next(outcome_j2_s1) := case
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) : v73756363657373;
+    (((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s1) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : outcome_j2_s1;
+  esac;
+  init(outcome_j2_s2) := v70656e64696e67;
+  next(outcome_j2_s2) := case
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE))) : v73756363657373;
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & !((operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE)))) : v6661696c757265;
+    ((actor = 3 & pc_j2 = s2) & !((TRUE & (!(had_failure_j2) & !(cancelled_j2))))) : v736b6970706564;
+    TRUE : outcome_j2_s2;
+  esac;
+  init(pc_j0) := waiting;
+  next(pc_j0) := case
+    ((TRUE & actor = 1 & pc_j0 = waiting & TRUE & TRUE) & (TRUE & TRUE & (TRUE & !(cancelled_j0)))) : s0;
+    ((TRUE & actor = 1 & pc_j0 = waiting & TRUE & TRUE) & !((TRUE & TRUE & (TRUE & !(cancelled_j0))))) : case cancelled_j0 : cancelled; TRUE : skipped; esac;
+    (actor = 1 & pc_j0 = s0) : s1;
+    (actor = 1 & pc_j0 = s1) : case cancelled_j0 : cancelled; had_failure_j0 | ((TRUE & (!(had_failure_j0) & !(cancelled_j0))) & !(operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) : failed; TRUE : done; esac;
+    TRUE : pc_j0;
+  esac;
+  init(pc_j1) := waiting;
+  next(pc_j1) := case
+    ((TRUE & actor = 2 & pc_j1 = waiting & TRUE & (event_r1 != v776f726b666c6f775f72756e | (pc_j0 in {done, failed, skipped, cancelled}))) & (((event_r1 = v776f726b666c6f775f72756e & (activity_r1 = v636f6d706c65746564) & (pc_j0 in {done, failed, skipped, cancelled}) & workflow_present_r1 & activity_r1 = v636f6d706c65746564)) & TRUE & (TRUE & !(cancelled_j1)))) : s0;
+    ((TRUE & actor = 2 & pc_j1 = waiting & TRUE & (event_r1 != v776f726b666c6f775f72756e | (pc_j0 in {done, failed, skipped, cancelled}))) & !((((event_r1 = v776f726b666c6f775f72756e & (activity_r1 = v636f6d706c65746564) & (pc_j0 in {done, failed, skipped, cancelled}) & workflow_present_r1 & activity_r1 = v636f6d706c65746564)) & TRUE & (TRUE & !(cancelled_j1))))) : case cancelled_j1 : cancelled; TRUE : skipped; esac;
+    (actor = 2 & pc_j1 = s0) : s1;
+    (actor = 2 & pc_j1 = s1) : case cancelled_j1 : cancelled; had_failure_j1 | ((TRUE & (!(had_failure_j1) & !(cancelled_j1))) & !(operation_success)) : failed; TRUE : done; esac;
+    TRUE : pc_j1;
+  esac;
+  init(pc_j2) := waiting;
+  next(pc_j2) := case
+    ((TRUE & actor = 3 & pc_j2 = waiting & TRUE & TRUE) & (((event_r2 = v70757368)) & TRUE & (TRUE & !(cancelled_j2)))) : s0;
+    ((TRUE & actor = 3 & pc_j2 = waiting & TRUE & TRUE) & !((((event_r2 = v70757368)) & TRUE & (TRUE & !(cancelled_j2))))) : case cancelled_j2 : cancelled; TRUE : skipped; esac;
+    (actor = 3 & pc_j2 = s0) : s1;
+    (actor = 3 & pc_j2 = s1) : s2;
+    (actor = 3 & pc_j2 = s2) : case cancelled_j2 : cancelled; had_failure_j2 | ((TRUE & (!(had_failure_j2) & !(cancelled_j2))) & !(operation_success & (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) | FALSE))) : failed; TRUE : done; esac;
+    TRUE : pc_j2;
+  esac;
+  init(possible_privileged_untrusted_use) := FALSE;
+  next(possible_privileged_untrusted_use) := case
+    ((((actor = 1 & pc_j0 = s0) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & may_read_j0 & ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted & file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared))) & (FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) : TRUE;
+    ((((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (FALSE | FALSE) & (FALSE | FALSE)) & (repository_default_write & !((event_r2 = v70756c6c5f72657175657374 & fork_r2 & !(send_write_tokens))))) : TRUE;
+    TRUE : possible_privileged_untrusted_use;
+  esac;
+  init(privileged_untrusted_download) := FALSE;
+  next(privileged_untrusted_download) := case
+    (((((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) & object_0_untrusted) & (FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))) : TRUE;
+    (((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) & (repository_default_write & !((event_r2 = v70756c6c5f72657175657374 & fork_r2 & !(send_write_tokens))))) : TRUE;
+    (((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) & (repository_default_write & !((event_r2 = v70756c6c5f72657175657374 & fork_r2 & !(send_write_tokens))))) : TRUE;
+    (((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) & (repository_default_write & !((event_r2 = v70756c6c5f72657175657374 & fork_r2 & !(send_write_tokens))))) : TRUE;
+    TRUE : privileged_untrusted_download;
+  esac;
+  init(privileged_untrusted_use) := FALSE;
+  next(privileged_untrusted_use) := case
+    ((((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (FALSE | FALSE) & (FALSE | FALSE)) & (repository_default_write & !((event_r2 = v70756c6c5f72657175657374 & fork_r2 & !(send_write_tokens))))) : TRUE;
+    TRUE : privileged_untrusted_use;
+  esac;
+  init(transfer) := FALSE;
+  next(transfer) := case
+    (((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) : TRUE;
+    (((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) : TRUE;
+    (((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) : TRUE;
+    (((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) : TRUE;
+    TRUE : transfer;
+  esac;
+  init(untrusted_saved) := FALSE;
+  next(untrusted_saved) := case
+    (((((actor = 1 & pc_j0 = s1) & (TRUE & (!(had_failure_j0) & !(cancelled_j0)))) & (operation_success & (!((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279)) | ((file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(FALSE))))) & (file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_0)) & (event_r0 = v70756c6c5f72657175657374 | file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted)) : TRUE;
+    (((((actor = 2 & pc_j1 = s1) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success)) & (file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279) & !(object_1) & TRUE & !(FALSE) & cache_clock < 1) & (event_r1 = v70756c6c5f72657175657374 | file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted)) : TRUE;
+    TRUE : untrusted_saved;
+  esac;
+  init(untrusted_transfer) := FALSE;
+  next(untrusted_transfer) := case
+    ((((((actor = 2 & pc_j1 = s0) & (TRUE & (!(had_failure_j1) & !(cancelled_j1)))) & (operation_success & (((object_0 & choice_j1_s0 = 1)) & (TRUE & TRUE)))) & (TRUE & TRUE & event_r1 = v776f726b666c6f775f72756e)) & object_0 & choice_j1_s0 = 1) & object_0_untrusted) : TRUE;
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) : TRUE;
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) : TRUE;
+    ((((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))) & object_1 & choice_j2_s1 = 2) & object_1_untrusted) : TRUE;
+    TRUE : untrusted_transfer;
+  esac;
+  init(untrusted_use) := FALSE;
+  next(untrusted_use) := case
+    (((actor = 3 & pc_j2 = s2) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (FALSE | FALSE) & (FALSE | FALSE)) : TRUE;
+    TRUE : untrusted_use;
+  esac;
+TRANS cancel_job != 0 -> actor = 0
+TRANS cancel_job = 1 -> !(pc_j0 in {done, failed, skipped, cancelled})
+TRANS cancel_job = 2 -> !(pc_j1 in {done, failed, skipped, cancelled})
+TRANS cancel_job = 3 -> !(pc_j2 in {done, failed, skipped, cancelled})
+TRANS actor = 1 -> (pc_j0 = waiting | pc_j0 = s0 | pc_j0 = s1)
+TRANS actor = 2 -> (pc_j1 = waiting | pc_j1 = s0 | pc_j1 = s1)
+TRANS ((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & (((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE)) | ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE)))) | ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE)))))) -> ((((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE)) & choice_j2_s1 = 2) | (((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE)))) & choice_j2_s1 = 2) | (((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE)))) & choice_j2_s1 = 2))
+TRANS ((((actor = 3 & pc_j2 = s1) & (TRUE & (!(had_failure_j2) & !(cancelled_j2)))) & (operation_success)) & !((((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) & !(FALSE)) | ((object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE)))) | ((object_1 & ((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = default_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac)) & !((FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))))) & object_1_version = version_j2_s1 & TRUE) & !(((object_1 & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac) & object_1_version = version_j2_s1 & TRUE) | (object_1 & (FALSE & (case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = base_branch_r2 & !((case event_r1 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e31; TRUE : base_branch_r1; esac) = (case event_r2 = v70756c6c5f72657175657374 : v70722d73636f70652d72756e32; TRUE : base_branch_r2; esac))) & object_1_version = version_j2_s1 & TRUE))))))) -> choice_j2_s1 = 0
+TRANS actor = 3 -> (pc_j2 = waiting | pc_j2 = s0 | pc_j2 = s1 | pc_j2 = s2)
+INVARSPEC !transfer;
+INVARSPEC !untrusted_saved;
+INVARSPEC !untrusted_transfer;
+INVARSPEC !privileged_untrusted_download;
+INVARSPEC !untrusted_use;
+INVARSPEC !privileged_untrusted_use;
+INVARSPEC !possible_privileged_untrusted_use;

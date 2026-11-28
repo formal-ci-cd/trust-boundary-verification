@@ -1,0 +1,5 @@
+read_model -i benchmarks/results/ladder/LADDER-save-open.probe.smv
+go_bmc
+bmc_pick_state -r
+check_invar_bmc_inc -a zigzag -k 40
+quit

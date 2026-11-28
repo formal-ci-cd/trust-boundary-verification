@@ -1,0 +1,437 @@
+*** This is NuSMV 2.7.0 (compiled on Thu Oct 24 15:29:16 2024)
+*** Enabled addons are: compass
+*** For more information on NuSMV see <http://nusmv.fbk.eu>
+*** or email to <nusmv-users@list.fbk.eu>.
+*** Please report bugs to <Please report bugs to <nusmv-users@fbk.eu>>
+
+*** Copyright (c) 2010-2024, Fondazione Bruno Kessler
+
+*** This version of NuSMV is linked to the CUDD library version 2.4.1
+*** Copyright (c) 1995-2004, Regents of the University of Colorado
+
+*** This version of NuSMV is linked to the MiniSat SAT solver. 
+*** See http://minisat.se/MiniSat.html
+*** Copyright (c) 2003-2006, Niklas Een, Niklas Sorensson
+*** Copyright (c) 2007-2010, Niklas Sorensson
+
+WARNING: single-value variable 'activity_r1' has been stored as a constant
+WARNING: single-value variable 'activity_r2' has been stored as a constant
+WARNING: single-value variable 'event_r0' has been stored as a constant
+WARNING: single-value variable 'event_r1' has been stored as a constant
+WARNING: single-value variable 'event_r2' has been stored as a constant
+WARNING: single-value variable 'pr_scope_r0' has been stored as a constant
+WARNING: single-value variable 'pr_scope_r1' has been stored as a constant
+WARNING: single-value variable 'pr_scope_r2' has been stored as a constant
+WARNING: single-value variable 'runner_os_j0' has been stored as a constant
+WARNING: single-value variable 'runner_os_j1' has been stored as a constant
+WARNING: single-value variable 'runner_os_j2' has been stored as a constant
+-- no proof or counterexample found with bound 0
+-- no proof or counterexample found with bound 1
+-- no proof or counterexample found with bound 2
+-- no proof or counterexample found with bound 3
+-- no proof or counterexample found with bound 4
+-- invariant !transfer   is false
+-- as demonstrated by the following execution sequence
+Trace Description: BMC Counterexample 
+Trace Type: Counterexample 
+  -> State: 2.1 <-
+    activity_r0 = v72656f70656e6564
+    base_branch_r0 = v6d61696e
+    base_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    base_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    conclusion_literals = v6661696c757265
+    default_branch_r0 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    event_literals = v776f726b666c6f775f72756e
+    fork_r0 = FALSE
+    fork_r1 = FALSE
+    fork_r2 = FALSE
+    head_branch_r0 = v6d61696e
+    head_branch_r1 = v6d61696e
+    head_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    repository_default_branch = v5f5f6f746865725f6272616e63685f5f
+    repository_default_write = FALSE
+    send_write_tokens = FALSE
+    version_j1_s1 = version1
+    version_j2_s1 = version1
+    workflow_present_r0 = TRUE
+    workflow_present_r1 = TRUE
+    workflow_present_r2 = FALSE
+    cache_clock = 0
+    cache_hit_j1_s1 = v
+    cache_hit_j2_s1 = v
+    cancelled_j0 = FALSE
+    cancelled_j1 = FALSE
+    cancelled_j2 = FALSE
+    conclusion_j0_s0 = v70656e64696e67
+    conclusion_j0_s1 = v70656e64696e67
+    conclusion_j1_s0 = v70656e64696e67
+    conclusion_j1_s1 = v70656e64696e67
+    conclusion_j2_s0 = v70656e64696e67
+    conclusion_j2_s1 = v70656e64696e67
+    conclusion_j2_s2 = v70656e64696e67
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    had_failure_j0 = FALSE
+    had_failure_j1 = FALSE
+    had_failure_j2 = FALSE
+    object_0 = FALSE
+    object_0_untrusted = FALSE
+    object_1 = FALSE
+    object_1_epoch = 0
+    object_1_member_v_present = FALSE
+    object_1_member_v_untrusted = FALSE
+    object_1_untrusted = FALSE
+    outcome_j0_s0 = v70656e64696e67
+    outcome_j0_s1 = v70656e64696e67
+    outcome_j1_s0 = v70656e64696e67
+    outcome_j1_s1 = v70656e64696e67
+    outcome_j2_s0 = v70656e64696e67
+    outcome_j2_s1 = v70656e64696e67
+    outcome_j2_s2 = v70656e64696e67
+    pc_j0 = waiting
+    pc_j1 = waiting
+    pc_j2 = waiting
+    possible_privileged_untrusted_use = FALSE
+    privileged_untrusted_download = FALSE
+    privileged_untrusted_use = FALSE
+    transfer = FALSE
+    untrusted_saved = FALSE
+    untrusted_transfer = FALSE
+    untrusted_use = FALSE
+    object_1_version = version1
+    activity_r1 = v636f6d706c65746564
+    activity_r2 = v6e6f6e65
+    event_r0 = v70756c6c5f72657175657374
+    event_r1 = v776f726b666c6f775f72756e
+    event_r2 = v70757368
+    pr_scope_r0 = v70722d73636f70652d72756e30
+    pr_scope_r1 = v70722d73636f70652d72756e31
+    pr_scope_r2 = v70722d73636f70652d72756e32
+    runner_os_j0 = v4c696e7578
+    runner_os_j1 = v4c696e7578
+    runner_os_j2 = v4c696e7578
+  -> Input: 2.2 <-
+    actor = 1
+    cancel_job = 0
+    choice_j1_s0 = 0
+    may_read_j0 = FALSE
+    object_1_member_v_present_save_choice = FALSE
+    operation_success = FALSE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 2.2 <-
+    pc_j0 = s0
+  -> Input: 2.3 <-
+    operation_success = TRUE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file
+  -> State: 2.3 <-
+    conclusion_j0_s0 = v73756363657373
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = TRUE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = TRUE
+    outcome_j0_s0 = v73756363657373
+    pc_j0 = s1
+  -> Input: 2.4 <-
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 2.4 <-
+    conclusion_j0_s1 = v73756363657373
+    object_0 = TRUE
+    object_0_untrusted = TRUE
+    outcome_j0_s1 = v73756363657373
+    pc_j0 = done
+    untrusted_saved = TRUE
+  -> Input: 2.5 <-
+    actor = 2
+    operation_success = FALSE
+  -> State: 2.5 <-
+    pc_j1 = s0
+  -> Input: 2.6 <-
+    choice_j1_s0 = 1
+    operation_success = TRUE
+  -> State: 2.6 <-
+    conclusion_j1_s0 = v73756363657373
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = TRUE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = TRUE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = TRUE
+    outcome_j1_s0 = v73756363657373
+    pc_j1 = s1
+    transfer = TRUE
+    untrusted_transfer = TRUE
+-- no proof or counterexample found with bound 0
+-- invariant !untrusted_use   is true
+-- no proof or counterexample found with bound 0
+-- invariant !privileged_untrusted_use   is true
+-- no proof or counterexample found with bound 0
+-- no proof or counterexample found with bound 1
+-- no proof or counterexample found with bound 2
+-- no proof or counterexample found with bound 3
+-- no proof or counterexample found with bound 4
+-- invariant !untrusted_transfer   is false
+-- as demonstrated by the following execution sequence
+Trace Description: BMC Counterexample 
+Trace Type: Counterexample 
+  -> State: 3.1 <-
+    activity_r0 = v72656f70656e6564
+    base_branch_r0 = v6d61696e
+    base_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    base_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    conclusion_literals = v6661696c757265
+    default_branch_r0 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    event_literals = v776f726b666c6f775f72756e
+    fork_r0 = FALSE
+    fork_r1 = FALSE
+    fork_r2 = FALSE
+    head_branch_r0 = v6d61696e
+    head_branch_r1 = v6d61696e
+    head_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    repository_default_branch = v5f5f6f746865725f6272616e63685f5f
+    repository_default_write = FALSE
+    send_write_tokens = FALSE
+    version_j1_s1 = version1
+    version_j2_s1 = version1
+    workflow_present_r0 = TRUE
+    workflow_present_r1 = TRUE
+    workflow_present_r2 = FALSE
+    cache_clock = 0
+    cache_hit_j1_s1 = v
+    cache_hit_j2_s1 = v
+    cancelled_j0 = FALSE
+    cancelled_j1 = FALSE
+    cancelled_j2 = FALSE
+    conclusion_j0_s0 = v70656e64696e67
+    conclusion_j0_s1 = v70656e64696e67
+    conclusion_j1_s0 = v70656e64696e67
+    conclusion_j1_s1 = v70656e64696e67
+    conclusion_j2_s0 = v70656e64696e67
+    conclusion_j2_s1 = v70656e64696e67
+    conclusion_j2_s2 = v70656e64696e67
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    had_failure_j0 = FALSE
+    had_failure_j1 = FALSE
+    had_failure_j2 = FALSE
+    object_0 = FALSE
+    object_0_untrusted = FALSE
+    object_1 = FALSE
+    object_1_epoch = 0
+    object_1_member_v_present = FALSE
+    object_1_member_v_untrusted = FALSE
+    object_1_untrusted = FALSE
+    outcome_j0_s0 = v70656e64696e67
+    outcome_j0_s1 = v70656e64696e67
+    outcome_j1_s0 = v70656e64696e67
+    outcome_j1_s1 = v70656e64696e67
+    outcome_j2_s0 = v70656e64696e67
+    outcome_j2_s1 = v70656e64696e67
+    outcome_j2_s2 = v70656e64696e67
+    pc_j0 = waiting
+    pc_j1 = waiting
+    pc_j2 = waiting
+    possible_privileged_untrusted_use = FALSE
+    privileged_untrusted_download = FALSE
+    privileged_untrusted_use = FALSE
+    transfer = FALSE
+    untrusted_saved = FALSE
+    untrusted_transfer = FALSE
+    untrusted_use = FALSE
+    object_1_version = version1
+    activity_r1 = v636f6d706c65746564
+    activity_r2 = v6e6f6e65
+    event_r0 = v70756c6c5f72657175657374
+    event_r1 = v776f726b666c6f775f72756e
+    event_r2 = v70757368
+    pr_scope_r0 = v70722d73636f70652d72756e30
+    pr_scope_r1 = v70722d73636f70652d72756e31
+    pr_scope_r2 = v70722d73636f70652d72756e32
+    runner_os_j0 = v4c696e7578
+    runner_os_j1 = v4c696e7578
+    runner_os_j2 = v4c696e7578
+  -> Input: 3.2 <-
+    actor = 1
+    cancel_job = 0
+    choice_j1_s0 = 0
+    may_read_j0 = FALSE
+    object_1_member_v_present_save_choice = FALSE
+    operation_success = FALSE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 3.2 <-
+    pc_j0 = s0
+  -> Input: 3.3 <-
+    operation_success = TRUE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file
+  -> State: 3.3 <-
+    conclusion_j0_s0 = v73756363657373
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = TRUE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = TRUE
+    outcome_j0_s0 = v73756363657373
+    pc_j0 = s1
+  -> Input: 3.4 <-
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 3.4 <-
+    conclusion_j0_s1 = v73756363657373
+    object_0 = TRUE
+    object_0_untrusted = TRUE
+    outcome_j0_s1 = v73756363657373
+    pc_j0 = done
+    untrusted_saved = TRUE
+  -> Input: 3.5 <-
+    actor = 2
+    operation_success = FALSE
+  -> State: 3.5 <-
+    pc_j1 = s0
+  -> Input: 3.6 <-
+    choice_j1_s0 = 1
+    operation_success = TRUE
+  -> State: 3.6 <-
+    conclusion_j1_s0 = v73756363657373
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = TRUE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = TRUE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = TRUE
+    outcome_j1_s0 = v73756363657373
+    pc_j1 = s1
+    transfer = TRUE
+    untrusted_transfer = TRUE
+-- no proof or counterexample found with bound 0
+-- invariant !privileged_untrusted_download   is true
+-- no proof or counterexample found with bound 0
+-- invariant !possible_privileged_untrusted_use   is true
+-- no proof or counterexample found with bound 0
+-- no proof or counterexample found with bound 1
+-- no proof or counterexample found with bound 2
+-- invariant !untrusted_saved   is false
+-- as demonstrated by the following execution sequence
+Trace Description: BMC Counterexample 
+Trace Type: Counterexample 
+  -> State: 4.1 <-
+    activity_r0 = v72656f70656e6564
+    base_branch_r0 = v6d61696e
+    base_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    base_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    conclusion_literals = v6661696c757265
+    default_branch_r0 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r1 = v5f5f6f746865725f6272616e63685f5f
+    default_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    event_literals = v776f726b666c6f775f72756e
+    fork_r0 = FALSE
+    fork_r1 = FALSE
+    fork_r2 = FALSE
+    head_branch_r0 = v6d61696e
+    head_branch_r1 = v6d61696e
+    head_branch_r2 = v5f5f6f746865725f6272616e63685f5f
+    repository_default_branch = v5f5f6f746865725f6272616e63685f5f
+    repository_default_write = FALSE
+    send_write_tokens = FALSE
+    version_j1_s1 = version1
+    version_j2_s1 = version1
+    workflow_present_r0 = TRUE
+    workflow_present_r1 = FALSE
+    workflow_present_r2 = FALSE
+    cache_clock = 0
+    cache_hit_j1_s1 = v
+    cache_hit_j2_s1 = v
+    cancelled_j0 = FALSE
+    cancelled_j1 = FALSE
+    cancelled_j2 = FALSE
+    conclusion_j0_s0 = v70656e64696e67
+    conclusion_j0_s1 = v70656e64696e67
+    conclusion_j1_s0 = v70656e64696e67
+    conclusion_j1_s1 = v70656e64696e67
+    conclusion_j2_s0 = v70656e64696e67
+    conclusion_j2_s1 = v70656e64696e67
+    conclusion_j2_s2 = v70656e64696e67
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared = FALSE
+    file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = FALSE
+    had_failure_j0 = FALSE
+    had_failure_j1 = FALSE
+    had_failure_j2 = FALSE
+    object_0 = FALSE
+    object_0_untrusted = FALSE
+    object_1 = FALSE
+    object_1_epoch = 0
+    object_1_member_v_present = FALSE
+    object_1_member_v_untrusted = FALSE
+    object_1_untrusted = FALSE
+    outcome_j0_s0 = v70656e64696e67
+    outcome_j0_s1 = v70656e64696e67
+    outcome_j1_s0 = v70656e64696e67
+    outcome_j1_s1 = v70656e64696e67
+    outcome_j2_s0 = v70656e64696e67
+    outcome_j2_s1 = v70656e64696e67
+    outcome_j2_s2 = v70656e64696e67
+    pc_j0 = waiting
+    pc_j1 = waiting
+    pc_j2 = waiting
+    possible_privileged_untrusted_use = FALSE
+    privileged_untrusted_download = FALSE
+    privileged_untrusted_use = FALSE
+    transfer = FALSE
+    untrusted_saved = FALSE
+    untrusted_transfer = FALSE
+    untrusted_use = FALSE
+    object_1_version = version1
+    activity_r1 = v636f6d706c65746564
+    activity_r2 = v6e6f6e65
+    event_r0 = v70756c6c5f72657175657374
+    event_r1 = v776f726b666c6f775f72756e
+    event_r2 = v70757368
+    pr_scope_r0 = v70722d73636f70652d72756e30
+    pr_scope_r1 = v70722d73636f70652d72756e31
+    pr_scope_r2 = v70722d73636f70652d72756e32
+    runner_os_j0 = v4c696e7578
+    runner_os_j1 = v4c696e7578
+    runner_os_j2 = v4c696e7578
+  -> Input: 4.2 <-
+    actor = 1
+    cancel_job = 0
+    choice_j1_s0 = 0
+    may_read_j0 = FALSE
+    object_1_member_v_present_save_choice = FALSE
+    operation_success = FALSE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 4.2 <-
+    pc_j0 = s0
+  -> Input: 4.3 <-
+    operation_success = TRUE
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = create_file
+  -> State: 4.3 <-
+    conclusion_j0_s0 = v73756363657373
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = TRUE
+    file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted = TRUE
+    outcome_j0_s0 = v73756363657373
+    pc_j0 = s1
+  -> Input: 4.4 <-
+    write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279 = keep_file
+  -> State: 4.4 <-
+    conclusion_j0_s1 = v73756363657373
+    object_0 = TRUE
+    object_0_untrusted = TRUE
+    outcome_j0_s1 = v73756363657373
+    pc_j0 = done
+    untrusted_saved = TRUE
+EXIT 0

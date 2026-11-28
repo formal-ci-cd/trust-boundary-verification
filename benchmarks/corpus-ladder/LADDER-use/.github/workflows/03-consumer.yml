@@ -1,0 +1,16 @@
+name: Ladder Consumer
+on:
+  push:
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: cache-restore
+        with:
+          path: test-project/Library
+          key: K1-unity-library
+      - uses: ./
+        with:
+          projectPath: test-project

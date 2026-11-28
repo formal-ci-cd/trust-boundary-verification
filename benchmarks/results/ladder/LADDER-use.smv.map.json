@@ -1,0 +1,1143 @@
+{
+  "members": [
+    {
+      "object": "object_1",
+      "relative_path": "",
+      "presence": "object_1_member_v_present",
+      "origin": "object_1_member_v_untrusted",
+      "source_file": null
+    }
+  ],
+  "schema_version": 2,
+  "analysis_mode": "official-shared-state",
+  "primary_property": "no_possible_privileged_untrusted_use",
+  "ir": {
+    "workflows": [
+      {
+        "concurrency": null,
+        "cancel_in_progress": "false",
+        "id": "run0",
+        "name": "PR Builder",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml",
+        "triggers": [
+          {
+            "event": "pull_request",
+            "activities": [],
+            "branches": [
+              "main"
+            ],
+            "upstream_names": []
+          }
+        ],
+        "permissions": {
+          "contents": "read"
+        },
+        "jobs": [
+          0
+        ]
+      },
+      {
+        "concurrency": null,
+        "cancel_in_progress": "false",
+        "id": "run1",
+        "name": "Cache Reroute",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml",
+        "triggers": [
+          {
+            "event": "workflow_run",
+            "activities": [
+              "completed"
+            ],
+            "branches": [],
+            "upstream_names": [
+              "PR Builder"
+            ]
+          }
+        ],
+        "permissions": {
+          "actions": "read",
+          "contents": "read"
+        },
+        "jobs": [
+          1
+        ]
+      },
+      {
+        "concurrency": null,
+        "cancel_in_progress": "false",
+        "id": "run2",
+        "name": "Ladder Consumer",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml",
+        "triggers": [
+          {
+            "event": "push",
+            "activities": [],
+            "branches": [],
+            "upstream_names": []
+          }
+        ],
+        "permissions": null,
+        "jobs": [
+          2
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "build",
+        "original_id": "build",
+        "matrix": {},
+        "env": {},
+        "cache_mode": null,
+        "fail_fast": false,
+        "max_parallel": null,
+        "outputs": {},
+        "run": 0,
+        "needs": [],
+        "condition": "",
+        "permissions": null,
+        "runner_os": "Linux",
+        "steps": [
+          {
+            "id": "index0",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[0]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Opaque",
+                "script": "mkdir -p test-project/Library && echo 'untrusted-from-pr' > test-project/Library/state.unitylib"
+              }
+            ]
+          },
+          {
+            "id": "index1",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[1]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Upload",
+                "name": "pr-dist",
+                "path": "/workspace/test-project/Library",
+                "include_hidden_files": false,
+                "if_no_files_found": "warn",
+                "overwrite": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reroute",
+        "original_id": "reroute",
+        "matrix": {},
+        "env": {},
+        "cache_mode": "write",
+        "fail_fast": false,
+        "max_parallel": null,
+        "outputs": {},
+        "run": 1,
+        "needs": [],
+        "condition": "",
+        "permissions": null,
+        "runner_os": "Linux",
+        "steps": [
+          {
+            "id": "index0",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[0]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Download",
+                "name": "pr-dist",
+                "path": "/workspace/test-project/Library",
+                "upstream": true,
+                "source_run": null,
+                "authenticated": true
+              }
+            ]
+          },
+          {
+            "id": "index1",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Cache",
+                "key": "K1-unity-library",
+                "path": "/workspace/test-project/Library",
+                "restore_keys": [],
+                "save": true,
+                "restore": false,
+                "lookup": false,
+                "fail_on_miss": false,
+                "version": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "consume",
+        "original_id": "consume",
+        "matrix": {},
+        "env": {},
+        "cache_mode": null,
+        "fail_fast": false,
+        "max_parallel": null,
+        "outputs": {},
+        "run": 2,
+        "needs": [],
+        "condition": "",
+        "permissions": null,
+        "runner_os": "Linux",
+        "steps": [
+          {
+            "id": "index0",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[0]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Checkout"
+              }
+            ]
+          },
+          {
+            "id": "cache-restore",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Cache",
+                "key": "K1-unity-library",
+                "path": "/workspace/test-project/Library",
+                "restore_keys": [],
+                "save": false,
+                "restore": true,
+                "lookup": false,
+                "fail_on_miss": false,
+                "version": null
+              }
+            ]
+          },
+          {
+            "id": "index2",
+            "env": {},
+            "env_overrides": {},
+            "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[2]",
+            "condition": "",
+            "continue_on_error": false,
+            "operations": [
+              {
+                "kind": "Unsupported",
+                "action": "./"
+              },
+              {
+                "kind": "Opaque",
+                "script": "uses: ./"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "shell-contract",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[0]",
+        "message": "未対応のrun本文は追跡fileへの未知操作として近似する"
+      },
+      {
+        "code": "action-contract",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[2]",
+        "message": "未対応Action参照: ./"
+      },
+      {
+        "code": "cache-version",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]",
+        "message": "version同値性は有限候補であり，サービスのhashそのものではない"
+      },
+      {
+        "code": "cache-version",
+        "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]",
+        "message": "version同値性は有限候補であり，サービスのhashそのものではない"
+      }
+    ]
+  },
+  "external_conditions": [
+    {
+      "name": "repository_default_write",
+      "symbol": "repository_default_write",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "repository",
+      "complete": true
+    },
+    {
+      "name": "send_write_tokens",
+      "symbol": "send_write_tokens",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "repository",
+      "complete": true
+    },
+    {
+      "name": "default_branch",
+      "symbol": "repository_default_branch",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "repository",
+      "complete": false
+    },
+    {
+      "name": "event",
+      "symbol": "event_r0",
+      "domain": [
+        "pull_request"
+      ],
+      "owner": "run0",
+      "complete": true
+    },
+    {
+      "name": "fork",
+      "symbol": "fork_r0",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run0",
+      "complete": true
+    },
+    {
+      "name": "base_branch",
+      "symbol": "base_branch_r0",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run0",
+      "complete": false
+    },
+    {
+      "name": "head_branch",
+      "symbol": "head_branch_r0",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run0",
+      "complete": false
+    },
+    {
+      "name": "default_branch",
+      "symbol": "default_branch_r0",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run0",
+      "complete": false
+    },
+    {
+      "name": "workflow_present",
+      "symbol": "workflow_present_r0",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run0",
+      "complete": true
+    },
+    {
+      "name": "activity",
+      "symbol": "activity_r0",
+      "domain": [
+        "opened",
+        "reopened",
+        "synchronize"
+      ],
+      "owner": "run0",
+      "complete": true
+    },
+    {
+      "name": "event",
+      "symbol": "event_r1",
+      "domain": [
+        "workflow_run"
+      ],
+      "owner": "run1",
+      "complete": true
+    },
+    {
+      "name": "fork",
+      "symbol": "fork_r1",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run1",
+      "complete": true
+    },
+    {
+      "name": "base_branch",
+      "symbol": "base_branch_r1",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run1",
+      "complete": false
+    },
+    {
+      "name": "head_branch",
+      "symbol": "head_branch_r1",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run1",
+      "complete": false
+    },
+    {
+      "name": "default_branch",
+      "symbol": "default_branch_r1",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run1",
+      "complete": false
+    },
+    {
+      "name": "workflow_present",
+      "symbol": "workflow_present_r1",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run1",
+      "complete": true
+    },
+    {
+      "name": "activity",
+      "symbol": "activity_r1",
+      "domain": [
+        "completed"
+      ],
+      "owner": "run1",
+      "complete": true
+    },
+    {
+      "name": "event",
+      "symbol": "event_r2",
+      "domain": [
+        "push"
+      ],
+      "owner": "run2",
+      "complete": true
+    },
+    {
+      "name": "fork",
+      "symbol": "fork_r2",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run2",
+      "complete": true
+    },
+    {
+      "name": "base_branch",
+      "symbol": "base_branch_r2",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run2",
+      "complete": false
+    },
+    {
+      "name": "head_branch",
+      "symbol": "head_branch_r2",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run2",
+      "complete": false
+    },
+    {
+      "name": "default_branch",
+      "symbol": "default_branch_r2",
+      "domain": [
+        "__other_branch__",
+        "main",
+        "release"
+      ],
+      "owner": "run2",
+      "complete": false
+    },
+    {
+      "name": "workflow_present",
+      "symbol": "workflow_present_r2",
+      "domain": [
+        "false",
+        "true"
+      ],
+      "owner": "run2",
+      "complete": true
+    },
+    {
+      "name": "activity",
+      "symbol": "activity_r2",
+      "domain": [
+        "none"
+      ],
+      "owner": "run2",
+      "complete": true
+    }
+  ],
+  "objects": [
+    {
+      "id": "object_0",
+      "job": 0,
+      "step": 1,
+      "name": "pr-dist",
+      "path": "/workspace/test-project/Library",
+      "cache": false,
+      "version": null,
+      "post": false,
+      "include_hidden_files": false
+    },
+    {
+      "id": "object_1",
+      "job": 1,
+      "step": 1,
+      "name": "K1-unity-library",
+      "path": "/workspace/test-project/Library",
+      "cache": true,
+      "version": null,
+      "post": false,
+      "include_hidden_files": false
+    }
+  ],
+  "variables": {
+    "activity_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v6f70656e6564, v72656f70656e6564, v73796e6368726f6e697a65}",
+      "initial": null,
+      "source": "run0"
+    },
+    "activity_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v636f6d706c65746564}",
+      "initial": null,
+      "source": "run1"
+    },
+    "activity_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v6e6f6e65}",
+      "initial": null,
+      "source": "run2"
+    },
+    "actor": {
+      "kind": "IVAR",
+      "domain": "0..3",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "base_branch_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run0"
+    },
+    "base_branch_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run1"
+    },
+    "base_branch_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run2"
+    },
+    "cache_clock": {
+      "kind": "VAR",
+      "domain": "0..1",
+      "initial": "0",
+      "source": "Cache保存順"
+    },
+    "cache_hit_j1_s1": {
+      "kind": "VAR",
+      "domain": "{v, v74727565, v66616c7365}",
+      "initial": "v",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "cache_hit_j2_s1": {
+      "kind": "VAR",
+      "domain": "{v, v74727565, v66616c7365}",
+      "initial": "v",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]"
+    },
+    "cancel_job": {
+      "kind": "IVAR",
+      "domain": "0..3",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "cancelled_j0": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "build"
+    },
+    "cancelled_j1": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "reroute"
+    },
+    "cancelled_j2": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "consume"
+    },
+    "checkout_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "checkout file presence"
+    },
+    "choice_j1_s0": {
+      "kind": "IVAR",
+      "domain": "0..2",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "choice_j2_s1": {
+      "kind": "IVAR",
+      "domain": "0..2",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "conclusion_j0_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[0]"
+    },
+    "conclusion_j0_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[1]"
+    },
+    "conclusion_j1_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[0]"
+    },
+    "conclusion_j1_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "conclusion_j2_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[0]"
+    },
+    "conclusion_j2_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]"
+    },
+    "conclusion_j2_s2": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[2]"
+    },
+    "conclusion_literals": {
+      "kind": "FROZENVAR",
+      "domain": "{v73756363657373, v6661696c757265}",
+      "initial": null,
+      "source": "workflow conclusion values"
+    },
+    "default_branch_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run0"
+    },
+    "default_branch_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run1"
+    },
+    "default_branch_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run2"
+    },
+    "event_literals": {
+      "kind": "FROZENVAR",
+      "domain": "{v70757368, v70756c6c5f72657175657374, v70756c6c5f726571756573745f746172676574, v776f726b666c6f775f72756e, v776f726b666c6f775f6469737061746368}",
+      "initial": null,
+      "source": "イベント比較で使う定数の宣言"
+    },
+    "event_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v70756c6c5f72657175657374}",
+      "initial": null,
+      "source": "run0"
+    },
+    "event_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v776f726b666c6f775f72756e}",
+      "initial": null,
+      "source": "run1"
+    },
+    "event_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v70757368}",
+      "initial": null,
+      "source": "run2"
+    },
+    "file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j1_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_shared": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "/workspace/test-project/Library"
+    },
+    "fork_r0": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run0"
+    },
+    "fork_r1": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run1"
+    },
+    "fork_r2": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run2"
+    },
+    "had_failure_j0": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "build"
+    },
+    "had_failure_j1": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "reroute"
+    },
+    "had_failure_j2": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "consume"
+    },
+    "head_branch_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run0"
+    },
+    "head_branch_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run1"
+    },
+    "head_branch_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "run2"
+    },
+    "may_read_j0": {
+      "kind": "IVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "may_read_j2": {
+      "kind": "IVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "object_0": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[1]"
+    },
+    "object_0_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[1]"
+    },
+    "object_1": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "object_1_epoch": {
+      "kind": "VAR",
+      "domain": "0..1",
+      "initial": "0",
+      "source": "Cache保存時刻"
+    },
+    "object_1_member_v_present": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "object_1"
+    },
+    "object_1_member_v_present_save_choice": {
+      "kind": "IVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "object_1_member_v_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "object_1"
+    },
+    "object_1_untrusted": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "operation_success": {
+      "kind": "IVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "outcome_j0_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[0]"
+    },
+    "outcome_j0_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/01-pr-builder.yml:jobs.build.steps[1]"
+    },
+    "outcome_j1_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[0]"
+    },
+    "outcome_j1_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "outcome_j2_s0": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[0]"
+    },
+    "outcome_j2_s1": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]"
+    },
+    "outcome_j2_s2": {
+      "kind": "VAR",
+      "domain": "{v70656e64696e67, v73756363657373, v6661696c757265, v736b6970706564}",
+      "initial": "v70656e64696e67",
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[2]"
+    },
+    "pc_j0": {
+      "kind": "VAR",
+      "domain": "{waiting, s0, s1, done, failed, skipped, cancelled}",
+      "initial": "waiting",
+      "source": "build"
+    },
+    "pc_j1": {
+      "kind": "VAR",
+      "domain": "{waiting, s0, s1, done, failed, skipped, cancelled}",
+      "initial": "waiting",
+      "source": "reroute"
+    },
+    "pc_j2": {
+      "kind": "VAR",
+      "domain": "{waiting, s0, s1, s2, done, failed, skipped, cancelled}",
+      "initial": "waiting",
+      "source": "consume"
+    },
+    "possible_privileged_untrusted_use": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "pr_scope_r0": {
+      "kind": "FROZENVAR",
+      "domain": "{v70722d73636f70652d72756e30}",
+      "initial": null,
+      "source": "PR cache scope"
+    },
+    "pr_scope_r1": {
+      "kind": "FROZENVAR",
+      "domain": "{v70722d73636f70652d72756e31}",
+      "initial": null,
+      "source": "PR cache scope"
+    },
+    "pr_scope_r2": {
+      "kind": "FROZENVAR",
+      "domain": "{v70722d73636f70652d72756e32}",
+      "initial": null,
+      "source": "PR cache scope"
+    },
+    "privileged_untrusted_download": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "privileged_untrusted_use": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "repository_default_branch": {
+      "kind": "FROZENVAR",
+      "domain": "{v5f5f6f746865725f6272616e63685f5f, v6d61696e, v72656c65617365}",
+      "initial": null,
+      "source": "repository"
+    },
+    "repository_default_write": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "repository"
+    },
+    "runner_os_j0": {
+      "kind": "FROZENVAR",
+      "domain": "{v4c696e7578}",
+      "initial": null,
+      "source": "build"
+    },
+    "runner_os_j1": {
+      "kind": "FROZENVAR",
+      "domain": "{v4c696e7578}",
+      "initial": null,
+      "source": "reroute"
+    },
+    "runner_os_j2": {
+      "kind": "FROZENVAR",
+      "domain": "{v4c696e7578}",
+      "initial": null,
+      "source": "consume"
+    },
+    "send_write_tokens": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "repository"
+    },
+    "transfer": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "untrusted_saved": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "untrusted_transfer": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "untrusted_use": {
+      "kind": "VAR",
+      "domain": "boolean",
+      "initial": "FALSE",
+      "source": "property history"
+    },
+    "version_j1_s1": {
+      "kind": "FROZENVAR",
+      "domain": "{version0, version1}",
+      "initial": null,
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/02-reroute.yml:jobs.reroute.steps[1]"
+    },
+    "version_j2_s1": {
+      "kind": "FROZENVAR",
+      "domain": "{version0, version1}",
+      "initial": null,
+      "source": "benchmarks/corpus-ladder/LADDER-use/.github/workflows/03-consumer.yml:jobs.consume.steps[1]"
+    },
+    "workflow_present_r0": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run0"
+    },
+    "workflow_present_r1": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run1"
+    },
+    "workflow_present_r2": {
+      "kind": "FROZENVAR",
+      "domain": "boolean",
+      "initial": null,
+      "source": "run2"
+    },
+    "write_file_j0_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "IVAR",
+      "domain": "{keep_file, remove_file, create_file}",
+      "initial": null,
+      "source": "scheduler/operation input"
+    },
+    "write_file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279": {
+      "kind": "IVAR",
+      "domain": "{keep_file, remove_file, create_file}",
+      "initial": null,
+      "source": "scheduler/operation input"
+    }
+  },
+  "properties": {
+    "no_possible_privileged_untrusted_use": "AG !possible_privileged_untrusted_use",
+    "no_privileged_untrusted_download": "AG !privileged_untrusted_download",
+    "no_privileged_untrusted_use": "AG !privileged_untrusted_use",
+    "no_transfer": "AG !transfer",
+    "no_untrusted_saved": "AG !untrusted_saved",
+    "no_untrusted_transfer": "AG !untrusted_transfer",
+    "no_untrusted_use": "AG !untrusted_use"
+  },
+  "coverage": [
+    "最初のworkflowは宣言triggerに整合する実行が開始済みであり，paths/paths-ignoreの起動判定は既に満たされたと仮定する",
+    "入力workflowごとに有限な1 runだけを含める．concurrencyは入力run間の非競合を確認し，競合候補がある場合は診断する．外部の同時runは含めない",
+    "入力した有限runが保存する公式Artifact/Cacheだけを対象とし，既存のremote objectは含めない",
+    "PR生成過程の未信頼性を追い，攻撃成功・権限操作の成功は判定しない",
+    "branchはYAMLのliteralと代表値であり，自由文字列全体の網羅性は保証しない",
+    "未知プログラムのfile変更と読取りは可能性であり，実行した事実ではない",
+    "取消はstep境界でのjob単位の外部中断を過大近似する．concurrency groupとShell途中の取消は厳密には再現しない",
+    "fairnessは付けずidle遷移を許す．検査はAG !Pの反例による存在到達性"
+  ],
+  "verdict": "unknown-coverage",
+  "cache_policy": "github-current-2026-11-14"
+}

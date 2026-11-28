@@ -1,0 +1,15 @@
+name: PR Builder
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p test-project/Library && echo 'untrusted-from-pr' > test-project/Library/state.unitylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-dist
+          path: test-project/Library

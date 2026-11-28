@@ -117,3 +117,9 @@ ssh iisec@iisec-ml 'cd /mnt/1ssd/ito/tbv && \
 **4. 結果への含意:** unity-bmc の「到達 0・不達証明 5」は cache 脚が接続されたモデルでの判定であり、朝の説明より**強い（安全側の）結果**。未決 2 性質（`untrusted_saved` / `possible_privileged_untrusted_use`、windows k=40）の深追い BMC が次の本命。
 
 **5. 深追い BMC の試行記録（11-28 未明、remote 40 GiB 上限）** — 正 recipe は `go; check_bmc -bound K;` のみ（生成 SMV に 7 CTLSPEC 埋め込み済み）。`goalmgr push !X` は COMPASS 側で毎時 ~6 GiB 増の爆発を起こし、120/50/legacy/refined の全組み合わせで bound 0 完了前に 20 GiB 級（1 時間放置も k=50 で 0 行、17.7 GiB）。**夜間の k=40 完走（87 行・EXIT 0）は同一マシン・同一エンジン（NuSMV 2.6.0 compass/CUDD 2.4.1/minisat）で再現できておらず、夜間バッチの起始時刻が不明なため bound あたり所要（約 30 秒か約 7 分か）も確定できない**。→ 未決 2 性質は「計算資源的に未決」として Limitation 記載。再試行条件: 夜間ログの起始時刻確定、または bound 1 刻みの `check_liveness`/nuXmv IC3 への移行。
+
+## 追記 2026-11-28 10:00 — nuXmv/IC3 追試と朝の確定事項
+
+1. **68 構成 HEAD 再検証: 合格 68/68**（`outputs/rust/overnight-20261126/report.md` 05:54、全件 completed-with-unknown-coverage）。legacy 評価との差なし＝直近の revert/文書コミットで回帰ゼロ。
+2. **nuXmv 2.2.0 (IC3) による未決 2 性質の追試: 3 h で未決**（remote ホストへ tarball 展開、同梱 glibc 競合は bundle の libc/libm 除去で解消。正手順は `nuXmv model.smv < "go; check_invar_ic3;"` の無名 INVARSPEC 形。INVARSPEC は名前付き構文不可、CTLSPEC は `check_*_ic3` の対象外）。3 h 時点で証明も反例も出ず。**未決 2 性質は「BMC（k≥50 でエンコーディング障壁）・CTL・IC3 の 3 ルート全てで現状資源内未決」として Limitation 確定**。
+3. **夜間 k=40 完走との非再現は未解決のまま記録**（同一マシン・同一エンジンなのに今日は bound 0 が 43 分で未達。夜間バッチの起始時刻不明のため 1 bound あたり実時間を確定できない。再試行するなら夜間ログのタイムスタンプ確定が先）。

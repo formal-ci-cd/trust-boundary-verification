@@ -2331,6 +2331,10 @@ TRANS actor = 8 -> (pc_j7 = waiting | pc_j7 = s0 | pc_j7 = s1 | pc_j7 = s2 | pc_
 TRANS actor = 9 -> (pc_j8 = waiting | pc_j8 = s0 | pc_j8 = s1 | pc_j8 = s2 | pc_j8 = s3 | pc_j8 = s4 | pc_j8 = s5)
 TRANS actor = 10 -> (pc_j9 = waiting | pc_j9 = s0 | pc_j9 = s1 | pc_j9 = s2 | pc_j9 = s3 | pc_j9 = s4 | pc_j9 = s5)
 DEFINE
-  kc_aux := !object_1 & !object_1_untrusted & (base_branch_r1 = default_branch_r1);
+  kc1 := !object_1;
+  kc2 := !object_1_untrusted;
+  kce1 := (base_branch_r1 = default_branch_r1);
+  kc_aux := kc1 & kc2 & kce1;
 INVARSPEC kc_aux;
 INVARSPEC kc_aux & !privileged_untrusted_download;
+INVARSPEC kc_aux -> (!privileged_untrusted_download);

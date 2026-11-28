@@ -2331,6 +2331,44 @@ TRANS actor = 8 -> (pc_j7 = waiting | pc_j7 = s0 | pc_j7 = s1 | pc_j7 = s2 | pc_
 TRANS actor = 9 -> (pc_j8 = waiting | pc_j8 = s0 | pc_j8 = s1 | pc_j8 = s2 | pc_j8 = s3 | pc_j8 = s4 | pc_j8 = s5)
 TRANS actor = 10 -> (pc_j9 = waiting | pc_j9 = s0 | pc_j9 = s1 | pc_j9 = s2 | pc_j9 = s3 | pc_j9 = s4 | pc_j9 = s5)
 DEFINE
-  kc_aux := !(file_j2_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j3_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j3_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j4_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j4_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j5_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j5_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j6_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j6_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j7_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j7_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted) & !(file_j8_v2f776f726b73706163652f6275696c64_untrusted) & !(file_j9_v2f776f726b73706163652f6275696c64_untrusted) & !(object_10_untrusted) & !(object_11_untrusted) & !(object_12_untrusted) & !(object_13_untrusted) & !(object_14_untrusted) & !(object_15_untrusted) & !(object_1_untrusted) & !(object_2_untrusted) & !(object_3_untrusted) & !(object_4_untrusted) & !(object_5_untrusted) & !(object_6_untrusted) & !(object_7_untrusted) & !(object_8_untrusted) & !(object_9_untrusted) & !(object_11_member_v_untrusted) & !(object_13_member_v_untrusted) & !(object_1_member_v_untrusted) & !(object_3_member_v_untrusted) & !(object_5_member_v_untrusted) & !(object_7_member_v_untrusted) & !(object_9_member_v_untrusted) & (base_branch_r1 = default_branch_r1);
+  kc1 := !file_j2_v2f776f726b73706163652f6275696c64_untrusted;
+  kc2 := !file_j2_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc3 := !file_j3_v2f776f726b73706163652f6275696c64_untrusted;
+  kc4 := !file_j3_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc5 := !file_j4_v2f776f726b73706163652f6275696c64_untrusted;
+  kc6 := !file_j4_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc7 := !file_j5_v2f776f726b73706163652f6275696c64_untrusted;
+  kc8 := !file_j5_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc9 := !file_j6_v2f776f726b73706163652f6275696c64_untrusted;
+  kc10 := !file_j6_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc11 := !file_j7_v2f776f726b73706163652f6275696c64_untrusted;
+  kc12 := !file_j7_v2f776f726b73706163652f746573742d70726f6a6563742f4c696272617279_untrusted;
+  kc13 := !file_j8_v2f776f726b73706163652f6275696c64_untrusted;
+  kc14 := !file_j9_v2f776f726b73706163652f6275696c64_untrusted;
+  kc15 := !object_10_untrusted;
+  kc16 := !object_11_untrusted;
+  kc17 := !object_12_untrusted;
+  kc18 := !object_13_untrusted;
+  kc19 := !object_14_untrusted;
+  kc20 := !object_15_untrusted;
+  kc21 := !object_1_untrusted;
+  kc22 := !object_2_untrusted;
+  kc23 := !object_3_untrusted;
+  kc24 := !object_4_untrusted;
+  kc25 := !object_5_untrusted;
+  kc26 := !object_6_untrusted;
+  kc27 := !object_7_untrusted;
+  kc28 := !object_8_untrusted;
+  kc29 := !object_9_untrusted;
+  kc30 := !object_11_member_v_untrusted;
+  kc31 := !object_13_member_v_untrusted;
+  kc32 := !object_1_member_v_untrusted;
+  kc33 := !object_3_member_v_untrusted;
+  kc34 := !object_5_member_v_untrusted;
+  kc35 := !object_7_member_v_untrusted;
+  kc36 := !object_9_member_v_untrusted;
+  kce1 := (base_branch_r1 = default_branch_r1);
+  kc_aux := kc1 & kc2 & kc3 & kc4 & kc5 & kc6 & kc7 & kc8 & kc9 & kc10 & kc11 & kc12 & kc13 & kc14 & kc15 & kc16 & kc17 & kc18 & kc19 & kc20 & kc21 & kc22 & kc23 & kc24 & kc25 & kc26 & kc27 & kc28 & kc29 & kc30 & kc31 & kc32 & kc33 & kc34 & kc35 & kc36 & kce1;
 INVARSPEC kc_aux;
 INVARSPEC kc_aux & !privileged_untrusted_download & !possible_privileged_untrusted_use;
+INVARSPEC kc_aux -> (!privileged_untrusted_download & !possible_privileged_untrusted_use);

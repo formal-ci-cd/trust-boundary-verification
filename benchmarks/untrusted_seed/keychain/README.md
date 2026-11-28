@@ -125,3 +125,16 @@ j2..j9）は PR を取りえない**。
   （`mutation_gen_v4.py` の reroute save 先行）との不整合は設計-vs-モデル論点として
   scope doc に記録（バグ断定はしない）。リモート k=120 部分判定（7 旗形式、
   `outputs/rust/k120-6p/`）とも矛盾なし。
+
+## 共通入口 `run_all.sh`（Codex レビュー 2026-11-28 夜に対応）
+
+`bash run_all.sh` 一発で 4 本全再生成・再実行: 元 probe の SHA-256 記録 →
+CONFIG から不変条件決定論再生成 → **INIT 充足プローブ**（`INVARSPEC FALSE`
+が 1 状態で `is false` ⇔ 初期状態実在）→ NuSMV zigzag k≤5 →
+`outputs/rust/keychain/keychain_manifest.json`（モデル hash・検査式本数・
+判定・NuSMV 版・UTC）。現マニフェスト: 4/4 `proven-unreachable`
+（P1=1 P2=1 is-false=0 init=1）。
+
+**証明範囲の明示**: 証明対象は保存済み有限モデル（probe.smv、ハッシュは
+manifest に固定）であり、HEAD 再コンパイル後のモデルへの自動適用は主張しない。
+HEAD 側で生成物が動いた場合は probe を差し替げて再実行し、差分を記録する。

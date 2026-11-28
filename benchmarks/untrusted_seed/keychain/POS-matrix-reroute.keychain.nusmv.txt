@@ -1,0 +1,5 @@
+read_model -i /Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/untrusted_seed/keychain/POS-matrix-reroute.keychain.smv
+go_bmc
+bmc_pick_state -r
+check_invar_bmc_inc -a zigzag -k 5
+quit

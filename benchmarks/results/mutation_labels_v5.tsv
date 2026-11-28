@@ -1,0 +1,4 @@
+case	description	expected
+POS-matrix-reroute	保存がポリシーで遮断される対照（2026-11-28 夕の再分類。v4 設計は cache/save 先行の Cacheract 級陽性を想定したが、生成モデルでは reroute job の cache 書き込みゲート `trusted ∨ scope != default_branch` が workflow_run + INIT の branch 相等で定数 FALSE となり保存自体が不発。key 鎖補題で machine-checked に証明済み。既存の測定値（artifact 脚の到達 k=3〜5）は保持し、Cache 経由の陽性計数からは除外する。cache 経路の期待値は A2 政策裁定に依存するので裁定確定まで未確定として記録）	transfer=reachable;untrusted_saved=reachable;untrusted_transfer=reachable;cache脚=blocked-by-policy
+NEG-matrix-keymismatch	POS の save key を 1 文字ずらした対照（Library-v2→Library-v3）。cache 脚の主眼は鍵静的非交差による遮断で、これはゲートと独立に成立（docs/theory-soundness-draft.md §9 対例）。ただし生成モデルではゲートが先に save を消している段階は 0 で止まる（key 鎖補題の証明が同じ guard を使う）。ゲート裁定後は「save 成立 → 鍵不一致で restore 候補空」の段階 1 停止として再検証対象	transfer=reachable;untrusted_transfer=reachable;possible_privileged_untrusted_use=unreachable
+BASE-unity-mac	無変異コピー。v4 から変更なし	transfer=unreachable;untrusted_transfer=unreachable

@@ -149,6 +149,41 @@ SPECS = {
         ("restore-under-ok",
          lambda m: f"!({filevar(m, 2, 'consume', 'cdir/data.txt')} & {slotvar(m, 'ok')} = {hexatom('true')})"),
     ],
+    "GAP-DIGESTPOST-GUARD": [
+        ("cache-object-saved", lambda m: f"!({obj(m, 'DIGESTPOST-C')})"),
+        ("mismatch-reachable",
+         lambda m: f"!({slotvar(m, 'ok')} = {hexatom('false')})"),
+        # scenario content 単一候補（evil-deps）で一致 branch は不達（正直記録）。
+        ("match-never",
+         lambda m: f"!({slotvar(m, 'ok')} = {hexatom('true')})"),
+        # restore step には if: が無いので候補フィルタは guard を見ず、
+        # ok=false 状態でも復元 file が立つ（SELFDEF の candidate 不参照の継承）。
+        ("restore-fired-on-mismatch",
+         lambda m: f"!({filevar(m, 2, 'consume', 'cdir/data.txt')} & {slotvar(m, 'ok')} = {hexatom('false')})"),
+        # 機構の直接証明: 利用 step の read と Output が一切発火しない=slot q が汚れない。
+        ("use-read-blocked",
+         lambda m: f"!({slotvar(m, 'q')}_untrusted)"),
+        # 機構プローブ（初回実測の不一致を受けて追加・deviation 記録は TSV/README §8）:
+        # (a) 守護の不一致抑止力: q が汚れた状態で slot ok='false' なら守護は効いていない。
+        ("guard-blocks-mismatched-read",
+         lambda m: f"!({slotvar(m, 'q')}_untrusted & {slotvar(m, 'ok')} = {hexatom('false')})"),
+        # (b) 発火は一致状態でのみ起きる（guard (a) と対で「read は match 時のみ発火」）。
+        ("read-fires-on-match",
+         lambda m: f"!({slotvar(m, 'q')}_untrusted & {slotvar(m, 'ok')} = {hexatom('true')})"),
+        # (c) digest 検証 step の sha256sum（検査用 read・I::Digest 非latch）が use を
+        # 立てないことの実測: untrusted_use は利用 step 発火（q 汚染）抜きには立たない。
+        ("inspection-read-nonlatch",
+         lambda m: "!(untrusted_use & "
+         f"!({slotvar(m, 'q')}_untrusted))"),
+    ],
+    "GAP-DIGESTPOST-NOGUARD": [
+        ("cache-object-saved", lambda m: f"!({obj(m, 'DIGESTPOST-C')})"),
+        ("mismatch-reachable",
+         lambda m: f"!({slotvar(m, 'ok')} = {hexatom('false')})"),
+        # GUARD 側 use-read-blocked と反転: ok=false 状態でも read/Output が発火する。
+        ("read-fires-on-mismatch",
+         lambda m: f"!({slotvar(m, 'q')}_untrusted & {slotvar(m, 'ok')} = {hexatom('false')})"),
+    ],
     "GAP-SELFDEF-OFF": [
         ("cache-object-saved", lambda m: f"!({obj(m, 'SELFDEF-C')})"),
         ("mismatch-reachable",

@@ -57,7 +57,7 @@
 - A1（Action 契約実在性）: 登録 SHA の Action は §2.4 の契約を実装する。`action-references.json` は review 記録であり、本研究でコードを再実行した記録ではない（semantics.md §「Action契約と局所処理」）。契約の形式文書化と実ソースとの対応証明は **G1**
 - A2（政策実在性）: Cache の検索順（現在 scope→PR base→default branch、完全一致→prefix→restore-keys 記述順、同順位は新 epoch 優先）と不変性（同一 scope/key/version は書き換えない）、cache-mode 導出、Artifact の検索・token 対応、workflow_run 起動条件が、政策版 `github-current-2026-11-14` の公式資料と参照 SHA 固定の登録実装と一致する
 - A3（有限候補網羅性）: 意思決定に関わる外部条件・値・時計（event/activity/fork/branch/repository 設定/run 数/file 内容候補/保存 epoch/step output 値）の列挙候補集合が、`Runs(W,C)` に現れうる値を含む。branch filter の自由文字列は網羅とみなさない（semantics.md §「実行条件」）ため、含み方はスコープ宣言として **G6** に置く
-- A4（内容抽象適合）: file 内容は finite literal 群 ∪ {other} で表し、具体内容が candidate の指す値域に含まれることをもって適合とする。other 由来の digest 一致は具体的な preimage の存在を意味しない（semantics.md §「内容を明示した対照」）。値相等価類と真の値域の refinement 関係は **G5**
+- A4（内容抽象適合）: file 内容は finite literal 群 ∪ {other} で表し、具体内容が candidate の指す値域に含まれることをもって適合とする。other 由来の digest 一致は具体的な preimage の存在を意味しない（semantics.md §「内容を明示した対照」）。preimage なし一致の測定例は `benchmarks/corpus-gap/GAP-DIGESTPOST-*`（2026-11-29。restore 後 digest 検証の利用守護が flag 遮断に効かない実測）。値相等価類と真の値域の refinement 関係は **G5**
 - A5（未知効果の過大近似方向）: `Δ≠∅` の run の局所効果は追跡語彙上の may 選択（keep/remove/create × may-read）であり、常に診断を伴う
 - A6（scheduler 実現性）: job 順・post hook 順・step 境界取消は遷移入力として探索される。各モデル遷移の入力値に具体実行上の来歴があることの完全列挙は **G4**
 - A7（エンジン正しさ）: NuSMV 2.6.0 が本システム生成 SMV 構文（FROZENVAR/IVAR/INIT/ASSIGN/TRANS/CTLSPEC）に対して正しく、`-ctt`（tableau 変換）による CTL 判定と `check_invar_bmc_inc`（zigzag 帰納）の soundness が成り立つ。engine 側依存は **G3**。付随論点: idle 許し・fairness なしが履歴到達型の性質に及ぼさない影響の定式化も G3 に含む

@@ -1,0 +1,40 @@
+# GAP-DIGESTPOST consumer（GUARD 側）: **restore 後の復元内容**への digest 検証（復元 file
+# 自身の sha256 を静的 literal 期待値と比較）を、同じ run の**利用 step の if: 守護**に使う。
+# GAP-SELFDEF との差分 2 点: 検証対象=restore 対象内容そのもの（restore より後の step）、
+# 守護位置=利用 step（restore step は守護しない→候補フィルタは guard を見ない既定動作）。
+# 検証 step の sha256sum は検査用 read（I::Digest 非latch・semantics.md 62/154 の A2 区別）。
+name: GAP-DIGESTPOST Consumer
+on:
+  workflow_run:
+    workflows: [GAP-DIGESTPOST Producer]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: cdir
+          key: DIGESTPOST-C
+          version: DP1
+      - name: Digest the restored file after restore against a static trusted literal
+        id: dcheck
+        run: |
+          set -euo pipefail
+          expected_digest='c94960cc45713534adb51efee8152237985399b2963cf364817d8362b2a2dc1b'
+          actual_digest=$(sha256sum cdir/data.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$expected_digest" ]; then
+            verified=true
+          else
+            verified=false
+          fi
+          echo "ok=$verified" >> "$GITHUB_OUTPUT"
+      - name: Use restored content
+        if: steps.dcheck.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          q=$(tr -d '\r\n' < cdir/data.txt)
+          echo "q=$q" >> "$GITHUB_OUTPUT"

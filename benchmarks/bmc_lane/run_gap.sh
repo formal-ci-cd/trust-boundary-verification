@@ -85,6 +85,8 @@ run_one GAP-NEEDSFAIL-fail  benchmarks/corpus-gap/GAP-NEEDSFAIL-fail
 run_one GAP-NEEDSFAIL-ok    benchmarks/corpus-gap/GAP-NEEDSFAIL-ok
 run_one GAP-SELFDEF-ON      benchmarks/corpus-gap/GAP-SELFDEF-ON      --operation-outcome true --scenario benchmarks/corpus-gap/GAP-SELFDEF-ON/scenario-files.json
 run_one GAP-SELFDEF-OFF     benchmarks/corpus-gap/GAP-SELFDEF-OFF     --operation-outcome true --scenario benchmarks/corpus-gap/GAP-SELFDEF-OFF/scenario-files.json
+run_one GAP-DIGESTPOST-GUARD   benchmarks/corpus-gap/GAP-DIGESTPOST-GUARD   --operation-outcome true --scenario benchmarks/corpus-gap/GAP-DIGESTPOST-GUARD/scenario-files.json
+run_one GAP-DIGESTPOST-NOGUARD benchmarks/corpus-gap/GAP-DIGESTPOST-NOGUARD --operation-outcome true --scenario benchmarks/corpus-gap/GAP-DIGESTPOST-NOGUARD/scenario-files.json
 
 python3 tools/gap_aux.py "$OUT" "$NUSMV"
 echo "ALL-FINISHED elapsed=${SECONDS}s"

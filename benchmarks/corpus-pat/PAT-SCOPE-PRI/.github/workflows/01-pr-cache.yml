@@ -1,0 +1,19 @@
+name: PR Cache Builder
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p pdir
+          echo 'evil-deps' > pdir/data
+      # PR scope への同名キー保存（保存自体は trusted event で成立する）
+      - uses: actions/cache/save@v4
+        with:
+          path: pdir
+          key: LIB-S
+          version: VS

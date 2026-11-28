@@ -1,0 +1,17 @@
+name: Cache Consumer
+on:
+  push:
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: cdir
+          key: LIBX
+          version: VX
+          restore-keys: |
+            LIB-
+            LIB

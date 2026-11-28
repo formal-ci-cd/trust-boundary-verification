@@ -1,0 +1,43 @@
+name: Poison Reroute
+on:
+  workflow_run:
+    workflows: [PR Gate]
+    types: [completed]
+# 公式 bypass（workflow レベル cache-mode: write）。
+cache-mode: write
+jobs:
+  reroute:
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      gate: ${{ steps.g.outputs.gate }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-poison
+          path: psrc
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/cache/save@v4
+        with:
+          path: psrc
+          key: LIB-C
+      - id: g
+        run: |
+          set -euo pipefail
+          FLAG=$(tr -d '\r\n' < psrc/flag)
+          echo "gate=$FLAG" >> "$GITHUB_OUTPUT"
+  consume:
+    needs: [reroute]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      # 未信頼 step output から決まる値が step 発火を左右する（条件チャネル）
+      - uses: actions/cache/restore@v4
+        if: needs.reroute.outputs.gate == 'stop'
+        with:
+          path: cdir
+          key: LIB-C

@@ -1,0 +1,19 @@
+name: PR Gate
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir -p poison
+          echo 'go' > poison/flag
+          echo 'evil-payload' > poison/evil
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-poison
+          path: poison

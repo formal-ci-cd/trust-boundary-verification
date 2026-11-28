@@ -1,0 +1,34 @@
+name: Cache Reroute
+on:
+  workflow_run:
+    workflows: [PR Builder]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+# 公式 bypass（workflow レベル cache-mode: write）。保存側を開く。
+cache-mode: write
+jobs:
+  reroute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-poison
+          path: pdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: |
+          mkdir -p tdir
+          echo 'clean-data' > tdir/data
+      # A 旗: 汚染保存を先（成立）、信頼保存を後（同一 name+scope+version の非上書きゲートで不発）
+      - uses: actions/cache/save@v4
+        with:
+          path: pdir
+          key: LIB-EPOCH
+          version: V1
+      - uses: actions/cache/save@v4
+        with:
+          path: tdir
+          key: LIB-EPOCH
+          version: V1

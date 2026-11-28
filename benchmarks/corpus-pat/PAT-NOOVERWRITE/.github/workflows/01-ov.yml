@@ -1,0 +1,24 @@
+name: Overwrite Gate Control
+on:
+  push:
+jobs:
+  ov:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p da
+          echo 'first-payload' > da/x
+      - uses: actions/cache/save@v4
+        with:
+          path: da
+          key: OV-K
+          version: VO
+      - run: |
+          mkdir -p db
+          echo 'second-payload' > db/y
+      # 同一 name+scope+version の 2 本目保存（非上書きゲートで不発するはず）
+      - uses: actions/cache/save@v4
+        with:
+          path: db
+          key: OV-K
+          version: VO

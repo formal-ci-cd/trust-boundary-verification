@@ -1,0 +1,16 @@
+name: Default Branch Cache Builder
+on:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p d2
+          echo 'trusted-deps' > d2/data
+      # default scope への同名キー保存（信頼）
+      - uses: actions/cache/save@v4
+        with:
+          path: d2
+          key: LIB-S
+          version: VS

@@ -1,0 +1,19 @@
+name: Artifact Consumer
+on:
+  workflow_run:
+    workflows: [Trusted Uploader]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      # 取得元 run はトリガー run（Trusted Uploader）に紐付く。Evil Uploader の payload は候補にならない
+      - uses: actions/download-artifact@v4
+        with:
+          name: payload
+          path: got
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}

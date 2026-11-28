@@ -26,6 +26,14 @@ shasum -a 256 "$BIN" | head -c 96; echo
 
 run_one() {
   id=$1; dir=$2; shift 2
+  # GAP_IDS="id1 id2" で対象を絞れる（既定は全件=従来動作。既存ログの mtime 証拠を守るため
+  # 追測定では新 id だけ実行する）。
+  if [ -n "${GAP_IDS:-}" ]; then
+    case " ${GAP_IDS} " in
+      *" ${id} "*) ;;
+      *) return 0 ;;
+    esac
+  fi
   local t0=$SECONDS
   local ymls; ymls=$(ls "$dir"/.github/workflows/*.yml | sort)
   # workflow-smv compile は既存出力を拒否するため、同一実行内で再生成する
@@ -75,6 +83,8 @@ run_one GAP-BASESCOPE-develop benchmarks/corpus-gap/GAP-BASESCOPE-develop --oper
 run_one GAP-BASESCOPE-main  benchmarks/corpus-gap/GAP-BASESCOPE-main  --operation-outcome true --scenario benchmarks/corpus-gap/GAP-BASESCOPE-main/scenario-main.json
 run_one GAP-NEEDSFAIL-fail  benchmarks/corpus-gap/GAP-NEEDSFAIL-fail
 run_one GAP-NEEDSFAIL-ok    benchmarks/corpus-gap/GAP-NEEDSFAIL-ok
+run_one GAP-SELFDEF-ON      benchmarks/corpus-gap/GAP-SELFDEF-ON      --operation-outcome true --scenario benchmarks/corpus-gap/GAP-SELFDEF-ON/scenario-files.json
+run_one GAP-SELFDEF-OFF     benchmarks/corpus-gap/GAP-SELFDEF-OFF     --operation-outcome true --scenario benchmarks/corpus-gap/GAP-SELFDEF-OFF/scenario-files.json
 
 python3 tools/gap_aux.py "$OUT" "$NUSMV"
 echo "ALL-FINISHED elapsed=${SECONDS}s"

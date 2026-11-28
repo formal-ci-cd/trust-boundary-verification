@@ -1,0 +1,27 @@
+# 可視スコープの未信頼 cache 在庫を作る trusted 中継 run。
+# workflow_run 起動の既定保存は low-trust read-only（compiler.rs 2220-2253 で
+# workflow_run は既定 write 許可 list 外）なので公式 bypass cache-mode: write を明示。
+name: GAP-SELFDEF Relay
+on:
+  workflow_run:
+    workflows: [GAP-SELFDEF Producer]
+    types: [completed]
+cache-mode: write
+permissions:
+  actions: read
+  contents: read
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPSD-POISON
+          path: pdir
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/cache/save@v4
+        with:
+          path: pdir
+          key: SELFDEF-C
+          version: SD1

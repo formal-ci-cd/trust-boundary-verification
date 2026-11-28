@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "base_branch": "main",
+      "head_branch": "topic",
+      "default_branch": "main"
+    },
+    {
+      "run": "run1",
+      "event": "workflow_run",
+      "base_branch": "main",
+      "default_branch": "main"
+    },
+    {
+      "run": "run2",
+      "event": "workflow_run",
+      "base_branch": "main",
+      "default_branch": "main"
+    }
+  ],
+  "files": [
+    {
+      "run": "run0",
+      "path": "poison-src/data.txt",
+      "contents": ["evil-deps\n"]
+    },
+    {
+      "run": "run0",
+      "path": "payload-src/digest-check.txt",
+      "contents": ["publish=true\n", "publish=false\n"]
+    }
+  ]
+}

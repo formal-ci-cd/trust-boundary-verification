@@ -1,0 +1,24 @@
+# GAP-SELFDEF producer: 2 つの artifact を別々に公開する。
+#  - GAPSD-POISON: cache 在庫へ中継される payload（consumer は digest 検証しない側）
+#  - GAPSD-CHECK : consumer が digest 検証する payload（scenario で一致/不一致の両分岐を用意）
+name: GAP-SELFDEF Producer
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GAPSD-POISON
+          path: poison-src/data.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GAPSD-CHECK
+          path: payload-src/digest-check.txt
+          if-no-files-found: error

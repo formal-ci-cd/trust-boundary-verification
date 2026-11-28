@@ -1,0 +1,50 @@
+# GAP-SELFDEF OFF 側: GAP-SELFDEF-ON と同一 YAML からの 1 行差分対（restore step の if: 無し）。
+# 期待: ok=false 状態でも復元 file が立つ（ON 側 guard-blocks-restore is true と反転）。
+# digest 検証 object（GAPSD-CHECK download）と cache 在庫 object（SELFDEF-C）は別 object
+# （compiler.rs 2263-2315 の candidates は guard slot を参照しない）。
+name: GAP-SELFDEF Consumer
+on:
+  workflow_run:
+    workflows: [GAP-SELFDEF Producer]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GAPSD-CHECK
+          path: art
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Compare artifact digest against a static trusted literal
+        id: check
+        run: |
+          set -euo pipefail
+          expected_digest='c94960cc45713534adb51efee8152237985399b2963cf364817d8362b2a2dc1b'
+          actual_digest=$(sha256sum art/digest-check.txt | cut -d ' ' -f 1)
+          if [ "$actual_digest" = "$expected_digest" ]; then
+            verified=true
+          else
+            verified=false
+          fi
+          echo "ok=$verified" >> "$GITHUB_OUTPUT"
+  consume:
+    needs: [verify]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: cdir
+          key: SELFDEF-C
+          version: SD1
+      - name: Use restored content
+        run: |
+          set -euo pipefail
+          q=$(tr -d '\r\n' < cdir/data.txt)
+          echo "q=$q" >> "$GITHUB_OUTPUT"

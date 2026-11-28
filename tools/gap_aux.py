@@ -3,6 +3,7 @@
 NuSMV zigzag k≤20 にかける。登録期待値は benchmarks/results/corpus_gap_labels.tsv。
 判定語彙は本体レーンと同じ（is true=境界内不達 / is false=到達）。"""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -10,6 +11,9 @@ from pathlib import Path
 
 out = Path(sys.argv[1])
 nusmv = sys.argv[2]
+# GAP_AUX_IDS="id1 id2" で対象を絞れる（既定は全件=従来動作。既存 aux ログの
+# mtime 証拠を守るため追測定では新 id だけ実行する）。
+AUX_IDS = set(os.environ.get("GAP_AUX_IDS", "").split())
 
 
 def hexatom(text: str) -> str:
@@ -134,6 +138,25 @@ SPECS = {
         ("consume-never-skipped",
          lambda m: f"!({pc(m, 1, 'consume')} = skipped)"),
     ],
+    "GAP-SELFDEF-ON": [
+        ("cache-object-saved", lambda m: f"!({obj(m, 'SELFDEF-C')})"),
+        ("mismatch-reachable",
+         lambda m: f"!({slotvar(m, 'ok')} = {hexatom('false')})"),
+        # if 守護の直接証明: digest 不一致（ok='false'）状態で restore の file が立たない。
+        ("guard-blocks-restore",
+         lambda m: f"!({filevar(m, 2, 'consume', 'cdir/data.txt')} & {slotvar(m, 'ok')} = {hexatom('false')})"),
+        # 守護が単独 false ではない: ok='true' path で restore は発火する。
+        ("restore-under-ok",
+         lambda m: f"!({filevar(m, 2, 'consume', 'cdir/data.txt')} & {slotvar(m, 'ok')} = {hexatom('true')})"),
+    ],
+    "GAP-SELFDEF-OFF": [
+        ("cache-object-saved", lambda m: f"!({obj(m, 'SELFDEF-C')})"),
+        ("mismatch-reachable",
+         lambda m: f"!({slotvar(m, 'ok')} = {hexatom('false')})"),
+        # ON 側 guard-blocks-restore と反転（if 不在なら ok=false でも復元 file が立つ）。
+        ("guardless-restore-on-mismatch",
+         lambda m: f"!({filevar(m, 2, 'consume', 'cdir/data.txt')} & {slotvar(m, 'ok')} = {hexatom('false')})"),
+    ],
 }
 
 
@@ -160,6 +183,8 @@ def run_aux(id_, label, expr):
 
 
 for id_, specs in SPECS.items():
+    if AUX_IDS and id_ not in AUX_IDS:
+        continue
     if not (out / f"{id_}.smv.map.json").exists():
         for label, _ in specs:
             (out / f"{id_}.{label}.log").write_text("MISSING MODEL (compile 失敗)\n")

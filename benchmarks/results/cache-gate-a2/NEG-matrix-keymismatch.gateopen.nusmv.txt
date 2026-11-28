@@ -1,0 +1,4 @@
+read_model -i /Users/bob/Documents/GitHub/trust-boundary-verification/benchmarks/results/cache-gate-a2/NEG-matrix-keymismatch.gateopen.smv
+go_bmc
+check_invar_bmc_inc -a zigzag -k 40
+quit

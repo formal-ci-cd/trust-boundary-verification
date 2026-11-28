@@ -66,7 +66,7 @@
   1. oss-unity-mac / oss-unity-windows: `untrusted_saved`、`possible_privileged_untrusted_use`
   2. oss-analytics-agent-full: `untrusted_transfer`、`privileged_untrusted_download`、`possible_privileged_untrusted_use`
   3. 変異 v4: POS-matrix-reroute の `privileged_untrusted_download`・`possible_privileged_untrusted_use`、BASE-unity-mac の `possible_privileged_untrusted_use`、NEG-matrix-keymismatch の `possible_privileged_untrusted_use`
-- 進行中の攻め口: リモート `win-bmc` レーンが 2119832 世代 Windows モデル（`win-ctl/model-new.smv` と sha256 同一）で単独目的方式（`goalmgr push` + `check_bmc -bound 120` を性質ごとに直列）を試行中（`untrusted_saved` / `possible_privileged_untrusted_use` の 2 本）。初回試行（11-28 00:36 開始・3 h タイムアウト）は期限到達で終了し、出力が `docker logs` のみで `--rm` 削除とともに失われて判定は残らなかった（教訓: 長距離レーンの出力はバインドマウント上のファイルへリダイレクトし `stdbuf -oL` で行バッファリング）。再試行を 04:07 から 6 h 枠で走行中（`win-bmc-rerun`、40 g メモリ上限）
+- 攻め口はクローズ（2026-11-28 朝）: 2119832 世代 Windows モデル（1.07 MB）の未決 2 性質へ k 拡張・エンジン差で挑んだ 4 試行すべてが判定ゼロ。単独目的 `check_bmc -bound 120` は 3 h タイムアウト（初回、出力喪失）→ 再試行で **40 g 上限で約 40 分 kernel OOM（EXIT=137）**。`check_bmc -bound 50` は **43 分・RSS 23.4 GiB で kill・判定 0 行**。nuXmv 2.2.0 の `check_invar_ic3` は 3 h・30 GB で **EXIT 124・判定 0**。1 MB 級では BMC k≥50 も CTL も状態爆発が支配的で、残る決着の道は証明側（付録 G7 救済 A.8）かモデル削減（ログ `outputs/rust/k120-2119832/README.md`）
 
 ## 実測の足跡（各層が動き続ける証拠）
 

@@ -432,8 +432,7 @@ jobs:
       - run: cat restored/deps/p.txt
 "#,
     );
-    let parsed =
-        parser::parse_workflows(&[producer.clone(), consumer.clone()]).unwrap();
+    let parsed = parser::parse_workflows(&[producer.clone(), consumer.clone()]).unwrap();
     assert!(
         !parsed
             .diagnostics
@@ -460,11 +459,15 @@ jobs:
         .map(|o| format!("{}@{}", o.name, o.path))
         .collect();
     assert!(
-        cache_objects.iter().any(|n| n.starts_with("deps-20@")
-            && n.ends_with("20-cache/deps")),
+        cache_objects
+            .iter()
+            .any(|n| n.starts_with("deps-20@") && n.ends_with("20-cache/deps")),
         "解決済みkey/pathのcache objectが見つからない: {cache_objects:?}"
     );
-    assert!(property(&r, "transfer"), "matrix解決cacheのtransferが到達しなかった");
+    assert!(
+        property(&r, "transfer"),
+        "matrix解決cacheのtransferが到達しなかった"
+    );
 }
 #[test]
 fn dynamic_cache_path_still_rejected_with_diagnostic() {
@@ -488,7 +491,10 @@ jobs:
     );
     let parsed = parser::parse_workflows(&[p]).unwrap();
     assert!(
-        parsed.diagnostics.iter().any(|d| d.code == "workspace-path"),
+        parsed
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "workspace-path"),
         "step output pathがworkspace-path診断にならなかった"
     );
 }
@@ -3022,8 +3028,12 @@ mod saturation {
     }
     /// ASSIGN内の single update block（case〜esac）を切り出す構造検査補助。
     pub(super) fn update_block<'a>(smv: &'a str, start: &str) -> &'a str {
-        let begin = smv.find(start).unwrap_or_else(|| panic!("blockなし: {start}"));
-        let end = smv[begin..].find("esac;").unwrap_or_else(|| panic!("esacなし: {start}"))
+        let begin = smv
+            .find(start)
+            .unwrap_or_else(|| panic!("blockなし: {start}"));
+        let end = smv[begin..]
+            .find("esac;")
+            .unwrap_or_else(|| panic!("esacなし: {start}"))
             + begin
             + 5;
         &smv[begin..end]
@@ -3073,7 +3083,10 @@ mod saturation {
         );
         let cases = [
             (
-                vec![fixture_yaml("a16-w-pr.yml"), fixture_yaml("a16-w-consume.yml")],
+                vec![
+                    fixture_yaml("a16-w-pr.yml"),
+                    fixture_yaml("a16-w-consume.yml"),
+                ],
                 "1b37cb4c7426230aac0ba6c2fa875d751ac27f5d69f7ee7230ba67bf1ae9f21d",
                 "e01b87671a5c4fce6190ab11c2f84497abb6fd389c94182515cf9e93aefb12a3",
             ),
@@ -3095,15 +3108,18 @@ mod saturation {
             )
             .unwrap();
             assert_eq!(sha256_hex(&compiled.smv), smv_digest, "SMVが変化");
-            let map = String::from_utf8(serde_json::to_vec_pretty(&compiled.manifest).unwrap())
-                .unwrap();
+            let map =
+                String::from_utf8(serde_json::to_vec_pretty(&compiled.manifest).unwrap()).unwrap();
             assert_eq!(sha256_hex(&map), map_digest, "map.jsonが変化");
         }
     }
     #[test]
     fn a16_saturation_collision_gate_reads_declared_only() {
         let f = Fixture::new();
-        let inputs = vec![fixture_yaml("a16-w-pr.yml"), fixture_yaml("a16-w-consume.yml")];
+        let inputs = vec![
+            fixture_yaml("a16-w-pr.yml"),
+            fixture_yaml("a16-w-consume.yml"),
+        ];
         // --saturation なし: 代表は存在しない（map.json に saturation_rep field 自体出ない）。
         let off = compiler::compile(
             parser::parse_workflows(&inputs).unwrap(),
@@ -3111,10 +3127,19 @@ mod saturation {
         )
         .unwrap();
         assert!(off.manifest.objects.iter().all(|o| !o.saturation_rep));
-        assert!(!serde_json::to_string(&off.manifest).unwrap().contains("saturation_rep"));
+        assert!(
+            !serde_json::to_string(&off.manifest)
+                .unwrap()
+                .contains("saturation_rep")
+        );
         // --saturation: (σ, pt) 1組 = |SaveSig| 1 × restore点数 1 の代表を登録。
         let (c, r) = f.check(&inputs, sat_restrictions());
-        let reps: Vec<_> = c.manifest.objects.iter().filter(|o| o.saturation_rep).collect();
+        let reps: Vec<_> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|o| o.saturation_rep)
+            .collect();
         assert_eq!(reps.len(), 1);
         assert_eq!(reps[0].name, "build-x");
         assert_eq!((reps[0].job, reps[0].step, reps[0].post), (0, 1, false));
@@ -3133,11 +3158,43 @@ mod saturation {
         nusmv_read_model(&f, &c.smv);
     }
     #[test]
+    fn saturation_placement_impossible_is_hard_error() {
+        // Codex レビュー 2026-11-28: 単一 run・restore=step 0・末尾 save の構成では
+        // 代表の候補フィルタ通過割当が存在しない。非可視代表を置いて AG !transfer が
+        // 立つと、同一 workflow 2 run（transfer 到達の k=2 相当）への一般化は偽になる。
+        // したがって --saturation は Err で生成を拒否する（定義9.6 C2′、系 A.28 の前提）。
+        let inputs = vec![fixture_yaml("placement-edge.yml")];
+        let result = compiler::compile(
+            parser::parse_workflows(&inputs).unwrap(),
+            sat_restrictions(),
+        );
+        let err = match result {
+            Ok(_) => panic!("配置不可能 restore 点があるため --saturation は失敗するはず"),
+            Err(e) => e,
+        };
+        assert!(
+            err.contains("restore 点"),
+            "エラー文言に該当 restore 点が示されない: {err}"
+        );
+        // OFF 時は同じ入力が普通にコンパイルできる（飽和経路のみ拒否）。
+        let off = compiler::compile(
+            parser::parse_workflows(&inputs).unwrap(),
+            Restrictions::default(),
+        )
+        .unwrap();
+        assert!(off.manifest.objects.iter().all(|o| !o.saturation_rep));
+    }
+    #[test]
     fn a20_saturation_armed_reads_declared_only_exact() {
         let f = Fixture::new();
         let inputs = vec![fixture_yaml("a20-combined.yml")];
         let (c, r) = f.check(&inputs, sat_restrictions());
-        let reps: Vec<_> = c.manifest.objects.iter().filter(|o| o.saturation_rep).collect();
+        let reps: Vec<_> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|o| o.saturation_rep)
+            .collect();
         assert_eq!(reps.len(), 1);
         // C2′: 同一 run（宣言 run 0），配置先 restore 手順 (0,1) より前 step，post=false。
         assert_eq!(reps[0].name, "build-c");
@@ -3164,8 +3221,10 @@ mod saturation {
     }
     #[test]
     fn corpus_oss_unity_windows_saturation_registration() {
-        let inputs = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml")];
+        let inputs = vec![
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml"),
+        ];
         let off = compiler::compile(
             parser::parse_workflows(&inputs).unwrap(),
             Restrictions::default(),
@@ -3235,7 +3294,11 @@ mod saturation {
             assert_eq!(epoch(&off.smv, &obj.id), epoch(&sat.smv, &obj.id));
         }
         // OFF の map.json には saturation_rep field 自体が現れない。
-        assert!(!serde_json::to_string(&off.manifest).unwrap().contains("saturation_rep"));
+        assert!(
+            !serde_json::to_string(&off.manifest)
+                .unwrap()
+                .contains("saturation_rep")
+        );
         // (iii) NuSMV パーサ互換: read_model + flatten（外部状態探索は行わない）。
         let f = Fixture::new();
         nusmv_read_model(&f, &sat.smv);

@@ -29,9 +29,12 @@ struct Signature {
 impl Compiler {
     /// (σ, pt) ごとに代表 object を 1 組登録する（定義9.6 の restore 点飽和）．
     /// 代表へ save 呼び出しは配線しない（C4）．ゲート側の除外は compiler.rs のフィルタで行う．
-    pub(super) fn register_saturation_reps(&mut self) {
+    /// 配置不可能（C2′ 不成立）の restore 点が 1 つでもあれば Err: 非可視代表を置くのは
+    /// 飽和移転（系 A.28）の非到達主張を偽って成立させる（単一 run・restore が step 0 の
+    /// 構成で k=2 実行が transfer に到達する実例。Codex レビュー 2026-11-28）。
+    pub(super) fn register_saturation_reps(&mut self) -> Result<(), String> {
         if !self.restrictions.saturation {
-            return;
+            return Ok(());
         }
         // SaveSig(W): 宣言 cache 保存 object（fn save 呼出形 2430 直接保存・2769 combined post-save）
         // の静的解決済み key のみ．Artifact 保存（2068）は衝突ゲートを持たないので対象外（A.19 末尾）．
@@ -39,8 +42,11 @@ impl Compiler {
         let mut seen = BTreeSet::new();
         for obj in self.objects.iter().filter(|o| o.cache && !o.saturation_rep) {
             let version_symbol = format!("version_j{}_s{}", obj.job, obj.step);
-            if !seen.insert((self.input.jobs[obj.job].run, obj.name.clone(), version_symbol.clone()))
-            {
+            if !seen.insert((
+                self.input.jobs[obj.job].run,
+                obj.name.clone(),
+                version_symbol.clone(),
+            )) {
                 continue;
             }
             signatures.push(Signature {
@@ -72,6 +78,7 @@ impl Compiler {
         // 具体保存の最大 epoch（cache_save_count 上限）以下で全代表共通（A.5 前提）．
         let epoch_domain = self.cache_epoch_domain();
         let mut registered = 0;
+        let mut unplaced: Vec<String> = Vec::new();
         for sig in &signatures {
             for (j, s, path) in &points {
                 // C2′: (job, step, post=false) 割当は σ の宣言 run と同一 run（scope 式同式）で，
@@ -95,15 +102,14 @@ impl Compiler {
                 let (job, step) = match placement {
                     Some(pair) => pair,
                     None => {
-                        // 同一 run に他 job がなく step 0 より前も取れない配置は，
-                        // 候補フィルタを通過させる割当が存在しない．宣言域登録は行うが
-                        // 当該 restore 手順では非可視となる（既知の制限として診断する）．
-                        self.input.diagnostic(
-                            "saturation-placement",
-                            &format!("job{j} step{s}"),
-                            "restore点がstep0で同一runに他jobがないため，代表の候補フィルタ通過割当が存在しません",
-                        );
-                        (sig.job, sig.step)
+                        // 同一 run に他 job がなく step 0 より前も取れない配置は，候補フィルタを
+                        // 通過させる割当が存在しない。非可視代表を置いて非到達を演じさせるよりは
+                        // 生成を拒否する（定義9.6 C2′ の実現可能性 = 付録 A.7.3 残務 #3）。
+                        unplaced.push(format!(
+                            "σ=({}, {}, {}) at restore (j{}, s{})",
+                            sig.run, sig.name, sig.version_symbol, *j, *s
+                        ));
+                        continue;
                     }
                 };
                 let id = format!("object_{}", self.objects.len());
@@ -167,6 +173,13 @@ impl Compiler {
                 registered += 1;
             }
         }
+        if !unplaced.is_empty() {
+            return Err(format!(
+                "--saturation 生成中止: 代表の候補フィルタ通過割当が存在しない restore 点が {} 件（定義9.6 C2′ 不成立。非可視代表による非到達主張は飽和移転の一般化根拠にならない）。該当: {}",
+                unplaced.len(),
+                unplaced.join("; ")
+            ));
+        }
         self.input.diagnostic(
             "saturation",
             "model",
@@ -176,5 +189,6 @@ impl Compiler {
                 points.len()
             ),
         );
+        Ok(())
     }
 }

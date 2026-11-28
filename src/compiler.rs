@@ -885,7 +885,7 @@ impl Compiler {
             );
         }
         self.prepare_members();
-        self.register_saturation_reps();
+        self.register_saturation_reps()?;
         self.prepare_contents();
         // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．
         Ok(())
@@ -1893,8 +1893,11 @@ impl Compiler {
             let bound = self.cache_save_count();
             for v in 0..bound {
                 let arm = and([effect.clone(), format!("cache_clock = {v}")]);
-                self.ts
-                    .update(&format!("{}_epoch", obj.id), arm.clone(), (v + 1).to_string());
+                self.ts.update(
+                    &format!("{}_epoch", obj.id),
+                    arm.clone(),
+                    (v + 1).to_string(),
+                );
                 self.ts.update("cache_clock", arm, (v + 1).to_string());
             }
         }

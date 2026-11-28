@@ -1,0 +1,22 @@
+# Codex レビュー 2026-11-28 実例: 単一 run・restore が step 0・末尾 save。
+# 同一 run 内に候補フィルタを通過する代表割当が存在しないため、
+# --saturation は Err で生成を拒否しなければならない（定義9.6 C2′ 不成立）。
+# 同じ workflow を 2 run 入力したモデルでは transfer が到達するので、
+# この形の飽和モデル（単一 run）の非到達は一般化根拠にならない。
+name: placement-edge
+on:
+  push:
+    branches: [main]
+jobs:
+  single:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.npm
+          key: build-x
+      - run: echo x > ~/.npm/pkg
+      - uses: actions/cache/save@v4
+        with:
+          path: ~/.npm
+          key: build-x

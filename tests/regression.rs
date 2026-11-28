@@ -3304,3 +3304,121 @@ mod saturation {
         nusmv_read_model(&f, &sat.smv);
     }
 }
+
+#[test]
+fn interaction_i03_download_after_same_name_replacement_serves_new_save() {
+    // I03: 同名保存A→上書き指定の同名保存B→下流runでの取得の順で、取得が新しい保存物に
+    // 対応することを確認する。新旧のmember在庫を別名にすることで、取得ファイルの由来が
+    // 常に新しい保存物のmember由来旗であることをSMV上の不変条件で固定する。
+    let f = Fixture::new();
+    let producer = "      - run: echo first > x_old.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x_old.txt\n      - run: echo second > x_new.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: x_new.txt\n          overwrite: true\n";
+    let paths = literal_pair(&f, producer, "      - run: cat got/x_new.txt\n");
+    let (c, r) = f.check(&paths, auto_success());
+    // 同名の2保存は別objectとして登録され、識別子で区別される。
+    let saves: Vec<_> = c
+        .manifest
+        .objects
+        .iter()
+        .filter(|o| !o.cache && !o.saturation_rep && o.name == "x")
+        .collect();
+    assert_eq!(saves.len(), 2);
+    assert_ne!(saves[0].id, saves[1].id);
+    let members_of = |id: &str| -> Vec<String> {
+        c.manifest
+            .members
+            .iter()
+            .filter(|m| m.object == id)
+            .map(|m| m.relative_path.clone())
+            .collect()
+    };
+    // 保存時点のmember在庫はobjectごとに分離され、旧はx_old.txtのみ、新はx_new.txtのみ含む。
+    assert_eq!(members_of(&saves[0].id), ["x_old.txt"]);
+    assert_eq!(members_of(&saves[1].id), ["x_new.txt"]);
+    // 取得・利用は到達する（consumerはcontents: write）。AG !Pの値がfalse＝到達。
+    assert!(!property(&r, "transfer"));
+    assert!(!property(&r, "untrusted_use"));
+    assert!(!property(&r, "privileged_untrusted_use"));
+    // 2番目stepの同名保存はoverwriteを通って成功し、x_new.txtの利用の由来は
+    // 新しい保存物のmember由来旗のみが支える（旧objectの在庫にx_new.txtはない）。
+    let new_origin = c
+        .manifest
+        .members
+        .iter()
+        .find(|m| m.object == saves[1].id && m.relative_path == "x_new.txt")
+        .unwrap()
+        .origin
+        .clone();
+    let model = f.put(
+        "order.smv",
+        &format!(
+            "{}\nCTLSPEC NAME replaced := AG !(outcome_j0_s3 = {});\nCTLSPEC NAME fresh := AG !(untrusted_use & !{new_origin});\n",
+            c.smv,
+            workflow_smv::smv::atom("success")
+        ),
+    );
+    let r2 = verification::verify(&model, &f.root.join("order.log"), 40).unwrap();
+    assert_eq!(r2.exit_code, Some(0));
+    let flag = |needle: &str| -> bool {
+        r2.properties
+            .iter()
+            .find(|p| p.expression.contains(needle))
+            .unwrap_or_else(|| panic!("propertyなし: {needle}: {:?}", r2.properties))
+            .value
+    };
+    // 置換保存の成功は到達可能（既存のoverwriteゲートの対とは別に、順序込みで成立）。
+    assert!(!flag("outcome_j0_s3"));
+    // untrusted利用が立つ全経路で、新しい保存物のmember由来旗が同時に成立する。
+    assert!(flag(&new_origin));
+}
+
+#[test]
+fn interaction_i05_same_named_member_in_one_destination_resolves_to_last_download() {
+    // I05: 同名member(payload.txt)を2つのArtifactへ入れ、別々の展開先へ展開する対と
+    // 同じ展開先へ展開して衝突させる対を比べる。衝突時、展開先の最終内容はstep順で
+    // 後から届いた保存物へ確定する（内容状態が後者のmember内容で上書きされ、
+    // 先着側のダイジェスト分岐は不達）。実装は保留ではなく最終内容を追跡可能にしている。
+    use sha2::{Digest, Sha256};
+    let first_hash = format!("{:x}", Sha256::digest(b"aaa\n"));
+    let second_hash = format!("{:x}", Sha256::digest(b"bbb\n"));
+    for (first_dest, second_dest, first_reachable, second_reachable) in
+        [("one", "two", true, true), ("out", "out", false, true)]
+    {
+        let f = Fixture::new();
+        let p = f.put("p.yml", "name: P\non: pull_request\npermissions: read-all\njobs:\n  p:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo aaa > one/payload.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: first\n          path: one/payload.txt\n      - run: echo bbb > two/payload.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: second\n          path: two/payload.txt\n");
+        let c=f.put("c.yml",&format!("on:\n  workflow_run:\n    workflows: [P]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  c:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: first\n          path: {first_dest}\n          run-id: ${{{{ github.event.workflow_run.id }}}}\n          github-token: ${{{{ github.token }}}}\n      - uses: actions/download-artifact@v4\n        with:\n          name: second\n          path: {second_dest}\n          run-id: ${{{{ github.event.workflow_run.id }}}}\n          github-token: ${{{{ github.token }}}}\n      - id: v1\n        run: |\n          set -eu\n          digest=$(sha256sum {first_dest}/payload.txt | cut -d ' ' -f 1)\n          if [ \"$digest\" = '{first_hash}' ]; then\n            echo 'first=yes' >> \"$GITHUB_OUTPUT\"\n          fi\n      - id: v2\n        run: |\n          set -eu\n          digest=$(sha256sum {second_dest}/payload.txt | cut -d ' ' -f 1)\n          if [ \"$digest\" = '{second_hash}' ]; then\n            echo 'second=yes' >> \"$GITHUB_OUTPUT\"\n          fi\n      - if: steps.v1.outputs.first == 'yes'\n        run: echo reached > reached_first\n      - if: steps.v2.outputs.second == 'yes'\n        run: echo reached > reached_second\n"));
+        let (c, r) = f.check(&[p, c], auto_success());
+        // memberはobject別の旗で追われ、同じrelative名でも衝突しない。
+        let flags: Vec<(String, String)> = c
+            .manifest
+            .members
+            .iter()
+            .filter(|m| m.relative_path == "payload.txt")
+            .map(|m| (m.object.clone(), m.presence.clone()))
+            .collect();
+        assert_eq!(flags.len(), 2);
+        assert_ne!(flags[0].0, flags[1].0);
+        assert_ne!(flags[0].1, flags[1].1);
+        // 展開（transfer）は両対で成立する。AG !Pの値がfalse＝到達。
+        assert!(!property(&r, "transfer"));
+        // 展開先ファイルの内容がどのmemberに対応するかをdigest分岐の到達で固定する。
+        // 分離時は両ファイルが個別の保存物へ対応し、衝突時は後から展開した保存物へ対応する。
+        let model = f.put(
+            "merge.smv",
+            &(c.smv
+                + "\nCTLSPEC NAME first_use := AG !(outcome_j1_s4 = v73756363657373);\nCTLSPEC NAME second_use := AG !(outcome_j1_s5 = v73756363657373);\n"),
+        );
+        let r2 = verification::verify(&model, &f.root.join("merge.log"), 40).unwrap();
+        assert_eq!(r2.exit_code, Some(0));
+        let flag = |needle: &str| -> bool {
+            r2.properties
+                .iter()
+                .find(|p| p.expression.contains(needle))
+                .unwrap_or_else(|| panic!("propertyなし: {needle}: {:?}", r2.properties))
+                .value
+        };
+        // 先着Artifactの内容を持つstepの到達は、衝突時のみ不達。
+        assert_eq!(flag("outcome_j1_s4"), !first_reachable);
+        // 後着Artifactの内容を持つstepの到達は両対で成立し、衝突時の最終内容を確定できる。
+        assert_eq!(flag("outcome_j1_s5"), !second_reachable);
+    }
+}

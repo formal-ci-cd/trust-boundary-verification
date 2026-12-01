@@ -1,0 +1,17 @@
+{
+  "generated_at_utc": "2026-12-01T18:14:40Z",
+  "universe_total": 6983,
+  "processed_since_start": 3679,
+  "positives_total": 100,
+  "outcomes": {
+    "no-shape": 2315,
+    "shape-checked": 1362,
+    "clone-failed": 2
+  },
+  "compiler_sha256": "f3690884f2fdf84c8dd6439e54a0fa7904a3410c54291635665eecab3befc18b",
+  "nusmv": "/Applications/NuSMV-2.7.0-macos-universal/bin/NuSMV",
+  "depth_fast": 12,
+  "depth_slow": 40,
+  "policy": "github-current-2026-11-14 (compile default)",
+  "scenario_note": "chain-default-read/write と same-run。event=pull_request, fork=true 固定。"
+}

@@ -10,6 +10,8 @@ use workflow_smv::{
     ir::{Restrictions, RunRestriction},
     parser, verification,
 };
+#[path = "regression/input_matrix_cases.rs"]
+mod input_matrix_cases;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -3855,27 +3857,43 @@ fn reusable_workflow_cycle_is_rejected() {
     );
 }
 
-// 通常の7性質に加えて，出力・PC・取得元の相関を同じ初期集合で確認する．
+// 通常の7性質とは別のモデルで，追加した1命題を同じ初期集合で確認する．
 fn additional_property(f: &Fixture, compiled: &compiler::Compiled, expression: &str) -> bool {
+    // 同じfixtureで複数の命題を調べても，既存ログを上書きしない．
+    let name = format!("additional-{}", NEXT.fetch_add(1, Ordering::Relaxed));
     let model = f.put(
-        "additional.smv",
+        &format!("{name}.smv"),
         &format!(
             "{}\nCTLSPEC NAME additional := {expression};\n",
-            compiled.smv
+            compiled
+                .smv
+                .lines()
+                .filter(|line| !line.starts_with("CTLSPEC "))
+                .collect::<Vec<_>>()
+                .join("\n")
         ),
     );
     let mut manifest = serde_json::to_value(&compiled.manifest).unwrap();
-    manifest["properties"]["additional"] = serde_json::json!(expression);
-    f.put("additional.smv.map.json", &manifest.to_string());
-    let checked = verification::verify(&model, &f.root.join("additional.log"), 40).unwrap();
+    manifest["properties"] = serde_json::json!({"additional":expression});
+    f.put(&format!("{name}.smv.map.json"), &manifest.to_string());
+    let log = f.root.join(format!("{name}.log"));
+    let checked = verification::verify(&model, &log, 40).unwrap();
     assert_eq!(checked.exit_code, Some(0));
     assert_eq!(checked.initial_states_nonempty, Some(true));
-    checked
-        .properties
-        .iter()
-        .find(|p| p.expression == expression)
-        .unwrap()
-        .value
+    if let Ok(out) = std::env::var("SMV_TEST_OUTPUT") {
+        let dest = PathBuf::from(out).join(f.root.file_name().unwrap());
+        fs::create_dir_all(&dest).unwrap();
+        for path in [
+            &model,
+            &PathBuf::from(format!("{}.map.json", model.display())),
+            &log,
+        ] {
+            fs::copy(path, dest.join(path.file_name().unwrap())).unwrap();
+        }
+    }
+    // NuSMVは式表記と検査順を変えるため，追加命題だけを検査して取り違えを防ぐ．
+    assert_eq!(checked.properties.len(), 1);
+    checked.properties[0].value
 }
 
 #[test]

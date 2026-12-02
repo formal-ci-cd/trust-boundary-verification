@@ -702,7 +702,11 @@ pub fn parse_workflows_with_sources(
         let mut instances = Vec::new();
         for (original, definition) in jobs {
             let alternatives = matrix::variants(&definition["strategy"]["matrix"], &raw)?;
-            if alternatives.iter().any(|(_, guards)| !guards.is_empty()) {
+            if alternatives.iter().any(|(_, guards)| {
+                guards
+                    .iter()
+                    .any(|(reference, _)| reference.starts_with("needs."))
+            }) {
                 input.diagnostic("runtime-matrix", &source,
                     "literal JSON候補を出力と相関させる．出力未設定・不正JSONによる起動失敗は未モデル化");
             }

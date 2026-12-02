@@ -1,5 +1,8 @@
 //! JSONで指定したmatrixを有限候補へ展開し，先行jobの出力との等値条件を保持する．
-use crate::shell::{self, Instruction, Value as ShellValue};
+use crate::{
+    expression::{self, Expr},
+    shell::{self, Instruction, Value as ShellValue},
+};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -19,16 +22,26 @@ pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, 
                 .filter(|_| expr.to_ascii_lowercase().starts_with("fromjson("))
                 .map(|s| s[9..].trim())
                 .ok_or("matrix式はfromJSONのみ対応します")?;
-            if argument.len() >= 2 && argument.starts_with('\'') && argument.ends_with('\'') {
-                let json = argument[1..argument.len() - 1].replace("''", "'");
+            let parsed = expression::parse(argument);
+            if let Expr::Text(json) = &parsed {
                 return Ok(vec![(
-                    serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?,
+                    serde_json::from_str(json).map_err(|e| format!("matrix JSON: {e}"))?,
                     vec![],
                 )]);
             }
-            let rest = argument
-                .strip_prefix("needs.")
-                .ok_or("matrix JSONの動的入力はneeds outputのみ対応します")?;
+            let Some(rest) = argument.strip_prefix("needs.") else {
+                // JSON候補は値を返す&&/||の規則で集め，実際の式との等値条件を残す．
+                // Boolean inputを独立に抽選し直さず，同じrunの後続ifと共有する．
+                return selector_values(&parsed, workflow)?
+                    .into_iter()
+                    .map(|(json, _)| {
+                        Ok((
+                            serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?,
+                            vec![(argument.into(), json)],
+                        ))
+                    })
+                    .collect();
+            };
             let (owner, key) = rest
                 .split_once(".outputs.")
                 .ok_or("matrixのjob output参照が不正です")?;
@@ -78,6 +91,52 @@ pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, 
         }
         _ => Ok(vec![(value.clone(), vec![])]),
     }
+}
+
+/// 有限なliteral選択だけを認める．任意文字列inputや関数の戻り値は補完しない．
+fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bool)>, String> {
+    let boolean = |value: bool| (value.to_string(), !value);
+    Ok(match expr {
+        Expr::Text(value) => BTreeSet::from([(value.clone(), value.is_empty())]),
+        Expr::Bool(value) => BTreeSet::from([boolean(*value)]),
+        Expr::Reference(name)
+            if name.strip_prefix("inputs.").is_some_and(|key| {
+                ["workflow_dispatch", "workflow_call"]
+                    .into_iter()
+                    .any(|event| workflow["on"][event]["inputs"][key]["type"] == "boolean")
+            }) =>
+        {
+            BTreeSet::from([boolean(false), boolean(true)])
+        }
+        Expr::Not(inner) => selector_values(inner, workflow)?
+            .into_iter()
+            .map(|(_, falsy)| boolean(falsy))
+            .collect(),
+        Expr::And(left, right) | Expr::Or(left, right) => {
+            let left = selector_values(left, workflow)?;
+            let right = selector_values(right, workflow)?;
+            let mut result = BTreeSet::new();
+            for value in left {
+                let take_right = if matches!(expr, Expr::And(..)) {
+                    !value.1
+                } else {
+                    value.1
+                };
+                if take_right {
+                    result.extend(right.clone());
+                } else {
+                    result.insert(value);
+                }
+            }
+            result
+        }
+        _ => {
+            return Err(
+                "matrix JSONの選択式はliteral・宣言済みBoolean input・!・&&・||のみ対応します"
+                    .into(),
+            );
+        }
+    })
 }
 
 fn collect(items: &[Instruction], slot: &str, values: &mut BTreeSet<String>) -> Result<(), String> {

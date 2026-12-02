@@ -20,6 +20,8 @@
 
 `parser.rs`がworkflow/job/stepの構造を読み，`expansion.rs`が静的matrixとtemplateを展開する．同じ元jobのmatrix候補は別jobとして保持し，needsは全インスタンスの終了を待つ．include/excludeは上書き可能な元の組合せと追加候補を区別する．fail-fastでは同じmatrixの失敗から未完了の兄弟jobへ取消を伝え，max-parallelでは同じmatrixの実行中job数を開始guardへ加える．
 
+Boolean入力とliteralを`!`・`&&`・`||`で組み合わせてJSONを選ぶ`fromJSON`も，有限候補と元の式の等値条件へ変換する．同じrunの入力値をmatrixと後続ifで共有し，選ばれない候補は操作を実行しない．任意文字列入力や一般の関数からJSONを推測しない．[契約と対照テスト](input-matrix-contract-2026-12-03.md)を参照する．
+
 静的envはworkflow，job，stepの順に重ね，withのpath/name/keyなどへ反映する．対応する単純cat/cp/rmの静的env pathも解決する．閉じたShell契約のGITHUB_ENV/GITHUB_OUTPUTをVARへ保存し，後続if，step env，needs経由のjob outputsから参照する．動的envに依存する未解決pathは古い静的値へ戻さず，診断付きの未知局所処理として扱う．
 
 `compiler.rs`がIRからPC，成否，file，object，履歴とguardを作り，`smv.rs`が出力する．Rust側で危険経路を事前に計算しない．

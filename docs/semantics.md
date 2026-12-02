@@ -82,6 +82,8 @@ downloadはname，run selector，保存済みobject，必要な対応tokenと実
 
 登録済みupload v7は，既定の`archive: true`を既存の保存snapshotへ接続する．`archive: false`はファイル名と配置が変わるため未対応の診断を残し，zipと同じ効果を生成しない．downloadの`skip-decompress: true`も同様に未対応とする．未解決・不正な形式指定とdigest policyを既定値へ置き換えない．旧Artifact v2/v3と旧Cache v2は登録せず，現行の契約と同じ効果を与えない．その他の複数取得やglob等の既知の未対応診断も保持する．
 
+ArtifactのBoolean入力は，`core.getBooleanInput`の`true`／`True`／`TRUE`と`false`／`False`／`FALSE`を区別して解釈する．include-hidden-filesやoverwriteの未解決・不正な値をfalseとして黙って受理せず，診断を残して当該保存操作を未対応とする．
+
 Artifact名，Cacheのキーとrestore-keysでは，静的runnerの`runner.os`，宣言イベントが一つの場合の`github.event_name`，明示したworkflow名の`github.workflow`を展開する．名前付きdownloadの`path`が省略または空文字の場合はworkspace直下へ展開する．
 
 名前付きdownloadの`with.name`が同じjobの先行stepへの単独の`steps.<id>.outputs.<key>`参照なら，対応済みのcommand fileで保持した値を保存物名と比較する．成功条件と復元には，同じrun・名前・object選択の条件を使う．空の値による全件取得と未列挙値の一致は範囲外のため，この形式の取得には範囲の診断を残す．

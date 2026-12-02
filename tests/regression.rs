@@ -1393,6 +1393,34 @@ fn modern_nonarchive_formats_and_invalid_digest_policy_stay_diagnosed() {
 }
 
 #[test]
+fn artifact_boolean_inputs_preserve_core_spellings_and_unknown_values() {
+    for (value, expected) in [
+        ("'true'", Some(true)),
+        ("'True'", Some(true)),
+        ("'TRUE'", Some(true)),
+        ("'FALSE'", Some(false)),
+        ("'${{ inputs.flag }}'", None),
+        ("'invalid'", None),
+    ] {
+        let f = Fixture::new();
+        let file = f.put("a.yml", &format!("on: push\njobs:\n  a:\n    steps:\n      - uses: actions/upload-artifact@v7\n        with:\n          path: result.txt\n          include-hidden-files: {value}\n          overwrite: {value}\n"));
+        let ir = parser::parse_workflows(&[file]).unwrap();
+        match expected {
+            Some(expected) => {
+                assert!(
+                    matches!(ir.jobs[0].steps[0].operations[0], workflow_smv::ir::Operation::Upload { include_hidden_files, overwrite, .. } if include_hidden_files == expected && overwrite == expected)
+                );
+            }
+            None => assert!(
+                ir.diagnostics
+                    .iter()
+                    .any(|d| d.code == "artifact-boolean-input")
+            ),
+        }
+    }
+}
+
+#[test]
 fn cache_hit_output_controls_later_steps() {
     for (key, expected) in [("one", false), ("missing", true)] {
         let f = Fixture::new();

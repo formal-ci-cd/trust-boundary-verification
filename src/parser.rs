@@ -25,6 +25,19 @@ pub fn strings(value: &Value) -> Vec<String> {
         _ => vec![],
     }
 }
+// core.getBooleanInputが受理する表記だけを認め，未解決の式をfalseへ丸めない．
+fn artifact_boolean(value: &Value, default: bool) -> Option<bool> {
+    match value {
+        Value::Null => Some(default),
+        Value::Bool(value) => Some(*value),
+        Value::String(value) => match value.trim() {
+            "true" | "True" | "TRUE" => Some(true),
+            "false" | "False" | "FALSE" => Some(false),
+            _ => None,
+        },
+        _ => None,
+    }
+}
 fn permissions(value: &Value) -> Result<Option<BTreeMap<String, String>>, String> {
     match value {
         // permissionsの宣言自体がない場合はNoneを返し，後段で上位設定を継承する．
@@ -237,23 +250,17 @@ fn operation(
     }
     // 非圧縮保存は名前とファイル配置が変わるため，zipの既存規則で代用しない．
     for (action, key, feature, allowed) in [
-        (
-            "actions/upload-artifact",
-            "archive",
-            "archive-input",
-            ["true", "True", "TRUE"],
-        ),
+        ("actions/upload-artifact", "archive", "archive-input", true),
         (
             "actions/download-artifact",
             "skip-decompress",
             "skip-decompress-input",
-            ["false", "False", "FALSE"],
+            false,
         ),
     ] {
         if name == action
             && has_feature(feature)
-            && !with[key].is_null()
-            && !allowed.contains(&text(&with[key]).as_str())
+            && artifact_boolean(&with[key], allowed) != Some(allowed)
         {
             input.diagnostic(
                 "artifact-format",
@@ -282,6 +289,18 @@ fn operation(
         } else {
             None
         };
+    if name == "actions/upload-artifact"
+        && ["include-hidden-files", "overwrite"]
+            .iter()
+            .any(|key| artifact_boolean(&with[*key], false).is_none())
+    {
+        input.diagnostic(
+            "artifact-boolean-input",
+            source,
+            "未解決・不正なBoolean入力は未対応",
+        );
+        return vec![Operation::Unsupported { action: reference }];
+    }
     // with.pathをモデル内のpathへ変換し，動的pathや対象外rootを検出する．
     // matrix参照は job 展開時の expansion::value が with.path まで書き換えているため，
     // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path が弾き診断を出す。
@@ -411,10 +430,10 @@ fn operation(
             vec![Operation::Upload {
                 name: artifact_name,
                 path,
-                include_hidden_files: with["include-hidden-files"] == true
-                    || with["include-hidden-files"] == "true",
+                include_hidden_files: artifact_boolean(&with["include-hidden-files"], false)
+                    .unwrap(),
                 if_no_files_found: mode,
-                overwrite: with["overwrite"] == true || with["overwrite"] == "true",
+                overwrite: artifact_boolean(&with["overwrite"], false).unwrap(),
             }]
         }
         "actions/download-artifact" => {

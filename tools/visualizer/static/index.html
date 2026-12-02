@@ -3,7 +3,8 @@
 <body>
 <header><div><span class="eyebrow">YAML / IR / SMV</span><h1>Workflow Model Viewer</h1></div><p>モデルの経路と，元のYAMLを並べて確認します．</p></header>
 <section class="toolbar" aria-label="入力と解析">
-<label class="file-button">YAMLを選択<input id="files" type="file" accept=".yml,.yaml" multiple></label>
+<label class="file-button">YAMLを追加（複数可）<input id="files" type="file" accept=".yml,.yaml" multiple></label>
+<output id="file-count" aria-live="polite">0ファイル</output><button id="clear-files" disabled>YAML選択をクリア</button>
 <button id="sample">2ファイルの例を開く</button><button id="compile" class="primary" disabled>モデル生成</button>
 <label>開始workflow（run0） <select id="entry" disabled></select></label>
 <label>経路 <select id="mode"><option value="simulate">例示経路</option><option value="verify">性質への反例</option></select></label>
@@ -17,7 +18,7 @@
 <label>外部参照（REF=選択したファイル名，1行に1件）<textarea id="references" rows="5" spellcheck="false"></textarea><span><input type="checkbox" id="no-limit"> job数・静的matrix数の上限を解除</span></label>
 <p>未指定の条件はモデルの候補として残ります．例の条件はPR・forkとI/O成功を固定します．YAMLのShellやActionは実行しません．</p>
 </div></details>
-<div id="status" class="status" role="status" aria-live="polite">YAMLを選択するか，例を開いてください．</div>
+<div id="status" class="status" role="status" aria-live="polite">YAMLを追加するか，例を開いてください．1つずつ追加することもできます．</div>
 <main>
 <section class="panel source-panel"><div class="panel-title"><h2>元のYAML</h2><label><input id="follow" type="checkbox" checked> 自動追従</label></div><nav id="tabs" aria-label="YAMLファイル"></nav><div id="source" class="source" tabindex="0"><p class="empty">選択したYAMLをここに表示します．</p></div><div id="source-location" class="footnote">初期状態には直前に実行したstepはありません．</div></section>
 <section class="panel graph-panel"><div class="panel-title"><h2>job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span>破線：保存物の選択</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>

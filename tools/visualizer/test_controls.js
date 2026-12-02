@@ -33,7 +33,20 @@ const context={document:{getElementById:id=>elements[id],createElement:()=>new E
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'static/app.js'),'utf8'),context);
 const drain=()=>new Promise(resolve=>setImmediate(resolve));
 const highlight=()=>elements.source.children.filter(e=>e.className.includes('highlight')).map(e=>Number(e.dataset.line));
+const add=async(name,text)=>{
+  const input={files:[{name,text:async()=>text}],value:'selected'};
+  await elements.files.onchange({target:input});
+  assert.equal(input.value,'');
+};
 (async()=>{
+  await add('a.yml','first'); await add('b.yml','second');
+  assert.equal(elements['file-count'].textContent,'2ファイル'); assert.equal(elements.entry.value,'a.yml');
+  await add('a.yml','first'); assert.equal(elements['file-count'].textContent,'2ファイル');
+  await add('a.yml','different'); assert.match(elements.status.textContent,/同名で内容が異なる/);
+  elements.compile.click(); await drain(); assert.deepEqual(submitted.files,[{name:'a.yml',text:'first'},{name:'b.yml',text:'second'}]);
+  await elements['clear-files'].click(); assert.equal(elements['file-count'].textContent,'0ファイル'); assert.equal(elements.compile.disabled,true); assert.equal(elements.generate.disabled,true);
+  await add('a.yml','first'); assert.equal(elements.source.children[0].children[1].textContent,'first');
+  await elements['clear-files'].click();
   await elements.sample.click(); assert.equal(elements.compile.disabled,false);
   elements.entry.value='consumer.yml'; elements.compile.click(); await drain(); assert.equal(elements.generate.disabled,false); assert.equal(submitted.files[0].name,'consumer.yml');
   elements.generate.click(); await drain(); assert.equal(elements.position.max,2); assert.deepEqual(highlight(),[]);
@@ -46,7 +59,8 @@ const highlight=()=>elements.source.children.filter(e=>e.className.includes('hig
   result.status='timeout'; result.properties=[{expression:'expr',value:true}]; result.witnesses=[];
   elements.generate.click(); await drain(); assert.match(elements.status.textContent,/時間切れ/); assert.doesNotMatch(elements.status.textContent,/モデル内不達/);
   let release; pending=new Promise(resolve=>{release=resolve;});
-  elements.generate.click(); await drain(); elements.scenario.onchange(); release(); await drain(); pending=null;
+  elements.generate.click(); await drain(); await add('extra.yml','new input'); release(); await drain(); pending=null;
   assert.equal(elements.generate.disabled,true); assert.equal(elements.play.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
-  console.log('PASS: source sync, back/seek, playback/pause, timeout stays unknown, stale result invalidation, entry order');
+  assert.equal(elements['file-count'].textContent,'3ファイル');
+  console.log('PASS: additive file selection, duplicates, clear, source sync, back/seek, playback/pause, timeout stays unknown, stale result invalidation, entry order');
 })().catch(error=>{console.error(error);process.exitCode=1;});

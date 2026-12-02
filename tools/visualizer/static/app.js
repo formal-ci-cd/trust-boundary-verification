@@ -20,22 +20,38 @@ function controls() {
   for (const id of ['first','previous','play','next','position']) $(id).disabled = !states.length;
   $('generate').disabled = !state.view || !!state.job;
   $('compile').disabled = !state.files.length || !!state.job;
+  $('clear-files').disabled = !state.files.length;
   $('cancel').disabled = !state.job;
   $('property').disabled = !state.view || $('mode').value !== 'verify';
   $('steps').disabled = $('mode').value !== 'simulate';
 }
 function resetPath() { pause(); state.result = null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame(); }
 async function selectFiles(files) {
+  const entry=$('entry').value, current=state.file;
   state.generation++; await cancel(); state.files = files; state.view = null; state.folded.clear(); resetPath();
-  state.file = files[0]?.name || ''; renderTabs(); renderSource(); renderGraph(); controls();
+  state.file = files.some(f=>f.name===current)?current:files[0]?.name||''; renderTabs(); renderSource(); renderGraph(); controls();
   $('entry').replaceChildren(...files.map(f=>{const o=element('option',f.name);o.value=f.name;return o;}));
+  $('entry').value=files.some(f=>f.name===entry)?entry:files[0]?.name||'';
   $('entry').disabled=!files.length;
-  showStatus(files.length + 'ファイルを選択しました．モデル生成を押してください．');
+  $('file-count').textContent=files.length+'ファイル';
+  showStatus(files.length ? files.length+'ファイルを選択しました．さらに追加するか，モデル生成を押してください．' : 'YAMLを追加するか，例を開いてください．');
 }
 $('files').addEventListener('change', async event => {
-  try { await selectFiles(await Promise.all([...event.target.files].map(async f => ({name:f.name, text:await f.text()})))); }
+  try {
+    const additions=await Promise.all([...event.target.files].map(async f=>({name:f.name,text:await f.text()})));
+    if(!additions.length)return;
+    // 選び直すたびに前のYAMLを消さず，複数回の選択を一つの入力集合へまとめる．
+    const merged=new Map(state.files.map(f=>[f.name,f]));
+    for(const file of additions){
+      if(merged.has(file.name)&&merged.get(file.name).text!==file.text)throw new Error('同名で内容が異なるYAMLです: '+file.name+'．選択済みの入力は保持しました．入れ替える場合はYAML選択をクリアしてください．');
+      merged.set(file.name,file);
+    }
+    await selectFiles([...merged.values()]);
+  }
   catch (e) { showStatus(e.message, 'error'); }
+  finally { event.target.value=''; }
 });
+$('clear-files').onclick=()=>selectFiles([]);
 $('sample').onclick = async () => {
   await selectFiles([
     {name:'producer.yml', text:`name: Producer\non: pull_request\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > result.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: result.txt\n`},
@@ -107,7 +123,7 @@ function currentWitness(){return state.result?.witnesses[state.witness];}
 function renderTabs(){ $('tabs').replaceChildren(...state.files.map(f=>{const b=element('button',f.name,f.name===state.file?'active':'');b.onclick=()=>{state.file=f.name;renderTabs();renderSource();};return b;})); }
 function renderSource(location=null,kind=''){
   if(location && state.files.some(f=>f.name===location.file)){state.file=location.file;renderTabs();}
-  const f=state.files.find(f=>f.name===state.file); if(!f){$('source').replaceChildren(element('p','YAMLを選択してください．','empty'));return;}
+  const f=state.files.find(f=>f.name===state.file); if(!f){$('source').replaceChildren(element('p','YAMLを追加してください．','empty'));delete $('source').dataset.file;delete $('source').dataset.text;return;}
   const previousFile=$('source').dataset.file;
   if(previousFile!==f.name || $('source').dataset.text!==f.text){
     $('source').replaceChildren(...f.text.split('\n').map((text,i)=>{const line=element('div',undefined,'line');line.dataset.line=i+1;line.append(element('span',i+1,'number'),element('span',text||' ','text'));return line;}));

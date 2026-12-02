@@ -22,6 +22,12 @@ pub struct Diagnostic {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind")]
 pub enum Operation {
+    /// 原本を確認したsetup内部Cache．compile開始時に観測値付きCacheかUnsupportedへ変換する．
+    SetupNodeCache {
+        reference: String,
+        manager: String,
+        workflow_sha256: String,
+    },
     Write {
         path: String,
     },
@@ -58,6 +64,9 @@ pub enum Operation {
         digest_mismatch: Option<String>,
     },
     Cache {
+        /// setup-nodeはprefix hitでもcache-hit=trueを返す．保存抑止のexact判定とは別にする．
+        #[serde(skip_serializing_if = "is_false")]
+        hit_on_any: bool,
         /// 保存keyまたは主検索key．
         key: String,
         /// 保存元・復元先となる追跡領域．
@@ -88,6 +97,9 @@ pub enum Operation {
     Unsupported {
         action: String,
     },
+}
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -202,6 +214,9 @@ pub struct ModelInput {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// setup内部Cacheの実行時観測値．未指定時は推測で補わず診断を残す．
+    pub setup_cache_bindings: Vec<crate::setup_cache::Binding>,
     #[serde(default)]
     /// runごとの部分制約．省略されたフィールドは候補探索を残す．
     pub runs: Vec<RunRestriction>,

@@ -9,6 +9,7 @@ pub mod expression;
 pub mod filters;
 pub mod ir;
 pub mod parser;
+pub mod setup_cache;
 pub mod shell;
 pub mod simulation;
 pub mod smv;

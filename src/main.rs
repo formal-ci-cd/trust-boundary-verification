@@ -273,6 +273,7 @@ fn run() -> Result<(), String> {
         restrictions.trace_uses |= loaded.trace_uses;
         restrictions.files = loaded.files;
         restrictions.runs = loaded.runs;
+        restrictions.setup_cache_bindings = loaded.setup_cache_bindings;
     }
     // 実際にrun条件が指定された場合だけ追加し，空のrun指定でJSON条件を上書きしない．
     if cli_used {

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-03",
+  "references": {
+    "actions/setup-node@v3": {
+      "revision": "3235b876344d2a9aa001b8d1453c930bba69e610",
+      "major": 3,
+      "automatic_cache": false,
+      "source_files": {
+        "package-lock.json": "d95f03c2628a83834367c6f6cdb61d785a6900b3f7c9da32baa90cb67333d064",
+        "package.json": "dccef529bfd693cd3bd28bf01d819b7e8e0d93fda122db21bb68ab6ec718b293",
+        "action.yml": "00371a5a62d64096f7b38f8dd478f5f2f36a14d892eef1af7f1c0d404b1c3885",
+        "src/main.ts": "5fd8f3199aa4fe34c10370a40aea312391f8448db6df175d9f99c52b43ff0a4e",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "fca317ce72b603adc608fa2bf4a93d82a28dc77698999a68d4e0301c4e995f19",
+        "src/cache-save.ts": "2ce6b73d4ae7c06805f29eedf5d3dde81941e271976302172c0c4f68c359b166",
+        "src/cache-utils.ts": "71812edba7d26254cfed1869c5fb2c025effff5f44733868d9dbb5be77d2aa85"
+      }
+    },
+    "actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610": {
+      "revision": "3235b876344d2a9aa001b8d1453c930bba69e610",
+      "major": 3,
+      "automatic_cache": false,
+      "source_files": {
+        "package-lock.json": "d95f03c2628a83834367c6f6cdb61d785a6900b3f7c9da32baa90cb67333d064",
+        "package.json": "dccef529bfd693cd3bd28bf01d819b7e8e0d93fda122db21bb68ab6ec718b293",
+        "action.yml": "00371a5a62d64096f7b38f8dd478f5f2f36a14d892eef1af7f1c0d404b1c3885",
+        "src/main.ts": "5fd8f3199aa4fe34c10370a40aea312391f8448db6df175d9f99c52b43ff0a4e",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "fca317ce72b603adc608fa2bf4a93d82a28dc77698999a68d4e0301c4e995f19",
+        "src/cache-save.ts": "2ce6b73d4ae7c06805f29eedf5d3dde81941e271976302172c0c4f68c359b166",
+        "src/cache-utils.ts": "71812edba7d26254cfed1869c5fb2c025effff5f44733868d9dbb5be77d2aa85"
+      }
+    },
+    "actions/setup-node@v4": {
+      "revision": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "major": 4,
+      "automatic_cache": false,
+      "source_files": {
+        "package-lock.json": "f9e8d9fa7f456634226ed6797e7f99666f8e830dc0a4331fe2e5dd26a63ae326",
+        "package.json": "923a7a6a88841f2a4d89e4774bf5f0cbdb8a322fdd486f6b712bdbcba67554a1",
+        "action.yml": "8aee59063ebc272d850507febb30930de2684be1b1240cf5f3dff13179fcff0b",
+        "src/main.ts": "e0349b933b1a9979e97101245894d41401d4d16429cd63bf93019f4210f3bc1c",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "8f5bcd62db43be9ebc8bdcc9475166905e0e0d09d6b652936f6efe4d785a34f3",
+        "src/cache-utils.ts": "ea28f29b3c46f030ff3faa1de990c17f30ebe144ab800df348dd19fa717d2105"
+      }
+    },
+    "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020": {
+      "revision": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "major": 4,
+      "automatic_cache": false,
+      "source_files": {
+        "package-lock.json": "f9e8d9fa7f456634226ed6797e7f99666f8e830dc0a4331fe2e5dd26a63ae326",
+        "package.json": "923a7a6a88841f2a4d89e4774bf5f0cbdb8a322fdd486f6b712bdbcba67554a1",
+        "action.yml": "8aee59063ebc272d850507febb30930de2684be1b1240cf5f3dff13179fcff0b",
+        "src/main.ts": "e0349b933b1a9979e97101245894d41401d4d16429cd63bf93019f4210f3bc1c",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "8f5bcd62db43be9ebc8bdcc9475166905e0e0d09d6b652936f6efe4d785a34f3",
+        "src/cache-utils.ts": "ea28f29b3c46f030ff3faa1de990c17f30ebe144ab800df348dd19fa717d2105"
+      }
+    },
+    "actions/setup-node@v5": {
+      "revision": "a0853c24544627f65ddf259abe73b1d18a591444",
+      "major": 5,
+      "automatic_cache": true,
+      "source_files": {
+        "package-lock.json": "34dad5fbeb152a351aeebe82ef4e5b96c721539c2795372f9d8b6dbeea3f1b1b",
+        "package.json": "f01ce085be2fa6dc70bb30f85c13fb489e5678001ed829fcdc56c758dfc3e0ce",
+        "action.yml": "ecb4d4624961e84f02739e223d2e947f2e95c28407d7b811ee71caf118d7ba09",
+        "src/main.ts": "6ec322c79bb3f54c1e698626061e0ad57101916721dcedbfcc179f3360eb5c3d",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "39254ce52e746180f7e3f11f6dd268da1bad042d87474cdb1d435d89aea0d88b",
+        "src/cache-utils.ts": "ea28f29b3c46f030ff3faa1de990c17f30ebe144ab800df348dd19fa717d2105"
+      }
+    },
+    "actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444": {
+      "revision": "a0853c24544627f65ddf259abe73b1d18a591444",
+      "major": 5,
+      "automatic_cache": true,
+      "source_files": {
+        "package-lock.json": "34dad5fbeb152a351aeebe82ef4e5b96c721539c2795372f9d8b6dbeea3f1b1b",
+        "package.json": "f01ce085be2fa6dc70bb30f85c13fb489e5678001ed829fcdc56c758dfc3e0ce",
+        "action.yml": "ecb4d4624961e84f02739e223d2e947f2e95c28407d7b811ee71caf118d7ba09",
+        "src/main.ts": "6ec322c79bb3f54c1e698626061e0ad57101916721dcedbfcc179f3360eb5c3d",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "39254ce52e746180f7e3f11f6dd268da1bad042d87474cdb1d435d89aea0d88b",
+        "src/cache-utils.ts": "ea28f29b3c46f030ff3faa1de990c17f30ebe144ab800df348dd19fa717d2105"
+      }
+    },
+    "actions/setup-node@v6": {
+      "revision": "249970729cb0ef3589644e2896645e5dc5ba9c38",
+      "major": 6,
+      "automatic_cache": true,
+      "source_files": {
+        "package-lock.json": "67a311ef765d0e70f4be334eb1096a5645134fa41163cbee3461b3105ec1136c",
+        "package.json": "d2ade5c116fb6e4556954738a2b5e9fa8e2fa8dff1fb568f132f71a94764abba",
+        "action.yml": "ad45f1922115116fb4706651d0a9262332bc4e4f11eb2021e09789dd1af18085",
+        "src/main.ts": "e9390b85150e11a49774bd7b74c71d4326b1460bfce57892916271978b46ac70",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "948987cba499ad4c3276b5c2ff1af4af6b800a30c866216ef3459c1448c7cd99",
+        "src/cache-utils.ts": "ae785847120ffb440277026c9ec588948254373689809b171239ab84760cb88a"
+      }
+    },
+    "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38": {
+      "revision": "249970729cb0ef3589644e2896645e5dc5ba9c38",
+      "major": 6,
+      "automatic_cache": true,
+      "source_files": {
+        "package-lock.json": "67a311ef765d0e70f4be334eb1096a5645134fa41163cbee3461b3105ec1136c",
+        "package.json": "d2ade5c116fb6e4556954738a2b5e9fa8e2fa8dff1fb568f132f71a94764abba",
+        "action.yml": "ad45f1922115116fb4706651d0a9262332bc4e4f11eb2021e09789dd1af18085",
+        "src/main.ts": "e9390b85150e11a49774bd7b74c71d4326b1460bfce57892916271978b46ac70",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/cache-restore.ts": "e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389",
+        "src/cache-save.ts": "948987cba499ad4c3276b5c2ff1af4af6b800a30c866216ef3459c1448c7cd99",
+        "src/cache-utils.ts": "ae785847120ffb440277026c9ec588948254373689809b171239ab84760cb88a"
+      }
+    }
+  }
+}

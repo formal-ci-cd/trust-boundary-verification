@@ -6,6 +6,7 @@ mod matrix;
 mod reusable;
 use crate::{expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
 
 pub fn text(value: &Value) -> String {
@@ -133,6 +134,7 @@ fn default_working_directory<'a>(
 
 fn operation(
     raw: &Value,
+    workflow_sha256: &str,
     run_directory_resolved: bool,
     selector_bindings: &expansion::Bindings,
     matrix: Option<&expansion::Bindings>,
@@ -166,6 +168,9 @@ fn operation(
     // usesの完全な参照を保持し，Action名と版を@の位置で分ける．
     let reference = text(&raw["uses"]);
     let (name, _version) = reference.rsplit_once('@').unwrap_or((&reference, ""));
+    if name == "actions/setup-node" {
+        return crate::setup_cache::parse(raw, source, workflow_sha256, input);
+    }
     let with = &raw["with"];
     // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
     let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
@@ -515,6 +520,7 @@ fn operation(
             let lookup = cache_flag("lookup-only");
             let fail_on_miss = name != "actions/cache/save" && cache_flag("fail-on-cache-miss");
             vec![Operation::Cache {
+                hit_on_any: false,
                 key,
                 path,
                 restore_keys,
@@ -563,6 +569,7 @@ pub fn parse_workflows_with_sources(
         }
         // YAMLを文字列として読むだけであり，run本文やローカルの実行ファイルは起動しない．
         let yaml = fs::read_to_string(path).map_err(|e| format!("{source}: {e}"))?;
+        let workflow_sha256 = format!("{:x}", Sha256::digest(yaml.as_bytes()));
         // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
         let mut raw: Value = serde_saphyr::from_str(&yaml).map_err(|e| format!("{source}: {e}"))?;
         let call_only = raw["on"] == "workflow_call"
@@ -871,8 +878,19 @@ pub fn parse_workflows_with_sources(
                         "runの作業directoryを静的に解決できない",
                     );
                 }
+                // 再利用workflowでは，呼出し元でなくstepの原本へ観測値を結び付ける．
+                let step_hash = if text(&step["uses"]).starts_with("actions/setup-node@") {
+                    let original = ss.split(":jobs.").next().unwrap_or(&source);
+                    format!(
+                        "{:x}",
+                        Sha256::digest(fs::read(original).map_err(|e| format!("{original}: {e}"))?)
+                    )
+                } else {
+                    workflow_sha256.clone()
+                };
                 let operations = operation(
                     &step,
+                    &step_hash,
                     run_directory_resolved,
                     &selector_bindings,
                     has_matrix.then_some(&matrix),

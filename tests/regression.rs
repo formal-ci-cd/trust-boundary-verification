@@ -10,6 +10,8 @@ use workflow_smv::{
     ir::{Restrictions, RunRestriction},
     parser, verification,
 };
+#[path = "regression/setup_cache_cases.rs"]
+mod setup_cache_cases;
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 struct Fixture {
     root: PathBuf,

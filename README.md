@@ -61,6 +61,7 @@ docker compose exec model workflow-smv compile \
 | `src/expression.rs` | 対応する式を構文木へ分解する |
 | `src/expansion.rs` | 静的matrixとenv/templateを展開する |
 | `src/cache.rs`・`src/filters.rs` | Cacheの検索順位とbranch filterを照合する |
+| `src/setup_cache.rs` | 原本を確認したsetup-nodeの内部Cacheを，明示した外部値に条件付けて既存Cacheへ接続する |
 | `src/compiler.rs` | 実行条件と操作から状態・遷移を組み立てる |
 | `src/smv.rs` | 状態・遷移をNuSMVの構文へ出力する |
 | `src/verification.rs`・`src/conditional.rs` | 初期状態の存在確認，NuSMV実行，Boolean条件の両側検査を行う |
@@ -74,6 +75,8 @@ Rustの読み方は[実装ガイド](docs/rust-guide.md)，対象と制限は[�
 閉じたShell契約の代入・if・file操作・digest比較，GITHUB_ENV/GITHUB_OUTPUTとneeds経由のjob outputsを状態へ接続する．Artifact memberは保存時にsnapshotし，同じobjectの再取得で存在・内容・由来を変えない．詳しい契約範囲は[意味論](docs/semantics.md)を参照する．
 
 任意のShell，一般の動的path/selector，Composite Action，旧Python版scenario形式は対応範囲に含めない．未対応の診断があるモデルのCTLがtrueでも，元workflow全体の安全性とは扱わない．
+
+setup-nodeの内部npm Cacheは，YAML・Action revisionへ結び付けたpath・キー等を`--scenario`の`setup_cache_bindings`へ明示した場合に限り接続する．未観測の実例へ架空のキーを補わない．[実装・対照テスト・固定実例比較](docs/setup-cache-contract-2026-12-03.md)と[独立した評価ラベルの手順](docs/evaluation-labeling-protocol.md)を参照する．
 
 ## 条件ごとの比較
 

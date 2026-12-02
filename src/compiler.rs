@@ -75,6 +75,9 @@ pub struct UseSite {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    /// 条件付きsetup Cacheの再現用に，原本hashと外部指定値を対応表にも残す．
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub setup_cache_bindings: Vec<crate::setup_cache::Binding>,
     pub members: Vec<MemberSnapshot>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub use_sites: Vec<UseSite>,
@@ -165,11 +168,12 @@ pub fn compile_with_transitions(
 }
 
 fn compile_internal(
-    input: ModelInput,
+    mut input: ModelInput,
     restrictions: Restrictions,
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    crate::setup_cache::lower(&mut input, &restrictions)?;
     // 集計したjob数だけを任意に制限し，stepの上限は独立して検査する．
     if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
         return Err(format!("job数{limit}の上限を超えました"));
@@ -238,6 +242,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
         schema_version: 2,
         analysis_mode: "official-shared-state".into(),
         primary_property: "no_possible_privileged_untrusted_use".into(),
@@ -2310,6 +2315,9 @@ impl Compiler {
     /// 1つの操作をguard付き更新へ変換し，実行と成功の条件を使い分ける．
     fn operation(&mut self, j: usize, s: usize, op: &Operation, success: &str, execute: &str) {
         match op {
+            Operation::SetupNodeCache { .. } => {
+                unreachable!("setup Cacheはcompile開始時に変換する")
+            }
             // 既知の書込みは現在の由来を置き換え，過去の復元由来をそのまま残さない．
             Operation::Write { path } => {
                 let n = self.file(j, path);
@@ -2776,12 +2784,22 @@ impl Compiler {
             .filter(|(obj, _)| obj.name == key && !obj.saturation_rep)
             .map(|(_, g)| g.clone()));
         if restore {
-            // missは空文字，prefix hitはfalse，主key完全一致はtrueとして後続ifから参照する．
+            // setup-nodeはBoolean(hit)，通常Cacheはexact/prefix/missをtrue/false/空文字で返す．
+            let any_hit = self.input.jobs[j].steps[s].operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::Cache {
+                        hit_on_any: true,
+                        ..
+                    }
+                )
+            });
+            let output_true = if any_hit { &hit } else { &exact };
             let value = format!(
-                "case {exact} : {}; {hit} : {}; TRUE : {}; esac",
+                "case {output_true} : {}; {hit} : {}; TRUE : {}; esac",
                 atom("true"),
                 atom("false"),
-                atom("")
+                atom(if any_hit { "false" } else { "" })
             );
             self.ts
                 .update(&format!("cache_hit_j{j}_s{s}"), success.into(), value);

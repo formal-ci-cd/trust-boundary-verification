@@ -9,8 +9,6 @@
 <label>開始workflow（run0） <select id="entry" disabled></select></label>
 <label>経路 <select id="mode"><option value="simulate">例示経路</option><option value="verify">性質への反例</option></select></label>
 <label>性質 <select id="property" disabled></select></label>
-<label>遷移数 <input id="steps" type="number" value="40" min="1" max="1000"></label>
-<label>上限秒 <input id="seconds" type="number" value="30" min="1" max="3600"></label>
 <button id="generate" disabled>経路を生成</button><button id="cancel" disabled>解析を中断</button>
 </section>
 <details class="settings"><summary>解析条件と外部workflowの原本</summary><div class="settings-grid">
@@ -21,7 +19,7 @@
 <div id="status" class="status" role="status" aria-live="polite">YAMLを追加するか，例を開いてください．1つずつ追加することもできます．</div>
 <main>
 <section class="panel source-panel"><div class="panel-title"><h2>元のYAML</h2><label><input id="follow" type="checkbox" checked> 自動追従</label></div><nav id="tabs" aria-label="YAMLファイル"></nav><div id="source" class="source" tabindex="0"><p class="empty">選択したYAMLをここに表示します．</p></div><div id="source-location" class="footnote">初期状態には直前に実行したstepはありません．</div></section>
-<section class="panel graph-panel"><div class="panel-title"><h2>job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span>破線：保存物の選択</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>
+<section class="panel graph-panel"><div class="panel-title"><h2>job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span class="green">緑の破線：復元済み</span><span class="red">赤：復元先jobで権限付きの内容利用</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>
 <aside class="panel inspector"><div class="panel-title"><h2>状態と根拠</h2></div><div class="inspector-body"><p id="event" class="event">経路は未生成です．</p>
 <label>経路 <select id="witness" disabled></select></label>
 <details open><summary>今回の状態変化</summary><div id="changes" class="values">経路生成後に表示します．</div></details>

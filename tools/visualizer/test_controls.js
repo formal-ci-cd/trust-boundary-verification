@@ -16,7 +16,8 @@ class Element {
   click() { return this.onclick?.(); }
 }
 const elements = Object.fromEntries([...fs.readFileSync(path.join(__dirname,'static/index.html'),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-Object.assign(elements.scenario,{value:'{}'}); elements.steps.value='40'; elements.seconds.value='30'; elements.speed.value='700'; elements.mode.value='simulate'; elements.follow.checked=true;
+Object.assign(elements.scenario,{value:'{}'}); elements.speed.value='700'; elements.mode.value='simulate'; elements.follow.checked=true;
+assert.equal(elements.steps,undefined); assert.equal(elements.seconds,undefined);
 let interval, pending, sequence=0, submitted;
 const files=[{name:'producer.yml',text:'one\ntwo\nthree'},{name:'consumer.yml',text:'a\nb\nc'}];
 const location=(file,start)=>({file,start,end:start});
@@ -50,6 +51,7 @@ const add=async(name,text)=>{
   await elements.sample.click(); assert.equal(elements.compile.disabled,false);
   elements.entry.value='consumer.yml'; elements.compile.click(); await drain(); assert.equal(elements.generate.disabled,false); assert.equal(submitted.files[0].name,'consumer.yml');
   elements.generate.click(); await drain(); assert.equal(elements.position.max,2); assert.deepEqual(highlight(),[]);
+  assert.equal('steps' in submitted,false); assert.equal('seconds' in submitted,false);
   elements.next.click(); assert.deepEqual(highlight(),[2]); assert.equal(elements.source.dataset.file,'producer.yml');
   const source=elements['source-location'].textContent;
   elements.next.click(); assert.equal(elements.source.dataset.file,'consumer.yml'); assert.deepEqual(highlight(),[3]); assert.match(elements.source.querySelector('.highlight').className,/skipped/);
@@ -62,5 +64,57 @@ const add=async(name,text)=>{
   elements.generate.click(); await drain(); await add('extra.yml','new input'); release(); await drain(); pending=null;
   assert.equal(elements.generate.disabled,true); assert.equal(elements.play.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
   assert.equal(elements['file-count'].textContent,'3ファイル');
-  console.log('PASS: additive file selection, duplicates, clear, source sync, back/seek, playback/pause, timeout stays unknown, stale result invalidation, entry order');
+  await testTransferGraph();
+  if(process.env.VIZ_RESULTS)await testSavedTrace(process.env.VIZ_RESULTS);
+  console.log('PASS: file inputs, source sync, playback, unknown/stale results, hidden solver controls, persistent transfer colors');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+const transferPaths=()=>elements.graph.children[0].children.filter(e=>e.class?.split(' ').includes('transfer-edge'));
+const seek=position=>{elements.position.value=String(position);elements.position.oninput();};
+async function loadGraph(model,witness){
+  Object.assign(view,model);Object.assign(result,{model_id:model.model_id,status:'completed-within-finite-model',witnesses:[witness]});
+  elements.compile.click();await drain();elements.generate.click();await drain();
+}
+async function testTransferGraph(){
+  const source='producer:save',sourceNode={id:'0:s0',state:'s0',label:'save',source};
+  const receiver=['s0','s1','s2','done'].map(state=>({id:'1:'+state,state,label:state,source:'consumer:'+state}));
+  const model={...view,jobs:[{index:0,id:'save',run:0,original_id:'save',nodes:[sourceNode]},{index:1,id:'use',run:1,original_id:'use',nodes:receiver}],manifest:{...view.manifest,objects:[{id:'object_0',job:0,step:0,name:'payload',cache:false}],ir:{diagnostics:[],jobs:[{steps:[{source,operations:[]}]},{steps:[{operations:[{kind:'Download'}]},{operations:[]},{operations:[]}]}]},use_sites:[{job:1,step:1,kind:'integrity-check',privileged_symbol:'checked'},{job:1,step:2,kind:'file-read',privileged_symbol:'used'}]}};
+  const event=(step,kind='success')=>({job:1,from:'1:s'+step,to:step===2?'1:done':'1:s'+(step+1),kind,label:kind});
+  const state=(event,extra={},inputs={})=>({event,values:{object_0:'TRUE',object_0_untrusted:'TRUE',used:'FALSE',...extra},inputs,changes:{}});
+  const witness={property:'expr',states:[state(null,{}, {choice_j1_s0:'1'}),state(event(0)),state(event(1),{checked:'TRUE'}),state(event(2),{used:'TRUE'}),state({kind:'idle'}, {used:'TRUE'})]};
+  await loadGraph(model,witness);
+  assert.equal(transferPaths().length,0);
+  seek(1);assert.equal(transferPaths().length,1);assert.equal(transferPaths()[0].class,'transfer-edge');
+  seek(2);assert.equal(transferPaths()[0].class,'transfer-edge'); // 完全性チェックは赤にしない．
+  seek(3);assert.equal(transferPaths()[0].class,'transfer-edge used');
+  assert.match(elements.graph.children[0].children.find(e=>e['data-node']==='1:s2').class,/used/);
+  seek(4);assert.equal(transferPaths()[0].class,'transfer-edge used');
+  seek(2);assert.equal(transferPaths()[0].class,'transfer-edge');seek(0);assert.equal(transferPaths().length,0);
+  witness.states[1].event.kind='skipped';await loadGraph(model,witness);seek(4);assert.equal(transferPaths().length,0);
+  witness.states[1].event.kind='failure';witness.states[0].inputs.artifact_received_j1_s0='TRUE';
+  await loadGraph(model,witness);seek(1);assert.equal(transferPaths().length,1); // digest失敗でも展開済みなら残る．
+  delete witness.states[0].inputs.artifact_received_j1_s0;
+  const operation=model.manifest.ir.jobs[1].steps[0].operations[0];Object.assign(operation,{kind:'Cache',restore:true,lookup:true});
+  model.manifest.objects[0].cache=true;witness.states[1].event.kind='success';witness.states[1].values.cache_hit_j1_s0='v66616c7365';
+  await loadGraph(model,witness);seek(1);assert.equal(transferPaths().length,0); // lookup-onlyは復元ではない．
+  operation.lookup=false;model.manifest.objects[0].post=true;model.jobs[0].nodes.push({...sourceNode,id:'0:post0',state:'post0'});
+  await loadGraph(model,witness);seek(1);assert.equal(transferPaths().length,1); // prefix hitも復元であり，post位置から結ぶ．
+  witness.states[1].values.cache_hit_j1_s0='v';await loadGraph(model,witness);seek(4);assert.equal(transferPaths().length,0);
+  witness.states[1].values.cache_hit_j1_s0='v74727565';model.manifest.use_sites[1].kind='opaque-may-read';
+  await loadGraph(model,witness);seek(4);assert.equal(transferPaths()[0].class,'transfer-edge');
+  model.manifest.use_sites[1].kind='file-read';model.manifest.use_sites[1].job=0;
+  await loadGraph(model,witness);seek(4);assert.equal(transferPaths()[0].class,'transfer-edge'); // 別jobの利用では赤くしない．
+}
+async function testSavedTrace(directory){
+  const entries=fs.readdirSync(directory).map(name=>path.join(directory,name));
+  const saved=entries.filter(p=>fs.existsSync(path.join(p,'result.json'))).map(p=>JSON.parse(fs.readFileSync(path.join(p,'result.json'),'utf8'))).find(r=>r.kind==='verify'&&r.witnesses?.length);
+  assert.ok(saved,'実NuSMV反例が必要');
+  const model=JSON.parse(fs.readFileSync(path.join(directory,saved.model_id,'view.json'),'utf8'));
+  const witness=saved.witnesses[0];await loadGraph(model,witness);
+  const download=witness.states.findIndex(s=>s.event?.from==='1:s0');
+  const used=witness.states.findIndex(s=>s.event?.from==='1:s1');assert.ok(download>0&&used>download);
+  seek(download);assert.equal(transferPaths()[0].class,'transfer-edge');
+  seek(used);assert.equal(transferPaths()[0].class,'transfer-edge used');
+  seek(download);assert.equal(transferPaths()[0].class,'transfer-edge');
+  console.log('PASS: actual NuSMV trace restores green, then privileged use red, then rewind green');
+}

@@ -23,7 +23,6 @@ function controls() {
   $('clear-files').disabled = !state.files.length;
   $('cancel').disabled = !state.job;
   $('property').disabled = !state.view || $('mode').value !== 'verify';
-  $('steps').disabled = $('mode').value !== 'simulate';
 }
 function resetPath() { pause(); state.result = null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame(); }
 async function selectFiles(files) {
@@ -104,7 +103,7 @@ $('compile').onclick = () => {
 $('generate').onclick = () => {
   if(!state.view) return;
   resetPath();
-  execute('trace',{model_id:state.view.model_id,mode:$('mode').value,property:$('property').value,steps:Number($('steps').value),seconds:Number($('seconds').value)},result=>{
+  execute('trace',{model_id:state.view.model_id,mode:$('mode').value,property:$('property').value},result=>{
     if(result.model_id!==state.view?.model_id) return;
     state.result=result;
     $('witness').replaceChildren(...result.witnesses.map((w,i)=>{const o=element('option',(result.kind==='simulate'?'例示経路':'反例')+' '+(i+1)+' · '+w.property);o.value=i;return o;}));
@@ -154,9 +153,38 @@ function renderFrame(){
 }
 const NS='http://www.w3.org/2000/svg';
 function svg(tag,attributes={},text){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attributes))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
+function transferHistory(view,witness,position){
+  const transfers=new Map(),uses=new Set(),states=witness?.states||[];
+  // 現在位置までを読むため，巻戻しでも将来の復元・利用を表示しない．
+  for(let i=1;i<=position&&i<states.length;i++){
+    const frame=states[i],event=frame.event,previous=states[i-1];
+    const match=event?.from?.match(/:s(\d+)$/);if(!match)continue;
+    const job=event.job,step=Number(match[1]),operations=view.manifest.ir.jobs?.[job]?.steps[step]?.operations||[];
+    const object=view.manifest.objects[Number(previous.inputs[`choice_j${job}_s${step}`])-1];
+    const received=`artifact_received_j${job}_s${step}`;
+    const restored=object&&previous.values[object.id]==='TRUE'&&operations.some(op=>{
+      if(op.kind==='Download'&&!object.cache)return event.kind==='success'||previous.inputs[received]==='TRUE'||previous.values[received]==='TRUE';
+      return op.kind==='Cache'&&object.cache&&op.restore&&!op.lookup&&event.kind==='success'&&['true','false'].includes(decode(frame.values[`cache_hit_j${job}_s${step}`]));
+    });
+    if(restored){
+      const source=view.manifest.ir.jobs[object.job].steps[object.step].source;
+      const from=object.post?view.jobs[object.job].nodes.find(n=>n.state.startsWith('post')&&n.source===source)?.id:`${object.job}:s${object.step}`;
+      const key=object.id+'>'+event.from;
+      if(from&&!transfers.has(key))transfers.set(key,{from,to:event.from,job,object,untrusted:previous.values[object.id+'_untrusted']==='TRUE',used:false});
+    }
+    const used=(view.manifest.use_sites||[]).some(site=>site.job===job&&site.step===step&&['file-read','value-or-control-use'].includes(site.kind)&&frame.values[site.privileged_symbol]==='TRUE');
+    if(used){
+      uses.add(event.from);
+      // 赤は復元先jobでの利用観測．複数objectのどれを使ったかまではモデルが識別しない．
+      for(const transfer of transfers.values())if(transfer.job===job&&transfer.untrusted)transfer.used=true;
+    }
+  }
+  return {transfers:[...transfers.values()],uses};
+}
 function renderGraph(){
   const view=state.view;if(!view){$('graph').replaceChildren(element('div','モデル生成後に図を表示します．','empty'));return;}
   const frame=currentWitness()?.states[state.position], event=frame?.event;
+  const history=transferHistory(view,currentWitness(),state.position);
   const visible=[], counts=new Map();
   for(const job of view.jobs){const key=job.run+':'+job.original_id;counts.set(key,(counts.get(key)||0)+1);if(state.folded.has(key)&&visible.some(j=>j.run+':'+j.original_id===key))continue;visible.push(job);}
   const height=Math.max(430,...visible.map(j=>95+j.nodes.length*69)),width=Math.max(400,visible.length*255+30);
@@ -167,13 +195,16 @@ function renderGraph(){
   const used=new Set();
   for(const edge of view.edges){if(edge.self||!positions.has(edge.from)||!positions.has(edge.to))continue;const key=edge.from+'>'+edge.to;if(used.has(key))continue;used.add(key);const a=positions.get(edge.from),b=positions.get(edge.to);const active=event?.from===edge.from&&event?.to===edge.to;
     const path=svg('path',{d:a.x===b.x?`M${a.x+105} ${a.y+35} Q${a.x+225} ${(a.y+b.y)/2+20} ${b.x+105} ${b.y}`:`M${a.x+210} ${a.y+20} L${b.x} ${b.y+20}`,class:'edge'+(active?' active':''),'marker-end':'url(#arrow)'});path.append(svg('title',{},edge.guard+'\n次状態: '+edge.value));s.append(path);}
-  // 遷移入力で選ばれた保存候補を示す．破線だけで受渡し成功とは判定しない．
-  if(event?.job!==undefined&&event.from){const match=event.from.match(/:s(\d+)$/);const previous=currentWitness()?.states[state.position-1];if(match&&previous){const chosen=Number(previous.inputs[`choice_j${event.job}_s${match[1]}`]);const object=view.manifest.objects[chosen-1];if(object){const a=positions.get(`${object.job}:s${object.step}`),b=positions.get(event.from);if(a&&b){const p=svg('path',{d:`M${a.x+205} ${a.y+18} C${a.x+260} ${a.y+18} ${b.x-50} ${b.y+18} ${b.x+4} ${b.y+18}`,class:'transfer-edge'});p.append(svg('title',{},'選択入力: '+object.id+' / '+object.name+'（成功は状態差分も確認）'));s.append(p);}}}}
+  for(const transfer of history.transfers){
+    const a=positions.get(transfer.from),b=positions.get(transfer.to);if(!a||!b)continue;
+    const p=svg('path',{d:`M${a.x+205} ${a.y+18} C${a.x+260} ${a.y+18} ${b.x-50} ${b.y+18} ${b.x+4} ${b.y+18}`,class:'transfer-edge'+(transfer.used?' used':''),'data-transfer':transfer.object.id+'>'+transfer.to});
+    p.append(svg('title',{},'復元済み: '+transfer.object.id+' / '+transfer.object.name+(transfer.used?' · 復元先jobで権限付きの未信頼な内容利用を観測（個別objectとの因果関係は未判定）':'')));s.append(p);
+  }
   visible.forEach((job,column)=>{const key=job.run+':'+job.original_id,x=column*255+24;const title=svg('text',{x,y:30,class:'job-title'},job.id.length>24?job.id.slice(0,23)+'…':job.id);title.append(svg('title',{},job.id));title.addEventListener('click',()=>{if(counts.get(key)>1){state.folded.has(key)?state.folded.delete(key):state.folded.add(key);renderGraph();}else if(job.location)renderSource(job.location,'job');});s.append(title,svg('text',{x,y:52,class:'run-title'},'run'+job.run+(counts.get(key)>1?' · '+counts.get(key)+' instances · クリックで展開/折畳み':'')));
-    for(const node of job.nodes){const p=positions.get(node.id);let cls='node';if(frame?.values[`pc_j${job.index}`]===node.state)cls+=' current';if(event?.from===node.id)cls+=' acted '+event.kind;const g=svg('g',{class:cls,tabindex:0,role:'button','aria-label':job.id+' '+node.label,'data-node':node.id});g.append(svg('rect',{x:p.x,y:p.y,width:210,height:35,rx:6}),svg('text',{x:p.x+10,y:p.y+22},node.label.length>25?node.label.slice(0,24)+'…':node.label),svg('title',{},node.label+'\n'+node.source));const choose=()=>{if(node.location)renderSource(node.location,'選択位置');$('node-info').textContent=JSON.stringify({job:job.id,state:node.state,location:node.location,rules:view.edges.filter(e=>e.from===node.id&&!e.self)},null,2);$('node-info').parentElement.open=true;};g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};s.append(g);}
+    for(const node of job.nodes){const p=positions.get(node.id);let cls='node';if(frame?.values[`pc_j${job.index}`]===node.state)cls+=' current';if(event?.from===node.id)cls+=' acted '+event.kind;if(history.uses.has(node.id))cls+=' used';const g=svg('g',{class:cls,tabindex:0,role:'button','aria-label':job.id+' '+node.label,'data-node':node.id});g.append(svg('rect',{x:p.x,y:p.y,width:210,height:35,rx:6}),svg('text',{x:p.x+10,y:p.y+22},node.label.length>25?node.label.slice(0,24)+'…':node.label),svg('title',{},node.label+'\n'+node.source));const choose=()=>{if(node.location)renderSource(node.location,'選択位置');$('node-info').textContent=JSON.stringify({job:job.id,state:node.state,location:node.location,rules:view.edges.filter(e=>e.from===node.id&&!e.self)},null,2);$('node-info').parentElement.open=true;};g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};s.append(g);}
   });
   const scroll=$('graph');const left=scroll.scrollLeft,top=scroll.scrollTop;scroll.replaceChildren(s);scroll.scrollLeft=left;scroll.scrollTop=top;
-  $('graph-note').textContent=view.projection+(view.unprojected_rules.length?' · 図へ未投影の規則 '+view.unprojected_rules.length+'件（原本の更新規則は保持）':'')+' · 破線は保存物の選択入力を示します．';
+  $('graph-note').textContent=view.projection+(view.unprojected_rules.length?' · 図へ未投影の規則 '+view.unprojected_rules.length+'件（原本の更新規則は保持）':'')+' · 赤は復元先jobでの内容利用を示します．複数の保存物のどれを使ったかは断定しません．';
 }
 $('first').onclick=()=>{pause();state.position=0;renderFrame();};$('previous').onclick=()=>{pause();state.position--;state.position=Math.max(0,state.position);renderFrame();};$('next').onclick=()=>{pause();state.position++;renderFrame();};
 $('position').oninput=()=>{pause();state.position=Number($('position').value);renderFrame();};

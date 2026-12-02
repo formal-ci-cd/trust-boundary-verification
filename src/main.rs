@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
     }
@@ -237,6 +237,7 @@ fn run() -> Result<(), String> {
             "--repository-default-write" => {
                 restrictions.repository_default_write = Some(boolean(value)?)
             }
+            "--repository-visibility" => restrictions.repository_visibility = Some(value.clone()),
             // fork PRへのwrite token提供設定を制約する．
             "--send-write-tokens" => restrictions.send_write_tokens = Some(boolean(value)?),
             "--operation-outcome" => restrictions.operation_outcome = Some(boolean(value)?),
@@ -254,6 +255,8 @@ fn run() -> Result<(), String> {
         // JSONとCLIの競合は，暗黙の優先順位で上書きせず入力エラーにする．
         if (loaded.repository_default_write.is_some()
             && restrictions.repository_default_write.is_some())
+            || (loaded.repository_visibility.is_some()
+                && restrictions.repository_visibility.is_some())
             || (loaded.send_write_tokens.is_some() && restrictions.send_write_tokens.is_some())
             || (loaded.operation_outcome.is_some() && restrictions.operation_outcome.is_some())
         {
@@ -266,6 +269,9 @@ fn run() -> Result<(), String> {
         restrictions.repository_default_write = restrictions
             .repository_default_write
             .or(loaded.repository_default_write);
+        restrictions.repository_visibility = restrictions
+            .repository_visibility
+            .or(loaded.repository_visibility);
         restrictions.send_write_tokens =
             restrictions.send_write_tokens.or(loaded.send_write_tokens);
         restrictions.operation_outcome =

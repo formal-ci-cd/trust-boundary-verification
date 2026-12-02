@@ -78,6 +78,8 @@ Rustの読み方は[実装ガイド](docs/rust-guide.md)，対象と制限は[�
 
 setup-nodeの内部npm Cacheは，YAML・Action revisionへ結び付けたpath・キー等を`--scenario`の`setup_cache_bindings`へ明示した場合に限り接続する．未観測の実例へ架空のキーを補わない．[実装・対照テスト・固定実例比較](docs/setup-cache-contract-2026-12-03.md)と[独立した評価ラベルの手順](docs/evaluation-labeling-protocol.md)を参照する．
 
+公開OSSの解析では`--repository-visibility public`を指定できる．fork PRへwrite tokenを渡す非公開向け設定を排除し，矛盾する指定をエラーにする．[公開条件での200件評価](docs/public-policy-evaluation-2026-12-03.md)に条件と未決を含む結果を記録した．
+
 ## 条件ごとの比較
 
 ```sh

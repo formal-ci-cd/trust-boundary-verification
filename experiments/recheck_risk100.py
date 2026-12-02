@@ -1,4 +1,4 @@
-"""保存済み候補を再コンパイルし，forkへのwrite token提供をfalse/trueに固定して比較する．"""
+"""固定済みOSS比較用群・候補群を，共通のコンパイラとNuSMVで評価する．"""
 import argparse
 import hashlib
 import json
@@ -50,6 +50,9 @@ def main():
     parser.add_argument("--workers", default=4, type=int)
     parser.add_argument("--seconds", default=20, type=int)
     parser.add_argument("--depth", default=24, type=int)
+    parser.add_argument("--repository-visibility", choices=("public", "private", "internal"))
+    parser.add_argument("--cohort", choices=("candidates", "sample"), default="candidates")
+    parser.add_argument("--workflow-sources", type=Path)
     args = parser.parse_args()
     if min(args.workers, args.seconds, args.depth) < 1:
         parser.error("workers・seconds・depthは1以上にしてください")
@@ -57,47 +60,76 @@ def main():
     args.output = args.output.resolve()
     args.compiler = args.compiler.resolve()
     args.nusmv = args.nusmv.resolve()
+    sources, source_arguments = [], []
+    if args.workflow_sources:
+        sources = json.loads(args.workflow_sources.read_text())
+        assert len({item["reference"] for item in sources}) == len(sources)
+        for item in sources:
+            path = (args.workflow_sources.parent / item["path"]).resolve()
+            assert path.is_file() and sha256(path) == item["sha256"], path
+            source_arguments.extend(["--workflow-source", f"{item['reference']}={path}"])
     args.output.mkdir(exist_ok=False)
-    records = [json.loads(line) for line in (args.dataset / "positives.jsonl").read_text().splitlines()]
+    dataset_manifest = args.dataset / ("snapshots.jsonl" if args.cohort == "sample" else "positives.jsonl")
+    records = [json.loads(line) for line in dataset_manifest.read_text().splitlines()]
+    if args.cohort == "sample":
+        records = [{**row, "repo": row["repository"], "scenarios": [{
+            "label": "all-frozen-workflows", "outcome": "checked",
+            "inputs": sorted(row["workflow_sha256"]), "default_write": None,
+        }]} for row in records]
     assert len(records) == len({row["repo"] for row in records}) == 100
     tasks = []
     for row in records:
         for scenario in row["scenarios"]:
             if "historical" in scenario["label"] or scenario.get("outcome") != "checked":
                 continue
-            for send_write in (False, True):
-                tasks.append((row["repo"], scenario, send_write))
+            # 公開repositoryでは実際に選べないwrite token提供条件を比較へ混ぜない．
+            for send_write in ((False,) if args.repository_visibility == "public" else (False, True)):
+                tasks.append((row, scenario, send_write))
     provenance = {
         "compiler_sha256": sha256(args.compiler), "nusmv_sha256": sha256(args.nusmv),
         "harness_sha256": sha256(Path(__file__)),
-        "candidate_list_sha256": sha256(args.dataset / "positives.jsonl"),
-        "cases": 100, "comparisons": len(tasks), "root_event": "pull_request", "root_fork": True,
+        "dataset_manifest_sha256": sha256(dataset_manifest), "cohort": args.cohort,
+        "cases": 100, "comparisons": len(tasks),
+        "root_event": "pull_request" if args.cohort == "candidates" else None,
+        "root_fork": True if args.cohort == "candidates" else None,
         "policy": "github-current-2026-11-14", "depth": args.depth, "seconds": args.seconds,
+        "repository_visibility": args.repository_visibility,
+        "external_workflow_sources": sources,
         "memory_limit": None,
         "other_run_conditions": "unfixed; inspect model external_conditions",
     }
     (args.output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
 
     def check(task):
-        repository, scenario, send_write = task
+        record, scenario, send_write = task
+        repository = record["repo"]
         name = repository.replace("/", "+")
         work = args.output / name / (scenario["label"] + ("-send-write" if send_write else "-read-only-fork"))
         work.mkdir(parents=True)
-        source = args.dataset / "cases" / name / "source"
+        source = (args.dataset / "yaml" / repository / record["commit"] if args.cohort == "sample"
+                  else args.dataset / "cases" / name / "source")
         inputs = [source / filename for filename in scenario["inputs"]]
         assert all(path.parent == source and path.is_file() for path in inputs)
         row = {
             "repository": repository, "scenario": scenario["label"], "send_write_tokens": send_write,
             "repository_default_write": scenario["default_write"],
+            "repository_visibility": args.repository_visibility,
             "inputs_sha256": {path.name: sha256(path) for path in inputs},
             "input_order": scenario["inputs"],
             "input_tree_sha256": {path.name: sha256(path) for path in sorted(source.iterdir()) if path.is_file()},
             "properties": dict.fromkeys(PROPS, "undecided"),
         }
+        if args.cohort == "sample":
+            assert row["input_tree_sha256"] == record["workflow_sha256"], source
         model = work / "model.smv"
-        code = run([args.compiler, "compile", *inputs, "--output", model, "--no-job-limit",
-                    "--run", "run0", "--event", "pull_request", "--fork", "true",
-                    "--repository-default-write", str(scenario["default_write"]).lower(),
+        visibility = (["--repository-visibility", args.repository_visibility]
+                      if args.repository_visibility else [])
+        root_conditions = (["--run", "run0", "--event", "pull_request", "--fork", "true"]
+                           if args.cohort == "candidates" else [])
+        defaults = (["--repository-default-write", str(scenario["default_write"]).lower()]
+                    if scenario["default_write"] is not None else [])
+        code = run([args.compiler, "compile", *inputs, *visibility, *source_arguments, "--output", model, "--no-job-limit",
+                    *root_conditions, *defaults,
                     "--send-write-tokens", str(send_write).lower()],
                    work / "compile.log", 180)
         row["compile_exit_code"] = code

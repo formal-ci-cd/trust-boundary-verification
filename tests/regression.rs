@@ -14,6 +14,8 @@ use workflow_smv::{
 mod input_matrix_cases;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
+#[path = "regression/visibility_cases.rs"]
+mod visibility_cases;
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 struct Fixture {
     root: PathBuf,

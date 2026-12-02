@@ -222,6 +222,9 @@ pub struct Restrictions {
     pub runs: Vec<RunRestriction>,
     /// permissions未指定時のrepository既定write権限．全runで同じ値を参照する．
     pub repository_default_write: Option<bool>,
+    /// 公開範囲を明示した場合，公開repositoryで利用できないfork設定を排除する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repository_visibility: Option<String>,
     /// fork PRへwrite tokenを提供するrepository設定．runごとに別の値にはしない．
     pub send_write_tokens: Option<bool>,
     /// true/falseなら操作の成否を固定し，省略時は各stepでNuSMVが選択する．

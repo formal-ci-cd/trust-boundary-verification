@@ -75,6 +75,8 @@ pub struct UseSite {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repository_visibility: Option<String>,
     /// 条件付きsetup Cacheの再現用に，原本hashと外部指定値を対応表にも残す．
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub setup_cache_bindings: Vec<crate::setup_cache::Binding>,
@@ -169,10 +171,25 @@ pub fn compile_with_transitions(
 
 fn compile_internal(
     mut input: ModelInput,
-    restrictions: Restrictions,
+    mut restrictions: Restrictions,
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    match restrictions.repository_visibility.as_deref() {
+        Some("public") => {
+            if restrictions.send_write_tokens == Some(true) {
+                return Err(
+                    "public repositoryではfork PRへwrite tokenを提供する設定を利用できません"
+                        .into(),
+                );
+            }
+            restrictions.send_write_tokens = Some(false);
+        }
+        Some("private" | "internal") | None => {}
+        Some(_) => {
+            return Err("repository_visibilityはpublic/private/internalを指定してください".into());
+        }
+    }
     crate::setup_cache::lower(&mut input, &restrictions)?;
     // 集計したjob数だけを任意に制限し，stepの上限は独立して検査する．
     if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
@@ -242,6 +259,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
         schema_version: 2,
         analysis_mode: "official-shared-state".into(),

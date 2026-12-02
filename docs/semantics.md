@@ -120,6 +120,10 @@ combined Actionはmain stepで保存せず，exact hitでないこととjob成�
 
 versionはサービスhashを計算した値ではなく，同じ操作間で共有する有限同値類である．回帰fixtureのwith.versionは研究用の同値性注記であり，GitHub公式Actionの実入力として追加した仕様ではない．未指定versionの診断は残す．容量制限，eviction，圧縮互換性，cache-modeに影響する実組織設定は網羅しない．
 
+## repositoryの公開範囲
+
+`repository_visibility=public`を明示するとfork PRへのwrite token提供をfalseへ制約し，trueとの併用を拒否する．非公開向け設定を公開OSSへ適用しないためである．同一repository PR，pull_request_target，workflow_runの権限は各イベントの規則を維持する．指定値はmanifestへ保存し，未指定の場合は従来どおり公開範囲を固定しない．[公式根拠・対照・200件評価](public-policy-evaluation-2026-12-03.md)を参照する．
+
 ## 検証結果と条件付き反例
 
 検証用の一時モデルへ`CTLSPEC FALSE`を追加し，非空初期集合ならfalseになることを利用して初期状態の存在を確認する．元SMVは変更しない．空集合は`empty-initial-domain`，FSMが非全域なら`non-total-model`，timeoutや検証失敗も通常の不達から分離する．他の未対応がなく保存候補の宣言もない場合はcompleted-no-modeled-shared-objectとして，未対応とも危険経路とも分ける．

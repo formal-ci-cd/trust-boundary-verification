@@ -10,6 +10,7 @@ pub mod filters;
 pub mod ir;
 pub mod parser;
 pub mod shell;
+pub mod simulation;
 pub mod smv;
 pub mod trace;
 pub mod verification;

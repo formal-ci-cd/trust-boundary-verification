@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow Model Viewer</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div><span class="eyebrow">YAML / IR / SMV</span><h1>Workflow Model Viewer</h1></div><p>モデルの経路と，元のYAMLを並べて確認します．</p></header>
+<section class="toolbar" aria-label="入力と解析">
+<label class="file-button">YAMLを選択<input id="files" type="file" accept=".yml,.yaml" multiple></label>
+<button id="sample">2ファイルの例を開く</button><button id="compile" class="primary" disabled>モデル生成</button>
+<label>開始workflow（run0） <select id="entry" disabled></select></label>
+<label>経路 <select id="mode"><option value="simulate">例示経路</option><option value="verify">性質への反例</option></select></label>
+<label>性質 <select id="property" disabled></select></label>
+<label>遷移数 <input id="steps" type="number" value="40" min="1" max="1000"></label>
+<label>上限秒 <input id="seconds" type="number" value="30" min="1" max="3600"></label>
+<button id="generate" disabled>経路を生成</button><button id="cancel" disabled>解析を中断</button>
+</section>
+<details class="settings"><summary>解析条件と外部workflowの原本</summary><div class="settings-grid">
+<label>解析条件 JSON <textarea id="scenario" rows="7" spellcheck="false">{}</textarea></label>
+<label>外部参照（REF=選択したファイル名，1行に1件）<textarea id="references" rows="5" spellcheck="false"></textarea><span><input type="checkbox" id="no-limit"> job数・静的matrix数の上限を解除</span></label>
+<p>未指定の条件はモデルの候補として残ります．例の条件はPR・forkとI/O成功を固定します．YAMLのShellやActionは実行しません．</p>
+</div></details>
+<div id="status" class="status" role="status" aria-live="polite">YAMLを選択するか，例を開いてください．</div>
+<main>
+<section class="panel source-panel"><div class="panel-title"><h2>元のYAML</h2><label><input id="follow" type="checkbox" checked> 自動追従</label></div><nav id="tabs" aria-label="YAMLファイル"></nav><div id="source" class="source" tabindex="0"><p class="empty">選択したYAMLをここに表示します．</p></div><div id="source-location" class="footnote">初期状態には直前に実行したstepはありません．</div></section>
+<section class="panel graph-panel"><div class="panel-title"><h2>job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span>破線：保存物の選択</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>
+<aside class="panel inspector"><div class="panel-title"><h2>状態と根拠</h2></div><div class="inspector-body"><p id="event" class="event">経路は未生成です．</p>
+<label>経路 <select id="witness" disabled></select></label>
+<details open><summary>今回の状態変化</summary><div id="changes" class="values">経路生成後に表示します．</div></details>
+<details open><summary>権限・履歴</summary><div id="flags" class="values"></div></details>
+<details><summary>全状態値</summary><input id="filter" type="search" placeholder="変数名・元pathで絞り込み"><div id="values" class="values"></div></details>
+<details><summary>遷移入力</summary><div id="inputs" class="values"></div></details>
+<details><summary>経路で選ばれた条件</summary><p class="footnote">必要条件と証明された値ではありません．</p><div id="conditions" class="values"></div></details>
+<details><summary>選択したノード・規則</summary><pre id="node-info">ノードを選ぶと更新条件を確認できます．</pre></details>
+<details id="diagnostics-details"><summary id="diagnostics-title">診断</summary><div id="diagnostics"></div></details>
+<details><summary>解析情報</summary><pre id="provenance"></pre></details>
+</div></aside>
+</main>
+<footer class="playback" aria-label="経路再生">
+<button id="first" disabled>先頭</button><button id="previous" disabled>1つ戻る</button><button id="play" class="primary" disabled>再生</button><button id="next" disabled>1つ進む</button>
+<input id="position" type="range" min="0" max="0" value="0" disabled aria-label="遷移位置"><output id="position-label">経路なし</output>
+<label>速度 <select id="speed"><option value="1400">遅い</option><option value="700" selected>標準</option><option value="250">速い</option></select></label>
+</footer>
+<script src="/app.js"></script></body></html>

@@ -1421,6 +1421,93 @@ fn artifact_boolean_inputs_preserve_core_spellings_and_unknown_values() {
 }
 
 #[test]
+fn visualization_export_keeps_the_original_model_and_manifest() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "cat payload/result.txt", true);
+    let normal = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        fixed("pull_request"),
+    )
+    .unwrap();
+    let visual = compiler::compile_with_transitions(
+        parser::parse_workflows(&paths).unwrap(),
+        fixed("pull_request"),
+        Some(32),
+    )
+    .unwrap();
+    assert!(normal.transitions.is_none());
+    assert_eq!(
+        serde_json::to_value(&normal.manifest).unwrap(),
+        serde_json::to_value(&visual.manifest).unwrap()
+    );
+    let without_observations = visual
+        .smv
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("visual_write_j"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    assert_eq!(normal.smv, without_observations);
+    let rules = visual.transitions.unwrap();
+    assert!(rules.updates.contains_key("pc_j0"));
+    assert!(rules.job_sources[0].contains("producer.yml:jobs.build"));
+    assert!(
+        rules.updates["pc_j0"]
+            .iter()
+            .any(|(guard, _)| guard.contains("pc_j0 = s0"))
+    );
+}
+
+#[test]
+fn nusmv_simulation_produces_labeled_states_and_inputs() {
+    let f = Fixture::new();
+    let file = f.put(
+        "a.yml",
+        "on: push\njobs:\n  a:\n    steps:\n      - run: echo payload > data.txt\n",
+    );
+    let c = compiler::compile_with_transitions(
+        parser::parse_workflows(&[file]).unwrap(),
+        Restrictions::default(),
+        Some(32),
+    )
+    .unwrap();
+    let model = f.put("model.smv", &c.smv);
+    f.put(
+        "model.smv.map.json",
+        &serde_json::to_string(&c.manifest).unwrap(),
+    );
+    let result =
+        workflow_smv::simulation::simulate(&model, &f.root.join("simulation.log"), 5, 20).unwrap();
+    assert_eq!(
+        result.status,
+        "completed-model-simulation",
+        "{}",
+        fs::read_to_string(f.root.join("simulation.log")).unwrap()
+    );
+    assert_eq!(result.witnesses.len(), 1);
+    let w = &result.witnesses[0];
+    assert_eq!(w.property, "model-simulation");
+    assert!(!w.states.is_empty() && w.states.len() <= 6);
+    assert!(w.states[0].values.contains_key("pc_j0"));
+    assert!(w.states[0].values.contains_key("visual_write_j0"));
+    assert!(w.states.iter().any(|s| s.inputs.contains_key("actor")));
+}
+
+#[test]
+fn empty_initial_domain_cannot_be_replayed_as_a_simulation() {
+    let f = Fixture::new();
+    let model = f.put(
+        "empty.smv",
+        "MODULE main\nVAR x : boolean;\nINIT FALSE\nASSIGN next(x) := x;\n",
+    );
+    let result =
+        workflow_smv::simulation::simulate(&model, &f.root.join("empty-simulation.log"), 3, 10)
+            .unwrap();
+    assert_ne!(result.status, "completed-model-simulation");
+    assert!(result.witnesses.is_empty());
+}
+
+#[test]
 fn cache_hit_output_controls_later_steps() {
     for (key, expected) in [("one", false), ("missing", true)] {
         let f = Fixture::new();

@@ -12,7 +12,7 @@ use std::{
 use workflow_smv::{
     compiler, conditional,
     ir::{Restrictions, RunRestriction},
-    parser, verification,
+    parser, simulation, verification,
 };
 fn boolean(s: &str) -> Result<bool, String> {
     // 文字列falseを「空ではないのでtrue」と扱わず，指定されたBooleanとして厳密に読む．
@@ -53,8 +53,32 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
+        return Ok(());
+    }
+    if args[0] == "simulate" {
+        let model = PathBuf::from(args.get(1).ok_or("SMVのpathが必要です")?);
+        let (mut log, mut steps, mut timeout) = (None, 40, 30);
+        let mut i = 2;
+        while i < args.len() {
+            let value = args.get(i + 1).ok_or("オプションの値が必要です")?;
+            match args[i].as_str() {
+                "--log" => log = Some(PathBuf::from(value)),
+                "--steps" => steps = value.parse::<usize>().map_err(|_| "stepsが不正です")?,
+                "--timeout" => timeout = value.parse::<u64>().map_err(|_| "timeoutが不正です")?,
+                _ => return Err(format!("未知の引数: {}", args[i])),
+            }
+            i += 2;
+        }
+        let result = simulation::simulate(&model, &log.ok_or("--logが必要です")?, steps, timeout)?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
+        );
+        if result.status != "completed-model-simulation" {
+            return Err(result.status);
+        }
         return Ok(());
     }
     if args[0] == "verify" {
@@ -123,6 +147,7 @@ fn run() -> Result<(), String> {
     let mut job_limit = Some(workflow_smv::ir::DEFAULT_JOB_LIMIT);
     let mut workflow_sources = std::collections::BTreeMap::new();
     let mut cli_used = false;
+    let mut export_transitions = false;
     let mut i = 1;
     while i < args.len() {
         // オプションでない引数はYAMLの入力pathとして順番を保持する．
@@ -144,6 +169,11 @@ fn run() -> Result<(), String> {
         }
         if args[i] == "--no-job-limit" {
             job_limit = None;
+            i += 1;
+            continue;
+        }
+        if args[i] == "--export-transitions" {
+            export_transitions = true;
             i += 1;
             continue;
         }
@@ -251,18 +281,33 @@ fn run() -> Result<(), String> {
     let output = output.ok_or("--outputが必要です")?;
     // SMVの隣に同名.map.jsonを置き，検証時に条件・診断・元YAMLの対応を読めるようにする．
     let map = PathBuf::from(format!("{}.map.json", output.display()));
-    for p in [&output, &map] {
+    let transitions = PathBuf::from(format!("{}.transitions.json", output.display()));
+    let mut destinations = vec![&output, &map];
+    if export_transitions {
+        destinations.push(&transitions);
+    }
+    for p in destinations {
         if fs::symlink_metadata(p).is_ok() {
             return Err(format!("出力先が既に存在します: {}", p.display()));
         }
     }
     // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
     let model = parser::parse_workflows_with_sources(&inputs, job_limit, &workflow_sources)?;
-    let compiled = compiler::compile_with_job_limit(model, restrictions, job_limit)?;
+    let compiled = if export_transitions {
+        compiler::compile_with_transitions(model, restrictions, job_limit)?
+    } else {
+        compiler::compile_with_job_limit(model, restrictions, job_limit)?
+    };
     let manifest = serde_json::to_vec_pretty(&compiled.manifest).map_err(|e| e.to_string())?;
     // 両方の生成が成功した後に新規保存し，I/O失敗も?で正常終了へ紛れ込ませない．
     save(&map, &manifest)?;
     save(&output, compiled.smv.as_bytes())?;
+    if let Some(rules) = &compiled.transitions {
+        save(
+            &transitions,
+            &serde_json::to_vec_pretty(rules).map_err(|e| e.to_string())?,
+        )?;
+    }
     println!(
         "SMV: {}\nIR・条件・診断: {}\n主判定: {}\n範囲: {}",
         output.display(),

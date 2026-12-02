@@ -26,8 +26,22 @@ pub struct TraceState {
 
 /// specificationのfalseから次のspecificationまでを，1つの反例として切り出す．
 pub fn decode(output: &str, manifest: Option<&Value>) -> Vec<Witness> {
+    decode_inner(output, manifest, false)
+}
+
+/// 例示経路は反例と呼ばず，NuSMVが出した同じState/Input形式だけを復号する．
+pub fn decode_simulation(output: &str, manifest: Option<&Value>) -> Vec<Witness> {
+    decode_inner(output, manifest, true)
+}
+
+fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec<Witness> {
     let mut witnesses = Vec::new();
-    let mut current: Option<Witness> = None;
+    let mut current: Option<Witness> = simulation.then(|| Witness {
+        property: "model-simulation".into(),
+        observed_conditions: BTreeMap::new(),
+        states: vec![],
+        observed_model_assumptions: BTreeMap::new(),
+    });
     let mut in_state = false;
     let mut in_input = false;
     let mut values = BTreeMap::new();

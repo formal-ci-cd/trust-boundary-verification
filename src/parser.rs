@@ -922,6 +922,7 @@ pub fn parse_workflows_with_sources(
             // 全体job配列に追加する直前の長さが，新しいjobの添字になる．
             workflow.jobs.push(input.jobs.len());
             input.jobs.push(Job {
+                source: js.clone(),
                 id: id.clone(),
                 original_id,
                 fail_fast: !matrix.is_empty() && job["strategy"]["fail-fast"] != false,

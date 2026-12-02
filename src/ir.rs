@@ -119,6 +119,9 @@ pub struct CallCompletion {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Job {
+    /// 可視化用の元job位置．通常manifestの互換性を保つため別出力へ渡す．
+    #[serde(skip)]
+    pub source: String,
     /// 展開後の識別子．matrixの各組合せを別jobとして区別する．
     pub id: String,
     /// 元YAMLのjob ID．needsの参照を全matrixインスタンスへ展開するために保持する．

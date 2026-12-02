@@ -93,6 +93,16 @@ pub struct Manifest {
 pub struct Compiled {
     pub smv: String,
     pub manifest: Manifest,
+    pub transitions: Option<TransitionExport>,
+}
+#[derive(Serialize)]
+pub struct TransitionExport {
+    pub job_sources: Vec<String>,
+    pub defines: BTreeMap<String, String>,
+    pub initial: Vec<String>,
+    pub constraints: Vec<String>,
+    /// nextのcaseと同じ順序を保持する．後の規則を先に適用してはいけない．
+    pub updates: BTreeMap<String, Vec<(String, String)>>,
 }
 struct Compiler {
     input: ModelInput,
@@ -143,6 +153,23 @@ pub fn compile_with_job_limit(
     restrictions: Restrictions,
     job_limit: Option<usize>,
 ) -> Result<Compiled, String> {
+    compile_internal(input, restrictions, job_limit, false)
+}
+
+pub fn compile_with_transitions(
+    input: ModelInput,
+    restrictions: Restrictions,
+    job_limit: Option<usize>,
+) -> Result<Compiled, String> {
+    compile_internal(input, restrictions, job_limit, true)
+}
+
+fn compile_internal(
+    input: ModelInput,
+    restrictions: Restrictions,
+    job_limit: Option<usize>,
+    export: bool,
+) -> Result<Compiled, String> {
     // 集計したjob数だけを任意に制限し，stepの上限は独立して検査する．
     if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
         return Err(format!("job数{limit}の上限を超えました"));
@@ -181,8 +208,23 @@ pub fn compile_with_job_limit(
     // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
     c.transitions()?;
     c.correlate_file_lengths();
+    if export {
+        // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
+        for j in 0..c.input.jobs.len() {
+            c.ts.defines
+                .insert(format!("visual_write_j{j}"), c.privilege(j, "any-write"));
+        }
+    }
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
     let smv = c.ts.render();
+    // 可視化は実際のSMV生成規則を出力する．通常の変換では複製・出力しない．
+    let transitions = export.then(|| TransitionExport {
+        job_sources: c.input.jobs.iter().map(|job| job.source.clone()).collect(),
+        defines: std::mem::take(&mut c.ts.defines),
+        initial: std::mem::take(&mut c.ts.initial),
+        constraints: std::mem::take(&mut c.ts.constraints),
+        updates: std::mem::take(&mut c.ts.updates),
+    });
     let diagnostics = c
         .input
         .diagnostics
@@ -226,7 +268,11 @@ pub fn compile_with_job_limit(
         }))
         .collect(),
     };
-    Ok(Compiled { smv, manifest })
+    Ok(Compiled {
+        smv,
+        manifest,
+        transitions,
+    })
 }
 impl Compiler {
     /// 文字列候補をSMVの列挙型へ変換し，外部条件名との対応を保存する．

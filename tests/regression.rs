@@ -3898,6 +3898,21 @@ fn use_sites_distinguish_integrity_checks_and_content_reads() {
             .iter()
             .any(|s| s.kind == "file-read" && s.file.as_deref() == Some("/workspace/got/data.txt"))
     );
+    // manifestに位置があるだけでは足りず，観測用の性質までNuSMVで実行する．
+    let model = f.put("use-sites.smv", &compiled.smv);
+    f.put(
+        "use-sites.smv.map.json",
+        &serde_json::to_string(&compiled.manifest).unwrap(),
+    );
+    let result = verification::verify(&model, &f.root.join("use-sites.log"), 40).unwrap();
+    assert_eq!(
+        result.exit_code,
+        Some(0),
+        "{}",
+        fs::read_to_string(f.root.join("use-sites.log")).unwrap()
+    );
+    assert_eq!(result.initial_states_nonempty, Some(true));
+    assert_eq!(result.properties.len(), compiled.manifest.properties.len());
 }
 
 #[test]

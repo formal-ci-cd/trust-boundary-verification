@@ -1776,6 +1776,10 @@ impl Compiler {
         let privileged_symbol = format!("{symbol}_privileged");
         let privileged_property = format!("no_{privileged_symbol}");
         let privilege_guard = self.privilege(j, "any-write");
+        // latchは更新だけを登録するので，観測変数も初期値付きで宣言する．
+        let source = self.input.jobs[j].steps[step].source.clone();
+        self.ts.boolean(&symbol, false, &source);
+        self.ts.boolean(&privileged_symbol, false, &source);
         self.ts.latch(
             &privileged_symbol,
             and([guard.clone(), privilege_guard.clone()]),

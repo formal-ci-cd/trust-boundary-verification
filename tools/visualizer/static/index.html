@@ -32,6 +32,16 @@
 <details><summary>解析情報</summary><pre id="provenance"></pre></details>
 </div></aside>
 </main>
+<section class="artifact-section" aria-label="生成ファイルと実行ログ">
+<details id="artifact-panel"><summary>生成されたSMV・NuSMVログ</summary>
+<div class="artifact-actions">
+<label>ファイル <select id="artifact-file" disabled></select></label>
+<label>表示範囲 <select id="artifact-part"><option value="head">先頭</option><option value="tail">末尾</option></select></label>
+<button id="artifact-reload" disabled>再読込</button><a id="artifact-download" hidden download>全文を保存</a>
+</div>
+<p id="artifact-meta" role="status" aria-live="polite">モデル生成後に，SMVとログを確認できます．</p>
+<pre id="artifact-text" tabindex="0" aria-label="SMVまたはログの本文"></pre>
+</details></section>
 <footer class="playback" aria-label="経路の移動と表示切替">
 <button id="first" disabled>先頭</button><button id="previous" disabled>1つ戻る</button><button id="next" disabled>1つ進む</button>
 <label class="view-switch"><span>job・step図</span><input id="smv-view" type="checkbox" role="switch" aria-label="SMV状態列へ切替"><span>SMV状態列</span></label>

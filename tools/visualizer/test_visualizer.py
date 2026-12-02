@@ -1,5 +1,6 @@
 """表示の同期と実CLI・HTTP経路の対照．入力workflowの実行はしない．"""
 import json
+import hashlib
 import os
 import sys
 import tempfile
@@ -10,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from model import ranges, source_location, enrich
-from server import Service, Handler, ThreadingHTTPServer
+from server import Service, Handler, ThreadingHTTPServer, PREVIEW_BYTES
 
 PRODUCER = '''name: Producer
 on: pull_request
@@ -116,10 +117,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(view['jobs']),2)
         self.assertEqual(len(view['manifest']['objects']),1)
         self.assertFalse(view['unprojected_rules'])
-        simulation=self.wait(self.request('/api/trace',{'model_id':view['model_id'],'mode':'simulate','steps':12,'seconds':20})['id'])
+        simulation_id=self.request('/api/trace',{'model_id':view['model_id'],'mode':'simulate','steps':12,'seconds':20})['id']
+        simulation=self.wait(simulation_id)
         self.assertEqual(simulation['status'],'completed-model-simulation')
         self.assertEqual(simulation['kind'],'simulate')
-        result=self.wait(self.request('/api/trace',{'model_id':view['model_id'],'mode':'verify','property':'no_privileged_untrusted_use','seconds':20})['id'])
+        verification_id=self.request('/api/trace',{'model_id':view['model_id'],'mode':'verify','property':'no_privileged_untrusted_use','seconds':20})['id']
+        result=self.wait(verification_id)
         self.assertTrue(result['initial_states_nonempty'])
         self.assertTrue(result['witnesses'])
         events=[s['event'] for s in result['witnesses'][0]['states'] if s['event']]
@@ -128,6 +131,85 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(read['location']['start'],19)
         self.assertEqual(read['kind'],'success')
         self.assertEqual(result['model_sha256'],view['model_sha256'])
+        preview=self.request('/api/jobs/'+view['model_id']+'/artifacts/model.smv')
+        self.assertIn('MODULE main',preview['text'])
+        with urllib.request.urlopen(self.base+'/api/jobs/'+view['model_id']+'/artifacts/model.smv?download=1') as response:
+            self.assertIn('attachment',response.headers['Content-Disposition'])
+            self.assertEqual(hashlib.sha256(response.read()).hexdigest(),view['model_sha256'])
+        self.assertIn('NuSMV',self.request('/api/jobs/'+simulation_id+'/artifacts/nusmv.log')['text'])
+        self.assertIn('specification',self.request('/api/jobs/'+verification_id+'/artifacts/nusmv.log?part=tail')['text'])
+        selected=self.request('/api/jobs/'+verification_id+'/artifacts/property.smv')['text']
+        self.assertEqual(selected.count('CTLSPEC'),1)
+        self.assertIn('CTLSPEC NAME no_privileged_untrusted_use',selected)
+
+    def test_artifact_allowlist_missing_files_and_symlinks(self):
+        view=self.model()
+        base='/api/jobs/'+view['model_id']+'/artifacts/'
+        for name in ('scenario.json','../scenario.json','nusmv.log'):
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                self.request(base+name)
+            self.assertEqual(error.exception.code,404)
+        outside=Path(self.temp.name)/'private.txt'
+        outside.write_text('outside analysis directory')
+        (Path(self.temp.name)/view['model_id']/'solver.stderr').symlink_to(outside)
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.request(base+'solver.stderr')
+        self.assertEqual(error.exception.code,404)
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.request(base+'model.smv',headers={'Origin':'https://example.invalid'})
+        self.assertEqual(error.exception.code,403)
+
+    def test_failed_compilation_keeps_its_diagnostic_available(self):
+        identifier=self.request('/api/compile',{'files':[{'name':'push.yml','text':'on: push\njobs:\n  job:\n    steps: []\n'}],
+            'scenario':{'runs':[{'run':'run0','event':'pull_request'}]}})['id']
+        limit=time.monotonic()+5
+        while time.monotonic()<limit:
+            job=self.request('/api/jobs/'+identifier)
+            if job['status']=='failed':break
+            time.sleep(.05)
+        self.assertEqual(job['status'],'failed')
+        self.assertIn('未宣言event pull_request',self.request('/api/jobs/'+identifier+'/artifacts/compile.stderr')['text'])
+
+    def test_large_artifact_preview_is_bounded_and_download_is_complete(self):
+        view=self.model()
+        # 実NuSMVログとは区別した，転送検査専用のテストデータ．
+        data=b'TEST HEAD\n'+b'x'*(PREVIEW_BYTES+100)+b'\nTEST TAIL'
+        (Path(self.temp.name)/view['model_id']/'nusmv.log').write_bytes(data)
+        url='/api/jobs/'+view['model_id']+'/artifacts/nusmv.log'
+        first=self.request(url)
+        last=self.request(url+'?part=tail')
+        self.assertTrue(first['truncated'])
+        self.assertEqual(len(first['text'].encode()),PREVIEW_BYTES)
+        self.assertTrue(first['text'].startswith('TEST HEAD'))
+        self.assertTrue(last['text'].endswith('TEST TAIL'))
+        self.assertEqual(last['size'],len(data))
+        with urllib.request.urlopen(self.base+url+'?download=1') as response:
+            self.assertEqual(response.read(),data)
+
+    def test_saved_model_and_artifacts_remain_available_after_service_restart(self):
+        view=self.model()
+        restored=Service(os.environ['VIZ_COMPILER'],os.environ['VIZ_NUSMV'],self.temp.name)
+        try:
+            interrupted=Path(self.temp.name)/('f'*32)
+            interrupted.mkdir()
+            (interrupted/'job.json').write_text(json.dumps({'id':'f'*32,'status':'running','stage':'trace'}))
+            self.assertEqual(restored.public('f'*32)['status'],'failed')
+            limit=time.monotonic()+5
+            while restored.get_job(view['model_id']) is None and time.monotonic()<limit:
+                time.sleep(.02)
+            self.assertEqual(restored.public(view['model_id'])['result']['model_sha256'],view['model_sha256'])
+            self.assertTrue(restored.artifact(view['model_id'],'model.smv').is_file())
+            identifier=restored.create('trace',{'model_id':view['model_id'],'mode':'simulate','steps':2,'seconds':10})['id']
+            limit=time.monotonic()+15
+            while time.monotonic()<limit:
+                job=restored.public(identifier)
+                if job['status'] in ('completed','failed'):break
+                time.sleep(.05)
+            self.assertEqual(job['status'],'completed',job)
+            self.assertEqual(job['result']['status'],'completed-model-simulation')
+        finally:
+            for identifier in list(restored.jobs):restored.stop(identifier)
+            restored.pool.shutdown(wait=True)
 
     def test_invalid_input_does_not_escape_workspace(self):
         job=self.request('/api/compile',{'files':[{'name':'../escape.yml','text':PRODUCER}]})

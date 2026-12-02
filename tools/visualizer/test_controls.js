@@ -19,7 +19,8 @@ const elements = Object.fromEntries([...fs.readFileSync(path.join(__dirname,'sta
 Object.assign(elements.scenario,{value:'{}'}); elements.mode.value='simulate'; elements.follow.checked=true;
 assert.equal(elements.steps,undefined); assert.equal(elements.seconds,undefined);
 assert.equal(elements.play,undefined);assert.equal(elements.speed,undefined);
-let pending, sequence=0, submitted;
+let pending, sequence=0, submitted, artifactPending, artifactError=false;
+const artifactRequests=[];
 const files=[{name:'producer.yml',text:'one\ntwo\nthree'},{name:'consumer.yml',text:'a\nb\nc'}];
 const location=(file,start)=>({file,start,end:start});
 const view={model_id:'model',model_sha256:'hash',files,jobs:[0,1].map(i=>({index:i,id:'job'+i,run:i,original_id:'job'+i,nodes:[{id:i+':s0',state:'s0',label:'step',source:'source',location:location(files[i].name,2)}]})),edges:[],unprojected_rules:[],projection:'projection',manifest:{properties:{no_privileged_untrusted_use:'expr'},primary_property:'no_privileged_untrusted_use',variables:{},objects:[],ir:{diagnostics:[]}}};
@@ -27,6 +28,12 @@ const frame=(event,changes={})=>({values:{pc_j0:'s0',pc_j1:'s0',privileged_untru
 const result={model_id:'model',kind:'verify',status:'completed-within-finite-model',initial_states_nonempty:true,command_exit_code:0,properties:[{expression:'expr',value:false}],witnesses:[{property:'expr',states:[frame(null),frame({job:0,from:'0:s0',to:'0:s0',kind:'success',label:'producer',location:location('producer.yml',2)},{file:'TRUE'}),frame({job:1,from:'1:s0',to:'1:s0',kind:'skipped',label:'consumer',location:location('consumer.yml',3)})]}]};
 const jobs=new Map();
 const context={document:{getElementById:id=>elements[id],createElement:()=>new Element(),createElementNS:()=>new Element()},window:{addEventListener(){}},TextDecoder,Uint8Array,Date,console,setTimeout,fetch:async (url,options)=>{
+  if(url.includes('/artifacts/')){
+    artifactRequests.push(url);if(artifactPending)await artifactPending;
+    if(artifactError)return {ok:false,json:async()=>({error:'ファイルはまだ生成されていません'})};
+    const name=url.split('/').at(-1).split('?')[0],text=name==='model.smv'?'MODULE main\n-- <script>text only</script>':'NuSMV test log';
+    return {ok:true,json:async()=>({name,text,size:text.length,truncated:false,part:'head'})};
+  }
   if(url.endsWith('/cancel')) return {ok:true,json:async()=>({})};
   if(options?.method==='POST') {submitted=JSON.parse(options.body);const id='job'+(++sequence);jobs.set(id,url.endsWith('compile')?view:result);return {ok:true,json:async()=>({id})};}
   if(pending) await pending;
@@ -51,8 +58,16 @@ const add=async(name,text)=>{
   await elements['clear-files'].click();
   await elements.sample.click(); assert.equal(elements.compile.disabled,false);
   elements.entry.value='consumer.yml'; elements.compile.click(); await drain(); assert.equal(elements.generate.disabled,false); assert.equal(submitted.files[0].name,'consumer.yml');
+  assert.equal(artifactRequests.length,0); // 折り畳んでいる間はファイル本文を取得しない．
+  elements['artifact-panel'].open=true;elements['artifact-panel'].ontoggle();await drain();
+  assert.match(elements['artifact-text'].textContent,/MODULE main/);assert.match(elements['artifact-text'].textContent,/<script>text only<\/script>/);
+  assert.match(elements['artifact-download'].href,/model\.smv\?download=1$/);
   elements.generate.click(); await drain(); assert.equal(elements.position.max,2); assert.deepEqual(highlight(),[]);
   assert.equal('steps' in submitted,false); assert.equal('seconds' in submitted,false);
+  elements['artifact-file'].value=elements['artifact-file'].children.find(e=>e.value.endsWith('/nusmv.log')).value;
+  await elements['artifact-file'].onchange();assert.equal(elements['artifact-text'].textContent,'NuSMV test log');
+  assert.match(elements['artifact-download'].href,/nusmv\.log\?download=1$/);
+  artifactError=true;await elements['artifact-reload'].click();assert.match(elements['artifact-meta'].textContent,/まだ生成されていません/);assert.equal(elements['artifact-download'].hidden,true);artifactError=false;
   elements.next.click(); assert.deepEqual(highlight(),[2]); assert.equal(elements.source.dataset.file,'producer.yml');
   const source=elements['source-location'].textContent;
   elements.next.click(); assert.equal(elements.source.dataset.file,'consumer.yml'); assert.deepEqual(highlight(),[3]); assert.match(elements.source.querySelector('.highlight').className,/skipped/);
@@ -71,14 +86,19 @@ const add=async(name,text)=>{
   assert.equal(elements['graph-title'].textContent,'job・stepの遷移図');
   result.status='timeout'; result.properties=[{expression:'expr',value:true}]; result.witnesses=[];
   elements.generate.click(); await drain(); assert.match(elements.status.textContent,/時間切れ/); assert.doesNotMatch(elements.status.textContent,/モデル内不達/);
+  let releaseArtifact;artifactPending=new Promise(resolve=>{releaseArtifact=resolve;});
+  const oldArtifact=elements['artifact-reload'].click();
   let release; pending=new Promise(resolve=>{release=resolve;});
   elements.generate.click(); await drain(); await add('extra.yml','new input'); release(); await drain(); pending=null;
+  releaseArtifact();await oldArtifact;artifactPending=null;
+  assert.equal(elements['artifact-text'].textContent,'');assert.equal(elements['artifact-file'].disabled,true);assert.equal(elements['artifact-download'].hidden,true);
+  elements['artifact-panel'].open=false;
   assert.equal(elements.generate.disabled,true); assert.equal(elements.next.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
   detailed(true);assert.equal(elements['position-label'].textContent,'経路なし');assert.match(elements.graph.children[0].textContent,/経路を生成/);detailed(false);
   assert.equal(elements['file-count'].textContent,'3ファイル');
   await testTransferGraph();
   if(process.env.VIZ_RESULTS)await testSavedTrace(process.env.VIZ_RESULTS);
-  console.log('PASS: manual navigation, SMV state view, YAML sync, file inputs, unknown/stale results, transfer colors; autoplay removed');
+  console.log('PASS: lower artifact viewer, lazy read, log selection, download link, missing/stale files; manual SMV view and existing controls');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
 const transferPaths=()=>elements.graph.children[0].children.filter(e=>e.class?.split(' ').includes('transfer-edge'));

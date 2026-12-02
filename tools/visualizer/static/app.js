@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {files: [], view: null, result: null, witness: 0, position: 0, file: '', job: null, generation: 0, zoom: 1, folded: new Set()};
+const state = {files: [], view: null, result: null, witness: 0, position: 0, file: '', job: null, generation: 0, zoom: 1, folded: new Set(), modelJob:null, traceJob:null, traceMode:null, artifactVersion:0};
 const names = {transfer:'保存物の取得', untrusted_saved:'未信頼な保存', untrusted_transfer:'未信頼な保存物の取得', privileged_untrusted_download:'権限付きjobによる取得', untrusted_use:'明示的な内容利用', privileged_untrusted_use:'権限付きjobによる内容利用', possible_privileged_untrusted_use:'権限付きjobが利用し得る近似'};
 const statuses = {'completed-within-finite-model':'検査完了（有限モデル内）','completed-with-unknown-coverage':'未対応あり（元workflowの結論は未決）','completed-no-modeled-shared-object':'検査完了（保存候補なし）','completed-model-simulation':'例示経路を生成しました','timeout':'時間切れ（未決）','empty-initial-domain':'初期状態がありません','non-total-model':'モデルに行き止まりがあります','verification-failed':'検査に失敗しました','simulation-failed':'例示経路の生成に失敗しました'};
 function label(name) { return names[name.replace(/^no_/, '')] || name; }
@@ -23,10 +23,10 @@ function controls() {
   $('cancel').disabled = !state.job;
   $('property').disabled = !state.view || $('mode').value !== 'verify';
 }
-function resetPath() { state.result = null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame(); }
+function resetPath() { state.result = null; state.traceJob=null; state.traceMode=null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame();refreshArtifacts(); }
 async function selectFiles(files) {
   const entry=$('entry').value, current=state.file;
-  state.generation++; await cancel(); state.files = files; state.view = null; state.folded.clear(); resetPath();
+  state.generation++; await cancel(); state.files = files; state.view = null; state.modelJob=null; state.folded.clear(); resetPath();
   state.file = files.some(f=>f.name===current)?current:files[0]?.name||''; renderTabs(); renderSource(); renderGraph(); controls();
   $('entry').replaceChildren(...files.map(f=>{const o=element('option',f.name);o.value=f.name;return o;}));
   $('entry').value=files.some(f=>f.name===entry)?entry:files[0]?.name||'';
@@ -64,23 +64,25 @@ async function execute(action, payload, done) {
     await cancel(); const response = await api('/api/' + action, payload);
     if (generation !== state.generation) { await api('/api/jobs/' + response.id + '/cancel', {}); return; }
     state.job = response.id; controls();
+    if(action==='compile')state.modelJob=response.id;else{state.traceJob=response.id;state.traceMode=payload.mode;}
+    refreshArtifacts();
     while (generation === state.generation) {
       const job = await api('/api/jobs/' + response.id);
       if (generation !== state.generation) return;
-      if (job.status === 'completed') { state.job = null; done(job.result); controls(); return; }
+      if (job.status === 'completed') { state.job = null; done(job.result); controls();refreshArtifacts(); return; }
       if (job.status === 'failed') throw new Error(job.error);
-      if (job.status === 'cancelled') { state.job = null; showStatus('解析を中断しました．'); controls(); return; }
+      if (job.status === 'cancelled') { state.job = null; showStatus('解析を中断しました．'); controls();refreshArtifacts(); return; }
       showStatus((action === 'compile' ? 'Rustでモデルを生成中' : 'NuSMVを実行中') + ' · ' + Math.max(0, Math.round(Date.now()/1000 - job.created)) + '秒');
       await new Promise(resolve => setTimeout(resolve, 400));
     }
-  } catch (e) { if (generation === state.generation) { state.job = null; showStatus(e.message, 'error'); controls(); } }
+  } catch (e) { if (generation === state.generation) { state.job = null; showStatus(e.message, 'error'); controls();refreshArtifacts(); } }
 }
 $('compile').onclick = () => {
   try {
     const scenario = JSON.parse($('scenario').value);
     const workflow_sources = {};
     for (const line of $('references').value.split('\n').filter(s=>s.trim())) { const i = line.indexOf('='); if (i<1) throw new Error('外部参照はREF=ファイル名で指定してください'); workflow_sources[line.slice(0,i).trim()] = line.slice(i+1).trim(); }
-    state.view = null; resetPath(); renderGraph();
+    state.view = null;state.modelJob=null; resetPath(); renderGraph();
     // ファイル選択ダイアログの並び順に依存せず，開始済みのrun0を明示する．
     const files=[...state.files.filter(f=>f.name===$('entry').value),...state.files.filter(f=>f.name!==$('entry').value)];
     execute('compile', {files, scenario, workflow_sources, no_job_limit:$('no-limit').checked}, view => {
@@ -114,9 +116,40 @@ $('generate').onclick = () => {
     showStatus((result.kind==='simulate'?'モデルの例示':'性質の検査')+' · '+(statuses[result.status]||result.status)+' · 経路 '+result.witnesses.length+'本'+(properties?' · '+properties:'')+(result.witnesses.length?'':' · 表示できる経路はありません．不達と未決は結果の状態で区別してください．'),result.status.startsWith('completed')&&!result.status.includes('unknown')?'':'warning');
   });
 };
-$('cancel').onclick=async()=>{state.generation++;await cancel();showStatus('解析を中断しました．');controls();};
+$('cancel').onclick=async()=>{state.generation++;await cancel();showStatus('解析を中断しました．');controls();refreshArtifacts();};
 $('mode').onchange=controls;
-for(const id of ['scenario','references','no-limit','entry']) $(id).addEventListener('change',()=>{state.generation++;cancel();state.view=null;resetPath();renderGraph();controls();showStatus('条件を変更しました．モデルを生成し直してください．');});
+for(const id of ['scenario','references','no-limit','entry']) $(id).addEventListener('change',()=>{state.generation++;cancel();state.view=null;state.modelJob=null;resetPath();renderGraph();controls();showStatus('条件を変更しました．モデルを生成し直してください．');});
+function refreshArtifacts(){
+  state.artifactVersion++;
+  const selected=$('artifact-file').value.split('/').at(-1),files=[];
+  if(state.modelJob)files.push([state.modelJob,'model.smv','生成されたSMV'],[state.modelJob,'compile.stderr','変換時の診断']);
+  if(state.traceJob){
+    files.push([state.traceJob,'nusmv.log','NuSMVログ']);
+    if(state.traceMode==='verify')files.push([state.traceJob,'property.smv','検査用SMV（選択した性質）']);
+    files.push([state.traceJob,'solver.stderr','実行時の診断']);
+  }
+  $('artifact-file').replaceChildren(...files.map(([id,name,title])=>{const option=element('option',title+' · '+name);option.value=id+'/'+name;return option;}));
+  const choice=files.find(([,name])=>name===selected)||files[0];
+  $('artifact-file').value=choice?choice[0]+'/'+choice[1]:'';
+  $('artifact-file').disabled=$('artifact-reload').disabled=!files.length;
+  $('artifact-download').hidden=true;$('artifact-text').textContent='';
+  $('artifact-meta').textContent=files.length?'欄を開くと本文を読み込みます．実行中のログは再読込で更新できます．':'モデル生成後に，SMVとログを確認できます．';
+  if($('artifact-panel').open&&files.length)loadArtifact();
+}
+async function loadArtifact(){
+  const file=$('artifact-file').value,version=++state.artifactVersion;if(!file)return;
+  const [id,name]=file.split('/'),url='/api/jobs/'+id+'/artifacts/'+name;
+  $('artifact-download').href=url+'?download=1';$('artifact-download').hidden=false;
+  $('artifact-text').textContent='';$('artifact-meta').textContent='読み込み中…';
+  try{
+    const data=await api(url+'?part='+$('artifact-part').value);
+    if(version!==state.artifactVersion)return;
+    $('artifact-text').textContent=data.text||'（空のファイル）';
+    $('artifact-meta').textContent=`解析ID ${id} · ${name} · ${data.size} bytes`+(data.truncated?' · '+(data.part==='tail'?'末尾':'先頭')+'256 KiBを表示しています．全文は保存できます．':' · 全文を表示しています．');
+  }catch(error){if(version===state.artifactVersion){$('artifact-text').textContent='';$('artifact-meta').textContent=error.message;$('artifact-download').hidden=true;}}
+}
+$('artifact-panel').ontoggle=()=>{if($('artifact-panel').open)loadArtifact();};
+$('artifact-file').onchange=$('artifact-part').onchange=$('artifact-reload').onclick=loadArtifact;
 function currentWitness(){return state.result?.witnesses[state.witness];}
 function renderTabs(){ $('tabs').replaceChildren(...state.files.map(f=>{const b=element('button',f.name,f.name===state.file?'active':'');b.onclick=()=>{state.file=f.name;renderTabs();renderSource();};return b;})); }
 function renderSource(location=null,kind=''){

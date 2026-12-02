@@ -12,11 +12,13 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from model import build_view, enrich
 
 STATIC = Path(__file__).parent / 'static'
+ARTIFACTS = {'model.smv', 'property.smv', 'nusmv.log', 'compile.stderr', 'solver.stderr'}
+PREVIEW_BYTES = 256 * 1024
 
 
 def sha(path):
@@ -52,14 +54,48 @@ class Service:
 
     def public(self, identifier):
         with self.lock:
-            job = self.jobs.get(identifier)
+            job = self.get_job(identifier)
             if not job:
                 raise ValueError('解析IDが見つかりません')
             return {k: v for k, v in job.items() if k not in ('cancel', 'process', 'directory')}
 
+    def get_job(self, identifier):
+        """再起動前の解析も既存job.jsonから読む．中断した解析は再実行しない．"""
+        with self.lock:
+            if not isinstance(identifier, str) or not re.fullmatch(r'[0-9a-f]{32}', identifier):
+                return None
+            if identifier in self.jobs:
+                return self.jobs[identifier]
+            directory = self.work / identifier
+            record = directory / 'job.json'
+            if directory.is_symlink() or record.is_symlink():
+                return None
+            try:
+                job = json.loads(record.read_text())
+            except (OSError, ValueError):
+                return None
+            if not isinstance(job, dict) or job.get('id') != identifier:
+                return None
+            if job.get('status') in ('queued', 'running'):
+                job.update(status='failed', error='サーバー再起動で解析が中断されました．保存済みログを確認してください．')
+            job.update(directory=directory, cancel=threading.Event(), process=None)
+            self.jobs[identifier] = job
+            return job
+
+    def artifact(self, identifier, name):
+        with self.lock:
+            job = self.get_job(identifier)
+            if not job or name not in ARTIFACTS:
+                raise FileNotFoundError('対象の生成ファイルがありません')
+            directory = job['directory']
+            path = directory / name
+            if directory.is_symlink() or path.is_symlink() or not path.is_file():
+                raise FileNotFoundError('ファイルはまだ生成されていません．実行後に再読込してください')
+            return path
+
     def stop(self, identifier):
         with self.lock:
-            job = self.jobs.get(identifier)
+            job = self.get_job(identifier)
             if not job:
                 raise ValueError('解析IDが見つかりません')
             if job['status'] in ('completed', 'failed', 'cancelled'):
@@ -153,7 +189,7 @@ class Service:
     def trace(self, job, payload):
         identifier = payload.get('model_id')
         with self.lock:
-            parent = self.jobs.get(identifier)
+            parent = self.get_job(identifier)
             if not parent or parent.get('stage') != 'compile' or parent['status'] != 'completed':
                 raise ValueError('モデル生成を先に完了してください')
             view = parent['result']
@@ -240,11 +276,48 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get('Origin')
         return host in allowed and (not origin or origin in {'http://' + h for h in allowed})
 
+    def artifact(self, identifier, name, query):
+        try:
+            path = self.server.service.artifact(identifier, name)
+            with path.open('rb') as source:
+                size = os.fstat(source.fileno()).st_size
+                if parse_qs(query).get('download') == ['1']:
+                    # 大きなSMVでも全文をメモリへ載せず，取得開始時の長さだけ送る．
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                    self.send_header('Content-Length', str(size))
+                    self.send_header('Content-Disposition', f'attachment; filename="{identifier[:8]}-{name}"')
+                    self.send_header('X-Content-Type-Options', 'nosniff')
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    remaining = size
+                    while remaining:
+                        chunk = source.read(min(65536, remaining))
+                        if not chunk: break
+                        self.wfile.write(chunk)
+                        remaining -= len(chunk)
+                    return
+                tail = parse_qs(query).get('part') == ['tail']
+                if tail:
+                    source.seek(max(0, size - PREVIEW_BYTES))
+                preview = source.read(PREVIEW_BYTES)
+                return self.reply(200, {'name': name, 'size': size, 'part': 'tail' if tail else 'head',
+                                        'truncated': size > PREVIEW_BYTES,
+                                        'text': preview.decode('utf-8', errors='replace')})
+        except FileNotFoundError as error:
+            return self.reply(404, {'error': str(error)})
+        except (BrokenPipeError, ConnectionResetError):
+            return
+
     def do_GET(self):
         if not self.trusted():
             return self.reply(403, {'error': 'local origin only'})
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
         try:
+            artifact = re.fullmatch(r'/api/jobs/([0-9a-f]{32})/artifacts/([a-z.]+)', path)
+            if artifact:
+                return self.artifact(*artifact.groups(), parsed.query)
             if re.fullmatch(r'/api/jobs/[0-9a-f]{32}', path):
                 return self.reply(200, self.server.service.public(path.split('/')[-1]))
             assets = {'/': ('index.html', 'text/html; charset=utf-8'),

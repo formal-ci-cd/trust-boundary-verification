@@ -33,7 +33,7 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 
 ## YAMLと状態遷移の可視化
 
-[ローカルWeb可視化ツール](tools/visualizer/README.md)で，元YAMLとjob・stepの遷移図を並べて確認できる．画面からNuSMVの例示経路または反例を生成し，再生・巻戻しに合わせて処理したYAMLを強調する．Rustの変換規則を再利用し，入力workflowは実行しない．
+[ローカルWeb可視化ツール](tools/visualizer/README.md)で，元YAMLとjob・stepの遷移図を並べて確認できる．画面からNuSMVの例示経路または反例を生成し，手動で進む／戻る操作に合わせて処理したYAMLを強調する．SMV状態列へ切り替えると，その経路の各状態と変数差分も確認できる．Rustの変換規則を再利用し，入力workflowは実行しない．
 
 ## 評価
 

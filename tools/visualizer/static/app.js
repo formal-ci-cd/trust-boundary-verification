@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {files: [], view: null, result: null, witness: 0, position: 0, file: '', timer: null, job: null, generation: 0, zoom: 1, folded: new Set()};
+const state = {files: [], view: null, result: null, witness: 0, position: 0, file: '', job: null, generation: 0, zoom: 1, folded: new Set()};
 const names = {transfer:'保存物の取得', untrusted_saved:'未信頼な保存', untrusted_transfer:'未信頼な保存物の取得', privileged_untrusted_download:'権限付きjobによる取得', untrusted_use:'明示的な内容利用', privileged_untrusted_use:'権限付きjobによる内容利用', possible_privileged_untrusted_use:'権限付きjobが利用し得る近似'};
 const statuses = {'completed-within-finite-model':'検査完了（有限モデル内）','completed-with-unknown-coverage':'未対応あり（元workflowの結論は未決）','completed-no-modeled-shared-object':'検査完了（保存候補なし）','completed-model-simulation':'例示経路を生成しました','timeout':'時間切れ（未決）','empty-initial-domain':'初期状態がありません','non-total-model':'モデルに行き止まりがあります','verification-failed':'検査に失敗しました','simulation-failed':'例示経路の生成に失敗しました'};
 function label(name) { return names[name.replace(/^no_/, '')] || name; }
@@ -9,7 +9,6 @@ function element(tag, text, className) { const e = document.createElement(tag); 
 function showStatus(text, kind = '') { $('status').textContent = text; $('status').className = 'status ' + kind; }
 window.addEventListener('error', e => showStatus('画面のエラー: ' + e.message, 'error'));
 window.addEventListener('unhandledrejection', e => showStatus('画面のエラー: ' + (e.reason?.message || e.reason), 'error'));
-function pause() { if (state.timer) clearInterval(state.timer); state.timer = null; $('play').textContent = '再生'; }
 async function api(path, data) {
   const response = await fetch(path, data === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
   const body = await response.json(); if (!response.ok) throw new Error(body.error || response.statusText); return body;
@@ -17,14 +16,14 @@ async function api(path, data) {
 async function cancel() { if (state.job) { const id = state.job; state.job = null; await api('/api/jobs/' + id + '/cancel', {}); } }
 function controls() {
   const states = currentWitness()?.states || [];
-  for (const id of ['first','previous','play','next','position']) $(id).disabled = !states.length;
+  for (const id of ['first','previous','next','position']) $(id).disabled = !states.length;
   $('generate').disabled = !state.view || !!state.job;
   $('compile').disabled = !state.files.length || !!state.job;
   $('clear-files').disabled = !state.files.length;
   $('cancel').disabled = !state.job;
   $('property').disabled = !state.view || $('mode').value !== 'verify';
 }
-function resetPath() { pause(); state.result = null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame(); }
+function resetPath() { state.result = null; state.position = 0; state.witness = 0; $('witness').replaceChildren(); $('witness').disabled = true; renderFrame(); }
 async function selectFiles(files) {
   const entry=$('entry').value, current=state.file;
   state.generation++; await cancel(); state.files = files; state.view = null; state.folded.clear(); resetPath();
@@ -60,7 +59,7 @@ $('sample').onclick = async () => {
   $('mode').value = 'verify'; controls();
 };
 async function execute(action, payload, done) {
-  pause(); const generation = ++state.generation;
+  const generation = ++state.generation;
   try {
     await cancel(); const response = await api('/api/' + action, payload);
     if (generation !== state.generation) { await api('/api/jobs/' + response.id + '/cancel', {}); return; }
@@ -112,10 +111,10 @@ $('generate').onclick = () => {
     // timeout・空の初期集合等で途中出力されたtrueを，不達の結論として表示しない．
     const verified=result.initial_states_nonempty===true&&result.command_exit_code===0&&result.status.startsWith('completed-');
     const properties=verified?(result.properties||[]).map(p=>p.expression+': '+(p.value?'モデル内不達':'到達')).join(' / '):'';
-    showStatus((result.kind==='simulate'?'モデルの例示':'性質の検査')+' · '+(statuses[result.status]||result.status)+' · 経路 '+result.witnesses.length+'本'+(properties?' · '+properties:'')+(result.witnesses.length?'':' · 再生できる経路はありません．不達と未決は結果の状態で区別してください．'),result.status.startsWith('completed')&&!result.status.includes('unknown')?'':'warning');
+    showStatus((result.kind==='simulate'?'モデルの例示':'性質の検査')+' · '+(statuses[result.status]||result.status)+' · 経路 '+result.witnesses.length+'本'+(properties?' · '+properties:'')+(result.witnesses.length?'':' · 表示できる経路はありません．不達と未決は結果の状態で区別してください．'),result.status.startsWith('completed')&&!result.status.includes('unknown')?'':'warning');
   });
 };
-$('cancel').onclick=async()=>{state.generation++;await cancel();showStatus('解析を中断しました．再生の一時停止とは別の操作です．');controls();};
+$('cancel').onclick=async()=>{state.generation++;await cancel();showStatus('解析を中断しました．');controls();};
 $('mode').onchange=controls;
 for(const id of ['scenario','references','no-limit','entry']) $(id).addEventListener('change',()=>{state.generation++;cancel();state.view=null;resetPath();renderGraph();controls();showStatus('条件を変更しました．モデルを生成し直してください．');});
 function currentWitness(){return state.result?.witnesses[state.witness];}
@@ -148,6 +147,10 @@ function renderFrame(){
   const search=$('filter').value.toLowerCase();
   values('values',Object.fromEntries(Object.entries(frame?.values||{}).filter(([key])=>(key+' '+(state.view?.manifest.variables[key]?.source||'')).toLowerCase().includes(search))),frame?.changes||{});
   values('inputs',frame?.inputs||{});values('conditions',{...witness?.observed_conditions,...witness?.observed_model_assumptions});
+  if($('smv-view').checked){
+    const previous=states[state.position-1];
+    $('node-info').textContent=frame?JSON.stringify({state:frame.label||'S'+state.position,previous_state:previous?.label||null,incoming_inputs:previous?.inputs||{},changes:frame.changes,values:frame.values},null,2):'経路を生成すると，SMVの状態値と入力を確認できます．';
+  }
   if(event?.location){const job=state.view?.jobs[event.job];if(job)state.folded.delete(job.run+':'+job.original_id);renderSource(event.location,event.kind);}else renderSource();
   renderGraph();controls();
 }
@@ -182,6 +185,11 @@ function transferHistory(view,witness,position){
   return {transfers:[...transfers.values()],uses};
 }
 function renderGraph(){
+  const detailed=$('smv-view').checked;
+  $('graph-title').textContent=detailed?'SMV状態列':'job・stepの遷移図';
+  $('control-legend').hidden=detailed;$('state-legend').hidden=!detailed;
+  $('node-info-title').textContent=detailed?'選択したSMV状態・直前の入力':'選択したノード・規則';
+  if(detailed){renderStateGraph();return;}
   const view=state.view;if(!view){$('graph').replaceChildren(element('div','モデル生成後に図を表示します．','empty'));return;}
   const frame=currentWitness()?.states[state.position], event=frame?.event;
   const history=transferHistory(view,currentWitness(),state.position);
@@ -206,10 +214,41 @@ function renderGraph(){
   const scroll=$('graph');const left=scroll.scrollLeft,top=scroll.scrollTop;scroll.replaceChildren(s);scroll.scrollLeft=left;scroll.scrollTop=top;
   $('graph-note').textContent=view.projection+(view.unprojected_rules.length?' · 図へ未投影の規則 '+view.unprojected_rules.length+'件（原本の更新規則は保持）':'')+' · 赤は復元先jobでの内容利用を示します．複数の保存物のどれを使ったかは断定しません．';
 }
-$('first').onclick=()=>{pause();state.position=0;renderFrame();};$('previous').onclick=()=>{pause();state.position--;state.position=Math.max(0,state.position);renderFrame();};$('next').onclick=()=>{pause();state.position++;renderFrame();};
-$('position').oninput=()=>{pause();state.position=Number($('position').value);renderFrame();};
-$('play').onclick=()=>{if(state.timer){pause();return;}const states=currentWitness()?.states||[];if(state.position>=states.length-1)state.position=0;$('play').textContent='一時停止';state.timer=setInterval(()=>{if(state.position>=states.length-1){pause();return;}state.position++;renderFrame();},Number($('speed').value));};
-$('speed').onchange=()=>{if(state.timer){pause();$('play').click();}};$('witness').onchange=()=>{pause();state.witness=Number($('witness').value);state.position=0;renderFrame();};$('filter').oninput=renderFrame;
+function renderStateGraph(){
+  const states=currentWitness()?.states||[],scroll=$('graph');
+  if(!states.length){scroll.replaceChildren(element('div','経路を生成すると，NuSMVが出力した各状態を表示します．','empty'));$('graph-note').textContent='選択した一本の経路の全状態を表示します．';return;}
+  const width=700,row=200,height=states.length*row+20;
+  const drawing=svg('svg',{viewBox:`0 0 ${width} ${height}`,width:width*state.zoom,height:height*state.zoom,role:'img','aria-label':'NuSMVが出力した経路の全状態'});
+  const defs=svg('defs'),marker=svg('marker',{id:'state-arrow',markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto'});marker.append(svg('path',{d:'M0 0 L8 4 L0 8 Z',fill:'#879bb7'}));defs.append(marker);drawing.append(defs);
+  states.forEach((frame,index)=>{
+    const y=30+index*row,previous=states[index-1];
+    if(previous){
+      const edge=svg('path',{d:`M350 ${y-row+144} L350 ${y}`,class:'edge'+(index===state.position?' active':''),'marker-end':'url(#state-arrow)','data-smv-edge':index});
+      edge.append(svg('title',{},JSON.stringify(previous.inputs,null,2)));drawing.append(edge,svg('text',{x:365,y:y-21,class:'state-input'},'入力 actor='+(previous.inputs.actor??'なし')));
+    }
+    const selected=index===state.position;
+    const node=svg('g',{class:'smv-node'+(selected?' current':'')+(frame.values.privileged_untrusted_use==='TRUE'?' used':''),tabindex:0,role:'button','aria-label':'SMV状態 '+index+' '+(frame.label||''),'aria-pressed':String(selected),'data-smv-state':index});
+    node.append(svg('rect',{x:30,y,width:640,height:144,rx:8}));
+    const lines=[`S${index} · ${frame.label||'NuSMV状態'}${selected?' · 選択中':''}${frame.loop_start?' · ループ開始':''}`,
+      frame.event?.label||(index===0?'初期状態':'状態遷移'),
+      Object.entries(frame.values).filter(([key])=>/^pc_j\d+$/.test(key)).map(([key,value])=>key+'='+value).join(' / '),
+      `${index===0?'初期値':'変更'} ${Object.keys(frame.changes).length}件 · 観測値 ${Object.keys(frame.values).length}件`];
+    // 同じ制御位置やidleも，NuSMVが出した状態を省略せず別ノードとして表示する．
+    for(const [key,value]of Object.entries(frame.changes).filter(([key])=>!/^pc_j\d+$/.test(key)).slice(0,2)){
+      const name=key.length>43?key.slice(0,40)+'…':key;
+      lines.push(name+': '+(previous?decode(previous.values[key])+' → ':'')+decode(value));
+    }
+    lines.forEach((line,i)=>{const text=svg('text',{x:44,y:y+22+i*20,class:i===0?'state-heading':'state-detail'},line.length>72?line.slice(0,69)+'…':line);text.append(svg('title',{},line));node.append(text);});
+    const choose=()=>{state.position=index;renderFrame();};node.onclick=choose;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};drawing.append(node);
+  });
+  const left=scroll.scrollLeft;scroll.replaceChildren(drawing);scroll.scrollLeft=left;
+  scroll.scrollTop=Math.max(0,(30+state.position*row+72)*state.zoom-(scroll.clientHeight||400)/2);
+  $('graph-note').textContent=`この経路の${states.length}状態・${states.length-1}遷移を全件表示しています．1遷移内の変数更新は同時です．カードを選ぶと全値と直前の入力を右欄で確認できます．`;
+}
+$('first').onclick=()=>{state.position=0;renderFrame();};$('previous').onclick=()=>{state.position=Math.max(0,state.position-1);renderFrame();};$('next').onclick=()=>{state.position++;renderFrame();};
+$('position').oninput=()=>{state.position=Number($('position').value);renderFrame();};
+$('witness').onchange=()=>{state.witness=Number($('witness').value);state.position=0;renderFrame();};$('filter').oninput=renderFrame;
+$('smv-view').onchange=()=>{if($('smv-view').checked){$('all-values').open=true;$('node-info').parentElement.open=true;}else{$('node-info').textContent='ノードを選ぶと更新条件を確認できます．';}renderFrame();};
 function zoom(delta){state.zoom=Math.max(.35,Math.min(2.5,state.zoom+delta));$('zoom-reset').textContent=Math.round(state.zoom*100)+'%';renderGraph();}
 $('zoom-in').onclick=()=>zoom(.15);$('zoom-out').onclick=()=>zoom(-.15);$('zoom-reset').onclick=()=>{state.zoom=1;zoom(0);};
 controls();

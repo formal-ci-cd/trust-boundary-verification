@@ -19,22 +19,22 @@
 <div id="status" class="status" role="status" aria-live="polite">YAMLを追加するか，例を開いてください．1つずつ追加することもできます．</div>
 <main>
 <section class="panel source-panel"><div class="panel-title"><h2>元のYAML</h2><label><input id="follow" type="checkbox" checked> 自動追従</label></div><nav id="tabs" aria-label="YAMLファイル"></nav><div id="source" class="source" tabindex="0"><p class="empty">選択したYAMLをここに表示します．</p></div><div id="source-location" class="footnote">初期状態には直前に実行したstepはありません．</div></section>
-<section class="panel graph-panel"><div class="panel-title"><h2>job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span class="green">緑の破線：復元済み</span><span class="red">赤：復元先jobで権限付きの内容利用</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>
+<section class="panel graph-panel"><div class="panel-title"><h2 id="graph-title">job・stepの遷移図</h2><div><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="拡大">＋</button></div></div><div id="control-legend" class="legend"><span>○ 制御位置</span><span class="blue">● 現在位置</span><span class="purple">━ 選択中の遷移</span><span class="green">緑の破線：復元済み</span><span class="red">赤：復元先jobで権限付きの内容利用</span></div><div id="state-legend" class="legend" hidden><span>1ノード＝NuSMVの1状態</span><span class="blue">● 選択中</span><span>矢印＝遷移とその入力</span><span class="red">赤：その状態で権限付きの内容利用の履歴あり</span></div><div id="graph" class="graph" tabindex="0"><div class="empty">モデル生成後に図を表示します．</div></div><div id="graph-note" class="footnote">制御位置をまとめた候補規則図です．全状態の列挙図ではありません．</div></section>
 <aside class="panel inspector"><div class="panel-title"><h2>状態と根拠</h2></div><div class="inspector-body"><p id="event" class="event">経路は未生成です．</p>
 <label>経路 <select id="witness" disabled></select></label>
 <details open><summary>今回の状態変化</summary><div id="changes" class="values">経路生成後に表示します．</div></details>
 <details open><summary>権限・履歴</summary><div id="flags" class="values"></div></details>
-<details><summary>全状態値</summary><input id="filter" type="search" placeholder="変数名・元pathで絞り込み"><div id="values" class="values"></div></details>
-<details><summary>遷移入力</summary><div id="inputs" class="values"></div></details>
+<details id="all-values"><summary>全状態値</summary><input id="filter" type="search" placeholder="変数名・元pathで絞り込み"><div id="values" class="values"></div></details>
+<details><summary>遷移入力（現在の状態から次へ）</summary><div id="inputs" class="values"></div></details>
 <details><summary>経路で選ばれた条件</summary><p class="footnote">必要条件と証明された値ではありません．</p><div id="conditions" class="values"></div></details>
-<details><summary>選択したノード・規則</summary><pre id="node-info">ノードを選ぶと更新条件を確認できます．</pre></details>
+<details><summary id="node-info-title">選択したノード・規則</summary><pre id="node-info">ノードを選ぶと更新条件を確認できます．</pre></details>
 <details id="diagnostics-details"><summary id="diagnostics-title">診断</summary><div id="diagnostics"></div></details>
 <details><summary>解析情報</summary><pre id="provenance"></pre></details>
 </div></aside>
 </main>
-<footer class="playback" aria-label="経路再生">
-<button id="first" disabled>先頭</button><button id="previous" disabled>1つ戻る</button><button id="play" class="primary" disabled>再生</button><button id="next" disabled>1つ進む</button>
+<footer class="playback" aria-label="経路の移動と表示切替">
+<button id="first" disabled>先頭</button><button id="previous" disabled>1つ戻る</button><button id="next" disabled>1つ進む</button>
+<label class="view-switch"><span>job・step図</span><input id="smv-view" type="checkbox" role="switch" aria-label="SMV状態列へ切替"><span>SMV状態列</span></label>
 <input id="position" type="range" min="0" max="0" value="0" disabled aria-label="遷移位置"><output id="position-label">経路なし</output>
-<label>速度 <select id="speed"><option value="1400">遅い</option><option value="700" selected>標準</option><option value="250">速い</option></select></label>
 </footer>
 <script src="/app.js"></script></body></html>

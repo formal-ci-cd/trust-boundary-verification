@@ -16,16 +16,17 @@ class Element {
   click() { return this.onclick?.(); }
 }
 const elements = Object.fromEntries([...fs.readFileSync(path.join(__dirname,'static/index.html'),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-Object.assign(elements.scenario,{value:'{}'}); elements.speed.value='700'; elements.mode.value='simulate'; elements.follow.checked=true;
+Object.assign(elements.scenario,{value:'{}'}); elements.mode.value='simulate'; elements.follow.checked=true;
 assert.equal(elements.steps,undefined); assert.equal(elements.seconds,undefined);
-let interval, pending, sequence=0, submitted;
+assert.equal(elements.play,undefined);assert.equal(elements.speed,undefined);
+let pending, sequence=0, submitted;
 const files=[{name:'producer.yml',text:'one\ntwo\nthree'},{name:'consumer.yml',text:'a\nb\nc'}];
 const location=(file,start)=>({file,start,end:start});
 const view={model_id:'model',model_sha256:'hash',files,jobs:[0,1].map(i=>({index:i,id:'job'+i,run:i,original_id:'job'+i,nodes:[{id:i+':s0',state:'s0',label:'step',source:'source',location:location(files[i].name,2)}]})),edges:[],unprojected_rules:[],projection:'projection',manifest:{properties:{no_privileged_untrusted_use:'expr'},primary_property:'no_privileged_untrusted_use',variables:{},objects:[],ir:{diagnostics:[]}}};
 const frame=(event,changes={})=>({values:{pc_j0:'s0',pc_j1:'s0',privileged_untrusted_use:'FALSE'},inputs:{actor:'1'},changes,event});
 const result={model_id:'model',kind:'verify',status:'completed-within-finite-model',initial_states_nonempty:true,command_exit_code:0,properties:[{expression:'expr',value:false}],witnesses:[{property:'expr',states:[frame(null),frame({job:0,from:'0:s0',to:'0:s0',kind:'success',label:'producer',location:location('producer.yml',2)},{file:'TRUE'}),frame({job:1,from:'1:s0',to:'1:s0',kind:'skipped',label:'consumer',location:location('consumer.yml',3)})]}]};
 const jobs=new Map();
-const context={document:{getElementById:id=>elements[id],createElement:()=>new Element(),createElementNS:()=>new Element()},window:{addEventListener(){}},TextDecoder,Uint8Array,Date,console,setTimeout,clearInterval:()=>{interval=null;},setInterval:fn=>{interval=fn;return 1;},fetch:async (url,options)=>{
+const context={document:{getElementById:id=>elements[id],createElement:()=>new Element(),createElementNS:()=>new Element()},window:{addEventListener(){}},TextDecoder,Uint8Array,Date,console,setTimeout,fetch:async (url,options)=>{
   if(url.endsWith('/cancel')) return {ok:true,json:async()=>({})};
   if(options?.method==='POST') {submitted=JSON.parse(options.body);const id='job'+(++sequence);jobs.set(id,url.endsWith('compile')?view:result);return {ok:true,json:async()=>({id})};}
   if(pending) await pending;
@@ -57,19 +58,32 @@ const add=async(name,text)=>{
   elements.next.click(); assert.equal(elements.source.dataset.file,'consumer.yml'); assert.deepEqual(highlight(),[3]); assert.match(elements.source.querySelector('.highlight').className,/skipped/);
   elements.previous.click(); assert.equal(elements['source-location'].textContent,source);
   elements.position.value='2'; elements.position.oninput(); assert.deepEqual(highlight(),[3]);
-  elements.first.click(); elements.play.click(); interval(); assert.deepEqual(highlight(),[2]); elements.play.click(); assert.equal(interval,null);
+  elements.first.click();elements.next.click();assert.deepEqual(highlight(),[2]);
+  const calls=sequence;detailed(true);
+  assert.equal(smvStates().length,3);assert.equal(smvStates()[1]['aria-pressed'],'true');
+  assert.equal(elements['graph-title'].textContent,'SMV状態列');assert.equal(elements['all-values'].open,true);
+  assert.equal(elements['control-legend'].hidden,true);assert.equal(elements['state-legend'].hidden,false);
+  smvStates()[2].click();assert.deepEqual(highlight(),[3]);
+  const selected=JSON.parse(elements['node-info'].textContent);assert.equal(selected.incoming_inputs.actor,'1');
+  assert.equal(selected.values.pc_j1,'s0');assert.equal(elements['position-label'].textContent,'2 / 2 遷移');
+  smvStates()[0].onkeydown({key:'Enter',preventDefault(){}});assert.deepEqual(highlight(),[]);smvStates()[2].click();
+  detailed(false);assert.equal(sequence,calls);assert.deepEqual(highlight(),[3]);
+  assert.equal(elements['graph-title'].textContent,'job・stepの遷移図');
   result.status='timeout'; result.properties=[{expression:'expr',value:true}]; result.witnesses=[];
   elements.generate.click(); await drain(); assert.match(elements.status.textContent,/時間切れ/); assert.doesNotMatch(elements.status.textContent,/モデル内不達/);
   let release; pending=new Promise(resolve=>{release=resolve;});
   elements.generate.click(); await drain(); await add('extra.yml','new input'); release(); await drain(); pending=null;
-  assert.equal(elements.generate.disabled,true); assert.equal(elements.play.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
+  assert.equal(elements.generate.disabled,true); assert.equal(elements.next.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
+  detailed(true);assert.equal(elements['position-label'].textContent,'経路なし');assert.match(elements.graph.children[0].textContent,/経路を生成/);detailed(false);
   assert.equal(elements['file-count'].textContent,'3ファイル');
   await testTransferGraph();
   if(process.env.VIZ_RESULTS)await testSavedTrace(process.env.VIZ_RESULTS);
-  console.log('PASS: file inputs, source sync, playback, unknown/stale results, hidden solver controls, persistent transfer colors');
+  console.log('PASS: manual navigation, SMV state view, YAML sync, file inputs, unknown/stale results, transfer colors; autoplay removed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
 const transferPaths=()=>elements.graph.children[0].children.filter(e=>e.class?.split(' ').includes('transfer-edge'));
+const smvStates=()=>elements.graph.children[0].children.filter(e=>e['data-smv-state']!==undefined);
+const detailed=checked=>{elements['smv-view'].checked=checked;elements['smv-view'].onchange();};
 const seek=position=>{elements.position.value=String(position);elements.position.oninput();};
 async function loadGraph(model,witness){
   Object.assign(view,model);Object.assign(result,{model_id:model.model_id,status:'completed-within-finite-model',witnesses:[witness]});
@@ -81,7 +95,7 @@ async function testTransferGraph(){
   const model={...view,jobs:[{index:0,id:'save',run:0,original_id:'save',nodes:[sourceNode]},{index:1,id:'use',run:1,original_id:'use',nodes:receiver}],manifest:{...view.manifest,objects:[{id:'object_0',job:0,step:0,name:'payload',cache:false}],ir:{diagnostics:[],jobs:[{steps:[{source,operations:[]}]},{steps:[{operations:[{kind:'Download'}]},{operations:[]},{operations:[]}]}]},use_sites:[{job:1,step:1,kind:'integrity-check',privileged_symbol:'checked'},{job:1,step:2,kind:'file-read',privileged_symbol:'used'}]}};
   const event=(step,kind='success')=>({job:1,from:'1:s'+step,to:step===2?'1:done':'1:s'+(step+1),kind,label:kind});
   const state=(event,extra={},inputs={})=>({event,values:{object_0:'TRUE',object_0_untrusted:'TRUE',used:'FALSE',...extra},inputs,changes:{}});
-  const witness={property:'expr',states:[state(null,{}, {choice_j1_s0:'1'}),state(event(0)),state(event(1),{checked:'TRUE'}),state(event(2),{used:'TRUE'}),state({kind:'idle'}, {used:'TRUE'})]};
+  const witness={property:'expr',states:[state(null,{}, {choice_j1_s0:'1'}),state(event(0)),state(event(1),{checked:'TRUE'}),state(event(2),{used:'TRUE'}),{...state({kind:'idle'}, {used:'TRUE'}),loop_start:true}]};
   await loadGraph(model,witness);
   assert.equal(transferPaths().length,0);
   seek(1);assert.equal(transferPaths().length,1);assert.equal(transferPaths()[0].class,'transfer-edge');
@@ -89,6 +103,7 @@ async function testTransferGraph(){
   seek(3);assert.equal(transferPaths()[0].class,'transfer-edge used');
   assert.match(elements.graph.children[0].children.find(e=>e['data-node']==='1:s2').class,/used/);
   seek(4);assert.equal(transferPaths()[0].class,'transfer-edge used');
+  detailed(true);assert.equal(smvStates().length,5);smvStates()[4].click();assert.equal(smvStates()[4]['aria-pressed'],'true');assert.match(smvStates()[4].children[1].textContent,/ループ開始/);detailed(false);
   seek(2);assert.equal(transferPaths()[0].class,'transfer-edge');seek(0);assert.equal(transferPaths().length,0);
   witness.states[1].event.kind='skipped';await loadGraph(model,witness);seek(4);assert.equal(transferPaths().length,0);
   witness.states[1].event.kind='failure';witness.states[0].inputs.artifact_received_j1_s0='TRUE';
@@ -116,5 +131,12 @@ async function testSavedTrace(directory){
   seek(download);assert.equal(transferPaths()[0].class,'transfer-edge');
   seek(used);assert.equal(transferPaths()[0].class,'transfer-edge used');
   seek(download);assert.equal(transferPaths()[0].class,'transfer-edge');
-  console.log('PASS: actual NuSMV trace restores green, then privileged use red, then rewind green');
+  const requests=sequence;detailed(true);assert.equal(smvStates().length,witness.states.length);
+  const edges=elements.graph.children[0].children.filter(e=>e['data-smv-edge']!==undefined);assert.equal(edges.length,witness.states.length-1);
+  smvStates()[used].click();assert.match(smvStates()[used].class,/used/);
+  const selected=JSON.parse(elements['node-info'].textContent);
+  assert.equal(selected.state,witness.states[used].label);assert.equal(selected.incoming_inputs.actor,witness.states[used-1].inputs.actor);
+  assert.equal(selected.values.privileged_untrusted_use,'TRUE');assert.equal(elements.source.dataset.file,'consumer.yml');assert.deepEqual(highlight(),[19]);
+  detailed(false);assert.equal(transferPaths()[0].class,'transfer-edge used');assert.equal(sequence,requests);
+  console.log('PASS: actual NuSMV trace colors, every SMV state/edge, raw values, incoming inputs, YAML line 19, mode switch without rerunning');
 }

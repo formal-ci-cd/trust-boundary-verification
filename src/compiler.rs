@@ -2411,6 +2411,7 @@ impl Compiler {
                 upstream,
                 authenticated,
                 source_run,
+                digest_mismatch,
             } => {
                 let r = self.input.jobs[j].run;
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
@@ -2430,12 +2431,18 @@ impl Compiler {
                     } else {
                         "TRUE".into()
                     };
+                    // v8のdigest errorは展開後に発生するため，失敗しても取得済みfileを残す．
+                    let received = if digest_mismatch.as_deref() == Some("error") {
+                        format!("artifact_received_j{j}_s{s}")
+                    } else {
+                        success.into()
+                    };
                     self.restore(
                         j,
                         s,
                         path,
                         &obj,
-                        and([success.into(), auth].into_iter().chain(name_guard)),
+                        and([received, auth].into_iter().chain(name_guard)),
                     );
                 }
             }
@@ -3075,6 +3082,7 @@ impl Compiler {
                             upstream,
                             authenticated,
                             source_run,
+                            digest_mismatch,
                             ..
                         } => {
                             let source = self.download_source(
@@ -3099,7 +3107,22 @@ impl Compiler {
                             } else {
                                 "TRUE".into()
                             };
-                            success_condition.push(and([candidates, auth]));
+                            let ready = and([candidates, auth]);
+                            if digest_mismatch.as_deref() == Some("error") {
+                                // 配送・展開の完了と，後段のdigest検査によるstep成否を分ける．
+                                self.ts.defines.insert(
+                                    format!("artifact_received_j{j}_s{s}"),
+                                    and([
+                                        execute.clone(),
+                                        and(success_condition.clone()),
+                                        ready.clone(),
+                                    ]),
+                                );
+                                let matches = format!("artifact_digest_matches_j{j}_s{s}");
+                                self.ts.input(&matches, "boolean");
+                                success_condition.push(matches);
+                            }
+                            success_condition.push(ready);
                         }
                         _ => {}
                     }

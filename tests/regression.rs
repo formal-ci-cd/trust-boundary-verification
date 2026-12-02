@@ -427,17 +427,19 @@ fn path_normalization_does_not_escape_workspace() {
 }
 #[test]
 fn cache_save_restore_and_version_contrast() {
-    for (version, expected) in [("v1", false), ("v2", true)] {
-        let f = Fixture::new();
-        let p=f.put("cache.yml",&format!("on: pull_request\npermissions:\n  contents: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > cached.txt\n      - uses: actions/cache/save@v4\n        with:\n          key: k\n          path: cached.txt\n          version: v1\n      - run: rm cached.txt\n      - uses: actions/cache/restore@v4\n        with:\n          key: k\n          path: cached.txt\n          version: {version}\n      - run: cat cached.txt\n"));
-        let c = Restrictions {
-            operation_outcome: Some(true),
-            send_write_tokens: Some(true),
-            ..Default::default()
-        };
-        let (_, r) = f.check(&[p], c);
-        assert_eq!(property(&r, "transfer"), expected);
-        assert_eq!(property(&r, "privileged_untrusted_use"), expected);
+    for reference in ["v4", "v5", "v6"] {
+        for (version, expected) in [("v1", false), ("v2", true)] {
+            let f = Fixture::new();
+            let p=f.put("cache.yml",&format!("on: pull_request\npermissions:\n  contents: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo payload > cached.txt\n      - uses: actions/cache/save@{reference}\n        with:\n          key: k\n          path: cached.txt\n          version: v1\n      - run: rm cached.txt\n      - uses: actions/cache/restore@{reference}\n        with:\n          key: k\n          path: cached.txt\n          version: {version}\n      - run: cat cached.txt\n"));
+            let c = Restrictions {
+                operation_outcome: Some(true),
+                send_write_tokens: Some(true),
+                ..Default::default()
+            };
+            let (_, r) = f.check(&[p], c);
+            assert_eq!(property(&r, "transfer"), expected);
+            assert_eq!(property(&r, "privileged_untrusted_use"), expected);
+        }
     }
 }
 #[test]
@@ -1205,6 +1207,189 @@ fn reviewed_pinned_v4_reference_is_resolved_without_guessing() {
             .iter()
             .any(|d| d.code == "action-contract")
     );
+}
+
+#[test]
+fn reviewed_reference_families_keep_their_operation_kinds() {
+    use workflow_smv::ir::Operation;
+    let catalog: serde_json::Value =
+        serde_json::from_str(include_str!("../assets/action-references.json")).unwrap();
+    for reference in catalog["references"].as_object().unwrap().keys() {
+        let f = Fixture::new();
+        let file = f.put("a.yml", &format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          path: result.txt\n          name: result\n          key: key\n"));
+        let ir = parser::parse_workflows(&[file]).unwrap();
+        assert!(
+            !ir.diagnostics.iter().any(|d| d.code == "action-contract"),
+            "{reference}"
+        );
+        let op = &ir.jobs[0].steps[0].operations[0];
+        let action = reference.split('@').next().unwrap();
+        assert!(
+            matches!(
+                (action, op),
+                ("actions/upload-artifact", Operation::Upload { .. })
+                    | ("actions/download-artifact", Operation::Download { .. })
+                    | (
+                        "actions/cache" | "actions/cache/save" | "actions/cache/restore",
+                        Operation::Cache { .. }
+                    )
+                    | ("actions/checkout", Operation::Checkout)
+            ),
+            "{reference}: {op:?}"
+        );
+    }
+}
+
+#[test]
+fn unreviewed_and_legacy_references_do_not_gain_storage_effects() {
+    for reference in [
+        "actions/upload-artifact@v2",
+        "actions/upload-artifact@v3",
+        "actions/cache@v2",
+        "actions/upload-artifact@ffffffffffffffffffffffffffffffffffffffff",
+    ] {
+        let f = Fixture::new();
+        let file = f.put("a.yml", &format!("on: push\njobs:\n  a:\n    steps:\n      - uses: {reference}\n        with:\n          path: result.txt\n          name: result\n          key: key\n"));
+        let ir = parser::parse_workflows(&[file]).unwrap();
+        assert!(ir.diagnostics.iter().any(|d| d.code == "action-contract"));
+        assert!(!ir.jobs[0].steps[0].operations.iter().any(|op| matches!(
+            op,
+            workflow_smv::ir::Operation::Upload { .. } | workflow_smv::ir::Operation::Cache { .. }
+        )));
+    }
+}
+
+#[test]
+fn modern_artifact_contracts_preserve_name_permission_and_use_contrasts() {
+    for (name, write, read, expected_use) in [
+        ("result", true, "cat payload/result.txt", true),
+        ("other", true, "cat payload/result.txt", false),
+        ("result", false, "cat payload/result.txt", false),
+        ("result", true, "echo downloaded", false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", read, write);
+        for p in &paths {
+            let text = fs::read_to_string(p)
+                .unwrap()
+                .replace("python build.py", "echo value > result.txt")
+                .replace("actions/upload-artifact@v4", "actions/upload-artifact@v7")
+                .replace(
+                    "actions/download-artifact@v4",
+                    "actions/download-artifact@v8",
+                );
+            let text = if p == &paths[1] {
+                text.replace("name: result", &format!("name: {name}"))
+            } else {
+                text
+            };
+            fs::write(p, text).unwrap();
+        }
+        let (c, result) = f.check(&paths, fixed("pull_request"));
+        assert_eq!(!property(&result, "privileged_untrusted_use"), expected_use);
+        assert_eq!(!property(&result, "untrusted_transfer"), name == "result");
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "action-contract")
+        );
+    }
+}
+
+#[test]
+fn modern_digest_failure_keeps_downloaded_files_for_explicit_continuation() {
+    for (behavior, continued, always, expected_use) in [
+        ("error", false, false, false),
+        ("error", true, false, true),
+        ("error", false, true, true),
+        ("warn", false, false, true),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "cat payload/result.txt", true);
+        for p in &paths {
+            let mut text = fs::read_to_string(p)
+                .unwrap()
+                .replace("python build.py", "echo value > result.txt")
+                .replace("actions/upload-artifact@v4", "actions/upload-artifact@v7")
+                .replace(
+                    "actions/download-artifact@v4",
+                    &format!(
+                        "actions/download-artifact@v8\n        continue-on-error: {continued}"
+                    ),
+                );
+            if p == &paths[1] {
+                text = text.replace(
+                    "          name: result",
+                    &format!("          name: result\n          digest-mismatch: {behavior}"),
+                );
+                if always {
+                    text =
+                        text.replace("      - run: cat", "      - if: always()\n        run: cat");
+                }
+            }
+            fs::write(p, text).unwrap();
+        }
+        let mut compiled = compiler::compile(
+            parser::parse_workflows(&paths).unwrap(),
+            fixed("pull_request"),
+        )
+        .unwrap();
+        if behavior == "error" {
+            compiled
+                .smv
+                .push_str("\nTRANS !artifact_digest_matches_j1_s0;\n");
+        }
+        let model = f.put("digest.smv", &compiled.smv);
+        let result = verification::verify(&model, &f.root.join("digest.log"), 40).unwrap();
+        assert_eq!(
+            result.exit_code,
+            Some(0),
+            "{}",
+            fs::read_to_string(f.root.join("digest.log")).unwrap()
+        );
+        assert_eq!(result.initial_states_nonempty, Some(true));
+        assert!(!property(&result, "untrusted_transfer"));
+        assert_eq!(
+            !property(&result, "privileged_untrusted_use"),
+            expected_use,
+            "{behavior} {continued} {always}"
+        );
+    }
+}
+
+#[test]
+fn modern_nonarchive_formats_and_invalid_digest_policy_stay_diagnosed() {
+    for (reference, key, value, diagnostic) in [
+        (
+            "actions/upload-artifact@v7",
+            "archive",
+            "false",
+            "artifact-format",
+        ),
+        (
+            "actions/download-artifact@v8",
+            "skip-decompress",
+            "true",
+            "artifact-format",
+        ),
+        (
+            "actions/download-artifact@v8",
+            "digest-mismatch",
+            "invalid",
+            "artifact-digest-policy",
+        ),
+    ] {
+        let f = Fixture::new();
+        let file = f.put("a.yml", &format!("on: push\njobs:\n  a:\n    steps:\n      - uses: {reference}\n        with:\n          path: result.txt\n          name: result\n          {key}: {value}\n"));
+        let ir = parser::parse_workflows(&[file]).unwrap();
+        assert!(ir.diagnostics.iter().any(|d| d.code == diagnostic));
+        assert!(matches!(
+            ir.jobs[0].steps[0].operations[0],
+            workflow_smv::ir::Operation::Unsupported { .. }
+        ));
+    }
 }
 
 #[test]

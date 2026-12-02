@@ -5,7 +5,9 @@
       "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false",
         "fail-on-cache-miss": "false",
@@ -20,12 +22,78 @@
       },
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/restore/action.yml",
+      "metadataSha256": "bb552a94cec165255080b7e13fe3d2051c6c79e321e99435b5859dc7de5e9057",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/restore/action.yml",
+      "metadataSha256": "bb552a94cec165255080b7e13fe3d2051c6c79e321e99435b5859dc7de5e9057",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
+      "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
     },
     "actions/cache/restore@v4": {
       "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false",
         "fail-on-cache-miss": "false",
@@ -41,11 +109,77 @@
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
     },
+    "actions/cache/restore@v5": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/restore/action.yml",
+      "metadataSha256": "bb552a94cec165255080b7e13fe3d2051c6c79e321e99435b5859dc7de5e9057",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
+      "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache/restore@v6": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/restore/action.yml",
+      "metadataSha256": "bb552a94cec165255080b7e13fe3d2051c6c79e321e99435b5859dc7de5e9057",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
     "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830": {
       "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false"
       },
@@ -59,16 +193,161 @@
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
     },
+    "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/save/action.yml",
+      "metadataSha256": "5da400e1a7551cee617339fd1a5281483d71e6c56d86dd117fbd354f047308ec",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache/save@caa296126883cff596d87d8935842f9db880ef25": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/save/action.yml",
+      "metadataSha256": "5da400e1a7551cee617339fd1a5281483d71e6c56d86dd117fbd354f047308ec",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
+      "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
     "actions/cache/save@v4": {
       "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false"
       },
       "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/save/action.yml",
       "metadataSha256": "9f3f665720a6cfc4d47b7994e316ab5b12b39a5b0a2dea5d179baa012e50f46a",
+      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "sourceFiles": {
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+      },
+      "reviewed": "2026-10-24",
+      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/cache/save@v5": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/save/action.yml",
+      "metadataSha256": "5da400e1a7551cee617339fd1a5281483d71e6c56d86dd117fbd354f047308ec",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
+      "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache/save@v6": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/save/action.yml",
+      "metadataSha256": "5da400e1a7551cee617339fd1a5281483d71e6c56d86dd117fbd354f047308ec",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830": {
+      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/action.yml",
+      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
       "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
       "sourceFiles": {
         "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
@@ -81,7 +360,9 @@
       "revision": "0400d5f644dc74513175e3cd8d07132dd4860809",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false",
         "fail-on-cache-miss": "false",
@@ -99,11 +380,209 @@
       "reviewed": "2026-11-25",
       "scope": "bounded cache effects; toolkit 4.0.5 differs in archive size limits and reservation/finalization diagnostics outside the model"
     },
-    "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830": {
+    "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@5a3ec84eff668545956fd18022155c47e93e2684": {
+      "revision": "5a3ec84eff668545956fd18022155c47e93e2684",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/5a3ec84eff668545956fd18022155c47e93e2684/action.yml",
+      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+      "source": "https://github.com/actions/cache/tree/5a3ec84eff668545956fd18022155c47e93e2684/src",
+      "sourceFiles": {
+        "package-lock.json": "7ecc713be0827d457cea518499827179596d8b8a9d1560e251bda09ae9a04ccd",
+        "package.json": "967a702770cfdc982b781ca3edae32d85822000b163ec7b88f23654ac59967fe",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7": {
+      "revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/668228422ae6a00e4ad889ee87cd7109ec5666a7/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/668228422ae6a00e4ad889ee87cd7109ec5666a7/src",
+      "sourceFiles": {
+        "package-lock.json": "e0dfe942464bdacd923551b195ae6dc82d2b96b62dff1de870f7156ba7b4255b",
+        "package.json": "60b2be1461caed57fe10037d4f46d06bd2e70bbbf311df36225bf1d13ebbd0a2",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@6f8efc29b200d32929f49075959781ed54ec270c": {
+      "revision": "6f8efc29b200d32929f49075959781ed54ec270c",
+      "major": 3,
+      "runtime": "node16",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/6f8efc29b200d32929f49075959781ed54ec270c/action.yml",
+      "metadataSha256": "e10ed8719ca66dda05421420d7a3285ae00f5f6c243dcc4a5c409ee7c6b0b2ed",
+      "source": "https://github.com/actions/cache/tree/6f8efc29b200d32929f49075959781ed54ec270c/src",
+      "sourceFiles": {
+        "package-lock.json": "378464f967103324ec1a5af3f64dc4f57f1d8a16123dd0d6473378d730552b6b",
+        "package.json": "d6edda3adfb21c30af6ff6bfea0beec3076b95bad55991b6385ad7077dfa20ee",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "14e9cda5eb2c063b2707e32ec2afc407efcecdab6dff25dd5e4105f53e8ebec0",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "c3e5211029d11108959f93505b3690bbe4dcbca6c61de341e302f8add3691445",
+        "src/saveImpl.ts": "a1a1d44d470a0fdb37c09f83105a39704c640389616939f7dc6cbcee267c9a0c",
+        "src/saveOnly.ts": "77c2387a4d44de6b2fe8bb5cd731e2449acc8d8e7d093f5228036f3e47f78c45",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "185672dbbf74f960766d5f0941107c152b2c028cf73b5b452192b820075a3b8c",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@caa296126883cff596d87d8935842f9db880ef25": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
+      "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@v3": {
+      "revision": "6f8efc29b200d32929f49075959781ed54ec270c",
+      "major": 3,
+      "runtime": "node16",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/6f8efc29b200d32929f49075959781ed54ec270c/action.yml",
+      "metadataSha256": "e10ed8719ca66dda05421420d7a3285ae00f5f6c243dcc4a5c409ee7c6b0b2ed",
+      "source": "https://github.com/actions/cache/tree/6f8efc29b200d32929f49075959781ed54ec270c/src",
+      "sourceFiles": {
+        "package-lock.json": "378464f967103324ec1a5af3f64dc4f57f1d8a16123dd0d6473378d730552b6b",
+        "package.json": "d6edda3adfb21c30af6ff6bfea0beec3076b95bad55991b6385ad7077dfa20ee",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "14e9cda5eb2c063b2707e32ec2afc407efcecdab6dff25dd5e4105f53e8ebec0",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "c3e5211029d11108959f93505b3690bbe4dcbca6c61de341e302f8add3691445",
+        "src/saveImpl.ts": "a1a1d44d470a0fdb37c09f83105a39704c640389616939f7dc6cbcee267c9a0c",
+        "src/saveOnly.ts": "77c2387a4d44de6b2fe8bb5cd731e2449acc8d8e7d093f5228036f3e47f78c45",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "185672dbbf74f960766d5f0941107c152b2c028cf73b5b452192b820075a3b8c",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@v4": {
       "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false",
         "fail-on-cache-miss": "false",
@@ -120,26 +599,71 @@
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
     },
-    "actions/cache@v4": {
-      "revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
-      "major": 4,
-      "runtime": "node20",
-      "features": [],
+    "actions/cache@v5": {
+      "revision": "caa296126883cff596d87d8935842f9db880ef25",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
       "defaults": {
         "enableCrossOsArchive": "false",
         "fail-on-cache-miss": "false",
         "lookup-only": "false",
         "save-always": "false"
       },
-      "metadata": "https://raw.githubusercontent.com/actions/cache/0057852bfaa89a56745cba8c7296529d2fc39830/action.yml",
-      "metadataSha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
-      "source": "https://github.com/actions/cache/tree/0057852bfaa89a56745cba8c7296529d2fc39830/src",
+      "metadata": "https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/caa296126883cff596d87d8935842f9db880ef25/src",
       "sourceFiles": {
+        "package-lock.json": "647ceb141065f9b3a9a5d0899a8953aa7698e3316e30493744771a683f9a0f7d",
+        "package.json": "817c894eb7a6904fe6c28a628490b70d768e9463cbfd81d8ca18771cb4be42c0",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
         "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
-        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb"
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
       },
-      "reviewed": "2026-10-24",
-      "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/cache@v6": {
+      "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src",
+      "sourceFiles": {
+        "package-lock.json": "58169857e6b2c4ab9f4f0eb411c9a617a51ed9bf8e422d2e423260261b6354a7",
+        "package.json": "8e7cd46e3ad2dd9c28396062bba195094bee10d9db1ce5a9c9df2e44828aad9b",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "a4cb9eaf4d65ffe966f2ffbd7381fe12e0dbe4c5c05fbd901f99bb76503baef9",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
     },
     "actions/checkout@11d5960a326750d5838078e36cf38b85af677262": {
       "revision": "11d5960a326750d5838078e36cf38b85af677262",
@@ -211,11 +735,163 @@
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
     },
+    "actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53": {
+      "revision": "018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+      "major": 6,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/018cc2cf5baa6db3ef3c5f8a56943fffe632ef53/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/018cc2cf5baa6db3ef3c5f8a56943fffe632ef53/src",
+      "sourceFiles": {
+        "package-lock.json": "5da1c65ed3fe36b79816c6c6c83f9985935441233413534883bb72131a2d587f",
+        "package.json": "1140a95a7a8ba524f6dc8187a0fbd7ca7516b1a70b2e5aa3544d215a6c671efd",
+        "src/constants.ts": "ab98f6e87c4eaac73fc3b140bd069eeb47080dbed14ce3fb331a330084bc5558",
+        "src/download-artifact.ts": "f14131bb3c2023b678a13ae75a76523cd945eb58d18154817fd84ea9422b1916"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131": {
+      "revision": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/37930b1c2abaa49bbe596cd826c3c89aef350131/action.yml",
+      "metadataSha256": "834f2e0884ebc4b61150ecb61b3538786ee2f9e9910740a74463246268db3bd2",
+      "source": "https://github.com/actions/download-artifact/tree/37930b1c2abaa49bbe596cd826c3c89aef350131/src",
+      "sourceFiles": {
+        "package-lock.json": "812a6ccb6d9c4929a2a0f1bd48ccdfef91024bdb112eada7001ed21279895310",
+        "package.json": "4e20ee41a17f555c6fea58c3ae3eb3f3e14db4ac363927eccb6383504eea9d10",
+        "src/constants.ts": "ab98f6e87c4eaac73fc3b140bd069eeb47080dbed14ce3fb331a330084bc5558",
+        "src/download-artifact.ts": "f14131bb3c2023b678a13ae75a76523cd945eb58d18154817fd84ea9422b1916"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c": {
+      "revision": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+      "major": 8,
+      "runtime": "node24",
+      "features": [
+        "digest-mismatch-input",
+        "skip-decompress-input"
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}",
+        "skip-decompress": "false",
+        "digest-mismatch": "error"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c/action.yml",
+      "metadataSha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe",
+      "source": "https://github.com/actions/download-artifact/tree/3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c/src",
+      "sourceFiles": {
+        "package-lock.json": "3d0f1cc2fb4a24696110b9413c656aefec6a5ac8caec8b70a883ca7b4161963d",
+        "package.json": "7b2c84971e5706853bb3ca39ee42d0369c3dda2845f4e57bf37de6b3865c1551",
+        "src/constants.ts": "be897649fd58f194827d17d933b2a08c529f53bb1c4a6284b38b10073ba0e4c9",
+        "src/download-artifact.ts": "665dccdfa36cc93c7d75515fd93a9f97b8dee937b9b5517a15ba77d2a48f6934"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0": {
+      "revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/634f93cb2916e3fdff6788551b99b062d0335ce0/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/634f93cb2916e3fdff6788551b99b062d0335ce0/src",
+      "sourceFiles": {
+        "package-lock.json": "0d3bee3757d13a672124cd3e38b00e3f7eb0558dc0064ebb175ec7426b5a9527",
+        "package.json": "5ec236063278fc9eaa3b2e69a79c2e4fd246c05cac819e816a8e2048762700b8",
+        "src/constants.ts": "ab98f6e87c4eaac73fc3b140bd069eeb47080dbed14ce3fb331a330084bc5558",
+        "src/download-artifact.ts": "f14131bb3c2023b678a13ae75a76523cd945eb58d18154817fd84ea9422b1916"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@65a9edc5881444af0b9093a5e628f2fe47ea3b2e": {
+      "revision": "65a9edc5881444af0b9093a5e628f2fe47ea3b2e",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/65a9edc5881444af0b9093a5e628f2fe47ea3b2e/action.yml",
+      "metadataSha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440",
+      "source": "https://github.com/actions/download-artifact/tree/65a9edc5881444af0b9093a5e628f2fe47ea3b2e/src",
+      "sourceFiles": {
+        "package-lock.json": "978bd3605e20cbf4b2ddfa172ea0d314b22f52ec56fff733c811988a91285a21",
+        "package.json": "dd577eb12cd2667a0b245c1918377c8c341ba244e0b38081da5c0004428b4666",
+        "src/constants.ts": "9bc38f17238557c99b8fb5b3386d50207788082785daa8de3b4084af8ff13aeb",
+        "src/download-artifact.ts": "af6352ba0b7f0379a762bb7cb77b907d29c824dbd51a941e76c8c1dca1f0c9e8"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333": {
+      "revision": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "major": 8,
+      "runtime": "node24",
+      "features": [
+        "digest-mismatch-input",
+        "skip-decompress-input"
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}",
+        "skip-decompress": "false",
+        "digest-mismatch": "error"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml",
+      "metadataSha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe",
+      "source": "https://github.com/actions/download-artifact/tree/9000827ccba6bdab643e8b6fd33ac0654aef8333/src",
+      "sourceFiles": {
+        "package-lock.json": "0c3b588cf7742b8c6fd86cd11dfb4a91b73140845dbd7bd9c63ed0b8e2d87f6a",
+        "package.json": "3cb12ab5f8f76d115f8c85469a155d56b79610ddd5faa945697c16098ec83a6e",
+        "src/constants.ts": "be897649fd58f194827d17d933b2a08c529f53bb1c4a6284b38b10073ba0e4c9",
+        "src/download-artifact.ts": "665dccdfa36cc93c7d75515fd93a9f97b8dee937b9b5517a15ba77d2a48f6934"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
     "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093": {
       "revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "merge-multiple": "false",
         "repository": "${{ github.repository }}",
@@ -234,7 +910,9 @@
       "revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "merge-multiple": "false",
         "repository": "${{ github.repository }}",
@@ -249,11 +927,322 @@
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
     },
+    "actions/download-artifact@v4.1.7": {
+      "revision": "65a9edc5881444af0b9093a5e628f2fe47ea3b2e",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/65a9edc5881444af0b9093a5e628f2fe47ea3b2e/action.yml",
+      "metadataSha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440",
+      "source": "https://github.com/actions/download-artifact/tree/65a9edc5881444af0b9093a5e628f2fe47ea3b2e/src",
+      "sourceFiles": {
+        "package-lock.json": "978bd3605e20cbf4b2ddfa172ea0d314b22f52ec56fff733c811988a91285a21",
+        "package.json": "dd577eb12cd2667a0b245c1918377c8c341ba244e0b38081da5c0004428b4666",
+        "src/constants.ts": "9bc38f17238557c99b8fb5b3386d50207788082785daa8de3b4084af8ff13aeb",
+        "src/download-artifact.ts": "af6352ba0b7f0379a762bb7cb77b907d29c824dbd51a941e76c8c1dca1f0c9e8"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@v5": {
+      "revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+      "major": 4,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/634f93cb2916e3fdff6788551b99b062d0335ce0/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/634f93cb2916e3fdff6788551b99b062d0335ce0/src",
+      "sourceFiles": {
+        "package-lock.json": "0d3bee3757d13a672124cd3e38b00e3f7eb0558dc0064ebb175ec7426b5a9527",
+        "package.json": "5ec236063278fc9eaa3b2e69a79c2e4fd246c05cac819e816a8e2048762700b8",
+        "src/constants.ts": "ab98f6e87c4eaac73fc3b140bd069eeb47080dbed14ce3fb331a330084bc5558",
+        "src/download-artifact.ts": "f14131bb3c2023b678a13ae75a76523cd945eb58d18154817fd84ea9422b1916"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@v6": {
+      "revision": "018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+      "major": 6,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/018cc2cf5baa6db3ef3c5f8a56943fffe632ef53/action.yml",
+      "metadataSha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+      "source": "https://github.com/actions/download-artifact/tree/018cc2cf5baa6db3ef3c5f8a56943fffe632ef53/src",
+      "sourceFiles": {
+        "package-lock.json": "5da1c65ed3fe36b79816c6c6c83f9985935441233413534883bb72131a2d587f",
+        "package.json": "1140a95a7a8ba524f6dc8187a0fbd7ca7516b1a70b2e5aa3544d215a6c671efd",
+        "src/constants.ts": "ab98f6e87c4eaac73fc3b140bd069eeb47080dbed14ce3fb331a330084bc5558",
+        "src/download-artifact.ts": "f14131bb3c2023b678a13ae75a76523cd945eb58d18154817fd84ea9422b1916"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@v8": {
+      "revision": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "major": 8,
+      "runtime": "node24",
+      "features": [
+        "digest-mismatch-input",
+        "skip-decompress-input"
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}",
+        "skip-decompress": "false",
+        "digest-mismatch": "error"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml",
+      "metadataSha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe",
+      "source": "https://github.com/actions/download-artifact/tree/9000827ccba6bdab643e8b6fd33ac0654aef8333/src",
+      "sourceFiles": {
+        "package-lock.json": "0c3b588cf7742b8c6fd86cd11dfb4a91b73140845dbd7bd9c63ed0b8e2d87f6a",
+        "package.json": "3cb12ab5f8f76d115f8c85469a155d56b79610ddd5faa945697c16098ec83a6e",
+        "src/constants.ts": "be897649fd58f194827d17d933b2a08c529f53bb1c4a6284b38b10073ba0e4c9",
+        "src/download-artifact.ts": "665dccdfa36cc93c7d75515fd93a9f97b8dee937b9b5517a15ba77d2a48f6934"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/download-artifact@v8.0.2": {
+      "revision": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "major": 8,
+      "runtime": "node24",
+      "features": [
+        "digest-mismatch-input",
+        "skip-decompress-input"
+      ],
+      "defaults": {
+        "merge-multiple": "false",
+        "repository": "${{ github.repository }}",
+        "run-id": "${{ github.run_id }}",
+        "skip-decompress": "false",
+        "digest-mismatch": "error"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml",
+      "metadataSha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe",
+      "source": "https://github.com/actions/download-artifact/tree/9000827ccba6bdab643e8b6fd33ac0654aef8333/src",
+      "sourceFiles": {
+        "package-lock.json": "0c3b588cf7742b8c6fd86cd11dfb4a91b73140845dbd7bd9c63ed0b8e2d87f6a",
+        "package.json": "3cb12ab5f8f76d115f8c85469a155d56b79610ddd5faa945697c16098ec83a6e",
+        "src/constants.ts": "be897649fd58f194827d17d933b2a08c529f53bb1c4a6284b38b10073ba0e4c9",
+        "src/download-artifact.ts": "665dccdfa36cc93c7d75515fd93a9f97b8dee937b9b5517a15ba77d2a48f6934"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a": {
+      "revision": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+        "archive-input"
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false",
+        "archive": "true"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/action.yml",
+      "metadataSha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+      "source": "https://github.com/actions/upload-artifact/tree/043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/src",
+      "sourceFiles": {
+        "package-lock.json": "3cbe59ae3fe81770fd3d9128093087c5581fff9474b0d0bc6d3d34bda1ff1a7e",
+        "package.json": "aaa75859e7164b5baa5ec2f90db2dcf6c2f3be8efc6df8da839f7c66403826a9",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "d9b9d8685ca3e6073d3a88bb812f3dc2290ca6b9651f323706277db29db37671",
+        "src/merge/input-helper.ts": "b94b07bc80644c03a381598bd521059d63c02471748bd96b97d204f8b1c4d9f5",
+        "src/merge/merge-artifacts.ts": "0319a53ff36ee50b20eb0caa2e53e5e67c4509efe5a1be900dcdbda34a5e835c",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "df9f4735c7d401fba698eef69e42d29c0f95881a5037d38e7e519e88d408564b",
+        "src/upload/index.ts": "1e3f37cd57733b5715f9436a9ab86b09126e7173ea275a68ad468c4ce2d311bf",
+        "src/upload/input-helper.ts": "982def8793858e4976192f3f5ade26f1e843eee069922a974228648dafc1298c",
+        "src/upload/upload-artifact.ts": "645c95f89c7fa74b171875f9a8855314c6daf8ec08c46f796fd16fc197a22c2e",
+        "src/upload/upload-inputs.ts": "b02e8aa4442f587d444f7300eed814e260119f12155e5a6ea8a3ad16101bcd26"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4": {
+      "revision": "330a01c490aca151604b8cf639adc76d48f6c5d4",
+      "major": 5,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/330a01c490aca151604b8cf639adc76d48f6c5d4/action.yml",
+      "metadataSha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+      "source": "https://github.com/actions/upload-artifact/tree/330a01c490aca151604b8cf639adc76d48f6c5d4/src",
+      "sourceFiles": {
+        "package-lock.json": "82224018353310486b6e03e7ed93035c52b7d2d915e634f40a2354ee9583b4d9",
+        "package.json": "58e37614e13d9e701b85e00ff8d965ce7121b0783ebd530f44e706445903b688",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "e8b1066b5890551cebc4b21bd120f545687e94a663cd59d91f2d9f9cd453ae53",
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/merge/merge-artifacts.ts": "8d39c142e7de6a89580eba2b0034a47a65079328a1f54dca3bc9b185ab953252",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "5a12aa4de77d19e1267e46c1a028bcbb8efe89501e1e96ea714f3724a8dd3df0",
+        "src/upload/index.ts": "b5356addb283387c39eae7b6356d61c166c0cf8e61f375d2908d3105312daf30",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae",
+        "src/upload/upload-inputs.ts": "fa660a405f168c9ee8394fbad7643d5b8062ea93ba087bf869faa6e34bda7713"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f": {
+      "revision": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/b7c566a772e6b6bfb58ed0dc250532a479d7789f/action.yml",
+      "metadataSha256": "3760874f860e631be3d785d0589ade7cecb541eeac6f581989a814a2c99fc94f",
+      "source": "https://github.com/actions/upload-artifact/tree/b7c566a772e6b6bfb58ed0dc250532a479d7789f/src",
+      "sourceFiles": {
+        "package-lock.json": "e797dc56d9dffa741d3d45f38e1099c8a4cd69c8f237249f537653884168ee1c",
+        "package.json": "bd8f5d3989624567c1c5e99b1b3a2fa3fd0ad4c106a05b8d4580590c683033d3",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "e8b1066b5890551cebc4b21bd120f545687e94a663cd59d91f2d9f9cd453ae53",
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/merge/merge-artifacts.ts": "8d39c142e7de6a89580eba2b0034a47a65079328a1f54dca3bc9b185ab953252",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "5a12aa4de77d19e1267e46c1a028bcbb8efe89501e1e96ea714f3724a8dd3df0",
+        "src/upload/index.ts": "b5356addb283387c39eae7b6356d61c166c0cf8e61f375d2908d3105312daf30",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae",
+        "src/upload/upload-inputs.ts": "fa660a405f168c9ee8394fbad7643d5b8062ea93ba087bf869faa6e34bda7713"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f": {
+      "revision": "bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+        "archive-input"
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false",
+        "archive": "true"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/action.yml",
+      "metadataSha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+      "source": "https://github.com/actions/upload-artifact/tree/bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/src",
+      "sourceFiles": {
+        "package-lock.json": "36731a217acdb69edd7a6a8153bd1f5850c37d83fb132a7a9765cb57599bebcc",
+        "package.json": "4a833282d68e847909e0e438fb84f17ce07c2463fb5077254e88b7531baed2cf",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "d9b9d8685ca3e6073d3a88bb812f3dc2290ca6b9651f323706277db29db37671",
+        "src/merge/input-helper.ts": "b94b07bc80644c03a381598bd521059d63c02471748bd96b97d204f8b1c4d9f5",
+        "src/merge/merge-artifacts.ts": "0319a53ff36ee50b20eb0caa2e53e5e67c4509efe5a1be900dcdbda34a5e835c",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "df9f4735c7d401fba698eef69e42d29c0f95881a5037d38e7e519e88d408564b",
+        "src/upload/index.ts": "1e3f37cd57733b5715f9436a9ab86b09126e7173ea275a68ad468c4ce2d311bf",
+        "src/upload/input-helper.ts": "982def8793858e4976192f3f5ade26f1e843eee069922a974228648dafc1298c",
+        "src/upload/upload-artifact.ts": "645c95f89c7fa74b171875f9a8855314c6daf8ec08c46f796fd16fc197a22c2e",
+        "src/upload/upload-inputs.ts": "b02e8aa4442f587d444f7300eed814e260119f12155e5a6ea8a3ad16101bcd26"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": {
+      "revision": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+        "archive-input"
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false",
+        "archive": "true"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "metadataSha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+      "source": "https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9/src",
+      "sourceFiles": {
+        "package-lock.json": "1d91c8ae4f454eb20c364e8c6498258c467daf11d48b703d007a7010b3c85415",
+        "package.json": "6006e753abafb2519b884767c8a67abff6c0c6636e6c83eae1081501fbcda56e",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "d9b9d8685ca3e6073d3a88bb812f3dc2290ca6b9651f323706277db29db37671",
+        "src/merge/input-helper.ts": "b94b07bc80644c03a381598bd521059d63c02471748bd96b97d204f8b1c4d9f5",
+        "src/merge/merge-artifacts.ts": "0319a53ff36ee50b20eb0caa2e53e5e67c4509efe5a1be900dcdbda34a5e835c",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "df9f4735c7d401fba698eef69e42d29c0f95881a5037d38e7e519e88d408564b",
+        "src/upload/index.ts": "1e3f37cd57733b5715f9436a9ab86b09126e7173ea275a68ad468c4ce2d311bf",
+        "src/upload/input-helper.ts": "982def8793858e4976192f3f5ade26f1e843eee069922a974228648dafc1298c",
+        "src/upload/upload-artifact.ts": "645c95f89c7fa74b171875f9a8855314c6daf8ec08c46f796fd16fc197a22c2e",
+        "src/upload/upload-inputs.ts": "b02e8aa4442f587d444f7300eed814e260119f12155e5a6ea8a3ad16101bcd26"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
     "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02": {
       "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "name": "artifact",
         "if-no-files-found": "warn",
@@ -277,7 +1266,9 @@
       "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
       "major": 4,
       "runtime": "node20",
-      "features": [],
+      "features": [
+
+      ],
       "defaults": {
         "name": "artifact",
         "if-no-files-found": "warn",
@@ -296,6 +1287,152 @@
       },
       "reviewed": "2026-10-24",
       "scope": "bounded checkout/artifact/cache effects; other inputs and service behavior retain diagnostics"
+    },
+    "actions/upload-artifact@v5": {
+      "revision": "330a01c490aca151604b8cf639adc76d48f6c5d4",
+      "major": 5,
+      "runtime": "node20",
+      "features": [
+
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/330a01c490aca151604b8cf639adc76d48f6c5d4/action.yml",
+      "metadataSha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+      "source": "https://github.com/actions/upload-artifact/tree/330a01c490aca151604b8cf639adc76d48f6c5d4/src",
+      "sourceFiles": {
+        "package-lock.json": "82224018353310486b6e03e7ed93035c52b7d2d915e634f40a2354ee9583b4d9",
+        "package.json": "58e37614e13d9e701b85e00ff8d965ce7121b0783ebd530f44e706445903b688",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "e8b1066b5890551cebc4b21bd120f545687e94a663cd59d91f2d9f9cd453ae53",
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/merge/merge-artifacts.ts": "8d39c142e7de6a89580eba2b0034a47a65079328a1f54dca3bc9b185ab953252",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "5a12aa4de77d19e1267e46c1a028bcbb8efe89501e1e96ea714f3724a8dd3df0",
+        "src/upload/index.ts": "b5356addb283387c39eae7b6356d61c166c0cf8e61f375d2908d3105312daf30",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae",
+        "src/upload/upload-inputs.ts": "fa660a405f168c9ee8394fbad7643d5b8062ea93ba087bf869faa6e34bda7713"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@v6": {
+      "revision": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "major": 6,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/b7c566a772e6b6bfb58ed0dc250532a479d7789f/action.yml",
+      "metadataSha256": "3760874f860e631be3d785d0589ade7cecb541eeac6f581989a814a2c99fc94f",
+      "source": "https://github.com/actions/upload-artifact/tree/b7c566a772e6b6bfb58ed0dc250532a479d7789f/src",
+      "sourceFiles": {
+        "package-lock.json": "e797dc56d9dffa741d3d45f38e1099c8a4cd69c8f237249f537653884168ee1c",
+        "package.json": "bd8f5d3989624567c1c5e99b1b3a2fa3fd0ad4c106a05b8d4580590c683033d3",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "e8b1066b5890551cebc4b21bd120f545687e94a663cd59d91f2d9f9cd453ae53",
+        "src/merge/input-helper.ts": "b68b65690b0c5336dda3b69f04f41e024065a34572ab56989fd6939e7c7f35c5",
+        "src/merge/merge-artifacts.ts": "8d39c142e7de6a89580eba2b0034a47a65079328a1f54dca3bc9b185ab953252",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "5a12aa4de77d19e1267e46c1a028bcbb8efe89501e1e96ea714f3724a8dd3df0",
+        "src/upload/index.ts": "b5356addb283387c39eae7b6356d61c166c0cf8e61f375d2908d3105312daf30",
+        "src/upload/input-helper.ts": "967817045a70ef97130acc41e0c99b1c78becfcca636ba22ddced1cb418a5867",
+        "src/upload/upload-artifact.ts": "3a8ccc15a820b4db83458cce1aa54de50702eb36c0e1f134d2a4718a089132ae",
+        "src/upload/upload-inputs.ts": "fa660a405f168c9ee8394fbad7643d5b8062ea93ba087bf869faa6e34bda7713"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@v7": {
+      "revision": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+        "archive-input"
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false",
+        "archive": "true"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "metadataSha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+      "source": "https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9/src",
+      "sourceFiles": {
+        "package-lock.json": "1d91c8ae4f454eb20c364e8c6498258c467daf11d48b703d007a7010b3c85415",
+        "package.json": "6006e753abafb2519b884767c8a67abff6c0c6636e6c83eae1081501fbcda56e",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "d9b9d8685ca3e6073d3a88bb812f3dc2290ca6b9651f323706277db29db37671",
+        "src/merge/input-helper.ts": "b94b07bc80644c03a381598bd521059d63c02471748bd96b97d204f8b1c4d9f5",
+        "src/merge/merge-artifacts.ts": "0319a53ff36ee50b20eb0caa2e53e5e67c4509efe5a1be900dcdbda34a5e835c",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "df9f4735c7d401fba698eef69e42d29c0f95881a5037d38e7e519e88d408564b",
+        "src/upload/index.ts": "1e3f37cd57733b5715f9436a9ab86b09126e7173ea275a68ad468c4ce2d311bf",
+        "src/upload/input-helper.ts": "982def8793858e4976192f3f5ade26f1e843eee069922a974228648dafc1298c",
+        "src/upload/upload-artifact.ts": "645c95f89c7fa74b171875f9a8855314c6daf8ec08c46f796fd16fc197a22c2e",
+        "src/upload/upload-inputs.ts": "b02e8aa4442f587d444f7300eed814e260119f12155e5a6ea8a3ad16101bcd26"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
+    "actions/upload-artifact@v7.0.2": {
+      "revision": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "major": 7,
+      "runtime": "node24",
+      "features": [
+        "archive-input"
+      ],
+      "defaults": {
+        "name": "artifact",
+        "if-no-files-found": "warn",
+        "compression-level": "6",
+        "overwrite": "false",
+        "include-hidden-files": "false",
+        "archive": "true"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "metadataSha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+      "source": "https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9/src",
+      "sourceFiles": {
+        "package-lock.json": "1d91c8ae4f454eb20c364e8c6498258c467daf11d48b703d007a7010b3c85415",
+        "package.json": "6006e753abafb2519b884767c8a67abff6c0c6636e6c83eae1081501fbcda56e",
+        "src/merge/constants.ts": "3b90dc24f0facc44cf94ce9b8f291544652bf18ced32384df22aad6bef306f86",
+        "src/merge/index.ts": "d9b9d8685ca3e6073d3a88bb812f3dc2290ca6b9651f323706277db29db37671",
+        "src/merge/input-helper.ts": "b94b07bc80644c03a381598bd521059d63c02471748bd96b97d204f8b1c4d9f5",
+        "src/merge/merge-artifacts.ts": "0319a53ff36ee50b20eb0caa2e53e5e67c4509efe5a1be900dcdbda34a5e835c",
+        "src/merge/merge-inputs.ts": "6474bdd9b506e0646cf1103dbe1d8af2a70f72db6ade0c3dc80830e5758196fe",
+        "src/shared/search.ts": "4cbd489c239640073ee1bd17b9f941aabcf34cb7f41d68edd2264ee0438174e9",
+        "src/shared/upload-artifact.ts": "bfab1f3c0e5ada3dd46e64addb583730dd84e17a47f06e24f9bda3cd50b9153b",
+        "src/upload/constants.ts": "df9f4735c7d401fba698eef69e42d29c0f95881a5037d38e7e519e88d408564b",
+        "src/upload/index.ts": "1e3f37cd57733b5715f9436a9ab86b09126e7173ea275a68ad468c4ce2d311bf",
+        "src/upload/input-helper.ts": "982def8793858e4976192f3f5ade26f1e843eee069922a974228648dafc1298c",
+        "src/upload/upload-artifact.ts": "645c95f89c7fa74b171875f9a8855314c6daf8ec08c46f796fd16fc197a22c2e",
+        "src/upload/upload-inputs.ts": "b02e8aa4442f587d444f7300eed814e260119f12155e5a6ea8a3ad16101bcd26"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
     }
   }
 }

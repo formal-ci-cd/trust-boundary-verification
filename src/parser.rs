@@ -154,10 +154,15 @@ fn operation(
     let reference = text(&raw["uses"]);
     let (name, _version) = reference.rsplit_once('@').unwrap_or((&reference, ""));
     let with = &raw["with"];
-    // Python版で保存したreview済みv4の参照だけを許し，任意のSHAをv4扱いしない．
+    // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
     let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
         .expect("同梱catalogのJSONが不正です");
     let supported = catalog["references"].get(&reference).is_some();
+    let has_feature = |feature: &str| {
+        catalog["references"][&reference]["features"]
+            .as_array()
+            .is_some_and(|features| features.iter().any(|item| item == feature))
+    };
     // 共有物の受渡しを追う公式Actionとcheckoutだけを登録し，第三者Actionを同じ契約で代用しない．
     let recognized = [
         "actions/upload-artifact",
@@ -195,8 +200,17 @@ fn operation(
             "retention-days",
             "compression-level",
             "include-hidden-files",
+            "archive",
         ],
-        "actions/download-artifact" => &["name", "path", "run-id", "github-token", "repository"],
+        "actions/download-artifact" => &[
+            "name",
+            "path",
+            "run-id",
+            "github-token",
+            "repository",
+            "skip-decompress",
+            "digest-mismatch",
+        ],
         "actions/checkout" => &["ref", "persist-credentials", "fetch-depth"],
         "actions/cache" | "actions/cache/restore" => &[
             "key",
@@ -210,11 +224,64 @@ fn operation(
     };
     if let Some(map) = with.as_object() {
         for key in map.keys() {
-            if !known.contains(&key.as_str()) {
+            let versioned = match key.as_str() {
+                "archive" => Some("archive-input"),
+                "skip-decompress" => Some("skip-decompress-input"),
+                "digest-mismatch" => Some("digest-mismatch-input"),
+                _ => None,
+            };
+            if !known.contains(&key.as_str()) || versioned.is_some_and(|f| !has_feature(f)) {
                 input.diagnostic("action-input", source, &format!("未対応入力: {name}.{key}"));
             }
         }
     }
+    // 非圧縮保存は名前とファイル配置が変わるため，zipの既存規則で代用しない．
+    for (action, key, feature, allowed) in [
+        (
+            "actions/upload-artifact",
+            "archive",
+            "archive-input",
+            ["true", "True", "TRUE"],
+        ),
+        (
+            "actions/download-artifact",
+            "skip-decompress",
+            "skip-decompress-input",
+            ["false", "False", "FALSE"],
+        ),
+    ] {
+        if name == action
+            && has_feature(feature)
+            && !with[key].is_null()
+            && !allowed.contains(&text(&with[key]).as_str())
+        {
+            input.diagnostic(
+                "artifact-format",
+                source,
+                &format!("{key}の指定はarchive展開の契約外"),
+            );
+            return vec![Operation::Unsupported { action: reference }];
+        }
+    }
+    let digest_mismatch =
+        if name == "actions/download-artifact" && has_feature("digest-mismatch-input") {
+            let behavior = if with["digest-mismatch"].is_null() {
+                "error".into()
+            } else {
+                text(&with["digest-mismatch"])
+            };
+            if !["ignore", "info", "warn", "error"].contains(&behavior.as_str()) {
+                input.diagnostic(
+                    "artifact-digest-policy",
+                    source,
+                    "digest-mismatchの未解決・不正な値は未対応",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            Some(behavior)
+        } else {
+            None
+        };
     // with.pathをモデル内のpathへ変換し，動的pathや対象外rootを検出する．
     // matrix参照は job 展開時の expansion::value が with.path まで書き換えているため，
     // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path が弾き診断を出す。
@@ -394,6 +461,7 @@ fn operation(
                     Some(run)
                 },
                 authenticated,
+                digest_mismatch,
             }]
         }
         _ => {

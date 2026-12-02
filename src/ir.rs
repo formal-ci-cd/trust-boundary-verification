@@ -53,6 +53,9 @@ pub enum Operation {
         source_run: Option<String>,
         /// 対応済みのGITHUB_TOKEN参照があるかを示し，実tokenは取得しない．
         authenticated: bool,
+        /// v8は取得後のdigest不一致を既定で失敗にする．旧版のmanifestは変えない．
+        #[serde(skip_serializing_if = "Option::is_none")]
+        digest_mismatch: Option<String>,
     },
     Cache {
         /// 保存keyまたは主検索key．

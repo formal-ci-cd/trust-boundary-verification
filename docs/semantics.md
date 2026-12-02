@@ -48,7 +48,7 @@ branch filterはliteral，`*`，`**`，順序付き否定を扱う．現在の�
 
 ## Action契約と局所処理
 
-対応する公式転送はupload-artifact，download-artifact，cache，cache/save，cache/restoreのv4契約である．checkout v4も扱う．`assets/action-references.json`に保存したreview済みのタグ・SHAだけを照合し，未確認SHAをv4として代用しない．このcatalogは既存Python版から引き継いだreview記録であり，今回Actionコードを再実行した記録ではない．
+対応する公式転送はupload-artifact，download-artifact，cache，cache/save，cache/restoreの登録済み契約である．checkout v4も扱う．`assets/action-references.json`に保存したreview済みのタグ・SHAだけを照合し，未確認SHAを既知の版として代用しない．初期のv4記録はPython版から引き継いだものであり，2026-12-02に実データの未登録参照を公式原本へ照合して追記した．タグの解決先，metadataとTypeScript・依存lockfileのhashを記録する．タグの解決は確認時点のもので，過去のworkflow実行時のSHAを同定した意味ではない．Actionコードは実行していない．
 
 未対応のActionは診断を残し，公式の隠れた転送は生成しない．ただし取得済みfileを局所的に読んだり変更したりする可能性は，未知プログラムと同じ有限抽象化へ接続する．
 
@@ -78,7 +78,9 @@ downloadはname，run selector，保存済みobject，必要な対応tokenと実
 
 復元はarchive内の存在するmemberのoverlayとし，archiveにない既存fileは消さない．復元したfileの内容・由来は保存時snapshotから戻す．共有物経由の由来を別のBooleanで保持し，まだ保存・取得していないローカルPR fileのreadを共有物の利用と数えない．既知literalで無条件に上書きすれば以前の由来を消し，値や条件が復元fileに依存する派生書込みでは由来を引き継ぐ．
 
-対象は登録済みv4契約である．そのdownload実装ではdigest mismatchはwarningであり，digest mismatchを即時のstep失敗とはしていない．これはユーザーがShellで行うSHA256比較によるguardとは異なる．根拠は[登録したdownload実装](https://github.com/actions/download-artifact/blob/d3f86a106a0bac45b974a628896c90dbdf5c8093/src/download-artifact.ts)と[upload検索実装](https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/src/shared/search.ts)である（参照SHA固定，2026-11-14参照）．
+登録済みv4のdownload実装ではdigest mismatchはwarningであり，digest mismatchを即時のstep失敗とはしていない．登録済みv8は`digest-mismatch`の既定値が`error`であり，`ignore`／`info`／`warn`も指定できる．モデルでは配送・展開完了と照合結果を分け，`error`で不一致ならstepを失敗させるが，展開済みfileと由来は残す．通常の後続stepはskipされる一方，`always()`やcontinue-on-errorの後で読む経路は残る．この配送時の整合性確認は，未信頼な生成元を信頼済みに変える処理ではなく，ユーザーが独立した期待値と行うSHA256比較とも異なる．照合の真偽は操作の成否と同様に遷移入力で探索し，輸送中に壊れたarchiveの任意の内容は再現しない．根拠は[v4のdownload](https://github.com/actions/download-artifact/blob/d3f86a106a0bac45b974a628896c90dbdf5c8093/src/download-artifact.ts)，[v8のdownload](https://github.com/actions/download-artifact/blob/9000827ccba6bdab643e8b6fd33ac0654aef8333/src/download-artifact.ts)，[upload検索実装](https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/src/shared/search.ts)である．
+
+登録済みupload v7は，既定の`archive: true`を既存の保存snapshotへ接続する．`archive: false`はファイル名と配置が変わるため未対応の診断を残し，zipと同じ効果を生成しない．downloadの`skip-decompress: true`も同様に未対応とする．未解決・不正な形式指定とdigest policyを既定値へ置き換えない．旧Artifact v2/v3と旧Cache v2は登録せず，現行の契約と同じ効果を与えない．その他の複数取得やglob等の既知の未対応診断も保持する．
 
 Artifact名，Cacheのキーとrestore-keysでは，静的runnerの`runner.os`，宣言イベントが一つの場合の`github.event_name`，明示したworkflow名の`github.workflow`を展開する．名前付きdownloadの`path`が省略または空文字の場合はworkspace直下へ展開する．
 

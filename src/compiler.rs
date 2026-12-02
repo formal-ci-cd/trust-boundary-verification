@@ -117,9 +117,20 @@ fn finished(j: usize) -> String {
 }
 
 pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled, String> {
-    // 有限状態モデルの上限を検査し，超過分のjob/stepを黙って切り捨てない．
-    if input.jobs.len() > 32 || input.jobs.iter().any(|j| j.steps.len() > 64) {
-        return Err("job数32，job当たりstep数64の上限を超えました".into());
+    compile_with_job_limit(input, restrictions, Some(crate::ir::DEFAULT_JOB_LIMIT))
+}
+
+pub fn compile_with_job_limit(
+    input: ModelInput,
+    restrictions: Restrictions,
+    job_limit: Option<usize>,
+) -> Result<Compiled, String> {
+    // 集計したjob数だけを任意に制限し，stepの上限は独立して検査する．
+    if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
+        return Err(format!("job数{limit}の上限を超えました"));
+    }
+    if input.jobs.iter().any(|j| j.steps.len() > 64) {
+        return Err("job当たりstep数64の上限を超えました".into());
     }
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     let mut c = Compiler {
@@ -1318,12 +1329,19 @@ impl Compiler {
                             | Expr::Or(..)
                             | Expr::Not(_)
                             | Expr::Function(_)
+                            | Expr::Unsupported(_)
                     ) || ts
                         .variables
                         .get(value)
                         .is_some_and(|v| v.domain == "boolean")
                 };
-                if !boolean(a, &left, &self.ts) && !boolean(c, &right, &self.ts) {
+                let left_bool = boolean(a, &left, &self.ts);
+                let right_bool = boolean(c, &right, &self.ts);
+                if left_bool != right_bool {
+                    // GitHubの混合型の変換は契約外なので，型の違うSMV値を比較しない．
+                    return self.unknown(j, &format!("{e:?}"));
+                }
+                if !left_bool {
                     let mut texts = self.scalars.clone();
                     for condition in &self.conditions {
                         texts.extend(condition.domain.clone());

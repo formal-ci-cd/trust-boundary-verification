@@ -92,6 +92,60 @@ fn property(result: &verification::CheckResult, name: &str) -> bool {
         .value
 }
 #[test]
+fn cli_can_compile_more_than_32_jobs_when_requested() {
+    let f = Fixture::new();
+    let mut yaml = String::from("on: push\njobs:\n");
+    for job in 1..=33 {
+        yaml.push_str(&format!(
+            "  build{job}:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n"
+        ));
+    }
+    let source = f.put("jobs.yml", &yaml);
+    let model = f.root.join("jobs.smv");
+    let run = |options: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("compile")
+            .arg(&source)
+            .arg("--output")
+            .arg(&model)
+            .args(options)
+            .output()
+            .unwrap()
+    };
+    let limited = run(&[]);
+    assert!(!limited.status.success());
+    assert!(String::from_utf8_lossy(&limited.stderr).contains("job数32"));
+    let unlimited = run(&["--no-job-limit"]);
+    assert!(
+        unlimited.status.success(),
+        "{}",
+        String::from_utf8_lossy(&unlimited.stderr)
+    );
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(f.root.join("jobs.smv.map.json")).unwrap()).unwrap();
+    assert_eq!(manifest["ir"]["jobs"].as_array().unwrap().len(), 33);
+}
+
+#[test]
+fn mixed_type_comparison_remains_a_valid_unknown_guard() {
+    let f = Fixture::new();
+    let input = f.put(
+        "mixed.yml",
+        "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    env:\n      FLAG: 'false'\n    steps:\n      - if: env.FLAG == false\n        run: echo done\n",
+    );
+    let (compiled, result) = f.check(&[input], Restrictions::default());
+    assert_eq!(result.initial_states_nonempty, Some(true));
+    assert!(
+        compiled
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression")
+    );
+}
+
+#[test]
 fn privileged_artifact_read_is_reachable() {
     let f = Fixture::new();
     let p = f.pair("pull_request", "cat payload/result.txt", true);

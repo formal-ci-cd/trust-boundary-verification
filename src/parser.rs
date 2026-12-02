@@ -440,6 +440,13 @@ fn operation(
 }
 
 pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String> {
+    parse_workflows_with_job_limit(paths, Some(crate::ir::DEFAULT_JOB_LIMIT))
+}
+
+pub fn parse_workflows_with_job_limit(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+) -> Result<ModelInput, String> {
     if paths.is_empty() {
         return Err("少なくとも1つのworkflow YAMLが必要です".into());
     }
@@ -587,8 +594,10 @@ pub fn parse_workflows(paths: &[impl AsRef<Path>]) -> Result<ModelInput, String>
                     &bindings,
                 );
                 instances.push((id, original.clone(), matrix, job, has_matrix));
-                if input.jobs.len() + instances.len() > 32 {
-                    return Err("job数32の上限を超えました".into());
+                if let Some(limit) =
+                    job_limit.filter(|limit| input.jobs.len() + instances.len() > *limit)
+                {
+                    return Err(format!("job数{limit}の上限を超えました"));
                 }
             }
         }

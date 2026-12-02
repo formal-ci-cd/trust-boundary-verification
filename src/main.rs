@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数の既定上限32を解除）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
     }
@@ -120,6 +120,7 @@ fn run() -> Result<(), String> {
         ..Default::default()
     };
     let mut restrictions = Restrictions::default();
+    let mut job_limit = Some(workflow_smv::ir::DEFAULT_JOB_LIMIT);
     let mut cli_used = false;
     let mut i = 1;
     while i < args.len() {
@@ -129,10 +130,14 @@ fn run() -> Result<(), String> {
             i += 1;
             continue;
         }
-        // --saturation は値を取らないオプトイン flag（既定 false）．
-        // 既存の「オプション名と次の値を1組ずつ読む」経路はこの flag だけ素通りする．
+        // 値を取らないフラグは，値付きオプションの読取りより先に扱う．
         if args[i] == "--saturation" {
             restrictions.saturation = true;
+            i += 1;
+            continue;
+        }
+        if args[i] == "--no-job-limit" {
+            job_limit = None;
             i += 1;
             continue;
         }
@@ -234,7 +239,8 @@ fn run() -> Result<(), String> {
         }
     }
     // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
-    let compiled = compiler::compile(parser::parse_workflows(&inputs)?, restrictions)?;
+    let model = parser::parse_workflows_with_job_limit(&inputs, job_limit)?;
+    let compiled = compiler::compile_with_job_limit(model, restrictions, job_limit)?;
     let manifest = serde_json::to_vec_pretty(&compiled.manifest).map_err(|e| e.to_string())?;
     // 両方の生成が成功した後に新規保存し，I/O失敗も?で正常終了へ紛れ込ませない．
     save(&map, &manifest)?;

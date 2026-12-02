@@ -5,6 +5,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+pub const DEFAULT_JOB_LIMIT: usize = 32;
+
 /// 未対応を到達性とは分けて記録し，モデル内の不達を安全保証として表示しない．
 #[derive(Debug, Clone, Serialize)]
 pub struct Diagnostic {

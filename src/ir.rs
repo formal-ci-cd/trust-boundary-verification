@@ -107,6 +107,13 @@ pub struct Step {
     pub operations: Vec<Operation>,
 }
 
+/// 再利用workflowの戻り待機点．子jobの失敗とskipを通常のneeds成功条件と分けて集約する．
+#[derive(Debug, Clone, Serialize)]
+pub struct CallCompletion {
+    pub gate: String,
+    pub children: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Job {
     /// 展開後の識別子．matrixの各組合せを別jobとして区別する．
@@ -115,6 +122,9 @@ pub struct Job {
     pub original_id: String,
     /// このjobインスタンスに割り当てた静的matrix値．他候補とは別の実行状態を持つ．
     pub matrix: BTreeMap<String, String>,
+    /// 展開候補と生成元outputの一致を，同一実行内で確認する．
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub matrix_conditions: Vec<(String, String)>,
     /// workflowとjobの宣言を重ねた静的env．stepの上書きはStep側へ保持する．
     pub env: BTreeMap<String, String>,
     /// 明示modeがなければNoneとし，政策版とイベントから既定値を導出する．
@@ -134,6 +144,12 @@ pub struct Job {
     pub runner_os: String,
     /// このjob内で順に実行するstep列．別jobのstepとはschedulerで交互に進み得る．
     pub steps: Vec<Step>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub call_gates: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_completion: Option<CallCompletion>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub permission_ceilings: Vec<Option<BTreeMap<String, String>>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +166,8 @@ pub struct Trigger {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Workflow {
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub boolean_inputs: std::collections::BTreeSet<String>,
     /// workflow単位のconcurrency group．有限run間で競合し得るかを調べるために保持する．
     pub concurrency: Option<String>,
     pub cancel_in_progress: String,
@@ -193,6 +211,9 @@ pub struct Restrictions {
     /// restore点飽和モデル M_sat^{pt,(i)⁺}(W) の生成を有効化するオプトイン．
     /// false（既定）では飽和代表を1つも登録せず，生成SMVとmap.jsonは現状と同一．
     pub saturation: bool,
+    #[serde(default)]
+    /// 利用箇所ごとの履歴と性質を追加し，照合・読取り・未知処理を個別に説明する．
+    pub trace_uses: bool,
     #[serde(default)]
     pub files: Vec<FileRestriction>,
 }

@@ -536,7 +536,10 @@ impl Compiler {
         v: &Value,
         frame: &Frame,
     ) -> Result<String, String> {
-        if let Value::Literal(v) = v {
+        // Actions式はShellの引用符の内側でも，Shellへ渡される前に評価される．
+        if let Value::Literal(v) = v
+            && !v.contains("${{")
+        {
             return Ok(self.literal(v));
         }
         let text = raw(v);
@@ -553,36 +556,101 @@ impl Compiler {
             }
             return Ok(self.literal(text));
         }
-        if captures.len() != 1 {
-            return Err("複数変数を連結するShell値は契約外です".into());
+        let mut parts = Vec::new();
+        let mut offset = 0;
+        for capture in &captures {
+            let matched = capture.get(0).unwrap();
+            parts.push((text[offset..matched.start()].to_string(), false));
+            let key = &capture[1];
+            let value = if let Some(value) = frame.locals.get(key) {
+                value.clone()
+            } else if let Some(value) = self.input.jobs[j].steps[s].env_overrides.get(key).cloned()
+            {
+                self.env_value(j, &value)?
+            } else if let Some(value) = self.dynamic_env.get(&(j, key.into())) {
+                value.clone()
+            } else if let Some(value) = self.input.jobs[j].steps[s].env.get(key).cloned() {
+                self.env_value(j, &value)?
+            } else {
+                let reference = match key {
+                    "GITHUB_REF" => "github.ref",
+                    "GITHUB_HEAD_REF" => "github.head_ref",
+                    "GITHUB_BASE_REF" => "github.base_ref",
+                    "GITHUB_EVENT_NAME" => "github.event_name",
+                    _ => return Err(format!("Shell変数の値が未定義です: {key}")),
+                };
+                self.reference(j, reference)
+                    .ok_or(format!("未対応context: {reference}"))?
+            };
+            parts.push((value, true));
+            offset = matched.end();
         }
-        let c = &captures[0];
-        let key = &c[1];
-        let value = if let Some(v) = frame.locals.get(key) {
-            v.clone()
-        } else if let Some(v) = self.input.jobs[j].steps[s].env_overrides.get(key).cloned() {
-            self.env_value(j, &v)?
-        } else if let Some(n) = self.dynamic_env.get(&(j, key.into())) {
-            n.clone()
-        } else if let Some(v) = self.input.jobs[j].steps[s].env.get(key).cloned() {
-            self.env_value(j, &v)?
-        } else {
-            return Err(format!("Shell変数の値が未定義です: {key}"));
-        };
-        let m = c.get(0).unwrap();
-        if m.start() == 0 && m.end() == text.len() {
-            return Ok(value);
+        parts.push((text[offset..].to_string(), false));
+        if parts.len() == 3 && parts[0].0.is_empty() && parts[2].0.is_empty() {
+            return Ok(parts[1].0.clone());
         }
-        let prefix = &text[..m.start()];
-        let suffix = &text[m.end()..];
-        let mut branches = Vec::new();
-        for v in self.scalars.clone() {
-            let combined = format!("{prefix}{v}{suffix}");
-            if self.scalars.contains(&combined) {
-                branches.push(format!("{value} = {} : {};", atom(&v), atom(&combined)));
+        self.concatenate_value(j, s, &parts)
+    }
+
+    fn concatenate_value(
+        &mut self,
+        j: usize,
+        s: usize,
+        parts: &[(String, bool)],
+    ) -> Result<String, String> {
+        // 連結結果が既知候補と等しくなる全分割を調べ，隣接変数や同じ変数の再利用も相関を保つ．
+        fn matches(
+            compiler: &mut Compiler,
+            parts: &[(String, bool)],
+            target: &str,
+            scalars: &BTreeSet<String>,
+            memo: &mut BTreeMap<(usize, String), String>,
+        ) -> String {
+            let key = (parts.len(), target.to_string());
+            if let Some(value) = memo.get(&key) {
+                return value.clone();
             }
+            let value = match parts.split_first() {
+                None => if target.is_empty() { "TRUE" } else { "FALSE" }.into(),
+                Some(((part, false), tail)) => target
+                    .strip_prefix(part)
+                    .map(|rest| matches(compiler, tail, rest, scalars, memo))
+                    .unwrap_or("FALSE".into()),
+                Some(((part, true), tail)) => {
+                    let mut alternatives = Vec::new();
+                    for value in scalars.iter().filter(|value| value.as_str() != OTHER) {
+                        if let Some(rest) = target.strip_prefix(value) {
+                            let suffix = matches(compiler, tail, rest, scalars, memo);
+                            if suffix != "FALSE" {
+                                alternatives
+                                    .push(and([format!("({part}) = {}", atom(value)), suffix]));
+                            }
+                        }
+                    }
+                    let expr = or(alternatives);
+                    if expr == "FALSE" {
+                        expr
+                    } else {
+                        compiler.define(expr)
+                    }
+                }
+            };
+            memo.insert(key, value.clone());
+            value
         }
-        // 表現集合外の連結を既知値へ丸めない．診断を残してotherへ伝える．
+        // 同じ接尾辞の照合を共有し，変数を多数連結しても同じ部分式を増殖させない．
+        let targets = self.scalars.clone();
+        let mut scalars = targets.clone();
+        scalars.extend(self.conditions.iter().flat_map(|c| c.domain.clone()));
+        let mut memo = BTreeMap::new();
+        let branches: Vec<_> = targets
+            .iter()
+            .filter(|value| value.as_str() != OTHER)
+            .map(|value| {
+                let guard = matches(self, parts, value, &scalars, &mut memo);
+                format!("{guard} : {};", atom(value))
+            })
+            .collect();
         self.input.diagnostic(
             "scalar-concatenation",
             &self.input.jobs[j].steps[s].source.clone(),
@@ -594,17 +662,28 @@ impl Compiler {
             atom(OTHER)
         )))
     }
-    fn env_value(&mut self, j: usize, v: &str) -> Result<String, String> {
-        if v.contains("${{") {
-            let expr = v
-                .trim()
-                .strip_prefix("${{")
-                .and_then(|s| s.strip_suffix("}}"))
-                .ok_or("複合env式は契約外です")?;
-            Ok(self.string_expr(j, &crate::expression::parse(expr.trim())))
-        } else {
-            Ok(self.literal(v))
+
+    fn env_value(&mut self, j: usize, value: &str) -> Result<String, String> {
+        if !value.contains("${{") {
+            return Ok(self.literal(value));
         }
+        let mut parts = Vec::new();
+        let mut rest = value;
+        while let Some(start) = rest.find("${{") {
+            parts.push((rest[..start].to_string(), false));
+            let end =
+                crate::expansion::expression_end(rest, start + 3).ok_or("閉じていないenv式です")?;
+            parts.push((
+                self.string_expr(j, &crate::expression::parse(&rest[start + 3..end])),
+                true,
+            ));
+            rest = &rest[end + 2..];
+        }
+        parts.push((rest.to_string(), false));
+        if parts.len() == 3 && parts[0].0.is_empty() && parts[2].0.is_empty() {
+            return Ok(parts[1].0.clone());
+        }
+        self.concatenate_value(j, self.evaluating_step.unwrap_or(0), &parts)
     }
     // 実hostのfilesystemは参照せず，宣言済みのモデル内pathだけを操作する．
     fn shell_path(
@@ -634,6 +713,12 @@ impl Compiler {
             Self::state(frame, &format!("{n}_shared")),
             Self::state(frame, &format!("{n}_untrusted")),
         ]);
+        let path = self
+            .files
+            .iter()
+            .find(|(_, symbol)| symbol.as_str() == n)
+            .map(|((_, path), _)| path.clone());
+        self.observe_use_site(j, "file-read", path, read.clone());
         self.ts.latch("untrusted_use", read.clone());
         let p = and([read, self.privilege(j, "any-write")]);
         self.ts.latch("privileged_untrusted_use", p.clone());
@@ -641,7 +726,7 @@ impl Compiler {
     }
     // 値の由来と，その値が共有物を経由したかを別々に伝える．literalで無条件に上書きした場合は古い由来を消せる．
     fn value_origin(&mut self, j: usize, s: usize, v: &Value, f: &Frame, shared: bool) -> String {
-        if matches!(v, Value::Literal(_)) {
+        if matches!(v, Value::Literal(text) if !text.contains("${{")) {
             return "FALSE".into();
         }
         let regex = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
@@ -701,6 +786,7 @@ impl Compiler {
     // 他jobから受けた値や実行条件の利用も，同じ共有物由来の利用履歴へ接続する．
     fn derived_use(&mut self, j: usize, guard: &str, origin: String, shared: String) {
         let use_ = and([guard.into(), origin, shared]);
+        self.observe_use_site(j, "value-or-control-use", None, use_.clone());
         self.ts.latch("untrusted_use", use_.clone());
         let p = and([use_, self.privilege(j, "any-write")]);
         self.ts.latch("privileged_untrusted_use", p.clone());
@@ -806,6 +892,12 @@ impl Compiler {
                 I::Digest { variable, path } => {
                     let n = self.shell_path(j, s, path, static_env)?;
                     self.require(frame, Self::state(frame, &n));
+                    self.observe_use_site(
+                        j,
+                        "integrity-check",
+                        Some(raw(path).into()),
+                        frame.alive.clone(),
+                    );
                     frame
                         .locals
                         .insert(variable.clone(), Self::state(frame, &format!("{n}_digest")));

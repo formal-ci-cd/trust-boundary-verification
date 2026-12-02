@@ -3476,3 +3476,548 @@ fn interaction_i05_same_named_member_in_one_destination_resolves_to_last_downloa
         assert_eq!(flag("outcome_j1_s5"), !second_reachable);
     }
 }
+
+#[test]
+fn unlimited_static_matrix_preserves_all_candidates() {
+    let f = Fixture::new();
+    let values = (1..=40)
+        .map(|n| n.to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let input = f.put("matrix.yml", &format!("on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        version: [{values}]\n    steps:\n      - run: echo done\n"));
+    assert!(parser::parse_workflows(&[&input]).is_err());
+    let model = parser::parse_workflows_with_job_limit(&[input], None).unwrap();
+    assert_eq!(model.jobs.len(), 40);
+    assert!(compiler::compile_with_job_limit(model, Restrictions::default(), None).is_ok());
+}
+
+#[test]
+fn shell_multiple_variables_keep_values_and_origins() {
+    let f = Fixture::new();
+    let source = f.put("concat.yml", "on: push\nenv:\n  EXPECTED: hello-world\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          FIRST=hello\n          SECOND=world\n          echo \"joined=$FIRST-$SECOND\" >> \"$GITHUB_OUTPUT\"\n      - if: steps.index0.outputs.joined == 'hello-world'\n        run: echo hello-world\n");
+    let (compiled, checked) = f.check(&[source], Restrictions::default());
+    assert_eq!(checked.initial_states_nonempty, Some(true));
+    assert!(
+        compiled
+            .smv
+            .contains(&workflow_smv::smv::atom("hello-world"))
+    );
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!(
+            "AG !(output_j0_s0_{} = {})",
+            workflow_smv::smv::atom("joined"),
+            workflow_smv::smv::atom("hello-world")
+        )
+    ));
+}
+
+#[test]
+fn reusable_workflow_keeps_inputs_outputs_and_caller_context() {
+    let f = Fixture::new();
+    f.put("reused.yml", "on:\n  workflow_call:\n    inputs:\n      label:\n        type: string\n        required: true\n    outputs:\n      answer:\n        value: ${{ jobs.build.outputs.result }}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    outputs:\n      result: ${{ steps.emit.outputs.value }}\n    steps:\n      - id: emit\n        run: echo 'value=${{ inputs.label }}' >> \"$GITHUB_OUTPUT\"\n");
+    let caller = f.put("caller.yml", "on: push\npermissions:\n  contents: write\njobs:\n  invoke:\n    uses: ./.github/workflows/reused.yml\n    with:\n      label: expected\n  later:\n    needs: invoke\n    runs-on: ubuntu-latest\n    if: needs.invoke.outputs.answer == 'expected'\n    steps:\n      - run: echo done\n");
+    let (compiled, checked) = f.check(
+        &[caller],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert_eq!(compiled.manifest.ir.workflows.len(), 1);
+    assert_eq!(compiled.manifest.ir.jobs.len(), 4);
+    let inner = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .find(|j| j.id == "invoke__build")
+        .unwrap();
+    assert_eq!(inner.permissions.as_ref().unwrap()["contents"], "write");
+    assert!(inner.steps[0].source.contains("reused.yml"));
+    assert_eq!(checked.initial_states_nonempty, Some(true));
+}
+
+#[test]
+fn reusable_workflow_cycle_is_rejected() {
+    let f = Fixture::new();
+    let caller = f.put(
+        "cycle.yml",
+        "on: workflow_call\njobs:\n  repeat:\n    uses: ./.github/workflows/cycle.yml\n",
+    );
+    assert!(
+        parser::parse_workflows(&[caller])
+            .unwrap_err()
+            .contains("循環")
+    );
+}
+
+// 通常の7性質に加えて，出力・PC・取得元の相関を同じ初期集合で確認する．
+fn additional_property(f: &Fixture, compiled: &compiler::Compiled, expression: &str) -> bool {
+    let model = f.put(
+        "additional.smv",
+        &format!(
+            "{}\nCTLSPEC NAME additional := {expression};\n",
+            compiled.smv
+        ),
+    );
+    let mut manifest = serde_json::to_value(&compiled.manifest).unwrap();
+    manifest["properties"]["additional"] = serde_json::json!(expression);
+    f.put("additional.smv.map.json", &manifest.to_string());
+    let checked = verification::verify(&model, &f.root.join("additional.log"), 40).unwrap();
+    assert_eq!(checked.exit_code, Some(0));
+    assert_eq!(checked.initial_states_nonempty, Some(true));
+    checked
+        .properties
+        .iter()
+        .find(|p| p.expression == expression)
+        .unwrap()
+        .value
+}
+
+#[test]
+fn runtime_matrix_uses_the_value_written_by_its_dependency() {
+    let f = Fixture::new();
+    let input = f.put(
+        "matrix.yml",
+        r#"on: push
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.emit.outputs.matrix }}
+    steps:
+      - id: emit
+        run: |
+          echo 'matrix={"os":["ubuntu-latest","windows-latest"]}' >> "$GITHUB_OUTPUT"
+  build:
+    needs: prepare
+    strategy:
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: echo done
+"#,
+    );
+    let (compiled, _) = f.check(
+        &[input],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert_eq!(compiled.manifest.ir.jobs.len(), 3);
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        "AG !(pc_j0 = done & pc_j1 = done)"
+    ));
+    assert!(
+        compiled
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .filter(|j| j.original_id == "build")
+            .all(|j| j.matrix_conditions.len() == 1)
+    );
+}
+
+#[test]
+fn workflow_run_multiple_sources_keep_download_selection() {
+    let f = Fixture::new();
+    let first=f.put("first.yml","name: First\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo alpha > data.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: data.txt\n");
+    let second=f.put("second.yml","name: Second\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo beta > data.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: data.txt\n");
+    let consumer=f.put("consumer.yml","on:\n  workflow_run:\n    workflows: [First, Second]\n    types: [completed]\npermissions:\n  actions: read\njobs:\n  get:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: result\n          path: got\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n");
+    let text = fs::read_to_string(&consumer).unwrap()
+        + "      - run: VALUE=$(tr -d '\\r\\n' < got/data.txt)\n";
+    fs::write(&consumer, text).unwrap();
+    let (compiled, _) = f.check(
+        &[first, second, consumer],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    let file = format!(
+        "file_j2_{}",
+        workflow_smv::smv::atom("/workspace/got/data.txt")
+    );
+    assert!(additional_property(
+        &f,
+        &compiled,
+        &format!(
+            "AG !({file} & ((upstream_r2 = 0 & {file}_content = {}) | (upstream_r2 = 1 & {file}_content = {})))",
+            workflow_smv::smv::atom("beta\n"),
+            workflow_smv::smv::atom("alpha\n")
+        )
+    ));
+}
+
+#[test]
+fn use_sites_distinguish_integrity_checks_and_content_reads() {
+    let f = Fixture::new();
+    let paths = literal_pair(
+        &f,
+        "      - run: echo bad > data.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: data.txt\n",
+        "      - run: |\n          set -e\n          digest=$(sha256sum got/data.txt | cut -d ' ' -f 1)\n          VALUE=$(tr -d '\\r\\n' < got/data.txt)\n",
+    );
+    let compiled = compiler::compile(
+        parser::parse_workflows(&paths).unwrap(),
+        Restrictions {
+            trace_uses: true,
+            ..auto_success()
+        },
+    )
+    .unwrap();
+    assert!(
+        compiled
+            .manifest
+            .use_sites
+            .iter()
+            .any(|s| s.kind == "integrity-check")
+    );
+    assert!(
+        compiled
+            .manifest
+            .use_sites
+            .iter()
+            .any(|s| s.kind == "file-read" && s.file.as_deref() == Some("/workspace/got/data.txt"))
+    );
+}
+
+#[test]
+fn reusable_workflow_false_call_cannot_run_always_child() {
+    let f = Fixture::new();
+    f.put("called.yml","on: workflow_call\njobs:\n  child:\n    if: always()\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hello\n");
+    let caller = f.put(
+        "caller.yml",
+        "on: push\njobs:\n  invoke:\n    if: false\n    uses: ./.github/workflows/called.yml\n",
+    );
+    let (compiled, _) = f.check(&[caller], Restrictions::default());
+    let child = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "invoke__child")
+        .unwrap();
+    assert!(additional_property(
+        &f,
+        &compiled,
+        &format!("AG !(pc_j{child} = s0)")
+    ));
+}
+
+#[test]
+fn reusable_workflow_does_not_inherit_caller_env_or_escalate_permissions() {
+    let f = Fixture::new();
+    f.put("called.yml","on: workflow_call\npermissions:\n  contents: read\nenv:\n  CALLED: own\njobs:\n  child:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: data\n");
+    let caller=f.put("caller.yml","on: push\nenv:\n  CALLER_ONLY: hidden\npermissions:\n  contents: write\njobs:\n  invoke:\n    uses: ./.github/workflows/called.yml\n");
+    let (compiled, result) = f.check(&[caller], Restrictions::default());
+    let child = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .find(|j| j.id == "invoke__child")
+        .unwrap();
+    assert!(!child.env.contains_key("CALLER_ONLY"));
+    assert_eq!(child.env["CALLED"], "own");
+    assert!(property(&result, "privileged_untrusted_download"));
+}
+
+#[test]
+fn input_external_workflow_run_is_marked_incomplete() {
+    let f = Fixture::new();
+    let paths = f.pair("push", "echo done", false);
+    let text = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("workflows: [Producer]", "workflows: [Absent]");
+    fs::write(&paths[1], text).unwrap();
+    let model = parser::parse_workflows(&paths).unwrap();
+    let compiled = compiler::compile(model, Restrictions::default()).unwrap();
+    assert!(
+        compiled
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "external-workflow-run")
+    );
+}
+
+#[test]
+fn runtime_matrix_rejects_unresolved_generation() {
+    let f = Fixture::new();
+    let input=f.put("matrix.yml","on: push\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    outputs:\n      matrix: ${{ steps.emit.outputs.matrix }}\n    steps:\n      - id: emit\n        run: python generate_matrix.py\n  build:\n    needs: prepare\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}\n    steps:\n      - run: echo done\n");
+    assert!(
+        parser::parse_workflows(&[input])
+            .unwrap_err()
+            .contains("有限候補")
+    );
+}
+
+#[test]
+fn reusable_workflow_captures_dynamic_string_input() {
+    let f = Fixture::new();
+    f.put("called.yml","on:\n  workflow_call:\n    inputs:\n      label:\n        type: string\n        required: true\n    outputs:\n      result:\n        value: ${{ jobs.child.outputs.value }}\njobs:\n  child:\n    runs-on: ubuntu-latest\n    outputs:\n      value: ${{ steps.emit.outputs.value }}\n    steps:\n      - id: emit\n        run: echo 'value=${{ inputs.label }}' >> \"$GITHUB_OUTPUT\"\n");
+    let input=f.put("caller.yml","on: push\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    outputs:\n      value: ${{ steps.emit.outputs.value }}\n    steps:\n      - id: emit\n        run: echo 'value=expected' >> \"$GITHUB_OUTPUT\"\n  invoke:\n    needs: prepare\n    uses: ./.github/workflows/called.yml\n    with:\n      label: ${{ needs.prepare.outputs.value }}\n  later:\n    needs: invoke\n    if: needs.invoke.outputs.result == 'expected'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n");
+    let (compiled, _) = f.check(
+        &[input],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    let later = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "later")
+        .unwrap();
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!("AG !(pc_j{later} = done)")
+    ));
+}
+
+#[test]
+fn reusable_workflow_rejects_permission_elevation() {
+    let f = Fixture::new();
+    f.put("called.yml","on: workflow_call\npermissions:\n  contents: write\njobs:\n  child:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n");
+    let input=f.put("caller.yml","on: push\npermissions:\n  contents: read\njobs:\n  invoke:\n    uses: ./.github/workflows/called.yml\n");
+    assert!(
+        parser::parse_workflows(&[input])
+            .unwrap_err()
+            .contains("permissions")
+    );
+}
+
+#[test]
+fn reusable_matrix_input_json_expands_without_running_shell() {
+    let f = Fixture::new();
+    f.put("called.yml","on:\n  workflow_call:\n    inputs:\n      targets:\n        type: string\n        required: true\njobs:\n  child:\n    strategy:\n      matrix:\n        os: ${{ fromJSON(inputs.targets) }}\n    runs-on: ${{ matrix.os }}\n    steps:\n      - run: echo done\n");
+    let input=f.put("caller.yml","on: push\njobs:\n  invoke:\n    uses: ./.github/workflows/called.yml\n    with:\n      targets: '[\"ubuntu-latest\",\"windows-latest\"]'\n");
+    let model = parser::parse_workflows(&[input]).unwrap();
+    assert_eq!(
+        model
+            .jobs
+            .iter()
+            .filter(|j| j.original_id == "invoke__child")
+            .count(),
+        2
+    );
+    let compiled = compiler::compile(model, Restrictions::default()).unwrap();
+    let wrapper = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "invoke")
+        .unwrap();
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!("AG !(pc_j{wrapper} = done)")
+    ));
+}
+
+#[test]
+fn reusable_workflow_external_source_is_explicit() {
+    let f = Fixture::new();
+    let called=f.put("called.yml","on: workflow_call\njobs:\n  child:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n");
+    let input = f.put(
+        "caller.yml",
+        "on: push\njobs:\n  invoke:\n    uses: example/repo/.github/workflows/called.yml@012345\n",
+    );
+    assert!(parser::parse_workflows(&[&input]).is_err());
+    let sources = std::collections::BTreeMap::from([(
+        "example/repo/.github/workflows/called.yml@012345".into(),
+        called,
+    )]);
+    let model = parser::parse_workflows_with_sources(&[input], Some(32), &sources).unwrap();
+    assert_eq!(model.jobs.len(), 3);
+}
+
+#[test]
+fn shared_dependency_graph_is_visited_once_per_job() {
+    let f = Fixture::new();
+    let mut yaml = "on: push\njobs:\n".to_string();
+    for layer in 0..24 {
+        for branch in ["a", "b"] {
+            let needs = if layer == 0 {
+                String::new()
+            } else {
+                format!("    needs: [a{}, b{}]\n", layer - 1, layer - 1)
+            };
+            yaml.push_str(&format!("  {branch}{layer}:\n{needs}    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n"));
+        }
+    }
+    let source = f.put("dag.yml", &yaml);
+    let model = parser::parse_workflows_with_job_limit(&[source], None).unwrap();
+    assert_eq!(model.jobs.len(), 48);
+    assert_eq!(model.jobs.iter().filter(|j| j.needs.len() == 2).count(), 46);
+}
+
+#[test]
+fn reusable_call_matrix_preserves_each_static_input() {
+    let f = Fixture::new();
+    f.put("called.yml","on:\n  workflow_call:\n    inputs:\n      label:\n        type: string\n        required: true\njobs:\n  child:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo '${{ inputs.label }}'\n");
+    let caller=f.put("caller.yml","on: push\njobs:\n  invoke:\n    strategy:\n      matrix:\n        label: [one, two]\n    uses: ./.github/workflows/called.yml\n    with:\n      label: ${{ matrix.label }}\n");
+    let model = parser::parse_workflows(&[caller]).unwrap();
+    assert_eq!(
+        model
+            .jobs
+            .iter()
+            .filter(|j| j.id.ends_with("__child"))
+            .count(),
+        2
+    );
+    assert!(
+        model
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "reusable-matrix")
+    );
+    let compiled = compiler::compile(
+        model,
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let wrapper = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "invoke")
+        .unwrap();
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!("AG !(pc_j{wrapper} = done)")
+    ));
+}
+
+#[test]
+fn reusable_boolean_input_preserves_false_as_a_boolean() {
+    for enabled in [false, true] {
+        let f = Fixture::new();
+        f.put("called.yml","on:\n  workflow_call:\n    inputs:\n      enabled:\n        type: boolean\n        required: true\njobs:\n  child:\n    if: inputs.enabled && true\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n");
+        let event = if enabled { "push" } else { "workflow_dispatch" };
+        let caller=f.put("caller.yml",&format!("on: push\njobs:\n  invoke:\n    uses: ./.github/workflows/called.yml\n    with:\n      enabled: ${{{{ github.event_name == '{event}' }}}}\n"));
+        let (compiled, _) = f.check(
+            &[caller],
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        );
+        let child = compiled
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .position(|j| j.id == "invoke__child")
+            .unwrap();
+        assert_eq!(
+            additional_property(&f, &compiled, &format!("AG !(pc_j{child} = s0)")),
+            !enabled
+        );
+    }
+}
+
+#[test]
+fn boolean_workflow_input_is_shared_by_all_jobs() {
+    let f = Fixture::new();
+    let source=f.put("inputs.yml","on:\n  workflow_dispatch:\n    inputs:\n      enabled:\n        type: boolean\njobs:\n  yes:\n    if: inputs.enabled\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo yes\n  no:\n    if: '!inputs.enabled'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo no\n");
+    let (compiled, _) = f.check(&[source], Restrictions::default());
+    assert!(additional_property(
+        &f,
+        &compiled,
+        "AG !(pc_j0 = s0 & pc_j1 = s0)"
+    ));
+}
+
+#[test]
+fn inactive_runtime_matrix_candidate_does_not_block_downstream_job() {
+    let f = Fixture::new();
+    let source = f.put(
+        "matrix.yml",
+        r#"on: push
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.emit.outputs.matrix }}
+    steps:
+      - id: emit
+        run: |
+          set -e
+          if [ "a" = "a" ]; then
+            echo 'matrix={"os":["ubuntu-latest"]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"os":["windows-latest"]}' >> "$GITHUB_OUTPUT"
+          fi
+  build:
+    needs: prepare
+    strategy:
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: echo done
+  after:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
+"#,
+    );
+    let (compiled, _) = f.check(
+        &[source],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    let after = compiled
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "after")
+        .unwrap();
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!("AG !(pc_j{after} = done)")
+    ));
+}
+
+#[test]
+fn mixed_env_template_keeps_the_event_value() {
+    let f = Fixture::new();
+    let source=f.put("env.yml","on: push\nenv:\n  EXPECTED: release-push\n  LABEL: release-${{ github.event_name }}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"value=$LABEL\" >> \"$GITHUB_OUTPUT\"\n");
+    let (compiled, _) = f.check(
+        &[source],
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert!(!additional_property(
+        &f,
+        &compiled,
+        &format!(
+            "AG !(output_j0_s0_{} = {})",
+            workflow_smv::smv::atom("value"),
+            workflow_smv::smv::atom("release-push")
+        )
+    ));
+}

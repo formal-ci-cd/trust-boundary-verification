@@ -56,3 +56,27 @@ Rustが危険経路を見つけてからSMVに答えを書くのではない．P
 `GITHUB_ENV`は次stepから見えるjob内のVARである．現在のShellで同じ変数を読み直しても，command fileへの書込みを即座に反映しない．step envが明示されていれば，そのstepではstep envを優先する．outputはstep/keyで同じVARを参照し，矛盾したifを別々の未知値へ分解しない．
 
 `src/compiler/snapshots.rs`は，object内の相対member名と，保存時の存在・由来を対応付ける．内容を参照する場合は内容・digestも保存する．未知regionのmember在庫は保存時に選び，downloadごとに選び直さない．復元は存在するmemberのoverlayであり，archiveにないfileを削除しない．
+
+## 再利用workflowとmatrixの展開
+
+`src/parser/reusable.rs`は，呼出し先のjobを同じrun内へ展開する．呼出し開始と結果集約の待機点を別jobとして残し，if・needs・取消を呼出し先へ接続する．入力値，呼出し先のenv，出力参照，権限上限を保持する．循環参照や明示的な権限・cache-modeの拡大はエラーにする．
+
+ローカル参照は入力YAMLと同じworkflows directoryから読む．外部参照は保存済み原本を`--workflow-source REF=PATH`で指定する．変換中にネットワークへ接続しない．branch・tag参照の元実行時SHAが確定していない場合は診断を残す．
+
+`src/parser/matrix.rs`は，literal JSONと，対応するShell契約のliteral outputから得られるJSON候補を扱う．各候補に生成元outputとの一致条件を付け，別の候補のjobを勝手に実行しない．任意スクリプトのJSON生成，型を確認できない動的input・動的numberの呼出しinput，再利用workflowのmatrix outputの最終完了順による集約は未対応である．有限候補の外側や生成失敗の未表現を診断に残す．
+
+`--no-job-limit`は，総job数と静的matrixの32候補制限を解除する．依存関係の循環検査は完了したjobを再訪しないため，共通の依存先を持つ多数のmatrix jobでも同じ部分を繰り返し走査しない．
+
+## 利用箇所を確認する
+
+`--trace-uses`を付けると，元の7性質に加えて，利用箇所ごとの履歴変数と検査式を生成する．manifestの`use_sites`には元YAMLの位置，job，step，対象file，処理の種類を保存する．反例の`use_sites`からその箇所へ戻れる．種類は`integrity-check`，`file-read`，`value-or-control-use`，`opaque-may-read`であり，書込み権限下での成立も別の履歴に記録する．完全性チェックの観測は，内容利用の既存フラグから独立している．
+
+`workflow_run`の上流候補が複数ある場合は，同じ選択変数を起動元・metadata・取得元に共用する．入力外の上流runは保存物の在庫を補わず，未対応範囲として記録する．
+
+## 候補100件の権限条件別評価
+
+`experiments/recheck_risk100.py`は，保存済み候補を再コンパイルし，fork PRへの書込みトークン提供をfalseとtrueに固定して比較する．各実行の入力・モデル・検査用モデル・バイナリのSHA-256，診断，初期状態の非空性，7性質の到達・不達・未決を新しい出力directoryへ保存する．初期状態を確認できない結果と検査エラーは，不達証明に採用しない．
+
+この評価は候補抽出時の有限シナリオにおける条件依存性を調べる．repositoryの実際の設定や元実行時の外部Actionの解決先まで同定した正解ラベルは，別途必要である．
+
+Booleanのworkflow inputは同じrunの全jobで共有する．再利用workflowへ渡すBoolean式は型を確認し，falseを文字列の非空値として真扱いしない．複合env式と複数のShell変数の連結も有限候補内で照合し，表現できない文字列の診断を残す．

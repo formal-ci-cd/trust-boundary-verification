@@ -20,6 +20,8 @@ pub struct TraceState {
     pub inputs: BTreeMap<String, String>,
     pub loop_start: bool,
     pub source_locations: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub use_sites: Vec<Value>,
 }
 
 /// specificationのfalseから次のspecificationまでを，1つの反例として切り出す．
@@ -73,6 +75,7 @@ pub fn decode(output: &str, manifest: Option<&Value>) -> Vec<Witness> {
                 inputs: BTreeMap::new(),
                 loop_start,
                 source_locations: vec![],
+                use_sites: vec![],
             });
             loop_start = false;
         } else if trimmed.starts_with("-> Input:") {
@@ -134,6 +137,19 @@ pub fn decode(output: &str, manifest: Option<&Value>) -> Vec<Witness> {
                                 .observed_model_assumptions
                                 .insert(key, value.to_ascii_lowercase());
                         }
+                    }
+                }
+                if value == "TRUE" {
+                    if let Some(sites) = manifest["use_sites"].as_array() {
+                        state.use_sites.extend(
+                            sites
+                                .iter()
+                                .filter(|site| {
+                                    site["symbol"].as_str() == Some(symbol)
+                                        || site["privileged_symbol"].as_str() == Some(symbol)
+                                })
+                                .cloned(),
+                        );
                     }
                 }
                 // PCがs2なら元YAMLの3番目のstepへ戻す．終端状態にはstepを割り当てない．

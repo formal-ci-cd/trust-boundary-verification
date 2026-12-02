@@ -2,6 +2,8 @@
 //! 対応する操作だけを抽出し，その他はOpaqueまたは診断として後段へ渡す．
 //! 入力はYAMLのpath列，出力はModelInputと診断であり，CLIから呼び出される．
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
+mod matrix;
+mod reusable;
 use crate::{expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::Path};
@@ -447,6 +449,15 @@ pub fn parse_workflows_with_job_limit(
     paths: &[impl AsRef<Path>],
     job_limit: Option<usize>,
 ) -> Result<ModelInput, String> {
+    parse_workflows_with_sources(paths, job_limit, &BTreeMap::new())
+}
+
+/// 外部workflowは呼出し参照と原本pathを明示対応させ，変換中にネットワークへ接続しない．
+pub fn parse_workflows_with_sources(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+) -> Result<ModelInput, String> {
     if paths.is_empty() {
         return Err("少なくとも1つのworkflow YAMLが必要です".into());
     }
@@ -456,7 +467,8 @@ pub fn parse_workflows_with_job_limit(
         jobs: vec![],
         diagnostics: vec![],
     };
-    for (ri, path) in paths.iter().enumerate() {
+    for path in paths {
+        let ri = input.workflows.len();
         let path = path.as_ref();
         let source = path.display().to_string();
         if fs::metadata(path).map_err(|e| e.to_string())?.len() > 4 * 1024 * 1024 {
@@ -465,7 +477,20 @@ pub fn parse_workflows_with_job_limit(
         // YAMLを文字列として読むだけであり，run本文やローカルの実行ファイルは起動しない．
         let yaml = fs::read_to_string(path).map_err(|e| format!("{source}: {e}"))?;
         // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
-        let raw: Value = serde_saphyr::from_str(&yaml).map_err(|e| format!("{source}: {e}"))?;
+        let mut raw: Value = serde_saphyr::from_str(&yaml).map_err(|e| format!("{source}: {e}"))?;
+        let call_only = raw["on"] == "workflow_call"
+            || raw["on"]
+                .as_object()
+                .is_some_and(|events| events.len() == 1 && events.contains_key("workflow_call"));
+        if paths.len() > 1 && call_only {
+            input.diagnostic(
+                "workflow-call-definition",
+                &source,
+                "workflow_call専用定義は呼出し元から展開する．入力外の呼出しは未モデル化",
+            );
+            continue;
+        }
+        let contexts = reusable::expand(path, &mut raw, sources, job_limit)?;
         let jobs = raw["jobs"]
             .as_object()
             .ok_or(format!("{source}: jobs mappingが必要です"))?;
@@ -545,6 +570,13 @@ pub fn parse_workflows_with_job_limit(
         // この入力YAMLに対応するrunを作る．jobsには後で全体job配列の添字を入れる．
         let concurrency = &raw["concurrency"];
         let mut workflow = Workflow {
+            boolean_inputs: ["workflow_dispatch", "workflow_call"]
+                .into_iter()
+                .filter_map(|event| raw["on"][event]["inputs"].as_object())
+                .flat_map(|inputs| inputs.iter())
+                .filter(|(_, definition)| definition["type"] == "boolean")
+                .map(|(name, _)| name.clone())
+                .collect(),
             concurrency: if concurrency.is_null() {
                 None
             } else if concurrency.is_string() {
@@ -575,35 +607,54 @@ pub fn parse_workflows_with_job_limit(
         // 元jobをmatrixの有限候補へ展開し，候補ごとに独立したPCとworkspaceを作る．
         let mut instances = Vec::new();
         for (original, definition) in jobs {
-            let choices = expansion::matrix(&definition["strategy"]["matrix"])?;
+            let alternatives = matrix::variants(&definition["strategy"]["matrix"], &raw)?;
+            if alternatives.iter().any(|(_, guards)| !guards.is_empty()) {
+                input.diagnostic("runtime-matrix", &source,
+                    "literal JSON候補を出力と相関させる．出力未設定・不正JSONによる起動失敗は未モデル化");
+            }
             let has_matrix = !definition["strategy"]["matrix"].is_null();
-            for (mi, matrix) in choices.into_iter().enumerate() {
-                let id = if has_matrix {
-                    format!("{original}[{mi}]")
-                } else {
-                    original.clone()
-                };
-                let bindings = matrix
-                    .iter()
-                    .map(|(k, v)| (format!("matrix.{k}"), v.clone()))
-                    .collect();
-                let mut job = expansion::value(definition, &bindings);
-                // matrix objectの省略フィールドに既定runnerを指定する形を展開する．
-                job["runs-on"] = expansion::value(
-                    &expansion::matrix_runner(&definition["runs-on"], &matrix),
-                    &bindings,
-                );
-                instances.push((id, original.clone(), matrix, job, has_matrix));
-                if let Some(limit) =
-                    job_limit.filter(|limit| input.jobs.len() + instances.len() > *limit)
-                {
-                    return Err(format!("job数{limit}の上限を超えました"));
+            let mut mi = 0;
+            for (value, conditions) in alternatives {
+                let choices = expansion::matrix_with_limit(&value, job_limit)?;
+                for matrix in choices {
+                    let id = if has_matrix {
+                        format!("{original}[{mi}]")
+                    } else {
+                        original.clone()
+                    };
+                    mi += 1;
+                    let bindings = matrix
+                        .iter()
+                        .map(|(k, v)| (format!("matrix.{k}"), v.clone()))
+                        .collect();
+                    let mut job = expansion::value(definition, &bindings);
+                    job["runs-on"] = expansion::value(
+                        &expansion::matrix_runner(&definition["runs-on"], &matrix),
+                        &bindings,
+                    );
+                    instances.push((
+                        id,
+                        original.clone(),
+                        matrix,
+                        job,
+                        has_matrix,
+                        conditions.clone(),
+                    ));
+                    if let Some(limit) =
+                        job_limit.filter(|limit| input.jobs.len() + instances.len() > *limit)
+                    {
+                        return Err(format!("job数{limit}の上限を超えました"));
+                    }
                 }
             }
         }
-        for (id, original_id, matrix, job, has_matrix) in instances {
+        for (id, original_id, matrix, job, has_matrix, matrix_conditions) in instances {
             // envの上書き順はworkflowよりjobを優先する．
-            let mut env = workflow_env.clone();
+            let context = contexts.get(&original_id).cloned().unwrap_or_default();
+            let mut env = match &context.env {
+                Some(value) => expansion::environment(value)?,
+                None => workflow_env.clone(),
+            };
             env.extend(expansion::environment(&job["env"])?);
             let env_bindings = env
                 .iter()
@@ -612,9 +663,20 @@ pub fn parse_workflows_with_job_limit(
             // step内まで先に置換するとstep envの上書きを失うため，job自身のrunnerだけを解決する．
             let mut job = job;
             job["runs-on"] = expansion::value(&job["runs-on"], &env_bindings);
-            let js = format!("{source}:jobs.{original_id}");
+            let js = if context.source.is_empty() {
+                format!("{source}:jobs.{original_id}")
+            } else {
+                context.source.clone()
+            };
+            for (code, message) in &context.notes {
+                input.diagnostic(code, &js, message);
+            }
+            let inherited_directory = match context.defaults.as_ref() {
+                Some(defaults) => default_working_directory(defaults, &js, &mut input),
+                None => workflow_directory,
+            };
             let job_directory =
-                default_working_directory(&job, &js, &mut input).or(workflow_directory);
+                default_working_directory(&job, &js, &mut input).or(inherited_directory);
             // runner labelから既知OSを導出し，Action入力とSMVで同じ値を参照する．
             let runner = text(&job["runs-on"]);
             let os = if runner.starts_with("ubuntu-") {
@@ -777,6 +839,7 @@ pub fn parse_workflows_with_job_limit(
                 original_id,
                 fail_fast: !matrix.is_empty() && job["strategy"]["fail-fast"] != false,
                 matrix: expansion::texts(matrix),
+                matrix_conditions,
                 env: expansion::texts(env),
                 max_parallel: job["strategy"]["max-parallel"].as_u64().map(|n| n as usize),
                 outputs: expansion::texts(expansion::environment(&job["outputs"])?),
@@ -787,6 +850,9 @@ pub fn parse_workflows_with_job_limit(
                 permissions: permissions(&job["permissions"])?,
                 runner_os: os.into(),
                 steps,
+                call_gates: context.gates,
+                call_completion: context.completion,
+                permission_ceilings: context.ceilings,
             });
         }
         input.workflows.push(workflow);
@@ -812,28 +878,28 @@ pub fn parse_workflows_with_job_limit(
         }
         job.needs = expanded;
     }
-    // needsの未定義参照と循環を入力エラーにし，到達不能モデルとして扱わない．
-    for (i, job) in input.jobs.iter().enumerate() {
-        fn visit(input: &ModelInput, i: usize, stack: &mut Vec<usize>) -> Result<(), String> {
-            // 現在の探索経路に同じjobが再登場したら，needsが循環している．
-            if stack.contains(&i) {
-                return Err("needsに循環があります".into());
-            }
-            stack.push(i);
-            for name in &input.jobs[i].needs {
-                let n = input
-                    .jobs
-                    .iter()
-                    .position(|j| j.run == input.jobs[i].run && j.id == *name)
-                    .ok_or(format!("未定義needs: {name}"))?;
-                // 依存先も再帰的に調べ，未定義参照や循環があればモデル生成を中止する．
-                visit(input, n, stack)?;
-            }
-            stack.pop();
-            Ok(())
+    // 完了済みjobを再訪しない．matrixで多数のneedsを共有するDAGでも同じ部分を繰返し走査しない．
+    fn visit(input: &ModelInput, i: usize, colors: &mut [u8]) -> Result<(), String> {
+        match colors[i] {
+            1 => return Err("needsに循環があります".into()),
+            2 => return Ok(()),
+            _ => {}
         }
-        let _ = job;
-        visit(&input, i, &mut vec![])?;
+        colors[i] = 1;
+        for name in &input.jobs[i].needs {
+            let owner = input
+                .jobs
+                .iter()
+                .position(|j| j.run == input.jobs[i].run && j.id == *name)
+                .ok_or(format!("未定義needs: {name}"))?;
+            visit(input, owner, colors)?;
+        }
+        colors[i] = 2;
+        Ok(())
+    }
+    let mut colors = vec![0; input.jobs.len()];
+    for i in 0..input.jobs.len() {
+        visit(&input, i, &mut colors)?;
     }
     Ok(input)
 }

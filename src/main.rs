@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数の既定上限32を解除）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
     }
@@ -121,6 +121,7 @@ fn run() -> Result<(), String> {
     };
     let mut restrictions = Restrictions::default();
     let mut job_limit = Some(workflow_smv::ir::DEFAULT_JOB_LIMIT);
+    let mut workflow_sources = std::collections::BTreeMap::new();
     let mut cli_used = false;
     let mut i = 1;
     while i < args.len() {
@@ -136,6 +137,11 @@ fn run() -> Result<(), String> {
             i += 1;
             continue;
         }
+        if args[i] == "--trace-uses" {
+            restrictions.trace_uses = true;
+            i += 1;
+            continue;
+        }
         if args[i] == "--no-job-limit" {
             job_limit = None;
             i += 1;
@@ -143,6 +149,17 @@ fn run() -> Result<(), String> {
         }
         let value = args.get(i + 1).ok_or("オプションの値が必要です")?;
         match args[i].as_str() {
+            "--workflow-source" => {
+                let (reference, path) = value
+                    .split_once('=')
+                    .ok_or("--workflow-source REF=PATHが必要です")?;
+                if workflow_sources
+                    .insert(reference.to_string(), PathBuf::from(path))
+                    .is_some()
+                {
+                    return Err("workflow-sourceの参照が重複しています".into());
+                }
+            }
             "--output" => output = Some(PathBuf::from(value)),
             // 部分条件JSONのpathを受け取る．この時点ではSMVを書き換えない．
             "--scenario" => scenario = Some(PathBuf::from(value)),
@@ -223,6 +240,7 @@ fn run() -> Result<(), String> {
             restrictions.send_write_tokens.or(loaded.send_write_tokens);
         restrictions.operation_outcome =
             restrictions.operation_outcome.or(loaded.operation_outcome);
+        restrictions.trace_uses |= loaded.trace_uses;
         restrictions.files = loaded.files;
         restrictions.runs = loaded.runs;
     }
@@ -239,7 +257,7 @@ fn run() -> Result<(), String> {
         }
     }
     // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
-    let model = parser::parse_workflows_with_job_limit(&inputs, job_limit)?;
+    let model = parser::parse_workflows_with_sources(&inputs, job_limit, &workflow_sources)?;
     let compiled = compiler::compile_with_job_limit(model, restrictions, job_limit)?;
     let manifest = serde_json::to_vec_pretty(&compiled.manifest).map_err(|e| e.to_string())?;
     // 両方の生成が成功した後に新規保存し，I/O失敗も?で正常終了へ紛れ込ませない．

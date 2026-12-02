@@ -2,7 +2,8 @@
 //! 代入・読取り・digest比較・literal output/env・ifだけを受理し，未知行があれば全体をOpaqueへ戻す．
 use regex::Regex;
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{LazyLock, Mutex};
 
 #[derive(Debug, Clone, Serialize)]
 pub enum Value {
@@ -82,8 +83,16 @@ pub enum Instruction {
 pub struct Program {
     pub instructions: Vec<Instruction>,
 }
-fn re(pattern: &str) -> Regex {
-    Regex::new(pattern).expect("契約の正規表現が不正です")
+fn re(pattern: &'static str) -> Regex {
+    // 同じ契約をmatrixの全jobで使うため，固定の正規表現は一度だけコンパイルする．
+    static PATTERNS: LazyLock<Mutex<BTreeMap<&'static str, Regex>>> =
+        LazyLock::new(|| Mutex::new(BTreeMap::new()));
+    PATTERNS
+        .lock()
+        .expect("正規表現cacheのlock失敗")
+        .entry(pattern)
+        .or_insert_with(|| Regex::new(pattern).expect("契約の正規表現が不正です"))
+        .clone()
 }
 fn value(raw: &str) -> Value {
     let s = raw.trim();
@@ -351,7 +360,30 @@ pub fn parse(script: &str) -> Result<Program, String> {
                 continue;
             }
             if let Some(c)=re(r#"^printf '([A-Za-z_][A-Za-z0-9_-]*)=%s\\n' (.+) >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#).captures(line){let key=c[1].into();let v=value(&c[2]);result.push(if &c[3]=="GITHUB_OUTPUT"{Instruction::Output{key,value:v}}else{Instruction::Environment{key,value:v}});continue;}
-            if let Some(c)=re(r#"^echo ['"]([A-Za-z_][A-Za-z0-9_-]*)=([^'"]*)['"] >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#).captures(line){let key=c[1].into();let v=if line.starts_with("echo '"){Value::Literal(c[2].into())}else{Value::Template(c[2].into())};result.push(if &c[3]=="GITHUB_OUTPUT"{Instruction::Output{key,value:v}}else{Instruction::Environment{key,value:v}});continue;}
+            // 単一引用符内のJSONに含まれる二重引用符を，Shellの引用終了と誤認しない．
+            let output = if line.starts_with("echo '") {
+                re(
+                    r#"^echo '([A-Za-z_][A-Za-z0-9_-]*)=([^']*)' >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#,
+                )
+            } else {
+                re(
+                    r#"^echo "([A-Za-z_][A-Za-z0-9_-]*)=([^"]*)" >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#,
+                )
+            };
+            if let Some(c) = output.captures(line) {
+                let key = c[1].into();
+                let value = if line.starts_with("echo '") {
+                    Value::Literal(c[2].into())
+                } else {
+                    Value::Template(c[2].into())
+                };
+                result.push(if &c[3] == "GITHUB_OUTPUT" {
+                    Instruction::Output { key, value }
+                } else {
+                    Instruction::Environment { key, value }
+                });
+                continue;
+            }
             if let Some(c) = re(r#"^grep -Eq '([^']*)' (.+)$"#).captures(line) {
                 Regex::new(&c[1]).map_err(|e| e.to_string())?;
                 result.push(Instruction::AssertRegex {

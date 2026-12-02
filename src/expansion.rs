@@ -74,6 +74,11 @@ fn binding(value: &Value) -> Result<Binding, String> {
 
 /// matrixの直積，exclude，includeを適用する．上限を超えた候補は切り捨てない．
 pub fn matrix(value: &Value) -> Result<Vec<Bindings>, String> {
+    matrix_with_limit(value, Some(crate::ir::DEFAULT_JOB_LIMIT))
+}
+
+/// job数の制限を解除した場合は，静的matrixも全候補を保持して展開する．
+pub fn matrix_with_limit(value: &Value, limit: Option<usize>) -> Result<Vec<Bindings>, String> {
     // matrixがないjobも，空の割当てを持つ1つのjobとして後段へ渡す．
     if value.is_null() {
         return Ok(vec![Bindings::new()]);
@@ -96,8 +101,8 @@ pub fn matrix(value: &Value) -> Result<Vec<Bindings>, String> {
                 let mut candidate = current.clone();
                 candidate.insert(key.clone(), value.clone());
                 expanded.push(candidate);
-                if expanded.len() > 32 {
-                    return Err("matrix候補数32の上限を超えました".into());
+                if let Some(limit) = limit.filter(|limit| expanded.len() > *limit) {
+                    return Err(format!("matrix候補数{limit}の上限を超えました"));
                 }
             }
         }
@@ -147,8 +152,8 @@ pub fn matrix(value: &Value) -> Result<Vec<Bindings>, String> {
         if !matched {
             result.push(extra);
         }
-        if result.len() > 32 {
-            return Err("matrix候補数32の上限を超えました".into());
+        if let Some(limit) = limit.filter(|limit| result.len() > *limit) {
+            return Err(format!("matrix候補数{limit}の上限を超えました"));
         }
     }
     if result.is_empty() {
@@ -357,6 +362,25 @@ fn selector_expression(
     eval(&parse(key), bindings, matrix)
 }
 
+/// 式の引用符を保ったまま参照を書き換える．展開後の入力値を新しい式として走査し直さない．
+pub(crate) fn rewrite_expressions(raw: &str, rewrite: impl Fn(&str) -> String) -> String {
+    let mut output = String::new();
+    let mut rest = raw;
+    while let Some(start) = rest.find("${{") {
+        output.push_str(&rest[..start]);
+        let Some(end) = expression_end(rest, start + 3) else {
+            output.push_str(&rest[start..]);
+            return output;
+        };
+        output.push_str("${{");
+        output.push_str(&rewrite(&rest[start + 3..end]));
+        output.push_str("}}");
+        rest = &rest[end + 2..];
+    }
+    output.push_str(rest);
+    output
+}
+
 fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut output = String::new();
     let mut rest = raw;
@@ -382,7 +406,7 @@ fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> 
 /// 開始位置から式を閉じる `}}` の位置を，引用符の中に踏み込まずに探す．
 /// runnerのTemplateReaderと同じく `'` でinStringをトグルし（`''` はエスケープ），
 /// 文字列内の `}}` は終端と見なさない．閉じなければ None（呼び出し側は原文保持）．
-fn expression_end(text: &str, from: usize) -> Option<usize> {
+pub(crate) fn expression_end(text: &str, from: usize) -> Option<usize> {
     let mut in_string = false;
     let mut chars = text[from..].char_indices().peekable();
     while let Some((offset, c)) = chars.next() {

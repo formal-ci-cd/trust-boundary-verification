@@ -59,9 +59,25 @@ pub struct MemberSnapshot {
     pub origin: String,
     pub source_file: Option<String>,
 }
+#[derive(Debug, Clone, Serialize)]
+pub struct UseSite {
+    pub symbol: String,
+    pub property: String,
+    pub job: usize,
+    pub step: usize,
+    pub source: String,
+    pub kind: String,
+    pub file: Option<String>,
+    pub privilege_guard: String,
+    pub privileged_symbol: String,
+    pub privileged_property: String,
+}
+
 #[derive(Serialize)]
 pub struct Manifest {
     pub members: Vec<MemberSnapshot>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub use_sites: Vec<UseSite>,
     pub schema_version: u32,
     pub analysis_mode: String,
     pub primary_property: String,
@@ -85,9 +101,11 @@ struct Compiler {
     conditions: Vec<ExternalCondition>,
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
+    use_sites: Vec<UseSite>,
     // 辞書のキーをjob添字とpathの組にし，同じjobの繰返し参照を同じ状態変数へ結び付ける．
     files: BTreeMap<(usize, String), String>,
     up: Vec<Option<usize>>,
+    up_candidates: Vec<Vec<usize>>,
     /// envやsteps contextを解決する際に，現在処理中のstepを示す．job ifではNoneとする．
     evaluating_step: Option<usize>,
     scalars: BTreeSet<String>,
@@ -135,12 +153,14 @@ pub fn compile_with_job_limit(
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     let mut c = Compiler {
         up: vec![None; input.workflows.len()],
+        up_candidates: vec![vec![]; input.workflows.len()],
         input,
         restrictions,
         ts: TransitionSystem::default(),
         conditions: vec![],
         objects: vec![],
         members: vec![],
+        use_sites: vec![],
         files: BTreeMap::new(),
         evaluating_step: None,
         scalars: BTreeSet::new(),
@@ -184,6 +204,7 @@ pub fn compile_with_job_limit(
         external_conditions: c.conditions,
         objects: c.objects,
         members:c.members,
+        use_sites:c.use_sites,
         variables: c.ts.variables,
         properties: c.ts.properties,
         // 機能の未対応がある場合は，後のCTLがtrueでもcoverageの不足を消さない．
@@ -625,10 +646,34 @@ impl Compiler {
                 // 最初のrunは開始済みなので，過去の上流runを今回の後続runへ誤接続しない．
                 self.input.diagnostic("root-workflow-run-context",&w.source,"最初のworkflow_runの上流は開始前の外部runであり，その保存物と未対応metadataは未モデル化");
             } else if !names.is_empty() {
-                if sources.len() != 1 {
-                    return Err(format!("run{r}: workflow_runの上流を一意に決定できません"));
+                self.up_candidates[r] = sources.clone();
+                if sources.len() == 1 {
+                    self.up[r] = Some(sources[0]);
+                } else if sources.is_empty() {
+                    self.input.diagnostic(
+                        "external-workflow-run",
+                        &w.source,
+                        "上流runは入力外．保存物の在庫・内容は未モデル化",
+                    );
+                } else {
+                    self.ts.frozen(
+                        &format!("upstream_r{r}"),
+                        &format!(
+                            "{{{}}}",
+                            sources
+                                .iter()
+                                .map(|n| n.to_string())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ),
+                        "起動原因となった上流run",
+                    );
+                    for u in sources {
+                        self.ts.initial.push(format!(
+                            "(event_r{r} = {} & upstream_r{r} = {u}) -> head_branch_r{r} = head_branch_r{u}",
+                            atom("workflow_run")));
+                    }
                 }
-                self.up[r] = Some(sources[0]);
             }
             // rootは開始済みなので，branch filterに整合する候補だけを初期状態へ残す．
             if r == 0 {
@@ -665,6 +710,23 @@ impl Compiler {
                 cursor = self.up[i];
             }
         }
+        fn visit_up(
+            r: usize,
+            edges: &[Vec<usize>],
+            stack: &mut BTreeSet<usize>,
+        ) -> Result<(), String> {
+            if !stack.insert(r) {
+                return Err("workflow_run接続に循環があります".into());
+            }
+            for u in &edges[r] {
+                visit_up(*u, edges, stack)?;
+            }
+            stack.remove(&r);
+            Ok(())
+        }
+        for r in 0..self.up_candidates.len() {
+            visit_up(r, &self.up_candidates, &mut BTreeSet::new())?;
+        }
         self.ts
             .input("cancel_job", &format!("0..{}", self.input.jobs.len()));
         self.ts
@@ -677,6 +739,19 @@ impl Compiler {
             }
             self.ts.boolean(&format!("cancelled_j{j}"), false, &job.id);
             let cancellation = format!("cancel_job = {}", j + 1);
+            // 呼出しjobの取消を，その開始待機点と呼出し先jobにも伝える．
+            for (owner, caller) in self.input.jobs.iter().enumerate() {
+                if caller.run == job.run
+                    && caller.call_completion.as_ref().is_some_and(|call| {
+                        job.id == call.gate || job.call_gates.contains(&call.gate)
+                    })
+                {
+                    self.ts.latch(
+                        &format!("cancelled_j{j}"),
+                        format!("cancel_job = {}", owner + 1),
+                    );
+                }
+            }
             self.ts
                 .constraints
                 .push(format!("{cancellation} -> {}", not(&finished(j))));
@@ -1007,6 +1082,63 @@ impl Compiler {
         // jobの所属runを取り出し，その実行で共有するevent・branch等を参照する．
         let r = self.input.jobs[j].run;
         let up = self.up[r];
+        if let Some(name) = value.strip_prefix("inputs.")
+            && self.input.workflows[r].boolean_inputs.contains(name)
+        {
+            let symbol = format!("input_r{r}_{}", atom(name));
+            if !self.ts.variables.contains_key(&symbol) {
+                self.boolean_condition(
+                    &format!("inputs.{name}"),
+                    &symbol,
+                    None,
+                    &format!("run{r}"),
+                );
+                let dispatch = self.literal("workflow_dispatch");
+                let call = self.literal("workflow_call");
+                self.ts.initial.push(format!(
+                    "!(event_r{r} in {{{dispatch}, {call}}}) -> !{symbol}"
+                ));
+            }
+            return Some(symbol);
+        }
+        if self.up_candidates[r].len() > 1
+            && [
+                "github.event.workflow_run.event",
+                "github.event.workflow_run.head_branch",
+                "github.event.workflow_run.conclusion",
+            ]
+            .contains(&value)
+        {
+            let mut cases = Vec::new();
+            for u in self.up_candidates[r].clone() {
+                let actual = match value {
+                    "github.event.workflow_run.event" => format!("event_r{u}"),
+                    "github.event.workflow_run.head_branch" => format!("head_branch_r{u}"),
+                    _ => format!(
+                        "case {} : {}; {} : {}; TRUE : {}; esac",
+                        or(self.input.workflows[u]
+                            .jobs
+                            .iter()
+                            .map(|i| format!("{} = cancelled", pc(*i)))),
+                        atom("cancelled"),
+                        or(self.input.workflows[u]
+                            .jobs
+                            .iter()
+                            .map(|i| format!("{} = failed", pc(*i)))),
+                        atom("failure"),
+                        atom("success")
+                    ),
+                };
+                cases.push(format!("upstream_r{r} = {u} : {actual};"));
+            }
+            return Some(format!(
+                "case event_r{r} != {} : {}; {} TRUE : {}; esac",
+                atom("workflow_run"),
+                atom(""),
+                cases.join(" "),
+                atom("")
+            ));
+        }
         if let Some(key) = value.strip_prefix("env.") {
             let overrides = self
                 .evaluating_step
@@ -1092,6 +1224,32 @@ impl Compiler {
                 atom("pull_request_target"),
                 atom("")
             )),
+            "github.ref" => {
+                let mut branches = Vec::new();
+                let domain = self
+                    .conditions
+                    .iter()
+                    .find(|c| c.symbol == format!("base_branch_r{r}"))
+                    .map(|c| c.domain.clone())
+                    .unwrap_or_default();
+                for branch in domain {
+                    let value = self.literal(&format!("refs/heads/{branch}"));
+                    branches.push(format!("base_branch_r{r} = {} : {value};", atom(&branch)));
+                }
+                // PRのmerge ref番号とtag refは入力YAMLから確定しないので，欠落を診断に残す．
+                self.input.diagnostic(
+                    "ref-context",
+                    &self.input.jobs[j].id.clone(),
+                    "github.refはbranch refを導出する．PR merge ref・tag refは未表現",
+                );
+                Some(format!(
+                    "case event_r{r} = {} : {}; {} TRUE : {}; esac",
+                    atom("pull_request"),
+                    self.literal(programs::OTHER),
+                    branches.join(" "),
+                    self.literal(programs::OTHER)
+                ))
+            }
             "github.head_ref" => Some(format!(
                 "case event_r{r} in {{{}, {}}} : head_branch_r{r}; TRUE : {}; esac",
                 atom("pull_request"),
@@ -1114,13 +1272,13 @@ impl Compiler {
             "github.event.workflow_run.event"
             | "github.event.workflow_run.head_branch"
             | "github.event.workflow_run.conclusion"
-                if r == 0
-                    && up.is_none()
+                if up.is_none()
+                    && self.up_candidates[r].is_empty()
                     && self.input.workflows[r].triggers.iter().any(|t| {
                         t.event == "workflow_run" && t.activities.as_slice() == ["completed"]
                     }) =>
             {
-                Some(self.external_upstream_reference(value))
+                Some(self.external_upstream_reference(r, value))
             }
             "github.event.workflow_run.event" => up.map(|u| {
                 format!(
@@ -1157,16 +1315,18 @@ impl Compiler {
             _ => None,
         }
     }
-    fn external_upstream_reference(&mut self, reference: &str) -> String {
+    fn external_upstream_reference(&mut self, r: usize, reference: &str) -> String {
         // head_branchは既に起動branch filterに使う値なので，参照用に別の候補を作らない．
         let symbol = if reference == "github.event.workflow_run.head_branch" {
-            "head_branch_r0"
+            format!("head_branch_r{r}")
         } else {
+            let event_symbol = format!("external_upstream_event_r{r}");
+            let conclusion_symbol = format!("external_upstream_conclusion_r{r}");
             let (name, symbol, values): (_, _, &[_]) =
                 if reference == "github.event.workflow_run.event" {
                     (
                         "external_upstream_event",
-                        "external_upstream_event_r0",
+                        event_symbol.as_str(),
                         &[
                             "branch_protection_rule",
                             "check_run",
@@ -1206,7 +1366,7 @@ impl Compiler {
                 } else {
                     (
                         "external_upstream_conclusion",
-                        "external_upstream_conclusion_r0",
+                        conclusion_symbol.as_str(),
                         &[
                             "action_required",
                             "cancelled",
@@ -1225,14 +1385,14 @@ impl Compiler {
                     name,
                     symbol.into(),
                     values.iter().map(|value| (*value).into()).collect(),
-                    self.input.workflows[0].id.clone(),
+                    self.input.workflows[r].id.clone(),
                     false,
                 );
             }
-            symbol
+            symbol.to_string()
         };
         format!(
-            "case event_r0 = {} : {symbol}; TRUE : {}; esac",
+            "case event_r{r} = {} : {symbol}; TRUE : {}; esac",
             atom("workflow_run"),
             atom("")
         )
@@ -1410,6 +1570,10 @@ impl Compiler {
     }
     fn literal(&mut self, value: &str) -> String {
         let token = atom(value);
+        // 宣言済み定数を使うたびに全状態変数のdomainを走査しない．
+        if self.ts.constants.contains(&token) {
+            return token;
+        }
         if !self.ts.variables.values().any(|v| {
             v.domain
                 .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -1469,6 +1633,25 @@ impl Compiler {
     }
     // command fileとenvは文字列であり，Boolean条件をSMVのenumへ明示的に変換する．
     fn string_expr(&mut self, j: usize, e: &Expr) -> String {
+        if let Expr::Reference(name) = e
+            && name.strip_prefix("inputs.").is_some_and(|key| {
+                self.input.workflows[self.input.jobs[j].run]
+                    .boolean_inputs
+                    .contains(key)
+            })
+        {
+            let r = self.input.jobs[j].run;
+            let boolean = self.reference(j, name).unwrap();
+            let yes = self.literal("true");
+            let no = self.literal("false");
+            let empty = self.literal("");
+            let dispatch = self.literal("workflow_dispatch");
+            let call = self.literal("workflow_call");
+            // inputsがないイベントでは，文字列化しても"false"ではなく欠損の空文字になる．
+            return format!(
+                "case event_r{r} in {{{dispatch}, {call}}} : case {boolean} : {yes}; TRUE : {no}; esac; TRUE : {empty}; esac"
+            );
+        }
         if let Expr::And(a, c) | Expr::Or(a, c) = e {
             let guard = self.truth(j, a);
             let a = self.string_expr(j, a);
@@ -1520,19 +1703,47 @@ impl Compiler {
                 .unwrap_or("none"),
             None => "default",
         };
-        let right = if scope == "any-write" {
-            match p {
-                Some(p) => b(p.values().any(|v| v == "write")),
-                None => "repository_default_write".into(),
+        let right = if job.permission_ceilings.is_empty() {
+            if scope == "any-write" {
+                match p {
+                    Some(p) => b(p.values().any(|v| v == "write")),
+                    None => "repository_default_write".into(),
+                }
+            } else {
+                match level {
+                    "write" => "TRUE".into(),
+                    "read" if scope == "actions" => "TRUE".into(),
+                    "default" => "repository_default_write".into(),
+                    _ => "FALSE".into(),
+                }
             }
         } else {
-            match level {
-                "write" => "TRUE".into(),
-                "read" if scope == "actions" => "TRUE".into(),
-                // restricted既定値はcontents/packagesのreadだけであり，actions:readは自動付与しない．
-                "default" if scope == "actions" => "repository_default_write".into(),
-                "default" => "repository_default_write".into(),
-                _ => "FALSE".into(),
+            let mut policies = vec![p];
+            policies.extend(job.permission_ceilings.iter().map(Option::as_ref));
+            let access = |key: &str| {
+                and(policies.iter().map(|policy| match policy {
+                    None => "repository_default_write".into(),
+                    Some(values) => {
+                        let level = values
+                            .get(key)
+                            .or(values.get("*"))
+                            .map(String::as_str)
+                            .unwrap_or("none");
+                        b(level == "write" || (scope == "actions" && level == "read"))
+                    }
+                }))
+            };
+            if scope == "any-write" {
+                let scopes: BTreeSet<_> = policies
+                    .iter()
+                    .filter_map(|p| *p)
+                    .flat_map(|p| p.keys())
+                    .map(String::as_str)
+                    .chain(["*"])
+                    .collect();
+                or(scopes.into_iter().map(access))
+            } else {
+                access(scope)
             }
         };
         // fork PRでwrite token提供が無効なら，YAMLのwrite指定にも制限を重ねる．
@@ -1547,6 +1758,49 @@ impl Compiler {
         } else {
             and([right, not(&restricted)])
         }
+    }
+    pub(super) fn observe_use_site(
+        &mut self,
+        j: usize,
+        kind: &str,
+        file: Option<String>,
+        guard: String,
+    ) {
+        if !self.restrictions.trace_uses {
+            return;
+        }
+        let Some(step) = self.evaluating_step else {
+            return;
+        };
+        let symbol = format!("observed_use_{}", self.use_sites.len());
+        let privileged_symbol = format!("{symbol}_privileged");
+        let privileged_property = format!("no_{privileged_symbol}");
+        let privilege_guard = self.privilege(j, "any-write");
+        self.ts.latch(
+            &privileged_symbol,
+            and([guard.clone(), privilege_guard.clone()]),
+        );
+        self.ts.properties.insert(
+            privileged_property.clone(),
+            format!("AG !{privileged_symbol}"),
+        );
+        self.ts.latch(&symbol, guard);
+        let property = format!("no_{symbol}");
+        self.ts
+            .properties
+            .insert(property.clone(), format!("AG !{symbol}"));
+        self.use_sites.push(UseSite {
+            symbol,
+            property,
+            job: j,
+            step,
+            source: self.input.jobs[j].steps[step].source.clone(),
+            kind: kind.into(),
+            file,
+            privilege_guard,
+            privileged_symbol,
+            privileged_property,
+        });
     }
     fn influence(&self, j: usize) -> String {
         format!(
@@ -1611,8 +1865,22 @@ impl Compiler {
                         .map(|j| finished(*j))));
                     parts.push(format!("workflow_present_r{r}"));
                     parts.push(format!("activity_r{r} = {}", atom("completed")));
+                } else if self.up_candidates[r].len() > 1 {
+                    parts.push(or(self.up_candidates[r]
+                        .iter()
+                        .filter(|u| t.upstream_names.contains(&self.input.workflows[**u].name))
+                        .map(|u| {
+                            and([
+                                format!("upstream_r{r} = {u}"),
+                                and(self.input.workflows[*u].jobs.iter().map(|j| finished(*j))),
+                            ])
+                        })));
+                    parts.push(format!("workflow_present_r{r}"));
+                    parts.push(format!("activity_r{r} = {}", atom("completed")));
                 } else {
-                    parts.push("FALSE".into());
+                    parts.push(format!("workflow_present_r{r}"));
+                    // 入力外の完了runで起動する候補は残し，未表現の在庫は診断に留める．
+                    parts.push(format!("activity_r{r} = {}", atom("completed")));
                 }
             }
             guards.push(and(parts));
@@ -1685,16 +1953,28 @@ impl Compiler {
         upstream: bool,
         explicit: Option<&str>,
         authenticated: bool,
-    ) -> Option<usize> {
+    ) -> Vec<(usize, Option<String>)> {
         if !authenticated {
-            return Some(r);
+            return vec![(r, None)];
         }
         if upstream {
-            return self.up[r];
+            if let Some(u) = self.up[r] {
+                return vec![(u, None)];
+            }
+            return self.up_candidates[r]
+                .iter()
+                .map(|u| (*u, Some(format!("upstream_r{r} = {u}"))))
+                .collect();
         }
         match explicit {
-            None => Some(r),
-            Some(id) => self.input.workflows.iter().position(|w| w.id == id),
+            None => vec![(r, None)],
+            Some(id) => self
+                .input
+                .workflows
+                .iter()
+                .position(|w| w.id == id)
+                .map(|u| vec![(u, None)])
+                .unwrap_or_default(),
         }
     }
     fn artifact_candidates(
@@ -1702,14 +1982,21 @@ impl Compiler {
         j: usize,
         s: usize,
         name: &str,
-        source: Option<usize>,
+        source: &[(usize, Option<String>)],
     ) -> Vec<(usize, SharedObject, Option<String>)> {
         let slot = self.selector_output(j, s, name);
         self.objects
             .iter()
             .enumerate()
-            .filter(|(_, obj)| !obj.cache && Some(self.input.jobs[obj.job].run) == source)
+            .filter(|(_, obj)| !obj.cache)
             .filter_map(|(index, obj)| {
+                let (_, selection) = source
+                    .iter()
+                    .find(|(run, _)| self.input.jobs[obj.job].run == *run)?;
+                let combine = |name: Option<String>| match (name, selection.clone()) {
+                    (Some(a), Some(b)) => Some(and([a, b])),
+                    (a, b) => a.or(b),
+                };
                 if let Some(slot) = slot {
                     // Action入力は前後の空白を除く．空名・未列挙値は名前付き取得に含めない．
                     let guards = self
@@ -1723,11 +2010,12 @@ impl Compiler {
                         .map(|value| format!("{slot} = {}", atom(value)))
                         .collect::<Vec<_>>();
                     if !guards.is_empty() {
-                        return Some((index + 1, obj.clone(), Some(or(guards))));
+                        return Some((index + 1, obj.clone(), combine(Some(or(guards)))));
                     }
                     return None;
                 }
-                (!name.contains("${{") && obj.name == name).then(|| (index + 1, obj.clone(), None))
+                (!name.contains("${{") && obj.name == name)
+                    .then(|| (index + 1, obj.clone(), combine(None)))
             })
             .collect()
     }
@@ -2016,6 +2304,7 @@ impl Compiler {
                     format!("{n}_untrusted"),
                     format!("{n}_shared"),
                 ]);
+                self.observe_use_site(j, "file-read", Some(path.clone()), read.clone());
                 self.ts.latch("untrusted_use", read.clone());
                 let privileged = and([read, self.privilege(j, "any-write")]);
                 self.ts
@@ -2055,6 +2344,7 @@ impl Compiler {
                     .iter()
                     .map(|n| and([n.clone(), format!("{n}_untrusted"), format!("{n}_shared")])));
                 let possible = and([execute.into(), may_read, source]);
+                self.observe_use_site(j, "opaque-may-read", None, possible.clone());
                 self.ts.latch(
                     "possible_privileged_untrusted_use",
                     and([possible.clone(), self.privilege(j, "any-write")]),
@@ -2126,8 +2416,8 @@ impl Compiler {
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
                 let source =
                     self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
-                for (_, obj, name_guard) in self.artifact_candidates(j, s, name, source) {
-                    let auth = if source.is_some_and(|source| source != r) {
+                for (_, obj, name_guard) in self.artifact_candidates(j, s, name, &source) {
+                    let auth = if source.iter().any(|(source, _)| *source != r) {
                         and([
                             b(*authenticated),
                             self.privilege(j, "actions"),
@@ -2514,6 +2804,16 @@ impl Compiler {
                     format!("event_r{r} != {}", atom("workflow_run")),
                     and(self.input.workflows[u].jobs.iter().map(|i| finished(*i))),
                 ])
+            } else if self.up_candidates[r].len() > 1 {
+                or([
+                    format!("event_r{r} != {}", atom("workflow_run")),
+                    or(self.up_candidates[r].iter().map(|u| {
+                        and([
+                            format!("upstream_r{r} = {u}"),
+                            and(self.input.workflows[*u].jobs.iter().map(|i| finished(*i))),
+                        ])
+                    })),
+                ])
             } else {
                 "TRUE".into()
             };
@@ -2564,6 +2864,71 @@ impl Compiler {
                     and([needs_success, not(&format!("cancelled_j{j}"))])
                 },
             ]);
+            let gate_guard = and(job.call_gates.iter().map(|name| {
+                let owner = self
+                    .input
+                    .jobs
+                    .iter()
+                    .position(|n| n.run == r && n.id == *name)
+                    .unwrap();
+                format!("{} = done", pc(owner))
+            }));
+            let matrix_guard = and(job
+                .matrix_conditions
+                .iter()
+                .map(|(reference, value)| {
+                    let actual = self.string_expr(j, &expression::parse(reference));
+                    format!("({actual}) = {}", self.literal(value))
+                })
+                .collect::<Vec<_>>());
+            let enabled = if job.call_gates.is_empty() && job.matrix_conditions.is_empty() {
+                enabled
+            } else {
+                and([enabled, gate_guard, matrix_guard.clone()])
+            };
+            if !job.matrix_conditions.is_empty() {
+                // 選ばれなかったJSON候補には実jobが存在しない．needsの成功待機を妨げない．
+                self.ts.update(
+                    &pc(j),
+                    and([ready.clone(), not(&matrix_guard)]),
+                    "done".into(),
+                );
+            }
+            if let Some(call) = &job.call_completion {
+                let gate = self
+                    .input
+                    .jobs
+                    .iter()
+                    .position(|n| n.run == r && n.id == call.gate)
+                    .ok_or("再利用workflowの開始jobがありません")?;
+                let children: Vec<_> = self
+                    .input
+                    .jobs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, n)| {
+                        n.run == r
+                            && call
+                                .children
+                                .iter()
+                                .any(|id| n.id == *id || n.original_id == *id)
+                    })
+                    .map(|(i, _)| i)
+                    .collect();
+                let failed = or(children.iter().map(|i| format!("{} = failed", pc(*i))));
+                let cancelled = or(children.iter().map(|i| format!("{} = cancelled", pc(*i))));
+                // gateがskipなら呼出し全体もskip．子のskipだけではworkflow全体を失敗にしない．
+                let result = format!(
+                    "case cancelled_j{j} : cancelled; {} != done : {}; {failed} : failed; {cancelled} : cancelled; TRUE : done; esac",
+                    pc(gate),
+                    pc(gate)
+                );
+                self.ts.update(&pc(j), ready.clone(), result);
+                self.ts
+                    .constraints
+                    .push(format!("{choose} -> {} = waiting", pc(j)));
+                continue;
+            }
             self.ts.update(
                 &pc(j),
                 and([ready.clone(), enabled.clone()]),
@@ -2722,14 +3087,14 @@ impl Compiler {
                             self.ts
                                 .input(&choice, &format!("0..{}", self.objects.len()));
                             let candidates = or(self
-                                .artifact_candidates(j, s, name, source)
+                                .artifact_candidates(j, s, name, &source)
                                 .into_iter()
                                 .map(|(index, obj, name_guard)| {
                                     and([obj.id, format!("{choice} = {index}")]
                                         .into_iter()
                                         .chain(name_guard))
                                 }));
-                            let auth = if source.is_some_and(|source| source != r) {
+                            let auth = if source.iter().any(|(source, _)| *source != r) {
                                 and([b(*authenticated), self.privilege(j, "actions")])
                             } else {
                                 "TRUE".into()

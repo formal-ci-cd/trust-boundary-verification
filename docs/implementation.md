@@ -43,6 +43,19 @@ trueなら同モデル内で不達です．未対応・不完全な候補・探�
 | 内容・由来 | 閉じた契約のファイル操作，読取り，digest比較，値と制御への依存を追います．未知コードの「読み得る」は実読取りと区別します |
 
 Actionは[確認済み参照表](../assets/action-references.json)に登録した版・SHAだけを既知契約へ接続します．
+公式機能の[対象版・入力・モデル効果の対応表](official-feature-review.json)を確定しました．主対象は下表の固定SHA版です．入力数はActionごとの宣言数であり，独立した実装の数ではありません．
+
+| 呼出しの分類 | 定義数／入力数 | 対象 |
+| --- | --- | --- |
+| Artifact | 3／25 | upload，download，merge |
+| Cache | 3／18 | 複合，restore，save |
+| setup内部Cache | 5／87 | node，python，java，go，dotnet |
+| Pages | 2／10 | upload-pages-artifact，deploy-pages |
+| その他の内部保存 | 4／154 | stale，dependency-review-action，GitHubのGradle forkのsetup-gradleとdependency-submission |
+
+既存の57参照は互換版31定義として別記しました．入力・既定値・post条件を版ごとに保持します．
+全入力に効果・抽象化条件・実装状況と不足理由を付けました．仕様表の完成を実装完了とはしません．
+調査報告の誤りと，衝突・部分更新・失敗の扱いは同じ表の`corrections`と`extraction_review`に記録しています．
 公開範囲をpublicへ固定したfork PRでは，write token提供を無効にします．他イベントの権限と混同しません．
 同じ入力値や出力値を後続条件でも共有し，条件ごとに独立な未知値を選び直しません．
 

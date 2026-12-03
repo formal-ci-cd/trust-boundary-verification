@@ -6,7 +6,7 @@
       results/ours/<id>.json (CTL), outputs/rust/mut-bmc*/・ours-bmc-2119832/*.probe.log (BMC)
       ※ --labels を省略した既定は v3→v4 の順。v3 単独で回す場合は
          --labels results/mutation_labels.tsv で従来の固定読み込みと同じ表になる。
-出力: results/mutation-selfcheck.md
+出力: docs/generated/mutation-selfcheck.md
       (--check 指定時、不一致 1 件以上で exit 1。v3 単独 PASS 確認用の最小自己検証)
 """
 import argparse
@@ -67,7 +67,8 @@ def main():
                     help="不一致が 1 件以上あれば exit 1 (自己検証)")
     args = ap.parse_args()
 
-    md = ["# 変異コーパス自己検証表（期待 × CTL × BMC）", "",
+    md = ["# 旧変異コーパスの期待値照合", "",
+          "保存済み旧モデルの結果です．現行200件の評価は[評価](../evaluation.md)を参照してください．", "",
           "| 構成 | 性質 | 期待 | CTL | BMC | 一致 |", "|---|---|---|---|---|---|"]
     n_ok = n_bad = n_open = 0
     for label_file in args.labels or DEFAULT_LABELS:
@@ -95,7 +96,8 @@ def main():
                 md.append(f"| {cid} | {prop} | {exp[prop]} | {cv} | {bv} | {ok} |")
     md.append("")
     md.append(f"一致 {n_ok} / 不一致 {n_bad} / 未決 {n_open}")
-    out = RESULTS / "mutation-selfcheck.md"
+    out = ROOT.parent / "docs" / "generated" / "mutation-selfcheck.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(md) + "\n")
     print(out)
     if args.check and n_bad:

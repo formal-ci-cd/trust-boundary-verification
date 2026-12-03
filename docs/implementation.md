@@ -1,0 +1,63 @@
+# 実装
+
+RustはYAMLの意味を有限状態モデルへ変換します．経路の探索はNuSMVが担当します．
+対応しない処理を実行して，意味を補うことはありません．
+
+## 処理の流れ
+
+| 段階 | 処理 | 主なソース |
+| --- | --- | --- |
+| 1 | YAMLを読み，job・step・保存／取得操作の中間表現を作ります | [parser.rs](../src/parser.rs)，[ir.rs](../src/ir.rs) |
+| 2 | 再利用workflow，matrix，式，対応するShell命令を展開します | [reusable.rs](../src/parser/reusable.rs)，[matrix.rs](../src/parser/matrix.rs)，[shell.rs](../src/shell.rs) |
+| 3 | 実行位置，成否，ファイル，保存物，由来，権限の状態と更新条件を作ります | [compiler.rs](../src/compiler.rs)，[programs.rs](../src/compiler/programs.rs)，[snapshots.rs](../src/compiler/snapshots.rs) |
+| 4 | 状態と遷移をSMVへ出力します | [smv.rs](../src/smv.rs) |
+| 5 | 初期状態の存在を確認し，NuSMVの結果・反例を読みます | [verification.rs](../src/verification.rs)，[trace.rs](../src/trace.rs) |
+
+例として，ファイル生成後のupload成功で保存物の存在と由来を記録します．
+downloadでは名前・run・権限・保存済み在庫を同時に照合し，ファイルを復元します．
+後続の読取りが，その時点のファイルの由来と実効write権限を参照します．
+Rustが先に危険経路を決定してSMVへ答えを書く処理ではありません．
+
+## 何を検査するか
+
+| 性質 | 確認すること |
+| --- | --- |
+| `transfer` | 保存物の復元が成立しましたか |
+| `untrusted_saved`／`untrusted_transfer` | PR等の影響を持つ物が保存・復元されましたか |
+| `privileged_untrusted_download` | write権限jobが未信頼な保存物を取得しましたか |
+| `untrusted_use`／`privileged_untrusted_use` | 対応する処理で内容・派生値を利用しましたか．その時点でwrite権限がありましたか |
+| `possible_privileged_untrusted_use` | 明示利用または未知処理が利用し得る経路がありますか．これを主判定に使います |
+
+`AG !P`がfalseなら，生成モデル内にPへ到達する反例があります．
+trueなら同モデル内で不達です．未対応・不完全な候補・探索失敗は，真偽とは別に記録します．
+初期状態が空の結果を不達証明にしません．反例が依存した未知処理や外部条件も残します．
+
+## 主な対応範囲
+
+| 共通処理 | 扱う範囲と条件 |
+| --- | --- |
+| 実行制御 | 対応イベント，needs，if，失敗・skip・取消，matrixのfail-fast／max-parallel，対応するworkflow_run起動条件を扱います |
+| 値と呼出し | 静的env，Boolean入力，有限JSONのmatrix，対応する再利用workflow，GITHUB_OUTPUT／GITHUB_ENVを扱います |
+| Artifact | 原本確認済みの参照について，単一静的ファイル／領域，名前指定の同run・対応上流run取得，保存時の内容・由来，同名置換を扱います |
+| Cache | scope・key・version・検索順位・保存順，hit／miss，lookup-only，終了時保存を扱います．setup-nodeのnpm Cacheは明示した外部値に条件付けます |
+| 内容・由来 | 閉じた契約のファイル操作，読取り，digest比較，値と制御への依存を追います．未知コードの「読み得る」は実読取りと区別します |
+
+Actionは[確認済み参照表](../assets/action-references.json)に登録した版・SHAだけを既知契約へ接続します．
+公開範囲をpublicへ固定したfork PRでは，write token提供を無効にします．他イベントの権限と混同しません．
+同じ入力値や出力値を後続条件でも共有し，条件ごとに独立な未知値を選び直しません．
+
+定数job出力は開始前のskip・取消では空にします．参照名に似た文字列から由来を引き継ぎません．
+通常のneeds成功待機を保つ限定した再利用呼出しでは，定数JSON断片を入力へ束縛できます．
+status関数，matrix producer，未確定の断片等へ，この事前評価を広げません．
+
+## 未対応と近似
+
+複数パス・glob，全件／pattern／artifact-ids取得，任意repository，入力外の在庫等には未対応が残ります．
+一般の式・動的path・任意スクリプトのmatrix生成，Composite Action内部，外部認証情報は網羅しません．
+有限run数の外側，実サービスの期限・削除・競合，Shell途中の取消も完全には再現しません．
+有限候補の不足による見落としと，未知効果の近似による架空の反例の両方があり得ます．
+
+digest照合の読取りと内容利用は分けます．一致してもPR側の生成由来が自動で消えるわけではありません．
+A2等は，明示した内容・期待値・対象命題ごとに結果を確認します．単に「ハッシュあり＝安全」としません．
+理論草案を含む旧詳細は[原本archive](archive/2026-12-03-documents.tar.gz)に保持します．
+一般のGitHub Actions全体に対する健全性の証明が完成したとは主張しません．

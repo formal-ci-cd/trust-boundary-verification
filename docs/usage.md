@@ -1,0 +1,71 @@
+# 使い方
+
+コマンドはリポジトリ直下で実行します．ホストへRust・NuSMV・Python依存を追加しません．
+入力workflowのShellやActionは実行しません．
+
+## 変換と検証
+
+```sh
+mkdir -p outputs/rust
+docker compose build model
+docker compose up -d model
+docker compose exec model workflow-smv compile \
+  examples/producer.yml examples/consumer.yml \
+  --repository-visibility public \
+  --output /out/demo-001/model.smv
+docker compose exec model workflow-smv verify /out/demo-001/model.smv \
+  --log /out/demo-001/check.log --timeout 300
+```
+
+出力先は毎回新しくします．`/out`はホストの`outputs/rust`です．
+`.smv`はモデル，`.smv.map.json`は中間表現・条件・診断，`check.log`はNuSMVの結果です．
+時間切れは不達と区別します．上の300秒は実行時間の上限です．
+
+入力順が`run0`，`run1`に対応します．複数YAMLは同じcompileへ渡します．
+`--run run0 --event pull_request --fork true`で起点条件を指定できます．
+複数runの条件は`--scenario 条件.json`へまとめます．同じrunへのCLIとJSONの重複指定はエラーです．
+外部再利用workflowは`--workflow-source REF=PATH`で保存済み原本を渡します．自動取得しません．
+`--no-job-limit`はjob数と静的matrix候補数の制限を解除します．探索の完了は保証しません．
+
+## Web画面
+
+```sh
+docker build --platform linux/amd64 --target development -t tbv-rust-dev:local .
+docker build --platform linux/amd64 -t tbv-visualizer:local -f tools/visualizer/Dockerfile .
+mkdir -p outputs/visualizer
+docker run --rm --platform linux/amd64 --name tbv-visualizer \
+  -p 127.0.0.1:8765:8765 \
+  --mount type=bind,source="$PWD/outputs/visualizer",target=/results \
+  tbv-visualizer:local
+```
+
+[http://127.0.0.1:8765/](http://127.0.0.1:8765/)を開きます．停止は起動端末でCtrl+Cです．
+関連するYAMLを複数追加し，開始workflowを選んでモデルと経路を生成します．
+「job・step図」と「SMV状態列」を切り替え，手動で進めると対応するYAMLが強調されます．
+緑の破線は成功した復元の履歴です．write権限下の未信頼利用を観測すると赤になります．
+「例示経路」は実行例であり，安全・危険の判定ではありません．SMVとログは画面下部で確認できます．
+解析結果は`outputs/visualizer/<解析ID>/`へ保存します．画面から過去の解析一覧を復元する機能は未実装です．
+
+## 開発時の確認
+
+```sh
+docker compose build dev
+docker compose run --rm --no-deps dev python3 experiments/evaluate.py controls
+docker compose run --rm --no-deps dev cargo fmt --all -- --check
+docker compose run --rm --no-deps dev cargo clippy --locked --offline --all-targets -- -D warnings
+```
+
+研究用の重い検証はXeonのDockerで実施します．接続は`ssh iisec@iisec-xeon`です．
+Mac向けcomposeのメモリ上限を，Xeon評価の条件として流用しません．
+XeonでWeb画面を起動した場合は，Macで`ssh -N -L 8765:127.0.0.1:8765 iisec@iisec-xeon`を使います．
+
+## 旧資料の確認
+
+```sh
+tar -tzf docs/archive/2026-12-03-documents.tar.gz
+tar -xOf docs/archive/2026-12-03-documents.tar.gz docs/boundary-pattern-inventory.md
+```
+
+1行目は旧資料の一覧，2行目は公式操作の最小YAML集を表示します．展開や上書きはしません．
+他の原本は2行目の末尾を[原本一覧](archive/manifest.json)のpathへ置き換えます．
+旧資料のコマンドは当時の配置です．現在の実行手順はこのページを使います．

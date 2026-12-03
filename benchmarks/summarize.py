@@ -3,12 +3,12 @@
 """Zizmor・CodeQL・本検証器 の検出比較表（summary.md）を機械的に再生成する.
 
 使い方:
-  python3 benchmarks/summarize.py          # benchmarks/results/summary.md を再生成（上書き）
+  python3 benchmarks/summarize.py          # docs/generated/summary.md を再生成（上書き）
   python3 benchmarks/summarize.py --check  # 再生成版と committed 版を比較。差分ゼロで exit 0
 
 出力 summary.md の合成順序（手編集が再生成で消えない構造にする）:
   1. 見出し
-  2. 注記ブロック … benchmarks/results/summary_notes.md の内容そのまま（限界実測の
+  2. 注記ブロック … docs/generated/summary_notes.md の内容そのまま（限界実測の
      手編集注記は notes 側に置く。以后 summary.md 本体への手編集はしない）
   3. 本表（構成 × ルール id の検出表）。行は benchmarks/results/ours/*.json の
      構成 id。変異コーパス v4 の 3 構成（BASE-unity-mac 等）は本表ではなく
@@ -35,11 +35,11 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent
 RES = ROOT / "results"
-OUT = RES / "summary.md"
-NOTES = RES / "summary_notes.md"
+OUT = ROOT.parent / "docs" / "generated" / "summary.md"
+NOTES = OUT.with_name("summary_notes.md")
 LEGACY_TSV = RES / "provenance_legacy.tsv"
 
-TITLE = "# Zizmor・CodeQL・本検証器 の検出比較"
+TITLE = "# 旧評価の自動比較表（2026-11-27〜28）"
 TABLE_HEADER = "| 構成 | 本検証器 | Zizmor | CodeQL |"
 TABLE_SEP = "|---|---|---|---|"
 
@@ -182,16 +182,17 @@ def main(argv):
     if check:
         committed = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
         if md == committed:
-            print("OK: 再生成版は benchmarks/results/summary.md と完全一致（差分ゼロ）")
+            print("OK: 再生成版は docs/generated/summary.md と完全一致（差分ゼロ）")
             return 0
         import difflib
         sys.stdout.writelines(difflib.unified_diff(
             committed.splitlines(keepends=True),
             md.splitlines(keepends=True),
-            fromfile="benchmarks/results/summary.md (committed)",
+            fromfile="docs/generated/summary.md (saved)",
             tofile="summarize.py render (regenerated)",
         ))
         return 1
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(md, encoding="utf-8")
     print(OUT)
     return 0

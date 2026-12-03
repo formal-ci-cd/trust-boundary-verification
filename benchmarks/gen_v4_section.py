@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""変異コーパス v4 節（benchmarks/results/summary.md 末尾）の実データ再現生成。
+"""変異コーパス v4 節（docs/generated/summary.md 末尾）の実データ再現生成。
 
 入力（読取専用）:
   - outputs/rust/ours-bmc-v4bypass/results.json  … 本検証器列（configs[<id>].props の verdict / k）
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_JSON = os.path.join(ROOT, "outputs", "rust", "ours-bmc-v4bypass", "results.json")
 ZIZMOR_DIR = os.path.join(ROOT, "benchmarks", "results", "zizmor")
 CODEQL_DIR = os.path.join(ROOT, "benchmarks", "results", "codeql")
-SUMMARY_MD = os.path.join(ROOT, "benchmarks", "results", "summary.md")
+SUMMARY_MD = os.path.join(ROOT, "docs", "generated", "summary.md")
 
 # 現行 summary.md の行順（v4 見出し直後の表 3 行）に合わせる。
 CONFIG_IDS = ["BASE-unity-mac", "NEG-matrix-keymismatch", "POS-matrix-reroute"]
@@ -174,7 +174,7 @@ def check():
         current = extract_section(f.read())
     generated = generate_section()
     if generated == current:
-        print("OK: 生成 Markdown は benchmarks/results/summary.md の v4 節と完全一致")
+        print("OK: 生成 Markdown は docs/generated/summary.md の v4 節と完全一致")
         return 0
     diff = difflib.unified_diff(
         current.splitlines(keepends=True),

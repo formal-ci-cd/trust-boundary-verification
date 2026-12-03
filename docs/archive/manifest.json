@@ -1,0 +1,252 @@
+{
+  "archive": "2026-12-03-documents.tar.gz",
+  "sha256": "aeb5ddc602c0860fc7fdded6b32390fa5326f84354fa0ee6d057b192bf23338d",
+  "scope": "First-party tracked Markdown and pending docs at reorganization. Includes dirty working-tree originals. Dataset evidence under outputs is kept in place.",
+  "documents": [
+    {
+      "path": "README.md",
+      "sha256": "f1cb7eeba7d90efb23ebc9005f8242d2395a56f9a4ac6aa2d30ca557985a7548",
+      "lines": 92,
+      "bytes": 6492,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/README.md",
+      "sha256": "aeafbf962b6520c8e268e46e11a671b7f6dd2bf6b424c4985756e76254cda052",
+      "lines": 40,
+      "bytes": 3293,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/bmc_lane/README.md",
+      "sha256": "03f39fed0f66a3908f04a02a4fb9c4f5e5372664c307ebf8628dc1288932efcd",
+      "lines": 5,
+      "bytes": 724,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/comparison-section.md",
+      "sha256": "c71c7291cc1edac9b7f1868735d092f9a6f8205da90acfbd4da8003120e21f76",
+      "lines": 45,
+      "bytes": 6281,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/q6-adjudication.md",
+      "sha256": "6097c700915c49bcc0571323afaa53cb9a9c87eefb66d4c87520a3b1727aa16e",
+      "lines": 68,
+      "bytes": 7685,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/cache-gate-a2/README.md",
+      "sha256": "30a9524e3c5e89b1b9b9caaa8ec8a2f088688f79f0ace584bd4fdbd628b09dd1",
+      "lines": 138,
+      "bytes": 14620,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/ladder/README.md",
+      "sha256": "342bee0926f94b29c1ed1528808ff4e03979329645eadaa68a631d6694db6686",
+      "lines": 92,
+      "bytes": 8831,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/mutation-bmc-v4.md",
+      "sha256": "fd4e12f755d67f632806404f7a240f9472eb3249a2ac15a6d37bd211f5fcca79",
+      "lines": 60,
+      "bytes": 6272,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/mutation-selfcheck.md",
+      "sha256": "155d33546ddfd478a1931d57219075ae9dbbce6bd0dabd84a66037a059731678",
+      "lines": 25,
+      "bytes": 1660,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/scenario_uapprox/README.md",
+      "sha256": "d497099a08261bc622c5d2bcab93a2c51ef7614402fbeda36192008ff7b2f098",
+      "lines": 158,
+      "bytes": 10511,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/summary.md",
+      "sha256": "f235a044b96a19077fe15b540eb0c96dc115bcc23aaa048529f788fed009c675",
+      "lines": 41,
+      "bytes": 10793,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/results/summary_notes.md",
+      "sha256": "b5d220a12211f24121824ceeebf4e4db8ce5d72df2a902f3909a73b1d42653a2",
+      "lines": 5,
+      "bytes": 3569,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/untrusted_seed/README.md",
+      "sha256": "147962f469e538b06afd59616dab95058037927259d11e2a3c66d8affa54ae83",
+      "lines": 80,
+      "bytes": 5386,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "benchmarks/untrusted_seed/keychain/README.md",
+      "sha256": "8c053067cb6ad787df11c6046b36203c9452e82e778266952ff67ee8eefee81e",
+      "lines": 166,
+      "bytes": 12653,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/action-contract-review-2026-12-02.md",
+      "sha256": "a9d484cfaf0d9d21f3cc888ba19f3cd9a4348a53f2c5b97b0cd71bec0b3ea878",
+      "lines": 157,
+      "bytes": 16349,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/boundary-pattern-inventory.md",
+      "sha256": "c2427c1ae67fabc14ca9b317fb00cbebe79e11102fac885e220d62661624288e",
+      "lines": 542,
+      "bytes": 42494,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/compiler-coverage-2026-12-02.md",
+      "sha256": "ae0506f0fc3d7c1891aae4e8dc6c7d55ebd04078f2c7a819aeaf5fee258af3f5",
+      "lines": 92,
+      "bytes": 10425,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/container-guide.md",
+      "sha256": "50faad098138848e1b7dca91a21bd4d002131448ada819b88f2d4b50b7641d7f",
+      "lines": 74,
+      "bytes": 3550,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/evaluation-labeling-protocol.md",
+      "sha256": "16c6aef45a04fba83db293aefefef90e16a62017ce283e0473df0612950c3589",
+      "lines": 38,
+      "bytes": 5048,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/input-matrix-contract-2026-12-03.md",
+      "sha256": "2d2b51b9b3d311e219c2f84570780a90c208ed0bfe5e372a140ac011fe976858",
+      "lines": 74,
+      "bytes": 7692,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/literal-output-contract-2026-12-03.md",
+      "sha256": "4cfa90fe3619643a3bbd9be2e15d44862611e720d3e8001eae47347151a83d4d",
+      "lines": 54,
+      "bytes": 8733,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/observed-case-families.md",
+      "sha256": "f0edebaea57dd88b9ba839e0a497b4cb0c76a110ad459a385d8727a4849487ee",
+      "lines": 314,
+      "bytes": 43921,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/pattern-taxonomy.md",
+      "sha256": "fc080fcc418d6c67952023a8ebcf4c0bc691d558bf3d7cfd90eef2eac2128f8c",
+      "lines": 22,
+      "bytes": 7282,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/public-policy-evaluation-2026-12-03.md",
+      "sha256": "40eb083a82fb16208691b8d7a9bac1737bdc16706c29cc00c750f5d2c0425486",
+      "lines": 76,
+      "bytes": 9427,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/rust-guide.md",
+      "sha256": "0204695f9a8ba39e6e9457dc0bf8f350e05096fd99f79e2d332476d7cf98ff2e",
+      "lines": 82,
+      "bytes": 8908,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/semantics.md",
+      "sha256": "08d2edbaa023f71b817f28088fbb4aed06437a887235de7e097cc0760859d251",
+      "lines": 170,
+      "bytes": 26911,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/setup-cache-contract-2026-12-03.md",
+      "sha256": "2ff4fd5a220c1d1d5600eb92135aca7f1522b4854f13d26ad35b8b269fddb9f9",
+      "lines": 119,
+      "bytes": 13873,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/theory-g7-appendix.md",
+      "sha256": "2e076bacc747e029ea6e95424b27c3fe28ab983814990a3285074f2a7f017f9e",
+      "lines": 666,
+      "bytes": 114727,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/theory-soundness-draft.md",
+      "sha256": "a8d52517121dcb1138cdf71aa74db0587f6b1869dac5c22caa54db6cef0a31a1",
+      "lines": 192,
+      "bytes": 40907,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/verification-scope.md",
+      "sha256": "92e99f436fc6dafdf2d1bf2615c63b89cbfaf522053b9abadf16a22c6b3e55b2",
+      "lines": 80,
+      "bytes": 18789,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "docs/visualizer-spec.md",
+      "sha256": "4d636841ab8f8a4a41ebc508a006a2267c2a13d6306d31655b76960cdaf12ec6",
+      "lines": 127,
+      "bytes": 16966,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "experiments/public-cases/README.md",
+      "sha256": "91d3ca8cb8e503ef960dc9776159d416357d7798d961f582e3e8b156b2f9a822",
+      "lines": 98,
+      "bytes": 12505,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "morning-report.md",
+      "sha256": "28d3b4a56b7b1e3771b01b8d021dcf367059b108a3c812482e0342d8dc9071f3",
+      "lines": 125,
+      "bytes": 14656,
+      "retained_as_evidence": false
+    },
+    {
+      "path": "outputs/risk100-2026-12-02/README.md",
+      "sha256": "b970c253a2a7e22d3db7990c9eafc595028664e369ce1b598bef0a8a7916853c",
+      "lines": 83,
+      "bytes": 6375,
+      "retained_as_evidence": true
+    },
+    {
+      "path": "tools/visualizer/README.md",
+      "sha256": "d791e8ce05d91cf650990975f4b44e20b37287620e69daff547f1167eca73d63",
+      "lines": 76,
+      "bytes": 9288,
+      "retained_as_evidence": false
+    }
+  ]
+}

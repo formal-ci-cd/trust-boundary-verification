@@ -381,7 +381,7 @@ pub(crate) fn rewrite_expressions(raw: &str, rewrite: impl Fn(&str) -> String) -
     output
 }
 
-fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
+pub(crate) fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut output = String::new();
     let mut rest = raw;
     while let Some(start) = rest.find("${{") {

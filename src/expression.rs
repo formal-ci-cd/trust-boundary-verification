@@ -14,6 +14,34 @@ pub enum Expr {
     Unsupported(String),
 }
 
+/// YAMLの文字列値は，式wrapperがなければcontext参照ではなくliteralとして扱う．
+pub(crate) fn literal_template(raw: &str) -> Option<String> {
+    if !raw.contains("${{") {
+        return Some(raw.into());
+    }
+    let trimmed = raw.trim();
+    // 複数のtemplateや不正な引用符を，一つのliteral式としてまとめない．
+    if trimmed.starts_with("${{")
+        && crate::expansion::expression_end(trimmed, 3) == Some(trimmed.len() - 2)
+    {
+        let body = trimmed[3..trimmed.len() - 2].trim();
+        let quoted = body.strip_prefix('\'')?.strip_suffix('\'')?;
+        if quoted.replace("''", "").contains('\'') {
+            return None;
+        }
+        if let Expr::Text(value) = parse(raw) {
+            // template外側の空白も出力値の一部であり，if式のように捨てない．
+            return Some(format!(
+                "{}{}{}",
+                &raw[..raw.len() - raw.trim_start().len()],
+                value,
+                &raw[raw.trim_end().len()..]
+            ));
+        }
+    }
+    None
+}
+
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
 pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
     let raw = raw.trim().strip_prefix("${{")?.strip_suffix("}}")?.trim();
@@ -153,6 +181,29 @@ pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn literal_templates_are_not_context_references() {
+        assert_eq!(
+            literal_template("steps.emit.outputs.value"),
+            Some("steps.emit.outputs.value".into())
+        );
+        assert_eq!(
+            literal_template("${{ 'it''s data' }}"),
+            Some("it's data".into())
+        );
+        assert_eq!(
+            literal_template("  ${{ 'data' }} \n"),
+            Some("  data \n".into())
+        );
+        assert_eq!(literal_template("${{ steps.emit.outputs.value }}"), None);
+        assert_eq!(
+            literal_template("prefix-${{ steps.emit.outputs.value }}"),
+            None
+        );
+        assert_eq!(literal_template("${{ 'first' }}${{ 'second' }}"), None);
+        assert_eq!(literal_template("${{ 'unescaped' quote' }}"), None);
+        assert_eq!(literal_template("${{ '}}' }}"), Some("}}".into()));
+    }
     #[test]
     fn operators_inside_quotes_are_literal() {
         assert_eq!(

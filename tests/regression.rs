@@ -12,6 +12,8 @@ use workflow_smv::{
 };
 #[path = "regression/input_matrix_cases.rs"]
 mod input_matrix_cases;
+#[path = "regression/literal_output_cases.rs"]
+mod literal_output_cases;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
 #[path = "regression/visibility_cases.rs"]

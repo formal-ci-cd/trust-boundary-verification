@@ -164,6 +164,12 @@ impl Compiler {
             .map(str::to_string),
         );
         for job in &self.input.jobs {
+            // needs経由の定数も後続のfileやoutputへ格納できるよう，先に有限domainへ加える．
+            self.scalars.extend(
+                job.outputs
+                    .values()
+                    .filter_map(|raw| crate::expression::literal_template(raw)),
+            );
             self.scalars
                 .extend(job.env.values().filter(|v| !v.contains("${{")).cloned());
             for step in &job.steps {
@@ -768,6 +774,10 @@ impl Compiler {
                     });
                     if let Some(owner) = owner {
                         if let Some(expr) = self.input.jobs[owner].outputs.get(key).cloned() {
+                            // literal内にsteps等の文字列があっても，その出力の由来を受け継がない．
+                            if crate::expression::literal_template(&expr).is_some() {
+                                continue;
+                            }
                             result.push(self.context_origin(owner, &expr, shared));
                             continue;
                         }

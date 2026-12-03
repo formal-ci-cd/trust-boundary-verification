@@ -7,21 +7,25 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+import recheck_risk100 as evaluation
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def prepare(work):
+def prepare(work, selection=None):
     snapshots = {r["repository"]: r for r in map(json.loads, Path(
         "outputs/oss-sample-2026-12-01/snapshots.jsonl").read_text().splitlines())}
     classified = [json.loads(line) for line in Path(
         "outputs/case-classification-2026-12-02/final/workflows.jsonl").read_text().splitlines()]
     rows, tree, staged = [], {}, set()
+    selected = ({(item["case"], item["workflow"]) for item in json.loads(selection.read_text())}
+                if selection else None)
     for row in classified:
-        if not row["selected_for_evaluation"] or not any(
-                ref.startswith("actions/setup-node@") for ref in row.get("action_references", [])):
+        matched = ((row["case"], row["workflow"]) in selected if selected is not None else any(
+            ref.startswith("actions/setup-node@") for ref in row.get("action_references", [])))
+        if not row["selected_for_evaluation"] or not matched:
             continue
         repo = row["repository"]
         root = (Path("outputs/oss-sample-2026-12-01/yaml") / repo / snapshots[repo]["commit"]
@@ -42,17 +46,19 @@ def prepare(work):
                 tree[str(dest.relative_to(work))] = sha(dest)
         rows.append({**row, "input": str(target.relative_to(work))})
     assert rows and len({r["input"] for r in rows}) == len(rows)
+    if selected is not None:
+        assert {(r["case"], r["workflow"]) for r in rows} == selected
     (work / "inputs.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
     (work / "input-tree.json").write_text(json.dumps(tree, ensure_ascii=False, indent=2) + "\n")
 
 
-def compile_one(binary, work, row, lane, seconds):
+def compile_one(binary, work, row, lane, seconds, source_arguments):
     dest = work / lane / row["case"] / row["workflow"]
     dest.mkdir(parents=True, exist_ok=False)
     model = dest / "model.smv"
     source = work / row["input"]
     assert sha(source) == row["sha256"], source
-    command = [str(binary), "compile", str(source), "--no-job-limit", "--output", str(model)]
+    command = [str(binary), "compile", str(source), *source_arguments, "--no-job-limit", "--output", str(model)]
     start = time.monotonic()
     with (dest / "compile.log").open("w") as log:
         try:
@@ -78,19 +84,24 @@ def main():
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     parser.add_argument("--timeout", type=int, default=60)
+    parser.add_argument("--selection", type=Path)
+    parser.add_argument("--workflow-sources", type=Path)
     args = parser.parse_args()
     if args.prepare:
         args.work.mkdir(parents=True, exist_ok=False)
-        prepare(args.work)
+        prepare(args.work, args.selection)
         return
     if not args.before or not args.after or args.timeout <= 0:
         parser.error("--before / --afterと正のtimeoutが必要です")
     inputs = args.work / "inputs.json"
     input_tree = args.work / "input-tree.json"
+    sources, source_arguments = evaluation.workflow_sources(args.workflow_sources)
     for relative, digest in json.loads(input_tree.read_text()).items():
         assert sha(args.work / relative) == digest, relative
     provenance = {"script_sha256": sha(Path(__file__)), "inputs_sha256": sha(inputs),
+                  "source_loader_sha256": sha(Path(evaluation.__file__)),
                   "input_tree_sha256": sha(input_tree),
+                  "external_workflow_sources": sources,
                   "binaries": {lane: sha(binary) for lane, binary in
                                (("before", args.before), ("after", args.after))},
                   "scope": "per-workflow compilation only; no solver verdict or ground truth"}
@@ -101,7 +112,7 @@ def main():
         for row in json.loads(inputs.read_text()):
             record = {"case": row["case"], "workflow": row["workflow"], "sha256": row["sha256"]}
             for lane, binary in (("before", args.before), ("after", args.after)):
-                record[lane] = compile_one(binary, args.work, row, lane, args.timeout)
+                record[lane] = compile_one(binary, args.work, row, lane, args.timeout, source_arguments)
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
             out.flush()
 

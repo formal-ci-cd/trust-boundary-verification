@@ -178,6 +178,39 @@ fn boolean_expression(expr: &crate::expression::Expr, workflow: &Value) -> bool 
     }
 }
 
+// 既定のneeds成功待機がproducerの実行を保証する場合だけ，定数outputをwithへ埋め込む．
+fn bind_needed_literals(job: &mut Value, workflow: &Value) {
+    if !matches!(
+        crate::expression::parse(&super::text(&job["if"])),
+        crate::expression::Expr::Bool(_)
+    ) {
+        return;
+    }
+    let mut values = BTreeMap::new();
+    for owner in strings(&job["needs"]) {
+        let producer = &workflow["jobs"][&owner];
+        if !producer["uses"].is_null() || !producer["strategy"]["matrix"].is_null() {
+            continue;
+        }
+        if let Some(outputs) = producer["outputs"].as_object() {
+            for (key, value) in outputs {
+                if let Some(value) = value.as_str().and_then(crate::expression::literal_template) {
+                    values.insert(format!("needs.{owner}.outputs.{key}"), value);
+                }
+            }
+        }
+    }
+    if let Some(inputs) = job["with"].as_object_mut() {
+        for value in inputs.values_mut() {
+            if let Some(text) = value.as_str() {
+                *value = Value::String(expansion::render_template(text, |key| {
+                    values.get(key).map(String::as_str)
+                }));
+            }
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn visit(
     source: &Path,
@@ -193,6 +226,10 @@ fn visit(
     let Some(reference) = job["uses"].as_str().map(str::to_owned) else {
         return insert(jobs, contexts, id, job, context);
     };
+    // 入れ子の呼出しやstatus関数を含む条件へ，この限定した事前評価を広げない．
+    if context.gates.is_empty() {
+        bind_needed_literals(&mut job, workflow);
+    }
     if !job["strategy"].is_null() {
         let choices = expansion::matrix_with_limit(&job["strategy"]["matrix"], context.job_limit)?;
         let gate = format!("{id}__matrix_enter");

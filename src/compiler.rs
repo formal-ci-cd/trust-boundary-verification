@@ -807,6 +807,15 @@ impl Compiler {
                 return Err("matrix max-parallelは1以上です".into());
             }
             self.ts.boolean(&format!("cancelled_j{j}"), false, &job.id);
+            // 開始前の取消と開始後の失敗を区別し，未実行jobから定数outputを公開しない．
+            if job
+                .outputs
+                .values()
+                .any(|raw| expression::literal_template(raw).is_some_and(|v| !v.is_empty()))
+            {
+                self.ts
+                    .boolean(&format!("literal_output_started_j{j}"), false, &job.id);
+            }
             let cancellation = format!("cancel_job = {}", j + 1);
             // 呼出しjobの取消を，その開始待機点と呼出し先jobにも伝える．
             for (owner, caller) in self.input.jobs.iter().enumerate() {
@@ -1271,6 +1280,16 @@ impl Compiler {
                 });
                 if let Some(owner) = owner {
                     if let Some(raw) = self.input.jobs[owner].outputs.get(key).cloned() {
+                        if let Some(value) = expression::literal_template(&raw) {
+                            if value.is_empty() {
+                                return Some(self.literal(""));
+                            }
+                            return Some(format!(
+                                "case literal_output_started_j{owner} : {}; TRUE : {}; esac",
+                                self.literal(&value),
+                                self.literal("")
+                            ));
+                        }
                         let old = self.evaluating_step.take();
                         let result = self.string_expr(owner, &expression::parse(&raw));
                         self.evaluating_step = old;
@@ -2979,6 +2998,11 @@ impl Compiler {
             } else {
                 and([enabled, gate_guard, matrix_guard.clone()])
             };
+            let started = format!("literal_output_started_j{j}");
+            if self.ts.variables.contains_key(&started) {
+                self.ts
+                    .latch(&started, and([ready.clone(), enabled.clone()]));
+            }
             if !job.matrix_conditions.is_empty() {
                 // 選ばれなかったJSON候補には実jobが存在しない．needsの成功待機を妨げない．
                 self.ts.update(

@@ -16,6 +16,19 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def workflow_sources(manifest):
+    """外部原本の参照とhashを両評価器で同じ規則で検査する．"""
+    sources, arguments = [], []
+    if manifest:
+        sources = json.loads(manifest.read_text())
+        assert len({item["reference"] for item in sources}) == len(sources)
+        for item in sources:
+            path = (manifest.parent / item["path"]).resolve()
+            assert path.is_file() and sha256(path) == item["sha256"], path
+            arguments.extend(["--workflow-source", f"{item['reference']}={path}"])
+    return sources, arguments
+
+
 def run(arguments, log, seconds):
     with log.open("w") as output:
         try:
@@ -60,14 +73,7 @@ def main():
     args.output = args.output.resolve()
     args.compiler = args.compiler.resolve()
     args.nusmv = args.nusmv.resolve()
-    sources, source_arguments = [], []
-    if args.workflow_sources:
-        sources = json.loads(args.workflow_sources.read_text())
-        assert len({item["reference"] for item in sources}) == len(sources)
-        for item in sources:
-            path = (args.workflow_sources.parent / item["path"]).resolve()
-            assert path.is_file() and sha256(path) == item["sha256"], path
-            source_arguments.extend(["--workflow-source", f"{item['reference']}={path}"])
+    sources, source_arguments = workflow_sources(args.workflow_sources)
     args.output.mkdir(exist_ok=False)
     dataset_manifest = args.dataset / ("snapshots.jsonl" if args.cohort == "sample" else "positives.jsonl")
     records = [json.loads(line) for line in dataset_manifest.read_text().splitlines()]

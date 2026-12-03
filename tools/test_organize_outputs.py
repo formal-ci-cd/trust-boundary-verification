@@ -38,7 +38,7 @@ class OutputViewTests(unittest.TestCase):
                 (root / name).mkdir()
             group = root / VIEW / '01_最新結果'
             group.mkdir(parents=True)
-            collision = group / '追加実装の検証（回収未完）'
+            collision = group / '追加実装の検証（基準版）'
             collision.write_text('user file')
             with self.assertRaises(ValueError):
                 organize(root)

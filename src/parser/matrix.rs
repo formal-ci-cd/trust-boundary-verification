@@ -48,6 +48,12 @@ pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, 
             let output = workflow["jobs"][owner]["outputs"][key]
                 .as_str()
                 .ok_or("matrixを生成するjob outputがありません")?;
+            if let Some(json) = expression::literal_template(output) {
+                return Ok(vec![(
+                    serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?,
+                    vec![(argument.into(), json)],
+                )]);
+            }
             let (step, slot) = crate::expression::step_output_template(output)
                 .ok_or("matrix生成outputは直接のstep output参照のみ対応します")?;
             let producer = workflow["jobs"][owner]["steps"]

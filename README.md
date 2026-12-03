@@ -4,6 +4,7 @@ PR由来のArtifact／Cacheを，write権限を持つjobが取得・利用する
 Rustで有限状態モデルを生成し，NuSMVで探索します．入力workflowは実行しません．
 
 **研究の現状と次の課題は，[docs/README.md](docs/README.md)にまとめています．**
+評価結果は[outputs/00_確認用](outputs/00_確認用/)から開けます．
 
 | 確認したいこと | 資料 |
 | --- | --- |

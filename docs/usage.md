@@ -59,6 +59,13 @@ docker compose run --rm --no-deps dev cargo clippy --locked --offline --all-targ
 Mac向けcomposeのメモリ上限を，Xeon評価の条件として流用しません．
 XeonでWeb画面を起動した場合は，Macで`ssh -N -L 8765:127.0.0.1:8765 iisec@iisec-xeon`を使います．
 
+## 結果の探し方
+
+[outputs/00_確認用](../outputs/00_確認用/)に，最新結果・入力・実験証拠・過去の試行をまとめています．
+分類は原本への相対リンクです．入力・モデル・ログと，既存スクリプトの保存先は移動しません．
+`python3 tools/organize_outputs.py`で更新し，`--check`を付けると変更せずに点検します．
+新しい保存先は「未分類」に現れます．結果の真偽や，安全・危険を自動で分類する機能ではありません．
+
 ## 旧資料の確認
 
 ```sh

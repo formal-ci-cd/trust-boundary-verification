@@ -44,7 +44,9 @@ pub enum Operation {
     Checkout,
     Upload {
         name: String,
-        path: String,
+        /// 解決済みの検索 pattern 列。指定順を保ち，先頭 `!` は除外を表す。
+        /// 1 回の upload は pattern 数にかかわらず 1 つの Artifact とする。
+        paths: Vec<String>,
         include_hidden_files: bool,
         if_no_files_found: String,
         overwrite: bool,

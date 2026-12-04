@@ -4,7 +4,7 @@
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
 mod matrix;
 mod reusable;
-use crate::{expansion, expression, ir::*, shell as structured};
+use crate::{artifact_path, expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
@@ -307,8 +307,21 @@ fn operation(
         return vec![Operation::Unsupported { action: reference }];
     }
     // with.pathをモデル内のpathへ変換し，動的pathや対象外rootを検出する．
+    // uploadだけは pattern 列（複数 path・glob・除外）として扱い，其它は単一静的 path の規則のまま．
     // matrix参照は job 展開時の expansion::value が with.path まで書き換えているため，
-    // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path が弾き診断を出す。
+    // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path と artifact_path が弾き診断を出す。
+    // upload は with.path を pattern 列として扱い，複数 path・glob・除外を通す．
+    // 対応できない指定は空列として root 決定を失敗させ，診断だけを残す（推測で補わない）．
+    let upload_entries = artifact_path::entries(&with["path"]);
+    let upload_paths: Vec<String> = if name == "actions/upload-artifact" {
+        upload_entries
+            .iter()
+            .map(|entry| artifact_path::resolve(entry))
+            .collect::<Option<Vec<String>>>()
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     let mut raw_path = text(&with["path"]);
     // Cache Actionの~/はrunnerのhomeを表し，checkout先へは重ねない．
     if name.starts_with("actions/cache") {
@@ -318,18 +331,48 @@ fn operation(
     }
     let default_path =
         with["path"].is_null() || with["path"].as_str().is_some_and(|p| p.trim().is_empty());
-    let path = if name == "actions/download-artifact" && default_path {
+    let path = if name == "actions/upload-artifact" {
+        // 検索 root は include だけから決める．除外は artifact の配置を変えない．
+        artifact_path::artifact_root(&upload_paths)
+    } else if name == "actions/download-artifact" && default_path {
         // download-artifactのpath省略・空文字はGITHUB_WORKSPACEへの展開を表す．
         Some("/workspace".into())
     } else {
         workspace_path(&raw_path)
     };
     if name != "actions/checkout" && path.is_none() {
-        input.diagnostic(
-            "workspace-path",
-            source,
-            "単一の静的workspace/temp/home pathのみ対応する",
-        );
+        if name == "actions/upload-artifact" {
+            // どの指定を解決できなかったか を残し，単一 path 規則の診断と混同しない．
+            let unresolved = upload_entries
+                .iter()
+                .find(|entry| artifact_path::resolve(entry).is_none());
+            let detail = match unresolved {
+                Some(entry) => format!(
+                    "解決できない指定 {entry}（動的 path・~・対応未確認の glob syntax・root 外）"
+                ),
+                None if upload_entries.is_empty() => {
+                    "path 指定が無いため検索 root を決められない".to_string()
+                }
+                None if upload_entries
+                    .iter()
+                    .all(|entry| artifact_path::is_excluded(entry)) =>
+                {
+                    "除外指定だけでは検索 root を決められない".to_string()
+                }
+                None => "解決できる検索 root が作れない".to_string(),
+            };
+            input.diagnostic(
+                "workspace-path",
+                source,
+                &format!("upload path を解決できない: {detail}"),
+            );
+        } else {
+            input.diagnostic(
+                "workspace-path",
+                source,
+                "単一の静的workspace/temp/home pathのみ対応する",
+            );
+        }
         return vec![Operation::Unsupported { action: reference }];
     }
     let path = path.unwrap_or_default();
@@ -434,7 +477,7 @@ fn operation(
             }
             vec![Operation::Upload {
                 name: artifact_name,
-                path,
+                paths: upload_paths,
                 include_hidden_files: artifact_boolean(&with["include-hidden-files"], false)
                     .unwrap(),
                 if_no_files_found: mode,

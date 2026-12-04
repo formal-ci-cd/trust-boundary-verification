@@ -164,6 +164,8 @@ impl Compiler {
                     step,
                     name: sig.name.clone(),
                     path: path.clone(),
+                    // 飽和代表は Cache なので，検索 pattern も単一 path を 1 件として揃える．
+                    patterns: vec![path.clone()],
                     cache: true,
                     version: sig.version.clone(),
                     post: false,

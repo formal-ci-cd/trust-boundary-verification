@@ -38,7 +38,7 @@ trueなら同モデル内で不達です．未対応・不完全な候補・探�
 | --- | --- |
 | 実行制御 | 対応イベント，needs，if，失敗・skip・取消，matrixのfail-fast／max-parallel，対応するworkflow_run起動条件を扱います |
 | 値と呼出し | 静的env，Boolean入力，有限JSONのmatrix，対応する再利用workflow，GITHUB_OUTPUT／GITHUB_ENVを扱います |
-| Artifact | 原本確認済みの参照について，単一静的ファイル／領域，名前指定の同run・対応上流run取得，保存時の内容・由来，同名置換を扱います |
+| Artifact | 原本確認済みの参照について，単一静的ファイル／領域，複数path・glob（`*` `**` `?` `[..]`，行頭`!`の反転による除外，末尾`/`はdirectory限定），名前指定の同run・対応上流run取得，保存時の内容・由来・member配置（検索rootはincludeだけから決める共通祖先），同名置換を扱います |
 | Cache | scope・key・version・検索順位・保存順，hit／miss，lookup-only，終了時保存を扱います．setup-nodeのnpm Cacheは明示した外部値に条件付けます |
 | 内容・由来 | 閉じた契約のファイル操作，読取り，digest比較，値と制御への依存を追います．未知コードの「読み得る」は実読取りと区別します |
 
@@ -65,7 +65,10 @@ status関数，matrix producer，未確定の断片等へ，この事前評価�
 
 ## 未対応と近似
 
-複数パス・glob，全件／pattern／artifact-ids取得，任意repository，入力外の在庫等には未対応が残ります．
+全件／pattern／artifact-ids取得，任意repository，入力外の在庫等には未対応が残ります．
+upload pathでは`{a,b}`・`+`・`\`・`~`・context式・workspace/temp/home外を解決せず，診断だけ残します．
+glob選択はモデル内の有限な追跡fileだけを照合するため，未知処理が作る領域では候補に揃った一致を断定しません．
+選択規則は固定版@actions/glob 0.6.1の原本に合わせますが，Windowsの大文字小文字，symbolic linkの追跡，`**`の直前pathがregular fileの扱いは再現しません．
 一般の式・動的path・任意スクリプトのmatrix生成，Composite Action内部，外部認証情報は網羅しません．
 有限run数の外側，実サービスの期限・削除・競合，Shell途中の取消も完全には再現しません．
 有限候補の不足による見落としと，未知効果の近似による架空の反例の両方があり得ます．

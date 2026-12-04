@@ -2,6 +2,7 @@
 //! 元fileの既知在庫と未知regionを区別し，静的fileを別名のmemberとして復元しない．
 use super::{Compiler, MemberSnapshot};
 use crate::{
+    artifact_path,
     ir::Operation,
     smv::{and, atom, or},
 };
@@ -32,8 +33,12 @@ impl Compiler {
         regular.extend(self.program_regular_files());
         for obj in self.objects.clone() {
             let mut members = Vec::new();
-            if regular.contains(&(obj.job, obj.path.clone())) {
-                // Artifactの単一fileでは親directoryを外し，basenameだけを格納する．
+            // 検索 root 自身が既知 file で，pattern も root を選ぶ場合だけ単一 member とする．
+            // Cache は領域全体を 1 つの member（relative が空）とし，Artifact の単一 file 指定は
+            // basename を入れる（search.ts が単一 file の root を親 directory にする規則）．
+            // glob や複数 path では root が選ばれないので，下の member 列挙へ回る．
+            let selects_root = artifact_path::selects(&obj.patterns, &obj.path).unwrap_or(true);
+            if selects_root && regular.contains(&(obj.job, obj.path.clone())) {
                 let relative = if obj.cache {
                     String::new()
                 } else {
@@ -50,7 +55,8 @@ impl Compiler {
             } else {
                 for (path, symbol) in self.object_files(&obj) {
                     if path != obj.path && regular.contains(&(obj.job, path.clone())) {
-                        members.push((path[obj.path.len() + 1..].to_string(), Some(symbol)));
+                        // member 名は検索 root からの相対パス。複数 path では共通祖先が root になる。
+                        members.push((artifact_path::relative_to(&path, &obj.path), Some(symbol)));
                     }
                 }
             }
@@ -100,7 +106,21 @@ impl Compiler {
                     if members.iter().any(|(existing, _)| existing == &name) {
                         continue;
                     }
+                    // 未知領域の candidate 名も pattern で絞り，除外指定を無視しない．
+                    let candidate = artifact_path::join(&obj.path, &name);
+                    if !artifact_path::selects(&obj.patterns, &candidate).unwrap_or(true) {
+                        continue;
+                    }
                     members.push((name, None));
+                }
+                // 候補に揃った一致の有無は示せないので，有限候補だけで照合した事実を診断に残す．
+                if !obj.cache && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p)) {
+                    let source = self.input.jobs[obj.job].steps[obj.step].source.clone();
+                    self.input.diagnostic(
+                        "artifact-path-region",
+                        &source,
+                        "upload の glob 選択は有限候補のみ照合する．未知処理が作る member について候補外の一致・不一致は断定しない",
+                    );
                 }
             }
             for (relative, source_file) in members {

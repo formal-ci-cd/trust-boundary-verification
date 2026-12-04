@@ -6,7 +6,7 @@ mod programs;
 mod saturation;
 mod snapshots;
 use crate::{
-    cache,
+    artifact_path, cache,
     expression::{self, Expr},
     filters,
     ir::*,
@@ -36,7 +36,11 @@ pub struct SharedObject {
     pub job: usize,
     pub step: usize,
     pub name: String,
+    /// 検索 root．単一 file 指定ではその file，単一 directory では directory，
+    /// 複数 path・glob では include だけから決めた共通祖先である（除外は root を変えない）．
     pub path: String,
+    /// 選択に使う pattern 列．指定順を保ち，先頭 `!` は除外を表す．Cache は単一 path を1件として保持する．
+    pub patterns: Vec<String>,
     pub cache: bool,
     // 明示versionの同値性ラベル．Noneでは有限同値類を探索する．
     pub version: Option<String>,
@@ -929,10 +933,13 @@ impl Compiler {
                             self.file(j, from);
                             self.file(j, to);
                         }
-                        Operation::Upload { name, path, .. } => {
-                            self.file(j, path);
+                        Operation::Upload { name, paths, .. } => {
+                            // 検索 root を宣言する．pattern 列は object 側が保ち，1 回の upload は 1 つの object とする．
+                            let root = artifact_path::artifact_root(paths)
+                                .expect("parser が解決した upload root");
+                            self.file(j, &root);
                             for (name, _) in self.save_selectors(j, s, name) {
-                                self.object(j, s, &name, path, false, None, false);
+                                self.object(j, s, &name, &root, paths, false, None, false);
                             }
                         }
                         Operation::Download { path, .. } => {
@@ -963,7 +970,17 @@ impl Compiler {
                                     self.save_selectors(j, s, key)
                                 };
                                 for (key, _) in keys {
-                                    self.object(j, s, &key, path, true, version.clone(), *restore);
+                                    // Cache の検索領域は単一 path なので，pattern も同じ path を 1 件として保持する．
+                                    self.object(
+                                        j,
+                                        s,
+                                        &key,
+                                        path,
+                                        std::slice::from_ref(path),
+                                        true,
+                                        version.clone(),
+                                        *restore,
+                                    );
                                 }
                             }
                         }
@@ -1076,6 +1093,7 @@ impl Compiler {
         s: usize,
         name: &str,
         path: &str,
+        patterns: &[String],
         cache: bool,
         version: Option<String>,
         post: bool,
@@ -1114,6 +1132,7 @@ impl Compiler {
             step: s,
             name: name.into(),
             path: path.into(),
+            patterns: patterns.to_vec(),
             cache,
             version,
             post,
@@ -1983,9 +2002,9 @@ impl Compiler {
         self.files
             .iter()
             // 保存元または復元先の領域に含まれる，同じjobの追跡fileだけを選ぶ．
-            .filter(|((owner, p), _)| {
-                *owner == j && (*p == path || p.starts_with(&format!("{path}/")))
-            })
+            // workspace と runner.temp を混ぜると検索 root が "/" になるので，
+            // prefix を素朴に連結すると "//" を作って全 file をこぼす（is_within が吸収する）．
+            .filter(|((owner, p), _)| *owner == j && artifact_path::is_within(p, path))
             .map(|((_, p), n)| (p.clone(), n.clone()))
             .collect()
     }
@@ -2227,6 +2246,24 @@ impl Compiler {
     }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
         let files = self.files_under(obj.job, &obj.path);
+        // upload は include / exclude pattern で member を選ぶ．Cache は単一 path を 1 件の
+        // pattern として保持するので，従来と同じ「検索領域配下すべて」になる．
+        // 判定できない syntax は候補を絞らない側（安全側）へ置き，parser 側の診断に任せる．
+        // glob 指定では，検索 root そのものの entry を「候補に挙がらない file があり得る領域」
+        // として残す。未知コードが root 配下を作る場合、保存の成否（if-no-files-found）は
+        // 既知 member だけでは決められない。member 列挙側は root を member にしないので、
+        // 配置は変わらない。
+        let region = obj
+            .patterns
+            .iter()
+            .any(|pattern| artifact_path::has_wildcard(pattern));
+        let files: Vec<(String, String)> = files
+            .into_iter()
+            .filter(|(path, _)| {
+                (region && path == &obj.path)
+                    || artifact_path::selects(&obj.patterns, path).unwrap_or(true)
+            })
+            .collect();
         if obj.cache || obj.include_hidden_files {
             return files;
         }
@@ -2471,7 +2508,7 @@ impl Compiler {
             }
             Operation::Upload {
                 name,
-                path: _,
+                paths: _,
                 overwrite,
                 ..
             } => {
@@ -3123,7 +3160,7 @@ impl Compiler {
                         }
                         Operation::Upload {
                             name,
-                            path: _,
+                            paths: _,
                             if_no_files_found,
                             overwrite,
                             ..

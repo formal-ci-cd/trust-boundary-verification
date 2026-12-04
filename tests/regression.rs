@@ -3440,6 +3440,11 @@ mod saturation {
     fn saturation_default_off_is_byte_identical_to_pre_saturation_head() {
         // digestは HEAD 1db682a（--saturation 導入前）のコンパイラ実測出力から採った。
         // 現状のデフォルト（saturation=false）出力が SMV・map.json 双方で同一であること。
+        // 2026-12-04: upload の path を順序付き pattern 列へ変えたので、map.json の digest だけ
+        // 更新した。SMV は 3 ケースとも変更前と byte 同一、map.json の差分は IR の
+        // Operation::Upload が path → paths になったことと、object へ patterns を追記したことの
+        // 2 点だけ（実行条件・member・診断は不変）。差分原本は
+        // outputs/upload-path-sets-2026-12-04/evidence/ に保存した。
         let corpus = PathBuf::from(
             "benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml",
         );
@@ -3450,17 +3455,17 @@ mod saturation {
                     fixture_yaml("a16-w-consume.yml"),
                 ],
                 "1b37cb4c7426230aac0ba6c2fa875d751ac27f5d69f7ee7230ba67bf1ae9f21d",
-                "e01b87671a5c4fce6190ab11c2f84497abb6fd389c94182515cf9e93aefb12a3",
+                "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
             ),
             (
                 vec![fixture_yaml("a20-combined.yml")],
                 "43b755f0c20a1299e094c5719bb5f009197a5dd93d963755c5c6492e1ce736c5",
-                "d1105d3eace76ef0cf5e29f896805f75b257f740cb1dcd829a8ae6586d589071",
+                "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
             ),
             (
                 vec![corpus],
                 "188f74eaa340119e7ccb734539f491bb0926359fa0d5f4ba57156c6c5dca39b6",
-                "e4ed0bbdfe5dd91d06a1779047ebd6fc2611ec6eee43c2a855570fdddcadd67f",
+                "bdfbdec7c7bf0222936758e46cd971397f025cd71d5d330fe69a00ce9cccd4f4",
             ),
         ];
         for (inputs, smv_digest, map_digest) in cases {
@@ -4359,4 +4364,373 @@ fn mixed_env_template_keeps_the_event_value() {
             workflow_smv::smv::atom("release-push")
         )
     ));
+}
+
+// ===== Artifact upload の複数 path・glob・除外と，成果物内の相対配置 =====
+// ここでは実 workflow を実行しない。YAMLから作った有限候補だけを照合して，
+// member 集合（保存される file とその配置）と到達性を対で検査する。
+
+/// `dist/**` を upload する producer。exclude は path block の 1 行として差し込む。
+fn glob_producer(exclude: &str) -> String {
+    format!(
+        "      - run: |\n          set -eu\n          mkdir -p dist/generated\n          echo app > dist/app.js\n          echo gen > dist/generated/generated.js\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: |\n            dist/**\n{exclude}"
+    )
+}
+
+#[test]
+fn glob_exclusion_changes_member_set_while_stage_flags_agree() {
+    // 単一変更は除外指定だけ。保存・取得の成否（段階集計）は同じだが，
+    // generated.js が member かどうかはモデルで違っていなければならない。
+    let mut results = Vec::new();
+    for (exclude, included) in [("", true), ("            !dist/generated/**\n", false)] {
+        let f = Fixture::new();
+        let paths = literal_pair(
+            &f,
+            &glob_producer(exclude),
+            "      - run: cat got/generated/generated.js\n",
+        );
+        let (c, r) = f.check(&paths, auto_success());
+        let members: Vec<String> = c
+            .manifest
+            .members
+            .iter()
+            .map(|m| m.relative_path.clone())
+            .collect();
+        assert_eq!(
+            c.manifest.objects.len(),
+            1,
+            "1 回の upload は 1 つの Artifact"
+        );
+        assert!(members.contains(&"app.js".to_string()), "{members:?}");
+        assert_eq!(
+            members.contains(&"generated/generated.js".to_string()),
+            included,
+            "{members:?}"
+        );
+        // app.js は両者で復元されるので，transfer 自体は成立する（除外で保存自体が消えない）。
+        assert!(
+            !property(&r, "transfer"),
+            "保存と取得は両者で到達可能: {members:?}"
+        );
+        results.push((members, property(&r, "privileged_untrusted_use"), c.smv));
+    }
+    // 除外の有無で untrusted な内容利用の到達性が反転し，モデル自体も違う。
+    assert!(!results[0].1, "除外なしは generated.js の利用が到達可能");
+    assert!(results[1].1, "除外後は到達不能");
+    assert_ne!(results[0].2, results[1].2);
+}
+
+#[test]
+fn multiple_upload_paths_keep_one_artifact_relative_to_the_common_ancestor() {
+    let f = Fixture::new();
+    let p = f.put(
+        "multi.yml",
+        r#"
+on: pull_request
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -eu
+          mkdir -p dist/bin tools/out
+          echo app > dist/bin/app
+          echo file > tools/out/file
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x
+          path: |
+            dist/bin/
+            tools/out/file
+"#,
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    // 2 つの検索 path でも Artifact は 1 つ。root は共通祖先で，配置はそこから相対になる。
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert_eq!(c.manifest.objects[0].path, "/workspace");
+    let mut members: Vec<&str> = c
+        .manifest
+        .members
+        .iter()
+        .map(|m| m.relative_path.as_str())
+        .collect();
+    members.sort_unstable();
+    assert_eq!(members, ["dist/bin/app", "tools/out/file"]);
+}
+
+#[test]
+fn overlapping_upload_paths_do_not_duplicate_members_and_keep_directory_layout() {
+    let f = Fixture::new();
+    let p = f.put(
+        "overlap.yml",
+        r#"
+on: pull_request
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -eu
+          mkdir -p dist/nested
+          echo a > dist/a
+          echo b > dist/nested/b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x
+          path: |
+            dist
+            dist/nested
+"#,
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    // 重複する指定でも member は 1 度ずつ。単一 directory 指定では root を外した相対名になる。
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert_eq!(c.manifest.objects[0].path, "/workspace/dist");
+    let mut members: Vec<&str> = c
+        .manifest
+        .members
+        .iter()
+        .map(|m| m.relative_path.as_str())
+        .collect();
+    members.sort_unstable();
+    assert_eq!(members, ["a", "nested/b"]);
+}
+
+#[test]
+fn glob_upload_still_honours_include_hidden_files() {
+    for (include, listed) in [(false, false), (true, true)] {
+        let f = Fixture::new();
+        let p = f.put(
+            "hidden.yml",
+            &format!(
+                r#"
+on: pull_request
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -eu
+          mkdir -p dist
+          echo app > dist/app.js
+          echo secret > dist/.secret
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x
+          path: dist/**
+          include-hidden-files: {include}
+"#
+            ),
+        );
+        let c = compiler::compile(
+            parser::parse_workflows(&[p]).unwrap(),
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let members: Vec<&str> = c
+            .manifest
+            .members
+            .iter()
+            .map(|m| m.relative_path.as_str())
+            .collect();
+        assert!(members.contains(&"app.js"), "{members:?}");
+        assert_eq!(members.contains(&".secret"), listed, "{members:?}");
+    }
+}
+
+#[test]
+fn zero_match_glob_upload_only_fails_in_error_mode() {
+    for (mode, success) in [("warn", true), ("ignore", true), ("error", false)] {
+        let f = Fixture::new();
+        let p = f.put(
+            "zero.yml",
+            &format!(
+                "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          path: absent/**\n          if-no-files-found: {mode}\n"
+            ),
+        );
+        let mut c = compiler::compile(
+            parser::parse_workflows(&[p]).unwrap(),
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        c.smv
+            .push_str("\nCTLSPEC NAME reached := AG !(outcome_j0_s0 = v73756363657373);\n");
+        let model = f.put("check.smv", &c.smv);
+        let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        // 0件のとき保存は成立しない。error だけ step 失敗になり，warn/ignore は成功し得る。
+        assert_eq!(property(&r, "(outcome_j0_s0 = v73756363657373)"), !success);
+        assert!(
+            property(&r, "transfer"),
+            "{mode} で0件の保存は transfer を作らない"
+        );
+    }
+}
+
+#[test]
+fn open_region_glob_keeps_diagnostic_and_does_not_claim_absence() {
+    // 未知プログラムが dist/ を作る領域では，候補に揃った一致を「無し」と断定しない。
+    let f = Fixture::new();
+    let paths = literal_pair(
+        &f,
+        "      - run: python build.py\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: dist/**\n",
+        "      - run: cat got/generated/generated.js\n",
+    );
+    let (c, r) = f.check(&paths, auto_success());
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "artifact-path-region"),
+        "{:?}",
+        c.manifest.ir.diagnostics
+    );
+    // 候補 member として存在を選び得るので，利用は到達可能のまま残る。
+    assert!(
+        !property(&r, "privileged_untrusted_use"),
+        "objects={:?} members={:?}",
+        c.manifest
+            .objects
+            .iter()
+            .map(|o| (&o.name, &o.path))
+            .collect::<Vec<_>>(),
+        c.manifest
+            .members
+            .iter()
+            .map(|m| (&m.relative_path, m.source_file.is_some()))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn unsupported_upload_path_specifications_keep_diagnostics() {
+    for path in [
+        "dist/{a,b}/**",
+        "${{ env.DIST }}/**",
+        "~/new/**",
+        "!dist/**",
+    ] {
+        let f = Fixture::new();
+        let p = f.put(
+            "bad.yml",
+            &format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          name: x\n          path: '{path}'\n"),
+        );
+        let parsed = parser::parse_workflows(&[p]).unwrap();
+        assert!(
+            parsed
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "workspace-path" && d.message.contains("upload path")),
+            "{path}: {:?}",
+            parsed.diagnostics
+        );
+    }
+}
+
+// 以下4件は Codex review (outputs/upload-path-sets-2026-12-04/codex-review.json) の
+// upload_path_review_probes.rs を恒久的な回帰テストへ取り込んだもの。名前は probe と対応させる。
+
+/// 1 workflow を model へ変換して member 在庫を取り出す（review の probe と同じ組み立て）。
+fn upload_members(label: &str, steps: &str) -> Vec<(String, bool)> {
+    let f = Fixture::new();
+    let p = f.put(
+        &format!("{label}.yml"),
+        &format!(
+            "on: pull_request\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n{steps}"
+        ),
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    c.manifest
+        .members
+        .iter()
+        .map(|m| (m.relative_path.clone(), m.source_file.is_some()))
+        .collect::<Vec<_>>()
+}
+
+#[test]
+fn wildcard_matched_directory_includes_its_file_descendants() {
+    // P1-1: `dist/*` が directory `dist/sub` を選ぶなら、その子の file も member になる。
+    // @actions/glob 0.6.1 の internal-globber.js L75-83 が末尾 `**` を implicit に足す。
+    let members = upload_members(
+        "implicit-descendants",
+        "      - run: echo payload > dist/sub/a.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: dist/*\n",
+    );
+    assert!(
+        members
+            .iter()
+            .any(|(name, known)| name == "sub/a.txt" && *known),
+        "既知 file sub/a.txt が member に無い: {members:?}"
+    );
+}
+
+#[test]
+fn trailing_slash_does_not_select_a_regular_file() {
+    // P1-2: 末尾 `/` は directory 限定。regular file `dist` は選ばれない
+    // （internal-pattern.js L42-46 で保存し L90-91 で Directory しか返さない）。
+    let members = upload_members(
+        "trailing-slash",
+        "      - run: echo payload > dist\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: dist/\n",
+    );
+    assert!(
+        !members.iter().any(|(name, known)| name == "dist" && *known),
+        "directory 限定の pattern が既知 regular file を member にした: {members:?}"
+    );
+}
+
+#[test]
+fn cross_root_upload_preserves_both_known_members() {
+    // P1-3: workspace と runner.temp を混ぜると検索 root が "/"。
+    // 既知 file 2 件とも "/" からの相対 member として残す。
+    let members = upload_members(
+        "cross-root",
+        "      - run: echo a > /workspace/a.txt\n      - run: echo b > /tmp/runner/b.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: |\n            a.txt\n            ${{ runner.temp }}/b.txt\n",
+    );
+    for name in ["workspace/a.txt", "tmp/runner/b.txt"] {
+        assert!(
+            members
+                .iter()
+                .any(|(member, known)| member == name && *known),
+            "既知 file {name} が member に無い: {members:?}"
+        );
+    }
+}
+
+#[test]
+fn double_leading_negation_reincludes_an_excluded_subtree() {
+    // P1-4: 3 行目の `!!` は除外の打ち消し。公式は行頭 `!` を反転回数で数える
+    // （internal-pattern.js L34-37）ので、secret 配下は再包含される。
+    let members = upload_members(
+        "double-negation",
+        "      - run: echo a > dist/secret/a.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: result\n          path: |\n            dist/**\n            !dist/secret/**\n            !!dist/secret/**\n",
+    );
+    assert!(
+        members
+            .iter()
+            .any(|(name, known)| name == "secret/a.txt" && *known),
+        "二重否定で再包含された file が member に無い: {members:?}"
+    );
 }

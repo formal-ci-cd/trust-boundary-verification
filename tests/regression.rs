@@ -10,6 +10,10 @@ use workflow_smv::{
     ir::{Restrictions, RunRestriction},
     parser, verification,
 };
+#[path = "regression/cache_inventory_cases.rs"]
+mod cache_inventory_cases;
+#[path = "regression/codex_inventory_probes.rs"]
+mod codex_inventory_probes;
 #[path = "regression/input_matrix_cases.rs"]
 mod input_matrix_cases;
 #[path = "regression/literal_output_cases.rs"]
@@ -3509,7 +3513,10 @@ mod saturation {
             .collect();
         assert_eq!(reps.len(), 1);
         assert_eq!(reps[0].name, "build-x");
-        assert_eq!((reps[0].job, reps[0].step, reps[0].post), (0, 1, false));
+        assert_eq!(
+            (reps[0].job, reps[0].step, reps[0].post),
+            (Some(0), Some(1), false)
+        );
         // C1′: id 初期 TRUE（初期在庫），version DEFINE は宣言操作 (j0,s1) の記号へ字面同一。
         assert!(c.smv.contains("init(object_1) := TRUE;"));
         assert!(c.smv.contains("object_1_version := version_j0_s1;"));
@@ -3565,7 +3572,10 @@ mod saturation {
         assert_eq!(reps.len(), 1);
         // C2′: 同一 run（宣言 run 0），配置先 restore 手順 (0,1) より前 step，post=false。
         assert_eq!(reps[0].name, "build-c");
-        assert_eq!((reps[0].job, reps[0].step, reps[0].post), (0, 0, false));
+        assert_eq!(
+            (reps[0].job, reps[0].step, reps[0].post),
+            (Some(0), Some(0), false)
+        );
         assert!(c.smv.contains("init(object_1) := TRUE;"));
         assert!(c.smv.contains("object_1_version := version_j0_s1;"));
         // C4(a): 代表へ armed 配線は生えない。
@@ -3613,9 +3623,9 @@ mod saturation {
             .iter()
             .map(|o| {
                 (
-                    sat.manifest.ir.jobs[o.job].run,
+                    sat.manifest.ir.jobs[o.job.unwrap()].run,
                     o.name.clone(),
-                    format!("version_j{}_s{}", o.job, o.step),
+                    format!("version_j{}_s{}", o.job.unwrap(), o.step.unwrap()),
                 )
             })
             .collect();

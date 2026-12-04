@@ -40,22 +40,29 @@ impl Compiler {
         // の静的解決済み key のみ．Artifact 保存（2068）は衝突ゲートを持たないので対象外（A.19 末尾）．
         let mut signatures: Vec<Signature> = Vec::new();
         let mut seen = BTreeSet::new();
-        for obj in self.objects.iter().filter(|o| o.cache && !o.saturation_rep) {
-            let version_symbol = format!("version_j{}_s{}", obj.job, obj.step);
+        // 初期 remote Cache 在庫は宣言 cache 保存操作でないので SaveSig(W) へ入れない。
+        // saturation と非空在庫の併用は compile 入口で拒否するため、ここは空集合になる。
+        for obj in self
+            .objects
+            .iter()
+            .filter(|o| o.cache && !o.saturation_rep && !o.initial)
+        {
+            let owner = obj.job.expect("宣言 cache 保存 object は job を持つ");
+            let version_symbol = format!("version_j{}_s{}", owner, obj.step.expect("同上"));
             if !seen.insert((
-                self.input.jobs[obj.job].run,
+                self.input.jobs[owner].run,
                 obj.name.clone(),
                 version_symbol.clone(),
             )) {
                 continue;
             }
             signatures.push(Signature {
-                run: self.input.jobs[obj.job].run,
+                run: self.input.jobs[owner].run,
                 name: obj.name.clone(),
                 version_symbol,
                 version: obj.version.clone(),
-                job: obj.job,
-                step: obj.step,
+                job: owner,
+                step: obj.step.expect("宣言 cache 保存 object は step を持つ"),
             });
         }
         // restore 点 pt: restore 手順を宣言する Cache 操作（combined の restore 手順を含む）．
@@ -154,14 +161,16 @@ impl Compiler {
                         presence,
                         origin,
                         source_file: None,
+                        initial: false,
+                        contents: Vec::new(),
                     });
                 }
                 // C4: cache_save_count（1807–1814相当）と post hook フィルタ（2418–2420相当）の
                 // 対象にしない．save 呼び出しの配線は行わない．
                 self.objects.push(SharedObject {
                     id,
-                    job,
-                    step,
+                    job: Some(job),
+                    step: Some(step),
                     name: sig.name.clone(),
                     path: path.clone(),
                     // 飽和代表は Cache なので，検索 pattern も単一 path を 1 件として揃える．
@@ -171,6 +180,8 @@ impl Compiler {
                     post: false,
                     include_hidden_files: false,
                     saturation_rep: true,
+                    initial: false,
+                    inventory_id: None,
                 });
                 registered += 1;
             }

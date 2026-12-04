@@ -210,6 +210,9 @@ impl Compiler {
             }
             self.scalars.extend(f.contents.clone());
         }
+        // 初期 remote Cache 在庫の内容候補も同じ有限 domain で扱う。trim・digest の像を閉じる前に
+        // 加えないと、復元 file 側が在庫の値を参照できない。
+        self.prepare_inventory_scalars()?;
         // trimとdigestの像を先に宣言し，後で生成するcaseの列挙値を閉じる．
         let originals = self.scalars.clone();
         for s in &originals {
@@ -357,15 +360,20 @@ impl Compiler {
                 if suffix == "digest" && !self.track_digests {
                     continue;
                 }
+                // 宣言 object の保存 snapshot は空文字から始め、保存時に source file 側へ写す。
+                // 初期 remote Cache 在庫は初期状態から入力候補のいずれかを取るので、空文字へ
+                // 固定しない（候補は prepare_initial_member_states の INIT 制約で絞る）。
+                let initial = if m.initial { None } else { Some(atom("")) };
                 self.ts.declare(
                     &format!("{}_{suffix}", m.presence),
                     "VAR",
                     &self.scalar_domain(),
-                    Some(&atom("")),
+                    initial.as_deref(),
                     &m.object,
                 );
             }
         }
+        self.prepare_initial_member_states();
     }
     // IVARは遷移ごとの候補であり，選んだ値をfile VARへ保存してから繰り返し参照する．
     fn choice(&mut self, prefix: &str, values: &BTreeSet<String>) -> String {
@@ -385,7 +393,8 @@ impl Compiler {
         name
     }
     // 既知byte列はSHA256を計算し，otherのdigestだけを明示された未知候補へ残す．
-    fn digest_expr(&self, value: &str, unknown: &str) -> String {
+    // 初期 remote Cache 在庫の member も、初期状態で選んだ内容と対応する digest を結ぶために使う。
+    pub(super) fn digest_expr(&self, value: &str, unknown: &str) -> String {
         let mut s = String::from("case ");
         for text in &self.scalars {
             if text != OTHER {

@@ -219,7 +219,7 @@ fn setup_prefix_hit_output_and_post_save_differ_from_combined_cache_output() {
                 .manifest
                 .objects
                 .iter()
-                .find(|o| o.job == load && o.step == 0)
+                .find(|o| o.job == Some(load) && o.step == Some(0))
                 .unwrap()
                 .id;
             let target = f.put(

@@ -242,6 +242,58 @@ pub struct Restrictions {
     pub trace_uses: bool,
     #[serde(default)]
     pub files: Vec<FileRestriction>,
+    #[serde(default)]
+    /// 実行開始時点で remote に存在する Cache 在庫。既定は空で、その場合は実行内保存だけを候補にする。
+    /// 入力にない在庫の実在は主張しない（`cache_inventory_complete` で網羅性を明示するまで開いている）。
+    pub cache_inventory: Vec<CacheInventoryEntry>,
+    #[serde(default)]
+    /// 供給した在庫が、モデル領域内の初期 Cache 候補全体を網羅する明示前提。
+    /// GitHub の全 cache についての主張ではなく、枚挙・LLM判断・変換の成否からは導かない。
+    pub cache_inventory_complete: bool,
+}
+
+/// 初期 Cache 在庫の scope 指定。`branch` と `run` のどちらか一方だけを指定する。
+/// `run` 参照は scope を表すだけで、その run を在庫の作成者とは扱わない。
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheInventoryScope {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 分岐ラベルの直値。base branch・default branch からの可視性判定も通常の branch として扱う。
+    pub branch: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 入力順の run ID または一意な workflow 名。PR merge ref スコープの在庫を表す。
+    pub run: Option<String>,
+}
+
+/// 初期 Cache 在庫 1 件の archive 内 member。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheInventoryMember {
+    /// 保存 archive からの相対 path。絶対 path と `..` は拒否する。復元先の再配置は行わない。
+    pub relative_path: String,
+    /// 初期状態で 1 度だけ選ぶ内容候補。復元のたびに引き直さない。
+    pub contents: Vec<String>,
+}
+
+/// 実行開始時点で既存の remote Cache 1 件。既定値を作らず、順・由来・網羅性は明示させる。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheInventoryEntry {
+    /// map.json へ残す一意の display id。SMV の記号には使わず、生成済みの安全記号を別に作る。
+    pub id: String,
+    pub scope: CacheInventoryScope,
+    /// 保存時の primary key。動的キーは unresolved のまま残すため、静的文字列だけを許す。
+    pub key: String,
+    /// 保存元・復元先の領域。member path の妥当性検査にだけ使い、Cache 同一性の選別には使わない。
+    pub path: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 検証用のopaqueなversion同値性ラベル。省略時は有限候補として未確定のまま残す。
+    pub version: Option<String>,
+    /// 作成順の相対順位。小さいほど古い。未知順を同じ値で代用せず、入力エラーにする。
+    pub created_order: i64,
+    /// 供給した member 全体の由来を表す明示前提。branch や key から導かず、既定値も作らない。
+    pub untrusted: bool,
+    pub members: Vec<CacheInventoryMember>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

@@ -2,6 +2,7 @@
 //! Python版の呼出しや到達性の事前計算は行わず，未対応範囲をmanifestへ記録する．
 //! 入力はModelInputと部分条件，出力はSMV文字列とmanifestであり，検証プロセスは起動しない．
 //! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
+mod inventory;
 mod programs;
 mod saturation;
 mod snapshots;
@@ -17,6 +18,10 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 const PR_DRAFT: &str = "github.event.pull_request.draft";
+/// version を省略した初期在庫が取り得る、consumer が採用しない同値類のreserved label。
+/// 在庫の version 未明示は「consumer と一致するとは限らない」ことを模型で保つ必要があるため、
+/// 宣言 cache 操作の `version{n}` とは別に、不一致側を表す値を1つ finite domain へ置く。
+const VERSION_UNMATCHED: &str = "version_unmatched";
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ExternalCondition {
@@ -32,9 +37,13 @@ pub struct ExternalCondition {
 #[derive(Debug, Clone, Serialize)]
 pub struct SharedObject {
     pub id: String,
-    // 保存元jobの添字を保持し，nameが同じでも別runのobjectを混ぜない．
-    pub job: usize,
-    pub step: usize,
+    /// 保存元jobの添字。nameが同じでも別runのobjectを混ぜない。
+    /// 実行開始時点の remote 在庫（`initial`）は現行workflowの作成者を持たないので None とし、
+    /// job 0 などの架空の作成者を与えない。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub job: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub step: Option<usize>,
     pub name: String,
     /// 検索 root．単一 file 指定ではその file，単一 directory では directory，
     /// 複数 path・glob では include だけから決めた共通祖先である（除外は root を変えない）．
@@ -51,6 +60,12 @@ pub struct SharedObject {
     // false（宣言 object と OFF 時全 object）のときは field を出力せず、map.json を現状とバイト同一に保つ。
     #[serde(skip_serializing_if = "is_false")]
     pub saturation_rep: bool,
+    // scenario 入力で供給した初期 remote Cache 在庫。保存配線・post hook・保存順の消費を行わない。
+    #[serde(skip_serializing_if = "is_false")]
+    pub initial: bool,
+    // 入力が与えた display id。SMV 記号には使わず、対応表だけに残す。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inventory_id: Option<String>,
 }
 fn is_false(value: &bool) -> bool {
     !*value
@@ -62,6 +77,12 @@ pub struct MemberSnapshot {
     pub presence: String,
     pub origin: String,
     pub source_file: Option<String>,
+    // 初期 remote Cache 在庫から登録した member。宣言 object の保存 snapshot とは初期化規則が違う。
+    #[serde(skip_serializing_if = "is_false")]
+    pub initial: bool,
+    // 初期在庫 member が初期状態で 1 度だけ選ぶ内容候補。
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub contents: Vec<String>,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct UseSite {
@@ -135,6 +156,13 @@ struct Compiler {
     track_digests: bool,
     file_length_checks: BTreeMap<(String, bool), Vec<programs::FileLengthCheck>>,
     content_changes: BTreeMap<String, Vec<String>>,
+    /// 初期 remote Cache 在庫 object の scope 式（object id → DEFINE 名）。
+    /// 宣言 object は所属 run の scope を直接使うので、ここには初期在庫だけが入る。
+    initial_scopes: BTreeMap<String, String>,
+    /// 検査済みの初期 remote Cache 在庫（入力順）。空ならこの module 一式は何もしない。
+    inventory: Vec<inventory::ResolvedInventory>,
+    /// Cache version 同値性の有限 domain 宣言。初期在庫の version 記号も同じ集合を使う。
+    version_domain: String,
 }
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
@@ -194,6 +222,15 @@ fn compile_internal(
             return Err("repository_visibilityはpublic/private/internalを指定してください".into());
         }
     }
+    // 初期 remote Cache 在庫と restore 点飽和モデルの併用は、現行の exact^dec・非到達の主張が
+    // 初期状態を扩大した範囲でも成立することを示していないため、明示的に拒否する（判断 D4）。
+    // どちらかを黙って無効化しない。在庫が空なら従来の飽和挙動をそのまま保つ。
+    if restrictions.saturation && !restrictions.cache_inventory.is_empty() {
+        return Err(
+            "--saturation と非空 cache_inventory の併用は未対応です。飽和モデルの SaveSig と exact^dec は宣言 cache 保存操作から構成されており、初期 remote Cache 在庫を初期状態へ加えた範囲では非上書き・非到達の系が再検証されていない（在庫を空にするか、飽和を無効化してください）"
+                .into(),
+        );
+    }
     crate::setup_cache::lower(&mut input, &restrictions)?;
     // 集計したjob数だけを任意に制限し，stepの上限は独立して検査する．
     if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
@@ -223,6 +260,9 @@ fn compile_internal(
         track_digests: false,
         file_length_checks: BTreeMap::new(),
         content_changes: BTreeMap::new(),
+        initial_scopes: BTreeMap::new(),
+        inventory: vec![],
+        version_domain: String::new(),
     };
     // 先に変数と条件を宣言する．入力矛盾が見つかれば?で生成を中断する．
     c.ts.constants
@@ -282,7 +322,15 @@ fn compile_internal(
         coverage: vec![
             "最初のworkflowは宣言triggerに整合する実行が開始済みであり，paths/paths-ignoreの起動判定は既に満たされたと仮定する".into(),
             "入力workflowごとに有限な1 runだけを含める．concurrencyは入力run間の非競合を確認し，競合候補がある場合は診断する．外部の同時runは含めない".into(),
-            "入力した有限runが保存する公式Artifact/Cacheだけを対象とし，既存のremote objectは含めない".into(),
+            // 初期在庫を供給したときは「実行内保存のみ」という記述を続けて remote 在庫が無いと読ませない。
+            if c.restrictions.cache_inventory.is_empty() {
+                "入力した有限runが保存する公式Artifact/Cacheだけを対象とし，既存のremote objectは含めない".into()
+            } else {
+                format!(
+                    "入力した有限runが保存する公式Artifact/Cacheと，cache_inventoryで供給した初期remote Cache在庫{}件を対象とする．網羅性はcache_inventory_completeの明示値に従い，供給外のremote objectの実在・不在は主張しない",
+                    c.restrictions.cache_inventory.len()
+                )
+            },
             "PR生成過程の未信頼性を追い，攻撃成功・権限操作の成功は判定しない".into(),
             "branchはYAMLのliteralと代表値であり，自由文字列全体の網羅性は保証しない".into(),
             "未知プログラムのfile変更と読取りは可能性であり，実行した事実ではない".into(),
@@ -481,6 +529,13 @@ impl Compiler {
             .flatten()
             {
                 repository_branches.insert(v.clone());
+            }
+        }
+        // 初期 remote Cache 在庫の branch 直値は base branch・default branch との可視性比較に使う。
+        // 未宣言の記号になると NuSMV が解釈できないため、同じ有限 branch 候補集合へ加える。
+        for entry in &self.restrictions.cache_inventory {
+            if let Some(branch) = entry.scope.branch.as_deref() {
+                repository_branches.insert(branch.to_owned());
             }
         }
         self.condition(
@@ -1011,6 +1066,15 @@ impl Compiler {
                 } => Some(atom(v)),
                 _ => None,
             })
+            // 初期 remote Cache 在庫の version ラベルも同じ有限同値類に入れる。別集合にすると
+            // 「初期在庫と consumer の version が一致する経路」をモデルが持てなくなる。
+            .chain(
+                self.restrictions
+                    .cache_inventory
+                    .iter()
+                    .filter_map(|entry| entry.version.as_deref())
+                    .map(atom),
+            )
             .collect();
         let cache_operations = self
             .input
@@ -1026,10 +1090,25 @@ impl Compiler {
         for n in 0..cache_operations {
             versions.insert(format!("version{n}"));
         }
+        // version を省略した初期在庫は、consumer の同値類と一致するとは限らない。consumer が採用し
+        // ないreserved labelをdomainへ加え、一致候補と不一致候補を同時に残す（I4・レビューCINV-1）。
+        // 未知version同士が「一致」「不一致」のどちらでも表現できるよう、reserved labelは在庫1件ぶん
+        // ずつ用意する。label名は操作由来の `version{n}` とは別の語にし、宣言側の記述と衝突させない。
+        let unknown_versions = self
+            .restrictions
+            .cache_inventory
+            .iter()
+            .filter(|entry| entry.version.is_none())
+            .count();
+        for n in 0..unknown_versions {
+            versions.insert(format!("{VERSION_UNMATCHED}{n}"));
+        }
         let domain = format!(
             "{{{}}}",
             versions.into_iter().collect::<Vec<_>>().join(", ")
         );
+        // 初期在庫の version 記号も同じ宣言を使うため、登録段まで保持する。
+        self.version_domain = domain.clone();
         for j in 0..self.input.jobs.len() {
             for si in 0..self.input.jobs[j].steps.len() {
                 let step = self.input.jobs[j].steps[si].clone();
@@ -1058,6 +1137,9 @@ impl Compiler {
                 }
             }
         }
+        // 初期 remote Cache 在庫を、宣言 cache 保存 object と同じ候補集合へ登録する。
+        // ここより後で member 領域と飽和代表を作るため、object 番号は宣言操作の後に続ける。
+        self.register_initial_cache();
         if self.objects.is_empty() {
             self.input.diagnostic(
                 "NoModeledSharedObject",
@@ -1128,8 +1210,8 @@ impl Compiler {
         }
         self.objects.push(SharedObject {
             id,
-            job: j,
-            step: s,
+            job: Some(j),
+            step: Some(s),
             name: name.into(),
             path: path.into(),
             patterns: patterns.to_vec(),
@@ -1146,10 +1228,14 @@ impl Compiler {
                 )
             }),
             saturation_rep: false,
+            initial: false,
+            inventory_id: None,
         });
     }
-    /// epoch 宣言域の上限: Cache save 操作を宣言する step 数。操作ベースであり
-    /// 飽和代表 object の登録数に依存しない（定義A.19の4 C4の前提）。
+    /// epoch 宣言域の上限: Cache save 操作を宣言する step 数に、初期 remote Cache 在庫の数を足す。
+    /// 在庫 epoch は宣言保存の epoch より小さい値を割り当てるので、宣言域を保存 clock 単独で
+    /// 上限付けしない（レビュー判断 D2）。操作ベースであり飽和代表 object の登録数に依存しない
+    /// ことは従来どおり（定義A.19の4 C4の前提）。在庫が空なら従来の値と一致する。
     fn cache_epoch_domain(&self) -> usize {
         self.input
             .jobs
@@ -1161,6 +1247,7 @@ impl Compiler {
                     .any(|op| matches!(op, Operation::Cache { save: true, .. }))
             })
             .count()
+            + self.restrictions.cache_inventory.len()
     }
     /// 同じjobの同じ未知式を共有Booleanとして保持し，未対応診断を付ける．
     fn unknown(&mut self, j: usize, raw: &str) -> String {
@@ -2103,7 +2190,7 @@ impl Compiler {
             .filter_map(|(index, obj)| {
                 let (_, selection) = source
                     .iter()
-                    .find(|(run, _)| self.input.jobs[obj.job].run == *run)?;
+                    .find(|(run, _)| self.object_run(obj) == Some(*run))?;
                 let combine = |name: Option<String>| match (name, selection.clone()) {
                     (Some(a), Some(b)) => Some(and([a, b])),
                     (a, b) => a.or(b),
@@ -2228,7 +2315,7 @@ impl Compiler {
                 let object = self
                     .objects
                     .iter()
-                    .find(|o| !o.cache && o.job == j && o.step == s && o.name == name)
+                    .find(|o| !o.cache && o.job == Some(j) && o.step == Some(s) && o.name == name)
                     .expect("登録済みArtifact候補");
                 (object.clone(), selection)
             })
@@ -2239,13 +2326,20 @@ impl Compiler {
         self.objects
             .iter()
             // C4(b): 飽和代表は cache_clock を消費させず，宣言保存のみの上限と一致させる．
-            .filter(|o| o.cache && !o.saturation_rep)
-            .map(|o| (o.job, o.step))
+            // 初期 remote Cache 在庫も保存 clock を消費しないので同じ扱いにする．
+            .filter(|o| o.cache && !o.saturation_rep && !o.initial)
+            .filter_map(|o| Some((o.job?, o.step?)))
             .collect::<BTreeSet<_>>()
             .len()
     }
     fn object_files(&self, obj: &SharedObject) -> Vec<(String, String)> {
-        let files = self.files_under(obj.job, &obj.path);
+        // 宣言 object 専用の経路．初期 remote Cache 在庫は member を入力から直接登録するため
+        // ここへ来ない．将来の誤配線を空候補で黙らせず，呼び出し側で initial を除外している．
+        let Some(owner) = obj.job else {
+            debug_assert!(obj.initial, "宣言 object は job を持つ");
+            return Vec::new();
+        };
+        let files = self.files_under(owner, &obj.path);
         // upload は include / exclude pattern で member を選ぶ．Cache は単一 path を 1 件の
         // pattern として保持するので，従来と同じ「検索領域配下すべて」になる．
         // 判定できない syntax は候補を絞らない側（安全側）へ置き，parser 側の診断に任せる．
@@ -2281,6 +2375,9 @@ impl Compiler {
             .collect()
     }
     fn save(&mut self, obj: &SharedObject, guard: String) {
+        // save は宣言操作の object だけへ配線する．初期 remote Cache 在庫は現行 workflow が
+        // 保存する対象ではないので，作成 job を持たない（レビュー不変条件 I1）。
+        let owner = obj.job.expect("save される object は宣言操作の job を持つ");
         // 保存元pathそのものと配下の追跡fileを集め，少なくとも1つ存在することを要求する．
         let files = self.object_files(obj);
         // directory相当のpathでは，配下に存在する追跡fileがあれば保存可能とする．
@@ -2288,13 +2385,14 @@ impl Compiler {
         let mut requirements = vec![guard, exists, not(&obj.id)];
         // Cache保存にはmode，既存entryとの衝突，保存clock上限を追加する．
         if obj.cache {
-            requirements.push(self.cache_mode(obj.job, true));
+            requirements.push(self.cache_mode(owner, true));
             // 同じscope/key/versionの既存Cacheがあれば，別の保存操作でも内容を上書きしない．
             let collisions = or(self
                 .objects
                 .iter()
-                // C5 変種(i)（定義A.19の2）: 衝突ゲートの範囲は宣言 object のみ．
-                // 飽和代表を除外して併存を許し，A2 非上書きは宣言 object 間の対のみ保持する．
+                // C5 変種(i)（定義A.19の2）: 飽和代表を除外して併存を許し，A2 非上書きは宣言 object
+                // 間の対のみ保持する．初期 remote Cache 在庫は「実行開始時点で既に存在する entry」
+                // そのものなので，衝突ゲートへ残して上書き保存を抑止する．
                 .filter(|other| {
                     other.cache
                         && !other.saturation_rep
@@ -2306,8 +2404,8 @@ impl Compiler {
                         other.id.clone(),
                         format!(
                             "({}) = ({})",
-                            self.scope(self.input.jobs[other.job].run),
-                            self.scope(self.input.jobs[obj.job].run)
+                            self.object_scope_expr(other),
+                            self.object_scope_expr(obj)
                         ),
                         format!("{}_version = {}_version", other.id, obj.id),
                     ])
@@ -2325,20 +2423,24 @@ impl Compiler {
             // cache_clock < bound を含むため，vごとに cache_clock = v : v + 1 へ
             // 列挙する．宣言ドメイン全体で元の式と逐点的に同一であり，
             // 到達集合・単調時計意味は不変，宣言文も不変のままで警告が消える．
+            // 初期 remote Cache 在庫があるときだけ，その数だけ epoch を読み増す．
+            // 在庫 epoch は 1..=在庫数 を使い，宣言保存の epoch はそれより必ず大きくなる
+            // （レビュー判断 D2: 最新の候補が勝つ規則を保つ）．
             let bound = self.cache_save_count();
+            let offset = self.restrictions.cache_inventory.len();
             for v in 0..bound {
                 let arm = and([effect.clone(), format!("cache_clock = {v}")]);
                 self.ts.update(
                     &format!("{}_epoch", obj.id),
                     arm.clone(),
-                    (v + 1).to_string(),
+                    (v + 1 + offset).to_string(),
                 );
                 self.ts.update("cache_clock", arm, (v + 1).to_string());
             }
         }
         self.ts.latch(&obj.id, effect.clone());
         // 内容のtaintだけでなく，PRが生成過程を制御できることも未信頼性へ含める．
-        let origin = or(std::iter::once(self.influence(obj.job))
+        let origin = or(std::iter::once(self.influence(owner))
             .chain(files.iter().map(|(_, n)| format!("{n}_untrusted"))));
         self.ts.update(
             &format!("{}_untrusted", obj.id),
@@ -2358,12 +2460,18 @@ impl Compiler {
         let index = self.objects.iter().position(|o| o.id == obj.id).unwrap() + 1;
         // 選択・保存物の存在・呼出し元の認証等が同時に成立した場合だけ復元する．
         let effect = and([guard, obj.id.clone(), format!("{selected} = {index}")]);
-        let files = self.files_under(j, path);
+        // 初期 remote Cache 在庫は、入力が示した archive 配置（`obj.path`）を配置基準として一貫して
+        // 使う。restore 側 path が在庫の配置と違っても、member を consumer 側 root へ移して復元する
+        // 根拠はない（I5）。かといって取得を受理したときに内容・存在・shared・untrusted まで消すと、
+        // 利用可能性を過小評価する。そこで展開先は archive 配置側とし、files_under・member_value・
+        // restore_contents へ同じ基準を渡す。path を scope/key/version に代わる identity にはしない
+        // （候補は消さない）。宣言 Cache と通常 Artifact は obj.path と path が一致するので挙動不変。
+        let layout = if obj.initial { obj.path.as_str() } else { path };
         // 復元領域に属する追跡fileごとに，member存在とobject由来を同じguardで更新する．
-        for (p, n) in files {
-            let (present, origin) = self.member_value(&obj.id, path, &p, obj.cache);
+        for (p, n) in self.files_under(j, layout) {
+            let (present, origin) = self.member_value(&obj.id, layout, &p, obj.cache);
             let member_effect = and([effect.clone(), present.clone()]);
-            self.restore_contents(&obj.id, path, &p, &n, &member_effect);
+            self.restore_contents(&obj.id, layout, &p, &n, &member_effect);
             self.ts.update(&n, member_effect.clone(), present.clone());
             self.ts
                 .update(&format!("{n}_shared"), member_effect.clone(), present);
@@ -2384,6 +2492,22 @@ impl Compiler {
             "case event_r{r} = {} : {}; TRUE : base_branch_r{r}; esac",
             atom("pull_request"),
             atom(&format!("pr-scope-run{r}"))
+        )
+    }
+    /// 宣言 object の所属 run。初期 remote Cache 在庫 object は作成 run を持たないので None を返す。
+    fn object_run(&self, obj: &SharedObject) -> Option<usize> {
+        self.input.jobs.get(obj.job?).map(|job| job.run)
+    }
+    /// 候補選択と衝突ゲートが使う scope 式。宣言 object は所属 run の scope を、初期 remote Cache
+    /// 在庫 object は入力が示した branch 直値または run 参照の DEFINE を返す。run 参照は scope だけ
+    /// を表し、在庫の作成主体として扱わない（レビュー判断 D1）。
+    fn object_scope_expr(&self, obj: &SharedObject) -> String {
+        if let Some(expr) = self.initial_scopes.get(&obj.id) {
+            return expr.clone();
+        }
+        self.scope(
+            self.object_run(obj)
+                .expect("初期在庫 object の scope は initial_scopes に登録済み"),
         )
     }
     /// 1つの操作をguard付き更新へ変換し，実行と成功の条件を使い分ける．
@@ -2520,13 +2644,19 @@ impl Compiler {
                         let guard = and([execute.into(), present, deletion]
                             .into_iter()
                             .chain(selection.clone()));
-                        for other in self.objects.iter().filter(|o| {
-                            !o.cache
-                                && o.name == object.name
-                                && self.input.jobs[o.job].run == self.input.jobs[j].run
-                                && !(o.job == j && o.step == s)
-                        }) {
-                            self.ts.update(&other.id, guard.clone(), "FALSE".into());
+                        let overwritten: Vec<String> = self
+                            .objects
+                            .iter()
+                            .filter(|o| {
+                                !o.cache
+                                    && o.name == object.name
+                                    && self.object_run(o) == Some(self.input.jobs[j].run)
+                                    && !(o.job == Some(j) && o.step == Some(s))
+                            })
+                            .map(|o| o.id.clone())
+                            .collect();
+                        for other in overwritten {
+                            self.ts.update(&other, guard.clone(), "FALSE".into());
                         }
                     }
                     self.save(
@@ -2715,17 +2845,19 @@ impl Compiler {
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
-        for obj in self
-            .objects
-            .iter()
-            .filter(|o| o.cache && (o.job != j || (!o.post && o.step < s)))
-        {
+        for obj in self.objects.iter().filter(|o| {
+            o.cache
+                && match o.job {
+                    // 初期 remote Cache 在庫は実行開始時点で既に存在するので step 順の制限を受けない．
+                    None => true,
+                    Some(owner) => owner != j || (!o.post && o.step.is_some_and(|st| st < s)),
+                }
+        }) {
             // 名前が似ているだけで候補にせず，主keyまたは順序付きrestore-keyに一致するものだけを残す．
             let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
                 continue;
             };
-            let source = self.input.jobs[obj.job].run;
-            let source_scope = self.scope(source);
+            let source_scope = self.object_scope_expr(obj);
             // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
             let same = format!("({source_scope}) = ({})", self.scope(r));
             let pr = or(["pull_request", "pull_request_target"]
@@ -2907,7 +3039,12 @@ impl Compiler {
                 // C4(a): 飽和代表を post hook の object フィルタから除外する．
                 // 入れると代表へ armed 配線（2425–2428相当）や save 呼び出しが生える．
                 .filter(|o| {
-                    o.cache && !o.saturation_rep && o.job == j && o.step == s && o.name == key
+                    o.cache
+                        && !o.saturation_rep
+                        && !o.initial
+                        && o.job == Some(j)
+                        && o.step == Some(s)
+                        && o.name == key
                 })
             {
                 // main stepでは保存を実行せず，post-saveしてよい条件だけを記録する．
@@ -3101,8 +3238,11 @@ impl Compiler {
             let mut legal = vec![format!("{} = waiting", pc(j))];
             // キー候補が複数でも，元のCache stepに対応するpost hookは1回だけ実行する．
             let mut by_step: BTreeMap<usize, Vec<SharedObject>> = BTreeMap::new();
-            for object in self.objects.iter().filter(|o| o.job == j && o.post) {
-                by_step.entry(object.step).or_default().push(object.clone());
+            for object in self.objects.iter().filter(|o| o.job == Some(j) && o.post) {
+                // post hook は宣言 object のみ（初期 remote Cache 在庫は job を持たない）．
+                if let Some(step) = object.step {
+                    by_step.entry(step).or_default().push(object.clone());
+                }
             }
             let post_hooks: Vec<_> = by_step.into_values().rev().collect();
             let has_post = !post_hooks.is_empty();
@@ -3179,8 +3319,8 @@ impl Compiler {
                                         .filter(|o| {
                                             !o.cache
                                                 && o.name == object.name
-                                                && self.input.jobs[o.job].run == r
-                                                && !(o.job == j && o.step == s)
+                                                && self.object_run(o) == Some(r)
+                                                && !(o.job == Some(j) && o.step == Some(s))
                                         })
                                         .map(|o| o.id.clone()));
                                     let collision = if *overwrite {

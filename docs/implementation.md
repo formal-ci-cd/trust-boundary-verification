@@ -40,6 +40,7 @@ trueなら同モデル内で不達です．未対応・不完全な候補・探�
 | 値と呼出し | 静的env，Boolean入力，有限JSONのmatrix，対応する再利用workflow，GITHUB_OUTPUT／GITHUB_ENVを扱います |
 | Artifact | 原本確認済みの参照について，単一静的ファイル／領域，複数path・glob（`*` `**` `?` `[..]`，行頭`!`の反転による除外，末尾`/`はdirectory限定），名前指定の同run・対応上流run取得，保存時の内容・由来・member配置（検索rootはincludeだけから決める共通祖先），同名置換を扱います |
 | Cache | scope・key・version・検索順位・保存順，hit／miss，lookup-only，終了時保存を扱います．setup-nodeのnpm Cacheは明示した外部値に条件付けます |
+| 初期remote Cache在庫 | scenario入力`cache_inventory`で供給した在庫を，宣言cache保存objectと同じ候補集合へ登録します（branch直値かrun参照の排他指定，`created_order`の新しい順，member contentsと由来flag）．versionを省略した在庫はconsumerの同値類と一致する候補と一致しない候補を初期状態で確定しません．restore点のpathが在庫のarchive配置と違うときは，取得を受理してもmemberをarchive配置側へ展開して内容・由来・shared・untrustedを追跡し，restore側rootには現しません（pathは配置のmetadataであり，key/scope/versionに代わるCache同一性の選別にはしません）．供給しない限り実行内保存のみを対象にします |
 | 内容・由来 | 閉じた契約のファイル操作，読取り，digest比較，値と制御への依存を追います．未知コードの「読み得る」は実読取りと区別します |
 
 Actionは[確認済み参照表](../assets/action-references.json)に登録した版・SHAだけを既知契約へ接続します．
@@ -65,7 +66,7 @@ status関数，matrix producer，未確定の断片等へ，この事前評価�
 
 ## 未対応と近似
 
-全件／pattern／artifact-ids取得，任意repository，入力外の在庫等には未対応が残ります．
+全件／pattern／artifact-ids取得，任意repositoryには未対応が残ります．初期remote Cache在庫は`cache_inventory`で供給した分だけを対象にします．初期Artifact，動的key，cache versionのハッシュ実値は供給できず，供給外のremote objectの実在・不在は主張しません（網羅性は`cache_inventory_complete`の明示値だけを根拠にします）．非空の在庫とrestore点飽和モデルの併用は，系が再検証されていないため入力エラーで拒否します．
 upload pathでは`{a,b}`・`+`・`\`・`~`・context式・workspace/temp/home外を解決せず，診断だけ残します．
 glob選択はモデル内の有限な追跡fileだけを照合するため，未知処理が作る領域では候補に揃った一致を断定しません．
 選択規則は固定版@actions/glob 0.6.1の原本に合わせますが，Windowsの大文字小文字，symbolic linkの追跡，`**`の直前pathがregular fileの扱いは再現しません．

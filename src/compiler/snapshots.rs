@@ -32,13 +32,19 @@ impl Compiler {
         }
         regular.extend(self.program_regular_files());
         for obj in self.objects.clone() {
+            // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
+            // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
+            if obj.initial {
+                continue;
+            }
+            let owner = obj.job.expect("宣言 object は job を持つ");
             let mut members = Vec::new();
             // 検索 root 自身が既知 file で，pattern も root を選ぶ場合だけ単一 member とする．
             // Cache は領域全体を 1 つの member（relative が空）とし，Artifact の単一 file 指定は
             // basename を入れる（search.ts が単一 file の root を親 directory にする規則）．
             // glob や複数 path では root が選ばれないので，下の member 列挙へ回る．
             let selects_root = artifact_path::selects(&obj.patterns, &obj.path).unwrap_or(true);
-            if selects_root && regular.contains(&(obj.job, obj.path.clone())) {
+            if selects_root && regular.contains(&(owner, obj.path.clone())) {
                 let relative = if obj.cache {
                     String::new()
                 } else {
@@ -50,21 +56,25 @@ impl Compiler {
                 };
                 members.push((
                     relative,
-                    Some(self.files[&(obj.job, obj.path.clone())].clone()),
+                    Some(self.files[&(owner, obj.path.clone())].clone()),
                 ));
             } else {
                 for (path, symbol) in self.object_files(&obj) {
-                    if path != obj.path && regular.contains(&(obj.job, path.clone())) {
+                    if path != obj.path && regular.contains(&(owner, path.clone())) {
                         // member 名は検索 root からの相対パス。複数 path では共通祖先が root になる。
                         members.push((artifact_path::relative_to(&path, &obj.path), Some(symbol)));
                     }
                 }
             }
-            let unknown_region = !regular.contains(&(obj.job, obj.path.clone()))
-                && self.input.jobs[obj.job]
+            let unknown_region = !regular.contains(&(owner, obj.path.clone()))
+                && self.input.jobs[owner]
                     .steps
                     .iter()
-                    .take(if obj.post { usize::MAX } else { obj.step })
+                    .take(if obj.post {
+                        usize::MAX
+                    } else {
+                        obj.step.expect("宣言 object は step を持つ")
+                    })
                     .flat_map(|s| &s.operations)
                     .any(|op| matches!(op, Operation::Opaque { .. } | Operation::Checkout));
             if members.is_empty() || unknown_region {
@@ -115,7 +125,10 @@ impl Compiler {
                 }
                 // 候補に揃った一致の有無は示せないので，有限候補だけで照合した事実を診断に残す．
                 if !obj.cache && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p)) {
-                    let source = self.input.jobs[obj.job].steps[obj.step].source.clone();
+                    let source = self.input.jobs[owner].steps
+                        [obj.step.expect("宣言 object は step を持つ")]
+                    .source
+                    .clone();
                     self.input.diagnostic(
                         "artifact-path-region",
                         &source,
@@ -135,6 +148,8 @@ impl Compiler {
                     presence,
                     origin,
                     source_file,
+                    initial: false,
+                    contents: Vec::new(),
                 });
             }
         }
@@ -148,7 +163,14 @@ impl Compiler {
                     file.clone(),
                     or([
                         format!("{file}_untrusted"),
-                        self.influence(self.objects.iter().find(|o| o.id == object).unwrap().job),
+                        self.influence(
+                            self.objects
+                                .iter()
+                                .find(|o| o.id == object)
+                                .unwrap()
+                                .job
+                                .expect("save 対象の object は job を持つ"),
+                        ),
                     ]),
                 )
             } else {

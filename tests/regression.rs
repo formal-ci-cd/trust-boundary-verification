@@ -16,6 +16,12 @@ mod cache_inventory_cases;
 mod cache_key_cases;
 #[path = "regression/codex_inventory_probes.rs"]
 mod codex_inventory_probes;
+// レビュー由来の独立7検査（R1R-1・R1R-2 の再現対照を含む）。書式はレビュー原本のままなので fmt 対象外。
+#[rustfmt::skip]
+#[path = "regression/codex_r1_probes.rs"]
+mod codex_r1_probes;
+#[path = "regression/fixed_path_shell_cases.rs"]
+mod fixed_path_shell_cases;
 #[path = "regression/input_matrix_cases.rs"]
 mod input_matrix_cases;
 #[path = "regression/literal_output_cases.rs"]

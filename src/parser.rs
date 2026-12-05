@@ -133,6 +133,35 @@ pub(crate) fn declared_run_shell(definition: &Value) -> Option<&Value> {
         .find(|shell| !shell.is_null())
 }
 
+/// 解決した実行Shellの来歴を診断用のラベルにする（レビュー R1-IMP-3: 閉じたformの受理根拠は
+/// runner が既定bashへ適用する `set -e` に依存するので、どの実行環境で受理したかを残す）。
+/// 優先順は `run_fail_fast` と同じ（step指定 → job defaults → 対象workflow defaults → runner OS既定）。
+pub(crate) fn run_shell_source(
+    step: &Value,
+    job_defaults: Option<&Value>,
+    workflow_defaults: Option<&Value>,
+    os: &str,
+) -> String {
+    if let Some(raw) = step.get("shell").filter(|value| !value.is_null()) {
+        return format!("step指定 shell: {}", shell_label(raw));
+    }
+    if let Some(raw) = job_defaults.and_then(declared_run_shell) {
+        return format!("job defaults.run.shell: {}", shell_label(raw));
+    }
+    if let Some(raw) = workflow_defaults.and_then(declared_run_shell) {
+        return format!("workflow defaults.run.shell: {}", shell_label(raw));
+    }
+    format!("{os} の既定Shell")
+}
+
+fn shell_label(value: &Value) -> String {
+    value
+        .as_str()
+        .map(str::trim)
+        .map(str::to_owned)
+        .unwrap_or_else(|| "文字列でないshell指定".into())
+}
+
 /// run stepに適用されるfail-fast（`set -e`）を実行前に決める（レビューRC2-A）。
 /// 公式docsは既定の`bash`/`sh`へ`set -e`を適用し（`bash`は`-o pipefail`も），template文字列
 /// （`bash {0}`など）を渡した時点でshell引数の制御はユーザーへ移る．`pwsh`/`powershell`は
@@ -202,6 +231,8 @@ fn default_working_directory<'a>(
 struct RunContract {
     directory_resolved: bool,
     fail_fast: structured::FailFast,
+    /// 診断文に入れる実行Shellの来歴（レビュー R1-IMP-3）。受理可否そのものは `fail_fast` で決める。
+    shell: String,
 }
 
 fn operation(
@@ -228,13 +259,28 @@ fn operation(
                             "test -f P || echo LIT > P を受理: step指定・job/workflow defaults・runner OS のいずれかで set -e が確定している",
                         );
                     }
+                    if program.restricted_form() {
+                        // `&&` 連鎖と `cat … 2>/dev/null || true` は実行環境の意味に依存して受理するので、
+                        // どの Shell 指定から fail-fast を確定したかを診断へ残す（レビュー R1-IMP-3）．
+                        input.diagnostic(
+                            "shell-restricted-form",
+                            source,
+                            &format!(
+                                "&&連鎖と cat 2>/dev/null || true を受理: {}。runner が既定bashへ適用する set -e と、|| true が step の exit status だけを 0 にすることが受理根拠",
+                                contract.shell
+                            ),
+                        );
+                    }
                     return vec![Operation::Program { program }];
                 }
                 Err(reject) if reject.fail_fast => {
                     input.diagnostic(
                         "shell-fail-fast",
                         source,
-                        "fail-fastを確定できないため閉じた|| fallbackを受理しない",
+                        &format!(
+                            "fail-fastを確定できないため閉じた|| fallbackと&&連鎖とcat 2>/dev/null || trueを受理しない（{}）",
+                            contract.shell
+                        ),
                     );
                 }
                 Err(_) => {
@@ -1083,6 +1129,8 @@ pub fn parse_workflows_with_sources(
                         directory_resolved: run_directory_resolved,
                         // 本文の受理条件はstep指定・defaults・runner OSから決める（RC2-A）．
                         fail_fast: run_fail_fast(raw_step, Some(&job), workflow_defaults, os),
+                        // 受理・不受理の根拠を実行環境込みで診断へ残す（R1-IMP-3）．
+                        shell: run_shell_source(raw_step, Some(&job), workflow_defaults, os),
                     },
                     &selector_bindings,
                     has_matrix.then_some(&matrix),

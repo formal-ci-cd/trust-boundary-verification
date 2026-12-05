@@ -466,6 +466,9 @@ fn apply_program(items: &[I], conditional: bool, directory: Option<&str>, ws: &m
                 // 以降の命令は失敗経路では実行されない．到達性を条件なしには证明できない．
                 after_exit = true;
             }
+            // `mkdir -p` の directory は regular file でないので workspace の file 状態を作らない。
+            // `cat … 2>/dev/null || true` は読みだけなので file 状態を変えない。
+            I::MakeDir { .. } | I::ObserveExisting { .. } => {}
             // Read・Observe・Assert系・代入・output/env・表示は file を変更しない．
             _ => {}
         }
@@ -526,6 +529,17 @@ fn collect_program_paths(items: &[I], directory: Option<&str>, out: &mut BTreeSe
                     Some(path) => path,
                     None => format!("UNRESOLVED:{path:?}"),
                 });
+            }
+            // `cat … 2>/dev/null || true` の引数も job の追跡 universe へ含める（読んでいないpathを
+            // 見落としにして hashFiles の閉包を主張しない）．`MakeDir` の directory は file でないので
+            // 含めない．
+            I::ObserveExisting { paths } => {
+                for path in paths {
+                    out.insert(match resolved_path(path, directory) {
+                        Some(path) => path,
+                        None => format!("UNRESOLVED:{path:?}"),
+                    });
+                }
             }
             I::Copy { from, to } => {
                 for p in [from, to] {

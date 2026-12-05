@@ -121,6 +121,17 @@ fn visit_paths(
                     .ok_or_else(|| format!("Shellのpathを有限候補へ解決できません: {}", raw(p)))?;
                 out.insert(run_path(&expanded, directory));
             }
+            // `cat <path>… 2>/dev/null || true` の引数も読むfileとして宣言する（設計 R1b）。
+            // `MakeDir` の directory は regular file でないので宣言しない。`test -f <dir>` のような
+            // 条件に変わることも無い（レビュー R1-IMP-4）。
+            I::ObserveExisting { paths } => {
+                for p in paths {
+                    let expanded = expand_static(p, env).ok_or_else(|| {
+                        format!("Shellのpathを有限候補へ解決できません: {}", raw(p))
+                    })?;
+                    out.insert(run_path(&expanded, directory));
+                }
+            }
             I::Copy { from, to } => {
                 for p in [from, to] {
                     let expanded = expand_static(p, env).ok_or("動的copy pathは契約外です")?;
@@ -743,10 +754,17 @@ impl Compiler {
     fn require(&mut self, frame: &mut Frame, guard: String) {
         frame.alive = self.define(and([frame.alive.clone(), guard]));
     }
-    // file存在・共有物経由・未信頼な由来を同時に要求し，単なるローカルPR file読取りと区別する．
+    /// file存在・共有物経由・未信頼な由来を同時に要求し，単なるローカルPR file読取りと区別する．
+    /// 停止型ioの `cat`（`Instruction::Observe`）は frame.alive をそのまま guard に使う（意味を変えない）．
     fn observe(&mut self, j: usize, frame: &Frame, n: &str) {
+        let alive = frame.alive.clone();
+        self.observe_at(j, frame, n, &alive);
+    }
+    /// 読取りguardの「ここまで到達」条件を呼び出し側から受け取る版．`cat … 2>/dev/null || true` の
+    /// 引数ごとの観測は，失敗しても親frameのaliveを落とさない局所条件を渡す（レビュー R1-IMP-1）．
+    fn observe_at(&mut self, j: usize, frame: &Frame, n: &str, alive: &str) {
         let read = and([
-            frame.alive.clone(),
+            alive.into(),
             Self::state(frame, n),
             Self::state(frame, &format!("{n}_shared")),
             Self::state(frame, &format!("{n}_untrusted")),
@@ -761,7 +779,7 @@ impl Compiler {
         // 値は必ず frame 側の式を読む：同じ step 内の fallback 書込み直後でも、step前の VAR を参照すると
         // 書込み前の内容（初期の未知choice）を「読んだ値」として記録してしまう。
         let content = self.track_contents.then(|| ContentUse {
-            guard: and([frame.alive.clone(), Self::state(frame, n)]),
+            guard: and([alive.into(), Self::state(frame, n)]),
             content: Self::state(frame, &format!("{n}_content")),
         });
         self.observe_use_site(j, "file-read", path, read.clone(), content);
@@ -915,6 +933,9 @@ impl Compiler {
     ) -> Result<(), String> {
         for item in items {
             // file操作ごとの失敗でそこで停止できるようにし，後続失敗時も成功済みprefixの効果を残す．
+            // `cat … 2>/dev/null || true`（`ObserveExisting`）はここでは alive を落とさない．読取り失敗を
+            // 表す入力は引数ごとの観測guardにだけ使い，後続の引数と後続行の実行条件へ伝えない
+            // （レビュー R1-IMP-1）．
             if self.restrictions.operation_outcome != Some(true)
                 && matches!(
                     item,
@@ -924,6 +945,7 @@ impl Compiler {
                         | I::Copy { .. }
                         | I::Remove { .. }
                         | I::Observe { .. }
+                        | I::MakeDir { .. }
                         | I::AssertFile { .. }
                         | I::AssertRegex { .. }
                         | I::Output { .. }
@@ -1024,6 +1046,28 @@ impl Compiler {
                     let n = self.shell_path(j, s, path, static_env)?;
                     self.require(frame, Self::state(frame, &n));
                     self.observe(j, frame, &n);
+                }
+                // `mkdir -p <dir>` の directory は regular file ではないので file 状態を作らない。
+                // 直前に per-op の io 成功入力があるので、失敗時はそこで alive が落ち、连锁の後半は
+                // 走らない（レビュー R1-IMP-4）。成功時は file 状態を変えない。
+                I::MakeDir { .. } => {}
+                // `cat <path>… 2>/dev/null || true`。引数ごとに読み、欠損・読取り失敗はその引数の観測
+                // だけを不達にする。frame.alive を落とさないので後続の引数も後続行も実行され、step の
+                // exit status は `|| true` で成功のまま（レビュー R1-IMP-1）。
+                I::ObserveExisting { paths } => {
+                    for path in paths {
+                        let n = self.shell_path(j, s, path, static_env)?;
+                        let alive = if self.restrictions.operation_outcome == Some(true) {
+                            // step 成否を固定する入力では per-op 入力を作らない（既存の扱いに合わせる）。
+                            frame.alive.clone()
+                        } else {
+                            let io = format!("shell_io_success_j{j}_s{s}_{}", self.serial);
+                            self.serial += 1;
+                            self.ts.input(&io, "boolean");
+                            self.define(and([frame.alive.clone(), io]))
+                        };
+                        self.observe_at(j, frame, &n, &alive);
+                    }
                 }
                 I::AssertFile { path } => {
                     let n = self.shell_path(j, s, path, static_env)?;

@@ -103,6 +103,17 @@ pub enum Instruction {
     Observe {
         path: Value,
     },
+    /// `&&` 連鎖の要素になった `mkdir -p <dir>`。file 状態は作らず（directory は regular file で
+    /// ない）、後続要素が走るかだけを per-op の io 成功入力で表現する（レビュー R1-IMP-4）。
+    MakeDir {
+        path: Value,
+    },
+    /// `cat <path>… 2>/dev/null || true`。引数ごとに読み、欠損・読取り失敗でも**親 frame の
+    /// alive を落とさない**（`|| true` で step status は成功になり、後続 path・後続行は走る）。
+    /// 裸の `cat <path>`（`Instruction::Observe`）の停止型 io 処理は変えない（レビュー R1-IMP-1）。
+    ObserveExisting {
+        paths: Vec<Value>,
+    },
     AssertFile {
         path: Value,
     },
@@ -301,6 +312,145 @@ fn or_fallback(line: &str) -> Option<Instruction> {
         value: payload,
     })
 }
+// 受理する静的 path（`&&` 連鎖の書込み先と `cat` の引数）。`single_word` は引用符付きの語も通す
+// ので、ここでは引用符そのもの・`$`・バッククォート・escape・`~`・flag風語頭をすべて弾く。
+// `~` は home 展開の実行時意味になるため解釈せず、呼び出し側の診断だけを残す（レビュー R1-IMP-4）。
+fn static_path(token: &str) -> bool {
+    let token = token.trim();
+    single_word(token)
+        && !token.contains(['$', '`', '\\', '\'', '"', '~'])
+        && !token.starts_with('-')
+}
+
+/// 引用符外の `&&` だけで区切れた行を要素へ分ける。`|`（`||` 含む）・`;`・`&&&`・バッククォートを
+/// 1つでも含む形は None とし、`|| true` 付き cat とは別経路で扱う（同じ行の混同を避ける）。
+fn split_top_level_and(line: &str) -> Option<Vec<&str>> {
+    let bytes = line.as_bytes();
+    let mut quote = None;
+    let mut escape = false;
+    let mut hits = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        i += 1;
+        if escape {
+            escape = false;
+            continue;
+        }
+        if byte == b'\\' && quote != Some(b'\'') {
+            escape = true;
+            continue;
+        }
+        if byte == b'\'' || byte == b'"' {
+            if quote == Some(byte) {
+                quote = None;
+            } else if quote.is_none() {
+                quote = Some(byte);
+            }
+            continue;
+        }
+        if quote.is_some() {
+            continue;
+        }
+        if byte == b'|' || byte == b';' || byte == b'`' {
+            return None;
+        }
+        if byte == b'&' {
+            if bytes.get(i) == Some(&b'&') {
+                hits.push(i - 1);
+                // `&&` を1つの演算子として読み飛ばす（2つ目の `&` を単独演算子と見ない）。
+                i += 1;
+            } else {
+                return None;
+            }
+        }
+    }
+    if hits.is_empty() || hits.len() > 3 || quote.is_some() {
+        return None;
+    }
+    let mut items = Vec::with_capacity(hits.len() + 1);
+    let mut start = 0;
+    for at in &hits {
+        items.push(line[start..*at].trim());
+        start = at + 2;
+    }
+    items.push(line[start..].trim());
+    if items.iter().any(|item| item.is_empty()) {
+        return None;
+    }
+    Some(items)
+}
+
+/// 受理する `&&` 連鎖は `mkdir -p <静的単一語>` と `echo <引用 literal> > <静的単一語>` だけ
+/// （R1a）。書込み payload は `quoted_literal()` の意味の確定した1語を再利用し、`echo` 末尾の
+/// 改行は既存 `Write` と同じ正規化する。当てはまらない要素は None（呼び出し側は拒否して
+/// `shell-contract` 診断 → Opaque 近似へ戻す）。
+fn and_chain(line: &str) -> Option<Vec<Instruction>> {
+    let items = split_top_level_and(line)?;
+    let mut result = Vec::with_capacity(items.len());
+    for item in items {
+        if let Some(dir) = item.strip_prefix("mkdir -p ") {
+            if !static_path(dir) {
+                return None;
+            }
+            result.push(Instruction::MakeDir { path: value(dir) });
+            continue;
+        }
+        let c = re(r#"^echo (.+) > ([^<>]+)$"#).captures(item)?;
+        if !static_path(&c[2]) {
+            return None;
+        }
+        let inner = quoted_literal(&c[1])?;
+        let payload = if c[1].trim().starts_with('"') {
+            Value::Template(format!("{inner}\n"))
+        } else {
+            Value::Literal(format!("{inner}\n"))
+        };
+        result.push(Instruction::Write {
+            path: value(&c[2]),
+            value: payload,
+        });
+    }
+    Some(result)
+}
+
+/// 受理する cat の形は `cat <静的単一語>… 2>/dev/null || true`（R1b）。`||` は引用符外に1個、
+/// stderr 抑止は**独立した語**としての `2>/dev/null`（`2> /dev/null` も可）を末尾に1個だけ。
+/// flag・glob・`$`・引用符を含む引数、`cat file2>/dev/null` のように語境界のない末尾、
+/// `cat a 12>/dev/null` のように fd12 を含んだ語はすべて None（レビュー R1R-1）。
+fn suppressed_cat(line: &str) -> Option<Vec<Value>> {
+    let (head, tail) = split_top_level_or(line)?;
+    if tail.trim() != "true" {
+        return None;
+    }
+    let tokens: Vec<&str> = head.split_whitespace().collect();
+    // stderr 抑止が末尾の独立語かどうかで、引数範囲を決める。
+    let arg_end = match tokens.last().copied() {
+        Some("2>/dev/null") => tokens.len() - 1,
+        Some("/dev/null") if tokens.len() >= 2 && tokens[tokens.len() - 2] == "2>" => {
+            tokens.len() - 2
+        }
+        _ => return None,
+    };
+    if arg_end < 1 || tokens[0] != "cat" {
+        return None;
+    }
+    let mut paths = Vec::new();
+    for token in &tokens[1..arg_end] {
+        if token.starts_with('-') || token.contains(['>', '<', '|', '&', ';', '(', ')']) {
+            return None;
+        }
+        if !static_path(token) {
+            return None;
+        }
+        paths.push(value(token));
+    }
+    if paths.is_empty() || paths.len() > 4 {
+        return None;
+    }
+    Some(paths)
+}
+
 // 単一引用符内とescapeされた$はShell変数参照ではない．GitHub式はShellの引用より前に評価される．
 fn display(line: &str) -> Result<Instruction, String> {
     if !(line == "echo" || line.starts_with("echo ") || line.starts_with("printf ")) {
@@ -390,6 +540,14 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 break;
             }
             *index += 1;
+            // この行の後ろに同じ本文内の別のcommandが残っているか（ブロック終端だけなら末尾）。
+            // `&&` 連鎖を受理する位置を判定する（レビュー R1-IMP-4）。
+            // 承認済みの受理条件は「コメント・空行を除き本文がただ1つの `&&` 連鎖」（レビュー R1-IMP-4）。
+            // したがってトップレベルで本文全体の command がこの1行だけの場合に限り受理する。
+            // `fi`・`else`・`esac`・`}` の直前（= branch/case の終端）であっても、外側本文に後続
+            // command があれば受理しない（レビュー R1R-2: `&&` の途中失敗を alive=false へ落とす
+            // 実装は、周囲の制御構造を含む一般形へは適用できない）。
+            let sole_top_level_chain = depth == 0 && lines.len() == 1;
             let control =
                 line.starts_with("if [ ") && line.ends_with("; then") || line.starts_with("case ");
             let substitution = line.contains("=$(sha256sum ")
@@ -399,6 +557,34 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 // `||` を含む行は，閉じた literal fallback に完全一致するときだけ受理する．
                 // 形が合っていても fail-fast を確定できない場合は受理せず，診断 code を分けて
                 // Opaque 近似へ戻す（レビュー RC-3: 未知の fallback を受理しない）．
+                let suppressed = suppressed_cat(line);
+                let chain = line.contains("&&").then(|| and_chain(line)).flatten();
+                // 连锁の受理は「トップレベルの本文ただ1行」に限る（レビュー R1R-2）。当てはまらない
+                // 連鎖形はこの後 `or_fallback` を経て拒否し、`shell-contract` 診断と Opaque 近似を
+                // 残す（fail-fast が確定できない形より形側の理由を優先する）。
+                let chain_form = chain.filter(|_| sole_top_level_chain);
+                if fail_fast == FailFast::Enabled {
+                    // R1b: `cat <静的path>… 2>/dev/null || true`。`|| true` は step の exit status を
+                    // 0 にするだけで存在する file の読取りは保証しないので、命令列には1つの観測命令を
+                    // 置き、引数ごとの読取り成否は lowering 側の per-path 入力へ委ねる（R1-IMP-1）。
+                    if let Some(paths) = suppressed {
+                        result.push(Instruction::ObserveExisting { paths });
+                        continue;
+                    }
+                    // R1a: 受理するのは本文（空行・コメントを除く）が唯一の `&&` 連鎖で、その要素が
+                    // `mkdir -p <静的語>` と `echo <引用 literal> > <静的語>` だけの場合に限る。
+                    // bash は `A && B` の A が失敗しても errexit せず次の行へ進む（`set -e` は
+                    // 连锁の最後のcommandにだけ効く）ため、別の行と組み合わせる形では per-op の
+                    // alive gate と意味が一致しない。
+                    if let Some(items) = chain_form {
+                        result.extend(items);
+                        continue;
+                    }
+                } else if suppressed.is_some() || chain_form.is_some() {
+                    return Err(Reject::by_fail_fast(
+                        "&&連鎖と cat 2>/dev/null || true は、既定bashのset -eを含む実行環境を確定できないため受理しません",
+                    ));
+                }
                 match or_fallback(line) {
                     Some(instruction) if fail_fast == FailFast::Enabled => {
                         result.push(instruction);
@@ -656,6 +842,8 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
             | Instruction::Environment { .. }
             | Instruction::Digest { .. }
             | Instruction::Observe { .. }
+            | Instruction::ObserveExisting { .. }
+            | Instruction::MakeDir { .. }
             | Instruction::Copy { .. }
             | Instruction::AssertFile { .. }
             | Instruction::AssertRegex { .. }
@@ -713,7 +901,8 @@ impl Program {
                 Instruction::Read { .. }
                 | Instruction::Digest { .. }
                 | Instruction::AssertRegex { .. }
-                | Instruction::Observe { .. } => true,
+                | Instruction::Observe { .. }
+                | Instruction::ObserveExisting { .. } => true,
                 Instruction::Branch { yes, no, .. } => walk(yes) || walk(no),
                 _ => false,
             })
@@ -760,6 +949,20 @@ impl Program {
         fn walk(items: &[Instruction]) -> bool {
             items.iter().any(|i| match i {
                 Instruction::WriteIfAbsent { .. } => true,
+                Instruction::Branch { yes, no, .. } => walk(yes) || walk(no),
+                _ => false,
+            })
+        }
+        walk(&self.instructions)
+    }
+
+    /// `&&` 連鎖と `cat … 2>/dev/null || true` を含むか。両形式は runner が bash へ `set -e` を
+    /// 適用することと、`|| true` が step status だけを変えることを受理根拠にするので、受理時に
+    /// 実行環境へ依存する形であることを診断へ残す（レビュー R1-IMP-3）。
+    pub fn restricted_form(&self) -> bool {
+        fn walk(items: &[Instruction]) -> bool {
+            items.iter().any(|i| match i {
+                Instruction::MakeDir { .. } | Instruction::ObserveExisting { .. } => true,
                 Instruction::Branch { yes, no, .. } => walk(yes) || walk(no),
                 _ => false,
             })

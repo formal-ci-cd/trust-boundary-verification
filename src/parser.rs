@@ -432,11 +432,32 @@ fn operation(
                 "step outputの列挙済みのキーを照合する．空値・未列挙値・未対応outputは範囲外",
             );
         } else if value.contains("${{") {
-            input.diagnostic(
-                "dynamic-selector",
-                source,
-                &format!("{key}の動的式解決は未移植"),
-            );
+            // hashFiles と runner.os は評価点（run・job・step・input）で1値へ解決を試みる。
+            // 他の動的式を1つでも含む指定は、従来どおり未移植診断へ回す（IMP-3）。
+            let spans = expansion::expressions(value);
+            let cache_key_expr = spans.iter().all(|expr| {
+                let expr = expr.trim();
+                expr.eq_ignore_ascii_case("runner.os")
+                    || expr
+                        .to_ascii_lowercase()
+                        .replace(' ', "")
+                        .starts_with("hashfiles(")
+            });
+            if cache_key_expr {
+                input.diagnostic(
+                    "cache-key-evaluation",
+                    source,
+                    &format!(
+                        "{key}のhashFiles/runner.osは評価点で解決を試みる。一致集合や内容の根拠が足りないときは候補0のまま未決定とし，不一致とは区別する"
+                    ),
+                );
+            } else {
+                input.diagnostic(
+                    "dynamic-selector",
+                    source,
+                    &format!("{key}の動的式解決は未移植"),
+                );
+            }
         }
     }
     // name省略時の内部既定値を用意し，指定されていればその値を保存候補と照合する．

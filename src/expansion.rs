@@ -381,6 +381,21 @@ pub(crate) fn rewrite_expressions(raw: &str, rewrite: impl Fn(&str) -> String) -
     output
 }
 
+/// `${{ ... }}` の中身を出現順に返す。閉じ位置は runner の TemplateReader と同じ規則を使う。
+pub(crate) fn expressions(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("${{") {
+        let Some(end) = expression_end(rest, start + 3) else {
+            out.push(rest[start + 3..].trim().to_owned());
+            return out;
+        };
+        out.push(rest[start + 3..end].trim().to_owned());
+        rest = &rest[end + 2..];
+    }
+    out
+}
+
 pub(crate) fn render_template<'a>(raw: &str, resolve: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut output = String::new();
     let mut rest = raw;

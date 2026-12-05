@@ -525,6 +525,38 @@ impl Program {
         walk(&self.instructions)
     }
 
+    /// file へ書く静的な値（`_content` の domain 必要値）を branch 内も含めて集める。
+    /// `literals()` は `Value::Literal` だけ拾うため、`echo "x" > f` のように引用符付きで
+    /// lowering される `Value::Template` の payload が domain から落ちる。content 追跡を有効に
+    /// した入力では NuSMV が domain 外値の割込みを拒否するので、引用符を除くと静的に決まる
+    /// payload（`$` を含まない Template）も这里で列挙する。`$v` のように実行時变量を読む
+    /// payload は従来の未知内容 choice のままにし、domain へ増やさない。
+    pub fn write_payloads(&self) -> BTreeSet<String> {
+        fn walk(items: &[Instruction], set: &mut BTreeSet<String>) {
+            for item in items {
+                match item {
+                    Instruction::Write { value, .. } => match value {
+                        Value::Literal(text) => {
+                            set.insert(text.clone());
+                        }
+                        Value::Template(text) if !text.contains('$') => {
+                            set.insert(text.clone());
+                        }
+                        Value::Template(_) => {}
+                    },
+                    Instruction::Branch { yes, no, .. } => {
+                        walk(yes, set);
+                        walk(no, set);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let mut set = BTreeSet::new();
+        walk(&self.instructions, &mut set);
+        set
+    }
+
     /// branch内も含めて宣言先を集め，output/envの同じキーを同じVARへ割り当てる．
     pub fn slots(&self) -> (BTreeSet<String>, BTreeSet<String>) {
         fn walk(items: &[Instruction], outputs: &mut BTreeSet<String>, env: &mut BTreeSet<String>) {

@@ -31,6 +31,8 @@ impl Compiler {
             }
         }
         regular.extend(self.program_regular_files());
+        // `hashFiles` が名指しする file も同じ内容状態へ結ぶ（レビュー HK-4）．
+        regular.extend(self.key_hashed_files());
         for obj in self.objects.clone() {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。

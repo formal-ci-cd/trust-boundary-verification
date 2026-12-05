@@ -250,6 +250,10 @@ pub struct Restrictions {
     /// 供給した在庫が、モデル領域内の初期 Cache 候補全体を網羅する明示前提。
     /// GitHub の全 cache についての主張ではなく、枚挙・LLM判断・変換の成否からは導かない。
     pub cache_inventory_complete: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// `hashFiles()`/`runner.os` を含む key を評価点で解決するときの前提と突合材料。既定は空で、
+    /// 空でも変換器が模型の構造から解決できるものは derived として解決する（入力を信任しない）。
+    pub cache_keys: Vec<CacheKeyAssumption>,
 }
 
 /// 初期 Cache 在庫の scope 指定。`branch` と `run` のどちらか一方だけを指定する。
@@ -294,6 +298,56 @@ pub struct CacheInventoryEntry {
     /// 供給した member 全体の由来を表す明示前提。branch や key から導かず、既定値も作らない。
     pub untrusted: bool,
     pub members: Vec<CacheInventoryMember>,
+}
+
+/// `hashFiles()` と `runner.os` を含む Cache key の評価点指定。解決の根拠は変換器側の構造判定が本体で、
+/// 入力は「完全性の明示前提」「供給内容との突合」「value の再構築値確認」にだけ使う（IMP-1・D2）。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheKeyAssumption {
+    /// map.json と診断で参照する一意な表示 id。SMV の記号には使わない。
+    pub id: String,
+    /// `workflows` 配列の添字。同名 job が別 workflow にある場合の解決を混ぜないため必須。
+    pub run: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// run 番号と突合する workflow 参照（id または name）。省略時は run 番号だけで特定する。
+    pub workflow: Option<String>,
+    /// 展開後 job ID の完全一致。matrix 展開後は展開後 ID を要求する。
+    pub job: String,
+    pub step: usize,
+    /// `"key"` または `"restore-keys[<n>]"`（YAML の restore-keys 列の 0 始まり index）。
+    pub input: String,
+    /// `"model"`（模型内の追跡集合で閉じる）または `"premise"`（この評価点に限定した外部前提）。
+    pub match_set: String,
+    /// 必須。`value` だけの信任入力は受け付けないため、`hash_files` なしの供給は検査で拒否する。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hash_files: Vec<CacheKeyCall>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 供給する場合のみ、テンプレート全体を再構築した値との完全一致を確認する。部分一致は不可。
+    pub value: Option<String>,
+}
+
+/// key 1本に含まれる `hashFiles()` 呼び1つ分の宣言。pattern は YAML に書いた順・そのまま。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheKeyCall {
+    pub patterns: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// 宣言した一致 file 列。模型の一致集合と内容の突合にだけ使い、供給だけで file を作らない。
+    pub files: Vec<CacheKeyFile>,
+}
+
+/// 一致 file 1件。`content` と `digest` は排他指定（両方指定は入力エラー）。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheKeyFile {
+    /// workspace 相対の path。模型の workspace path へ変換できない指定は拒否する。
+    pub path: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 64桁hex。模型の内容から計算した SHA-256 と一致する必要がある。
+    pub digest: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

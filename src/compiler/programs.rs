@@ -148,6 +148,25 @@ impl Compiler {
             .flat_map(|j| &j.steps)
             .flat_map(|s| &s.operations)
             .any(|op| matches!(op,Operation::Program{program} if program.requires_digest()));
+        // 内容を追跡する入力をここで決める（prepare_contents は宣言だけ行う）。
+        // `hashFiles` を含む Cache key も file の内容を消費するので、Program が内容を読まない
+        // 入力でも内容状態を宣言する（レビュー HK-4：算出した key と file 内容の関係を模型状態として
+        // 観測できるようにする）。key 解決そのものは専用の workspace 追跡で別に決める。
+        self.track_contents = self
+            .input
+            .jobs
+            .iter()
+            .flat_map(|j| &j.steps)
+            .flat_map(|s| &s.operations)
+            .any(|op| match op {
+                Operation::Program { program } => program.requires_content(),
+                Operation::Cache {
+                    key, restore_keys, ..
+                } => std::iter::once(key.as_str())
+                    .chain(restore_keys.iter().map(String::as_str))
+                    .any(|text| text.to_ascii_lowercase().contains("hashfiles")),
+                _ => false,
+            });
         self.scalars.insert("a".repeat(40));
         self.scalars.extend(
             [
@@ -178,6 +197,10 @@ impl Compiler {
                 for op in &step.operations {
                     if let Operation::Program { program } = op {
                         self.scalars.extend(program.literals());
+                        if self.track_contents {
+                            // 内容を追跡する入力は、file への書込み値が content domain の必要値。
+                            self.scalars.extend(program.write_payloads());
+                        }
                     }
                 }
             }
@@ -329,14 +352,8 @@ impl Compiler {
         all
     }
     /// 内容を参照する入力にだけ内容状態を追加し，digestを使わない入力にはdigest状態を増やさない．
+    /// 内容を追跡するかどうかの判定は `prepare_scalars`（domain を決める場所）で行う．
     pub(super) fn prepare_contents(&mut self) {
-        self.track_contents = self
-            .input
-            .jobs
-            .iter()
-            .flat_map(|j| &j.steps)
-            .flat_map(|s| &s.operations)
-            .any(|op| matches!(op,Operation::Program{program} if program.requires_content()));
         if !self.track_contents {
             return;
         }

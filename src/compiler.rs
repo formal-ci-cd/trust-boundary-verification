@@ -2,6 +2,7 @@
 //! Python版の呼出しや到達性の事前計算は行わず，未対応範囲をmanifestへ記録する．
 //! 入力はModelInputと部分条件，出力はSMV文字列とmanifestであり，検証プロセスは起動しない．
 //! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
+mod cache_key;
 mod inventory;
 mod programs;
 mod saturation;
@@ -163,6 +164,8 @@ struct Compiler {
     inventory: Vec<inventory::ResolvedInventory>,
     /// Cache version 同値性の有限 domain 宣言。初期在庫の version 記号も同じ集合を使う。
     version_domain: String,
+    /// 評価点（job添字・step・input slot）ごとの key 解決状態。slot 0 は key、n+1 は restore-keys[n]。
+    key_states: BTreeMap<(usize, usize, usize), cache_key::KeyState>,
 }
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
@@ -263,10 +266,18 @@ fn compile_internal(
         initial_scopes: BTreeMap::new(),
         inventory: vec![],
         version_domain: String::new(),
+        key_states: BTreeMap::new(),
     };
     // 先に変数と条件を宣言する．入力矛盾が見つかれば?で生成を中断する．
     c.ts.constants
         .extend(["success", "failure", "cancelled", "skipped", "pending"].map(atom));
+    // key と restore-keys を評価点ごとに解決する。入力矛盾はモデルを作る前に止める。
+    c.resolve_cache_keys()?;
+    // 飽和モデルの SaveSig は、保存 key を評価点で静的に解いた代表 object から作る前提で
+    // 検証されている。その前提を満たさない未解決の保存 key を黙って署名へ入れない（レビュー HK-3）。
+    if c.restrictions.saturation {
+        c.reject_unresolved_saturation_save_keys()?;
+    }
     c.prepare_scalars()?;
     c.prepare()?;
     c.check_bounded_concurrency();
@@ -1014,6 +1025,8 @@ impl Compiler {
                                     .then(|| self.cache_primary_key_source(j, s, key))
                                     .flatten();
                                 let keys = if let Some((owner, key)) = primary {
+                                    // 先行 restore の primary key を再利用する経路は，その評価点の解決値を使う．
+                                    let key = self.cache_key_text(j, owner, 0, key);
                                     let key = key.to_owned();
                                     self.ts.boolean(
                                         &format!("cache_primary_key_j{j}_s{owner}"),
@@ -1025,6 +1038,7 @@ impl Compiler {
                                     self.save_selectors(j, s, key)
                                 };
                                 for (key, _) in keys {
+                                    let key = self.cache_key_text(j, s, 0, &key);
                                     // Cache の検索領域は単一 path なので，pattern も同じ path を 1 件として保持する．
                                     self.object(
                                         j,
@@ -2752,6 +2766,8 @@ impl Compiler {
                     && !*restore
                     && let Some((owner, key)) = self.cache_primary_key_source(j, s, key)
                 {
+                    // 先行 restore の main が評価した primary key をそのまま使う（HFR-PRIMARY-REUSE）．
+                    let key = self.cache_key_text(j, owner, 0, key);
                     let key = key.to_owned();
                     let published = format!("cache_primary_key_j{j}_s{owner}");
                     // restoreがskipしてoutputが空なら，saveは何も保存せずに終わる．
@@ -2772,6 +2788,8 @@ impl Compiler {
                 let keys = self.save_selectors(j, s, key);
                 let has_alternatives = keys.len() > 1;
                 for (key, selection) in keys {
+                    // 宣言 object と同じ解決後 key で復元側も照合する．post は main の値を再利用する．
+                    let key = self.cache_key_text(j, s, 0, &key);
                     let guard = if has_alternatives {
                         and([success.into()].into_iter().chain(selection))
                     } else {
@@ -2842,6 +2860,16 @@ impl Compiler {
         restore_keys: &[String],
     ) -> Vec<(SharedObject, String, usize, usize)> {
         let r = self.input.jobs[j].run;
+        // 解決済みの key と restore-keys は解決後文字列で照合する．呼び出し側が selector の候補値や
+        // 実行時 output の値を渡したときは元テンプレートと一致しないので，従来どおり素の値で照合する．
+        let key = self.cache_key_text(j, s, 0, key);
+        let key = key.as_str();
+        let restore_keys: Vec<String> = restore_keys
+            .iter()
+            .enumerate()
+            .map(|(slot, prefix)| self.cache_key_text(j, s, slot + 1, prefix))
+            .collect();
+        let restore_keys = restore_keys.as_slice();
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．

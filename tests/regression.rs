@@ -12,6 +12,8 @@ use workflow_smv::{
 };
 #[path = "regression/cache_inventory_cases.rs"]
 mod cache_inventory_cases;
+#[path = "regression/cache_key_cases.rs"]
+mod cache_key_cases;
 #[path = "regression/codex_inventory_probes.rs"]
 mod codex_inventory_probes;
 #[path = "regression/input_matrix_cases.rs"]

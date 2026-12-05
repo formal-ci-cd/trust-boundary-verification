@@ -331,26 +331,35 @@ impl Compiler {
         let resolved = self.inventory.clone();
         let epoch_domain = self.cache_epoch_domain();
         // path の配置検査は、現行 run が実際に読む restore 点との対応だけを見る（I5）。
-        let restores: Vec<(usize, usize, String, String, Vec<String>)> = self
-            .input
-            .jobs
-            .iter()
-            .enumerate()
-            .flat_map(|(j, job)| {
-                job.steps.iter().enumerate().flat_map(move |(s, step)| {
-                    step.operations.iter().filter_map(move |op| match op {
-                        crate::ir::Operation::Cache {
-                            key,
-                            path,
-                            restore_keys,
-                            restore: true,
-                            ..
-                        } => Some((j, s, path.clone(), key.clone(), restore_keys.clone())),
-                        _ => None,
-                    })
-                })
-            })
-            .collect();
+        let mut restores: Vec<(usize, usize, String, String, Vec<String>)> = Vec::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    if let crate::ir::Operation::Cache {
+                        key,
+                        path,
+                        restore_keys,
+                        restore: true,
+                        ..
+                    } = op
+                    {
+                        // 照合に使う key と restore-keys は評価点で解決後の文字列にする。未解決の
+                        // 指定だけ `${{` を残すので、未決定の判定は解決後値で行う。
+                        restores.push((
+                            j,
+                            s,
+                            path.clone(),
+                            self.cache_key_text(j, s, 0, key),
+                            restore_keys
+                                .iter()
+                                .enumerate()
+                                .map(|(slot, prefix)| self.cache_key_text(j, s, slot + 1, prefix))
+                                .collect(),
+                        ));
+                    }
+                }
+            }
+        }
         for (entry, item) in entries.iter().zip(resolved) {
             let id = format!("object_{}", self.objects.len());
             let source = format!("初期 remote Cache 在庫 {}", entry.id);

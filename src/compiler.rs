@@ -97,6 +97,19 @@ pub struct UseSite {
     pub privilege_guard: String,
     pub privileged_symbol: String,
     pub privileged_property: String,
+    /// 読取り命令の内容観測（`--trace-uses` かつ内容追跡が有効な `cat` だけ）。
+    /// 「読んだ」flag と「その時点で読んだ値」を同じ添字で対応させ、未信頼/sharedを要求しない。
+    /// 未設定の観測では map に出さない（既存形式の null 項目を増やさない）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content_flag: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content_value: Option<String>,
+}
+
+/// 読取りsiteに添える内容観測。`guard` は到達・io成功・file存在だけを含み、危険利用のguardとは別に作る。
+pub(crate) struct ContentUse {
+    pub guard: String,
+    pub content: String,
 }
 
 #[derive(Serialize)]
@@ -1973,14 +1986,15 @@ impl Compiler {
         kind: &str,
         file: Option<String>,
         guard: String,
-    ) {
+        content: Option<ContentUse>,
+    ) -> Option<usize> {
         if !self.restrictions.trace_uses {
-            return;
+            return None;
         }
-        let Some(step) = self.evaluating_step else {
-            return;
-        };
-        let symbol = format!("observed_use_{}", self.use_sites.len());
+        let step = self.evaluating_step?;
+        // site採番はここ1度だけ。内容観測は同じ添字を共有し、read命令ごとの対応をmapへ残す（RC2-C）。
+        let index = self.use_sites.len();
+        let symbol = format!("observed_use_{index}");
         let privileged_symbol = format!("{symbol}_privileged");
         let privileged_property = format!("no_{privileged_symbol}");
         let privilege_guard = self.privilege(j, "any-write");
@@ -2001,6 +2015,27 @@ impl Compiler {
         self.ts
             .properties
             .insert(property.clone(), format!("AG !{symbol}"));
+        // 内容観測は既存の危険利用guard（untrusted ∧ shared）と別立て。`content_value` は
+        // 読取りが成立した状態でだけ file の content を受け，それ以外は自己保持する。
+        // 初期値の空文字だけでは利用を成立させない（必ず flag と組で読む）。
+        let mut content_flag = None;
+        let mut content_value = None;
+        if let Some(ContentUse { guard, content }) = content {
+            let flag = format!("content_use_{index}");
+            let value = format!("content_value_{index}");
+            self.ts.boolean(&flag, false, &source);
+            self.ts.latch(&flag, guard.clone());
+            self.ts.declare(
+                &value,
+                "VAR",
+                &self.scalar_domain(),
+                Some(&atom("")),
+                &source,
+            );
+            self.ts.update(&value, guard, content);
+            content_flag = Some(flag);
+            content_value = Some(value);
+        }
         self.use_sites.push(UseSite {
             symbol,
             property,
@@ -2012,7 +2047,10 @@ impl Compiler {
             privilege_guard,
             privileged_symbol,
             privileged_property,
+            content_flag,
+            content_value,
         });
+        Some(index)
     }
     fn influence(&self, j: usize) -> String {
         format!(
@@ -2574,7 +2612,7 @@ impl Compiler {
                     format!("{n}_untrusted"),
                     format!("{n}_shared"),
                 ]);
-                self.observe_use_site(j, "file-read", Some(path.clone()), read.clone());
+                self.observe_use_site(j, "file-read", Some(path.clone()), read.clone(), None);
                 self.ts.latch("untrusted_use", read.clone());
                 let privileged = and([read, self.privilege(j, "any-write")]);
                 self.ts
@@ -2614,7 +2652,7 @@ impl Compiler {
                     .iter()
                     .map(|n| and([n.clone(), format!("{n}_untrusted"), format!("{n}_shared")])));
                 let possible = and([execute.into(), may_read, source]);
-                self.observe_use_site(j, "opaque-may-read", None, possible.clone());
+                self.observe_use_site(j, "opaque-may-read", None, possible.clone(), None);
                 self.ts.latch(
                     "possible_privileged_untrusted_use",
                     and([possible.clone(), self.privilege(j, "any-write")]),

@@ -4,11 +4,15 @@ use crate::{
     shell::{self, Instruction, Value as ShellValue},
 };
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) type Variant = (Value, Vec<(String, String)>);
 
-pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, String> {
+pub(super) fn variants(
+    value: &Value,
+    workflow: &Value,
+    workflow_defaults: &BTreeMap<String, Option<&Value>>,
+) -> Result<Vec<Variant>, String> {
     match value {
         Value::String(raw) if raw.trim().starts_with("${{") => {
             let expr = raw
@@ -56,13 +60,27 @@ pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, 
             }
             let (step, slot) = crate::expression::step_output_template(output)
                 .ok_or("matrix生成outputは直接のstep output参照のみ対応します")?;
-            let producer = workflow["jobs"][owner]["steps"]
+            let producer_step = workflow["jobs"][owner]["steps"]
                 .as_array()
-                .and_then(|steps| steps.iter().find(|item| item["id"] == step))
+                .and_then(|steps| steps.iter().find(|item| item["id"] == step));
+            let producer = producer_step
                 .and_then(|item| item["run"].as_str())
                 .ok_or("matrixを生成するrun stepがありません")?;
-            let program =
-                shell::parse(producer).map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
+            // 生成Shellの候補確定も，そのstepの実効fail-fastを使う（RC2-A: 暗黙にEnabledを渡さない）。
+            // 優先順は producer step の shell → producer job の defaults → producer が属する
+            // workflow の defaults（再利用 inline job は呼出し先 defaults）で、通常 job と揃える（RCI-2）。
+            // runs-onが解決できないjobはUnknownとし，従来どおり閉じた形だけを受理する。
+            let owner_job = &workflow["jobs"][owner];
+            let os =
+                super::runner_os(owner_job["runs-on"].as_str().unwrap_or("")).unwrap_or("Unknown");
+            let fail_fast = super::run_fail_fast(
+                producer_step.unwrap_or(&Value::Null),
+                Some(owner_job),
+                workflow_defaults.get(owner).copied().flatten(),
+                os,
+            );
+            let program = shell::parse_with(producer, fail_fast)
+                .map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
             let mut values = BTreeSet::new();
             collect(&program.instructions, slot, &mut values)?;
             if values.is_empty() {
@@ -80,7 +98,7 @@ pub(super) fn variants(value: &Value, workflow: &Value) -> Result<Vec<Variant>, 
         Value::Object(items) => {
             let mut result = vec![(serde_json::json!({}), vec![])];
             for (name, item) in items {
-                let alternatives = variants(item, workflow)?;
+                let alternatives = variants(item, workflow, workflow_defaults)?;
                 let mut next = Vec::new();
                 for (current, guards) in result {
                     for (value, extra) in &alternatives {
@@ -210,7 +228,8 @@ mod tests {
         assert!(
             variants(
                 &serde_json::json!("${{ fromJSON(') }}"),
-                &serde_json::json!({})
+                &serde_json::json!({}),
+                &BTreeMap::new(),
             )
             .is_err()
         );

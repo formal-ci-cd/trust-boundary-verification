@@ -1,6 +1,6 @@
 //! 閉じたShell契約を順序付きのguardへ下げる．Shellプロセスは起動しない．
 //! 同じstep内の更新は局所frameに重ね，最後に1つのnext式へまとめる．
-use super::{Compiler, MemberSnapshot};
+use super::{Compiler, ContentUse, MemberSnapshot};
 use crate::{
     ir::Operation,
     shell::{Instruction as I, Program, Value},
@@ -110,6 +110,7 @@ fn visit_paths(
                 }
             }
             I::Write { path: p, .. }
+            | I::WriteIfAbsent { path: p, .. }
             | I::Read { path: p, .. }
             | I::Digest { path: p, .. }
             | I::Observe { path: p }
@@ -152,6 +153,9 @@ impl Compiler {
         // `hashFiles` を含む Cache key も file の内容を消費するので、Program が内容を読まない
         // 入力でも内容状態を宣言する（レビュー HK-4：算出した key と file 内容の関係を模型状態として
         // 観測できるようにする）。key 解決そのものは専用の workspace 追跡で別に決める。
+        // `--trace-uses` を渡した入力は読取り site の内容観測が `{path}_content` を参照するので、
+        // `cat` だけの入力もここに含まれる（レビュー RC-2：静的 key + `cat` で内容追跡が始まらない）。
+        let trace_uses = self.restrictions.trace_uses;
         self.track_contents = self
             .input
             .jobs
@@ -159,7 +163,9 @@ impl Compiler {
             .flat_map(|j| &j.steps)
             .flat_map(|s| &s.operations)
             .any(|op| match op {
-                Operation::Program { program } => program.requires_content(),
+                Operation::Program { program } => {
+                    program.requires_content() || (trace_uses && program.reads_content_for_uses())
+                }
                 Operation::Cache {
                     key, restore_keys, ..
                 } => std::iter::once(key.as_str())
@@ -256,7 +262,7 @@ impl Compiler {
             .extend(self.scalars.iter().map(|s| atom(s)));
         Ok(())
     }
-    fn scalar_domain(&self) -> String {
+    pub(super) fn scalar_domain(&self) -> String {
         format!(
             "{{{}}}",
             self.scalars
@@ -750,7 +756,15 @@ impl Compiler {
             .iter()
             .find(|(_, symbol)| symbol.as_str() == n)
             .map(|((_, path), _)| path.clone());
-        self.observe_use_site(j, "file-read", path, read.clone());
+        // 内容観測は危険利用のguardと別立てにする．alive（＝この命令までのio成功）とfile存在だけ
+        // を要求するので，trustedな復元物を読んだ場合も site 単位で残る（レビュー RC-2・RC2-C）．
+        // 値は必ず frame 側の式を読む：同じ step 内の fallback 書込み直後でも、step前の VAR を参照すると
+        // 書込み前の内容（初期の未知choice）を「読んだ値」として記録してしまう。
+        let content = self.track_contents.then(|| ContentUse {
+            guard: and([frame.alive.clone(), Self::state(frame, n)]),
+            content: Self::state(frame, &format!("{n}_content")),
+        });
+        self.observe_use_site(j, "file-read", path, read.clone(), content);
         self.ts.latch("untrusted_use", read.clone());
         let p = and([read, self.privilege(j, "any-write")]);
         self.ts.latch("privileged_untrusted_use", p.clone());
@@ -822,11 +836,72 @@ impl Compiler {
     // 他jobから受けた値や実行条件の利用も，同じ共有物由来の利用履歴へ接続する．
     fn derived_use(&mut self, j: usize, guard: &str, origin: String, shared: String) {
         let use_ = and([guard.into(), origin, shared]);
-        self.observe_use_site(j, "value-or-control-use", None, use_.clone());
+        self.observe_use_site(j, "value-or-control-use", None, use_.clone(), None);
         self.ts.latch("untrusted_use", use_.clone());
         let p = and([use_, self.privilege(j, "any-write")]);
         self.ts.latch("privileged_untrusted_use", p.clone());
         self.ts.latch("possible_privileged_untrusted_use", p);
+    }
+    /// 分岐後の2つのframeを条件式で1つへ戻す。`cond` が成立する側は `yes`、それ以外は `no` の値を使い，
+    /// 非実行側の代入が混ざらないことを条件付き代入で保証する。`if` と `||` fallback で同じ規則を使う。
+    /// 各片側は frame と静的 Shell 変数を組で受け取る（合流後も対応を混ぜない）。
+    fn join_branch(
+        &mut self,
+        frame: &mut Frame,
+        yes: (Frame, BTreeMap<String, String>),
+        no: (Frame, BTreeMap<String, String>),
+        cond: &str,
+        static_env: &mut BTreeMap<String, String>,
+    ) {
+        let (a, ea) = yes;
+        let (b, eb) = no;
+        for k in a
+            .state
+            .keys()
+            .chain(b.state.keys())
+            .cloned()
+            .collect::<BTreeSet<_>>()
+        {
+            let v = self.define(format!(
+                "case {cond} : {}; TRUE : {}; esac",
+                Self::state(&a, &k),
+                Self::state(&b, &k)
+            ));
+            frame.state.insert(k, v);
+        }
+        for k in a
+            .locals
+            .keys()
+            .chain(b.locals.keys())
+            .cloned()
+            .collect::<BTreeSet<_>>()
+        {
+            let v = self.define(format!(
+                "case {cond} : {}; TRUE : {}; esac",
+                a.locals.get(&k).cloned().unwrap_or(atom("")),
+                b.locals.get(&k).cloned().unwrap_or(atom(""))
+            ));
+            frame.locals.insert(k, v);
+        }
+        for shared in [false, true] {
+            let ma = if shared { &a.shared } else { &a.origins };
+            let mb = if shared { &b.shared } else { &b.origins };
+            for k in ma.keys().chain(mb.keys()).cloned().collect::<BTreeSet<_>>() {
+                let v = self.define(format!(
+                    "case {cond} : {}; TRUE : {}; esac",
+                    ma.get(&k).cloned().unwrap_or("FALSE".into()),
+                    mb.get(&k).cloned().unwrap_or("FALSE".into())
+                ));
+                if shared {
+                    frame.shared.insert(k, v);
+                } else {
+                    frame.origins.insert(k, v);
+                }
+            }
+        }
+        frame.alive = self.define(or([a.alive, b.alive]));
+        frame.completed = self.define(or([a.completed, b.completed]));
+        static_env.retain(|k, v| ea.get(k) == Some(v) && eb.get(k) == Some(v));
     }
     /// 命令を順番にSMV式へ変換する．分岐はframeを複製し，条件で合流するため片側の値を混ぜない．
     fn instructions(
@@ -933,6 +1008,7 @@ impl Compiler {
                         "integrity-check",
                         Some(raw(path).into()),
                         frame.alive.clone(),
+                        None,
                     );
                     frame
                         .locals
@@ -976,6 +1052,27 @@ impl Compiler {
                             self.put(frame, &format!("{n}_digest"), hash);
                         }
                     }
+                }
+                // `test -f P || echo LIT > P`（同じpathの閉じた fallback）．P が存在する branch は
+                // frame を変えず，存在しない branch だけ `Write` を下げるので，per-op の io 成功入力も
+                // 書込み側に付く（失敗時は alive が落ち，後続の読取りは到達しない＝`set -e` の終了と同じ向き）．
+                // 受理は fail-fast を確定できた本文に限られる（受理条件は `src/shell.rs`）．
+                I::WriteIfAbsent { path, value } => {
+                    let n = self.shell_path(j, s, path, static_env)?;
+                    let cond = self.define(Self::state(frame, &n));
+                    let mut a = frame.clone();
+                    let mut b = frame.clone();
+                    a.alive = self.define(and([frame.alive.clone(), cond.clone()]));
+                    b.alive = self.define(and([frame.alive.clone(), not(&cond)]));
+                    // 存在 branch は命令を実行しないので static_env は複製したままになる。
+                    let ea = static_env.clone();
+                    let mut eb = static_env.clone();
+                    let fallback = [I::Write {
+                        path: path.clone(),
+                        value: value.clone(),
+                    }];
+                    self.instructions(j, s, &fallback, &mut b, &mut eb, checks)?;
+                    self.join_branch(frame, (a, ea), (b, eb), &cond, static_env);
                 }
                 // 存在・内容・共有物経由・由来を同じ時点のコピー元からまとめて引き継ぐ．
                 I::Copy { from, to } => {
@@ -1061,53 +1158,7 @@ impl Compiler {
                     let mut eb = static_env.clone();
                     self.instructions(j, s, yes, &mut a, &mut ea, checks)?;
                     self.instructions(j, s, no, &mut b, &mut eb, checks)?;
-                    for k in a
-                        .state
-                        .keys()
-                        .chain(b.state.keys())
-                        .cloned()
-                        .collect::<BTreeSet<_>>()
-                    {
-                        let v = self.define(format!(
-                            "case {cond} : {}; TRUE : {}; esac",
-                            Self::state(&a, &k),
-                            Self::state(&b, &k)
-                        ));
-                        frame.state.insert(k, v);
-                    }
-                    for k in a
-                        .locals
-                        .keys()
-                        .chain(b.locals.keys())
-                        .cloned()
-                        .collect::<BTreeSet<_>>()
-                    {
-                        let v = self.define(format!(
-                            "case {cond} : {}; TRUE : {}; esac",
-                            a.locals.get(&k).cloned().unwrap_or(atom("")),
-                            b.locals.get(&k).cloned().unwrap_or(atom(""))
-                        ));
-                        frame.locals.insert(k, v);
-                    }
-                    for shared in [false, true] {
-                        let ma = if shared { &a.shared } else { &a.origins };
-                        let mb = if shared { &b.shared } else { &b.origins };
-                        for k in ma.keys().chain(mb.keys()).cloned().collect::<BTreeSet<_>>() {
-                            let v = self.define(format!(
-                                "case {cond} : {}; TRUE : {}; esac",
-                                ma.get(&k).cloned().unwrap_or("FALSE".into()),
-                                mb.get(&k).cloned().unwrap_or("FALSE".into())
-                            ));
-                            if shared {
-                                frame.shared.insert(k, v);
-                            } else {
-                                frame.origins.insert(k, v);
-                            }
-                        }
-                    }
-                    frame.alive = self.define(or([a.alive, b.alive]));
-                    frame.completed = self.define(or([a.completed, b.completed]));
-                    static_env.retain(|k, v| ea.get(k) == Some(v) && eb.get(k) == Some(v));
+                    self.join_branch(frame, (a, ea), (b, eb), &cond, static_env);
                 }
                 I::AssertLength { variable, length } => {
                     let v = frame

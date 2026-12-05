@@ -20,6 +20,10 @@ mod codex_inventory_probes;
 mod input_matrix_cases;
 #[path = "regression/literal_output_cases.rs"]
 mod literal_output_cases;
+#[path = "regression/restore_content_cases.rs"]
+mod restore_content_cases;
+#[path = "regression/restore_content_rci_probes.rs"]
+mod restore_content_rci_probes;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
 #[path = "regression/visibility_cases.rs"]

@@ -410,6 +410,39 @@ fn apply_program(items: &[I], conditional: bool, directory: Option<&str>, ws: &m
                     },
                 );
             }
+            I::WriteIfAbsent { path, value } => {
+                // `test -f P` が失敗したときだけ書く（レビュー RCI-1）。書込まない経路を作らないと
+                // hashFiles が0件一致へ落ちるので、ここを通さない命令は扱わない。
+                let Some(path) = resolved_path(path, directory) else {
+                    ws.taint("unresolved-path");
+                    continue;
+                };
+                let literal = literal_text(value).map(str::to_owned);
+                let current = ws.files.get(&path).cloned();
+                // 存在が既知なら fallback は発火せず内容も変わらない。存在も内容も未定なら未定のまま。
+                // 不在が既知なら fallback が発火し、literal が決まる。
+                let mut reason = None;
+                let next = match (current, conditional) {
+                    (Some(FileState::Known(text)), _) => FileState::Known(text),
+                    (Some(FileState::Open), _) => FileState::Open,
+                    (Some(FileState::Absent) | None, true) => {
+                        // 条件付きで実行されない経路が残るので「書かれない」状態を除外できない。
+                        reason = Some("conditional-or-fallback");
+                        FileState::Open
+                    }
+                    (Some(FileState::Absent) | None, false) => match literal {
+                        Some(text) => FileState::Known(text),
+                        None => {
+                            reason = Some("fallback-content-unresolved");
+                            FileState::Open
+                        }
+                    },
+                };
+                if let Some(reason) = reason {
+                    ws.taint(reason);
+                }
+                ws.files.insert(path, next);
+            }
             I::Branch { yes, no, .. } => {
                 let mut left = ws.clone();
                 let mut right = ws.clone();
@@ -481,6 +514,7 @@ fn collect_program_paths(items: &[I], directory: Option<&str>, out: &mut BTreeSe
     for item in items {
         match item {
             I::Write { path, .. }
+            | I::WriteIfAbsent { path, .. }
             | I::Read { path, .. }
             | I::Digest { path, .. }
             | I::Observe { path }

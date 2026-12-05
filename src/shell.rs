@@ -10,6 +10,63 @@ pub enum Value {
     Literal(String),
     Template(String),
 }
+
+/// GitHub Actions が built-in shell に適用する fail-fast（`set -e`）の実行前の確定状況。
+/// 根拠は公式 docs（`outputs/official-feature-scope-2026-12-03/originals-2026-12-04-round4/workflow-syntax.md:978-986`）。
+/// `Enabled` だけが閉じた契約の受理根拠になる。`Disabled`/`Unknown` は受理に使わず、
+/// 既存の「失敗後も継続する複数command」検査をそのまま通す（レビュー RC2-A）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailFast {
+    /// 既定の `bash`/`sh` のように、runner が `set -e` を適用することが規則から決まっている。
+    Enabled,
+    /// fail-fast が適用されないことが決まっている（`cmd` など）。
+    Disabled,
+    /// 解釈できない Shell 指定、custom template、docs が可能性しか示さない `pwsh`、未知 runner OS。
+    Unknown,
+}
+
+/// 閉じた契約の拒否理由。`fail_fast` は「形は閉じた fallback だが fail-fast を確定できないため
+/// 受理しない」ことを表し、診断 code を既存の `shell-contract` と分けるために使う。
+#[derive(Debug, Clone)]
+pub struct Reject {
+    pub message: String,
+    pub fail_fast: bool,
+}
+
+impl Reject {
+    fn by_fail_fast(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            fail_fast: true,
+        }
+    }
+}
+
+impl From<&str> for Reject {
+    fn from(message: &str) -> Self {
+        Self {
+            message: message.into(),
+            fail_fast: false,
+        }
+    }
+}
+
+impl From<String> for Reject {
+    fn from(message: String) -> Self {
+        Self {
+            message,
+            fail_fast: false,
+        }
+    }
+}
+
+impl std::fmt::Display for Reject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message.fmt(f)
+    }
+}
+
+impl std::error::Error for Reject {}
 #[derive(Debug, Clone, Serialize)]
 // enumの各variantは，変換器が意味を確認できた1種類の命令だけを表す．
 pub enum Instruction {
@@ -27,6 +84,12 @@ pub enum Instruction {
         path: Value,
     },
     Write {
+        path: Value,
+        value: Value,
+    },
+    /// `test -f P || echo <引用 literal> > P`（同じ path だけの閉じた fallback）。
+    /// P が存在するときは何もせず、存在しないときだけ literal を書く。
+    WriteIfAbsent {
         path: Value,
         value: Value,
     },
@@ -149,6 +212,95 @@ fn single_word(s: &str) -> bool {
     }
     !s.chars().any(char::is_whitespace) && !s.contains(['\'', '"', '*', '?', '[', ']', '<', '>'])
 }
+
+/// 引用符外の `||` を1つだけ持つ行を (左辺, 右辺) へ分ける。
+/// `|`・`&&`・`;`・バッククォートなど其它の複合演算子を1つでも含む形は返さない（任意Shell解釈へ広げない）。
+fn split_top_level_or(line: &str) -> Option<(&str, &str)> {
+    let bytes = line.as_bytes();
+    let mut quote = None;
+    let mut escape = false;
+    let mut hits = Vec::new();
+    for (i, byte) in bytes.iter().enumerate() {
+        if escape {
+            escape = false;
+            continue;
+        }
+        if *byte == b'\\' && quote != Some('\'') {
+            escape = true;
+            continue;
+        }
+        if *byte == b'\'' || *byte == b'"' {
+            if quote == Some(*byte as char) {
+                quote = None;
+            } else if quote.is_none() {
+                quote = Some(*byte as char);
+            }
+            continue;
+        }
+        if quote.is_none() && *byte == b'|' && bytes.get(i + 1) == Some(&b'|') {
+            hits.push(i);
+        }
+    }
+    // `a || b || c` は拒否し、引用符外の其它の演算子も含まれていないことを同じ走査で確かめる。
+    let others = line.matches(['|', '&', ';']).count();
+    if hits.len() != 1 || others != 2 || line.contains('`') {
+        return None;
+    }
+    let at = hits[0];
+    Some((&line[..at], &line[at + 2..]))
+}
+
+/// `echo` の引数を、意味を確定できる**単一の引用 literal** として解釈する（レビュー RCI-3）。
+/// 要求は次の4つ。1語であること／引用符で始まりその引用符で終わること／閉じ引用符より後ろに語が
+/// 残らないこと（`"a" b` は複数引数）／内容が backslash と内側の引用符を含まないこと。
+/// bash は quote 除去後の語頭が `-` の引数を option として解釈するので（`echo "-n"` は何も出さない）、
+/// その形も返さない。`echo` の解釈機能は増やさず、当てはまらない形は None のまま Opaque 近似に戻す。
+fn quoted_literal(argument: &str) -> Option<String> {
+    let text = argument.trim();
+    let quote = text.chars().next()?;
+    if quote != '"' && quote != '\'' {
+        return None;
+    }
+    let end = text.rfind(quote)?;
+    if end == 0 || !text[end + 1..].trim().is_empty() {
+        return None;
+    }
+    let inner = &text[1..end];
+    // 本実装は escape を解釈しない（`value` も同じ）ので、解釈のズレ得る語は受理しない。
+    if inner.contains(['\\', quote, '$', '`']) {
+        return None;
+    }
+    if inner.starts_with('-') {
+        return None;
+    }
+    Some(inner.to_owned())
+}
+
+/// 受理する fallback は `test -f <単一語> || echo <単一の引用 literal> > <同じ単一語>` の1形だけ（RC2-A・RC-3・RCI-3）。
+/// path は静的（`$` を含まない）で左右同一、payload は意味の確定した1語だけを要求する。
+/// 当てはまらない形は None とし、呼び出し側は従来どおり拒否して Opaque 近似に戻す。
+fn or_fallback(line: &str) -> Option<Instruction> {
+    let (left, right) = split_top_level_or(line)?;
+    let path = left.trim().strip_prefix("test -f ")?.trim();
+    if !single_word(path) || path.contains(['$', '`']) {
+        return None;
+    }
+    let written = re(r#"^echo (.+) > ([^<>]+)$"#).captures(right.trim())?;
+    if written[2].trim() != path {
+        return None;
+    }
+    let inner = quoted_literal(&written[1])?;
+    // `echo` は末尾に改行を付ける（既存 `Write` と同じ正規化）。
+    let payload = if written[1].trim().starts_with('"') {
+        Value::Template(format!("{inner}\n"))
+    } else {
+        Value::Literal(format!("{inner}\n"))
+    };
+    Some(Instruction::WriteIfAbsent {
+        path: value(path),
+        value: payload,
+    })
+}
 // 単一引用符内とescapeされた$はShell変数参照ではない．GitHub式はShellの引用より前に評価される．
 fn display(line: &str) -> Result<Instruction, String> {
     if !(line == "echo" || line.starts_with("echo ") || line.starts_with("printf ")) {
@@ -206,7 +358,14 @@ fn display(line: &str) -> Result<Instruction, String> {
     })
 }
 /// 文法全体を受理できた場合だけProgramを返し，既知行だけの部分適用を避ける．
-pub fn parse(script: &str) -> Result<Program, String> {
+/// 文脈を持たない呼び出しは fail-fast を確定できない（`FailFast::Unknown`）ので，`||` fallback は
+/// 受理せず，失敗後継続の検査も従来どおり保守側に働く（レビュー RC2-A: 暗黙に Enabled を渡さない）．
+pub fn parse(script: &str) -> Result<Program, Reject> {
+    parse_with(script, FailFast::Unknown)
+}
+/// step指定・workflow defaults・runner OS から確定した fail-fast を受け取る契約．
+/// `parser` 側で確定した値だけを渡す（ここで `Enabled` を assumption にしない）．
+pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> {
     if script.len() > 65536 {
         return Err("Shell契約の本文上限65536 byteを超えました".into());
     }
@@ -219,7 +378,8 @@ pub fn parse(script: &str) -> Result<Program, String> {
         lines: &[&str],
         index: &mut usize,
         depth: usize,
-    ) -> Result<Vec<Instruction>, String> {
+        fail_fast: FailFast,
+    ) -> Result<Vec<Instruction>, Reject> {
         if depth > 16 {
             return Err("Shell分岐の深さ上限16を超えました".into());
         }
@@ -236,7 +396,21 @@ pub fn parse(script: &str) -> Result<Program, String> {
                 || line.contains("=$(tr -d ")
                 || line.contains("=$(cat ");
             if !control && !substitution && compound(line) {
-                return Err("未対応の複合commandです".into());
+                // `||` を含む行は，閉じた literal fallback に完全一致するときだけ受理する．
+                // 形が合っていても fail-fast を確定できない場合は受理せず，診断 code を分けて
+                // Opaque 近似へ戻す（レビュー RC-3: 未知の fallback を受理しない）．
+                match or_fallback(line) {
+                    Some(instruction) if fail_fast == FailFast::Enabled => {
+                        result.push(instruction);
+                        continue;
+                    }
+                    Some(_) => {
+                        return Err(Reject::by_fail_fast(
+                            "閉じた `test -f P || echo LIT > P` の形ですがfail-fastを確定できないため受理しません",
+                        ));
+                    }
+                    None => return Err("未対応の複合commandです".into()),
+                }
             }
             if !substitution && line.contains("$(") {
                 return Err("未対応command substitutionです".into());
@@ -275,10 +449,10 @@ pub fn parse(script: &str) -> Result<Program, String> {
             }
             // ifの条件を計算するだけで片側へ固定せず，両側の命令列をIRへ残す．
             if let Some(c) = re(r#"^if \[ (.+?) (!?=) (.+?) \]; then$"#).captures(line) {
-                let yes = sequence(lines, index, depth + 1)?;
+                let yes = sequence(lines, index, depth + 1, fail_fast)?;
                 let no = if lines.get(*index) == Some(&"else") {
                     *index += 1;
-                    sequence(lines, index, depth + 1)?
+                    sequence(lines, index, depth + 1, fail_fast)?
                 } else {
                     vec![]
                 };
@@ -462,12 +636,12 @@ pub fn parse(script: &str) -> Result<Program, String> {
                 result.push(display(line)?);
                 continue;
             }
-            return Err(format!("未対応Shell行: {line}"));
+            return Err(format!("未対応Shell行: {line}").into());
         }
         Ok(result)
     }
     let mut index = 0;
-    let instructions = sequence(&lines, &mut index, 0)?;
+    let instructions = sequence(&lines, &mut index, 0, fail_fast)?;
     if index != lines.len() {
         return Err("対応するifのないelse/fiがあります".into());
     }
@@ -476,6 +650,7 @@ pub fn parse(script: &str) -> Result<Program, String> {
             Instruction::Branch { yes, no, .. } => fallible(yes) || fallible(no),
             Instruction::Read { .. }
             | Instruction::Write { .. }
+            | Instruction::WriteIfAbsent { .. }
             | Instruction::Remove { .. }
             | Instruction::Output { .. }
             | Instruction::Environment { .. }
@@ -489,11 +664,14 @@ pub fn parse(script: &str) -> Result<Program, String> {
             _ => false,
         })
     }
-    if !lines
+    // 失敗後も次の行へ進むかどうかは，実行前に確定した fail-fast で決める（レビュー RC2-A）．
+    // `Enabled` のときだけ検査を省略する．失敗する命令は per-op の io 成功入力で alive を落とす
+    // 経路に分岐するので，「失敗後も継続する」状態は生じない．`Disabled`/`Unknown` は本文内の
+    // `set -e` 検出が無い限り従来どおり拒否し，既存命令の保護を変える．
+    let strict_in_script = lines
         .iter()
-        .any(|l| ["set -e", "set -eu", "set -eux", "set -euo pipefail"].contains(l))
-        && fallible(&instructions)
-    {
+        .any(|l| ["set -e", "set -eu", "set -eux", "set -euo pipefail"].contains(l));
+    if fail_fast != FailFast::Enabled && !strict_in_script && fallible(&instructions) {
         return Err("失敗後も継続する複数commandは閉じた契約外です".into());
     }
     Ok(Program { instructions })
@@ -525,6 +703,24 @@ impl Program {
         walk(&self.instructions)
     }
 
+    /// `--trace-uses` で読取り site の内容観測を始めるかを判定する．`requires_content()` が
+    /// 値を model 内で消費する命令だけを見るのに対し，ここでは `cat`（`Observe`）も含める．
+    /// `cat` 単独の入力では content 状態が宣言されず，復元された file の内容を観測できなかった
+    /// （レビュー RC-2・probe `S1-static-key.yml` の実測）．
+    pub fn reads_content_for_uses(&self) -> bool {
+        fn walk(items: &[Instruction]) -> bool {
+            items.iter().any(|i| match i {
+                Instruction::Read { .. }
+                | Instruction::Digest { .. }
+                | Instruction::AssertRegex { .. }
+                | Instruction::Observe { .. } => true,
+                Instruction::Branch { yes, no, .. } => walk(yes) || walk(no),
+                _ => false,
+            })
+        }
+        walk(&self.instructions)
+    }
+
     /// file へ書く静的な値（`_content` の domain 必要値）を branch 内も含めて集める。
     /// `literals()` は `Value::Literal` だけ拾うため、`echo "x" > f` のように引用符付きで
     /// lowering される `Value::Template` の payload が domain から落ちる。content 追跡を有効に
@@ -535,15 +731,17 @@ impl Program {
         fn walk(items: &[Instruction], set: &mut BTreeSet<String>) {
             for item in items {
                 match item {
-                    Instruction::Write { value, .. } => match value {
-                        Value::Literal(text) => {
-                            set.insert(text.clone());
+                    Instruction::Write { value, .. } | Instruction::WriteIfAbsent { value, .. } => {
+                        match value {
+                            Value::Literal(text) => {
+                                set.insert(text.clone());
+                            }
+                            Value::Template(text) if !text.contains('$') => {
+                                set.insert(text.clone());
+                            }
+                            Value::Template(_) => {}
                         }
-                        Value::Template(text) if !text.contains('$') => {
-                            set.insert(text.clone());
-                        }
-                        Value::Template(_) => {}
-                    },
+                    }
                     Instruction::Branch { yes, no, .. } => {
                         walk(yes, set);
                         walk(no, set);
@@ -555,6 +753,18 @@ impl Program {
         let mut set = BTreeSet::new();
         walk(&self.instructions, &mut set);
         set
+    }
+
+    /// `test -f P || echo LIT > P` を含むか（branch内も含む）。受理根拠の診断を残すために使う。
+    pub fn uses_or_fallback(&self) -> bool {
+        fn walk(items: &[Instruction]) -> bool {
+            items.iter().any(|i| match i {
+                Instruction::WriteIfAbsent { .. } => true,
+                Instruction::Branch { yes, no, .. } => walk(yes) || walk(no),
+                _ => false,
+            })
+        }
+        walk(&self.instructions)
     }
 
     /// branch内も含めて宣言先を集め，output/envの同じキーを同じVARへ割り当てる．
@@ -593,7 +803,8 @@ impl Program {
                     Instruction::Assign { value, .. }
                     | Instruction::Output { value, .. }
                     | Instruction::Environment { value, .. }
-                    | Instruction::Write { value, .. } => val(value, set),
+                    | Instruction::Write { value, .. }
+                    | Instruction::WriteIfAbsent { value, .. } => val(value, set),
                     Instruction::Branch {
                         left,
                         right,

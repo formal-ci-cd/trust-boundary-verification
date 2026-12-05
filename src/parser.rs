@@ -108,6 +108,71 @@ pub fn workspace_path(path: &str) -> Option<String> {
     }
 }
 
+// runs-on labelから既知OSを導出する．不明はNoneとし，診断は呼出し側でcontextを決めて出す．
+pub(crate) fn runner_os(label: &str) -> Option<&'static str> {
+    if label.starts_with("ubuntu-") {
+        Some("Linux")
+    } else if label.starts_with("windows-") {
+        Some("Windows")
+    } else if label.starts_with("macos-") {
+        Some("macOS")
+    } else {
+        None
+    }
+}
+
+/// `defaults.run.shell` を job 定義・workflow 定義・再利用 context の包みのいずれから読む。
+/// 再利用 inline job は `{"defaults": <呼出し先 workflow の defaults>}` の形で保持する
+/// （`reusable.rs:524`）。呼出し元の workflow 設定は渡さない（レビュー RCI-2）。
+pub(crate) fn declared_run_shell(definition: &Value) -> Option<&Value> {
+    [definition.get("defaults"), Some(definition)]
+        .into_iter()
+        .flatten()
+        .filter_map(|value| value.get("run"))
+        .filter_map(|run| run.get("shell"))
+        .find(|shell| !shell.is_null())
+}
+
+/// run stepに適用されるfail-fast（`set -e`）を実行前に決める（レビューRC2-A）。
+/// 公式docsは既定の`bash`/`sh`へ`set -e`を適用し（`bash`は`-o pipefail`も），template文字列
+/// （`bash {0}`など）を渡した時点でshell引数の制御はユーザーへ移る．`pwsh`/`powershell`は
+/// "when possible"，`cmd`はfail-fast不可なので，いずれも本契約では確定できない（`originals-2026-12-04-round4/workflow-syntax.md:978-986`）．
+/// 優先順はstepの`shell` → job `defaults.run.shell` → 対象workflow `defaults.run.shell` → runner OSの既定Shell
+/// （レビュー RCI-2: job と workflow の defaults を接続し、解決できない値を Enabled にしない）。
+/// 解釈できない値と非Linux既定は`Unknown`とし，閉じた契約の受理根拠にしない。
+pub(crate) fn run_fail_fast(
+    step: &Value,
+    job_defaults: Option<&Value>,
+    workflow_defaults: Option<&Value>,
+    os: &str,
+) -> structured::FailFast {
+    // step指定 → job defaults → 対象workflow defaults の順で、最初に見つかった宣言を使う。
+    let explicit = step
+        .get("shell")
+        .filter(|value| !value.is_null())
+        .or_else(|| job_defaults.and_then(declared_run_shell))
+        .or_else(|| workflow_defaults.and_then(declared_run_shell));
+    if let Some(raw) = explicit {
+        let Some(text) = raw.as_str().map(str::trim) else {
+            return structured::FailFast::Unknown;
+        };
+        // 引数を足した形（`bash {0}`など）はrunnerが渡すflagを確定できない．
+        if text == "bash" || text == "sh" {
+            return structured::FailFast::Enabled;
+        }
+        return if text == "cmd" {
+            structured::FailFast::Disabled
+        } else {
+            structured::FailFast::Unknown
+        };
+    }
+    // 既定Shell: Linux/macOSは`bash`，Windowsは`pwsh`（docs上は可能性側の記述）．
+    match os {
+        "Linux" | "macOS" => structured::FailFast::Enabled,
+        _ => structured::FailFast::Unknown,
+    }
+}
+
 // defaults.run.working-directory以外の設定は対応済みとして扱わない．
 fn default_working_directory<'a>(
     definition: &'a Value,
@@ -132,10 +197,17 @@ fn default_working_directory<'a>(
     run.and_then(|r| r.get("working-directory"))
 }
 
+/// run step の本文を閉じた契約で解釈するための実行条件．
+/// `fail_fast` は step指定・workflow defaults・runner OS から決めた確定値だけを入れる（レビュー RC2-A）．
+struct RunContract {
+    directory_resolved: bool,
+    fail_fast: structured::FailFast,
+}
+
 fn operation(
     raw: &Value,
     workflow_sha256: &str,
-    run_directory_resolved: bool,
+    contract: &RunContract,
     selector_bindings: &expansion::Bindings,
     matrix: Option<&expansion::Bindings>,
     source: &str,
@@ -144,16 +216,36 @@ fn operation(
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
     if let Some(script) = raw.get("run") {
         let script = text(script);
-        if run_directory_resolved {
-            if let Ok(program) = structured::parse(&script) {
-                return vec![Operation::Program { program }];
+        if contract.directory_resolved {
+            // 閉じた契約の受理は，このstepで確定したfail-fastを渡して決める（RC2-A）．
+            match structured::parse_with(&script, contract.fail_fast) {
+                Ok(program) => {
+                    if program.uses_or_fallback() {
+                        // 受理したfallbackは根拠を診断に残す（`||`を含む入力は既存corpusに無い）．
+                        input.diagnostic(
+                            "shell-fail-fast",
+                            source,
+                            "test -f P || echo LIT > P を受理: step指定・job/workflow defaults・runner OS のいずれかで set -e が確定している",
+                        );
+                    }
+                    return vec![Operation::Program { program }];
+                }
+                Err(reject) if reject.fail_fast => {
+                    input.diagnostic(
+                        "shell-fail-fast",
+                        source,
+                        "fail-fastを確定できないため閉じた|| fallbackを受理しない",
+                    );
+                }
+                Err(_) => {
+                    // 追跡fileへの過大近似だけでは，Shellの効果を網羅したと判断できない．
+                    input.diagnostic(
+                        "shell-contract",
+                        source,
+                        "未対応のrun本文は追跡fileへの未知操作として近似する",
+                    );
+                }
             }
-            // 追跡fileへの過大近似だけでは，Shellの効果を網羅したと判断できない．
-            input.diagnostic(
-                "shell-contract",
-                source,
-                "未対応のrun本文は追跡fileへの未知操作として近似する",
-            );
         }
         // 閉じた契約で読めない本文は実行せず，保守的な局所効果へ戻す．
         if script.contains("GITHUB_ENV") || script.contains("GITHUB_OUTPUT") {
@@ -724,6 +816,22 @@ pub fn parse_workflows_with_sources(
             }
         }
         let workflow_directory = default_working_directory(&raw, &source, &mut input);
+        // 実効Shellの workflow 段を決める材料を job key で引けるようにする（レビュー RCI-2）。
+        // 再利用 inline job は呼出し先 workflow の defaults（context の包み）を使い、
+        // 呼出し元の workflow 設定を再利用先 job へ持ち込まない。matrix producer も同じ材料を使う。
+        let mut workflow_defaults_by_job: BTreeMap<String, Option<&Value>> = BTreeMap::new();
+        for (key, _) in jobs {
+            workflow_defaults_by_job.insert(
+                key.clone(),
+                match contexts
+                    .get(key.as_str())
+                    .and_then(|ctx| ctx.defaults.as_ref())
+                {
+                    Some(defaults) => Some(defaults),
+                    None => raw.get("defaults"),
+                },
+            );
+        }
         let workflow_env = expansion::environment(&raw["env"])?;
         // この入力YAMLに対応するrunを作る．jobsには後で全体job配列の添字を入れる．
         let concurrency = &raw["concurrency"];
@@ -765,7 +873,11 @@ pub fn parse_workflows_with_sources(
         // 元jobをmatrixの有限候補へ展開し，候補ごとに独立したPCとworkspaceを作る．
         let mut instances = Vec::new();
         for (original, definition) in jobs {
-            let alternatives = matrix::variants(&definition["strategy"]["matrix"], &raw)?;
+            let alternatives = matrix::variants(
+                &definition["strategy"]["matrix"],
+                &raw,
+                &workflow_defaults_by_job,
+            )?;
             if alternatives.iter().any(|(_, guards)| {
                 guards
                     .iter()
@@ -839,17 +951,20 @@ pub fn parse_workflows_with_sources(
             };
             let job_directory =
                 default_working_directory(&job, &js, &mut input).or(inherited_directory);
+            // 実効Shellの workflow 段（step指定が最も強いのは `run_fail_fast` 側）。
+            // 再利用 job は呼出し先 workflow の defaults、通常 job は this workflow の defaults を使う。
+            let workflow_defaults = match context.defaults.as_ref() {
+                Some(defaults) => Some(defaults),
+                None => raw.get("defaults"),
+            };
             // runner labelから既知OSを導出し，Action入力とSMVで同じ値を参照する．
             let runner = text(&job["runs-on"]);
-            let os = if runner.starts_with("ubuntu-") {
-                "Linux"
-            } else if runner.starts_with("windows-") {
-                "Windows"
-            } else if runner.starts_with("macos-") {
-                "macOS"
-            } else {
-                input.diagnostic("runner", &js, "runner labelのOS導出は未対応");
-                "Unknown"
+            let os = match runner_os(&runner) {
+                Some(os) => os,
+                None => {
+                    input.diagnostic("runner", &js, "runner labelのOS導出は未対応");
+                    "Unknown"
+                }
             };
             let mut selector_bindings = expansion::Bindings::new();
             if os != "Unknown" {
@@ -874,10 +989,15 @@ pub fn parse_workflows_with_sources(
             let raw_steps = job["steps"].as_array().ok_or(format!(
                 "{js}: steps配列が必要です（reusable workflowは未対応）"
             ))?;
+            // 環境変数を書き換え得るstepの抽出も，本文と同じfail-fastで解釈する（RC2-A）．
+            // 文脈を無視した `parse`（Unknown 相当）だけを使うと，受理するstepのenv更新を落ちる．
             let mutable_env: std::collections::BTreeSet<String> = raw_steps
                 .iter()
-                .filter_map(|s| s["run"].as_str())
-                .filter_map(|s| structured::parse(s).ok())
+                .filter_map(|step| {
+                    let script = step["run"].as_str()?;
+                    let fail_fast = run_fail_fast(step, Some(&job), workflow_defaults, os);
+                    structured::parse_with(script, fail_fast).ok()
+                })
                 .flat_map(|p| p.slots().1)
                 .collect();
             for (si, raw_step) in raw_steps.iter().enumerate() {
@@ -959,7 +1079,11 @@ pub fn parse_workflows_with_sources(
                 let operations = operation(
                     &step,
                     &step_hash,
-                    run_directory_resolved,
+                    &RunContract {
+                        directory_resolved: run_directory_resolved,
+                        // 本文の受理条件はstep指定・defaults・runner OSから決める（RC2-A）．
+                        fail_fast: run_fail_fast(raw_step, Some(&job), workflow_defaults, os),
+                    },
                     &selector_bindings,
                     has_matrix.then_some(&matrix),
                     &ss,

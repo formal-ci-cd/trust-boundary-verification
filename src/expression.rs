@@ -66,22 +66,24 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
 ///
 /// [`step_output_template`] は閉じた単独参照だけを解くが、名前の指定では runner が式をすべて展開して
 /// 前后の文字列と結ぶため、`steps` に触れる表記は解けない形で原文を登録しない方が安全側になる。
-/// 判定は runner の字句規則に合わせる（runner 2.330.0 `Tokens/LexicalAnalyzer.cs` の
-/// `TestTokenBoundary` L295-313: トークンの区切りは `(`・`[`・`)`・`]`・`,`・`.`・`!`・`>`・`<`・`=`・`&&`・`||`
-/// と `char.IsWhiteSpace`）。よって `steps && 'part-a'`（裸の `steps`：`EvaluationResult.cs` L49-70 で object は
-/// falsy でないので真になり `&&` の右辺が返る）、`(steps).emit.outputs.name`（括弧のあとのプロパティ参照）、
-/// `steps\u{a0}.emit.outputs.name`（U+00A0 も runner では空白）を区別しない。
-/// 直前が `.` の場合（`needs.steps.x`）は別の context のキーなので数えない。単一引用符の literal
-/// （`format('steps.a')`）も参照ではない。識別子文字の続き（`mysteps.x`・`1-steps.x`）も別トークンとして除外する。
+/// 判定は runner の字句規則に沿うが、境界は**広く**取る（`steps` を拾いすぎるのは未対応へ寄るだけなので
+/// 過小評価側、逃がすと公式が作る名前を原文で登録して過大評価になる）。runner 2.330.0 の
+/// `Tokens/LexicalAnalyzer.cs` `TestTokenBoundary`（L295-313）は `(`・`[`・`)`・`]`・`,`・`.`・`!`・`>`・
+/// `<`・`=`・`&&`・`||` と `char.IsWhiteSpace` を境界とし、named value の検索は `OrdinalIgnoreCase`
+/// （`ExpressionParser.cs` L414-415・L422-423）。よって `steps && 'part-a'`（裸の `steps`。object は falsy
+/// でないので `&&` の右辺が返る: `EvaluationResult.cs` L49-70）、`(steps).emit.outputs.name`、
+/// `steps\u{a0}.emit.outputs.name`（U+00A0）を区別しない。
+/// ここではさらに (1) 英数字と `_` 以外はすべて境界とし（runner より広く拾う安全側の取りまとめ。`ſteps`・
+/// `STEPs` なども拾う）、`OrdinalIgnoreCase` の大小文字無視を
+/// Unicode の simple uppercase 畳み込みで追う（`ſteps` = U+017F も `steps` と畳み込む）。
+/// (2) 直前が `.` の場合（`needs.steps.x`）は別の context のキーなので数えない。
+/// (3) 単一引用符の literal（`format('steps.a')`）と、`mysteps`・`1-steps` のような別トークンは対象外。
 pub fn references_steps_context(expr: &str) -> bool {
     let chars: Vec<char> = expr.chars().collect();
-    // runner の LexicalAnalyzer.cs TestTokenBoundary と同じ区切り（空白は Unicode のホワイトスペース）．
-    let is_boundary = |c: char| {
-        matches!(
-            c,
-            '(' | '[' | ')' | ']' | ',' | '.' | '!' | '>' | '<' | '=' | '&' | '|'
-        ) || c.is_whitespace()
-    };
+    // 英数字と `_` の続きだけが同じトークン。それ以外はすべて区切りとみなす（runner の TestTokenBoundary より
+    // 広く、拾いすぎは未対応へ寄るだけなので安全側。`.` は直前に限って別の context のキーとして扱う）。
+    let is_boundary = |c: char| !(c.is_alphanumeric() || c == '_');
+    let same_letter = |a: char, b: char| a.to_uppercase().eq(b.to_uppercase());
     let mut quoted = false;
     let mut i = 0;
     while i < chars.len() {
@@ -100,15 +102,13 @@ pub fn references_steps_context(expr: &str) -> bool {
             i += 1;
             continue;
         }
-        // context 名は大小文字を区別しない（ExpressionParser.cs L414-415・L422-423 の OrdinalIgnoreCase）．
-        if (c == 's' || c == 'S')
-            && chars.len() >= i + 5
+        if chars.len() >= i + 5
             && chars[i..i + 5]
                 .iter()
                 .zip(b"steps".iter())
-                .all(|(got, want)| got.eq_ignore_ascii_case(&(*want as char)))
+                .all(|(got, want)| same_letter(*got, *want as char))
         {
-            // 直前がトークン区切りで、かつ `.` 以外なら独立した `steps` トークン（`.` は別 context のキー）．
+            // 直前がトークン境界で、かつ `.` 以外なら独立した `steps` トークン（`.` は別 context のキー）．
             let starts_token = i == 0 || (is_boundary(chars[i - 1]) && chars[i - 1] != '.');
             let next = i + 5;
             let ends_token = next >= chars.len() || is_boundary(chars[next]);

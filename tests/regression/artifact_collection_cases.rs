@@ -2406,6 +2406,48 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "Raw${{ steps\\u000b.emit.outputs.name }}",
             false,
         ),
+        // runner の境界集合に載っていない区切り（全角スペース・行区切り・NO-BREAK SPACE）と、
+        // OrdinalIgnoreCase の大小文字無視が効く非 ASCII 大文字（U+017F は S に畳み込まれる）。
+        (
+            "全角スペース付きsteps",
+            "Raw${{ steps\\u3000.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "行区切り付きsteps",
+            "Raw${{ steps\\u2028.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "U+202F付きsteps",
+            "Raw${{ steps\\u202f.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "ſteps (U+017F)",
+            "Raw${{ \\u017fteps.emit.outputs.name }}",
+            false,
+        ),
+        // `1-steps` のように直前が演算子ではない記号のものは runner では字句解析の失敗になる
+        // （`-` はトークンでも区切りでもない）。いずれにせよ解決できる式ではないので、名前を登録せず
+        // 未対応へ寄せる（`mysteps` のような識別子の続きは区切りではないので対象外）。
+        (
+            "符号付きsteps",
+            "Raw${{ 1-steps.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "ſTEPS混在",
+            "Raw${{ \\u017fTEPS['emit']['outputs']['name'] }}",
+            false,
+        ),
+        // ファイル制御文字は runner では空白（Char.IsWhiteSpace）、Rust の is_whitespace では空白ではない。
+        // ここでは区切りとして扱い、runner と同じく参照として拾う。
+        (
+            "情報区切り付きsteps",
+            "Raw${{ steps\\u001c.emit.outputs.name }}",
+            false,
+        ),
     ] {
         let f = Fixture::new();
         let yaml = "on: push\n\
@@ -2467,8 +2509,11 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
         ("needs経由", "Raw${{ needs.build.outputs.name }}"),
         ("needs経由の括弧", "Raw${{ (needs.build.outputs.name) }}"),
         ("別トークン mysteps", "Raw${{ mysteps.emit.outputs.name }}"),
-        ("別トークン 1-steps", "Raw${{ 1-steps.emit.outputs.name }}"),
         ("literal内の steps", "${{ format('steps.a', 1) }}"),
+        // OrdinalIgnoreCase は同じ文字の大小文字だけを畳み込むので、U+212A（K に畳む）と全角 ｓ（U+FF33 に畳む）は
+        // `steps` にならない。runner も named value を引けず式として失敗するので、ここでは未対応にしない
+        ("別文字 U+212A", "Raw${{ \\u212aTEPS.emit.outputs.name }}"),
+        ("全角steps", "Raw${{ \\uff53teps.emit.outputs.name }}"),
     ] {
         let f = Fixture::new();
         let yaml = "on: push\n\

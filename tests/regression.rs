@@ -3313,15 +3313,44 @@ fn matrix_names_and_cache_keys_resolve_like_github() {
             }
         }
     }
-    // enableGpuのinclude行だけGPU文言が付き，欠損buildProfileは空へ展開される．
+    // enableGpuのinclude行だけGPU文言が付き，欠損buildProfileは空へ展開される。
+    // `Raw${{ steps.g.outputs.k && ' X' || '' }}` は公式でも literal ではない（runner は式を展開して
+    // 前後の文字列と結ぶので、保存名は `Raw` のような形になる）。モデルは式の結果と文字列を結ぶ
+    // 建模をしないので、公式が作らない `Raw${{ … }}` という名前を登録せず呼出しを未対応へ回す
+    // （Codex 5 ラウンド目の指摘1）。期待値は runner の展開規則と getInput の前后除去から決めたもので、
+    // 実装の green 合わせではない。
+    assert_eq!(names, ["Build 1", "Build 2 With GPU"]);
+    let unresolved: Vec<_> = c
+        .manifest
+        .ir
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "artifact-name-expression-unresolved")
+        .map(|d| d.message.clone())
+        .collect();
     assert_eq!(
-        names,
-        [
-            "Build 1",
-            "Raw${{ steps.g.outputs.k && ' X' || '' }}",
-            "Build 2 With GPU",
-            "Raw${{ steps.g.outputs.k && ' X' || '' }}",
-        ]
+        unresolved.len(),
+        1,
+        "前后に文字が残る名前の式が診断に残っていない"
+    );
+    let unsupported = c
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .flat_map(|job| job.steps.iter())
+        .flat_map(|step| step.operations.iter())
+        .filter(|operation| {
+            matches!(
+                operation,
+                workflow_smv::ir::Operation::Unsupported { action }
+                    if action.contains("upload-artifact")
+            )
+        })
+        .count();
+    assert_eq!(
+        unsupported, 2,
+        "matrix の2 variant 分の upload が未対応になっていない"
     );
     assert_eq!(keys, ["k-1-", "k-2-"]);
     assert_eq!(paths, ["/workspace/proj-1-lib", "/workspace/proj-2-lib"]);

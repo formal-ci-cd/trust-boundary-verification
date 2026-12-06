@@ -64,21 +64,31 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
 }
 /// 式のなかに `steps` context への参照が含まれるか（文字列ではなく式として）。
 ///
-/// [`step_output_template`] は閉じた単独参照だけを解くが、名前の指定では括弧で囲んだ形
-/// （`${{ (steps.emit.outputs.name) }}`）、`format(...)` 経由、context 名の大文字表記
-/// （`${{ STEPS.emit.outputs.name }}`）も公式は展開して前后の文字列と結ぶ（runner の
-/// ExpressionParser は context 名を大小文字無視で扱い、括弧と関数呼び出しを解釈する）。
-/// これらを解かずに原文を名前として登録すると、公式では作られない名前で物件が消える／残る
-/// 誤りが起きるため、呼び出し側は未対応へ振る。単一引用符の literal（`format('steps.a')`）は
-/// 参照ではないので数えない。
+/// [`step_output_template`] は閉じた単独参照だけを解くが、名前の指定では runner が式をすべて展開して
+/// 前后の文字列と結ぶため、`steps` に触れる表記は解けない形で原文を登録しない方が安全側になる。
+/// 判定は runner の字句規則に合わせる（runner 2.330.0 `Tokens/LexicalAnalyzer.cs` の
+/// `TestTokenBoundary` L295-313: トークンの区切りは `(`・`[`・`)`・`]`・`,`・`.`・`!`・`>`・`<`・`=`・`&&`・`||`
+/// と `char.IsWhiteSpace`）。よって `steps && 'part-a'`（裸の `steps`：`EvaluationResult.cs` L49-70 で object は
+/// falsy でないので真になり `&&` の右辺が返る）、`(steps).emit.outputs.name`（括弧のあとのプロパティ参照）、
+/// `steps\u{a0}.emit.outputs.name`（U+00A0 も runner では空白）を区別しない。
+/// 直前が `.` の場合（`needs.steps.x`）は別の context のキーなので数えない。単一引用符の literal
+/// （`format('steps.a')`）も参照ではない。識別子文字の続き（`mysteps.x`・`1-steps.x`）も別トークンとして除外する。
 pub fn references_steps_context(expr: &str) -> bool {
-    let bytes = expr.as_bytes();
+    let chars: Vec<char> = expr.chars().collect();
+    // runner の LexicalAnalyzer.cs TestTokenBoundary と同じ区切り（空白は Unicode のホワイトスペース）．
+    let is_boundary = |c: char| {
+        matches!(
+            c,
+            '(' | '[' | ')' | ']' | ',' | '.' | '!' | '>' | '<' | '=' | '&' | '|'
+        ) || c.is_whitespace()
+    };
     let mut quoted = false;
     let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'\'' {
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\'' {
             // 単一引用符を2つ並べた表記は literal 内の引用符なので透過に飛ばす．
-            if quoted && bytes.get(i + 1) == Some(&b'\'') {
+            if quoted && chars.get(i + 1) == Some(&'\'') {
                 i += 2;
                 continue;
             }
@@ -90,20 +100,19 @@ pub fn references_steps_context(expr: &str) -> bool {
             i += 1;
             continue;
         }
-        if bytes[i].eq_ignore_ascii_case(&b's')
-            && bytes.len() >= i + 5
-            && bytes[i..i + 5].eq_ignore_ascii_case(b"steps")
+        // context 名は大小文字を区別しない（ExpressionParser.cs L414-415・L422-423 の OrdinalIgnoreCase）．
+        if (c == 's' || c == 'S')
+            && chars.len() >= i + 5
+            && chars[i..i + 5]
+                .iter()
+                .zip(b"steps".iter())
+                .all(|(got, want)| got.eq_ignore_ascii_case(&(*want as char)))
         {
-            // 直前が識別子の一部（`mysteps.x`）や別の context のキー（`needs.steps.x`）なら steps context 参照ではない．
-            let prev_is_reference_boundary = i > 0
-                && (bytes[i - 1].is_ascii_alphanumeric()
-                    || bytes[i - 1] == b'_'
-                    || bytes[i - 1] == b'.');
-            let mut j = i + 5;
-            while matches!(bytes.get(j), Some(b' ' | b'\t' | b'\n' | b'\r')) {
-                j += 1;
-            }
-            if !prev_is_reference_boundary && matches!(bytes.get(j), Some(b'.') | Some(b'[')) {
+            // 直前がトークン区切りで、かつ `.` 以外なら独立した `steps` トークン（`.` は別 context のキー）．
+            let starts_token = i == 0 || (is_boundary(chars[i - 1]) && chars[i - 1] != '.');
+            let next = i + 5;
+            let ends_token = next >= chars.len() || is_boundary(chars[next]);
+            if starts_token && ends_token {
                 return true;
             }
         }

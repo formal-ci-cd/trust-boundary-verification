@@ -2387,6 +2387,25 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "Raw${{ steps['emit']['outputs']['name'] }}",
             false,
         ),
+        // 裸の `steps`（object は falsy でないので `&&` の右辺が返る）と、括弧のあとのプロパティ参照。
+        ("裸のsteps連結", "Raw${{ steps && 'part-a' }}", false),
+        (
+            "括弧後のプロパティ参照",
+            "Raw${{ (steps).emit.outputs.name }}",
+            false,
+        ),
+        // runner の字句規則は `char.IsWhiteSpace` なので U+00A0 も縦タブもトークンの区切りになる
+        // （ASCII 空白4文字だけを飛ばす実装では these を見逃していた）。
+        (
+            "U+00A0付きsteps",
+            "Raw${{ steps\\u00a0.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "縦タブ付きsteps",
+            "Raw${{ steps\\u000b.emit.outputs.name }}",
+            false,
+        ),
     ] {
         let f = Fixture::new();
         let yaml = "on: push\n\
@@ -2438,6 +2457,41 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             },
             "{label}: 解けない式付きの原文が保存名に登録されている: {:?}",
             names
+        );
+    }
+    // 対照: `steps` を参照しない式、および `steps` に見えるが別トークンの表記では診断を出さない
+    // （`matrix.*` は候補解決、`needs.*` は needs 経由の残件、`mysteps`・`1-steps` は別トークン、
+    //  single quote の literal 内は参照ではない）。
+    for (label, supplied) in [
+        ("matrixのみ", "Raw${{ matrix.target }}"),
+        ("needs経由", "Raw${{ needs.build.outputs.name }}"),
+        ("needs経由の括弧", "Raw${{ (needs.build.outputs.name) }}"),
+        ("別トークン mysteps", "Raw${{ mysteps.emit.outputs.name }}"),
+        ("別トークン 1-steps", "Raw${{ 1-steps.emit.outputs.name }}"),
+        ("literal内の steps", "${{ format('steps.a', 1) }}"),
+    ] {
+        let f = Fixture::new();
+        let yaml = "on: push\n\
+             jobs:\n  \
+             build:\n    \
+             runs-on: ubuntu-latest\n    \
+             steps:\n      \
+             - id: gen\n        \
+             run: |\n          \
+             mkdir -p src && echo \"a-pr\" > src/a.js\n      \
+             - uses: __UPLOAD__\n        \
+             with:\n          \
+             name: \"__NAME__\"\n          \
+             path: src/a.js\n"
+            .replace("__UPLOAD__", UPLOAD)
+            .replace("__NAME__", supplied);
+        let c = compile(&f, &yaml);
+        assert!(
+            !codes(&c)
+                .iter()
+                .any(|code| code == "artifact-name-expression-unresolved"),
+            "{label}: steps 参照を含まない名前に誤った診断が出た: {:?}",
+            codes(&c)
         );
     }
 }

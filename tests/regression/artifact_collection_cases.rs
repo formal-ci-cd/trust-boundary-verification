@@ -27,6 +27,8 @@
 //! - `empty_and_blank_ids_inputs_download_all_but_a_comma_stays_unsupported`（getInput は前後空白を除く）
 //! - `unresolved_id_references_keep_the_whole_call_unsupported`（name併用・数値literal・任意式・非upload参照は未対応）
 //! - `ids_precedence_ignores_pattern`／`id_reference_carries_untrusted_origin_and_write_privilege`
+//! - `pattern_whitespace_is_trimmed_like_javascript_not_rust`／`ids_input_trim_matches_the_official_character_set`（前後除去は JavaScript の文字集合。U+0085 は残り U+FEFF は落ちる）
+//! - `an_id_token_with_a_javascript_non_whitespace_prefix_stays_unsupported`（先頭に U+0085 を付けた参照は公式が数値変換に失敗するので未対応）
 use super::Fixture;
 use std::{fs, path::PathBuf};
 use workflow_smv::{compiler, ir::Restrictions, parser, smv::atom, verification};
@@ -1637,7 +1639,7 @@ fn an_id_reference_is_resolved_ignoring_letter_case() {
 }
 
 /// 大小文字だけ違う step id が同じ job にあると、公式は steps context の索引を作るときの `Add` が
-/// 重复キーで例外になる（DictionaryContextData.cs L152-157）。`artifact-ids` の参照がどちらを指すか
+/// 重複キーで例外になる（DictionaryContextData.cs L152-157）。`artifact-ids` の参照がどちらを指すか
 /// 決まらないので、全件取得でも参照先の絞込みでもない。呼出し全体を未対応にする。
 #[test]
 fn step_ids_differing_only_by_case_keep_the_whole_call_unsupported() {
@@ -1770,6 +1772,144 @@ fn a_blank_id_reference_with_a_pattern_filters_by_the_pattern() {
                 "{label}: {path} を復元した（pattern で絞れていないか配置が違う）"
             );
         }
+    }
+}
+
+/// `core.getInput` の前後除去は JavaScript の WhiteSpace/LineTerminator に従う。Rust の
+/// `str::trim` は Unicode の White_Space を使うので、この2文字で公式と反対に振る舞う。
+/// U+0085 は公式では残り、U+FEFF は公式では落ちる。
+///
+/// `put1`（part-b）を skip して `artifact-ids` が空文字に展開され、静的 pattern が候補を絞る形で作る。
+/// 公式の照合先は `getInput('pattern')` の値そのものなので、`"\u0085part-a"` は `part-a` に一致せず
+/// 復元0件（step は成功）。U+FEFF なら落ちて `part-a` に一致する。Rust の trim を使った実装は
+/// 公式が取得しない Artifact を復元できたことになる（Codex 3 ラウンド目の指摘）。
+#[test]
+fn pattern_whitespace_is_trimmed_like_javascript_not_rust() {
+    // escaped は YAML の double-quoted 表記、decoded は公式の getInput が前後除去後に持つ値。
+    // 一致するのは part-a（put0）だけで、put1 は skip・only-one は pattern 不一致なので候補1件＝
+    // 既定 merge-multiple: false では `path` 直下へ置かれる（名前別 subdir には置かない）。
+    for (label, escaped, decoded, restores) in [
+        ("U+0085", "\\u0085part-a", "\u{0085}part-a", vec![]),
+        ("U+FEFF", "\\ufeffpart-a", "part-a", vec![DIRECT_A]),
+        ("LF", "\\npart-a", "part-a", vec![DIRECT_A]),
+    ] {
+        // 生文字を YAML へ書くと libyaml が改行へ正規化して意味が消えるため、必ず escape 表記で渡す。
+        let mut with = ids(&id_of("put1"));
+        with.push_str(&format!("          pattern: \"{escaped}\"\n"));
+        let yaml = skip_upload(&workflow(&with, READ_ALL), "part-b");
+        let f = Fixture::new();
+        let c = compile(&f, &yaml);
+        let op = &downloads(&c)[0];
+        assert_eq!(op["collection"]["kind"], "Ids", "{label}: {op}");
+        assert_eq!(
+            op["collection"]["fallback_pattern"],
+            serde_json::json!(decoded),
+            "{label}: 公式が前後除去後に持つ値で候補を絞っていない（{op}）"
+        );
+        assert!(
+            messages(&c, "artifact-collection-pattern-fallback")
+                .iter()
+                .any(|m| m.contains("空文字に展開")),
+            "{label}: pattern が効く条件の診断がない: {:?}",
+            codes(&c)
+        );
+        let dl = after(3, 2);
+        for (index, path) in [OUT_A, DIRECT_A, OUT_ONE].into_iter().enumerate() {
+            let want = restores.contains(&path);
+            let got = reachable(
+                &c.smv,
+                &f,
+                &format!("trim-{label}-{index}.smv"),
+                &format!("{dl} & {}", file(0, path)),
+            );
+            assert_eq!(
+                got,
+                want,
+                "{label}: {path} を復元 {}（公式の照合先は trim 後の値）",
+                if want { "すべき" } else { "しない" }
+            );
+        }
+    }
+}
+
+/// 同じ字種差が `artifact-ids` 側にもある。公式は token を前後除去したあと、先頭から数値として読めるか
+/// だけを見る（`parseInt` は WhiteSpace と LineTerminator を除く）。よって先頭に U+0085 を付けた
+/// 参照は、出力が設定されていてもされていなくても NaN 変換に失敗して step が失敗する。
+/// U+FEFF は公式では落ちるので、そのまま参照として解ける。
+#[test]
+fn an_id_token_with_a_javascript_non_whitespace_prefix_stays_unsupported() {
+    for (label, escaped, resolves) in [
+        ("U+0085", "\\u0085", false),
+        ("U+FEFF", "\\ufeff", true),
+        // TAB と LF は公式でも落ちるので閉じた形のままである。
+        ("TAB", "\\t", true),
+        ("LF", "\\n", true),
+    ] {
+        let yaml = workflow(
+            &format!(
+                "          artifact-ids: \"{escaped}${{{{ steps.put1.outputs.artifact-id }}}}\"\n          path: out\n"
+            ),
+            READ_ALL,
+        );
+        let yaml = skip_upload(&yaml, "part-b");
+        let f = Fixture::new();
+        let c = compile(&f, &yaml);
+        let codes = codes(&c);
+        assert_eq!(
+            codes.contains(&"artifact-collection-ids".to_owned()),
+            !resolves,
+            "{label}: 呼出し全体を未対応にしたか {codes:?}"
+        );
+        if !resolves {
+            assert!(
+                messages(&c, "artifact-collection-ids")
+                    .iter()
+                    .any(|m| m.contains("完全な形")),
+                "{label}: 閉じた形として解かない理由が診断に残らない {:?}",
+                messages(&c, "artifact-collection-ids")
+            );
+        }
+        let ops = downloads(&c);
+        if resolves {
+            assert_eq!(ops[0]["collection"]["kind"], "Ids", "{label}: {}", ops[0]);
+        } else {
+            assert!(ops.is_empty(), "{label}: 未対応のまま残す {ops:?}");
+            assert!(
+                unsupported(&c)
+                    .iter()
+                    .any(|action| action.contains("download-artifact")),
+                "{label}: download が未対応操作として残る {codes:?}"
+            );
+        }
+    }
+}
+
+/// 公式と同じ文字集合で前後除去していることを、既定の入力形式そのもので確かめる。
+/// `artifact-ids` 前後の NBSP・全角スペース・U+FEFF は公式では落ちて IDs 経路に残り、
+/// U+0085 は残るので数値変換に失敗する（＝未対応）。
+#[test]
+fn ids_input_trim_matches_the_official_character_set() {
+    for (label, escaped, resolves) in [
+        ("NBSP", "\\u00a0", true),
+        ("U+3000", "\\u3000", true),
+        ("U+FEFF", "\\ufeff", true),
+        ("U+0085", "\\u0085", false),
+    ] {
+        let yaml = workflow(
+            &format!(
+                "          artifact-ids: \"{escaped}${{{{ steps.put0.outputs.artifact-id }}}}{escaped}\"\n          path: out\n"
+            ),
+            READ_ALL,
+        );
+        let f = Fixture::new();
+        let c = compile(&f, &yaml);
+        let ops = downloads(&c);
+        assert_eq!(
+            ops.len() == 1 && ops[0]["collection"]["kind"] == "Ids",
+            resolves,
+            "{label}: 受理は公式が数値として読める token だけ {ops:?} {:?}",
+            codes(&c)
+        );
     }
 }
 

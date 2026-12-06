@@ -14,6 +14,51 @@ use std::{collections::BTreeMap, fs, path::Path};
 /// 指すとき、展開値は空ではなく数値でもない（公式は parseInt で throw）。
 const UPLOAD_OUTPUTS: [&str; 3] = ["artifact-id", "artifact-digest", "artifact-url"];
 
+/// `core.getInput` の既定 `val.trim()` が落とす前後の文字を、ECMAScript の定義どおりに落とす。
+///
+/// JavaScript の trim が落とすのは WhiteSpace と LineTerminator の指定文字だけである
+/// （TAB・VT・FF・SP・NBSP・ZWNBSP・U+1680・U+2000..U+200A・U+202F・U+205F・U+3000 と
+/// LF・CR・LS・PS）。Rust の `str::trim` は Unicode の White_Space 全体を使うため、次の2文字で
+/// 公式と反対に振る舞う:
+/// - U+0085 は Rust では落ちるが公式では残る。`pattern: "\u0085part-a"` を公式は一致させないのに
+///   一致させてしまう（`artifact-ids` の token でも同じで、公式は NaN 変換に失敗する入力を
+///   全件取得へ落としてしまう）
+/// - U+FEFF は公式では落ちるが Rust では残る。空白のみの入力が全件取得にならない
+///
+/// なので action 入力を読む場所では必ずこれを使う（`artifact-ids`・`name`・`pattern`・`path` など）。
+pub fn official_trim(text: &str) -> &str {
+    // 公式の集合を1対1で読めるよう、範囲2つと1対1の列挙に分けて書く。
+    text.trim_matches(|c: char| {
+        ('\u{0009}'..='\u{000D}').contains(&c)
+            || ('\u{2000}'..='\u{200A}').contains(&c)
+            || matches!(
+                c,
+                '\u{0020}'
+                    | '\u{00A0}'
+                    | '\u{1680}'
+                    | '\u{2028}'
+                    | '\u{2029}'
+                    | '\u{202F}'
+                    | '\u{205F}'
+                    | '\u{3000}'
+                    | '\u{FEFF}'
+            )
+    })
+}
+
+/// `artifact-ids` の token が、公式がそのまま数値に変換する閉じた参照かを確かめて解く。
+///
+/// [`expression::step_output_template`] は Rust の `str::trim` で前後を除くため、先頭に U+0085 のように
+/// 公式が落とさない文字を付けた token も閉じた形と読んでしまう。公式は前後除去後も token 全体が
+/// 数値として読める形なので、`${{` で始まり `}}` で終わることを公式の trim 集合で確かめてから解く。
+fn closed_step_reference(token: &str) -> Option<(&str, &str)> {
+    let trimmed = official_trim(token);
+    if !(trimmed.starts_with("${{") && trimmed.ends_with("}}")) {
+        return None;
+    }
+    expression::step_output_template(trimmed)
+}
+
 pub fn text(value: &Value) -> String {
     // YAMLのscalarだけを文字列へそろえる．配列やmappingはこの関数の対象にしない．
     match value {
@@ -36,7 +81,7 @@ fn artifact_boolean(value: &Value, default: bool) -> Option<bool> {
     match value {
         Value::Null => Some(default),
         Value::Bool(value) => Some(*value),
-        Value::String(value) => match value.trim() {
+        Value::String(value) => match official_trim(value) {
             "true" | "True" | "TRUE" => Some(true),
             "false" | "False" | "FALSE" => Some(false),
             _ => None,
@@ -73,8 +118,7 @@ fn permissions(value: &Value) -> Result<Option<BTreeMap<String, String>>, String
 /// 相対workspaceと既知contextを正規化し，親directoryへの脱出・動的pathを拒否する．
 pub fn workspace_path(path: &str) -> Option<String> {
     // 実hostを調べず，既知contextだけをモデル内の固定rootへ変換する．
-    let s = path
-        .trim()
+    let s = official_trim(path)
         .replace("${{ runner.temp }}", "/tmp/runner")
         .replace("${{ github.workspace }}", "/workspace");
     // Shellの構文記号を静的file名として誤認せず，対応外のpathはNoneで診断へ渡す．
@@ -476,12 +520,14 @@ fn operation(
     let mut raw_path = text(&with["path"]);
     // Cache Actionの~/はrunnerのhomeを表し，checkout先へは重ねない．
     if name.starts_with("actions/cache") {
-        if let Some(rest) = raw_path.trim().strip_prefix("~/") {
+        if let Some(rest) = official_trim(&raw_path).strip_prefix("~/") {
             raw_path = format!("/runner-home/{rest}");
         }
     }
-    let default_path =
-        with["path"].is_null() || with["path"].as_str().is_some_and(|p| p.trim().is_empty());
+    let default_path = with["path"].is_null()
+        || with["path"]
+            .as_str()
+            .is_some_and(|p| official_trim(p).is_empty());
     let path = if name == "actions/upload-artifact" {
         // 検索 root は include だけから決める．除外は artifact の配置を変えない．
         artifact_path::artifact_root(&upload_paths)
@@ -627,7 +673,7 @@ fn operation(
         "actions/upload-artifact" => {
             // 解決後nameが空ならGitHubではupload-artifactがエラーになりartifactは存在しない．
             // 空名を転送語彙に載せず，全件取得downloadとの照合で反例を捏造しない．
-            if artifact_name.trim().is_empty() {
+            if official_trim(&artifact_name).is_empty() {
                 input.diagnostic(
                     "artifact-name-empty",
                     source,
@@ -675,10 +721,13 @@ fn operation(
             // `!!inputs.artifactIds` が falsy になって IDs 経路自体に入らない（= 全件取得）。
             // 分割とその後の trim・空 token 除去は L105-108。残った token が1つでも数値でなければ
             // throw（L117-123）なので、解ける物だけを選んで欠落を隠すことはしない。
-            let ids_input = text(&with["artifact-ids"]).trim().to_owned();
+            // 前後除去は公式と同じ文字集合で行う。Rust の str::trim は U+0085 を落とすので、`"\u0085"` だけの
+            // 入力を空文字（＝全件取得）と読んでしまうが、公式は IDs 経路に入り parseInt が NaN になって throw する。
+            // token を閉じた形と数える条件は closed_step_reference の側に置く。
+            let ids_input = official_trim(&text(&with["artifact-ids"])).to_owned();
             let id_tokens: Vec<&str> = ids_input
                 .split(',')
-                .map(str::trim)
+                .map(official_trim)
                 .filter(|token| !token.is_empty())
                 .collect();
             // token が0件なのにカンマが残る入力は展開後も空でなく、公式が throw（L109-111）する。
@@ -706,7 +755,7 @@ fn operation(
             let mut empty_tokens = 0usize;
             let mut unresolved: Option<&str> = None;
             for token in &id_tokens {
-                let Some((step_id, output)) = expression::step_output_template(token) else {
+                let Some((step_id, output)) = closed_step_reference(token) else {
                     unresolved = Some(
                         "artifact-ids の token は ${{ steps.<ID>.outputs.artifact-id }} の完全な形のみ対応（数値literalと任意式は未移植）",
                     );
@@ -729,7 +778,7 @@ fn operation(
                     continue;
                 }
                 if matched.len() > 1 {
-                    // 大小文字だけ違う id が同じ job にあると、公式は索引を作るときの Add が重复キーで
+                    // 大小文字だけ違う id が同じ job にあると、公式は索引を作るときの Add が重複キーで
                     // 例外になる（DictionaryContextData.cs L152-157）。参照が一意に決まらないため代用しない。
                     unresolved = Some(
                         "同じjobに大小文字だけ違う step id があるため artifact-ids の参照が一意に決まらない（公式は steps context の索引で失敗する）",
@@ -760,11 +809,14 @@ fn operation(
                         .iter()
                         .any(|name| output.eq_ignore_ascii_case(name))
                     {
-                        // artifact-digest と artifact-url は実際に設定されるので展開後は空ではなく、公式は
-                        // parseInt で NaN として throw する（L117-123）。空文字へ代用すると全件取得という
-                        // 別物になるため、呼出し全体を未対応にする。
+                        // artifact-digest と artifact-url は実際に設定されるので展開後は空ではなく、公式の
+                        // parseInt は数値として読める先頭部分だけ返す（ECMAScript は WhiteSpace と
+                        // LineTerminator を除く）。artifact-url は先頭が `h` なので NaN で throw、digest は
+                        // 十進数字始まりならその先頭部分（例 "12ab…-1" → 12）を数値として返す。いずれの値も
+                        // 参照先 upload の artifact id とは無関係なので一致集合は静的に決まらず、空文字へ
+                        // 代用すると全件取得という別物になる。よって呼出し全体を未対応にする。
                         unresolved = Some(
-                            "artifact-ids は artifact-id 出力への参照のみ対応（artifact-digest と artifact-url は設定される出力なので公式が数値変換に失敗する）",
+                            "artifact-ids は artifact-id 出力への参照のみ対応（artifact-digest と artifact-url は設定される出力なので公式の数値変換が参照先のIDにならない）",
                         );
                         break;
                     }
@@ -816,7 +868,7 @@ fn operation(
                 // 規則を確認するまで、name 優先や pattern 選択で代用せず呼出し全体を未対応にする。
                 // name 未指定時の `artifact_name` には内部既定値 "artifact" が入るので、入力の
                 // 有無そのもので判断する（既定値を指定ありと読まない）。
-                if !with["name"].is_null() && !artifact_name.trim().is_empty() {
+                if !with["name"].is_null() && !official_trim(&artifact_name).is_empty() {
                     input.diagnostic(
                         "artifact-collection-ids",
                         source,
@@ -837,7 +889,7 @@ fn operation(
                 // pattern はそのときだけ候補を名前で絞る根拠として保持する。カンマが残る入力は展開後も
                 // 空にならないので一覧経路に落ちず、pattern は本当に読まれない。
                 let single_token = !ids_input.contains(',');
-                let pattern = text(&with["pattern"]).trim().to_owned();
+                let pattern = official_trim(&text(&with["pattern"])).to_owned();
                 let mut fallback_pattern = None;
                 if !pattern.is_empty() {
                     // IDs 入力が空でなければ公式は pattern を読まない（IDs 優先）。
@@ -881,9 +933,9 @@ fn operation(
                     // 全件取得には落ちない（L109-111 の throw 側）。
                     single_token: !ids_input.contains(','),
                 });
-            } else if with["name"].is_null() || artifact_name.trim().is_empty() {
+            } else if with["name"].is_null() || official_trim(&artifact_name).is_empty() {
                 // core.getInputは既定で前後の空白を除く．
-                let pattern = text(&with["pattern"]).trim().to_owned();
+                let pattern = official_trim(&text(&with["pattern"])).to_owned();
                 if has_feature("artifact-collection") && !pattern.is_empty() {
                     if pattern.contains("${{") {
                         input.diagnostic(
@@ -964,7 +1016,7 @@ fn operation(
             }]
         }
         _ => {
-            let key = cache_key.trim().to_owned();
+            let key = official_trim(&cache_key).to_owned();
             if key.is_empty() {
                 input.diagnostic("cache-key", source, "keyが空である");
                 return vec![Operation::Unsupported { action: reference }];
@@ -972,7 +1024,7 @@ fn operation(
             // restore-keysは改行ごとに候補を分け，記述順を保ったままCache検索へ渡す．
             let restore_keys = cache_prefixes
                 .lines()
-                .map(str::trim)
+                .map(official_trim)
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
                 .collect();
@@ -989,7 +1041,7 @@ fn operation(
                         );
                     }
                     // 公式Actionは大小文字を区別せず，true以外の文字列では有効にしない．
-                    flag.trim().eq_ignore_ascii_case("true")
+                    official_trim(&flag).eq_ignore_ascii_case("true")
                 })
             };
             let lookup = cache_flag("lookup-only");

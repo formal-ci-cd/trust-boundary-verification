@@ -2308,14 +2308,16 @@ impl Compiler {
                     (a, b) => a.or(b),
                 };
                 if let Some(slot) = slot {
-                    // Action入力は前後の空白を除く．空名・未列挙値は名前付き取得に含めない．
+                    // Action入力は公式の getInput と同じ文字集合で前後を除く（U+0085 は残り U+FEFF は
+                    // 落ちる）．空名・未列挙値は名前付き取得に含めない．
                     let guards = self
                         .scalars
                         .iter()
                         .filter(|value| {
+                            let requested = crate::parser::official_trim(value.as_str());
                             value.as_str() != programs::OTHER
-                                && !value.trim().is_empty()
-                                && value.trim() == obj.name
+                                && !requested.is_empty()
+                                && requested == obj.name
                         })
                         .map(|value| format!("{slot} = {}", atom(value)))
                         .collect::<Vec<_>>();
@@ -3009,7 +3011,7 @@ impl Compiler {
             } if *restore && !*save && expression::step_output_template(key).is_some() => {
                 if let Some(slot) = self.selector_output(j, s, key).cloned() {
                     for value in self.scalars.clone() {
-                        let requested = value.trim();
+                        let requested = crate::parser::official_trim(&value);
                         if requested.is_empty() || value == programs::OTHER {
                             continue;
                         }
@@ -3219,7 +3221,7 @@ impl Compiler {
                 return "FALSE".into();
             };
             return or(self.scalars.iter().filter_map(|value| {
-                let requested = value.trim();
+                let requested = crate::parser::official_trim(value.as_str());
                 (!requested.is_empty() && value != programs::OTHER)
                     .then(|| and([format!("{slot} = {}", atom(value)), candidates(requested)]))
             }));

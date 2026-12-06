@@ -15,8 +15,16 @@
 //! - `api_permission_failure_is_not_a_zero_match_success`（API 権限失敗を0件成功にしない）
 //! - `unsupported_collection_inputs_keep_diagnostics`（brace・comment・artifact-ids・merge-multiple・旧版は診断保持）
 //! - `digest_error_keeps_written_files_when_the_step_fails`（展開後失敗で書込みと step 成否を分ける）
+//!
+//! `artifact-ids` の増分（受理は `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形のみ。
+//! server 採番の数値 ID はモデルに持たせません）:
+//! - `id_reference_restores_only_the_upload_it_names`／`two_id_references_split_by_name_and_a_duplicate_reference_counts_once`
+//! - `an_id_with_no_matching_artifact_fails_the_step_and_a_partial_one_succeeds`（IDs は全不発で step 失敗）
+//! - `an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does`（latest: true で古い ID は不発）
+//! - `unresolved_id_references_keep_the_whole_call_unsupported`（name併用・数値literal・任意式・非upload参照は未対応）
+//! - `ids_precedence_ignores_pattern`／`id_reference_carries_untrusted_origin_and_write_privilege`
 use super::Fixture;
-use std::fs;
+use std::{fs, path::PathBuf};
 use workflow_smv::{compiler, ir::Restrictions, parser, smv::atom, verification};
 
 /// 保存側は EB-PATTERN-01 と同じ固定 SHA の v7.0.2。
@@ -38,6 +46,7 @@ const OUT_B: &str = "/workspace/out/part-b/b.js";
 const OUT_ONE: &str = "/workspace/out/only-one/one.js";
 /// 結果1件のときだけ成立する path 直下配置。
 const DIRECT_A: &str = "/workspace/out/a.js";
+const DIRECT_B: &str = "/workspace/out/b.js";
 const DIRECT_ONE: &str = "/workspace/out/one.js";
 /// 検証する配置の file を読む後続 step。読んでいない path は file 状態そのものを作らないため、
 /// 否定対照に使う path もここで読む。
@@ -68,7 +77,7 @@ fn workflow_with(events: &str, puts: &[Put], download: &str, read: &str) -> Stri
         vec!["mkdir -p src".to_owned()]
     };
     let mut uploads = String::new();
-    for Put(name, path, body) in puts {
+    for (index, Put(name, path, body)) in puts.iter().enumerate() {
         // `echo` が LF を付けるので、YAML へ埋める literal は末尾 LF を除く
         // （閉じ quote が別行になると YAML も Shell 契約も壊れる）。期待内容は `a-pr` + LF のまま。
         let line = body.strip_suffix('\n').unwrap_or(body);
@@ -89,14 +98,16 @@ fn workflow_with(events: &str, puts: &[Put], download: &str, read: &str) -> Stri
         } else {
             format!("\"{name}\"")
         };
+        // step ID は `artifact-ids` の参照対照が使う。`with:` の後ろに置いたので、
+        // `with` 本文を差し替える既存の対照（skip・overwrite）はそのまま通る。
         uploads.push_str(&format!(
-            "      - uses: {UPLOAD}\n        with:\n          name: {quoted}\n          path: {path}\n"
+            "      - uses: {UPLOAD}\n        with:\n          name: {quoted}\n          path: {path}\n        id: put{index}\n"
         ));
     }
     // 生成は既存の限定した && 契約だけを使い、未対応Shell由来の推測を検査へ混ぜない。
     let created = format!("          {}\n", commands.join(" && "));
     format!(
-        "on: {events}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n{created}{uploads}      - uses: {DOWNLOAD}\n        with:\n{download}      - run: |\n{read}"
+        "on: {events}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n{created}{uploads}      - uses: {DOWNLOAD}\n        with:\n{download}      - id: readstep\n        run: |\n{read}"
     )
 }
 
@@ -208,6 +219,29 @@ fn pattern(value: &str) -> String {
     )
 }
 
+/// `artifact-ids: <value>` + `path: out` の `with` 本文（value は YAML string として quoting）。
+fn ids(value: &str) -> String {
+    format!(
+        "          artifact-ids: {}\n          path: out\n",
+        serde_json::to_string(value).unwrap()
+    )
+}
+
+/// upload step の `artifact-id` 出力参照。公式が IDs 入力へ渡す閉じた形そのものを作る。
+/// 数値 ID は使わない（server 採番の値はモデルに存在しない）。
+fn id_of(step: &str) -> String {
+    format!("${{{{ steps.{step}.outputs.artifact-id }}}}")
+}
+
+/// 複数の ID 参照を comma 区切りへ並べる（公式の split 対象）。
+fn id_list(steps: &[&str]) -> String {
+    steps
+        .iter()
+        .map(|step| id_of(step))
+        .collect::<Vec<String>>()
+        .join(",")
+}
+
 /// 読み時点の内容観測（flag 名・値の名前）を対象 file の read site から採る。
 fn read_site(compiled: &compiler::Compiled, path: &str) -> (String, String) {
     compiled
@@ -239,6 +273,24 @@ fn reachable(model: &str, f: &Fixture, name: &str, expr: &str) -> bool {
         .root
         .join(format!("{}.log", name.trim_end_matches(".smv")));
     let result = verification::verify(&path, &log_path, 120).unwrap();
+    // 検証へ渡した制約付きモデルと NuSMV 生ログ、入力 workflow を既存の SMV_TEST_OUTPUT 規則で
+    // 証拠側へ残す（fixture は drop で消えるため、失敗時の再読にも使う）。
+    if let Ok(out) = std::env::var("SMV_TEST_OUTPUT") {
+        let dest = PathBuf::from(out).join(f.root.file_name().unwrap());
+        fs::create_dir_all(&dest).unwrap();
+        fs::copy(&path, dest.join(name)).unwrap();
+        fs::copy(&log_path, dest.join(log_path.file_name().unwrap())).unwrap();
+        for entry in fs::read_dir(&f.root).unwrap() {
+            let entry = entry.unwrap();
+            if entry
+                .path()
+                .extension()
+                .is_some_and(|ext| ext == "yml" || ext == "json")
+            {
+                fs::copy(entry.path(), dest.join(entry.file_name())).unwrap();
+            }
+        }
+    }
     let log = fs::read_to_string(&log_path).unwrap();
     assert_eq!(result.exit_code, Some(0), "{log}");
     assert_eq!(result.initial_states_nonempty, Some(true), "{log}");
@@ -808,4 +860,527 @@ fn collection_pattern_trims_input_whitespace() {
         "trimmed.smv",
         &format!("{} & {}", file(0, OUT_A), file(0, OUT_B))
     ));
+}
+
+// ---------------------------------------------------------------------------
+// `artifact-ids`（受理するのは `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形だけ）
+//
+// 公式 v8.0.2 は取得元 run の一覧（latest: true）を server が採番した数値 ID で絞る。
+// その数値はモデルに持たせず、upload step が作った object との関係だけで解決するため、
+// ここでは「どの upload を指したか」が分かる対照だけを置く。
+// ---------------------------------------------------------------------------
+
+/// 取得後に後続 step の実行マーカーを立てる読み取り本文（cat は固定 path 4語）。
+const READ_IDS_MARKER: &str = "          echo done > after.txt\n          cat out/a.js out/b.js out/part-a/a.js out/part-b/b.js 2>/dev/null || true\n";
+
+/// `name` の upload step だけを `if: false` で skip する（公式の後続 skip 規則は検証しない）。
+fn skip_upload(yaml: &str, name: &str) -> String {
+    let before = format!("      - uses: {UPLOAD}\n        with:\n          name: {name}");
+    let after =
+        format!("      - uses: {UPLOAD}\n        if: false\n        with:\n          name: {name}");
+    assert_eq!(
+        yaml.matches(&before).count(),
+        1,
+        "skip 対象の upload が一意でない: {name}"
+    );
+    yaml.replace(&before, &after)
+}
+
+#[test]
+fn id_reference_restores_only_the_upload_it_names() {
+    let f = Fixture::new();
+    let (a, b) = (file(0, DIRECT_A), file(0, DIRECT_B));
+    let dl = after(3, 2);
+    let compiled = compile(&f, &workflow(&ids(&id_of("put0")), READ_A_B));
+    // selector は step ID 関係として IR へ乗り、name 欄も pattern も使わない。
+    let op = &downloads(&compiled)[0];
+    assert_eq!(op["collection"]["kind"], "Ids", "{op}");
+    assert_eq!(
+        op["collection"]["steps"],
+        serde_json::json!(["put0"]),
+        "{op}"
+    );
+    assert_eq!(op["name"], "", "{op}");
+    // 存在する候補は1件なので path 直下（既定 merge-multiple: false）。
+    assert!(
+        reachable(
+            &compiled.smv,
+            &f,
+            "ids-direct.smv",
+            &format!("{dl} & {a} & {a}_content = {}", atom(A_BODY))
+        ),
+        "ID参照で保存物が復元されない: {:?}",
+        codes(&compiled)
+    );
+    // 別名の artifact を混ぜず、2件以上でだけ通る名前別 subdir にも置かない。
+    assert!(
+        !reachable(&compiled.smv, &f, "ids-other.smv", &format!("{dl} & {b}")),
+        "別名の artifact を復元した"
+    );
+    assert!(
+        !reachable(
+            &compiled.smv,
+            &f,
+            "ids-named.smv",
+            &format!("{dl} & {}", file(0, OUT_A))
+        ),
+        "1件なのに名前別 subdir へ復元した"
+    );
+    assert!(
+        reachable(
+            &compiled.smv,
+            &f,
+            "ids-success.smv",
+            &format!("{dl} & {a} & outcome_j0_s4 = {}", atom("success"))
+        ),
+        "IDが一致した取得が失敗した: {:?}",
+        codes(&compiled)
+    );
+}
+
+#[test]
+fn two_id_references_split_by_name_and_a_duplicate_reference_counts_once() {
+    // 2つの ID 参照が両方存在する run では、名前別 subdir へ分けて両方復元する。
+    let f = Fixture::new();
+    let (a, b) = (file(0, OUT_A), file(0, OUT_B));
+    let dl = after(3, 2);
+    let compiled = compile(&f, &workflow(&ids(&id_list(&["put0", "put1"])), READ_A_B));
+    assert_eq!(
+        downloads(&compiled)[0]["collection"]["steps"],
+        serde_json::json!(["put0", "put1"]),
+        "{:?}",
+        downloads(&compiled)
+    );
+    assert!(
+        reachable(
+            &compiled.smv,
+            &f,
+            "ids-two.smv",
+            &format!(
+                "{dl} & {a} & {b} & {a}_content = {} & {b}_content = {}",
+                atom(A_BODY),
+                atom(B_BODY)
+            )
+        ),
+        "2つの ID 参照で両方が揃わない: {:?}",
+        codes(&compiled)
+    );
+    assert!(
+        !reachable(
+            &compiled.smv,
+            &f,
+            "ids-two-direct.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "2件なのに path 直下へ復元した"
+    );
+    // 同じ ID を2回数えても object は1件。直下配置になり、復元回数は増えない。
+    let f = Fixture::new();
+    let compiled = compile(&f, &workflow(&ids(&id_list(&["put0", "put0"])), READ_A_B));
+    assert_eq!(
+        downloads(&compiled)[0]["collection"]["steps"],
+        serde_json::json!(["put0"]),
+        "重複参照が残っている: {:?}",
+        downloads(&compiled)
+    );
+    assert!(
+        reachable(
+            &compiled.smv,
+            &f,
+            "ids-dup.smv",
+            &format!(
+                "{dl} & {} & {}_content = {}",
+                file(0, DIRECT_A),
+                file(0, DIRECT_A),
+                atom(A_BODY)
+            )
+        ),
+        "重複 ID 参照で1件が復元されない: {:?}",
+        codes(&compiled)
+    );
+    assert!(
+        !reachable(
+            &compiled.smv,
+            &f,
+            "ids-dup-named.smv",
+            &format!("{dl} & {}", file(0, OUT_A))
+        ),
+        "重複参照が2件として名前別 subdir に置かれた"
+    );
+}
+
+/// 公式は IDs 入力を取得先の membership にしか使わず、一覧自体は id 降順（`filterLatest`）で
+/// 並ぶ。よって ID 参照を書いた順は file 状態を決めない。モデルが byte で一致することを見て、
+/// 候補の登録順を可観測にする実装変更をここで止める。
+#[test]
+fn id_references_do_not_depend_on_their_order_in_the_input() {
+    let f = Fixture::new();
+    let forward = compile(&f, &workflow(&ids(&id_list(&["put0", "put1"])), READ_A_B));
+    let g = Fixture::new();
+    let backward = compile(&g, &workflow(&ids(&id_list(&["put1", "put0"])), READ_A_B));
+    assert_eq!(forward.smv, backward.smv, "ID参照の記述順がモデルへ出た");
+    // IR の記録は記述順を残すので、集合として同じ候補を指すことまで確認する。
+    let steps = |c: &compiler::Compiled| -> Vec<String> {
+        let mut v: Vec<String> = downloads(c)[0]["collection"]["steps"]
+            .as_array()
+            .unwrap_or_else(|| panic!("collection がない: {:?}", downloads(c)))
+            .iter()
+            .map(|item| item.as_str().unwrap_or_default().to_owned())
+            .collect();
+        v.sort();
+        v
+    };
+    assert_eq!(steps(&forward), steps(&backward));
+    assert_eq!(steps(&forward), vec!["put0".to_owned(), "put1".to_owned()]);
+}
+
+/// 重複参照は object 1件（公式は一覧側を filter するので回数が減らない）。単一参照とモデルが
+/// byte で一致するところまで見て、復元回数の水増しを構造側で検める。
+#[test]
+fn a_repeated_id_reference_compiles_to_the_same_model_as_a_single_one() {
+    let f = Fixture::new();
+    let single = compile(&f, &workflow(&ids(&id_of("put0")), READ_A_B));
+    let g = Fixture::new();
+    // 公式の split は comma の前後を trim するので `, ` 区切りも同じ入力である。
+    let repeated = compile(
+        &g,
+        &workflow(
+            &ids(&format!("{}, {}", id_of("put0"), id_of("put0"))),
+            READ_A_B,
+        ),
+    );
+    assert_eq!(single.smv, repeated.smv, "重複参照がモデルへ出た");
+    // 公式は comma split→trim→`id !== ''`（L105-108）で空 token を落とすので、`,` を混ぜても
+    // 単一参照と同じモデルになる。
+    let h = Fixture::new();
+    let padded = compile(
+        &h,
+        &workflow(&ids(&format!(",{}, ,", id_of("put0"))), READ_A_B),
+    );
+    assert_eq!(single.smv, padded.smv, "空 token がモデルへ出た");
+}
+
+/// 公式は `!!inputs.artifactIds`（L61）で IDs 経路に入るか決める。空文字は falsy なので全件取得へ
+/// 落ち、空白や `,` だけ token が0件になるときは throw（L109-111）で step 失敗する。この2つを
+/// 同じ全件取得へ混ぜないことを見る。
+#[test]
+fn an_empty_ids_input_downloads_all_but_a_blank_one_stays_unsupported() {
+    let f = Fixture::new();
+    let all = compile(&f, &workflow(&ids(""), READ_A_B));
+    assert!(
+        downloads(&all)[0]["collection"].is_null()
+            || downloads(&all)[0]["collection"]["kind"] == "All",
+        "空文字の IDs 指定が候補集合を絞った: {:?}",
+        downloads(&all)
+    );
+    assert!(
+        reachable(
+            &all.smv,
+            &f,
+            "ids-empty-all.smv",
+            &format!("{} & {}", after(3, 2), file(0, OUT_A))
+        ),
+        "空文字の IDs 指定で全件取得が立たない: {:?}",
+        codes(&all)
+    );
+    let g = Fixture::new();
+    let blank = compile(&g, &workflow(&ids(" , "), READ_A_B));
+    assert!(
+        messages(&blank, "artifact-collection-ids")
+            .iter()
+            .any(|m| m.contains("空白のみ")),
+        "空白のみの IDs 入力が未対応になっていない: {:?}",
+        codes(&blank)
+    );
+    assert!(
+        downloads(&blank).is_empty(),
+        "空白のみの IDs 入力が取得として受理された: {:?}",
+        downloads(&blank)
+    );
+}
+
+#[test]
+fn an_id_with_no_matching_artifact_fails_the_step_and_a_partial_one_succeeds() {
+    // `part-b` を保存する upload（step index 2 = put1）を skip した run。
+    for (steps, expect_success) in [(vec!["put1"], false), (vec!["put0", "put1"], true)] {
+        let label = steps.join("-");
+        let f = Fixture::new();
+        let yaml = skip_upload(&workflow(&ids(&id_list(&steps)), READ_IDS_MARKER), "part-b");
+        let c = compile(&f, &yaml);
+        let (dl, done) = (after(3, 2), after(3, 3));
+        let b = file(0, DIRECT_B);
+        let outcome = format!(
+            "outcome_j0_s4 = {}",
+            atom(if expect_success { "success" } else { "failure" })
+        );
+        // skip された upload の ID は一覧に載らない。全不発は公式が throw するので失敗、
+        // 2つの参照の片方だけ存在する場合は成功する。
+        assert!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ids-skip-{label}-outcome.smv"),
+                &format!("{dl} & {outcome}")
+            ),
+            "{label}: step 成否が公式と違う: {:?}",
+            codes(&c)
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ids-skip-{label}-missing.smv"),
+                &format!("{dl} & {b}")
+            ),
+            "{label}: skip された upload を復元した"
+        );
+        // 存在する物だけを復元する（全不発なら1つも置かない）。
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ids-skip-{label}-restored.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_A))
+            ),
+            expect_success,
+            "{label}: 復元の有無が公式と違う"
+        );
+        // 全不発の throw は step 失敗なので、後続 step は実行されない。
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ids-skip-{label}-after.smv"),
+                &format!("{done} & {}", file(0, "/workspace/after.txt"))
+            ),
+            expect_success,
+            "{label}: 後続 step の実行有無が公式と違う"
+        );
+    }
+}
+
+/// 同名 artifact を `overwrite: true` で保存し直した run。公式は latest: true の一覧を ID で
+/// 絞るので、古い upload の ID は一覧に載らず不発になる（新しい ID だけが残る）。
+#[test]
+fn an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does() {
+    for (step, expect) in [("put0", false), ("put1", true)] {
+        let f = Fixture::new();
+        let mut yaml = workflow_with(
+            "push",
+            &[
+                Put("bundle", "src/a.js", A_BODY),
+                Put("bundle", "src/b.js", B_BODY),
+            ],
+            &ids(&id_of(step)),
+            "          echo done > after.txt\n          cat out/a.js out/b.js out/bundle/a.js out/bundle/b.js 2>/dev/null || true\n",
+        );
+        // 2件目の upload だけ overwrite（同一 run の同名を latest で返す前提）。
+        yaml = yaml.replace(
+            "          path: src/b.js\n",
+            "          path: src/b.js\n          overwrite: true\n",
+        );
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            downloads(&c)[0]["collection"]["kind"],
+            "Ids",
+            "IDs 参照が受理されていない: {:?}",
+            codes(&c)
+        );
+        // step index: 0 = 生成, 1 = put0, 2 = put1, 3 = 取得, 4 = 読取り。
+        let (dl, done) = (after(2, 2), after(2, 3));
+        let new_file = file(0, "/workspace/out/b.js");
+        // 存在する方の ID だけが復元され、配置は結果1件の path 直下。
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ovr-{step}-new.smv"),
+                &format!("{dl} & {new_file}")
+            ),
+            expect,
+            "{step}: 新しい artifact の復元が公式と違う"
+        );
+        // 古い upload の member を、新しい object へ付け替えて復活させない。
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ovr-{step}-old.smv"),
+                &format!(
+                    "{dl} & {} | {dl} & {}",
+                    file(0, "/workspace/out/a.js"),
+                    file(0, "/workspace/out/bundle/a.js")
+                )
+            ),
+            "{step}: overwrite で消えた artifact を復元した"
+        );
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ovr-{step}-outcome.smv"),
+                &format!("{dl} & outcome_j0_s3 = {}", atom("success"))
+            ),
+            expect,
+            "{step}: 取得 step の成否が公式と違う"
+        );
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ovr-{step}-after.smv"),
+                &format!("{done} & {}", file(0, "/workspace/after.txt"))
+            ),
+            expect,
+            "{step}: 後続 step の実行有無が公式と違う"
+        );
+    }
+}
+
+/// IDs 増分で受理しない形は、呼出し全体を理由付き未対応に留める（解ける token だけを選んで
+/// 欠落を隠さない。数値 ID を object 番号などへ割り付けることもしない）。
+#[test]
+fn unresolved_id_references_keep_the_whole_call_unsupported() {
+    let cases: Vec<(&str, String)> = vec![
+        // 公式が失敗する併用は、その失敗の規則を確認するまで name 優先で代用しない。
+        (
+            "name-and-ids",
+            format!("          name: part-a\n{}", ids(&id_of("put0"))),
+        ),
+        ("literal", ids("12")),
+        ("mixed-literal", ids(&format!("{},12", id_of("put0")))),
+        (
+            "expression",
+            ids(&format!(
+                "${{{{ {} || 1 }}}}",
+                "steps.put0.outputs.artifact-id"
+            )),
+        ),
+        (
+            "other-output",
+            ids("${{ steps.put0.outputs.cache-primary-key }}"),
+        ),
+        // 同じ job の先行 step でも、対応済み Upload が作る object でなければ使えない
+        // （run 本文で同名 output を echo したものを Upload 扱いしない）。
+        ("not-an-upload", ids(&id_of("gen"))),
+        // 先行 step でない参照・存在しない step ID。
+        ("later-step", ids(&id_of("readstep"))),
+        ("unknown-step", ids(&id_of("nope"))),
+        // 旧版は機能指定を持たないので IDs を受理しない。
+        ("old-version", ids(&id_of("put0"))),
+    ];
+    for (label, with) in cases {
+        let f = Fixture::new();
+        let yaml = workflow(&with, READ_A_B);
+        let yaml = if label == "old-version" {
+            yaml.replace(DOWNLOAD, V4_PINNED)
+        } else {
+            yaml
+        };
+        let c = compile(&f, &yaml);
+        assert!(
+            codes(&c).contains(&"artifact-collection-ids".to_owned()),
+            "{label}: 診断 artifact-collection-ids がない: {:?}",
+            codes(&c)
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.contains("download-artifact")),
+            "{label}: 未対応操作として残っていない: {:?}",
+            unsupported(&c)
+        );
+        assert!(
+            downloads(&c).iter().all(|op| op["collection"].is_null()),
+            "{label}: 未対応のまま候補集合を受理した: {:?}",
+            downloads(&c)
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ids-reject-{label}.smv"),
+                &format!("{} & {}", after(3, 2), file(0, DIRECT_A))
+            ),
+            "{label}: 未対応の ID 参照で復元した"
+        );
+    }
+}
+
+/// IDs 指定では公式が pattern を読まない（IDs 優先。pattern を併記しても引き金を増やさない）。
+#[test]
+fn ids_precedence_ignores_pattern() {
+    let f = Fixture::new();
+    let mut with = ids(&id_of("put0"));
+    with.push_str("          pattern: part-*\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    assert!(
+        messages(&c, "artifact-collection-pattern-ignored")
+            .iter()
+            .any(|message| message.contains("IDs 優先")),
+        "IDs優先の診断がない: {:?}",
+        messages(&c, "artifact-collection-pattern-ignored")
+    );
+    let op = &downloads(&c)[0];
+    assert_eq!(op["collection"]["kind"], "Ids", "{op}");
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-over-pattern.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "IDs 優先で復元されていない: {:?}",
+        codes(&c)
+    );
+    // pattern が別 artifact を候補へ足していない。
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "ids-over-pattern-other.smv",
+            &format!("{dl} & {} | {dl} & {}", file(0, DIRECT_B), file(0, OUT_B))
+        ),
+        "無視すべき pattern が候補になっていた"
+    );
+}
+
+/// ID 参照でも未信頼由来・shared・内容・有効 write の連合が同一対象で立つ
+/// （同一リポジトリ内の PR = fork false、既定の read-only を破らない前提）。
+#[test]
+fn id_reference_carries_untrusted_origin_and_write_privilege() {
+    let f = Fixture::new();
+    let a = file(0, DIRECT_A);
+    let yaml = workflow_with("pull_request", &puts(), &ids(&id_of("put0")), READ_A_B);
+    let c = compile_with(&f, &yaml, scenario_at("pull_request", false));
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-untrusted.smv",
+            &format!(
+                "{} & {a} & {a}_shared & {a}_untrusted & {a}_content = {} & privileged_untrusted_download",
+                after(3, 2),
+                atom(A_BODY)
+            )
+        ),
+        "未信頼由来・shared・内容・write権限の連合が立たない: {:?}",
+        codes(&c)
+    );
+    // 同じ対象について、read site による読み時点の内容観測も成立する。
+    let (flag, value) = read_site(&c, DIRECT_A);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-read-site.smv",
+            &format!(
+                "{} & {a} & {flag} & {value} = {}",
+                after(3, 3),
+                atom(A_BODY)
+            )
+        ),
+        "read site の内容観測が立たない"
+    );
 }

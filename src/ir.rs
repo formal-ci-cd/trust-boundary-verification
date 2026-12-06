@@ -18,9 +18,10 @@ pub struct Diagnostic {
     pub message: String,
 }
 
-/// `actions/download-artifact` が取得候補集合を選ぶ仕方（v8 の `pattern` と name 省略のみ）。
+/// `actions/download-artifact` が取得候補集合を選ぶ仕方（v8 の `pattern`・name 省略・
+/// 閉じた形の `artifact-ids`）。
 /// 単一 name 取得はこの欄が `None` で，[`Operation::Download`] の name 欄だけを照合する。
-/// `artifact-ids` と `merge-multiple: true` は次増分なので、ここでは作らない。
+/// `merge-multiple: true` と、数値 literal および任意式の `artifact-ids` は未対応のまま。
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind")]
 pub enum ArtifactCollection {
@@ -28,6 +29,12 @@ pub enum ArtifactCollection {
     Pattern { pattern: String },
     /// `name` 省略による全件取得。
     All,
+    /// `artifact-ids` の token が指す `${{ steps.<ID>.outputs.artifact-id }}` の step ID。
+    /// 公式は取得元 run の一覧（latest: true）を server が採番した数値 ID で絞るため、**ID の値
+    /// は保持しない**。同じ job の先行 upload step が作った object との対応関係だけを意味とし、
+    /// 数値を object 番号や架空の文字列へ対応させない。parser が閉じた形と先行 upload 由来
+    /// だけを透過する。
+    Ids { steps: Vec<String> },
 }
 
 /// 文字列の辞書を各所へ渡す代わりに，対応する操作をenumの選択肢で表す．

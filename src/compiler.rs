@@ -2269,12 +2269,27 @@ impl Compiler {
             })
             .collect()
     }
-    /// 候補集合の取得（`pattern`・全件）で一致する保存物を列挙する。
+    /// 候補集合の取得（`pattern`・全件・閉じた `artifact-ids`）で一致する保存物を列挙する。
     /// 名前の照合は `crate::artifact_name`（Minimatch の部分集合）。ファイル用の
     /// `artifact_path::selects` は implicitDescendants を持つため名前には使わない。
+    /// IDs は名前の照合をせず、取得 step `(j, s)` から見て同じ job の該当 upload step が作った
+    /// object だけを残す（server 採番の数値 ID はモデルへ写さない）。
+    ///
+    /// 数値 ID を写さない妥当性は、固定 v8.0.2 と @actions/artifact@6.3.1 の経路が数値を
+    /// 次の3つにしか使わないことで支える（`src/download-artifact.ts` L126-133、L189-194、
+    /// `lib/internal/find/list-artifacts.js` の `filterLatest`）:
+    ///   (1) `listArtifacts({latest: true})` の一覧を `artifactIds.includes(artifact.id)` で絞る
+    ///       → 必要なのは token と object の対応だけで、値の大小や形式は効かない。
+    ///   (2) `filterLatest` が id 降並べ＋name 別1件で同名を落とす → 新版が勝つ関係は
+    ///       既存の overwrite 機構（旧 object の id を FALSE にする）が同じ結果を作る。
+    ///   (3) `downloadArtifact(artifact.id)` の実体取得 → 内容・member 構成は object 側が持つ。
+    /// 逆に数値の並び順そのものは、(2) の name dedup で1件の取得先に同名が2件届かないため
+    /// file 状態を決めない（上の復元 arm で確認する）。
     /// 返す guard は取得元 run の選択条件だけで、件数（1件か複数件か）は呼び出し側が決める。
     fn collection_candidates(
         &self,
+        j: usize,
+        s: usize,
         selector: &ArtifactCollection,
         source: &[(usize, Option<String>)],
     ) -> Vec<(usize, SharedObject, Option<String>)> {
@@ -2292,6 +2307,14 @@ impl Compiler {
                     ArtifactCollection::Pattern { pattern } => {
                         artifact_name::matches(pattern, &obj.name).unwrap_or(false)
                     }
+                    // 同じ upload step が作った object かどうか。`source` の run 絞込みは既に
+                    // 通っているので、別 run を指す取得ではここで候補が消える。
+                    ArtifactCollection::Ids { steps } => steps.iter().any(|id| {
+                        self.input.jobs[j].steps[..s]
+                            .iter()
+                            .position(|step| step.id == *id)
+                            .is_some_and(|owner| obj.job == Some(j) && obj.step == Some(owner))
+                    }),
                 };
                 matched.then(|| (index + 1, obj.clone(), selection.clone()))
             })
@@ -2803,8 +2826,13 @@ impl Compiler {
                         }
                     }
                     // 候補集合の取得: 一致して存在する物をすべて復元する（どれか1つを選ばせない）．
+                    // 公式は5件ずつ Promise.all で並列取得するので完了順は決まらないが、
+                    // listArtifacts({latest: true}) が id 降並べ＋name 別1件で同名を落とすため、
+                    // 1回の取得で同じ宛先へ同名 member を2件届ける経路がそもそも存在しない
+                    // （@actions/artifact@6.3.1 lib/internal/find/list-artifacts.js の filterLatest）．
+                    // よって候補の登録順は file 状態を決めず、choice を足さないこの encoding で足りる．
                     Some(selector) => {
-                        let candidates = self.collection_candidates(selector, &source);
+                        let candidates = self.collection_candidates(j, s, selector, &source);
                         // 各候補の復元条件は「実際に受け取れた」ことと object の存在と取得元 run の
                         // 選択条件まで含む（候補配列の長さで個数を決めないための材料）。
                         let guards = candidates
@@ -3542,29 +3570,35 @@ impl Compiler {
                                     "TRUE".into()
                                 };
                                 success_condition.push(api_allowed);
-                                // 一致0件でも一覧が返れば成功（公式は一覧が空でも失敗しない）なので
-                                // ready は作らない。復元自体は効果側で全候補に掛ける。
+                                // 実際に存在する候補（object の存在・取得元 run・selector 条件の積）。
+                                // 成否・件数ともこの式から導き、compile 時の候補配列の長さでは決めない。
+                                let present = or(self
+                                    .collection_candidates(j, s, selector, &source)
+                                    .into_iter()
+                                    .map(|(_, obj, selection)| {
+                                        and([obj.id].into_iter().chain(selection))
+                                    }));
+                                if matches!(selector, ArtifactCollection::Ids { .. }) {
+                                    // IDs 指定は公式が「一覧を ID で絞って1件も無ければ throw」なので、
+                                    // 一致が0件なら step 失敗。All/Pattern の「一覧が空でも成功」とは分ける。
+                                    // 2つの参照の片方だけ存在する場合は成功し、存在する物だけを復元する。
+                                    success_condition.push(present.clone());
+                                }
                                 if digest_mismatch.as_deref() == Some("error") {
                                     // digest 検査は実際に受け取った物に対して起きる。件数は object の存在・
                                     // 取得元 run・selector guard から導き、候補配列の長さでは決めない。
-                                    let received = or(self
-                                        .collection_candidates(selector, &source)
-                                        .into_iter()
-                                        .map(|(_, obj, selection)| {
-                                            and([obj.id].into_iter().chain(selection))
-                                        }));
                                     self.ts.defines.insert(
                                         format!("artifact_received_j{j}_s{s}"),
                                         and([
                                             execute.clone(),
                                             and(success_condition.clone()),
-                                            received.clone(),
+                                            present.clone(),
                                         ]),
                                     );
                                     let matches = format!("artifact_digest_matches_j{j}_s{s}");
                                     self.ts.input(&matches, "boolean");
                                     // 0件は検査対象がないため成功。1件以上は matches で成否を分ける。
-                                    success_condition.push(or([not(&received), matches]));
+                                    success_condition.push(or([not(&present), matches]));
                                 }
                             } else {
                                 let choice = format!("choice_j{j}_s{s}");

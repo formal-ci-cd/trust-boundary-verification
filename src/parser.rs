@@ -235,6 +235,8 @@ struct RunContract {
     shell: String,
 }
 
+// 実行Shellの契約・selector展開・step解決を呼出し箇所で明示するため、引数は束ねない。
+#[allow(clippy::too_many_arguments)]
 fn operation(
     raw: &Value,
     workflow_sha256: &str,
@@ -242,6 +244,8 @@ fn operation(
     selector_bindings: &expansion::Bindings,
     matrix: Option<&expansion::Bindings>,
     source: &str,
+    // `artifact-ids` が同じjobの先行 upload step を指すかの判定だけ使う（実行解決は行わない）。
+    prior_steps: &[Step],
     input: &mut ModelInput,
 ) -> Vec<Operation> {
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
@@ -362,6 +366,7 @@ fn operation(
             "name",
             "path",
             "pattern",
+            "artifact-ids",
             "run-id",
             "github-token",
             "repository",
@@ -385,7 +390,8 @@ fn operation(
                 "archive" => Some("archive-input"),
                 "skip-decompress" => Some("skip-decompress-input"),
                 "digest-mismatch" => Some("digest-mismatch-input"),
-                "pattern" => Some("artifact-collection"),
+                // 候補集合の選択（pattern・name 省略・閉じた artifact-ids）は原本確認済みの v8 だけ。
+                "pattern" | "artifact-ids" => Some("artifact-collection"),
                 _ => None,
             };
             if !known.contains(&key.as_str()) || versioned.is_some_and(|f| !has_feature(f)) {
@@ -646,15 +652,6 @@ fn operation(
             }]
         }
         "actions/download-artifact" => {
-            // artifact-ids は未移植。selector が混在したまま pattern 側だけモデル化しない。
-            if !with["artifact-ids"].is_null() {
-                input.diagnostic(
-                    "artifact-collection-ids",
-                    source,
-                    "artifact-ids による取得は未移植（次の増分）。同じstepの name/pattern も解釈しない",
-                );
-                return vec![Operation::Unsupported { action: reference }];
-            }
             // merge-multiple: true は同名衝突の配置が未移植。既定 false（1件は直下・複数件は名前別dir）だけ扱う。
             if artifact_boolean(&with["merge-multiple"], false) == Some(true) {
                 input.diagnostic(
@@ -664,10 +661,108 @@ fn operation(
                 );
                 return vec![Operation::Unsupported { action: reference }];
             }
+            // `artifact-ids` は公式では name と排他であり、取得元 run の一覧（latest: true）を
+            // server が採番した数値 ID で絞る。数値を object 番号や架空の文字列へ対応させられない
+            // ため、受理するのは各 token が `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形で、
+            // その ID が同じ job の先行 upload step を指す場合に限る。
+            // 公式は ID を comma split → trim → 空で無い token だけ残す（L105-108）。残った token が
+            // 1つでも数値でなければ throw（L117-123）なので、解ける物だけ選ぶことはしない。
+            let ids_input = text(&with["artifact-ids"]);
+            let ids_given = !with["artifact-ids"].is_null();
+            let id_tokens: Vec<&str> = ids_input
+                .split(',')
+                .map(str::trim)
+                .filter(|token| !token.is_empty())
+                .collect();
+            // 入力があって token が0件（空白や `,` だけ）は公式が throw（L109-111）し、未指定・
+            // 空文字（`!!inputs.artifactIds` が falsy で IDs 経路自体に入らない）とは違う。throw を
+            // step 失敗として厳密に表現する規則を確認するまで、全件取得へ混ぜず呼出し全体を未対応にする。
+            if ids_given && !ids_input.is_empty() && id_tokens.is_empty() {
+                input.diagnostic(
+                    "artifact-collection-ids",
+                    source,
+                    "artifact-ids が空白のみの入力は公式が失敗する（未指定＝全件取得とは区別するため代用しない）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
             // 候補集合の selector を決める。原本を確認した v8 だけを機能指定で有効化する。
             // name 指定があれば name 優先で pattern は読み飛ばす（この2入力は相互排他ではない）。
             let mut collection = None;
-            if with["name"].is_null() || artifact_name.trim().is_empty() {
+            if !id_tokens.is_empty() {
+                if !has_feature("artifact-collection") {
+                    input.diagnostic(
+                        "artifact-collection-ids",
+                        source,
+                        "artifact-ids による取得は原本を確認したv8のみ（この参照は機能指定を持たない）",
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+                // 公式は name と IDs の同時指定で失敗する。step 失敗として厳密に表現できる
+                // 規則を確認するまで、name 優先や pattern 選択で代用せず呼出し全体を未対応にする。
+                // name 未指定時の `artifact_name` には内部既定値 "artifact" が入るので、入力の
+                // 有無そのもので判断する（既定値を指定指定と読まない）。
+                if !with["name"].is_null() && !artifact_name.trim().is_empty() {
+                    input.diagnostic(
+                        "artifact-collection-ids",
+                        source,
+                        "name と artifact-ids の同時指定は公式が失敗する（その失敗は未表現なので代用しない）",
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+                let mut owners: Vec<String> = Vec::new();
+                for token in &id_tokens {
+                    // 式が混ざった token（`12`・`'a' && b`・他 output 名）は解ける物だけ選ばない。
+                    let Some((step_id, output)) = expression::step_output_template(token) else {
+                        input.diagnostic(
+                            "artifact-collection-ids",
+                            source,
+                            "artifact-ids の token は ${{ steps.<ID>.outputs.artifact-id }} の完全な形のみ対応（数値literalと任意式は未移植）",
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    };
+                    if output != "artifact-id" {
+                        input.diagnostic(
+                            "artifact-collection-ids",
+                            source,
+                            "artifact-ids は artifact-id 出力のみ対応（このtokenは別のoutput名を参照する）",
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    }
+                    // 対応済み Upload が作る object とは、作成 job と作成 step の添字で結ばれる。
+                    // 未登録 Action や Program で同名 output を echo したものは Upload にならない。
+                    // 登録済みの upload 参照11件はすべて major 4 以上（registry 実測）なので、
+                    // 対応済み Upload は不変の artifact-id 出力を持つという既知契約を使える。
+                    let upload_owner = prior_steps
+                        .iter()
+                        .position(|step| step.id == step_id)
+                        .is_some_and(|owner| {
+                            prior_steps[owner]
+                                .operations
+                                .iter()
+                                .any(|op| matches!(op, Operation::Upload { .. }))
+                        });
+                    if !upload_owner {
+                        input.diagnostic(
+                            "artifact-collection-ids",
+                            source,
+                            "artifact-ids の参照先は同じjobの先行する対応済みupload stepでなければならない",
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    }
+                    // 同じ step ID の重複参照は公式でも同じ object 1件（復元回数を増やさない）。
+                    if !owners.iter().any(|kept| kept == step_id) {
+                        owners.push((*step_id).to_owned());
+                    }
+                }
+                if !with["pattern"].is_null() {
+                    input.diagnostic(
+                        "artifact-collection-pattern-ignored",
+                        source,
+                        "artifact-ids 指定があるため公式は pattern を読まない（IDs 優先）",
+                    );
+                }
+                collection = Some(ArtifactCollection::Ids { steps: owners });
+            } else if with["name"].is_null() || artifact_name.trim().is_empty() {
                 // core.getInputは既定で前後の空白を除く．
                 let pattern = text(&with["pattern"]).trim().to_owned();
                 if has_feature("artifact-collection") && !pattern.is_empty() {
@@ -1194,6 +1289,8 @@ pub fn parse_workflows_with_sources(
                     &selector_bindings,
                     has_matrix.then_some(&matrix),
                     &ss,
+                    // step は先頭から順に解決しているので、ここまでの step が先行 step である。
+                    &steps,
                     &mut input,
                 );
                 // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．

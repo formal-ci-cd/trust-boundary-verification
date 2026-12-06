@@ -559,7 +559,7 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "partial",
-            "reason": "固定v8.0.2で `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形だけを受理し、owner は YAML で `id:` を明示した同一jobの先行Uploadに限定しました。公式の数値IDはモデルに写さず、一覧側を回す membership（`artifacts.filter(a => ids.includes(a.id))`）だけで復元対象を導きます。展開後に空文字になるtoken（内部採番名・未存在step・後行step・uploadが設定しないoutput名・files 0件のignore）は落として残りだけで絞り、カンマを含まない単一tokenが空になったときだけ全件取得へ落とします（カンマが残る入力は展開後も空でないのでtoken 0件でthrow側）。数値literal・任意式・needs経由・初期Artifact・merge-multiple: true 併用・別repository/run-id横断・公式throwそのもの（name同時指定とNaN）は未対応のまま残します。",
+            "reason": "固定v8.0.2で `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形だけを受理し、owner は YAML で `id:` を明示した同一jobの先行Uploadに限定しました。公式の数値IDはモデルに写さず、一覧側を回す membership（`artifacts.filter(a => ids.includes(a.id))`）だけで復元対象を導きます。展開後に空文字になるtoken（内部採番名・未存在step・後行step・uploadが設定しないoutput名・files 0件のignore）は落として残りだけで絞り、カンマを含まない単一tokenが空になったときだけ IDs 経路から落とします。そのときは一覧経路で併記された静的 pattern が効くので `fallback_pattern` に保持して名前一致の候補に絞り、カンマが残る入力は展開後も空でないので token 0件でthrow側になります。step ID と output 名の照合は runner の索引と同じく大小文字を区別せず、保持する owner 名は YAML の表記へ正規化します。数値literal・任意式・needs経由・初期Artifact・merge-multiple: true 併用・別repository/run-id横断・uploadが設定する artifact-url と artifact-digest への参照（公式は parseInt で NaN 失敗）・大小文字だけ違う step id の併存・単一token と動的 pattern の併用・公式throwそのもの（name同時指定とNaN）は未対応のまま残します。",
             "files": [
               "src/parser.rs",
               "src/compiler.rs",

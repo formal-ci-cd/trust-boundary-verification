@@ -41,6 +41,11 @@ pub enum ArtifactCollection {
         /// なって全件取得へ落ちる。カンマが残る入力は展開後も空でないので L109-111 の throw
         /// （step 失敗）側になり、全件取得には落ちない。
         single_token: bool,
+        /// 同じ呼出しに静的 `pattern` が併記されているか。公式は IDs 入力が空でなければ pattern を
+        /// 読まないが、単一 token が空文字へ展開して入力全体が空になるときは一覧経路へ落ち、そこで
+        /// `if (inputs.pattern)` が効く（L157-164）。pattern 無しの一覧経路＝全件取得との区別ため、
+        /// 空文字展開し得る入力（`single_token`）のときだけ保持する。
+        fallback_pattern: Option<String>,
     },
 }
 

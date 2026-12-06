@@ -201,14 +201,15 @@ fn finished(j: usize) -> String {
 }
 /// `artifact-ids` の token が指す (job, step) を解く。steps context のキーは YAML で明示した id
 /// だけなので内部採番 `index0` は対象にせず、解けた場合も先行 step の Upload でなければ使わない
-/// （parser の解決規則と同じ。ズレると候補が黙って消える）。
+/// （parser の解決規則と同じ。ズレると候補が黙って消える）。照合は runner の索引と同じく
+/// 大小文字を区別しない。大小だけ違う id は parser が呼出しを未対応にするのでここは通り得ない。
 fn ids_upload_owners(input: &ModelInput, j: usize, s: usize, steps: &[String]) -> Vec<usize> {
     let mut owners: Vec<usize> = steps
         .iter()
         .filter_map(|id| {
             input.jobs[j].steps[..s]
                 .iter()
-                .position(|step| step.explicit_id && step.id == *id)
+                .position(|step| step.explicit_id && step.id.eq_ignore_ascii_case(id))
         })
         .filter(|owner| {
             input.jobs[j].steps[*owner]
@@ -234,6 +235,7 @@ fn ids_reference_scan(input: &ModelInput) -> std::collections::BTreeSet<(usize, 
                         Some(ArtifactCollection::Ids {
                             steps,
                             single_token: _,
+                            fallback_pattern: _,
                         }),
                     ..
                 } = op
@@ -2371,6 +2373,7 @@ impl Compiler {
                     ArtifactCollection::Ids {
                         steps,
                         single_token,
+                        fallback_pattern,
                     } => {
                         let owners = ids_upload_owners(&self.input, j, s, steps);
                         if owners
@@ -2379,11 +2382,22 @@ impl Compiler {
                         {
                             (true, None)
                         } else if *single_token {
-                            // 単一 token だけが空文字に展開される入力は全体が空になるので、公式は
-                            // IDs 経路に入らず全件取得する（L61）。そのときだけ参照先以外の object も
-                            // 候補に加える。カンマが残る入力は展開後も空でないので throw 側になり、
-                            // 全件取得には落ちない（L109-111）。
-                            (true, Some(not(&self.ids_output_issued(j, s, steps))))
+                            // 単一 token が空文字に展開される入力は全体が空になるので、公式は IDs 経路に
+                            // 入らず一覧経路へ落ちる（L61）。そのときだけ参照先以外の object も候補に加える
+                            // が、一覧経路では併記された pattern が効くので（L157-164）、pattern があれば
+                            // 名前の一致する object だけに絞る。カンマが残る入力は展開後も空でないので
+                            // 一覧経路に落ちず、throw 側になる（L109-111）。
+                            let filtered_by_pattern = match fallback_pattern {
+                                Some(pattern) => {
+                                    artifact_name::matches(pattern, &obj.name).unwrap_or(false)
+                                }
+                                None => true,
+                            };
+                            if filtered_by_pattern {
+                                (true, Some(not(&self.ids_output_issued(j, s, steps))))
+                            } else {
+                                (false, None)
+                            }
                         } else {
                             (false, None)
                         }
@@ -3690,13 +3704,15 @@ impl Compiler {
                                 if let ArtifactCollection::Ids {
                                     steps,
                                     single_token,
+                                    fallback_pattern: _,
                                 } = selector
                                 {
                                     // IDs 経路の throw（一覧を ID で絞って1件も無ければ失敗）は
                                     // 「入力が空でないとき」だけ起こる。単一 token が空文字に展開されて
-                                    // 入力全体が空になるときだけ IDs 経路自体に入らず全件取得なので、
-                                    // そのときだけ候補0件でも成功する。カンマが残る入力は展開後も空で
-                                    // ないので、候補0件は公式の throw（step 失敗）のままとする。
+                                    // 入力全体が空になるときだけ IDs 経路自体に入らず一覧経路なので、
+                                    // そのときだけ候補0件でも成功する（併記された pattern で絞った結果が
+                                    // 0件でも公式は成功する）。カンマが残る入力は展開後も空でないので、
+                                    // 候補0件は公式の throw（step 失敗）のままとする。
                                     let issued_ok = if *single_token {
                                         or([
                                             present.clone(),

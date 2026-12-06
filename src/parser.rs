@@ -9,6 +9,11 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
 
+/// `actions/upload-artifact` v7.0.2 が成功時に設定する出力名（固定 SHA `cf430e0` の
+/// dist/upload/index.js L130597-130602）。`artifact-ids` の token がこのうちの artifact-id 以外を
+/// 指すとき、展開値は空ではなく数値でもない（公式は parseInt で throw）。
+const UPLOAD_OUTPUTS: [&str; 3] = ["artifact-id", "artifact-digest", "artifact-url"];
+
 pub fn text(value: &Value) -> String {
     // YAMLのscalarだけを文字列へそろえる．配列やmappingはこの関数の対象にしない．
     match value {
@@ -707,15 +712,31 @@ fn operation(
                     );
                     break;
                 };
-                let owner = prior_steps
+                // runner の steps context は DictionaryContextData で、索引が StringComparer.OrdinalIgnoreCase
+                // （Runner v2.330.0 src/Sdk/DTPipelines/Pipelines/ContextData/DictionaryContextData.cs L77、
+                // 参照は TryGetValue L114-119 で「preserve casing」）。よって `${{ steps.PUT0... }}` は
+                // id `put0` と同じ step を指すので、大小文字を区別せずに解く。
+                let matched: Vec<usize> = prior_steps
                     .iter()
-                    .position(|step| step.explicit_id && step.id == *step_id);
-                let Some(owner) = owner else {
+                    .enumerate()
+                    .filter(|(_, step)| step.explicit_id && step.id.eq_ignore_ascii_case(step_id))
+                    .map(|(pos, _)| pos)
+                    .collect();
+                if matched.is_empty() {
                     // steps context のキーは YAML で明示した id だけなので、内部採番 index0 を名前に
                     // 書いた参照と、この job に無い step id への参照は空文字に展開される。
                     empty_tokens += 1;
                     continue;
-                };
+                }
+                if matched.len() > 1 {
+                    // 大小文字だけ違う id が同じ job にあると、公式は索引を作るときの Add が重复キーで
+                    // 例外になる（DictionaryContextData.cs L152-157）。参照が一意に決まらないため代用しない。
+                    unresolved = Some(
+                        "同じjobに大小文字だけ違う step id があるため artifact-ids の参照が一意に決まらない（公式は steps context の索引で失敗する）",
+                    );
+                    break;
+                }
+                let owner = matched[0];
                 // 対応済み Upload が作る object とは、作成 job と作成 step の添字で結ばれる。
                 // 未登録 Action や Program で同名 output を echo したものは Upload にならない。
                 // 登録済みの upload 参照11件はすべて major 4 以上（registry 実測）なので、対応済み
@@ -731,14 +752,33 @@ fn operation(
                     );
                     break;
                 }
-                if output != "artifact-id" {
-                    // 対応済み upload が設定する出力は artifact-id・artifact-digest・artifact-url の
-                    // 3つだけ（upload-artifact v7.0.2 dist/upload/index.js L130597-130602）。他の名前は
-                    // 空文字なので IDs の絞込みには寄与しない（公式は落とした残りを使う）。
+                // 対応済み upload が設定する出力は artifact-id・artifact-digest・artifact-url の3つだけ
+                // （upload-artifact v7.0.2 dist/upload/index.js L130597-130602）。出力名の照合も steps
+                // context の索引なので大小文字を区別しない（DictionaryContextData.cs L77）。
+                if !output.eq_ignore_ascii_case("artifact-id") {
+                    if UPLOAD_OUTPUTS
+                        .iter()
+                        .any(|name| output.eq_ignore_ascii_case(name))
+                    {
+                        // artifact-digest と artifact-url は実際に設定されるので展開後は空ではなく、公式は
+                        // parseInt で NaN として throw する（L117-123）。空文字へ代用すると全件取得という
+                        // 別物になるため、呼出し全体を未対応にする。
+                        unresolved = Some(
+                            "artifact-ids は artifact-id 出力への参照のみ対応（artifact-digest と artifact-url は設定される出力なので公式が数値変換に失敗する）",
+                        );
+                        break;
+                    }
+                    // upload が設定しない名前は steps context にキーが無く空文字へ展開される。公式は空 token
+                    // を落としてから残った物で絞込むので（L107）、これ自体は絞込みに使わない。
                     empty_tokens += 1;
-                } else if !owners.iter().any(|kept| kept == step_id) {
-                    // 同じ step ID の重複参照は公式でも同じ object 1件（復元回数を増やさない）。
-                    owners.push((*step_id).to_owned());
+                } else if !owners
+                    .iter()
+                    .any(|kept| kept.eq_ignore_ascii_case(&prior_steps[owner].id))
+                {
+                    // 同じ step の重複参照は公式でも同じ object 1件（一覧側を1回しか通らないので復元対象は増えない）。
+                    // 保持する名前は公式が索引で保持する YAML 表記（「preserve casing」L118）へ正規化し、
+                    // compiler 側の解決とズレないようにする。
+                    owners.push(prior_steps[owner].id.clone());
                 }
             }
             if let Some(reason) = unresolved {
@@ -792,15 +832,51 @@ fn operation(
                         "artifact-ids に空文字へ展開される参照があるため、公式はその token を落として残りだけで絞る",
                     );
                 }
-                if !with["pattern"].is_null() {
+                // 単一 token の入力は参照が空文字に展開されると全体が空になり、公式は IDs 経路に入らず
+                // 一覧経路へ落ちる（L61）。そこで `if (inputs.pattern)` が効くので（L157-164）、併記された
+                // pattern はそのときだけ候補を名前で絞る根拠として保持する。カンマが残る入力は展開後も
+                // 空にならないので一覧経路に落ちず、pattern は本当に読まれない。
+                let single_token = !ids_input.contains(',');
+                let pattern = text(&with["pattern"]).trim().to_owned();
+                let mut fallback_pattern = None;
+                if !pattern.is_empty() {
+                    // IDs 入力が空でなければ公式は pattern を読まない（IDs 優先）。
                     input.diagnostic(
                         "artifact-collection-pattern-ignored",
                         source,
                         "artifact-ids 指定があるため公式は pattern を読まない（IDs 優先）",
                     );
+                    if !single_token {
+                        // カンマが残る入力は全 token が空文字展開でも一覧経路に落ちないので、
+                        // pattern が効くことは無い（L109-111 の throw 側）。
+                    } else if pattern.contains("${{") {
+                        // 参照が空文字に展開したときだけ pattern が効くが、その値は静的に決まらない。
+                        input.diagnostic(
+                            "artifact-collection-selector",
+                            source,
+                            "artifact-ids の参照が空文字に展開したとき公式は pattern で絞るため、動的 pattern との併用は静的に決まらない",
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    } else if let Some(reason) = artifact_name::unsupported(&pattern) {
+                        input.diagnostic(
+                            "artifact-collection-selector",
+                            source,
+                            &format!("pattern の {reason}。* ? [] と segment 単位の ** まで対応"),
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    } else {
+                        fallback_pattern = Some(pattern);
+                        input.diagnostic(
+                            "artifact-collection-pattern-fallback",
+                            source,
+                            "artifact-ids の参照が空文字に展開するときだけ公式は pattern で絞り、展開されないときは pattern を読まない（IDs 優先）",
+                        );
+                    }
                 }
                 collection = Some(ArtifactCollection::Ids {
                     steps: owners,
+                    fallback_pattern,
+                    // カンマが残る入力は展開後も空にならないので、全 token が空文字展開でも
                     // カンマが残る入力は展開後も空にならないので、全 token が空文字展開でも
                     // 全件取得には落ちない（L109-111 の throw 側）。
                     single_token: !ids_input.contains(','),

@@ -1569,3 +1569,246 @@ fn id_reference_carries_untrusted_origin_and_write_privilege() {
         "read site の内容観測が立たない"
     );
 }
+
+/// runner の steps context は `DictionaryContextData` で、索引が `StringComparer.OrdinalIgnoreCase`
+/// （Runner v2.330.0 src/Sdk/DTPipelines/Pipelines/ContextData/DictionaryContextData.cs L77、参照は
+/// TryGetValue L114-119 でキー表記は保持される）。よって `${{ steps.PUT0.outputs.artifact-id }}` は
+/// id `put0` と同じ step を指し、`${{ steps.put0.outputs.ARTIFACT-ID }}` も同じ出力。map の owner は
+/// YAML の表記へ正規化されるので、モデルは大小を変えない表記と byte 一致する。
+#[test]
+fn an_id_reference_is_resolved_ignoring_letter_case() {
+    let base_yaml = workflow(&ids(&id_of("put0")), READ_A_B);
+    let base = compile(&Fixture::new(), &base_yaml);
+    assert_eq!(
+        downloads(&base)[0]["collection"]["steps"],
+        serde_json::json!(["put0"]),
+        "対照の owner 表記が不正: {:?}",
+        downloads(&base)
+    );
+    for (label, template) in [
+        ("step-id", "${{ steps.PUT0.outputs.artifact-id }}"),
+        ("output", "${{ steps.put0.outputs.ARTIFACT-ID }}"),
+        ("both", "${{ steps.Put0.outputs.Artifact-Id }}"),
+    ] {
+        let f = Fixture::new();
+        let yaml = base_yaml.replace("${{ steps.put0.outputs.artifact-id }}", template);
+        assert!(yaml != base_yaml, "{label}: 置換が入力へ入っていない");
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            downloads(&c)[0]["collection"]["steps"],
+            serde_json::json!(["put0"]),
+            "{label}: 大小を変えた参照が解決されないか owner 表記が狂った: {:?}",
+            downloads(&c)
+        );
+        assert_eq!(
+            c.smv, base.smv,
+            "{label}: 大小を変えた参照でモデルが変わった（別 step を指している）"
+        );
+    }
+    // 大小を変えた参照でも参照先だけ復元し、他は復元しない。
+    let g = Fixture::new();
+    let c = compile(
+        &g,
+        &base_yaml.replace(
+            "${{ steps.put0.outputs.artifact-id }}",
+            "${{ steps.PUT0.outputs.artifact-id }}",
+        ),
+    );
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &g,
+            "ids-case-upper-direct.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "大小を変えた参照で参照先が復元されない: {:?}",
+        codes(&c)
+    );
+    assert!(
+        !reachable(
+            &c.smv,
+            &g,
+            "ids-case-upper-other.smv",
+            &format!("{dl} & {}", file(0, DIRECT_B))
+        ),
+        "大小を変えた参照が全件取得へ落ちた"
+    );
+}
+
+/// 大小文字だけ違う step id が同じ job にあると、公式は steps context の索引を作るときの `Add` が
+/// 重复キーで例外になる（DictionaryContextData.cs L152-157）。`artifact-ids` の参照がどちらを指すか
+/// 決まらないので、全件取得でも参照先の絞込みでもない。呼出し全体を未対応にする。
+#[test]
+fn step_ids_differing_only_by_case_keep_the_whole_call_unsupported() {
+    for (label, yaml) in [
+        // 明示的に大小だけ違う id を並べた形。
+        (
+            "explicit",
+            workflow(&ids(&id_of("put0")), READ_A_B)
+                .replace("        id: put1\n", "        id: PUT0\n"),
+        ),
+        // 完全に同一の id の重複（公式は同じ索引に2件入れられない）。
+        (
+            "identical",
+            workflow(&ids(&id_of("put0")), READ_A_B)
+                .replace("        id: put1\n", "        id: put0\n"),
+        ),
+    ] {
+        let f = Fixture::new();
+        assert!(
+            yaml.contains("id: PUT0") || yaml.matches("id: put0").count() == 2,
+            "{label}: 対照を作れていない"
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            downloads(&c).is_empty(),
+            "{label}: 一意に決まらない参照が取得として受理された: {:?}",
+            downloads(&c)
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/download-artifact")),
+            "{label}: 未対応として落とされていない: {:?}",
+            unsupported(&c)
+        );
+        assert!(
+            messages(&c, "artifact-collection-ids")
+                .iter()
+                .any(|m| m.contains("一意に決まらない")),
+            "{label}: 解決できない理由が診断に残っていない: {:?}",
+            codes(&c)
+        );
+    }
+}
+
+/// `artifact-digest` と `artifact-url` は upload が実際に設定する出力（v7.0.2 dist/upload/index.js
+/// L130597-130602）なので、展開値は空でも数値でもない。公式は parseInt で NaN を投げて失敗する
+/// （L117-123）。空文字展開＝全件取得へ代用すると、公式が何も復元せずに失敗する入力で artifact を
+/// 復元できてしまう。よって呼出し全体を未対応にする。
+#[test]
+fn a_reference_to_the_digest_or_url_output_keeps_the_whole_call_unsupported() {
+    for (label, template) in [
+        ("digest", "${{ steps.put0.outputs.artifact-digest }}"),
+        ("url", "${{ steps.put0.outputs.artifact-url }}"),
+        ("url-upper", "${{ steps.put0.outputs.ARTIFACT-URL }}"),
+        ("digest-mixed", "${{ steps.PUT0.outputs.Artifact-Digest }}"),
+    ] {
+        let f = Fixture::new();
+        let c = compile(&f, &workflow(&ids(template), READ_ALL));
+        assert!(
+            downloads(&c).is_empty(),
+            "{label}: 数値にならない出力参照が全件取得として受理された: {:?}",
+            downloads(&c)
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/download-artifact")),
+            "{label}: 未対応として落とされていない: {:?}",
+            unsupported(&c)
+        );
+        assert!(
+            messages(&c, "artifact-collection-ids")
+                .iter()
+                .any(|m| m.contains("数値変換")),
+            "{label}: 数値変換に失敗する旨の診断がない: {:?}",
+            codes(&c)
+        );
+    }
+}
+
+/// 単一 token の `artifact-ids` が空文字に展開すると入力全体が空になり、公式は IDs 経路に入らず
+/// 一覧経路へ落ちる（L61）。そこで `if (inputs.pattern)` が効くので（L157-164）、併記された pattern に
+/// 一致しない artifact は復元しない。一致する物だけが残り、結果1件なので path 直下へ復元される。
+#[test]
+fn a_blank_id_reference_with_a_pattern_filters_by_the_pattern() {
+    for (label, glob, wanted, unwanted) in [
+        ("part", "part-*", DIRECT_A, [OUT_A, OUT_ONE, DIRECT_ONE]),
+        ("only", "only-*", DIRECT_ONE, [OUT_ONE, OUT_A, DIRECT_A]),
+    ] {
+        // put1（part-b）を skip するので `artifact-ids` は空文字に展開される（単一 token＝入力全体が空）。
+        let mut with = ids(&id_of("put1"));
+        with.push_str(&format!("          pattern: {glob}\n"));
+        let yaml = skip_upload(&workflow(&with, READ_ALL), "part-b");
+        let f = Fixture::new();
+        let c = compile(&f, &yaml);
+        let op = &downloads(&c)[0];
+        assert_eq!(op["collection"]["kind"], "Ids", "{label}: {op}");
+        assert_eq!(
+            op["collection"]["fallback_pattern"],
+            serde_json::json!(glob),
+            "{label}: 空文字展開時の pattern が map に残っていない: {op}"
+        );
+        assert!(
+            messages(&c, "artifact-collection-pattern-fallback")
+                .iter()
+                .any(|m| m.contains("空文字に展開")),
+            "{label}: pattern が効く条件の診断がない: {:?}",
+            codes(&c)
+        );
+        let dl = after(3, 2);
+        assert!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ids-pattern-fallback-{label}.smv"),
+                &format!("{dl} & {}", file(0, wanted))
+            ),
+            "{label}: pattern に一致する artifact が復元されない: {:?}",
+            codes(&c)
+        );
+        for path in unwanted {
+            assert!(
+                !reachable(
+                    &c.smv,
+                    &f,
+                    &format!("ids-pattern-filter-{label}-{}", atom(path)),
+                    &format!("{dl} & {}", file(0, path))
+                ),
+                "{label}: {path} を復元した（pattern で絞れていないか配置が違う）"
+            );
+        }
+    }
+}
+
+/// 同じ pattern 併記でも、参照が実際に解決されて IDs 経路に残るとき公式は pattern を読まない。
+/// 空文字展開時の規則を足しても、この優先順位（候補は参照先だけ・配置は1件直下）は変えない。
+#[test]
+fn a_resolved_id_reference_still_ignores_the_pattern() {
+    let mut with = ids(&id_of("put0"));
+    with.push_str("          pattern: part-*\n");
+    let f = Fixture::new();
+    let c = compile(&f, &workflow(&with, READ_ALL));
+    assert!(
+        messages(&c, "artifact-collection-pattern-ignored")
+            .iter()
+            .any(|m| m.contains("IDs 優先")),
+        "IDs 優先の診断がない: {:?}",
+        codes(&c)
+    );
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-resolved-pattern-kept.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "参照先が復元されない: {:?}",
+        codes(&c)
+    );
+    // pattern に一致する part-b も、一致しない only-one も復元しない（IDs の絞込みだけ）。
+    for path in [DIRECT_B, OUT_B, DIRECT_ONE, OUT_ONE, OUT_A] {
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ids-resolved-pattern-{}.smv", atom(path)),
+                &format!("{dl} & {}", file(0, path))
+            ),
+            "{path}: IDs 指定で pattern が効いた（候補が増えた）"
+        );
+    }
+}

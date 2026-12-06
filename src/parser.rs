@@ -452,29 +452,35 @@ fn operation(
             }
         }
     }
-    // runner は式を評価する前に全体を字句解析するので、`||` の短絡で値に使わない枝の不正識別子でも式全体が
-    // 失敗する（`Tokens/LexicalAnalyzer.cs` L154-209）。一方 `expansion::selector_text` は短絡評価で右辺を落とす
-    // ため、简约後の文字列だけを見ると `${{ true || steps.0.outputs.artifact-id }}` が `true` になり、公式が
-    // 構文エラーにする指定を無診断で受理してしまう（Codex 9 ラウンド目の指摘1）。よって **简约前の原文** を
-    // 走査して呼出し全体を未対応にする。`artifact-ids` は简约せず原文の token を検査するので、閉じた形の
-    // 検査（`expression::is_legal_keyword`）に任せる。
+    // runner は式を評価する前に **式全体を字句解析**する（`ExpressionParser.cs` L16-49 の `CreateTree` は
+    // `TryGetNextToken` でトークンを読み切り、`TokenKind.Unexpected` を即 `ParseException(UnexpectedSymbol)` にする。
+    // L41-44）。よって `||` の短絡で値に使わない枝あっても、また `.` と語の間に空白や `[…]` があっても、
+    // runner が語れない並びは式全体が失敗し、action は実行されず Artifact も作られない。
+    // 一方 `expansion::selector_text` は短絡評価で右辺を落とすため、简约後の文字列だけを見ると
+    // `${{ true || steps.0.outputs.artifact-id }}` は `true`、`${{ 'part-a' || matrix. 0 }}` は `part-a` に
+    // なって無診断で受理されてしまう（Codex 9回目・10回目の指摘1）。よって **简约前の原文**（`${{ … }}` の中身）を
+    // 字句トークンの境界と並びで検証し、検証できない式は呼出し全体を未対応へ寄せる。
+    // `artifact-ids` も同じ検査を通す（閉じた形の検査 `expression::is_legal_keyword` とは別段で、どちらも通らない
+    // 指定は未対応になる）。
     if let Some(map) = with.as_object() {
         let offenders: Vec<&str> = map
             .iter()
             .filter(|(key, value)| {
+                // `artifact-ids` は简约せず原文の token を閉じた形で検査するので、同じ並びの不正は
+                // `artifact-collection-ids` の診断で弾かれる（下の `unresolved_id_references_...` で固定）。
                 key.as_str() != "artifact-ids"
                     && expansion::expressions(&text(value))
                         .iter()
-                        .any(|expr| expression::has_illegal_dotted_identifier(expr))
+                        .any(|expr| expression::has_unverifiable_expression(expr))
             })
             .map(|(key, _)| key.as_str())
             .collect();
         if !offenders.is_empty() {
             input.diagnostic(
-                "action-expression-illegal-identifier",
+                "action-expression-unverifiable",
                 source,
                 &format!(
-                    "{} の式の識別子が runner の字句規則（IsLegalKeyword。先頭は ASCII の英字か `_`、続きは ASCII の英数字・`_`・`-`）に反するため、公式は評価前に式全体を失敗させる。短絡で値に使わない箇所も字句解析されるので、简约前の原文で検査した（step 失敗そのものは未移植）",
+                    "{} の式は runner の字句規則で語れない（`.` の直後が ASCII 英字か `_` で始まらない／`IsLegalKeyword` に反する語／数値として読めない語／単独の `=`・`&`・`|` など）。公式は評価前に式全体の字句解析で失敗させるため短絡で値に使わない箇所でも弾かれるが、こちらの式エラー自体の step 失敗表現は未移植（简约前の原文で検査した）",
                     offenders.join("・")
                 ),
             );

@@ -1463,6 +1463,10 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
         ),
         ("illegal-output-digit", ids("${{ steps.put0.outputs.0 }}")),
         ("illegal-output-dash", ids("${{ steps.put0.outputs.-foo }}")),
+        // `artifact-ids` は简约せず原文の token を閉じた形で検査するので、`.` の後に空白・`[…]`・数値が
+        // 来る並び（10回目レビューの指摘1）も IDs 側では閉じた参照と数えて未対応にする。
+        ("lex-blank-then-digit", ids("${{ 'x' || matrix. 0 }}")),
+        ("lex-index-then-digit", ids("${{ 'x' || matrix['y'].0 }}")),
         // 旧版は機能指定を持たないので IDs を受理しない。
         ("old-version", ids(&id_of("put0"))),
     ];
@@ -1504,16 +1508,18 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
     }
 }
 
-/// 短絡評価で简约後に消える `steps` 参照を、元式（简约前）の段階で検査する。
+/// runner の字句解析で語れない式を、元式（简约前）の段階で検査する。
 ///
-/// `name: ${{ true || steps.0.outputs.artifact-id }}` は、runner が式全体を評価前に字句解析するので構文エラーに
-/// なる（`Sdk/ExpressionUtility.cs` L136-172 `IsLegalKeyword` を通らない語を `Tokens/LexicalAnalyzer.cs`
-/// L154-209 が `TokenKind.Unexpected` にする）。`expansion::selector_text` は `||` を短絡評価するので简约後の値は
-/// `true` になり、简约後の文字列だけを見ると不正識別子が見えなかった。結果は無診断で保存名 `true` が登録され、
-/// その upload を閉じた IDs 参照で取得できる＝公式では存在しない Artifact を復元できる状態になっていた
-/// （Codex 9 ラウンド目の指摘1）。
+/// `name: ${{ true || steps.0.outputs.artifact-id }}`・`name: ${{ 'part-a' || matrix. 0 }}` のような式は、
+/// `expansion::selector_text` の短絡評価で右辺が消えるので、简约後の値は `true` や `part-a` になる。runner は
+/// 式全体を評価前に字句解析するので受理しない（`ExpressionParser.cs` L16-49 の `CreateTree` は `TryGetNextToken`
+/// でトークンを読み切り、`TokenKind.Unexpected` を即 `ParseException(UnexpectedSymbol)` にする。L41-44）。
+/// `.` の後ろはプロパティ名でなければならない（`.` を含めて語Readingを続けるのは数値トークンのときだけ。
+/// `Tokens/LexicalAnalyzer.cs` L82-100 と L118-140）なので、`.` と語の間に空白や `[…]` を挟む並びも失敗する。
+/// 結果は無診断で保存名が登録され、その upload を閉じた IDs 参照で取得できる＝公式では存在しない Artifact を
+/// 復元できる状態になっていた（Codex 9回目・10回目の指摘1）。
 #[test]
-fn a_short_circuited_name_expression_is_rejected_before_simplification() {
+fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
     for (label, supplied) in [
         (
             "数字始まりの索引",
@@ -1521,6 +1527,12 @@ fn a_short_circuited_name_expression_is_rejected_before_simplification() {
         ),
         ("数字だけのoutput名", "${{ true || steps.put0.outputs.0 }}"),
         ("Dash始まりの索引", "${{ true || steps.put0.outputs.-foo }}"),
+        ("ドットと数値の間の空白", "${{ 'part-a' || matrix. 0 }}"),
+        ("空白を挟んだドット", "${{ 'part-a' || matrix .0 }}"),
+        (
+            "角括弧の後のドットと数値",
+            "${{ 'part-a' || matrix['x'].0 }}",
+        ),
     ] {
         let f = Fixture::new();
         // 保存 step は1件（`put0`）。取得はその step の `artifact-id` 閉じた参照（公式と同じ形）で行う。
@@ -1532,8 +1544,8 @@ fn a_short_circuited_name_expression_is_rejected_before_simplification() {
         );
         let c = compile(&f, &yaml);
         assert!(
-            codes(&c).contains(&"action-expression-illegal-identifier".to_owned()),
-            "{label}: 简约前の式に対する不正識別子の診断がない: {:?}",
+            codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+            "{label}: 简约前の式に対する字句検査の診断がない: {:?}",
             codes(&c)
         );
         assert!(
@@ -1551,8 +1563,8 @@ fn a_short_circuited_name_expression_is_rejected_before_simplification() {
             .map(|object| object.name.clone())
             .collect();
         assert!(
-            !names.iter().any(|name| name == "true"),
-            "{label}: 简约後の値が保存名に登録された: {names:?}"
+            !names.iter().any(|name| name == "true" || name == "part-a"),
+            "{label}: 简约後の値（`true` や `part-a`）が保存名に登録された: {names:?}"
         );
         assert!(
             !reachable(
@@ -2563,6 +2575,19 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "Raw${{ steps\\u001c.emit.outputs.name }}",
             false,
         ),
+        // U+212A（K に畳む）と全角 ｓ（U+FF33 に畳む）は OrdinalIgnoreCase でも `steps` にならない上、
+        // ASCII でない語は `IsLegalKeyword` を通らないので式全体が失敗する（`ExpressionUtility.cs`
+        // L136-172）。よって検出側（呼出し未対応）で固定する。
+        (
+            "別文字 U+212A",
+            "Raw${{ \\u212aTEPS.emit.outputs.name }}",
+            false,
+        ),
+        (
+            "全角steps",
+            "Raw${{ \\uff53teps.emit.outputs.name }}",
+            false,
+        ),
     ] {
         let f = Fixture::new();
         let yaml = "on: push\n\
@@ -2582,10 +2607,17 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             .replace("__UPLOAD__", UPLOAD)
             .replace("__NAME__", supplied);
         let c = compile(&f, &yaml);
+        // 検出は2経路ある: (1) `steps` を独立トークンとして拾う名前の検査（`artifact-name-expression-unresolved`）、
+        // (2) runner の字句規則で語れない式を拾う検査（`action-expression-unverifiable`。`.` の後が数値、
+        // 非 ASCII の語、単独の `=` など）。いずれも呼出し全体を未対応にするので、検出側はどちらか片方が出て
+        // いれば足りる（`ſteps`・`ſTEPS混在`・`情報区切り付きsteps` は (2) 側で弾ける: `ReadKeywordToken` が
+        // `IsLegalKeyword` を通らない語を `TokenKind.Unexpected` にする。LexicalAnalyzer.cs L142-204）。
+        let flagged = codes(&c).iter().any(|code| {
+            code == "artifact-name-expression-unresolved"
+                || code == "action-expression-unverifiable"
+        });
         assert_eq!(
-            codes(&c)
-                .iter()
-                .any(|code| code == "artifact-name-expression-unresolved"),
+            flagged,
             !resolves,
             "{label}: steps 参照の検出が公式の展開形式と合わない: {:?}",
             codes(&c)
@@ -2616,21 +2648,22 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             names
         );
     }
-    // 対照: `steps` を参照しない式、および `steps` に見えて直前が英数字か `_` の別トークンでは診断を出さない
-    // （`matrix.*` は候補解決、`needs.*` は needs 経由の残件、`mysteps` は別トークン、single quote の literal 内は
-    //  参照ではない）。**`1-steps` は対照にしない**（直前が `-` なのでこちらの境界では区切り＝検出側。runner は
-    //  `1-steps` を不正識別子として式ごと失敗させる）。`needs.build-steps.…` と `github.event. steps` も
-    //  公式は解決するが、意図した過小評価側として上の検出側に置いた。
+    // 対照: `steps` を参照せず、runner の字句規則でも語れる式では診断を出さない（`matrix.*` は候補解決、
+    // `needs.*` は needs 経由の残件、`mysteps` は別トークン、single quote の literal 内は参照ではない）。
+    // **`1-steps` は対照にしない**（直前が `-` なのでこちらの境界では区切り＝検出側。runner は `1-steps` を
+    // 数値トークンの読取で `ParseNumber` が NaN になり式ごと失敗させる。LexicalAnalyzer.cs L118-140）。
+    // `needs.build-steps.…` と `github.event. steps` も公式は解決するが、意図した過小評価側として上の検出側に
+    // 置いた。非 ASCII の語（`ſteps`・全角ｓ始まり）も検出側へ移した（ runner は `IsLegalKeyword` で拒否し、
+    // OrdinalIgnoreCase に到達しないので `steps` にもならない）。
     for (label, supplied) in [
         ("matrixのみ", "Raw${{ matrix.target }}"),
         ("needs経由", "Raw${{ needs.build.outputs.name }}"),
         ("needs経由の括弧", "Raw${{ (needs.build.outputs.name) }}"),
         ("別トークン mysteps", "Raw${{ mysteps.emit.outputs.name }}"),
         ("literal内の steps", "${{ format('steps.a', 1) }}"),
-        // OrdinalIgnoreCase は同じ文字の大小文字だけを畳み込むので、U+212A（K に畳む）と全角 ｓ（U+FF33 に畳む）は
-        // `steps` にならない。runner も named value を引けず式として失敗するので、ここでは未対応にしない
-        ("別文字 U+212A", "Raw${{ \\u212aTEPS.emit.outputs.name }}"),
-        ("全角steps", "Raw${{ \\uff53teps.emit.outputs.name }}"),
+        // 数値 literal と比較演算子は runner も受理する（`.` を含めて読むのは数値トークンのときだけ）
+        ("数値と比較", "Raw${{ matrix.count > 1.5 }}"),
+        ("角括弧の索引", "Raw${{ matrix['target'] }}"),
     ] {
         let f = Fixture::new();
         let yaml = "on: push\n\
@@ -2654,6 +2687,21 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
                 .any(|code| code == "artifact-name-expression-unresolved"),
             "{label}: steps 参照を含まない名前に誤った診断が出た: {:?}",
             codes(&c)
+        );
+        // 対照は字句検査にもかからず、呼出しは未対応にならない（受理経路が生きていることの確認）
+        assert!(
+            !codes(&c)
+                .iter()
+                .any(|code| code == "action-expression-unverifiable"),
+            "{label}: runner の字句規則で語れる式を弾いた: {:?}",
+            codes(&c)
+        );
+        assert!(
+            !unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/upload-artifact")),
+            "{label}: 対照の呼出しが未対応になっている: {:?}",
+            unsupported(&c)
         );
     }
 }

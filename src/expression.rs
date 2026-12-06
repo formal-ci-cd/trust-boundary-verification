@@ -61,79 +61,291 @@ pub fn is_legal_keyword(s: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// 式に、runner の字句規則（[`is_legal_keyword`]）に反する識別子を含む `.` 連結の語があるか。
+/// runner の字句解析（`Tokens/LexicalAnalyzer.cs`）を再現し、語れない式なら `true` を返す
+/// （＝呼出しを未対応へ寄せる）。
 ///
-/// runner は式を評価する前に全体を字句解析し、`IsLegalKeyword` を通らない語を `TokenKind.Unexpected` にして
-/// 式全体を失敗させる（`Tokens/LexicalAnalyzer.cs` L154-209）。[`step_output_template`] の legality 検査は
-/// 閉じた形を解くときだけに効く一方、`expansion::selector_text` は `||` を短絡評価するので、値に使われない
-/// 右辺の不正識別子は简约後の文字列から消える。よって **简约前の原文**で検査する必要がある
-/// （Codex 9 ラウンド目の指摘1）。
+/// 対象は **简约前の原文**（`${{ ... }}` の中身）。`expansion::selector_text` は `||` を短絡評価するので、
+/// 値に使われない側の不正な並びは简约後の文字列から消える。runner は評価に先立って式全体を字句解析し、
+/// 最初に `TokenKind.Unexpected` を読んだ所で `ParseException(UnexpectedSymbol)` を投げる
+/// （`ExpressionParser.cs` L16-49、とくに L41-44）。
 ///
-/// 対象は先頭の語が合法な識別子の dot-path に限る。`1.5` は runner も Number として受理するので触らず、
-/// `-1` は dot-path でないので対象にしない（広げすぎると受理すべき式を弾くため、必要な範囲に絞る）。
-/// 単一引用符の中は literal なので走査しない。
-pub fn has_illegal_dotted_identifier(expr: &str) -> bool {
+/// 再現の単位は「1トークンを読む → そのトークンが直前トークンとの並びとして合法か」で、runner も
+/// `CreateToken`（L325-466）で同じことをしており、illegal と判定した時点で `TokenKind.Unexpected` を返す
+/// （L406-410）。よって以下は `Unexpected` になる:
+///
+/// - 境界: L295-313 `TestTokenBoundary`（`(` `[` `)` `]` `,` `.` `!` `>` `<` `=` `&` `|`）＋ .NET の
+///   `Char.IsWhiteSpace`。Rust の `char::is_whitespace` は Unicode の White_Space 属性なので、**この集合では
+///   U+001C〜U+001F をめぐる差は出ない**（どちらも空白ではない）
+/// - 語: L141-209 `ReadKeywordToken`。`IsLegalKeyword`（`Sdk/ExpressionUtility.cs` L136-172）を通らない語
+///   （非 ASCII・`\`・`"` など）は `TokenKind.Unexpected`（L206-208）。通る語は、直前が `Dereference` なら
+///   `PropertyName`、`null`・`true`・`false`・`NaN`・`Infinity` はそれぞれのリテラル、次の語（空白可）が `(`
+///   なら `Function`、それ以外は `NamedValue`
+/// - 数値: L120-139 `ReadNumberToken` は「境界でないか `.`」まで読んで `ParseNumber`
+///   （`Sdk/ExpressionUtility.cs` L193-259）に渡し、NaN なら `Unexpected`（L133-136）。`-`・`+`・数字はここで
+///   読まれる（L106-107）。`.` は直前が none / `,` / `(` / `[` / 論理演算子のときだけ数値の先頭になる
+///   （L86-100）。よって **`.` の後に空白・`[…]`・数値が来る並び**（`matrix. 0`・`matrix .0`・
+///   `matrix['x'].0`）は、`.` が `Dereference` になったうえで `Number` がリテラルの合法条件（直前が none・`,`・
+///   `(`・`[`・論理演算子。L396-404）を満たさないので `Unexpected` になる。`1-steps`・`steps.put0.outputs.-foo`
+///   も同じ数値readerで弾ける（`-` は `TestTokenBoundary` に含まれないので `1-steps` が1トークンになり、
+///   `ParseNumber` が NaN）
+/// - 文字列: L210-246 `ReadStringToken`。`''` は literal 内の引用符で、閉じていない引用符は `Unexpected`
+/// - 演算子: L248-293 `ReadOperator`。2文字は `!=` `>=` `<=` `==` `&&` `||`、1文字は `!` `>` `<` だけで、
+///   単独の `=` `&` `|` は `Unexpected`（L290-292）
+/// - 並びの合法表: `CreateToken` L327-404。`PropertyName` の直前は `Dereference` だけ、`[` は `)` `]` `*`
+///   プロパティ名 named value の後だけ、`,` は関数引数の内側だけ（括弧の対応も L412-460 で同時に検査する）、
+///   `*` は `[` と `.` の後だけ
+///
+/// 検証できない式を受理しないための検査なので、厳しめに寄せてよい（＝過小評価側）。ただし受理側を狭めない
+/// ことも同じくらい重要で、corpus と派生入力の全式をこの検査で走査して誤検出が無いことを確認している
+/// （`outputs/stage3-artifact-ids-*/corpus-expression-scan.json`）。
+pub fn has_unverifiable_expression(expr: &str) -> bool {
+    /// runner の `TokenKind` のうち、`CreateToken` が合法表を持つもの。
+    #[derive(Clone, Copy, PartialEq)]
+    enum Kind {
+        StartGroup,
+        StartParameters,
+        StartIndex,
+        EndGroup,
+        EndIndex,
+        EndParameters,
+        Separator,
+        Dereference,
+        Wildcard,
+        /// 単項の `!`（先頭・`,`・`(`・`[`・論理演算子の後だけを許む）
+        Not,
+        /// 二項の論理演算子（`!=` `>=` `<=` `==` `&&` `||`）
+        Logical,
+        /// `Null`・`Boolean`・`Number`・`String`（合法表では同じ条件）
+        Literal,
+        PropertyName,
+        Function,
+        NamedValue,
+    }
+    use Kind::*;
+
+    /// 値として読めたトークンの末尾（`)` `]` `,` `.` `[` 二項演算子の直前になれる）。
+    const AFTER_VALUE: &[Kind] = &[
+        EndGroup,
+        EndParameters,
+        EndIndex,
+        Wildcard,
+        Literal,
+        PropertyName,
+        NamedValue,
+    ];
+    /// 索引・`.` の直前になれるもの（値の末尾からリテラルを除く。L358-369）。
+    const AFTER_INDEXABLE: &[Kind] = &[
+        EndGroup,
+        EndParameters,
+        EndIndex,
+        Wildcard,
+        PropertyName,
+        NamedValue,
+    ];
+    /// 式の先頭・`,`・`(`・`[`・論理演算子に相当する直前（L341-349・L396-404）。
+    const AFTER_PREFIX: &[Kind] = &[
+        Separator,
+        StartGroup,
+        StartParameters,
+        StartIndex,
+        Not,
+        Logical,
+    ];
+
+    // `CreateToken` L327-404 の合法表（`m_lastToken` との並びだけを見る。括弧対応は別途）。
+    let legal = |kind: Kind, last: Option<Kind>| -> bool {
+        let follows_value = last.is_some_and(|k| AFTER_VALUE.contains(&k));
+        let at_prefix = last.is_none_or(|k| AFTER_PREFIX.contains(&k));
+        match kind {
+            StartGroup | Not => at_prefix,
+            StartParameters => last == Some(Function),
+            StartIndex | Dereference => last.is_some_and(|k| AFTER_INDEXABLE.contains(&k)),
+            EndGroup | EndIndex | Separator | Logical => follows_value,
+            // 関数呼び出しの `)` は引数ゼロ（`f()`）も通る（L359-362 の並びに `StartParameters` が入っている）
+            EndParameters => follows_value || last == Some(StartParameters),
+            Wildcard => matches!(last, Some(StartIndex) | Some(Dereference)),
+            Literal | Function | NamedValue => at_prefix,
+            PropertyName => last == Some(Dereference),
+        }
+    };
+
     let chars: Vec<char> = expr.chars().collect();
-    // 語の本体とみなす文字。`-` は runner の識別子が続きに許むので語に含める。
-    let is_word = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
-    let mut quoted = false;
-    let mut i = 0;
+    let boundary = |c: char| {
+        matches!(
+            c,
+            '(' | '[' | ')' | ']' | ',' | '.' | '!' | '>' | '<' | '=' | '&' | '|'
+        ) || c.is_whitespace()
+    };
+    let skip_ws = |from: usize| -> usize {
+        let mut j = from;
+        while j < chars.len() && chars[j].is_whitespace() {
+            j += 1;
+        }
+        j
+    };
+    // `ReadNumberToken` L120-139: 先頭から「境界でないか `.`」まで読み、`ParseNumber` が NaN のものを拒否する。
+    let read_number = |start: usize| -> Option<usize> {
+        let mut j = start + 1;
+        while j < chars.len() && (!boundary(chars[j]) || chars[j] == '.') {
+            j += 1;
+        }
+        let text: String = chars[start..j].iter().collect();
+        if runner_parses_number(&text) {
+            Some(j)
+        } else {
+            None
+        }
+    };
+
+    let mut last: Option<Kind> = None;
+    let mut stack: Vec<Kind> = Vec::new();
+    let mut i = 0usize;
     while i < chars.len() {
-        let c = chars[i];
-        if c == '\'' {
-            // 単一引用符を2つ並べた表記は literal 内の引用符なので透過に飛ばす．
-            if quoted && chars.get(i + 1) == Some(&'\'') {
-                i += 2;
-                continue;
-            }
-            quoted = !quoted;
-            i += 1;
-            continue;
-        }
-        if quoted || !is_word(c) {
-            i += 1;
-            continue;
-        }
-        // `word(.word)*` の連なりを取り出す。`.` の直後が語でなければ打ち切る（`steps.` のような形は
-        // runner も式として失敗するが、そちらは `steps` 参照の検出側で未対応へ寄せる）。
-        let mut segments: Vec<String> = Vec::new();
-        let mut current = String::new();
-        let mut j = i;
-        let mut dotted = false;
-        while j < chars.len() {
-            let d = chars[j];
-            if is_word(d) {
-                current.push(d);
-                j += 1;
-                continue;
-            }
-            if d == '.'
-                && !current.is_empty()
-                && matches!(chars.get(j + 1), Some(&next) if is_word(next))
-            {
-                segments.push(std::mem::take(&mut current));
-                dotted = true;
-                j += 1;
-                continue;
-            }
+        i = skip_ws(i);
+        if i >= chars.len() {
             break;
         }
-        if !current.is_empty() {
-            segments.push(current);
-        }
-        i = j.max(i + 1);
-        if !dotted {
-            continue;
-        }
-        if is_legal_keyword(&segments[0])
-            && segments[1..]
-                .iter()
-                .any(|segment| !is_legal_keyword(segment))
-        {
+        let c = chars[i];
+        // トークンreader: (トークン, 次の位置)。runner が `TokenKind.Unexpected` にする並びは `None`。
+        let token: Option<(Kind, usize)> = match c {
+            '(' => Some((
+                if last == Some(Function) {
+                    StartParameters
+                } else {
+                    StartGroup
+                },
+                i + 1,
+            )),
+            ')' => Some((
+                if stack.last() == Some(&StartParameters) {
+                    EndParameters
+                } else {
+                    EndGroup
+                },
+                i + 1,
+            )),
+            '[' => Some((StartIndex, i + 1)),
+            ']' => Some((EndIndex, i + 1)),
+            ',' => Some((Separator, i + 1)),
+            '*' => Some((Wildcard, i + 1)),
+            '\'' => {
+                // `ReadStringToken` L210-246。`''` は literal 内の引用符。閉じていなければ `Unexpected`。
+                let mut j = i + 1;
+                let mut closed = false;
+                while j < chars.len() {
+                    if chars[j] == '\'' {
+                        if chars.get(j + 1) == Some(&'\'') {
+                            j += 2;
+                            continue;
+                        }
+                        j += 1;
+                        closed = true;
+                        break;
+                    }
+                    j += 1;
+                }
+                if closed { Some((Literal, j)) } else { None }
+            }
+            '!' if chars.get(i + 1) == Some(&'=') => Some((Logical, i + 2)),
+            '!' => Some((Not, i + 1)),
+            '>' | '<' if chars.get(i + 1) == Some(&'=') => Some((Logical, i + 2)),
+            '>' | '<' => Some((Logical, i + 1)),
+            // 単独の `=` `&` `|` は `ReadOperator` が `Unexpected`（L290-292）
+            '&' | '|' if chars.get(i + 1) != Some(&c) => None,
+            '&' | '|' => Some((Logical, i + 2)),
+            '=' if chars.get(i + 1) != Some(&'=') => None,
+            '=' => Some((Logical, i + 2)),
+            // `.` が数値の先頭になる場合（`.` の直前が none・`,`・`(`・`[`・論理演算子。L86-100）
+            '.' if last.is_none_or(|k| AFTER_PREFIX.contains(&k)) => {
+                read_number(i).map(|next| (Literal, next))
+            }
+            '.' => Some((Dereference, i + 1)),
+            '-' | '+' | '0'..='9' => read_number(i).map(|next| (Literal, next)),
+            _ => {
+                // `ReadKeywordToken` L141-209
+                let mut j = i + 1;
+                while j < chars.len() && !boundary(chars[j]) {
+                    j += 1;
+                }
+                let word: String = chars[i..j].iter().collect();
+                if !is_legal_keyword(&word) {
+                    None
+                } else if last == Some(Dereference) {
+                    Some((PropertyName, j))
+                } else if matches!(word.as_str(), "null" | "true" | "false") {
+                    Some((Literal, j))
+                } else if matches!(word.as_str(), "NaN" | "Infinity") {
+                    // L163-183 で Number トークンになる語（runner は `NaN` を Number として受理する）
+                    Some((Literal, j))
+                } else if chars.get(skip_ws(j)) == Some(&'(') {
+                    Some((Function, j))
+                } else {
+                    Some((NamedValue, j))
+                }
+            }
+        };
+        let (kind, next) = match token {
+            Some(pair) => pair,
+            None => return true,
+        };
+        if !legal(kind, last) {
             return true;
         }
+        // 括弧・引数の対応（`CreateToken` L412-460）。
+        match kind {
+            StartGroup | StartIndex | StartParameters => stack.push(kind),
+            EndGroup | EndIndex | EndParameters => {
+                let expect = match kind {
+                    EndGroup => StartGroup,
+                    EndIndex => StartIndex,
+                    _ => StartParameters,
+                };
+                if stack.last() != Some(&expect) {
+                    return true;
+                }
+                stack.pop();
+            }
+            // `,` は関数引数の内側だけ（L451-460）
+            Separator if stack.last() != Some(&StartParameters) => return true,
+            _ => {}
+        }
+        last = Some(kind);
+        i = next;
     }
-    false
+    // 開きっぱなしの括弧は、runner はトークン読み切りの後に式として失敗する（ここでは対応する閉じが
+    // 無ければ検証できない式に寄せる）。末尾が `.` や論理演算子で止まっている場合も、読むべき次の語が
+    // 無いので式として完結しない（`steps.`・`steps &&` など）。
+    !stack.is_empty()
+        || matches!(
+            last,
+            Some(Dereference) | Some(Not) | Some(Logical) | Some(Separator)
+        )
+}
+
+/// `Sdk/ExpressionUtility.cs` L193-259 の `ParseNumber` が数値として受理するか（NaN になるものは拒否）。
+/// 2進数接頭辞や `inf` などの短縮表記は runner も受理しないので、こちらも拒否する。
+fn runner_parses_number(text: &str) -> bool {
+    let s = text.trim();
+    if s.is_empty() {
+        return true; // ParseNumber は空を 0d にする（L199-202）
+    }
+    let upper = s.to_ascii_uppercase();
+    if matches!(
+        upper.as_str(),
+        "NAN" | "+NAN" | "-NAN" | "INF" | "+INF" | "-INF"
+    ) {
+        return false;
+    }
+    if matches!(upper.as_str(), "INFINITY" | "+INFINITY" | "-INFINITY") {
+        return true;
+    }
+    if let Some(hex) = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
+        return !hex.is_empty() && hex.chars().all(|c| c.is_ascii_hexdigit());
+    }
+    if let Some(octal) = s.strip_prefix("0o").or_else(|| s.strip_prefix("0O")) {
+        return !octal.is_empty() && octal.chars().all(|c| matches!(c, '0'..='7'));
+    }
+    s.parse::<f64>().is_ok_and(|value| value.is_finite())
 }
 
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
@@ -341,6 +553,67 @@ pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`has_unverifiable_expression`] が runner の字句解析と同じ所を語れることを表で固定する。
+    ///
+    /// 受理側は `CreateToken` の合法表（`LexicalAnalyzer.cs` L327-404）で通る形。拒否側は
+    /// `TokenKind.Unexpected` になる形だけで、`matrix. 0` 系は `.` が `Dereference` になったうえで
+    /// `Number` が「直前が none・`,`・`(`・`[`・論理演算子」という条件を満たさない（L86-100・L396-409）。
+    /// `needs.build-steps.outputs.name` と `github.event. steps` は runner が語れる式なのでここで受理する
+    /// （`steps` 参照として拾うのは [`references_steps_context`] 側の独自方針で、意図した過小評価）。
+    #[test]
+    fn lexical_parity_table() {
+        for expr in [
+            "matrix.target",
+            "matrix['target']",
+            "matrix.count > 1.5",
+            "github.event.workflow_run.id",
+            "needs.build-steps.outputs.name",
+            "github.event. steps",
+            "format('steps.a', 1)",
+            "!cancelled()",
+            "'part-a' || 1",
+            "true || matrix.a",
+            "steps && 'part-a'",
+            "matrix.*",
+            "(matrix.a)",
+            "!matrix.done",
+            "NaN",
+            "Infinity",
+            "-1",
+            "0x1f",
+        ] {
+            assert!(
+                !has_unverifiable_expression(expr),
+                "runner が語れる式を弾いた: {expr}"
+            );
+        }
+        for expr in [
+            "matrix. 0",
+            "matrix .0",
+            "matrix['x'].0",
+            "steps.0.outputs.artifact-id",
+            "steps.put0.outputs.-foo",
+            "1-steps",
+            "steps.",
+            "matrix.a matrix.b",
+            "matrix.a ==",
+            "'a' 'b'",
+            ",",
+            "matrix)",
+            "(matrix.a",
+            "steps[",
+            "matrix[1]]",
+            "matrix = 1",
+            "matrix & matrix",
+            "0xzz",
+        ] {
+            assert!(
+                has_unverifiable_expression(expr),
+                "runner が語れない並びを受理した: {expr}"
+            );
+        }
+    }
     #[test]
     fn literal_templates_are_not_context_references() {
         assert_eq!(

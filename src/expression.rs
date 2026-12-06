@@ -42,6 +42,25 @@ pub(crate) fn literal_template(raw: &str) -> Option<String> {
     None
 }
 
+/// runner が識別子（named value・`.` 後のプロパティ名）として受け付ける表記か。
+///
+/// runner 2.330.0 `Sdk/ExpressionUtility.cs` L136-172 の `IsLegalKeyword` と同じ規則: 先頭は ASCII の
+/// 英字か `_`、続く文字は ASCII の英数字・`_`・`-`。`Tokens/LexicalAnalyzer.cs` L154-209 はこの検査を
+/// 通らなかった語を `TokenKind.Unexpected` にし，式全体が失敗する。よって
+/// `${{ steps.0.outputs.artifact-id }}`（先頭が数字），`${{ steps.put0.outputs.0 }}`，
+/// `${{ steps.put0.outputs.-foo }}`（先頭が `-`）は公式では参照にならない。
+/// これらを参照として解くと「常に空文字へ展開される token」として扱われ，単一 token なら IDs 経路が
+/// 空になって全件取得（`collection: All`）になり得る。取得後の file が存在する状態へ到達するので
+/// 過大評価側になる（Codex 8回目レビューの指摘1）。
+pub fn is_legal_keyword(s: &str) -> bool {
+    let mut chars = s.chars();
+    match chars.next() {
+        Some(first) if first.is_ascii_alphabetic() || first == '_' => {}
+        _ => return false,
+    }
+    chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
 ///
 /// 外側の前后除去は公式の `core.getInput` と同じ文字集合（[`crate::parser::official_trim`]）でやる．
@@ -55,12 +74,8 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
         .strip_suffix("}}")?
         .trim();
     let (step, output) = raw.strip_prefix("steps.")?.split_once(".outputs.")?;
-    let identifier = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
-    };
-    (identifier(step) && identifier(output)).then_some((step, output))
+    // 識別子は runner の `IsLegalKeyword` を満たす形だけ解く（数字始まりと `-` 始まりは公式の式エラー）．
+    (is_legal_keyword(step) && is_legal_keyword(output)).then_some((step, output))
 }
 /// 式のなかに `steps` context への参照が含まれるか（文字列ではなく式として）。
 ///

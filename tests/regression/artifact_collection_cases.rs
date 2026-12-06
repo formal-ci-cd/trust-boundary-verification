@@ -1453,6 +1453,16 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
         // 同じ job の先行 step でも、対応済み Upload が作る object でなければ使えない
         // （run 本文で同名 output を echo したものを Upload 扱いしない）。
         ("not-an-upload", ids(&id_of("gen"))),
+        // runner の識別子規則（`ExpressionUtility.cs` L136-172 の `IsLegalKeyword`）に反する参照は、
+        // 公式では `TokenKind.Unexpected` で式全体が失敗する。ここを解くと「常に空文字へ展開される
+        // token」扱いになり、単一 token なら IDs 経路が空いて全件取得（`collection: All`）になった
+        // （8回目レビューの指摘1。数字始まり2件はレビャー側で NuSMV 到達も確認されている）。
+        (
+            "illegal-step-id-digit",
+            ids("${{ steps.0.outputs.artifact-id }}"),
+        ),
+        ("illegal-output-digit", ids("${{ steps.put0.outputs.0 }}")),
+        ("illegal-output-dash", ids("${{ steps.put0.outputs.-foo }}")),
         // 旧版は機能指定を持たないので IDs を受理しない。
         ("old-version", ids(&id_of("put0"))),
     ];
@@ -2406,8 +2416,9 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "Raw${{ steps\\u000b.emit.outputs.name }}",
             false,
         ),
-        // runner の境界集合に載っていない区切り（全角スペース・行区切り・NO-BREAK SPACE）と、
-        // OrdinalIgnoreCase の大小文字無視が効く非 ASCII 大文字（U+017F は S に畳み込まれる）。
+        // 区切りの判定は runner より広く取っている。U+3000（全角スペース）・U+2028（行区切り）・
+        // U+202F（NO-BREAK SPACE）・U+00A0・縦タブは .NET の `Char.IsWhiteSpace` に含まれるので、
+        // runner もこれらをトークンの区切りとする（＝公式も `steps` を named value として引く）。
         (
             "全角スペース付きsteps",
             "Raw${{ steps\\u3000.emit.outputs.name }}",
@@ -2440,9 +2451,24 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "ſTEPS混在",
             "Raw${{ \\u017fTEPS['emit']['outputs']['name'] }}",
             false,
+        ), // `steps` という語に触及るが steps context 参照ではない表記。公式は式として解決する（あるいは
+        // 別の値に解決する）ので、これは**過小評価側の意図的な未対応**として固定する
+        // （8回目レビューの指摘2。`build-steps` は `IsLegalKeyword` を通る合法な識別子で、
+        // `github.event. steps` の `steps` はプロパティ名）。
+        (
+            "識別子の一部 build-steps",
+            "Raw${{ needs.build-steps.outputs.name }}",
+            false,
         ),
-        // ファイル制御文字は runner では空白（Char.IsWhiteSpace）、Rust の is_whitespace では空白ではない。
-        // ここでは区切りとして扱い、runner と同じく参照として拾う。
+        (
+            "プロパティ名の steps",
+            "Raw${{ github.event. steps }}",
+            false,
+        ),
+        // U+001C は .NET の `Char.IsWhiteSpace` に**含まれない**ので、runner では語の一部として読まれ
+        // `IsLegalKeyword` を通らず式全体が失敗する。`ſTEPS`（U+017F）も ASCII でない識別子として
+        // 拒否される（`ExpressionUtility.cs` L136-172）。これらを未対応へ寄せるのはこちらの独自方針で、
+        // 公式が解決する参照を建模しているのではない（8回目レビューの指摘3）。
         (
             "情報区切り付きsteps",
             "Raw${{ steps\\u001c.emit.outputs.name }}",

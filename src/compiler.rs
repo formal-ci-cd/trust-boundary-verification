@@ -8,7 +8,7 @@ mod programs;
 mod saturation;
 mod snapshots;
 use crate::{
-    artifact_path, cache,
+    artifact_name, artifact_path, cache,
     expression::{self, Expr},
     filters,
     ir::*,
@@ -2269,6 +2269,34 @@ impl Compiler {
             })
             .collect()
     }
+    /// 候補集合の取得（`pattern`・全件）で一致する保存物を列挙する。
+    /// 名前の照合は `crate::artifact_name`（Minimatch の部分集合）。ファイル用の
+    /// `artifact_path::selects` は implicitDescendants を持つため名前には使わない。
+    /// 返す guard は取得元 run の選択条件だけで、件数（1件か複数件か）は呼び出し側が決める。
+    fn collection_candidates(
+        &self,
+        selector: &ArtifactCollection,
+        source: &[(usize, Option<String>)],
+    ) -> Vec<(usize, SharedObject, Option<String>)> {
+        self.objects
+            .iter()
+            .enumerate()
+            .filter(|(_, obj)| !obj.cache)
+            .filter_map(|(index, obj)| {
+                let (_, selection) = source
+                    .iter()
+                    .find(|(run, _)| self.object_run(obj) == Some(*run))?;
+                let matched = match selector {
+                    ArtifactCollection::All => true,
+                    // parser が未移植構文を診断して弾いたので、None は一致させない（推測で選ばない）。
+                    ArtifactCollection::Pattern { pattern } => {
+                        artifact_name::matches(pattern, &obj.name).unwrap_or(false)
+                    }
+                };
+                matched.then(|| (index + 1, obj.clone(), selection.clone()))
+            })
+            .collect()
+    }
     fn selector_output(&self, j: usize, s: usize, template: &str) -> Option<&String> {
         let (id, key) = expression::step_output_template(template)?;
         // selectorには同じjobの先行stepが残した値だけを使う．
@@ -2503,6 +2531,7 @@ impl Compiler {
         self.ts.latch("untrusted_saved", and([effect, origin]));
     }
     /// 選択された保存物の由来を復元先へ渡し，転送履歴を記録する．
+    /// 単一 choice を使う既存経路（Cache の restore と単一 name 取得）はここを通す．
     fn restore(&mut self, j: usize, step: usize, path: &str, obj: &SharedObject, guard: String) {
         // 取得操作ごとの選択入力を用意し，候補のどのobjectを復元したかを決める．
         let selected = format!("choice_j{j}_s{step}");
@@ -2512,6 +2541,11 @@ impl Compiler {
         let index = self.objects.iter().position(|o| o.id == obj.id).unwrap() + 1;
         // 選択・保存物の存在・呼出し元の認証等が同時に成立した場合だけ復元する．
         let effect = and([guard, obj.id.clone(), format!("{selected} = {index}")]);
+        self.restore_at(j, path, obj, effect);
+    }
+    /// 既に選ぶべき object が決まっている復元の共通処理（effect は呼び出し側が作る）．
+    /// 候補集合の取得では choice を足さず，一致した object を同時に復元する．
+    fn restore_at(&mut self, j: usize, path: &str, obj: &SharedObject, effect: String) {
         // 初期 remote Cache 在庫は、入力が示した archive 配置（`obj.path`）を配置基準として一貫して
         // 使う。restore 側 path が在庫の配置と違っても、member を consumer 側 root へ移して復元する
         // 根拠はない（I5）。かといって取得を受理したときに内容・存在・shared・untrusted まで消すと、
@@ -2726,38 +2760,91 @@ impl Compiler {
                 authenticated,
                 source_run,
                 digest_mismatch,
+                collection,
             } => {
                 let r = self.input.jobs[j].run;
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
                 let source =
                     self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
-                for (_, obj, name_guard) in self.artifact_candidates(j, s, name, &source) {
-                    let auth = if source.iter().any(|(source, _)| *source != r) {
-                        and([
-                            b(*authenticated),
-                            self.privilege(j, "actions"),
-                            if *upstream {
-                                format!("event_r{r} = {}", atom("workflow_run"))
-                            } else {
-                                "TRUE".into()
-                            },
-                        ])
-                    } else {
-                        "TRUE".into()
-                    };
-                    // v8のdigest errorは展開後に発生するため，失敗しても取得済みfileを残す．
-                    let received = if digest_mismatch.as_deref() == Some("error") {
-                        format!("artifact_received_j{j}_s{s}")
-                    } else {
-                        success.into()
-                    };
-                    self.restore(
-                        j,
-                        s,
-                        path,
-                        &obj,
-                        and([received, auth].into_iter().chain(name_guard)),
-                    );
+                // 別 run からの取得は Actions API 呼び出しを伴う．token 明示と actions 権限が
+                // 揃わない呼び出しは成功しない（単一 name 取得も候補集合取得も同じ条件）．
+                let auth = if source.iter().any(|(source, _)| *source != r) {
+                    and([
+                        b(*authenticated),
+                        self.privilege(j, "actions"),
+                        if *upstream {
+                            format!("event_r{r} = {}", atom("workflow_run"))
+                        } else {
+                            "TRUE".into()
+                        },
+                    ])
+                } else {
+                    "TRUE".into()
+                };
+                // v8のdigest errorは展開後に発生するため，失敗しても取得済みfileを残す．
+                let received = if digest_mismatch.as_deref() == Some("error") {
+                    format!("artifact_received_j{j}_s{s}")
+                } else {
+                    success.into()
+                };
+                match collection {
+                    // 単一 name 取得（従来）: 候補のどれか1つを choice_j が選ぶ．
+                    None => {
+                        for (_, obj, name_guard) in self.artifact_candidates(j, s, name, &source) {
+                            self.restore(
+                                j,
+                                s,
+                                path,
+                                &obj,
+                                and([received.clone(), auth.clone()]
+                                    .into_iter()
+                                    .chain(name_guard)),
+                            );
+                        }
+                    }
+                    // 候補集合の取得: 一致して存在する物をすべて復元する（どれか1つを選ばせない）．
+                    Some(selector) => {
+                        let candidates = self.collection_candidates(selector, &source);
+                        // 各候補の復元条件は「実際に受け取れた」ことと object の存在と取得元 run の
+                        // 選択条件まで含む（候補配列の長さで個数を決めないための材料）。
+                        let guards = candidates
+                            .iter()
+                            .map(|(_, obj, selection)| {
+                                and([received.clone(), auth.clone(), obj.id.clone()]
+                                    .into_iter()
+                                    .chain(selection.clone()))
+                            })
+                            .collect::<Vec<String>>();
+                        // 配置を決める個数は object の存在・取得元 run・selector guard から導く
+                        // （候補配列の長さではない）。2件以上が同時に復元されるときだけ，
+                        // 既定 merge-multiple: false の公式規則で path/<artifact名>/ へ分ける．
+                        let mut pairs = Vec::new();
+                        for i in 0..candidates.len() {
+                            for k in i + 1..candidates.len() {
+                                pairs.push(and([guards[i].clone(), guards[k].clone()]));
+                            }
+                        }
+                        let multiple = or(pairs);
+                        for i in 0..candidates.len() {
+                            let obj = &candidates[i].1;
+                            let guard = guards[i].clone();
+                            let others = or((0..candidates.len())
+                                .filter(|k| *k != i)
+                                .map(|k| guards[k].clone()));
+                            // 結果1件は path 直下（単一 name 取得と同じ配置）．
+                            self.restore_at(j, path, obj, and([guard.clone(), not(&others)]));
+                            // 2件以上のときは名前別 subdir だけを重ねる（1件のときは成立しない）．
+                            if candidates.len() > 1 {
+                                let destination = artifact_path::join(path, &obj.name);
+                                self.restore_at(
+                                    j,
+                                    &destination,
+                                    obj,
+                                    and([guard, multiple.clone()]),
+                                );
+                            }
+                        }
+                    }
                 }
             }
             Operation::Cache {
@@ -3436,6 +3523,7 @@ impl Compiler {
                             authenticated,
                             source_run,
                             digest_mismatch,
+                            collection,
                             ..
                         } => {
                             let source = self.download_source(
@@ -3444,38 +3532,74 @@ impl Compiler {
                                 source_run.as_deref(),
                                 *authenticated,
                             );
-                            let choice = format!("choice_j{j}_s{s}");
-                            self.ts
-                                .input(&choice, &format!("0..{}", self.objects.len()));
-                            let candidates = or(self
-                                .artifact_candidates(j, s, name, &source)
-                                .into_iter()
-                                .map(|(index, obj, name_guard)| {
-                                    and([obj.id, format!("{choice} = {index}")]
+                            if let Some(selector) = collection {
+                                // 公式は候補一覧を Actions API で取ってから展開する。token 未指定や
+                                // actions 権限不足は API 呼び出しの失敗（401/403）であり、名前不一致0件
+                                // （正常応答）とは違う。後続 step へ進ませず、取得 effect と同じ条件を掛ける。
+                                let api_allowed = if source.iter().any(|(source, _)| *source != r) {
+                                    and([b(*authenticated), self.privilege(j, "actions")])
+                                } else {
+                                    "TRUE".into()
+                                };
+                                success_condition.push(api_allowed);
+                                // 一致0件でも一覧が返れば成功（公式は一覧が空でも失敗しない）なので
+                                // ready は作らない。復元自体は効果側で全候補に掛ける。
+                                if digest_mismatch.as_deref() == Some("error") {
+                                    // digest 検査は実際に受け取った物に対して起きる。件数は object の存在・
+                                    // 取得元 run・selector guard から導き、候補配列の長さでは決めない。
+                                    let received = or(self
+                                        .collection_candidates(selector, &source)
                                         .into_iter()
-                                        .chain(name_guard))
-                                }));
-                            let auth = if source.iter().any(|(source, _)| *source != r) {
-                                and([b(*authenticated), self.privilege(j, "actions")])
+                                        .map(|(_, obj, selection)| {
+                                            and([obj.id].into_iter().chain(selection))
+                                        }));
+                                    self.ts.defines.insert(
+                                        format!("artifact_received_j{j}_s{s}"),
+                                        and([
+                                            execute.clone(),
+                                            and(success_condition.clone()),
+                                            received.clone(),
+                                        ]),
+                                    );
+                                    let matches = format!("artifact_digest_matches_j{j}_s{s}");
+                                    self.ts.input(&matches, "boolean");
+                                    // 0件は検査対象がないため成功。1件以上は matches で成否を分ける。
+                                    success_condition.push(or([not(&received), matches]));
+                                }
                             } else {
-                                "TRUE".into()
-                            };
-                            let ready = and([candidates, auth]);
-                            if digest_mismatch.as_deref() == Some("error") {
-                                // 配送・展開の完了と，後段のdigest検査によるstep成否を分ける．
-                                self.ts.defines.insert(
-                                    format!("artifact_received_j{j}_s{s}"),
-                                    and([
-                                        execute.clone(),
-                                        and(success_condition.clone()),
-                                        ready.clone(),
-                                    ]),
-                                );
-                                let matches = format!("artifact_digest_matches_j{j}_s{s}");
-                                self.ts.input(&matches, "boolean");
-                                success_condition.push(matches);
+                                let choice = format!("choice_j{j}_s{s}");
+                                self.ts
+                                    .input(&choice, &format!("0..{}", self.objects.len()));
+                                let candidates = or(self
+                                    .artifact_candidates(j, s, name, &source)
+                                    .into_iter()
+                                    .map(|(index, obj, name_guard)| {
+                                        and([obj.id, format!("{choice} = {index}")]
+                                            .into_iter()
+                                            .chain(name_guard))
+                                    }));
+                                let auth = if source.iter().any(|(source, _)| *source != r) {
+                                    and([b(*authenticated), self.privilege(j, "actions")])
+                                } else {
+                                    "TRUE".into()
+                                };
+                                let ready = and([candidates, auth]);
+                                if digest_mismatch.as_deref() == Some("error") {
+                                    // 配送・展開の完了と，後段のdigest検査によるstep成否を分ける．
+                                    self.ts.defines.insert(
+                                        format!("artifact_received_j{j}_s{s}"),
+                                        and([
+                                            execute.clone(),
+                                            and(success_condition.clone()),
+                                            ready.clone(),
+                                        ]),
+                                    );
+                                    let matches = format!("artifact_digest_matches_j{j}_s{s}");
+                                    self.ts.input(&matches, "boolean");
+                                    success_condition.push(matches);
+                                }
+                                success_condition.push(ready);
                             }
-                            success_condition.push(ready);
                         }
                         _ => {}
                     }

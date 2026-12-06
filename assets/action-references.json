@@ -864,7 +864,8 @@
       "runtime": "node24",
       "features": [
         "digest-mismatch-input",
-        "skip-decompress-input"
+        "skip-decompress-input",
+        "artifact-collection"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -1005,7 +1006,8 @@
       "runtime": "node24",
       "features": [
         "digest-mismatch-input",
-        "skip-decompress-input"
+        "skip-decompress-input",
+        "artifact-collection"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -1032,7 +1034,8 @@
       "runtime": "node24",
       "features": [
         "digest-mismatch-input",
-        "skip-decompress-input"
+        "skip-decompress-input",
+        "artifact-collection"
       ],
       "defaults": {
         "merge-multiple": "false",

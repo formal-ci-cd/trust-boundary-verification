@@ -44,6 +44,7 @@ trueなら同モデル内で不達です．未対応・不完全な候補・探�
 | 内容・由来 | 閉じた契約のファイル操作，読取り，digest比較，値と制御への依存を追います．未知コードの「読み得る」は実読取りと区別します |
 
 Actionは[確認済み参照表](../assets/action-references.json)に登録した版・SHAだけを既知契約へ接続します．
+`download-artifact`の固定v8.0.2では，静的patternの部分集合とname省略の全件取得を追加しました．一致して存在する全objectを同じ取得操作で復元し，結果1件はpath直下，複数件は名前別directoryへ配置します．正常な一覧応答が0件なら成功しますが，別runのAPI読取権限不足は失敗します．name指定時はpatternを読みません．名前照合と保存pathのglobは別の規則です．
 公式機能の[対象版・入力・モデル効果の対応表](official-feature-review.json)を確定しました．主対象は下表の固定SHA版です．入力数はActionごとの宣言数であり，独立した実装の数ではありません．
 
 | 呼出しの分類 | 定義数／入力数 | 対象 |
@@ -66,7 +67,7 @@ status関数，matrix producer，未確定の断片等へ，この事前評価�
 
 ## 未対応と近似
 
-全件／pattern／artifact-ids取得，任意repositoryには未対応が残ります．初期remote Cache在庫は`cache_inventory`で供給した分だけを対象にします．初期Artifact，動的key，cache versionのハッシュ実値は供給できず，供給外のremote objectの実在・不在は主張しません（網羅性は`cache_inventory_complete`の明示値だけを根拠にします）．非空の在庫とrestore点飽和モデルの併用は，系が再検証されていないため入力エラーで拒否します．
+Artifactの集合取得は固定v8・merge-multiple:falseに限ります．名前patternのbrace・extglob・先頭の否定・escape・POSIX文字クラス等は診断を残します．ID指定，merge-multiple:true，旧版の集合取得，任意repositoryは未対応のまま対象に残しています．初期remote Cache在庫は`cache_inventory`で供給した分だけを対象にします．初期Artifact，動的key，cache versionのハッシュ実値は供給できず，供給外のremote objectの実在・不在は主張しません（網羅性は`cache_inventory_complete`の明示値だけを根拠にします）．非空の在庫とrestore点飽和モデルの併用は，系が再検証されていないため入力エラーで拒否します．
 upload pathでは`{a,b}`・`+`・`\`・`~`・context式・workspace/temp/home外を解決せず，診断だけ残します．
 glob選択はモデル内の有限な追跡fileだけを照合するため，未知処理が作る領域では候補に揃った一致を断定しません．
 選択規則は固定版@actions/glob 0.6.1の原本に合わせますが，Windowsの大文字小文字，symbolic linkの追跡，`**`の直前pathがregular fileの扱いは再現しません．

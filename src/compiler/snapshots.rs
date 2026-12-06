@@ -85,18 +85,30 @@ impl Compiler {
                 for (j, job) in self.input.jobs.iter().enumerate() {
                     for step in &job.steps {
                         for op in &step.operations {
-                            let destination = match op {
-                                Operation::Download { path, .. } if !obj.cache => Some(path),
+                            // 候補集合の取得（既定 merge-multiple: false）は、2件以上のときだけ
+                            // destination/<artifact名>/ へ展開する。member 名は両配置から導き、
+                            // 効果側だけ変えて snapshot の配置を置き去りにしない。
+                            let destinations: Vec<String> = match op {
+                                Operation::Download {
+                                    path,
+                                    collection: Some(_),
+                                    ..
+                                } if !obj.cache => {
+                                    vec![path.clone(), artifact_path::join(path, &obj.name)]
+                                }
+                                Operation::Download { path, .. } if !obj.cache => {
+                                    vec![path.clone()]
+                                }
                                 Operation::Cache {
                                     path,
                                     restore: true,
                                     ..
-                                } if obj.cache => Some(path),
-                                _ => None,
+                                } if obj.cache => vec![path.clone()],
+                                _ => Vec::new(),
                             };
-                            if let Some(destination) = destination {
+                            for destination in &destinations {
                                 for (path, _) in self.files_under(j, destination) {
-                                    if path == *destination {
+                                    if path == destination.as_str() {
                                         if obj.cache {
                                             names.insert(String::new());
                                         }

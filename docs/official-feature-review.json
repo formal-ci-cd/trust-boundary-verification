@@ -539,11 +539,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "partial",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8でname優先と角括弧の厳密一致を対照検査しました．動的名や入力外の在庫は別の未確定条件として残します．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         },
@@ -575,11 +577,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "partial",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8で現在の存在数が1件ならpath直下，複数件ならpath/名前へ配置します．旧版の集合取得や非展開形式は未完了です．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         },
@@ -592,11 +596,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "not-implemented",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8の静的な*・?・文字クラス・独立segmentの**を集合選択へ接続しました．brace/extglob/否定/escape等の未移植構文と動的式は診断を残します．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         },
@@ -610,11 +616,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "not-implemented",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8の既定falseの配置と件数別の分岐を対照検査しました．trueの同名ファイル衝突は未対応のまま残します．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         },
@@ -629,11 +637,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "partial",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8の集合取得でも，対応するGITHUB_TOKENを明示した別runのactions読取権限を成功条件へ接続しました．権限不足は正常応答0件と分離します．外部tokenは未対応です．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         },
@@ -704,11 +714,13 @@
           "reason": "保存・選択・復元・由来・実行条件のいずれかを変え得るため，値を捨てません．",
           "implementation": {
             "status": "partial",
-            "reason": "名前指定の対応runと認証，通常展開等の限定契約です．全件取得・配置の拡張・外部在庫・部分更新は未完了です．",
+            "reason": "固定v8の集合取得で，正常な0件と展開後のdigest不一致を分離し，失敗後にも展開済み内容を残す対照を確認しました．外部の実digest値と部分配送全般は未完了です．",
             "files": [
               "src/parser.rs",
-              "src/compiler.rs"
-            ]
+              "src/compiler.rs",
+              "tests/regression/artifact_collection_cases.rs"
+            ],
+            "review_evidence": "outputs/stage3-artifact-collection-2026-12-06/report.json"
           },
           "official_basis": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
         }

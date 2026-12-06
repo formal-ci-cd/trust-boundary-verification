@@ -10,6 +10,8 @@ use workflow_smv::{
     ir::{Restrictions, RunRestriction},
     parser, verification,
 };
+#[path = "regression/artifact_collection_cases.rs"]
+mod artifact_collection_cases;
 #[path = "regression/cache_inventory_cases.rs"]
 mod cache_inventory_cases;
 #[path = "regression/cache_key_cases.rs"]

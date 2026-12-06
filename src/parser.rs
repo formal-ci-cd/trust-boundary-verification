@@ -4,7 +4,7 @@
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
 mod matrix;
 mod reusable;
-use crate::{artifact_path, expansion, expression, ir::*, shell as structured};
+use crate::{artifact_name, artifact_path, expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
@@ -361,6 +361,7 @@ fn operation(
         "actions/download-artifact" => &[
             "name",
             "path",
+            "pattern",
             "run-id",
             "github-token",
             "repository",
@@ -384,6 +385,7 @@ fn operation(
                 "archive" => Some("archive-input"),
                 "skip-decompress" => Some("skip-decompress-input"),
                 "digest-mismatch" => Some("digest-mismatch-input"),
+                "pattern" => Some("artifact-collection"),
                 _ => None,
             };
             if !known.contains(&key.as_str()) || versioned.is_some_and(|f| !has_feature(f)) {
@@ -644,13 +646,64 @@ fn operation(
             }]
         }
         "actions/download-artifact" => {
-            if with["name"].is_null() || artifact_name.trim().is_empty() {
+            // artifact-ids は未移植。selector が混在したまま pattern 側だけモデル化しない。
+            if !with["artifact-ids"].is_null() {
                 input.diagnostic(
-                    "artifact-download-all",
+                    "artifact-collection-ids",
                     source,
-                    "name省略の全件取得は未対応であり，単一nameの規則を安全性の根拠にしない",
+                    "artifact-ids による取得は未移植（次の増分）。同じstepの name/pattern も解釈しない",
                 );
                 return vec![Operation::Unsupported { action: reference }];
+            }
+            // merge-multiple: true は同名衝突の配置が未移植。既定 false（1件は直下・複数件は名前別dir）だけ扱う。
+            if artifact_boolean(&with["merge-multiple"], false) == Some(true) {
+                input.diagnostic(
+                    "artifact-collection-merge",
+                    source,
+                    "merge-multiple: true の同名衝突は未移植（次の増分）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            // 候補集合の selector を決める。原本を確認した v8 だけを機能指定で有効化する。
+            // name 指定があれば name 優先で pattern は読み飛ばす（この2入力は相互排他ではない）。
+            let mut collection = None;
+            if with["name"].is_null() || artifact_name.trim().is_empty() {
+                // core.getInputは既定で前後の空白を除く．
+                let pattern = text(&with["pattern"]).trim().to_owned();
+                if has_feature("artifact-collection") && !pattern.is_empty() {
+                    if pattern.contains("${{") {
+                        input.diagnostic(
+                            "artifact-collection-selector",
+                            source,
+                            "pattern の動的式解決は未移植（静的 pattern のみ対応）",
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    }
+                    if let Some(reason) = artifact_name::unsupported(&pattern) {
+                        input.diagnostic(
+                            "artifact-collection-selector",
+                            source,
+                            &format!("pattern の {reason}。* ? [] と segment 単位の ** まで対応"),
+                        );
+                        return vec![Operation::Unsupported { action: reference }];
+                    }
+                    collection = Some(ArtifactCollection::Pattern { pattern });
+                } else if has_feature("artifact-collection") {
+                    collection = Some(ArtifactCollection::All);
+                } else {
+                    input.diagnostic(
+                        "artifact-download-all",
+                        source,
+                        "name省略の全件取得は未対応であり，単一nameの規則を安全性の根拠にしない",
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+            } else if !with["pattern"].is_null() {
+                input.diagnostic(
+                    "artifact-collection-pattern-ignored",
+                    source,
+                    "name 指定があるため公式は pattern を読まない（name 優先・単一 name 規則のまま）",
+                );
             }
             let run = text(&with["run-id"]);
             // 取得元がworkflow_run.idなら，上流runへの参照として保持し，単なるArtifact名の一致と区別する．
@@ -678,7 +731,12 @@ fn operation(
                 );
             }
             vec![Operation::Download {
-                name: artifact_name,
+                // 候補集合の取得では name 欄を照合に使わない（公式も name 未指定で動く）。
+                name: if collection.is_some() {
+                    String::new()
+                } else {
+                    artifact_name
+                },
                 path,
                 upstream,
                 source_run: if run.is_empty() || upstream || current {
@@ -688,6 +746,7 @@ fn operation(
                 },
                 authenticated,
                 digest_mismatch,
+                collection,
             }]
         }
         _ => {

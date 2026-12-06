@@ -18,6 +18,18 @@ pub struct Diagnostic {
     pub message: String,
 }
 
+/// `actions/download-artifact` が取得候補集合を選ぶ仕方（v8 の `pattern` と name 省略のみ）。
+/// 単一 name 取得はこの欄が `None` で，[`Operation::Download`] の name 欄だけを照合する。
+/// `artifact-ids` と `merge-multiple: true` は次増分なので、ここでは作らない。
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "kind")]
+pub enum ArtifactCollection {
+    /// 静的 `pattern` による artifact 名の照合（意味は [`crate::artifact_name`]）。
+    Pattern { pattern: String },
+    /// `name` 省略による全件取得。
+    All,
+}
+
 /// 文字列の辞書を各所へ渡す代わりに，対応する操作をenumの選択肢で表す．
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind")]
@@ -64,6 +76,10 @@ pub enum Operation {
         /// v8は取得後のdigest不一致を既定で失敗にする．旧版のmanifestは変えない．
         #[serde(skip_serializing_if = "Option::is_none")]
         digest_mismatch: Option<String>,
+        /// 候補集合の選び方．None は従来の単一 name 取得（name 欄だけを使う）で，
+        /// Some のときだけ pattern または全件の集合選択になる．省略時の map は変えない．
+        #[serde(skip_serializing_if = "Option::is_none")]
+        collection: Option<ArtifactCollection>,
     },
     Cache {
         /// setup-nodeはprefix hitでもcache-hit=trueを返す．保存抑止のexact判定とは別にする．

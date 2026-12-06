@@ -51,9 +51,10 @@ pub fn official_trim(text: &str) -> &str {
 
 /// `artifact-ids` の token が、公式がそのまま数値に変換する閉じた参照かを確かめて解く。
 ///
-/// [`expression::step_output_template`] は Rust の `str::trim` で前後を除くため、先頭に U+0085 のように
-/// 公式が落とさない文字を付けた token も閉じた形と読んでしまう。公式は前後除去後も token 全体が
-/// 数値として読める形なので、`${{` で始まり `}}` で終わることを公式の trim 集合で確かめてから解く。
+/// [`expression::step_output_template`] は公式の trim 集合を使うが、ここでは token 全体が
+/// `${{` で始まり `}}` で終わることを先に確かめる。公式は L107 の trim（JavaScript の集合）後、
+/// token をそのまま `parseInt(…, 10)` にかけるので、先頭に U+0085 のように公式が落とさない文字が
+/// 残った token は閉じた参照ではなく NaN 変換で失敗する（`"\u0085${{ … }}"` を解かないため）。
 fn closed_step_reference(token: &str) -> Option<(&str, &str)> {
     let trimmed = official_trim(token);
     if !(trimmed.starts_with("${{") && trimmed.ends_with("}}")) {
@@ -475,10 +476,15 @@ fn operation(
     }
     let digest_mismatch =
         if name == "actions/download-artifact" && has_feature("digest-mismatch-input") {
-            let behavior = if with["digest-mismatch"].is_null() {
-                "error".into()
+            // `digest-mismatch` も action 入力なので getInput の既定 trim（公式の文字集合）を通す。
+            // 前後除去後に空になった指定は未指定と同じ既定値で読み、文字が残って読めない値は未対応に
+            // する（`" error "` は error、`"\ufeff"` は既定の error、`"\u0085error"` は未対応）。
+            let supplied = text(&with["digest-mismatch"]);
+            let trimmed = official_trim(&supplied);
+            let behavior = if trimmed.is_empty() {
+                "error".to_owned()
             } else {
-                text(&with["digest-mismatch"])
+                trimmed.to_owned()
             };
             if !["ignore", "info", "warn", "error"].contains(&behavior.as_str()) {
                 input.diagnostic(
@@ -670,6 +676,28 @@ fn operation(
         &supplied_name
     })
     .to_owned();
+    // 名前の式が `${{ steps.<ID>.outputs.<out> }}` の単独参照ではなく、前後に文字が残る形
+    // （先頭に U+0085 のように公式が落とさない文字を付けた指定）は、公式は展開値と前後の文字列を
+    // 結んだ名前で保存する。候補名は列挙できても文字列と結ぶ建模をしていないので、別名を捏造せず
+    // 呼出し全体を未対応にする（Codex 5 ラウンド目の指摘1）。steps を含まない式（`matrix.*` など）は
+    // 従来どおり dynamic-selector 診断のまま。
+    if matches!(
+        name,
+        "actions/upload-artifact" | "actions/download-artifact"
+    ) && !with["name"].is_null()
+        && supplied_name.contains("${{")
+        && expansion::expressions(&supplied_name)
+            .iter()
+            .any(|expr| expr.trim().starts_with("steps."))
+        && expression::step_output_template(&supplied_name).is_none()
+    {
+        input.diagnostic(
+            "artifact-name-expression-unresolved",
+            source,
+            "名前の式は ${{ steps.<ID>.outputs.<out> }} 単独のみ対応（公式の前后除去後も文字が残る形は展開値と結ぶため未移植）",
+        );
+        return vec![Operation::Unsupported { action: reference }];
+    }
     match name {
         "actions/checkout" => {
             if !with["ref"].is_null() {
@@ -688,10 +716,17 @@ fn operation(
                 );
                 return vec![Operation::Unsupported { action: reference }];
             }
-            let mode = if with["if-no-files-found"].is_null() {
+            // `if-no-files-found` も getInput（公式の文字集合で前後を除く）で読む。除去後に空に
+            // なった指定は未指定と同じ扱いにする（`" error "` は error、`"\ufeff"` は未指定扱い、
+            // `"\u0085error"` は文字が残るので未対応）。なお pinned v7.0.2 の input-helper.ts L16-24 は
+            // 空の指定を既定値にせず `NoFileOptions['']` が undefined で setFailed するので、
+            // 未指定＝warn という建模自体は近似のまま（残件として明示）。
+            let supplied_mode = text(&with["if-no-files-found"]);
+            let trimmed_mode = official_trim(&supplied_mode);
+            let mode = if with["if-no-files-found"].is_null() || trimmed_mode.is_empty() {
                 "warn".into()
             } else {
-                text(&with["if-no-files-found"])
+                trimmed_mode.to_owned()
             };
             if !["warn", "ignore", "error"].contains(&mode.as_str()) {
                 input.diagnostic(

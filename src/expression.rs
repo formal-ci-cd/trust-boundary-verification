@@ -43,8 +43,17 @@ pub(crate) fn literal_template(raw: &str) -> Option<String> {
 }
 
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
+///
+/// 外側の前后除去は公式の `core.getInput` と同じ文字集合（[`crate::parser::official_trim`]）でやる．
+/// runner は `${{ … }}` を展開した結果の文字列をそのまま action に渡し，action 側が getInput で
+/// JavaScript の trim をかけるので，`"\u0085${{ steps.emit.outputs.name }}"` は単独参照にならず
+/// 展開値にも U+0085 が残る（Rust の `str::trim` は U+0085 を落とすので単独参照にしてしまっていた）。
+/// `${{ … }}` の内側の空白は runner の式パーサの規則なので，ここでは触らない．
 pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
-    let raw = raw.trim().strip_prefix("${{")?.strip_suffix("}}")?.trim();
+    let raw = crate::parser::official_trim(raw)
+        .strip_prefix("${{")?
+        .strip_suffix("}}")?
+        .trim();
     let (step, output) = raw.strip_prefix("steps.")?.split_once(".outputs.")?;
     let identifier = |s: &str| {
         !s.is_empty()

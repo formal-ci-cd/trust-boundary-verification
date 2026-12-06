@@ -1686,9 +1686,11 @@ fn step_ids_differing_only_by_case_keep_the_whole_call_unsupported() {
 }
 
 /// `artifact-digest` と `artifact-url` は upload が実際に設定する出力（v7.0.2 dist/upload/index.js
-/// L130597-130602）なので、展開値は空でも数値でもない。公式は parseInt で NaN を投げて失敗する
-/// （L117-123）。空文字展開＝全件取得へ代用すると、公式が何も復元せずに失敗する入力で artifact を
-/// 復元できてしまう。よって呼出し全体を未対応にする。
+/// L130597-130602）なので、展開値は空でも数値でもない。公式の `parseInt(id, 10)` は WhiteSpace と
+/// LineTerminator を除いたうえで先頭から読める数値だけを返すので、artifact-url（先頭が `h`）は NaN で
+/// L117-123 が throw、artifact-digest は十進数字始まりならその先頭部分を返す（`12ab34cd-2` → 12、
+/// `abcdef-2` → NaN。node v26.7.0 で実測）。いずれの値も参照先 upload の artifact id にはならないので、
+/// 空文字展開＝全件取得へ代用せず、呼出し全体を未対応にする。
 #[test]
 fn a_reference_to_the_digest_or_url_output_keeps_the_whole_call_unsupported() {
     for (label, template) in [
@@ -2190,4 +2192,130 @@ fn a_dynamic_upload_name_candidate_is_trimmed_with_the_official_character_set() 
             "{label}: 候補名の前後除去が公式と違う"
         );
     }
+}
+
+/// 名前の式が単独の step output 参照でなく、公式の前后除去後も文字が残る形（先頭に U+0085 を付けた
+/// `"\u0085${{ steps.emit.outputs.name }}"`）は、`core.getInput` の既定 trim が U+0085 を落とさないため
+/// 単独参照にならない。公式は展開値と前後の文字列を結んだ `\u0085part-a` を保存するので、`part-a` と
+/// して登録すると同名か別名かが逆になり、`overwrite: true` の対象が広がって旧 ID が復元できなくなる
+/// （Codex 5 ラウンド目の指摘1）。モデルは式の結果と文字列を結ぶ建模をしないので、名前を捏造せず
+/// 呼出し全体を未対応にする。U+FEFF は公式が落とすので `name: ${{ … }}` と同じ単独参照として解ける。
+#[test]
+fn an_upload_name_expression_with_leftover_text_keeps_the_call_unsupported() {
+    for (label, escaped, resolves) in [("U+0085", "\\u0085", false), ("U+FEFF", "\\ufeff", true)] {
+        let f = Fixture::new();
+        // YAML の double-quoted scalar で \\u escape を解いてから式を並べる
+        // （生 U+0085 は YAML が改行へ正規化して意味が消える）。
+        let yaml = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n          mkdir -p src && echo \"a-pr\" > src/a.js\n      - id: emit\n        run: \"echo 'name=part-a' >> \\\"$GITHUB_OUTPUT\\\"\"\n      - uses: {UPLOAD}\n        with:\n          name: \"{escaped}${{{{ steps.emit.outputs.name }}}}\"\n          path: src/a.js\n"
+        );
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            codes(&c)
+                .iter()
+                .any(|code| code == "artifact-name-expression-unresolved"),
+            !resolves,
+            "{label}: 公式の前后除去後も文字が残る名前の式の扱いが期待と違う: {:?}",
+            codes(&c)
+        );
+        assert_eq!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/upload-artifact")),
+            !resolves,
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert_eq!(
+            names,
+            if resolves {
+                vec!["part-a".to_owned()]
+            } else {
+                vec![]
+            },
+            "{label}: 単独参照として解けたか否かで保存名が変わっていない"
+        );
+    }
+}
+
+/// `digest-mismatch` と `if-no-files-found` も `core.getInput` が読むので、公式の文字集合で前后を
+/// 除き、除去後に空になった指定は未指定と同じ既定値で読む（pinned upload-artifact
+/// `src/upload/input-helper.ts` L15、download-artifact v8.0.2 `src/download-artifact.ts` L20-34）。
+/// Rust の `trim` だけだと `" error "` を不正値として未対応にし、`"\ufeff"` は空にならないので既定値も
+/// 引けない（Codex 5 ラウンド目の指摘2）。U+0085 は公式も落とさないので、そのままでは読めない値の
+/// ままで未対応側に残す。
+#[test]
+fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
+    // download 側: digest-mismatch の既定は error（閉じた IDs 参照を併記したまま測る）。
+    for (label, value, accepted) in [
+        ("通常空白", " error ", true),
+        ("U+FEFFのみ", "\\ufeff", true),
+        ("U+0085付き", "\\u0085error", false),
+        ("読めない表記", "yes", false),
+    ] {
+        let f = Fixture::new();
+        let mut with = ids(&id_of("put0"));
+        with.push_str(&format!("          digest-mismatch: \"{value}\"\n"));
+        let c = compile(&f, &workflow(&with, READ_A_B));
+        assert_eq!(
+            downloads(&c).len(),
+            usize::from(accepted),
+            "{label}: digest-mismatch の読み方が公式と違う: {:?}",
+            downloads(&c)
+        );
+        assert_eq!(
+            codes(&c)
+                .iter()
+                .any(|code| code == "artifact-digest-policy"),
+            !accepted,
+            "{label}: 読めない値の診断の有無が期待と違う: {:?}",
+            codes(&c)
+        );
+    }
+    // upload 側: if-no-files-found は未指定と同じ既定 warn で読む（公式の setFailed は残件）。
+    for (label, value, accepted) in [
+        ("通常空白", " error ", true),
+        ("U+FEFFのみ", "\\ufeff", true),
+        ("U+0085付き", "\\u0085error", false),
+    ] {
+        let f = Fixture::new();
+        let yaml = workflow_with(
+            "push",
+            &[Put("part-a", "src/a.js", A_BODY)],
+            &ids(&id_of("put0")),
+            READ_A_B,
+        );
+        let yaml = yaml.replace(
+            "          path: src/a.js\n",
+            &format!("          path: src/a.js\n          if-no-files-found: \"{value}\"\n"),
+        );
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            messages(&c, "action-input-value")
+                .iter()
+                .any(|m| m.contains("if-no-files-found")),
+            !accepted,
+            "{label}: if-no-files-found の前后除去が公式と違う: {:?}",
+            codes(&c)
+        );
+    }
+    // 対照: 前後に文字列（非空白）が付く指定は公式も読めない値なので、従来どおり診断が残る。
+    let f = Fixture::new();
+    let mut with = ids(&id_of("put0"));
+    with.push_str("          digest-mismatch: \"xerror\"\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    assert!(
+        codes(&c)
+            .iter()
+            .any(|code| code == "artifact-digest-policy"),
+        "読み違える値が診断なしで通った: {:?}",
+        codes(&c)
+    );
 }

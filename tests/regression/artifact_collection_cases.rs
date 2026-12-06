@@ -1952,3 +1952,242 @@ fn a_resolved_id_reference_still_ignores_the_pattern() {
         );
     }
 }
+
+/// upload の name も `core.getInput` の既定 trim を通る（pinned upload-artifact
+/// `src/upload/input-helper.ts` L9 の `core.getInput(Inputs.Name)`。`trimWhitespace: false` を
+/// 使う入力は v7・v8 に1件もない）。JavaScript の trim は U+FEFF を落とし U+0085 を残すので、
+/// Rust の `str::trim` とは同名か別名かが逆になる（Codex 4 ラウンド目の指摘1）。
+/// 同名になれば `overwrite: true` の対象が広がり、別名なら古い Artifact が残る。
+#[test]
+fn an_upload_name_is_trimmed_with_the_official_character_set() {
+    // escaped は YAML の double-quoted 表記、name は公式が getInput で前後を除いた後に持つ値。
+    for (label, escaped, name, restores) in [
+        // U+FEFF は公式が落とすので put0 と put1 は同じ name `part-a`。put1（b.js）が
+        // overwrite: true で put0（a.js）を置換するため、put0 の ID 参照は不発になる。
+        ("U+FEFF", "\\ufeffpart-a", "part-a", false),
+        // U+0085 は公式が残すので別 name。put0 の ID 参照は a.js を復元する（結果1件＝直下）。
+        ("U+0085", "\\u0085part-a", "\u{0085}part-a", true),
+    ] {
+        let f = Fixture::new();
+        let mut yaml = workflow_with(
+            "push",
+            &[
+                Put(escaped, "src/a.js", A_BODY),
+                Put("part-a", "src/b.js", B_BODY),
+            ],
+            &ids(&id_of("put0")),
+            READ_A_B,
+        );
+        yaml = yaml.replace(
+            "          path: src/b.js\n",
+            "          path: src/b.js\n          overwrite: true\n",
+        );
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            downloads(&c)[0]["collection"]["kind"],
+            "Ids",
+            "{label}: IDs 参照が受理されていない: {:?}",
+            codes(&c)
+        );
+        // 保存名は正規化後の値だけで、U+FEFF を含む名前は作らない。
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert!(
+            !names.iter().any(|n| n.contains('\u{FEFF}')),
+            "{label}: 公式が落とす U+FEFF を含む保存名が残った: {names:?}"
+        );
+        assert!(
+            names.iter().any(|n| n == name),
+            "{label}: 公式の前後除去後の名前 {name} で登録されていない: {names:?}"
+        );
+        // step index: 0 = 生成, 1 = put0, 2 = put1, 3 = 取得, 4 = 読取り。
+        let dl = after(2, 2);
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("name-trim-{label}-a.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_A))
+            ),
+            restores,
+            "{label}: put0 の a.js の復元が公式と違う: {names:?}"
+        );
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("name-trim-{label}-outcome.smv"),
+                &format!("{dl} & outcome_j0_s3 = {}", atom("success"))
+            ),
+            restores,
+            "{label}: 取得 step の成否が公式と違う"
+        );
+        // 別 name のときだけ part-a 側（b.js）はこの参照で復元されない。
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("name-trim-{label}-b.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_B))
+            ),
+            "{label}: 参照していない upload の b.js を復元した"
+        );
+    }
+}
+
+/// upload の path も公式と同じ前後除去を通る。`core.getInput(Inputs.Path)`（入力全体）に続いて、
+/// @actions/glob 0.6.1 の Pattern ctor が行ごとに JavaScript の trim をかける
+/// （pinned dist L129827-129855）。Rust の trim は U+0085 を落とすので、公式が一致0件になる
+/// 指定を一致させてしまい、artifact-id 出力が設定される扱いになる
+/// （Codex 4 ラウンド目の指摘2）。
+#[test]
+fn an_upload_path_is_trimmed_with_the_official_character_set() {
+    for (label, escaped, restores) in [
+        // U+0085 は公式では残るので pattern は `src/a.js` に一致せず、file 0件＝artifact 自体が
+        // 作られない。put0 の ID 出力は未設定のままなので、単一 token の IDs 入力は空文字に
+        // 展開され、公式は一覧経路（この job の part-b だけ）へ落ちる。
+        ("U+0085", "\\u0085src/a.js", false),
+        // U+FEFF は公式が落とすので `src/a.js` と一致し、part-a が作られて ID 参照が復元できる。
+        ("U+FEFF", "\\ufeffsrc/a.js", true),
+    ] {
+        let f = Fixture::new();
+        // 生成する file と `path:` 指定の文字列が異なる（`path:` 側に escape を残す）ので、
+        // `workflow_with` の src/ 直下固定を使わず、同じ形の YAML をここで組み立てる。
+        let yaml = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n          mkdir -p src && echo \"a-pr\" > src/a.js && echo \"b-pr\" > src/b.js\n      - uses: {UPLOAD}\n        with:\n          name: part-a\n          path: \"{escaped}\"\n        id: put0\n      - uses: {UPLOAD}\n        with:\n          name: part-b\n          path: src/b.js\n        id: put1\n      - uses: {DOWNLOAD}\n        with:\n{}      - id: readstep\n        run: |\n{}",
+            ids(&id_of("put0")),
+            READ_A_B
+        );
+        let c = compile(&f, &yaml);
+        let dl = after(2, 2);
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("path-trim-{label}-a.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_A))
+            ),
+            restores,
+            "{label}: path の前後除去の違いで a.js の復元が公式と違う"
+        );
+        assert_eq!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("path-trim-{label}-b.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_B))
+            ),
+            !restores,
+            "{label}: ID 未設定の一覧経路での b.js の復元が公式と違う"
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("path-trim-{label}-subdir.smv"),
+                &format!("{dl} & {}", file(0, OUT_A))
+            ),
+            "{label}: 復元されない a.js が名前別 subdir に現れた"
+        );
+    }
+}
+
+/// `merge-multiple` は `core.getBooleanInput` が読むので、`true | True | TRUE | false | False | FALSE`
+/// 以外は TypeError になる（pinned @actions/core の getBooleanInput。既定の trim は JavaScript の
+/// 文字集合なので `"\\u0085true"` は "true" にならない）。失敗を false へ丸めない
+/// （Codex 4 ラウンド目の指摘3）。
+#[test]
+fn a_merge_multiple_value_the_official_boolean_reader_rejects_keeps_the_call_unsupported() {
+    for (label, value, boolean_diagnostic) in [
+        ("U+0085-true", "\\u0085true", true),
+        ("garbage", "yes", true),
+        // U+FEFF は公式が落とすので "true" と読み、merge-multiple: true 側の未対応になる。
+        ("U+FEFF-true", "\\ufefftrue", false),
+    ] {
+        let f = Fixture::new();
+        let mut with = pattern("part-*");
+        with.push_str(&format!("          merge-multiple: \"{value}\"\n"));
+        let c = compile(&f, &workflow(&with, READ_A_B));
+        assert!(
+            downloads(&c).is_empty(),
+            "{label}: 公式が失敗する merge-multiple 指定が復元処理を通過した: {:?}",
+            downloads(&c)
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/download-artifact")),
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        assert_eq!(
+            messages(&c, "artifact-boolean-input")
+                .iter()
+                .any(|m| m.contains("merge-multiple")),
+            boolean_diagnostic,
+            "{label}: getBooleanInput が失敗する旨の診断の有無が期待と違う: {:?}",
+            codes(&c)
+        );
+        assert_eq!(
+            messages(&c, "artifact-collection-merge").is_empty(),
+            boolean_diagnostic,
+            "{label}: true と読める場合と読めない場合の診断が混ざった: {:?}",
+            codes(&c)
+        );
+    }
+    // 対照: 公式が false と読む表記（U+FEFF 付きでも落ちる）は従来どおり受理する。
+    let f = Fixture::new();
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: \"\\ufefffalse\"\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    assert!(
+        !downloads(&c).is_empty(),
+        "公式が false と読む merge-multiple が弾かれた: {:?}",
+        codes(&c)
+    );
+}
+
+/// `name: ${{ steps.<ID>.outputs.<name> }}` のとき、候補名は実際の output 値である。展開された
+/// 入力は `core.getInput` が既定で除くので、候補名も公式の文字集合で正規化する
+/// （compiler の候補収集。Codex 4 ラウンド目の指摘1の後半）。
+#[test]
+fn a_dynamic_upload_name_candidate_is_trimmed_with_the_official_character_set() {
+    for (label, escaped, wanted) in [
+        // U+FEFF は公式が落とすので part-a になる（Rust の trim は残して別名にしていた）。
+        ("U+FEFF", "\\ufeffpart-a", "part-a"),
+        // U+0085 は公式でも残るため、この表記は別名のまま。
+        ("U+0085", "\\u0085part-a", "\u{0085}part-a"),
+    ] {
+        let f = Fixture::new();
+        // YAML の double-quoted scalar で \\u escape を解いてから shell literal へ渡す
+        // （生 U+0085 は YAML が改行へ正規化して意味が消える）。
+        let yaml = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n          mkdir -p src && echo \"a-pr\" > src/a.js\n      - id: emit\n        run: \"echo 'name={escaped}' >> \\\"$GITHUB_OUTPUT\\\"\"\n      - uses: {UPLOAD}\n        with:\n          name: ${{{{ steps.emit.outputs.name }}}}\n          path: src/a.js\n"
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            codes(&c)
+                .iter()
+                .any(|code| code == "artifact-upload-selector-domain"),
+            "{label}: step output 由来の名前候補として診断が残っていない: {:?}",
+            codes(&c)
+        );
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert_eq!(
+            names,
+            vec![wanted.to_owned()],
+            "{label}: 候補名の前後除去が公式と違う"
+        );
+    }
+}

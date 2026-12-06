@@ -11,7 +11,10 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 /// `actions/upload-artifact` v7.0.2 が成功時に設定する出力名（固定 SHA `cf430e0` の
 /// dist/upload/index.js L130597-130602）。`artifact-ids` の token がこのうちの artifact-id 以外を
-/// 指すとき、展開値は空ではなく数値でもない（公式は parseInt で throw）。
+/// 指すとき、展開値は参照先 upload の artifact id とは無関係な文字列になる。公式はそれを parseInt
+/// （先頭まで読める数値を返し、読めなければ NaN）へ渡すので、artifact-url は NaN で throw、
+/// artifact-digest は十進数字始まりならその先頭部分（例 `12ab34cd-2` → 12）を返す。
+/// どちらにせよ ID としては使えないので呼出し全体を未対応にする。
 const UPLOAD_OUTPUTS: [&str; 3] = ["artifact-id", "artifact-digest", "artifact-url"];
 
 /// `core.getInput` の既定 `val.trim()` が落とす前後の文字を、ECMAScript の定義どおりに落とす。
@@ -658,11 +661,15 @@ fn operation(
         }
     }
     // name省略時の内部既定値を用意し，指定されていればその値を保存候補と照合する．
-    let artifact_name = if with["name"].is_null() {
-        "artifact".into()
+    // core.getInput は既定で入力の前後を ECMAScript の WhiteSpace と LineTerminator から除くので、
+    // 保存名と照合名は正規化後の値を使う（Rust の str::trim は U+0085 を落とし U+FEFF を残すため
+    // `name: "\ufeffpart-a"` を公式と違う別名にしてしまう）。
+    let artifact_name = official_trim(if with["name"].is_null() {
+        "artifact"
     } else {
-        supplied_name
-    };
+        &supplied_name
+    })
+    .to_owned();
     match name {
         "actions/checkout" => {
             if !with["ref"].is_null() {
@@ -704,13 +711,27 @@ fn operation(
         }
         "actions/download-artifact" => {
             // merge-multiple: true は同名衝突の配置が未移植。既定 false（1件は直下・複数件は名前別dir）だけ扱う。
-            if artifact_boolean(&with["merge-multiple"], false) == Some(true) {
-                input.diagnostic(
-                    "artifact-collection-merge",
-                    source,
-                    "merge-multiple: true の同名衝突は未移植（次の増分）",
-                );
-                return vec![Operation::Unsupported { action: reference }];
+            match artifact_boolean(&with["merge-multiple"], false) {
+                Some(true) => {
+                    input.diagnostic(
+                        "artifact-collection-merge",
+                        source,
+                        "merge-multiple: true の同名衝突は未移植（次の増分）",
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+                // core.getBooleanInput は trim 後も true/false に読めない値で TypeError を投げる
+                // （@actions/core 3.0.1 lib/core.js の getBooleanInput。既定の trim は ECMAScript の
+                // 文字集合なので `"\u0085true"` は "true" にならない）。失敗を false へ丸めない。
+                None => {
+                    input.diagnostic(
+                        "artifact-boolean-input",
+                        source,
+                        "merge-multiple は true/false のみ受理（公式は getBooleanInput で失敗する）",
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+                Some(false) => {}
             }
             // `artifact-ids` は公式では name と排他であり、取得元 run の一覧（latest: true）を
             // server が採番した数値 ID で絞る。数値を object 番号や架空の文字列へ対応させられない

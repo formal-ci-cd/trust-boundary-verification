@@ -2469,7 +2469,10 @@ impl Compiler {
                     shell::Instruction::Output {
                         key: written,
                         value: shell::Value::Literal(value),
-                    } if written == key && !value.trim().is_empty() && value != programs::OTHER => {
+                    } if written == key
+                        && !crate::parser::official_trim(value).is_empty()
+                        && value != programs::OTHER =>
+                    {
                         values.insert(value.clone());
                     }
                     shell::Instruction::Branch { yes, no, .. } => {
@@ -2500,10 +2503,12 @@ impl Compiler {
         let mut values = BTreeSet::new();
         literals(&program.instructions, key, &mut values);
         let mut names: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        // 候補は分岐のliteralから集め，実際にoutputへ残った値だけで保存を選ぶ．
+        // 候補は分岐のliteralから集め，実際にoutputへ残った値だけで保存を選ぶ。
+        // 展開された name 入力は core.getInput が既定で JavaScript の trim をかけるので、候補名も
+        // 同じ文字集合で正規化する（Rust の str::trim とは U+0085 と U+FEFF が逆）。
         for value in values {
             names
-                .entry(value.trim().into())
+                .entry(crate::parser::official_trim(&value).into())
                 .or_default()
                 .push(format!("{slot} = {}", atom(&value)));
         }

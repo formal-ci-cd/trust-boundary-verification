@@ -17,8 +17,13 @@
 //!   internal-globber.js L75-83 は末尾が `**` でない pattern と trailingSeparator の pattern へ，
 //!   同じ除外設定のまま `/**` を足した implicit pattern を追加する（implicitDescendants: true）。
 //!   internal-pattern.js L34-46 は行頭 `!` を反転回数として数え，trailingSeparator を別情報として
-//!   保存してから trim する。trailingSeparator の pattern は MatchKind.Directory しか返さないので，
+//!   保存してから trim する。その trim は JavaScript の trim（ECMAScript の WhiteSpace と
+//!   LineTerminator。pinned dist の internal-pattern.js に相当する箇所 L129827-129855 は
+//!   `patternOrNegate.trim()` と `pattern.substr(1).trim()`）なので、ここでは parser::official_trim
+//!   を使う。Rust の str::trim は U+0085 を落として U+FEFF を残すため、`path: "\u0085src/a.js"` を
+//!   公式（一致0件）と逆に一致させ、`path: "\ufeffsrc/a.js"` を公式（一致）と逆に一致0件へ落とす。trailingSeparator の pattern は MatchKind.Directory しか返さないので，
 //!   regular file を file として選べない（internal-pattern.js L90-91 と internal-globber.js L142）。
+use crate::parser::official_trim;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -40,7 +45,8 @@ pub fn entries(raw: &Value) -> Vec<String> {
     };
     lines
         .into_iter()
-        .map(|line| line.trim().to_string())
+        // getMultilineInput は各行を core.getInput と同じ ECMAScript の文字集合で除く。
+        .map(|line| official_trim(&line).to_string())
         .filter(|line| !line.is_empty())
         .collect()
 }
@@ -50,10 +56,10 @@ pub fn entries(raw: &Value) -> Vec<String> {
 /// よって `!!dist/**` は除外でなく，`dist/**` を選ぶ pattern になる。途中の `!` は通常の文字。
 fn negation(pattern: &str) -> (bool, &str) {
     let mut excluded = false;
-    let mut rest = pattern.trim();
+    let mut rest = official_trim(pattern);
     while let Some(tail) = rest.strip_prefix('!') {
         excluded = !excluded;
-        rest = tail.trim();
+        rest = official_trim(tail);
     }
     (excluded, rest)
 }
@@ -73,8 +79,7 @@ pub fn body(pattern: &str) -> &str {
 /// 推測で補わず診断へ渡す。末尾 `/` は「directory 限定」の意味を持つので落とさない
 /// （internal-pattern.js L42-46 は trailingSeparator を別 field に保存してから trim する）。
 pub fn pattern_path(path: &str) -> Option<String> {
-    let s = path
-        .trim()
+    let s = official_trim(path)
         .replace("${{ runner.temp }}", "/tmp/runner")
         .replace("${{ github.workspace }}", "/workspace");
     if s.is_empty()

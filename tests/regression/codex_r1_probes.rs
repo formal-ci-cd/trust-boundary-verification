@@ -1,13 +1,23 @@
 // レビュー `outputs/expected-current-868d17b/implementation-r1-review.json` の独立7検査
 // （レビュー原本: `outputs/expected-current-868d17b/r1-codex-review/probes.rs`）を、内容を変えず
-// 恒久検査へ移したもの。この行以降はレビュー原本とバイト一致。`tests/regression.rs` で
-// `#[rustfmt::skip]` の module として登録し、レビュー原本の書式のまま追跡できるようにする
-// （crate 直下の `#![rustfmt::skip]` は stable で使えないため、module 側の skip を使う）。
-use std::{fs,path::PathBuf,sync::atomic::{AtomicUsize,Ordering}};
+// 恒久検査へ移したもの。`tests/regression.rs` で `#[rustfmt::skip]` の module として登録し、
+// レビュー原本の書式のまま追跡できるようにする（crate 直下の `#![rustfmt::skip]` は stable で
+// 使えないため、module 側の skip を使う）。
+// 2026-12-06 の追記: 出力先を親ディレクトリ直下の固定 `case-N` から、実行ごとに一意な
+// `run-<pid>-<epoch-nanos>-<連番>/case-N` へ変更した（同じ親を再利用した再実行で残骸と衝突し、
+// `File exists (os error 17)` で落ちるため）。検査内容・期待値はレビュー原本のまま。既存出力は
+// 削除も上書きもしない。`CODEX_PROBE_OUT` は親ディレクトリとして据え置く。一意名は PID だけに
+// 依存せず、`create_dir`（既存なら失敗）で連番を巻いて衝突を避ける。
+use std::{fs,path::PathBuf,sync::{atomic::{AtomicUsize,Ordering},OnceLock}};
 use workflow_smv::{compiler,parser,ir::Restrictions,shell::{self,FailFast},verification};
 static NEXT:AtomicUsize=AtomicUsize::new(0);
+static RUN:OnceLock<PathBuf>=OnceLock::new();
+/// 実行ごとに一意な出力先を作る。親は `CODEX_PROBE_OUT`（既定 `/tmp/r1-codex`）で、既存 dir には
+/// 一切書き込まない。名前は PID と epoch ナノ秒を合わせ、`create_dir` が AlreadyExists を返せば
+/// 連番を上げて取り直す（PID 単独や時刻単独の衝突を避ける）。
+fn run_root()->&'static PathBuf{RUN.get_or_init(||{let base=std::env::var("CODEX_PROBE_OUT").unwrap_or_else(|_|"/tmp/r1-codex".into());fs::create_dir_all(&base).unwrap();let pid=std::process::id();let nanos=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();let mut seq=0u32;loop{let dir=PathBuf::from(&base).join(format!("run-{pid}-{nanos}-{seq}"));match fs::create_dir(&dir){Ok(())=>return dir,Err(e)if e.kind()==std::io::ErrorKind::AlreadyExists=>seq+=1,Err(e)=>panic!("出力先 {dir:?} を作れない: {e}"),}}})}
 fn compile(body0:&str,body1:&str,open:bool)->(compiler::Compiled,PathBuf){
- let base=std::env::var("CODEX_PROBE_OUT").unwrap_or_else(|_|"/tmp/r1-codex".into());let root=PathBuf::from(base).join(format!("case-{}",NEXT.fetch_add(1,Ordering::SeqCst)));fs::create_dir_all(&root).unwrap();
+ let root=run_root().join(format!("case-{}",NEXT.fetch_add(1,Ordering::SeqCst)));fs::create_dir(&root).unwrap();
  let block=|s:&str|s.lines().map(|l|format!("          {l}\n")).collect::<String>();
  let yaml=format!("on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n{}      - run: |\n{}",block(body0),block(body1));let p=root.join("input.yml");fs::write(&p,yaml).unwrap();
  let restrictions=Restrictions{trace_uses:true,operation_outcome:if open{None}else{Some(true)},..Default::default()};let c=compiler::compile(parser::parse_workflows(&[p]).unwrap(),restrictions).unwrap();fs::write(root.join("model.smv"),&c.smv).unwrap();fs::write(root.join("map.json"),serde_json::to_vec_pretty(&c.manifest).unwrap()).unwrap();(c,root)

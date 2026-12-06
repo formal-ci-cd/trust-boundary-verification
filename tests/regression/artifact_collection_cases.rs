@@ -21,6 +21,7 @@
 //! - `id_reference_restores_only_the_upload_it_names`／`two_id_references_split_by_name_and_a_duplicate_reference_counts_once`
 //! - `a_reference_to_a_skipped_upload_falls_back_to_fetching_every_artifact`（出力未設定＝空文字なので全件取得）
 //! - `a_partial_id_reference_restores_only_the_existing_upload`（空 token を落として残りで絞る）
+//! - `comma_separated_references_with_all_outputs_unset_fail_the_step`（カンマが残れば全件取得にならない）
 //! - `references_that_expand_to_an_empty_string_fetch_all_artifacts`（未明示 ID・未存在 step・未設定 output）
 //! - `an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does`（latest: true で古い ID は不発＝step 失敗）
 //! - `empty_and_blank_ids_inputs_download_all_but_a_comma_stays_unsupported`（getInput は前後空白を除く）
@@ -1038,30 +1039,65 @@ fn id_references_do_not_depend_on_their_order_in_the_input() {
     assert_eq!(steps(&forward), vec!["put0".to_owned(), "put1".to_owned()]);
 }
 
-/// 重複参照は object 1件（公式は一覧側を filter するので回数が減らない）。単一参照とモデルが
-/// byte で一致するところまで見て、復元回数の水増しを構造側で検める。
+/// 公式は `artifacts.filter(artifact => artifactIds.includes(artifact.id))`（L126-133）で一覧側を回す
+/// ので、同じ参照を並べたり空 token を混ぜたりしても復元される artifact は増えない。
+/// ただし入力にカンマが残る形は展開後も空でないので IDs 経路にとどまり、単一 token のとき
+/// （出力未設定なら全件取得）とは成功条件が違う。よってモデル text の一致ではなく、
+/// 参照先だけ復元し他は復元しない点と、map.json の owners・single_token の区別を検査する。
 #[test]
-fn a_repeated_id_reference_compiles_to_the_same_model_as_a_single_one() {
+fn a_repeated_id_reference_restores_the_same_files_as_a_single_one() {
     let f = Fixture::new();
     let single = compile(&f, &workflow(&ids(&id_of("put0")), READ_A_B));
-    let g = Fixture::new();
-    // 公式の split は comma の前後を trim するので `, ` 区切りも同じ入力である。
-    let repeated = compile(
-        &g,
-        &workflow(
-            &ids(&format!("{}, {}", id_of("put0"), id_of("put0"))),
-            READ_A_B,
-        ),
+    assert_eq!(
+        downloads(&single)[0]["collection"]["single_token"],
+        serde_json::json!(true),
+        "カンマの無い入力が single_token でない: {:?}",
+        downloads(&single)
     );
-    assert_eq!(single.smv, repeated.smv, "重複参照がモデルへ出た");
-    // 公式は comma split→trim→`id !== ''`（L105-108）で空 token を落とすので、`,` を混ぜても
-    // 単一参照と同じモデルになる。
-    let h = Fixture::new();
-    let padded = compile(
-        &h,
-        &workflow(&ids(&format!(",{}, ,", id_of("put0"))), READ_A_B),
-    );
-    assert_eq!(single.smv, padded.smv, "空 token がモデルへ出た");
+    for (label, value) in [
+        // 公式の split は comma の前後を trim するので `, ` 区切りも同じ入力である。
+        ("repeated", format!("{}, {}", id_of("put0"), id_of("put0"))),
+        ("padded", format!(",{}, ,", id_of("put0"))),
+    ] {
+        let g = Fixture::new();
+        let c = compile(&g, &workflow(&ids(&value), READ_A_B));
+        let dl = after(3, 2);
+        assert_eq!(
+            downloads(&c)[0]["collection"]["kind"],
+            "Ids",
+            "{label}: カンマが残る入力が全件取得へ落ちた: {:?}",
+            downloads(&c)
+        );
+        assert_eq!(
+            downloads(&c)[0]["collection"]["steps"],
+            downloads(&single)[0]["collection"]["steps"],
+            "{label}: 重複参照が owner 集合を変えた"
+        );
+        assert_eq!(
+            downloads(&c)[0]["collection"]["single_token"],
+            serde_json::json!(false),
+            "{label}: カンマが残る入力が single_token になった"
+        );
+        assert!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("ids-{label}-direct.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_A))
+            ),
+            "{label}: 参照先の復元が単一参照と違う結果になった"
+        );
+        // 未参照の upload（part-b）を復元していたら、IDs ではなく全件取得になっている。
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ids-{label}-other.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_B))
+            ),
+            "{label}: 参照していない upload を復元した（重複が候補を増やした）"
+        );
+    }
 }
 
 /// 公式は `!!inputs.artifactIds`（L61）で IDs 経路に入るか決める。`core.getInput` は既定で入力全体の
@@ -1201,6 +1237,61 @@ fn a_partial_id_reference_restores_only_the_existing_upload() {
             &format!("{done} & {}", file(0, "/workspace/after.txt"))
         ),
         "部分参照で step が失敗した"
+    );
+}
+
+/// カンマが残る入力は、全参照の `artifact-id` 出力が未設定でも展開後 `,` になって空にならない。
+/// 公式は IDs 経路に入って token 0件で throw（L109-111）するので、単一 token のときのような
+/// 全件取得には落ちない。存在する `only-one` も復元せず、後続 step も走らない。
+#[test]
+fn comma_separated_references_with_all_outputs_unset_fail_the_step() {
+    let f = Fixture::new();
+    let yaml = skip_upload(
+        &skip_upload(
+            &workflow(&ids(&id_list(&["put0", "put1"])), READ_IDS_ALL),
+            "part-a",
+        ),
+        "part-b",
+    );
+    let c = compile(&f, &yaml);
+    let (dl, done) = (after(3, 2), after(3, 3));
+    assert_eq!(
+        downloads(&c)[0]["collection"]["kind"],
+        "Ids",
+        "カンマ付きの IDs 指定が全件取得へ落ちた: {:?}",
+        downloads(&c)
+    );
+    let failure = format!("outcome_j0_s4 = {}", atom("failure"));
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-comma-failure.smv",
+            &format!("{dl} & {failure}")
+        ),
+        "token 0件の throw が step 失敗になっていない: {:?}",
+        codes(&c)
+    );
+    // 全件取得に落ちていると、参照されていない `only-one` が復元される。
+    for path in [DIRECT_ONE, OUT_ONE] {
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("ids-comma-{}.smv", atom(path)),
+                &format!("{dl} & {}", file(0, path))
+            ),
+            "{path}: 全件取得してはならない入力（カンマが残る）で復元した"
+        );
+    }
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "ids-comma-after.smv",
+            &format!("{done} & {}", file(0, "/workspace/after.txt"))
+        ),
+        "throw した step の後続 step が走った"
     );
 }
 

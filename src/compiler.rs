@@ -230,7 +230,11 @@ fn ids_reference_scan(input: &ModelInput) -> std::collections::BTreeSet<(usize, 
         for (s, step) in job.steps.iter().enumerate() {
             for op in &step.operations {
                 let Operation::Download {
-                    collection: Some(ArtifactCollection::Ids { steps }),
+                    collection:
+                        Some(ArtifactCollection::Ids {
+                            steps,
+                            single_token: _,
+                        }),
                     ..
                 } = op
                 else {
@@ -2364,18 +2368,24 @@ impl Compiler {
                     ),
                     // 同じ upload step が作った object かどうか。`source` の run 絞込みは既に
                     // 通っているので、別 run を指す取得ではここで候補が消える。
-                    ArtifactCollection::Ids { steps } => {
+                    ArtifactCollection::Ids {
+                        steps,
+                        single_token,
+                    } => {
                         let owners = ids_upload_owners(&self.input, j, s, steps);
                         if owners
                             .iter()
                             .any(|owner| obj.job == Some(j) && obj.step == Some(*owner))
                         {
                             (true, None)
-                        } else {
-                            // 参照した upload の artifact-id 出力が全て未設定なら、展開後の入力は
-                            // 空文字なので公式は IDs 経路に入らず全件取得する（L61）。そのときだけ
-                            // 参照先の以外の object も候補に加える。
+                        } else if *single_token {
+                            // 単一 token だけが空文字に展開される入力は全体が空になるので、公式は
+                            // IDs 経路に入らず全件取得する（L61）。そのときだけ参照先以外の object も
+                            // 候補に加える。カンマが残る入力は展開後も空でないので throw 側になり、
+                            // 全件取得には落ちない（L109-111）。
                             (true, Some(not(&self.ids_output_issued(j, s, steps))))
+                        } else {
+                            (false, None)
                         }
                     }
                 };
@@ -3677,15 +3687,25 @@ impl Compiler {
                                     .map(|(_, obj, selection)| {
                                         and([obj.id].into_iter().chain(selection))
                                     }));
-                                if let ArtifactCollection::Ids { steps } = selector {
+                                if let ArtifactCollection::Ids {
+                                    steps,
+                                    single_token,
+                                } = selector
+                                {
                                     // IDs 経路の throw（一覧を ID で絞って1件も無ければ失敗）は
-                                    // 「入力が空でないとき」だけ起こる。参照した upload の出力が全て
-                                    // 未設定なら展開後の入力は空で全件取得なので、候補が0件でも成功する。
-                                    // 片方だけ存在する参照は成功し、存在する物だけを復元する。
-                                    success_condition.push(or([
-                                        present.clone(),
-                                        not(&self.ids_output_issued(j, s, steps)),
-                                    ]));
+                                    // 「入力が空でないとき」だけ起こる。単一 token が空文字に展開されて
+                                    // 入力全体が空になるときだけ IDs 経路自体に入らず全件取得なので、
+                                    // そのときだけ候補0件でも成功する。カンマが残る入力は展開後も空で
+                                    // ないので、候補0件は公式の throw（step 失敗）のままとする。
+                                    let issued_ok = if *single_token {
+                                        or([
+                                            present.clone(),
+                                            not(&self.ids_output_issued(j, s, steps)),
+                                        ])
+                                    } else {
+                                        present.clone()
+                                    };
+                                    success_condition.push(issued_ok);
                                 }
                                 if digest_mismatch.as_deref() == Some("error") {
                                     // digest 検査は実際に受け取った物に対して起きる。件数は object の存在・

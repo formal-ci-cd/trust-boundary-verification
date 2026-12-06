@@ -799,7 +799,12 @@ fn operation(
                         "artifact-ids 指定があるため公式は pattern を読まない（IDs 優先）",
                     );
                 }
-                collection = Some(ArtifactCollection::Ids { steps: owners });
+                collection = Some(ArtifactCollection::Ids {
+                    steps: owners,
+                    // カンマが残る入力は展開後も空にならないので、全 token が空文字展開でも
+                    // 全件取得には落ちない（L109-111 の throw 側）。
+                    single_token: !ids_input.contains(','),
+                });
             } else if with["name"].is_null() || artifact_name.trim().is_empty() {
                 // core.getInputは既定で前後の空白を除く．
                 let pattern = text(&with["pattern"]).trim().to_owned();

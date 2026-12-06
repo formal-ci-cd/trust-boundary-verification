@@ -34,7 +34,14 @@ pub enum ArtifactCollection {
     /// は保持しない**。同じ job の先行 upload step が作った object との対応関係だけを意味とし、
     /// 数値を object 番号や架空の文字列へ対応させない。parser が閉じた形と先行 upload 由来
     /// だけを透過する。
-    Ids { steps: Vec<String> },
+    Ids {
+        steps: Vec<String>,
+        /// 入力がカンマを含まない単一 token だったか。展開後に空文字になる token だけのとき、
+        /// カンマが残らない入力は全体が空になるので L61 の `!!inputs.artifactIds` が falsy に
+        /// なって全件取得へ落ちる。カンマが残る入力は展開後も空でないので L109-111 の throw
+        /// （step 失敗）側になり、全件取得には落ちない。
+        single_token: bool,
+    },
 }
 
 /// 文字列の辞書を各所へ渡す代わりに，対応する操作をenumの選択肢で表す．

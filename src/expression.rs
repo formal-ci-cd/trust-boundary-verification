@@ -61,6 +61,81 @@ pub fn is_legal_keyword(s: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
+/// 式に、runner の字句規則（[`is_legal_keyword`]）に反する識別子を含む `.` 連結の語があるか。
+///
+/// runner は式を評価する前に全体を字句解析し、`IsLegalKeyword` を通らない語を `TokenKind.Unexpected` にして
+/// 式全体を失敗させる（`Tokens/LexicalAnalyzer.cs` L154-209）。[`step_output_template`] の legality 検査は
+/// 閉じた形を解くときだけに効く一方、`expansion::selector_text` は `||` を短絡評価するので、値に使われない
+/// 右辺の不正識別子は简约後の文字列から消える。よって **简约前の原文**で検査する必要がある
+/// （Codex 9 ラウンド目の指摘1）。
+///
+/// 対象は先頭の語が合法な識別子の dot-path に限る。`1.5` は runner も Number として受理するので触らず、
+/// `-1` は dot-path でないので対象にしない（広げすぎると受理すべき式を弾くため、必要な範囲に絞る）。
+/// 単一引用符の中は literal なので走査しない。
+pub fn has_illegal_dotted_identifier(expr: &str) -> bool {
+    let chars: Vec<char> = expr.chars().collect();
+    // 語の本体とみなす文字。`-` は runner の識別子が続きに許むので語に含める。
+    let is_word = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
+    let mut quoted = false;
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\'' {
+            // 単一引用符を2つ並べた表記は literal 内の引用符なので透過に飛ばす．
+            if quoted && chars.get(i + 1) == Some(&'\'') {
+                i += 2;
+                continue;
+            }
+            quoted = !quoted;
+            i += 1;
+            continue;
+        }
+        if quoted || !is_word(c) {
+            i += 1;
+            continue;
+        }
+        // `word(.word)*` の連なりを取り出す。`.` の直後が語でなければ打ち切る（`steps.` のような形は
+        // runner も式として失敗するが、そちらは `steps` 参照の検出側で未対応へ寄せる）。
+        let mut segments: Vec<String> = Vec::new();
+        let mut current = String::new();
+        let mut j = i;
+        let mut dotted = false;
+        while j < chars.len() {
+            let d = chars[j];
+            if is_word(d) {
+                current.push(d);
+                j += 1;
+                continue;
+            }
+            if d == '.'
+                && !current.is_empty()
+                && matches!(chars.get(j + 1), Some(&next) if is_word(next))
+            {
+                segments.push(std::mem::take(&mut current));
+                dotted = true;
+                j += 1;
+                continue;
+            }
+            break;
+        }
+        if !current.is_empty() {
+            segments.push(current);
+        }
+        i = j.max(i + 1);
+        if !dotted {
+            continue;
+        }
+        if is_legal_keyword(&segments[0])
+            && segments[1..]
+                .iter()
+                .any(|segment| !is_legal_keyword(segment))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
 ///
 /// 外側の前后除去は公式の `core.getInput` と同じ文字集合（[`crate::parser::official_trim`]）でやる．
@@ -92,7 +167,9 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
 /// `STEPs` なども拾う）、`OrdinalIgnoreCase` の大小文字無視を
 /// Unicode の simple uppercase 畳み込みで追う（`ſteps` = U+017F も `steps` と畳み込む）。
 /// (2) 直前が `.` の場合（`needs.steps.x`）は別の context のキーなので数えない。
-/// (3) 単一引用符の literal（`format('steps.a')`）と、`mysteps`・`1-steps` のような別トークンは対象外。
+/// (3) 単一引用符の literal（`format('steps.a')`）と、直前が英数字か `_` の別トークン（`mysteps`）は対象外。
+///     直前が `-` など英数字でないものは**区切りとして拾う**（`1-steps`・`needs.build-steps` も検出側。
+///     runner は後者を合法な識別子として解決するので、これは意図した過小評価側である）。
 pub fn references_steps_context(expr: &str) -> bool {
     let chars: Vec<char> = expr.chars().collect();
     // 英数字と `_` の続きだけが同じトークン。それ以外はすべて区切りとみなす（runner の TestTokenBoundary より

@@ -1504,6 +1504,95 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
     }
 }
 
+/// 短絡評価で简约後に消える `steps` 参照を、元式（简约前）の段階で検査する。
+///
+/// `name: ${{ true || steps.0.outputs.artifact-id }}` は、runner が式全体を評価前に字句解析するので構文エラーに
+/// なる（`Sdk/ExpressionUtility.cs` L136-172 `IsLegalKeyword` を通らない語を `Tokens/LexicalAnalyzer.cs`
+/// L154-209 が `TokenKind.Unexpected` にする）。`expansion::selector_text` は `||` を短絡評価するので简约後の値は
+/// `true` になり、简约後の文字列だけを見ると不正識別子が見えなかった。結果は無診断で保存名 `true` が登録され、
+/// その upload を閉じた IDs 参照で取得できる＝公式では存在しない Artifact を復元できる状態になっていた
+/// （Codex 9 ラウンド目の指摘1）。
+#[test]
+fn a_short_circuited_name_expression_is_rejected_before_simplification() {
+    for (label, supplied) in [
+        (
+            "数字始まりの索引",
+            "${{ true || steps.0.outputs.artifact-id }}",
+        ),
+        ("数字だけのoutput名", "${{ true || steps.put0.outputs.0 }}"),
+        ("Dash始まりの索引", "${{ true || steps.put0.outputs.-foo }}"),
+    ] {
+        let f = Fixture::new();
+        // 保存 step は1件（`put0`）。取得はその step の `artifact-id` 閉じた参照（公式と同じ形）で行う。
+        let yaml = workflow_with(
+            "push",
+            &[Put(supplied, "src/a.js", A_BODY)],
+            &ids(&id_of("put0")),
+            READ_ALL,
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            codes(&c).contains(&"action-expression-illegal-identifier".to_owned()),
+            "{label}: 简约前の式に対する不正識別子の診断がない: {:?}",
+            codes(&c)
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.contains("upload-artifact")),
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert!(
+            !names.iter().any(|name| name == "true"),
+            "{label}: 简约後の値が保存名に登録された: {names:?}"
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("short-circuit-{label}.smv"),
+                &format!("{} & {}", after(1, 2), file(0, DIRECT_A))
+            ),
+            "{label}: 公式が構文エラーにする upload で復元できた"
+        );
+    }
+    // 対照（意図した過小評価）: 正しい識別子の短絡形 `${{ 'part-a' || steps.gen.outputs.name }}` は公式が
+    // 短絡して `part-a` を作る。モデルは短絡評価の建模（どの値が真になるか、真値の書式）を置いていないので
+    // 解かず、`steps` 参照を含む名前として呼出し未対応へ寄せる。
+    let f = Fixture::new();
+    let yaml = workflow_with(
+        "push",
+        &[Put(
+            "${{ 'part-a' || steps.gen.outputs.name }}",
+            "src/a.js",
+            A_BODY,
+        )],
+        &ids(&id_of("put0")),
+        READ_ALL,
+    );
+    let c = compile(&f, &yaml);
+    assert!(
+        codes(&c).contains(&"artifact-name-expression-unresolved".to_owned()),
+        "正しい識別子の短絡形が `steps` 参照として検出されていない: {:?}",
+        codes(&c)
+    );
+    assert!(
+        unsupported(&c)
+            .iter()
+            .any(|action| action.contains("upload-artifact")),
+        "正しい識別子の短絡形が呼出し未対応になっていない: {:?}",
+        unsupported(&c)
+    );
+}
+
 /// IDs 指定では公式が pattern を読まない（IDs 優先。pattern を併記しても引き金を増やさない）。
 #[test]
 fn ids_precedence_ignores_pattern() {
@@ -2527,9 +2616,11 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             names
         );
     }
-    // 対照: `steps` を参照しない式、および `steps` に見えるが別トークンの表記では診断を出さない
-    // （`matrix.*` は候補解決、`needs.*` は needs 経由の残件、`mysteps`・`1-steps` は別トークン、
-    //  single quote の literal 内は参照ではない）。
+    // 対照: `steps` を参照しない式、および `steps` に見えて直前が英数字か `_` の別トークンでは診断を出さない
+    // （`matrix.*` は候補解決、`needs.*` は needs 経由の残件、`mysteps` は別トークン、single quote の literal 内は
+    //  参照ではない）。**`1-steps` は対照にしない**（直前が `-` なのでこちらの境界では区切り＝検出側。runner は
+    //  `1-steps` を不正識別子として式ごと失敗させる）。`needs.build-steps.…` と `github.event. steps` も
+    //  公式は解決するが、意図した過小評価側として上の検出側に置いた。
     for (label, supplied) in [
         ("matrixのみ", "Raw${{ matrix.target }}"),
         ("needs経由", "Raw${{ needs.build.outputs.name }}"),

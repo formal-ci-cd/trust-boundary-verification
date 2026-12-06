@@ -452,6 +452,35 @@ fn operation(
             }
         }
     }
+    // runner は式を評価する前に全体を字句解析するので、`||` の短絡で値に使わない枝の不正識別子でも式全体が
+    // 失敗する（`Tokens/LexicalAnalyzer.cs` L154-209）。一方 `expansion::selector_text` は短絡評価で右辺を落とす
+    // ため、简约後の文字列だけを見ると `${{ true || steps.0.outputs.artifact-id }}` が `true` になり、公式が
+    // 構文エラーにする指定を無診断で受理してしまう（Codex 9 ラウンド目の指摘1）。よって **简约前の原文** を
+    // 走査して呼出し全体を未対応にする。`artifact-ids` は简约せず原文の token を検査するので、閉じた形の
+    // 検査（`expression::is_legal_keyword`）に任せる。
+    if let Some(map) = with.as_object() {
+        let offenders: Vec<&str> = map
+            .iter()
+            .filter(|(key, value)| {
+                key.as_str() != "artifact-ids"
+                    && expansion::expressions(&text(value))
+                        .iter()
+                        .any(|expr| expression::has_illegal_dotted_identifier(expr))
+            })
+            .map(|(key, _)| key.as_str())
+            .collect();
+        if !offenders.is_empty() {
+            input.diagnostic(
+                "action-expression-illegal-identifier",
+                source,
+                &format!(
+                    "{} の式の識別子が runner の字句規則（IsLegalKeyword。先頭は ASCII の英字か `_`、続きは ASCII の英数字・`_`・`-`）に反するため、公式は評価前に式全体を失敗させる。短絡で値に使わない箇所も字句解析されるので、简约前の原文で検査した（step 失敗そのものは未移植）",
+                    offenders.join("・")
+                ),
+            );
+            return vec![Operation::Unsupported { action: reference }];
+        }
+    }
     // 非圧縮保存は名前とファイル配置が変わるため，zipの既存規則で代用しない．
     for (action, key, feature, allowed) in [
         ("actions/upload-artifact", "archive", "archive-input", true),
@@ -686,15 +715,24 @@ fn operation(
     // 指摘1）。steps を参照しない式（`matrix.*` など静的に列挙できる値）は従来どおり dynamic-selector 診断。
     // 単独でも括弧・`format`・大文字表記（`${{ STEPS.e.outputs.name }}`）は解かない。公式は解くので
     // 過小評価として残件に載せる。
+    // runner は式全体を字句解析してから評価するので、`||` の短絡で値に使わない右辺の不正識別子でも式全体が
+    // 失敗する（`Tokens/LexicalAnalyzer.cs` L154-209）。`expansion::selector_text` は短絡評価で右辺を落とすため、
+    // 简约後の文字列だけを見ると `${{ true || steps.0.outputs.artifact-id }}` の `steps` 参照が消えて無診断となり、
+    // 公式が構文エラーにする名前で `true` を登録してしまう（Codex 9 ラウンド目の指摘1）。よって **简约前の原文**
+    // でも `steps` 参照を走査する。短絡で消えない形（前后に文字列が残る等）は従来の简约後判定で拾う。
+    let raw_name = text(&with["name"]);
+    let reaches_steps = |value: &str| {
+        expansion::expressions(value)
+            .iter()
+            .any(|expr| expression::references_steps_context(expr))
+    };
     if matches!(
         name,
         "actions/upload-artifact" | "actions/download-artifact"
     ) && !with["name"].is_null()
-        && supplied_name.contains("${{")
         && expression::step_output_template(&supplied_name).is_none()
-        && expansion::expressions(&supplied_name)
-            .iter()
-            .any(|expr| expression::references_steps_context(expr))
+        && (reaches_steps(&raw_name)
+            || (supplied_name.contains("${{") && reaches_steps(&supplied_name)))
     {
         input.diagnostic(
             "artifact-name-expression-unresolved",

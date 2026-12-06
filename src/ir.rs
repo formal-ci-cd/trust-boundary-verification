@@ -131,6 +131,10 @@ fn is_false(value: &bool) -> bool {
 pub struct Step {
     /// YAMLのstep id，または省略時に付ける内部ID．steps contextの参照に使う．
     pub id: String,
+    /// idをYAMLで明示したか．steps contextのキーは明示したidだけなので，省略時に付けた内部ID
+    /// （`index0`など）を名前に書いた参照は解決しない．map.jsonには出さない．
+    #[serde(skip_serializing)]
+    pub explicit_id: bool,
     /// workflow/jobのenvへstep指定を重ねた静的環境を保持する．
     pub env: BTreeMap<String, String>,
     pub env_overrides: BTreeMap<String, String>,

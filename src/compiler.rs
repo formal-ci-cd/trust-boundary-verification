@@ -179,6 +179,9 @@ struct Compiler {
     version_domain: String,
     /// 評価点（job添字・step・input slot）ごとの key 解決状態。slot 0 は key、n+1 は restore-keys[n]。
     key_states: BTreeMap<(usize, usize, usize), cache_key::KeyState>,
+    /// `artifact-ids` の参照が指す (job, upload step)。参照された upload だけが「artifact-id 出力が
+    /// 設定されたか」を覚える sticky 変数を持つ（参照しない model を無駄に大きくしないため）。
+    ids_referenced_uploads: std::collections::BTreeSet<(usize, usize)>,
 }
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
@@ -195,6 +198,53 @@ fn pc(j: usize) -> String {
 }
 fn finished(j: usize) -> String {
     format!("{} in {{done, failed, skipped, cancelled}}", pc(j))
+}
+/// `artifact-ids` の token が指す (job, step) を解く。steps context のキーは YAML で明示した id
+/// だけなので内部採番 `index0` は対象にせず、解けた場合も先行 step の Upload でなければ使わない
+/// （parser の解決規則と同じ。ズレると候補が黙って消える）。
+fn ids_upload_owners(input: &ModelInput, j: usize, s: usize, steps: &[String]) -> Vec<usize> {
+    let mut owners: Vec<usize> = steps
+        .iter()
+        .filter_map(|id| {
+            input.jobs[j].steps[..s]
+                .iter()
+                .position(|step| step.explicit_id && step.id == *id)
+        })
+        .filter(|owner| {
+            input.jobs[j].steps[*owner]
+                .operations
+                .iter()
+                .any(|op| matches!(op, Operation::Upload { .. }))
+        })
+        .collect();
+    // 参照の記述順と重複回数は公式の取得結果を決めない（一覧側を1回しか通らない）ので、
+    // guard の語順にも出さない。
+    owners.sort_unstable();
+    owners.dedup();
+    owners
+}
+/// 全 job を走査して `artifact-ids` から参照される upload step を集める。
+fn ids_reference_scan(input: &ModelInput) -> std::collections::BTreeSet<(usize, usize)> {
+    let mut referenced = std::collections::BTreeSet::new();
+    for (j, job) in input.jobs.iter().enumerate() {
+        for (s, step) in job.steps.iter().enumerate() {
+            for op in &step.operations {
+                let Operation::Download {
+                    collection: Some(ArtifactCollection::Ids { steps }),
+                    ..
+                } = op
+                else {
+                    continue;
+                };
+                referenced.extend(
+                    ids_upload_owners(input, j, s, steps)
+                        .into_iter()
+                        .map(|owner| (j, owner)),
+                );
+            }
+        }
+    }
+    referenced
 }
 
 pub fn compile(input: ModelInput, restrictions: Restrictions) -> Result<Compiled, String> {
@@ -256,6 +306,9 @@ fn compile_internal(
         return Err("job当たりstep数64の上限を超えました".into());
     }
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
+    // `artifact-ids` に参照される upload step を先に洗う。参照された upload だけが出力設定を
+    // 覚える変数を持つので、未使用の model を増やさない。
+    let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         up: vec![None; input.workflows.len()],
         up_candidates: vec![vec![]; input.workflows.len()],
@@ -280,6 +333,7 @@ fn compile_internal(
         inventory: vec![],
         version_domain: String::new(),
         key_states: BTreeMap::new(),
+        ids_referenced_uploads,
     };
     // 先に変数と条件を宣言する．入力矛盾が見つかれば?で生成を中断する．
     c.ts.constants
@@ -2301,24 +2355,50 @@ impl Compiler {
                 let (_, selection) = source
                     .iter()
                     .find(|(run, _)| self.object_run(obj) == Some(*run))?;
-                let matched = match selector {
-                    ArtifactCollection::All => true,
+                let (matched, extra) = match selector {
+                    ArtifactCollection::All => (true, None),
                     // parser が未移植構文を診断して弾いたので、None は一致させない（推測で選ばない）。
-                    ArtifactCollection::Pattern { pattern } => {
-                        artifact_name::matches(pattern, &obj.name).unwrap_or(false)
-                    }
+                    ArtifactCollection::Pattern { pattern } => (
+                        artifact_name::matches(pattern, &obj.name).unwrap_or(false),
+                        None,
+                    ),
                     // 同じ upload step が作った object かどうか。`source` の run 絞込みは既に
                     // 通っているので、別 run を指す取得ではここで候補が消える。
-                    ArtifactCollection::Ids { steps } => steps.iter().any(|id| {
-                        self.input.jobs[j].steps[..s]
+                    ArtifactCollection::Ids { steps } => {
+                        let owners = ids_upload_owners(&self.input, j, s, steps);
+                        if owners
                             .iter()
-                            .position(|step| step.id == *id)
-                            .is_some_and(|owner| obj.job == Some(j) && obj.step == Some(owner))
-                    }),
+                            .any(|owner| obj.job == Some(j) && obj.step == Some(*owner))
+                        {
+                            (true, None)
+                        } else {
+                            // 参照した upload の artifact-id 出力が全て未設定なら、展開後の入力は
+                            // 空文字なので公式は IDs 経路に入らず全件取得する（L61）。そのときだけ
+                            // 参照先の以外の object も候補に加える。
+                            (true, Some(not(&self.ids_output_issued(j, s, steps))))
+                        }
+                    }
                 };
-                matched.then(|| (index + 1, obj.clone(), selection.clone()))
+                matched.then(|| {
+                    let selection = match (selection.clone(), extra) {
+                        (Some(guard), Some(extra)) => Some(and([guard, extra])),
+                        (None, Some(extra)) => Some(extra),
+                        (guard, None) => guard,
+                    };
+                    (index + 1, obj.clone(), selection)
+                })
             })
             .collect()
+    }
+    /// `artifact-ids` の参照が指す upload step が `artifact-id` 出力を設定したか。原本では
+    /// `setOutput('artifact-id', uploadResponse.id)` が `uploadArtifact` の成功直後にだけ走る
+    /// （upload-artifact v7.0.2 dist/upload/index.js L130597）ので、「member を持つ artifact を
+    /// 保存した」ときと同等。overwrite で object が FALSE になっても出力は残り、skip や
+    /// files 0 件の ignore では出力自体が未設定なので、object の現在値では代用できない。
+    fn ids_output_issued(&self, j: usize, s: usize, steps: &[String]) -> String {
+        or(ids_upload_owners(&self.input, j, s, steps)
+            .into_iter()
+            .map(|owner| format!("artifact_id_issued_j{j}_s{owner}")))
     }
     fn selector_output(&self, j: usize, s: usize, template: &str) -> Option<&String> {
         let (id, key) = expression::step_output_template(template)?;
@@ -2745,6 +2825,13 @@ impl Compiler {
                 overwrite,
                 ..
             } => {
+                // `artifact-ids` に参照された upload は、出力が設定されたかを object の現在値と別に
+                // 覚える（sticky）。原本では `setOutput('artifact-id', …)` が `uploadArtifact` の成功
+                // 直後にだけ走る（upload-artifact v7.0.2 dist/upload/index.js L130597）ので「member を
+                // 持つ artifact を保存した」ときと同値だが、overwrite で object が FALSE になっても
+                // 出力は残り、skip や files 0 件（if-no-files-found: warn/ignore）では出力が未設定。
+                let track_issued = self.ids_referenced_uploads.contains(&(j, s));
+                let mut issued_guards: Vec<String> = Vec::new();
                 for (object, selection) in self.artifact_save_candidates(j, s, name) {
                     if *overwrite {
                         let present = or(self.object_files(&object).iter().map(|(_, n)| n.clone()));
@@ -2768,12 +2855,24 @@ impl Compiler {
                             self.ts.update(&other, guard.clone(), "FALSE".into());
                         }
                     }
-                    self.save(
-                        &object,
-                        selection
-                            .as_ref()
-                            .map_or_else(|| success.into(), |g| and([success.into(), g.clone()])),
-                    );
+                    let save_guard = selection
+                        .as_ref()
+                        .map_or_else(|| success.into(), |g| and([success.into(), g.clone()]));
+                    if track_issued {
+                        // member が1つも無い artifact は公式ではアップロード自体が飛んで出力が無い。
+                        let members = or(self
+                            .object_files(&object)
+                            .iter()
+                            .map(|(_, name)| name.clone()));
+                        issued_guards.push(and([save_guard.clone(), members]));
+                    }
+                    self.save(&object, save_guard);
+                }
+                if track_issued {
+                    let issued = format!("artifact_id_issued_j{j}_s{s}");
+                    self.ts
+                        .boolean(&issued, false, &self.input.jobs[j].steps[s].source);
+                    self.ts.update(&issued, or(issued_guards), "TRUE".into());
                 }
             }
             Operation::Download {
@@ -3578,11 +3677,15 @@ impl Compiler {
                                     .map(|(_, obj, selection)| {
                                         and([obj.id].into_iter().chain(selection))
                                     }));
-                                if matches!(selector, ArtifactCollection::Ids { .. }) {
-                                    // IDs 指定は公式が「一覧を ID で絞って1件も無ければ throw」なので、
-                                    // 一致が0件なら step 失敗。All/Pattern の「一覧が空でも成功」とは分ける。
-                                    // 2つの参照の片方だけ存在する場合は成功し、存在する物だけを復元する。
-                                    success_condition.push(present.clone());
+                                if let ArtifactCollection::Ids { steps } = selector {
+                                    // IDs 経路の throw（一覧を ID で絞って1件も無ければ失敗）は
+                                    // 「入力が空でないとき」だけ起こる。参照した upload の出力が全て
+                                    // 未設定なら展開後の入力は空で全件取得なので、候補が0件でも成功する。
+                                    // 片方だけ存在する参照は成功し、存在する物だけを復元する。
+                                    success_condition.push(or([
+                                        present.clone(),
+                                        not(&self.ids_output_issued(j, s, steps)),
+                                    ]));
                                 }
                                 if digest_mismatch.as_deref() == Some("error") {
                                     // digest 検査は実際に受け取った物に対して起きる。件数は object の存在・

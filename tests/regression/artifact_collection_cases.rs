@@ -19,8 +19,11 @@
 //! `artifact-ids` の増分（受理は `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形のみ。
 //! server 採番の数値 ID はモデルに持たせません）:
 //! - `id_reference_restores_only_the_upload_it_names`／`two_id_references_split_by_name_and_a_duplicate_reference_counts_once`
-//! - `an_id_with_no_matching_artifact_fails_the_step_and_a_partial_one_succeeds`（IDs は全不発で step 失敗）
-//! - `an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does`（latest: true で古い ID は不発）
+//! - `a_reference_to_a_skipped_upload_falls_back_to_fetching_every_artifact`（出力未設定＝空文字なので全件取得）
+//! - `a_partial_id_reference_restores_only_the_existing_upload`（空 token を落として残りで絞る）
+//! - `references_that_expand_to_an_empty_string_fetch_all_artifacts`（未明示 ID・未存在 step・未設定 output）
+//! - `an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does`（latest: true で古い ID は不発＝step 失敗）
+//! - `empty_and_blank_ids_inputs_download_all_but_a_comma_stays_unsupported`（getInput は前後空白を除く）
 //! - `unresolved_id_references_keep_the_whole_call_unsupported`（name併用・数値literal・任意式・非upload参照は未対応）
 //! - `ids_precedence_ignores_pattern`／`id_reference_carries_untrusted_origin_and_write_privilege`
 use super::Fixture;
@@ -870,8 +873,9 @@ fn collection_pattern_trims_input_whitespace() {
 // ここでは「どの upload を指したか」が分かる対照だけを置く。
 // ---------------------------------------------------------------------------
 
-/// 取得後に後続 step の実行マーカーを立てる読み取り本文（cat は固定 path 4語）。
-const READ_IDS_MARKER: &str = "          echo done > after.txt\n          cat out/a.js out/b.js out/part-a/a.js out/part-b/b.js 2>/dev/null || true\n";
+/// 取得後に後続 step の実行マーカーを立てる読み取り本文（全配置 path を読む。cat は4語までが既存の
+/// Shell 契約なので2行に分ける。読んでいない path は file 状態そのものを作らない）。
+const READ_IDS_ALL: &str = "          echo done > after.txt\n          cat out/a.js out/part-a/a.js out/b.js out/part-b/b.js 2>/dev/null || true\n          cat out/one.js out/only-one/one.js 2>/dev/null || true\n";
 
 /// `name` の upload step だけを `if: false` で skip する（公式の後続 skip 規則は検証しない）。
 fn skip_upload(yaml: &str, name: &str) -> String {
@@ -1060,102 +1064,195 @@ fn a_repeated_id_reference_compiles_to_the_same_model_as_a_single_one() {
     assert_eq!(single.smv, padded.smv, "空 token がモデルへ出た");
 }
 
-/// 公式は `!!inputs.artifactIds`（L61）で IDs 経路に入るか決める。空文字は falsy なので全件取得へ
-/// 落ち、空白や `,` だけ token が0件になるときは throw（L109-111）で step 失敗する。この2つを
-/// 同じ全件取得へ混ぜないことを見る。
+/// 公式は `!!inputs.artifactIds`（L61）で IDs 経路に入るか決める。`core.getInput` は既定で入力全体の
+/// 前後空白を除く（pinned @actions/core 3.0.1 lib/core.js の getInput）ので、空文字も空白のみも
+/// falsy で全件取得へ落ちる。`,` だけのように展開後も空でない入力は token 0 件で throw（L109-111）
+/// なので、全件取得へ混ぜない。
 #[test]
-fn an_empty_ids_input_downloads_all_but_a_blank_one_stays_unsupported() {
-    let f = Fixture::new();
-    let all = compile(&f, &workflow(&ids(""), READ_A_B));
-    assert!(
-        downloads(&all)[0]["collection"].is_null()
-            || downloads(&all)[0]["collection"]["kind"] == "All",
-        "空文字の IDs 指定が候補集合を絞った: {:?}",
-        downloads(&all)
-    );
-    assert!(
-        reachable(
-            &all.smv,
-            &f,
-            "ids-empty-all.smv",
-            &format!("{} & {}", after(3, 2), file(0, OUT_A))
-        ),
-        "空文字の IDs 指定で全件取得が立たない: {:?}",
-        codes(&all)
-    );
+fn empty_and_blank_ids_inputs_download_all_but_a_comma_stays_unsupported() {
+    for (label, value) in [("empty", ""), ("blank", "   ")] {
+        let f = Fixture::new();
+        let all = compile(&f, &workflow(&ids(value), READ_A_B));
+        assert!(
+            downloads(&all)[0]["collection"].is_null()
+                || downloads(&all)[0]["collection"]["kind"] == "All",
+            "{label}: 空白のみの IDs 指定が候補集合を絞った: {:?}",
+            downloads(&all)
+        );
+        assert!(
+            reachable(
+                &all.smv,
+                &f,
+                &format!("ids-{label}-all.smv"),
+                &format!("{} & {}", after(3, 2), file(0, OUT_A))
+            ),
+            "{label}: 空白のみの IDs 指定で全件取得が立たない: {:?}",
+            codes(&all)
+        );
+    }
     let g = Fixture::new();
-    let blank = compile(&g, &workflow(&ids(" , "), READ_A_B));
+    let comma = compile(&g, &workflow(&ids(" , "), READ_A_B));
     assert!(
-        messages(&blank, "artifact-collection-ids")
+        messages(&comma, "artifact-collection-ids")
             .iter()
-            .any(|m| m.contains("空白のみ")),
-        "空白のみの IDs 入力が未対応になっていない: {:?}",
-        codes(&blank)
+            .any(|m| m.contains("カンマのみ")),
+        "カンマのみの IDs 入力が未対応になっていない: {:?}",
+        codes(&comma)
     );
     assert!(
-        downloads(&blank).is_empty(),
-        "空白のみの IDs 入力が取得として受理された: {:?}",
-        downloads(&blank)
+        downloads(&comma).is_empty(),
+        "カンマのみの IDs 入力が取得として受理された: {:?}",
+        downloads(&comma)
     );
 }
 
+/// 参照した upload が走らなければ `artifact-id` 出力は未設定のまま（action.yml の outputs 説明
+/// 「Empty if the artifact upload failed」。`setOutput` は `uploadArtifact` 成功直後だけ）。
+/// 展開後の入力は空文字なので公式は IDs 経路に入らず全件取得する（L61）。よって step は成功し、
+/// 他に保存された artifact が全部復元される。
 #[test]
-fn an_id_with_no_matching_artifact_fails_the_step_and_a_partial_one_succeeds() {
-    // `part-b` を保存する upload（step index 2 = put1）を skip した run。
-    for (steps, expect_success) in [(vec!["put1"], false), (vec!["put0", "put1"], true)] {
-        let label = steps.join("-");
-        let f = Fixture::new();
-        let yaml = skip_upload(&workflow(&ids(&id_list(&steps)), READ_IDS_MARKER), "part-b");
-        let c = compile(&f, &yaml);
-        let (dl, done) = (after(3, 2), after(3, 3));
-        let b = file(0, DIRECT_B);
-        let outcome = format!(
-            "outcome_j0_s4 = {}",
-            atom(if expect_success { "success" } else { "failure" })
-        );
-        // skip された upload の ID は一覧に載らない。全不発は公式が throw するので失敗、
-        // 2つの参照の片方だけ存在する場合は成功する。
+fn a_reference_to_a_skipped_upload_falls_back_to_fetching_every_artifact() {
+    let f = Fixture::new();
+    let yaml = skip_upload(&workflow(&ids(&id_of("put1")), READ_IDS_ALL), "part-b");
+    let c = compile(&f, &yaml);
+    let (dl, done) = (after(3, 2), after(3, 3));
+    // 全件取得なので part-a と only-one の2件が名前別 dir へ復元される（IDs で絞った結果ではない）。
+    for (tag, path) in [("a", OUT_A), ("one", OUT_ONE)] {
         assert!(
             reachable(
                 &c.smv,
                 &f,
-                &format!("ids-skip-{label}-outcome.smv"),
-                &format!("{dl} & {outcome}")
+                &format!("ids-skip-fallback-{tag}.smv"),
+                &format!("{dl} & {}", file(0, path))
             ),
-            "{label}: step 成否が公式と違う: {:?}",
+            "{path}: skip 参照が全件取得に落ちていない: {:?}",
+            codes(&c)
+        );
+    }
+    // skip された upload の物は復元しない。
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "ids-skip-fallback-b.smv",
+            &format!("{dl} & {}", file(0, OUT_B))
+        ),
+        "skip された upload を復元した"
+    );
+    // 入力が空なので throw せず成功し、後続 step が走る。
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-skip-fallback-after.smv",
+            &format!("{done} & {}", file(0, "/workspace/after.txt"))
+        ),
+        "skip 参照で step が失敗した（公式は全件取得で成功する）"
+    );
+}
+
+/// 2件の参照のうち1件だけスキップすると、展開後の入力は「存在する ID とカンマ」。公式は空 token を
+/// 落として（L107）残った ID で絞るので、存在する upload の物だけが復元され、step は成功する。
+#[test]
+fn a_partial_id_reference_restores_only_the_existing_upload() {
+    let f = Fixture::new();
+    let yaml = skip_upload(
+        &workflow(&ids(&id_list(&["put0", "put1"])), READ_IDS_ALL),
+        "part-b",
+    );
+    let c = compile(&f, &yaml);
+    let (dl, done) = (after(3, 2), after(3, 3));
+    let a = file(0, DIRECT_A);
+    // 絞込み後の結果は1件なので path 直下配置。
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-partial-direct.smv",
+            &format!("{dl} & {a} & {a}_content = {}", atom(A_BODY))
+        ),
+        "部分参照で存在する upload の物が復元されない: {:?}",
+        codes(&c)
+    );
+    // 全件取得に落ちていると only-one が混ざり、1件の復元なのに名前別 dir は立たない。
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "ids-partial-one.smv",
+            &format!("{dl} & {}", file(0, OUT_ONE))
+        ),
+        "部分参照が全件取得になった"
+    );
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "ids-partial-named.smv",
+            &format!("{dl} & {}", file(0, OUT_A))
+        ),
+        "1件の復元なのに名前別 dir に置いた"
+    );
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "ids-partial-after.smv",
+            &format!("{done} & {}", file(0, "/workspace/after.txt"))
+        ),
+        "部分参照で step が失敗した"
+    );
+}
+
+/// 常に空文字へ展開される参照は、公式では IDs 入力そのものを空にするので全件取得になる。
+/// steps context のキーは YAML で明示した id だけなので、id を省略した upload の内部採番 ID
+/// （`index2`）を書いた参照はこの job から解決できない。未存在 step ID・後続 step の出力・
+/// 対応済み upload が設定しない output 名も同じく空文字。
+#[test]
+fn references_that_expand_to_an_empty_string_fetch_all_artifacts() {
+    for (label, value, anonymize) in [
+        ("internal-index", id_of("index2"), true),
+        ("unknown-step", id_of("nope"), false),
+        ("later-step", id_of("readstep"), false),
+        (
+            "output-not-set-by-upload",
+            "${{ steps.put0.outputs.cache-primary-key }}".to_owned(),
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let mut yaml = workflow(&ids(&value), READ_IDS_ALL);
+        if anonymize {
+            // step index 2 の upload の id を消して、内部採番 ID が実在する形にする。
+            yaml = yaml.replace("        id: put1\n", "");
+        }
+        let c = compile(&f, &yaml);
+        let dl = after(3, 2);
+        assert!(
+            messages(&c, "artifact-collection-ids")
+                .iter()
+                .any(|m| m.contains("空文字に展開")),
+            "{label}: 全件取得へ落ちたことが診断に残っていない: {:?}",
             codes(&c)
         );
         assert!(
-            !reachable(
-                &c.smv,
-                &f,
-                &format!("ids-skip-{label}-missing.smv"),
-                &format!("{dl} & {b}")
-            ),
-            "{label}: skip された upload を復元した"
+            downloads(&c)[0]["collection"].is_null()
+                || downloads(&c)[0]["collection"]["kind"] == "All",
+            "{label}: 空文字に展開される参照が候補集合を絞った: {:?}",
+            downloads(&c)
         );
-        // 存在する物だけを復元する（全不発なら1つも置かない）。
-        assert_eq!(
-            reachable(
-                &c.smv,
-                &f,
-                &format!("ids-skip-{label}-restored.smv"),
-                &format!("{dl} & {}", file(0, DIRECT_A))
-            ),
-            expect_success,
-            "{label}: 復元の有無が公式と違う"
-        );
-        // 全不発の throw は step 失敗なので、後続 step は実行されない。
-        assert_eq!(
-            reachable(
-                &c.smv,
-                &f,
-                &format!("ids-skip-{label}-after.smv"),
-                &format!("{done} & {}", file(0, "/workspace/after.txt"))
-            ),
-            expect_success,
-            "{label}: 後続 step の実行有無が公式と違う"
-        );
+        // 全件取得なので part-a・part-b・only-one が名前別 dir に揃って復元される。
+        for (tag, path) in [("a", OUT_A), ("b", OUT_B), ("one", OUT_ONE)] {
+            assert!(
+                reachable(
+                    &c.smv,
+                    &f,
+                    &format!("ids-empty-ref-{label}-{tag}.smv"),
+                    &format!("{dl} & {}", file(0, path))
+                ),
+                "{label}: 全件取得で {path} が復元されない"
+            );
+        }
     }
 }
 
@@ -1257,15 +1354,12 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
             )),
         ),
         (
-            "other-output",
-            ids("${{ steps.put0.outputs.cache-primary-key }}"),
+            "other-output-of-non-upload",
+            ids("${{ steps.gen.outputs.cache-primary-key }}"),
         ),
         // 同じ job の先行 step でも、対応済み Upload が作る object でなければ使えない
         // （run 本文で同名 output を echo したものを Upload 扱いしない）。
         ("not-an-upload", ids(&id_of("gen"))),
-        // 先行 step でない参照・存在しない step ID。
-        ("later-step", ids(&id_of("readstep"))),
-        ("unknown-step", ids(&id_of("nope"))),
         // 旧版は機能指定を持たないので IDs を受理しない。
         ("old-version", ids(&id_of("put0"))),
     ];

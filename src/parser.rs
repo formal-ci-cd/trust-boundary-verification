@@ -679,22 +679,27 @@ fn operation(
     // 名前の式が `${{ steps.<ID>.outputs.<out> }}` の単独参照ではなく、前後に文字が残る形
     // （先頭に U+0085 のように公式が落とさない文字を付けた指定）は、公式は展開値と前後の文字列を
     // 結んだ名前で保存する。候補名は列挙できても文字列と結ぶ建模をしていないので、別名を捏造せず
-    // 呼出し全体を未対応にする（Codex 5 ラウンド目の指摘1）。steps を含まない式（`matrix.*` など）は
-    // 従来どおり dynamic-selector 診断のまま。
+    // 呼出し全体を未対応にする（Codex 5 ラウンド目の指摘1）。
+    // 判定は式の中の `steps` context 参照（括弧で囲んだ形・`format(...)` 経由・context 名の大文字
+    // 表記を含む）で行う。`expr.starts_with("steps.")` だけの照合だと `Raw${{ (steps.e.outputs.name) }}`
+    // を見落とし、公式が `Rawpart-a` にする名前で展開されない原文を登録してしまう（Codex 6 ラウンド目の
+    // 指摘1）。steps を参照しない式（`matrix.*` など静的に列挙できる値）は従来どおり dynamic-selector 診断。
+    // 単独でも括弧・`format`・大文字表記（`${{ STEPS.e.outputs.name }}`）は解かない。公式は解くので
+    // 過小評価として残件に載せる。
     if matches!(
         name,
         "actions/upload-artifact" | "actions/download-artifact"
     ) && !with["name"].is_null()
         && supplied_name.contains("${{")
+        && expression::step_output_template(&supplied_name).is_none()
         && expansion::expressions(&supplied_name)
             .iter()
-            .any(|expr| expr.trim().starts_with("steps."))
-        && expression::step_output_template(&supplied_name).is_none()
+            .any(|expr| expression::references_steps_context(expr))
     {
         input.diagnostic(
             "artifact-name-expression-unresolved",
             source,
-            "名前の式は ${{ steps.<ID>.outputs.<out> }} 単独のみ対応（公式の前后除去後も文字が残る形は展開値と結ぶため未移植）",
+            "名前の式は ${{ steps.<ID>.outputs.<out> }} 単独のみ対応（括弧・format・大文字表記や前后の文字列と結ぶ形は展開値と結ぶため未移植）",
         );
         return vec![Operation::Unsupported { action: reference }];
     }
@@ -716,24 +721,36 @@ fn operation(
                 );
                 return vec![Operation::Unsupported { action: reference }];
             }
-            // `if-no-files-found` も getInput（公式の文字集合で前後を除く）で読む。除去後に空に
-            // なった指定は未指定と同じ扱いにする（`" error "` は error、`"\ufeff"` は未指定扱い、
-            // `"\u0085error"` は文字が残るので未対応）。なお pinned v7.0.2 の input-helper.ts L16-24 は
-            // 空の指定を既定値にせず `NoFileOptions['']` が undefined で setFailed するので、
-            // 未指定＝warn という建模自体は近似のまま（残件として明示）。
-            let supplied_mode = text(&with["if-no-files-found"]);
+            // `if-no-files-found` も getInput（公式の文字集合で前后を除く）で読む。ただし未指定と
+            // 空の明示指定は公式で扱いが違う:
+            //   - 未指定: runner が action.yml の既定値 `warn` を補う（runner の ActionRunner.cs）。
+            //   - 明示した指定が前后除去後に空（`""`・`"\ufeff"`）: `NoFileOptions['']` が undefined に
+            //     なって `core.setFailed('Unrecognized if-no-files-found input. Provided: …')` で
+            //     終了コード1。pinned dist を node で実行した実測でも Artifact は保存され
+            //     `artifact-id` 出力も設定されるが step は失敗し、公式は失敗で後続 download を省略する。
+            // モデルは「保存は成功したが step は失敗」を分離していないので、空の明示指定も呼めない値も
+            // 呼出し全体を未対応にする（Codex 6 ラウンド目の指摘2。既定値の捏造はしない）。
+            // 未指定（キーそのものがない）だけ runner の既定 warn を補い、明示したキーは
+            // `if-no-files-found:`（null）も含めて公式どおり getInput の値として引く。
+            let specified = with.get("if-no-files-found").is_some();
+            let supplied_mode = with.get("if-no-files-found").map(text).unwrap_or_default();
             let trimmed_mode = official_trim(&supplied_mode);
-            let mode = if with["if-no-files-found"].is_null() || trimmed_mode.is_empty() {
-                "warn".into()
-            } else {
+            let mode = if specified {
                 trimmed_mode.to_owned()
+            } else {
+                "warn".into()
             };
             if !["warn", "ignore", "error"].contains(&mode.as_str()) {
                 input.diagnostic(
                     "action-input-value",
                     source,
-                    "if-no-files-foundはwarn/ignore/errorのみ対応する",
+                    if trimmed_mode.is_empty() {
+                        "if-no-files-found の明示指定は前后除去後に空となり、公式は Unrecognized input として setFailed（未指定なら runner の既定 warn）"
+                    } else {
+                        "if-no-files-foundはwarn/ignore/errorのみ対応する（公式は未知値で setFailed）"
+                    },
                 );
+                return vec![Operation::Unsupported { action: reference }];
             }
             vec![Operation::Upload {
                 name: artifact_name,

@@ -2246,11 +2246,19 @@ fn an_upload_name_expression_with_leftover_text_keeps_the_call_unsupported() {
 }
 
 /// `digest-mismatch` と `if-no-files-found` も `core.getInput` が読むので、公式の文字集合で前后を
-/// 除き、除去後に空になった指定は未指定と同じ既定値で読む（pinned upload-artifact
-/// `src/upload/input-helper.ts` L15、download-artifact v8.0.2 `src/download-artifact.ts` L20-34）。
-/// Rust の `trim` だけだと `" error "` を不正値として未対応にし、`"\ufeff"` は空にならないので既定値も
-/// 引けない（Codex 5 ラウンド目の指摘2）。U+0085 は公式も落とさないので、そのままでは読めない値の
-/// ままで未対応側に残す。
+/// 除く（pinned upload-artifact `src/upload/input-helper.ts` L15、download-artifact v8.0.2
+/// `src/download-artifact.ts` L20-34）。Rust の `trim` だけだと `" error "` を不正値として未対応に
+/// していた（Codex 5 ラウンド目の指摘2）。
+///
+/// 除去後に空になったときの既定値は、入力によって公式の経路が違う（Codex 6 ラウンド目の指摘2）:
+///   - `digest-mismatch` は `core.getInput(…) || DigestMismatchBehavior.Error`（v8.0.2 の L31-32）で
+///     空文字ならその場で `error` になる。よって `"\ufeff"` は既定の error として受理される。
+///   - `if-no-files-found` は `NoFileOptions[ifNoFilesFound]` を引くだけで、既定値の補完は runner が
+///     **未指定のときだけ** action.yml の `warn` で行う。明示した指定が前后除去後に空になると
+///     `NoFileOptions['']` が undefined で `setFailed`（終了コード1）。pinned dist を node で実行した
+///     実測（`official-oracle.json` 相当）でも `""` と `"\ufeff"` は exit 1、`" error "` は exit 0。
+///     モデルは「Artifact は保存されたが step は失敗」を分離していないので、呼出しを未対応にする。
+///     U+0085 は公式も落とさないので `"\u0085error"` は読めない値のまま（node 実測 exit 1）。
 #[test]
 fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
     // download 側: digest-mismatch の既定は error（閉じた IDs 参照を併記したまま測る）。
@@ -2279,11 +2287,15 @@ fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
             codes(&c)
         );
     }
-    // upload 側: if-no-files-found は未指定と同じ既定 warn で読む（公式の setFailed は残件）。
+    // upload 側: 未指定は runner の既定 warn で読む。明示した指定が前后除去後に空になる表記と
+    // 読めない表記は、公式が同じ setFailed 経路（終了コード1）なので呼出しを未対応にする。
     for (label, value, accepted) in [
-        ("通常空白", " error ", true),
-        ("U+FEFFのみ", "\\ufeff", true),
-        ("U+0085付き", "\\u0085error", false),
+        ("未指定", None, true),
+        ("通常空白", Some(" error "), true),
+        ("空文字", Some(""), false),
+        ("U+FEFFのみ", Some("\\ufeff"), false),
+        ("U+0085付き", Some("\\u0085error"), false),
+        ("読めない表記", Some("yes"), false),
     ] {
         let f = Fixture::new();
         let yaml = workflow_with(
@@ -2292,18 +2304,47 @@ fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
             &ids(&id_of("put0")),
             READ_A_B,
         );
-        let yaml = yaml.replace(
-            "          path: src/a.js\n",
-            &format!("          path: src/a.js\n          if-no-files-found: \"{value}\"\n"),
-        );
+        let yaml = match value {
+            Some(value) => yaml.replace(
+                "          path: src/a.js\n",
+                &format!("          path: src/a.js\n          if-no-files-found: \"{value}\"\n"),
+            ),
+            None => yaml,
+        };
         let c = compile(&f, &yaml);
         assert_eq!(
             messages(&c, "action-input-value")
                 .iter()
                 .any(|m| m.contains("if-no-files-found")),
             !accepted,
-            "{label}: if-no-files-found の前后除去が公式と違う: {:?}",
+            "{label}: if-no-files-found の前后除去と空文字の扱いが公式と違う: {:?}",
             codes(&c)
+        );
+        assert_eq!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/upload-artifact")),
+            !accepted,
+            "{label}: setFailed する指定で呼出しが未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        // 公式は失敗しても Upload 自体は完了させ artifact-id 出力を設定する。モデルは未対応側で
+        // 物件を作らないので、受理時だけ part-a が登録される。
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert_eq!(
+            names,
+            if accepted {
+                vec!["part-a".to_owned()]
+            } else {
+                vec![]
+            },
+            "{label}: 受理可否と登録される保存名が食い違っている"
         );
     }
     // 対照: 前後に文字列（非空白）が付く指定は公式も読めない値なので、従来どおり診断が残る。
@@ -2318,4 +2359,85 @@ fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
         "読み違える値が診断なしで通った: {:?}",
         codes(&c)
     );
+}
+
+/// 名前の式が `steps` を参照する形で、単独の閉じた参照以外（括弧・`format(...)` 経由・context 名の
+/// 大文字表記・前后の文字列との連結）は、公式は式を展開して前后の文字列と結んだ名前で保存する。
+/// 例: `name: "Raw${{ (steps.emit.outputs.name) }}"` の公式の保存名は `Rawpart-a`（runner の
+/// ExpressionParser は context 名を大小文字無視で扱い、括弧と関数呼び出しを解釈する）。
+/// モデルが展開されない原文を登録すると、公式では `Rawpart-a` と同名になって消えるはずの旧物件が
+/// 残る／復元できるため、`expr.starts_with("steps.")` だけの照合では足りない（Codex 6 ラウンド目の指摘1）。
+/// 呼び出し全体を未対応にし、公式が作らない名前を登録しない。
+#[test]
+fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupported() {
+    // (説明, YAML の name 指定, 単独の閉じた参照として解けるか)
+    for (label, supplied, resolves) in [
+        ("単独参照", "${{ steps.emit.outputs.name }}", true),
+        ("U+0085付き", "\\u0085${{ steps.emit.outputs.name }}", false),
+        ("括弧付き連結", "Raw${{ (steps.emit.outputs.name) }}", false),
+        (
+            "format経由",
+            "Raw${{ format('{0}', steps.emit.outputs.name) }}",
+            false,
+        ),
+        ("大文字STEPS", "Raw${{ STEPS.emit.outputs.name }}", false),
+        ("単独の括弧", "${{ (steps.emit.outputs.name) }}", false),
+        (
+            "bracket表記",
+            "Raw${{ steps['emit']['outputs']['name'] }}",
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let yaml = "on: push\n\
+             jobs:\n  \
+             build:\n    \
+             runs-on: ubuntu-latest\n    \
+             steps:\n      \
+             - id: gen\n        \
+             run: |\n          \
+             mkdir -p src && echo \"a-pr\" > src/a.js\n      \
+             - id: emit\n        \
+             run: \"echo 'name=part-a' >> \\\"$GITHUB_OUTPUT\\\"\"\n      \
+             - uses: __UPLOAD__\n        \
+             with:\n          \
+             name: \"__NAME__\"\n          \
+             path: src/a.js\n"
+            .replace("__UPLOAD__", UPLOAD)
+            .replace("__NAME__", supplied);
+        let c = compile(&f, &yaml);
+        assert_eq!(
+            codes(&c)
+                .iter()
+                .any(|code| code == "artifact-name-expression-unresolved"),
+            !resolves,
+            "{label}: steps 参照の検出が公式の展開形式と合わない: {:?}",
+            codes(&c)
+        );
+        assert_eq!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.starts_with("actions/upload-artifact")),
+            !resolves,
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert_eq!(
+            names,
+            if resolves {
+                vec!["part-a".to_owned()]
+            } else {
+                vec![]
+            },
+            "{label}: 解けない式付きの原文が保存名に登録されている: {:?}",
+            names
+        );
+    }
 }

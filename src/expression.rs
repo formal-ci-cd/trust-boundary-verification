@@ -62,6 +62,56 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
     };
     (identifier(step) && identifier(output)).then_some((step, output))
 }
+/// 式のなかに `steps` context への参照が含まれるか（文字列ではなく式として）。
+///
+/// [`step_output_template`] は閉じた単独参照だけを解くが、名前の指定では括弧で囲んだ形
+/// （`${{ (steps.emit.outputs.name) }}`）、`format(...)` 経由、context 名の大文字表記
+/// （`${{ STEPS.emit.outputs.name }}`）も公式は展開して前后の文字列と結ぶ（runner の
+/// ExpressionParser は context 名を大小文字無視で扱い、括弧と関数呼び出しを解釈する）。
+/// これらを解かずに原文を名前として登録すると、公式では作られない名前で物件が消える／残る
+/// 誤りが起きるため、呼び出し側は未対応へ振る。単一引用符の literal（`format('steps.a')`）は
+/// 参照ではないので数えない。
+pub fn references_steps_context(expr: &str) -> bool {
+    let bytes = expr.as_bytes();
+    let mut quoted = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'\'' {
+            // 単一引用符を2つ並べた表記は literal 内の引用符なので透過に飛ばす．
+            if quoted && bytes.get(i + 1) == Some(&b'\'') {
+                i += 2;
+                continue;
+            }
+            quoted = !quoted;
+            i += 1;
+            continue;
+        }
+        if quoted {
+            i += 1;
+            continue;
+        }
+        if bytes[i].eq_ignore_ascii_case(&b's')
+            && bytes.len() >= i + 5
+            && bytes[i..i + 5].eq_ignore_ascii_case(b"steps")
+        {
+            // 直前が識別子の一部（`mysteps.x`）や別の context のキー（`needs.steps.x`）なら steps context 参照ではない．
+            let prev_is_reference_boundary = i > 0
+                && (bytes[i - 1].is_ascii_alphanumeric()
+                    || bytes[i - 1] == b'_'
+                    || bytes[i - 1] == b'.');
+            let mut j = i + 5;
+            while matches!(bytes.get(j), Some(b' ' | b'\t' | b'\n' | b'\r')) {
+                j += 1;
+            }
+            if !prev_is_reference_boundary && matches!(bytes.get(j), Some(b'.') | Some(b'[')) {
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
 fn split<'a>(s: &'a str, op: &str) -> Option<(&'a str, &'a str)> {
     // 括弧の内側を分割しないため，開いた括弧の数を数える．
     let mut depth = 0i32;

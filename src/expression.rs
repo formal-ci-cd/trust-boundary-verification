@@ -119,7 +119,7 @@ impl Unverifiable {
                 "`.` の直後が ASCII 英字か `_` で始まらない／`IsLegalKeyword` に反する語／単独の `=`・`&`・`|` など"
             }
             Unverifiable::Number => {
-                "`ParseNumber` が NaN を返す数値表記（接頭辞は大文字 `0X`・`0O` を含まない小文字だけ。16進は 0xFFFFFFFF、8進は 2147483647 を超えられない）"
+                "`ParseNumber` が NaN を返す数値表記（接頭辞は大文字 `0X`・`0O` を含まない小文字だけ。16進・8進は 32ビットの符号ビットまで読むので `0xFFFFFFFF` と `0o37777777777` は受理、`0x100000000` と `0o40000000000` は NaN）"
             }
             Unverifiable::Function => {
                 "既知でない関数名（`UnrecognizedFunction`）、または引数数が min/max に反する（`contains` は2個など。`TooFewParameters`／`TooManyParameters`）"
@@ -446,8 +446,14 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
 /// 原本の分岐順をそのまま再現する（11回目指摘2。勝手に近似しない）:
 /// 1. `Trim` 後が空 → 0d（L196-202）
 /// 2. `Double.TryParse(AllowLeadingSign | AllowDecimalPoint | AllowExponent, InvariantCulture)`（L204-207）
-/// 3. `0x[0-9a-fA-F]+`（**接頭辞は小文字 `x` のみ**。`Int32.TryParse(…, AllowHexSpecifier)` = 32ビット）（L209-219）
-/// 4. `0o[0-9]+`（**接頭辞は小文字 `o` のみ**。`Convert.ToInt32(…, 8)` = 符号付き32ビット）（L221-243）
+/// 3. `0x[0-9a-fA-F]+`（**接頭辞は小文字 `x` のみ**。`Int32.TryParse(…, AllowHexSpecifier)` は 32ビットを符号として
+///    読むので `0xFFFFFFFF`（= -1）まで受理し、`0x100000000` は失敗）（L209-219）
+/// 4. `0o[0-9]+`（**接頭辞は小文字 `o` のみ**。`Convert.ToInt32(…, 8)` は `ParseNumbers.StringToInt(…, 8, IsTight)`
+///    → `GrabInts` が基数10以外で **uint32 まで読み、(int) へそのまま写す**（「Allow all non-decimal numbers to
+///    set the sign bit」）。よって `0o20000000000` = -2147483648、`0o37777777777` = -1 まで受理し、
+///    `0o40000000000`（= 2^32）は OverflowException → NaN）（L221-243）
+///    （dotnet/runtime v8.0.0 `System/Convert.cs` L2147-2156 → `System/ParseNumbers.cs` L104-203・L273-329。
+///    符号付き10進の上限チェック（`ParseNumbers.cs` L192 と L197-199）は `r == 10` のときだけ通るので基数8には効かない）
 /// 5. `Infinity` / `-Infinity`（Ordinal 一致）（L245-253）
 /// 6. それ以外は NaN
 fn runner_parses_number(text: &str) -> bool {
@@ -462,7 +468,8 @@ fn runner_parses_number(text: &str) -> bool {
         return u32::from_str_radix(&s[2..], 16).is_ok();
     }
     if s.starts_with("0o") && s.len() > 2 && s[2..].chars().all(|c| matches!(c, '0'..='7')) {
-        return u32::from_str_radix(&s[2..], 8).is_ok_and(|value| value <= i32::MAX as u32);
+        // 基数8は u32 まで読んで (int) に写す（上の4.）。構文は上で `[0-7]+` を確認済みなので、ここで見るのは範囲だけ。
+        return u32::from_str_radix(&s[2..], 8).is_ok();
     }
     matches!(s, "Infinity" | "-Infinity")
 }
@@ -714,7 +721,7 @@ mod tests {
         for (expr, want, accepted) in [
             ("matrix.[0]", Unverifiable::Token, "matrix['0']"),
             ("0X1", Unverifiable::Number, "0x1"),
-            ("0o40000000000", Unverifiable::Number, "0o17777777777"),
+            ("0o40000000000", Unverifiable::Number, "0o37777777777"),
             (
                 "contains('a')",
                 Unverifiable::Function,
@@ -737,6 +744,35 @@ mod tests {
                 unverifiable_expression(accepted),
                 None,
                 "{accepted}: 正しい形まで検証できないとしている"
+            );
+        }
+    }
+
+    /// 基数8・16進の受理範囲（12回目指摘1）。`Convert.ToInt32(…, 8)` は `ParseNumbers.StringToInt(…, 8, IsTight)`
+    /// → `GrabInts` で、基数10以外は **uint32 まで読んで (int) へ写す**（符号ビットを使える）。
+    /// 16進の `Int32.TryParse(…, AllowHexSpecifier)` も同じ扱いなので、両側とも u32 の範囲で判定する。
+    #[test]
+    fn number_literal_range_follows_the_dot_net_base_parsers() {
+        for (text, want) in [
+            // 基数8: 0o20000000000 = 0x80000000（-2147483648）、0o37777777777 = 0xFFFFFFFF（-1）まで受理
+            ("0o1", true),
+            ("0o17777777777", true),
+            ("0o20000000000", true),
+            ("0o37777777777", true),
+            ("0o40000000000", false), // 0x100000000 → OverflowException → NaN
+            ("0o40000000000000", false),
+            // 基数16: 0xFFFFFFFF まで受理、0x100000000 は失敗
+            ("0x1", true),
+            ("0xFFFFFFFF", true),
+            ("0x100000000", false),
+            // 接頭辞は大文字を含まない
+            ("0O37777777777", false),
+            ("0XFFFFFFFF", false),
+        ] {
+            assert_eq!(
+                runner_parses_number(text),
+                want,
+                "{text}: .NET の基数つき解析と範囲が食い違った"
             );
         }
     }
@@ -774,6 +810,11 @@ mod tests {
             "0o1",
             "0xFFFFFFFF",
             "0o17777777777",
+            // 12回目指摘1の受理側: 基数8は uint32 まで読んで (int) に写す（`ParseNumbers.cs` L273-329 の
+            // 「Allow all non-decimal numbers to set the sign bit」。L192 と L197-199 の上限チェックは `r == 10` のときだけ）
+            // よって 0o20000000000 = -2147483648、0o37777777777 = -1 は公式が受理する表記
+            "0o20000000000",
+            "0o37777777777",
             "007",
             "1.5e2",
             "-Infinity",

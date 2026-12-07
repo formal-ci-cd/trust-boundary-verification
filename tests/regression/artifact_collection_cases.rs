@@ -1658,7 +1658,11 @@ fn runner_accepted_number_and_function_forms_stay_supported() {
         ("小文字16進", "${{ 'part-a' || 0x1 }}"),
         ("小文字8進", "${{ 'part-a' || 0o1 }}"),
         ("16進の上限", "${{ 'part-a' || 0xFFFFFFFF }}"),
-        ("8進の上限", "${{ 'part-a' || 0o17777777777 }}"),
+        ("8進の符号ビット直前", "${{ 'part-a' || 0o17777777777 }}"),
+        // 12回目指摘1: 基数8は uint32 まで読んで (int) に写す（`Convert.ToInt32(…, 8)` →
+        // `ParseNumbers.GrabInts` の基数10以外の枝。0o20000000000 = -2147483648、0o37777777777 = -1）
+        ("8進の符号ビット", "${{ 'part-a' || 0o20000000000 }}"),
+        ("8進の符号ビット全1", "${{ 'part-a' || 0o37777777777 }}"),
         ("10進と指数", "${{ 'part-a' || 1.5e2 }}"),
         ("先頭ゼロの10進", "${{ 'part-a' || 007 }}"),
         ("引数2個のcontains", "${{ 'part-a' || contains('a', 'b') }}"),
@@ -1712,12 +1716,14 @@ fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
             "角括弧の後のドットと数値",
             "${{ 'part-a' || matrix['x'].0 }}",
         ),
-        // 11回目指摘2: `ParseNumber`（ExpressionUtility.cs L209-243）は接頭辞を小文字だけ試し、
-        // 16進は 32ビット・8進は符号付き32ビットの範囲も見る。範囲外・大文字接頭辞は NaN → `Unexpected`。
+        // 11回目指摘2: `ParseNumber`（ExpressionUtility.cs L209-243）は接頭辞を小文字だけ試す。
+        // 範囲は 16進・8進とも 32ビット（`Int32.TryParse(…, AllowHexSpecifier)` と `Convert.ToInt32(…, 8)`。
+        // 後者は `ParseNumbers.GrabInts` が基数10以外で uint32 まで読み (int) へ写すので、符号ビットは使える）。
+        // 大文字接頭辞と 2^32 以上の範囲外だけ NaN → `Unexpected`。
         ("大文字の16進接頭辞", "${{ 'part-a' || 0X1 }}"),
         ("大文字の8進接頭辞", "${{ 'part-a' || 0O1 }}"),
         ("16進が32ビット超過", "${{ 'part-a' || 0x100000000 }}"),
-        ("8進が31ビット超過", "${{ 'part-a' || 0o40000000000 }}"),
+        ("8進が32ビット超過", "${{ 'part-a' || 0o40000000000 }}"),
         // 11回目指摘3: 関数名は `PushOperand`（ExpressionParser.cs L114-127）が `UnrecognizedFunction`、
         // 引数数は `CloseFunction`（L344-351）が `TooFewParameters`／`TooManyParameters` にする。
         // いずれも評価前なので、短絡で消える右辺でも式全体が失敗する。

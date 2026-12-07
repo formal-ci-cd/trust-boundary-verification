@@ -98,7 +98,41 @@ pub fn is_legal_keyword(s: &str) -> bool {
 /// 検証できない式を受理しないための検査なので、厳しめに寄せてよい（＝過小評価側）。ただし受理側を狭めない
 /// ことも同じくらい重要で、corpus と派生入力の全式をこの検査で走査して誤検出が無いことを確認している
 /// （`outputs/stage3-artifact-ids-*/corpus-expression-scan.json`）。
-pub fn has_unverifiable_expression(expr: &str) -> bool {
+/// 式が検証できなかった理由（診断文に載せる。指摘3「理由付き未対応」）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unverifiable {
+    /// runner が `TokenKind.Unexpected` にするトークンの並び（`.` と語の間の空白・角括弧、
+    /// `IsLegalKeyword` に反する語、単独の `=`・`&`・`|` など）
+    Token,
+    /// `ParseNumber` が NaN を返す数値表記（大文字接頭辞・範囲超過）
+    Number,
+    /// 既知でない関数名、または引数数が min/max に反する呼び出し
+    Function,
+    /// 括弧が閉じない、末尾が `.` や論理演算子で止まるなど式として完結しない
+    Incomplete,
+}
+
+impl Unverifiable {
+    pub fn reason(self) -> &'static str {
+        match self {
+            Unverifiable::Token => {
+                "`.` の直後が ASCII 英字か `_` で始まらない／`IsLegalKeyword` に反する語／単独の `=`・`&`・`|` など"
+            }
+            Unverifiable::Number => {
+                "`ParseNumber` が NaN を返す数値表記（接頭辞は大文字 `0X`・`0O` を含まない小文字だけ。16進は 0xFFFFFFFF、8進は 2147483647 を超えられない）"
+            }
+            Unverifiable::Function => {
+                "既知でない関数名（`UnrecognizedFunction`）、または引数数が min/max に反する（`contains` は2個など。`TooFewParameters`／`TooManyParameters`）"
+            }
+            Unverifiable::Incomplete => {
+                "開いた括弧が閉じない、または末尾が `.`・論理演算子・`,` で止まって式として完結しない"
+            }
+        }
+    }
+}
+
+/// `${{ … }}` の原文を runner の字句・構文規則で検証できるか。検証できない理由を返す。
+pub fn unverifiable_expression(expr: &str) -> Option<Unverifiable> {
     /// runner の `TokenKind` のうち、`CreateToken` が合法表を持つもの。
     #[derive(Clone, Copy, PartialEq)]
     enum Kind {
@@ -152,6 +186,29 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
         Logical,
     ];
 
+    /// 開いた括弧の枠。関数呼び出しなら関数名と引数区切り（`,`）の数を数える
+    /// （`ExpressionParser.cs` L300-351 は `)` の時点で `parameterCount = 1 + separator数` を検査する）。
+    struct Frame {
+        kind: Kind,
+        function: Option<String>,
+        separators: usize,
+    }
+
+    /// `ExpressionConstants.cs` L12-18（SDK 既定）と `StepsRunner.cs` L77-81（step ごとに追加）の関数表。
+    /// 名前の突合は `StringComparer.OrdinalIgnoreCase`（ASCII の大小のみ）、値は (最短引数, 最大引数)。
+    /// `Byte.MaxValue` = 255。
+    fn function_arity(name: &str) -> Option<(usize, usize)> {
+        match name.to_ascii_lowercase().as_str() {
+            "contains" | "endswith" | "startswith" => Some((2, 2)),
+            "format" => Some((1, 255)),
+            "join" => Some((1, 2)),
+            "tojson" | "fromjson" => Some((1, 1)),
+            "always" | "cancelled" | "failure" | "success" => Some((0, 0)),
+            "hashfiles" => Some((1, 255)),
+            _ => None,
+        }
+    }
+
     // `CreateToken` L327-404 の合法表（`m_lastToken` との並びだけを見る。括弧対応は別途）。
     let legal = |kind: Kind, last: Option<Kind>| -> bool {
         let follows_value = last.is_some_and(|k| AFTER_VALUE.contains(&k));
@@ -198,7 +255,10 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
     };
 
     let mut last: Option<Kind> = None;
-    let mut stack: Vec<Kind> = Vec::new();
+    // `Function` トークンが直前の `(` に関数名を渡す（runner は Token.Kind だけ見せるが、
+    // 引数数検査は `FunctionInfo` の参照が必要なので名前を保持する）。
+    let mut last_function: Option<String> = None;
+    let mut stack: Vec<Frame> = Vec::new();
     let mut i = 0usize;
     while i < chars.len() {
         i = skip_ws(i);
@@ -217,7 +277,10 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
                 i + 1,
             )),
             ')' => Some((
-                if stack.last() == Some(&StartParameters) {
+                if stack
+                    .last()
+                    .is_some_and(|frame| frame.kind == StartParameters)
+                {
                     EndParameters
                 } else {
                     EndGroup
@@ -278,6 +341,7 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
                     // L163-183 で Number トークンになる語（runner は `NaN` を Number として受理する）
                     Some((Literal, j))
                 } else if chars.get(skip_ws(j)) == Some(&'(') {
+                    last_function = Some(word.clone());
                     Some((Function, j))
                 } else {
                     Some((NamedValue, j))
@@ -286,27 +350,68 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
         };
         let (kind, next) = match token {
             Some(pair) => pair,
-            None => return true,
+            // どの branch で落ちたか（`.` の数値 dispatch と `-`・`+`・数字は `ReadNumberToken`）で理由を分ける。
+            None => {
+                let number_branch = is_number_start(c)
+                    || (c == '.' && last.is_none_or(|k| AFTER_PREFIX.contains(&k)));
+                return Some(if number_branch {
+                    Unverifiable::Number
+                } else {
+                    Unverifiable::Token
+                });
+            }
         };
         if !legal(kind, last) {
-            return true;
+            return Some(Unverifiable::Token);
         }
         // 括弧・引数の対応（`CreateToken` L412-460）。
         match kind {
-            StartGroup | StartIndex | StartParameters => stack.push(kind),
+            StartGroup | StartIndex | StartParameters => stack.push(Frame {
+                kind,
+                function: if kind == StartParameters {
+                    last_function.clone()
+                } else {
+                    None
+                },
+                separators: 0,
+            }),
             EndGroup | EndIndex | EndParameters => {
                 let expect = match kind {
                     EndGroup => StartGroup,
                     EndIndex => StartIndex,
                     _ => StartParameters,
                 };
-                if stack.last() != Some(&expect) {
-                    return true;
+                if stack.last().map(|frame| frame.kind) != Some(expect) {
+                    return Some(Unverifiable::Incomplete);
                 }
-                stack.pop();
+                let frame = stack.pop().expect("直前で pop 対象を確認している");
+                if kind == EndParameters {
+                    // 引数数は `ExpressionParser.cs` L316-351 の式（区切り数+1。`f()` は 0）。
+                    // 関数名が引けないのは `UnrecognizedFunction`（L114-127）、個数不足・超過は
+                    // `TooFewParameters`／`TooManyParameters`（L344-351）。いずれも評価前の失敗。
+                    let count = if last == Some(StartParameters) {
+                        0
+                    } else {
+                        frame.separators + 1
+                    };
+                    match frame.function.as_deref().and_then(function_arity) {
+                        None => return Some(Unverifiable::Function),
+                        Some((min, max)) if count < min || count > max => {
+                            return Some(Unverifiable::Function);
+                        }
+                        Some(_) => {}
+                    }
+                }
             }
             // `,` は関数引数の内側だけ（L451-460）
-            Separator if stack.last() != Some(&StartParameters) => return true,
+            Separator if stack.last().map(|frame| frame.kind) != Some(StartParameters) => {
+                return Some(Unverifiable::Token);
+            }
+            Separator => {
+                if let Some(frame) = stack.last_mut() {
+                    frame.separators += 1;
+                }
+            }
             _ => {}
         }
         last = Some(kind);
@@ -315,37 +420,84 @@ pub fn has_unverifiable_expression(expr: &str) -> bool {
     // 開きっぱなしの括弧は、runner はトークン読み切りの後に式として失敗する（ここでは対応する閉じが
     // 無ければ検証できない式に寄せる）。末尾が `.` や論理演算子で止まっている場合も、読むべき次の語が
     // 無いので式として完結しない（`steps.`・`steps &&` など）。
-    !stack.is_empty()
+    if !stack.is_empty()
         || matches!(
             last,
             Some(Dereference) | Some(Not) | Some(Logical) | Some(Separator)
         )
+    {
+        Some(Unverifiable::Incomplete)
+    } else {
+        None
+    }
 }
 
-/// `Sdk/ExpressionUtility.cs` L193-259 の `ParseNumber` が数値として受理するか（NaN になるものは拒否）。
-/// 2進数接頭辞や `inf` などの短縮表記は runner も受理しないので、こちらも拒否する。
+/// `ReadNumberToken` に入る文字（`TryGetNextToken` L104-107: `-`・`+`・数字）。
+fn is_number_start(c: char) -> bool {
+    c == '-' || c == '+' || c.is_ascii_digit()
+}
+
+/// 簡略版（理由が必要ない呼び出し側用）。
+pub fn has_unverifiable_expression(expr: &str) -> bool {
+    unverifiable_expression(expr).is_some()
+}
+
+/// `Sdk/ExpressionUtility.cs` L193-259 の `ParseNumber` が数値トークンを受理するか（NaN は拒否）。
+/// 原本の分岐順をそのまま再現する（11回目指摘2。勝手に近似しない）:
+/// 1. `Trim` 後が空 → 0d（L196-202）
+/// 2. `Double.TryParse(AllowLeadingSign | AllowDecimalPoint | AllowExponent, InvariantCulture)`（L204-207）
+/// 3. `0x[0-9a-fA-F]+`（**接頭辞は小文字 `x` のみ**。`Int32.TryParse(…, AllowHexSpecifier)` = 32ビット）（L209-219）
+/// 4. `0o[0-9]+`（**接頭辞は小文字 `o` のみ**。`Convert.ToInt32(…, 8)` = 符号付き32ビット）（L221-243）
+/// 5. `Infinity` / `-Infinity`（Ordinal 一致）（L245-253）
+/// 6. それ以外は NaN
 fn runner_parses_number(text: &str) -> bool {
     let s = text.trim();
     if s.is_empty() {
-        return true; // ParseNumber は空を 0d にする（L199-202）
-    }
-    let upper = s.to_ascii_uppercase();
-    if matches!(
-        upper.as_str(),
-        "NAN" | "+NAN" | "-NAN" | "INF" | "+INF" | "-INF"
-    ) {
-        return false;
-    }
-    if matches!(upper.as_str(), "INFINITY" | "+INFINITY" | "-INFINITY") {
         return true;
     }
-    if let Some(hex) = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
-        return !hex.is_empty() && hex.chars().all(|c| c.is_ascii_hexdigit());
+    if dot_net_double_form(s) {
+        return true;
     }
-    if let Some(octal) = s.strip_prefix("0o").or_else(|| s.strip_prefix("0O")) {
-        return !octal.is_empty() && octal.chars().all(|c| matches!(c, '0'..='7'));
+    if s.starts_with("0x") && s.len() > 2 && s[2..].chars().all(|c| c.is_ascii_hexdigit()) {
+        return u32::from_str_radix(&s[2..], 16).is_ok();
     }
-    s.parse::<f64>().is_ok_and(|value| value.is_finite())
+    if s.starts_with("0o") && s.len() > 2 && s[2..].chars().all(|c| matches!(c, '0'..='7')) {
+        return u32::from_str_radix(&s[2..], 8).is_ok_and(|value| value <= i32::MAX as u32);
+    }
+    matches!(s, "Infinity" | "-Infinity")
+}
+
+/// .NET の `Double.TryParse(s, AllowLeadingSign | AllowDecimalPoint | AllowExponent, InvariantCulture)`
+/// が受理する形だけを受理する（16進・`inf` などの語・千位区切りは受理しない。桁あふれは失敗）。
+fn dot_net_double_form(s: &str) -> bool {
+    let body = s
+        .strip_prefix('+')
+        .or_else(|| s.strip_prefix('-'))
+        .unwrap_or(s);
+    let mantissa = match body.split_once(['e', 'E']) {
+        Some((mantissa, exponent)) => {
+            let digits = exponent
+                .strip_prefix('+')
+                .or_else(|| exponent.strip_prefix('-'))
+                .unwrap_or(exponent);
+            if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
+                return false;
+            }
+            mantissa
+        }
+        None => body,
+    };
+    // 仮数部は数字1つ以上・小数点高々1つ・他の文字は無い（`.5` と `5.` は受理、`.` は拒否）。
+    let mut digits = 0usize;
+    let mut dots = 0usize;
+    for c in mantissa.chars() {
+        match c {
+            '.' => dots += 1,
+            '0'..='9' => digits += 1,
+            _ => return false,
+        }
+    }
+    digits > 0 && dots <= 1 && s.parse::<f64>().is_ok_and(|value| value.is_finite())
 }
 
 /// Action入力が単独のstep output参照なら，step IDとoutput名を取り出す．
@@ -554,6 +706,41 @@ pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
 mod tests {
     use super::*;
 
+    /// 検証できない理由が、原本の失敗箇所（`TokenKind.Unexpected`・`ParseNumber` の NaN・
+    /// `UnrecognizedFunction`／`TooFewParameters`・閉じない括弧）と対応していることを、
+    /// 同じ行の正しい形（受理される）と対にして固定する。
+    #[test]
+    fn unverifiable_reason_matches_the_runner_failure() {
+        for (expr, want, accepted) in [
+            ("matrix.[0]", Unverifiable::Token, "matrix['0']"),
+            ("0X1", Unverifiable::Number, "0x1"),
+            ("0o40000000000", Unverifiable::Number, "0o17777777777"),
+            (
+                "contains('a')",
+                Unverifiable::Function,
+                "contains('a', 'b')",
+            ),
+            (
+                "notafunc('a')",
+                Unverifiable::Function,
+                "endsWith('a', 'b')",
+            ),
+            ("(matrix.a", Unverifiable::Incomplete, "(matrix.a)"),
+            ("matrix.a.", Unverifiable::Incomplete, "matrix.a.b"),
+        ] {
+            assert_eq!(
+                unverifiable_expression(expr),
+                Some(want),
+                "{expr}: 理由が原本の失敗箇所と対応していない"
+            );
+            assert_eq!(
+                unverifiable_expression(accepted),
+                None,
+                "{accepted}: 正しい形まで検証できないとしている"
+            );
+        }
+    }
+
     /// [`has_unverifiable_expression`] が runner の字句解析と同じ所を語れることを表で固定する。
     ///
     /// 受理側は `CreateToken` の合法表（`LexicalAnalyzer.cs` L327-404）で通る形。拒否側は
@@ -582,6 +769,24 @@ mod tests {
             "Infinity",
             "-1",
             "0x1f",
+            // 11回目指摘2の受理側: `ParseNumber` は小文字接頭辞・32ビット範囲・`Infinity` を認める
+            "0x1",
+            "0o1",
+            "0xFFFFFFFF",
+            "0o17777777777",
+            "007",
+            "1.5e2",
+            "-Infinity",
+            // 11回目指摘3の受理側: `ExpressionConstants.cs` L12-18 と `StepsRunner.cs` L77-81 の範囲
+            "contains('a', 'b')",
+            "join(fromJSON('[]'), ',')",
+            "format('{0}', 'a')",
+            "startsWith('a', 'b')",
+            "endsWith('a', 'a')",
+            "hashFiles('src/a.js')",
+            "success()",
+            // 11回目指摘4の受理側: Unicode の White_Space（U+2028 LINE SEPARATOR）は空白として扱う
+            "matrix.a\u{2028}|| 'x'",
         ] {
             assert!(
                 !has_unverifiable_expression(expr),
@@ -607,6 +812,25 @@ mod tests {
             "matrix = 1",
             "matrix & matrix",
             "0xzz",
+            // 11回目指摘2: 大文字接頭辞（L209・L221 は 'x'・'o' だけ試し、`Double.TryParse` も落ちる）と
+            // 範囲超過（`Int32.TryParse(…, AllowHexSpecifier)`／`Convert.ToInt32(…, 8)` が失敗）
+            "0X1",
+            "0O1",
+            "0x100000000",
+            "0o40000000000",
+            // 11回目指摘3: 既知でない関数名（`UnrecognizedFunction`）と引数数の不足・超過
+            // （`TooFewParameters`／`TooManyParameters`。いずれも評価前の失敗）
+            "contains()",
+            "contains('a')",
+            "notafunc('a')",
+            "format()",
+            "startsWith('a', 'b', 'c')",
+            "'part-a' || contains()",
+            // 11回目指摘4の拒否側: U+001C INFORMATION SEPARATOR FOUR は Unicode の White_Space でない
+            // （Rust の `char::is_whitespace` も false）。空白扱いすると `.` の後の数値として素通りするが、
+            // 実際は語の続きとして読み `IsLegalKeyword` に反するので runner も式全体を落とす。
+            "matrix.\u{1c}0",
+            "contains('a'\u{1c}, 'b')",
         ] {
             assert!(
                 has_unverifiable_expression(expr),

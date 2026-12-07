@@ -288,7 +288,26 @@ struct RunContract {
     shell: String,
 }
 
-// 実行Shellの契約・selector展開・step解決を呼出し箇所で明示するため、引数は束ねない。
+/// Action 入力（`with`）の `${{ … }}` を **原文のまま** runner の字句・構文規則で検査し、
+/// 検証できない最初の (入力キー, 理由) を返す共通処理。
+///
+/// 呼び出し側は必ず **context 展開前**の step を渡す。`${{ matrix.0 }}`・`${{ env.0 }}` は展開で
+/// 空文字へ化けるため、展開後の文字列だけを見ると診断が立たず IDs 経路が空いてしまう
+/// （11回目指摘1）。`artifact-ids` もここを通す（閉じた形の検査とは別段で、どちらも通らなければ未対応）。
+fn unverifiable_action_expression(step: &Value) -> Option<(String, &'static str)> {
+    let map = step.get("with")?.as_object()?;
+    for (key, value) in map {
+        for expr in expansion::expressions(&text(value)) {
+            if let Some(reason) = expression::unverifiable_expression(&expr) {
+                return Some((key.clone(), reason.reason()));
+            }
+        }
+    }
+    None
+}
+
+// 実行Shellの契約・selector展開・step解決・閉じた IDs 参照の対照・展開前原文の式検査を
+// 呼出し箇所で明示するため、引数は束ねない（`#[allow]` の根拠はこの方針）。
 #[allow(clippy::too_many_arguments)]
 fn operation(
     raw: &Value,
@@ -299,6 +318,8 @@ fn operation(
     source: &str,
     // `artifact-ids` が同じjobの先行 upload step を指すかの判定だけ使う（実行解決は行わない）。
     prior_steps: &[Step],
+    // 式検査は展開前の原文で行った結果だけをここで使う（[`unverifiable_action_expression`]）。
+    offender: Option<(String, &'static str)>,
     input: &mut ModelInput,
 ) -> Vec<Operation> {
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
@@ -452,40 +473,26 @@ fn operation(
             }
         }
     }
-    // runner は式を評価する前に **式全体を字句解析**する（`ExpressionParser.cs` L16-49 の `CreateTree` は
-    // `TryGetNextToken` でトークンを読み切り、`TokenKind.Unexpected` を即 `ParseException(UnexpectedSymbol)` にする。
-    // L41-44）。よって `||` の短絡で値に使わない枝あっても、また `.` と語の間に空白や `[…]` があっても、
-    // runner が語れない並びは式全体が失敗し、action は実行されず Artifact も作られない。
-    // 一方 `expansion::selector_text` は短絡評価で右辺を落とすため、简约後の文字列だけを見ると
-    // `${{ true || steps.0.outputs.artifact-id }}` は `true`、`${{ 'part-a' || matrix. 0 }}` は `part-a` に
-    // なって無診断で受理されてしまう（Codex 9回目・10回目の指摘1）。よって **简约前の原文**（`${{ … }}` の中身）を
-    // 字句トークンの境界と並びで検証し、検証できない式は呼出し全体を未対応へ寄せる。
-    // `artifact-ids` も同じ検査を通す（閉じた形の検査 `expression::is_legal_keyword` とは別段で、どちらも通らない
-    // 指定は未対応になる）。
-    if let Some(map) = with.as_object() {
-        let offenders: Vec<&str> = map
-            .iter()
-            .filter(|(key, value)| {
-                // `artifact-ids` は简约せず原文の token を閉じた形で検査するので、同じ並びの不正は
-                // `artifact-collection-ids` の診断で弾かれる（下の `unresolved_id_references_...` で固定）。
-                key.as_str() != "artifact-ids"
-                    && expansion::expressions(&text(value))
-                        .iter()
-                        .any(|expr| expression::has_unverifiable_expression(expr))
-            })
-            .map(|(key, _)| key.as_str())
-            .collect();
-        if !offenders.is_empty() {
-            input.diagnostic(
-                "action-expression-unverifiable",
-                source,
-                &format!(
-                    "{} の式は runner の字句規則で語れない（`.` の直後が ASCII 英字か `_` で始まらない／`IsLegalKeyword` に反する語／数値として読めない語／単独の `=`・`&`・`|` など）。公式は評価前に式全体の字句解析で失敗させるため短絡で値に使わない箇所でも弾かれるが、こちらの式エラー自体の step 失敗表現は未移植（简约前の原文で検査した）",
-                    offenders.join("・")
-                ),
-            );
-            return vec![Operation::Unsupported { action: reference }];
-        }
+    // runner は式を評価する前に **式全体を字句解析し、続けて構文検査**する。
+    // - `ExpressionParser.cs` L16-49 の `CreateTree` は `TryGetNextToken` でトークンを読み切り、
+    //   `TokenKind.Unexpected` を即 `ParseException(UnexpectedSymbol)` にする（L41-44）。
+    // - `ExpressionParser.cs` L114-127 は既知でない関数名を `UnrecognizedFunction`、L344-351 は
+    //   引数数の不足・超過を `TooFewParameters`／`TooManyParameters` にする（どちらも評価前）。
+    // よって `||` の短絡で値に使わない枝にあっても、不正な識別子・数値表記・関数呼び出しは
+    // 式全体を失敗させ、action は実行されず Artifact も作られない。
+    // 一方 `expansion::selector_text` は短絡評価で右辺を落とし、matrix・env 展開は `${{ matrix.0 }}` を
+    // 空文字へ化かす。簡約後でも展開後でも見えないので、検査は **展開前の原文**に対して行う
+    // （9〜11回目指摘1）。`offender` は呼び出し側が展開前に [`unverifiable_action_expression`] で
+    // 求めた結果で、この関数は判定と診断だけを担う。
+    if let Some((key, reason)) = offender {
+        input.diagnostic(
+            "action-expression-unverifiable",
+            source,
+            &format!(
+                "{key} の式が runner の字句・構文規則で検証できない（{reason}）。検査は matrix/env 展開前の原文に対して行う（展開で空文字へ化けると診断を迂回するため）。公式は評価前に式全体の字句解析と構文検査で失敗させるので短絡で値に使わない箇所でも弾かれるが、こちらの式エラー自体の step 失敗表現は未移植",
+            ),
+        );
+        return vec![Operation::Unsupported { action: reference }];
     }
     // 非圧縮保存は名前とファイル配置が変わるため，zipの既存規則で代用しない．
     for (action, key, feature, allowed) in [
@@ -1398,6 +1405,8 @@ pub fn parse_workflows_with_sources(
                         id,
                         original.clone(),
                         matrix,
+                        // matrix 展開前の steps（式の妥当性検査はここを見る。11回目指摘1）
+                        definition["steps"].clone(),
                         job,
                         has_matrix,
                         conditions.clone(),
@@ -1410,7 +1419,9 @@ pub fn parse_workflows_with_sources(
                 }
             }
         }
-        for (id, original_id, matrix, job, has_matrix, matrix_conditions) in instances {
+        for (id, original_id, matrix, pre_matrix_steps, job, has_matrix, matrix_conditions) in
+            instances
+        {
             // envの上書き順はworkflowよりjobを優先する．
             let context = contexts.get(&original_id).cloned().unwrap_or_default();
             let mut env = match &context.env {
@@ -1489,6 +1500,10 @@ pub fn parse_workflows_with_sources(
                 .flat_map(|p| p.slots().1)
                 .collect();
             for (si, raw_step) in raw_steps.iter().enumerate() {
+                // 式の妥当性検査は **context 展開前の原文**で行う（11回目指摘1）。matrix 展開は job 段、
+                // env 展開はこの直後なので、ここで拾った原文より後に展開された文字列は使わない。
+                let offender =
+                    unverifiable_action_expression(pre_matrix_steps.get(si).unwrap_or(raw_step));
                 // step envが同名のjob/workflow envより優先する．
                 let mut step_env = env.clone();
                 step_env.extend(expansion::environment(&raw_step["env"])?);
@@ -1579,6 +1594,8 @@ pub fn parse_workflows_with_sources(
                     &ss,
                     // step は先頭から順に解決しているので、ここまでの step が先行 step である。
                     &steps,
+                    // 展開前の原文で求めた式検査の結果（この先で展開された値は見ない）。
+                    offender,
                     &mut input,
                 );
                 // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．

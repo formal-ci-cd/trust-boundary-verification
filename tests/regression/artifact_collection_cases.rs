@@ -1479,9 +1479,25 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
             yaml
         };
         let c = compile(&f, &yaml);
+        // 検出は2段になった（11回目指摘1で `artifact-ids` も共通の式検査へ通した）。
+        // 字句・構文で語れない式は式検査（`action-expression-unverifiable`）が先に落ち、
+        // それ以外は IDs 側の閉じた形検査（`artifact-collection-ids`）が落とす。
+        let gate = if [
+            "illegal-step-id-digit",
+            "illegal-output-digit",
+            "illegal-output-dash",
+            "lex-blank-then-digit",
+            "lex-index-then-digit",
+        ]
+        .contains(&label)
+        {
+            "action-expression-unverifiable"
+        } else {
+            "artifact-collection-ids"
+        };
         assert!(
-            codes(&c).contains(&"artifact-collection-ids".to_owned()),
-            "{label}: 診断 artifact-collection-ids がない: {:?}",
+            codes(&c).contains(&gate.to_owned()),
+            "{label}: 診断 {gate} がない: {:?}",
             codes(&c)
         );
         assert!(
@@ -1518,6 +1534,169 @@ fn unresolved_id_references_keep_the_whole_call_unsupported() {
 /// `Tokens/LexicalAnalyzer.cs` L82-100 と L118-140）なので、`.` と語の間に空白や `[…]` を挟む並びも失敗する。
 /// 結果は無診断で保存名が登録され、その upload を閉じた IDs 参照で取得できる＝公式では存在しない Artifact を
 /// 復元できる状態になっていた（Codex 9回目・10回目の指摘1）。
+/// 11回目指摘1: matrix・env 展開は `${{ matrix.0 }}` を空文字へ化かす。式の妥当性検査を
+/// **展開前の原文**へ接続したことで、展開に化かされず診断が立つこと、逆に正しい式は従来どおり
+/// 受理されること（展開そのものは壊していない）を両側から固定する。
+#[test]
+fn context_expansion_cannot_hide_an_unverifiable_expression_from_the_check() {
+    let matrix_job =
+        "    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        \"0\": [\"\"]\n";
+    let env_job = "    runs-on: ubuntu-latest\n    env:\n      \"0\": \"\"\n";
+    // `strategy.matrix` のキーも `env` の名前も、固定版スキーマでは非空文字列なら許される
+    // （workflow-v1.0.json）。 runner 側の式パーサは `matrix.0`・`env.0` を数値 token と组合せて拒否する。
+    for (label, injection, with) in [
+        ("matrix-ids", matrix_job, ids("${{ matrix.0 }}").as_str()),
+        ("env-ids", env_job, ids("${{ env.0 }}").as_str()),
+        (
+            "matrix-pattern",
+            matrix_job,
+            "          pattern: ${{ matrix.0 }}\n          path: out\n",
+        ),
+        ("env-path", env_job, "          path: ${{ env.0 }}\n"),
+    ] {
+        let f = Fixture::new();
+        let yaml = workflow_with("push", &puts(), with, READ_ALL)
+            .replace("    runs-on: ubuntu-latest\n", injection);
+        assert!(yaml.contains(if label.contains("matrix") {
+            "matrix"
+        } else {
+            "env:"
+        }));
+        let c = compile(&f, &yaml);
+        assert!(
+            codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+            "{label}: 展開前の原文に対する式検査が走っていない: {:?}",
+            codes(&c)
+        );
+        let reported = messages(&c, "action-expression-unverifiable")
+            .iter()
+            .any(|message| message.contains("展開前の原文"));
+        assert!(
+            reported,
+            "{label}: 診断が展開前検査である事を示していない: {:?}",
+            messages(&c, "action-expression-unverifiable")
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.contains("download-artifact")),
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        assert!(
+            downloads(&c).iter().all(|op| op["collection"].is_null()),
+            "{label}: 未対応のまま候補集合を受理した: {:?}",
+            downloads(&c)
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("expand-{label}.smv"),
+                &format!("{} & {}", after(3, 2), file(0, DIRECT_A))
+            ),
+            "{label}: 空文字展開经由で復元できた"
+        );
+    }
+
+    // 対照A: matrix を持つ job でも、閉じた `artifact-id` 参照は従来どおり受理される
+    // （全件未対応へ寄せて受理経路を失っていない）。
+    let f = Fixture::new();
+    let yaml = workflow_with("push", &puts(), &ids(&id_of("put0")), READ_ALL).replace(
+        "    runs-on: ubuntu-latest\n",
+        "    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target: [\"x\"]\n",
+    );
+    let c = compile(&f, &yaml);
+    assert!(
+        !codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+        "対照A: matrix を持つ正しい閉じた参照まで未対応にした: {:?}",
+        codes(&c)
+    );
+    assert!(
+        downloads(&c).iter().any(|op| !op["collection"].is_null()),
+        "対照A: matrix job の閉じた IDs 参照が候補集合を受理しなくなった: {:?}",
+        downloads(&c)
+    );
+
+    // 対照B: env 展開自体は壊していない。`name: ${{ env.NAME }}` は runner も語れる式なので、
+    // 展開後の値（`part-a`）がそのまま保存名になり、静的名の取得で復元できる。
+    let f = Fixture::new();
+    let yaml = workflow_with("push", &puts(), &ids("900001"), READ_ALL)
+        .replace("    runs-on: ubuntu-latest\n", env_job)
+        .replace(
+            "    env:\n      \"0\": \"\"\n",
+            "    env:\n      NAME: part-a\n",
+        )
+        .replace(
+            "          name: part-a\n",
+            "          name: ${{ env.NAME }}\n",
+        );
+    let c = compile(&f, &yaml);
+    assert!(
+        !codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+        "対照B: `env.NAME` まで字句検査で弾いた: {:?}",
+        codes(&c)
+    );
+    let names: Vec<String> = c
+        .manifest
+        .objects
+        .iter()
+        .filter(|object| !object.cache)
+        .map(|object| object.name.clone())
+        .collect();
+    assert!(
+        names.iter().any(|name| name == "part-a"),
+        "対照B: env 展開後の保存名が登録されていない: {names:?}"
+    );
+}
+
+/// 11回目指摘2・3の対照側: 固定原本が受理する数値表記（小文字接頭辞・範囲内）と、
+/// 関数名・引数数が正しい呼び出しは、引き続き受理する（過小評価へ広げすぎていない）。
+#[test]
+fn runner_accepted_number_and_function_forms_stay_supported() {
+    for (label, supplied) in [
+        ("小文字16進", "${{ 'part-a' || 0x1 }}"),
+        ("小文字8進", "${{ 'part-a' || 0o1 }}"),
+        ("16進の上限", "${{ 'part-a' || 0xFFFFFFFF }}"),
+        ("8進の上限", "${{ 'part-a' || 0o17777777777 }}"),
+        ("10進と指数", "${{ 'part-a' || 1.5e2 }}"),
+        ("先頭ゼロの10進", "${{ 'part-a' || 007 }}"),
+        ("引数2個のcontains", "${{ 'part-a' || contains('a', 'b') }}"),
+        (
+            "入れ子の関数",
+            "${{ 'part-a' || join(fromJSON('[]'), ',') }}",
+        ),
+        (
+            "可変長のformat",
+            "${{ 'part-a' || format('{0}{1}', 'a', 'b') }}",
+        ),
+        ("既定条件の関数", "${{ 'part-a' || !cancelled() }}"),
+        (
+            "hashFilesの1引数",
+            "${{ 'part-a' || hashFiles('src/a.js') }}",
+        ),
+    ] {
+        let f = Fixture::new();
+        let yaml = workflow_with(
+            "push",
+            &[Put(supplied, "src/a.js", A_BODY)],
+            &ids(&id_of("put0")),
+            READ_ALL,
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            !codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+            "{label}: 公式が受理する式を字句・構文検査で弾いた: {:?}",
+            codes(&c)
+        );
+        assert!(
+            downloads(&c).iter().any(|op| !op["collection"].is_null()),
+            "{label}: 正しい閉じた IDs 参照の受理経路が失われた: {:?}",
+            downloads(&c)
+        );
+    }
+}
+
 #[test]
 fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
     for (label, supplied) in [
@@ -1532,6 +1711,23 @@ fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
         (
             "角括弧の後のドットと数値",
             "${{ 'part-a' || matrix['x'].0 }}",
+        ),
+        // 11回目指摘2: `ParseNumber`（ExpressionUtility.cs L209-243）は接頭辞を小文字だけ試し、
+        // 16進は 32ビット・8進は符号付き32ビットの範囲も見る。範囲外・大文字接頭辞は NaN → `Unexpected`。
+        ("大文字の16進接頭辞", "${{ 'part-a' || 0X1 }}"),
+        ("大文字の8進接頭辞", "${{ 'part-a' || 0O1 }}"),
+        ("16進が32ビット超過", "${{ 'part-a' || 0x100000000 }}"),
+        ("8進が31ビット超過", "${{ 'part-a' || 0o40000000000 }}"),
+        // 11回目指摘3: 関数名は `PushOperand`（ExpressionParser.cs L114-127）が `UnrecognizedFunction`、
+        // 引数数は `CloseFunction`（L344-351）が `TooFewParameters`／`TooManyParameters` にする。
+        // いずれも評価前なので、短絡で消える右辺でも式全体が失敗する。
+        ("引数ゼロのcontains", "${{ 'part-a' || contains() }}"),
+        ("引数1個のcontains", "${{ 'part-a' || contains('a') }}"),
+        ("既知でない関数", "${{ 'part-a' || notafunc('a') }}"),
+        ("formatの引数ゼロ", "${{ 'part-a' || format() }}"),
+        (
+            "引数超過のstartsWith",
+            "${{ 'part-a' || startsWith('a', 'b', 'c') }}",
         ),
     ] {
         let f = Fixture::new();

@@ -10644,7 +10644,7 @@
     },
     {
       "id": "expression-lexical-parity",
-      "work": "式を runner の字句・構文規則と同じ粒度で検証する検査 `expression::unverifiable_expression` を追加し、11回目で 検査地点を matrix・env 展張前の原文へ移した（検出対象は 10回目の `matrix. 0` 系3表記に加え、大文字接頭辞・範囲超過の数値4表記、引数数違反・未知名の関数呼び出し5表記、`matrix: {"0": [""]}` と `${{ matrix.0 }}` の展張迂回）。残すのは runner が投げる式エラー自体の step 失敗表現（構文木の評価結果・エラーメッセージ）と、短絡評価そのものの建模（`FormatValue` の真値の書式を置いていない）",
+      "work": "式を runner の字句・構文規則と同じ粒度で検証する検査 `expression::unverifiable_expression` を追加し、11回目で 検査地点を matrix・env 展張前の原文へ移した（検出対象は 10回目の `matrix. 0` 系3表記に加え、大文字接頭辞・範囲超過の数値4表記、引数数違反・未知名の関数呼び出し5表記、行列のキーに 0 を使い `${{ matrix.0 }}` を指定する展張迂回）。残すのは runner が投げる式エラー自体の step 失敗表現（構文木の評価結果・エラーメッセージ）と、短絡評価そのものの建模（`FormatValue` の真値の書式を置いていない）",
       "contrasts": [
         "`.` の後に空白・`[…]`・数値が来る3表記を简约前の原文で検出し、保存名 `part-a` が登録されないこと",
         "受理側（`matrix.target`・`matrix['target']`・`matrix.count > 1.5`・`needs.*`・`mysteps`・ literal 内の `steps`）を字句検査が壊していないこと"

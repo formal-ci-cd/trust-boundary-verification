@@ -34,6 +34,8 @@ mod restore_content_cases;
 mod restore_content_rci_probes;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
+#[path = "regression/upload_availability_cases.rs"]
+mod upload_availability_cases;
 #[path = "regression/upload_merge_cases.rs"]
 mod upload_merge_cases;
 #[path = "regression/visibility_cases.rs"]

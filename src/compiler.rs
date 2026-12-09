@@ -19,6 +19,11 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 const PR_DRAFT: &str = "github.event.pull_request.draft";
+/// merge サブAction の合成 object が `SharedObject::path` へ置く目印。公式は合成物を
+/// `mkdtemp('merge-artifact')` の一時 dir で作り workspace の file は経由しないので
+/// （`src/merge/merge-artifacts.ts` L21・L89-95）、実在 path の前缀にならない定数にする。
+/// 合成 object は member 在庫を候補から導くため、この値で file を検索する経路を通さない。
+pub(super) const MERGE_TMP_MARKER: &str = "__upload_artifact_merge_tmp__";
 /// version を省略した初期在庫が取り得る、consumer が採用しない同値類のreserved label。
 /// 在庫の version 未明示は「consumer と一致するとは限らない」ことを模型で保つ必要があるため、
 /// 宣言 cache 操作の `version{n}` とは別に、不一致側を表す値を1つ finite domain へ置く。
@@ -67,10 +72,197 @@ pub struct SharedObject {
     // 入力が与えた display id。SMV 記号には使わず、対応表だけに残す。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub inventory_id: Option<String>,
+    /// `actions/upload-artifact/merge` が作る合成 object の公式入力。宣言 object では None なので
+    /// 既存 map.json の字节は変えない。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merge: Option<MergeSpec>,
+}
+/// merge サブAction の公式入力（`merge/action.yml` と `src/merge/constants.ts` のキー）。
+#[derive(Debug, Clone, Serialize)]
+pub struct MergeSpec {
+    pub pattern: String,
+    pub separate_directories: bool,
+    pub delete_merged: bool,
+    pub include_hidden_files: bool,
+}
+/// `actions/upload-artifact/merge` が合成物をそのまま再保存できるかを塞ぐ理由。
+///
+/// 公式は候補を一時 dir へ展開し、その中身を一度だけ `uploadArtifact` へ渡す
+/// （`src/merge/merge-artifacts.ts` L38-75）。`options` は retentionDays と compression-level だけを
+/// 立てる（L56-63）ので、`overwrite` は merge からは立てられない（`merge/action.yml` L4-43 に入力自体が
+/// 無い）。公式の upload-artifact は `overwrite: false` 既定で「同名 Artifact が既にあれば失敗する」と
+/// 宣言している（`README.md` L100-104）ので、同一 run の同名既存 Artifact への再保存は失敗経路に乗り、
+/// 削除（merge-artifacts.ts L81-87）は再保存の成功後にしか届かない。throw は `merge/index.ts` L4-6 の
+/// setFailed で step 失敗になる。なお @actions/artifact 6.3.1 の `uploadArtifact` は同名をクライアント側で
+/// 退避せず `CreateArtifact` を呼ぶだけ（`originals-2026-12-04-round4/artifact631/ul.js` L53-69）で、
+/// バックエンドが同名を ok:false にする箇所そのものは原本で取れていない。よって「同名既存は失敗する」は
+/// 公式の宣言側の根拠であることを診断と期待表に書く。
+#[derive(Debug, Clone)]
+enum MergeBlocker {
+    /// dir と file が逆になる祖先・子孫の名前が同時に現れる（`a` と `a/b.txt`）。同じ名前を
+    /// directory と file で同時に置くことはできないので、そのままでは再保存できない。
+    Collision(String),
+    /// 展開後の file が 0 件と確定する。公式は `uploadArtifact` 内で FilesNotFoundError
+    /// （`originals-2026-12-04-round4/artifact631/ul.js` L42-48 の
+    /// `getUploadZipSpecification(...).length === 0`）。
+    NoFiles,
+    /// 候補の中身を列挙できず、衝突も file 件数も決められない。成否は unknown のまま残す。
+    Unverifiable(String),
+    /// 同じ regular file 名が2つの候補から同じ宛先へ届く（`part-x/a` と `part-y/a`）。
+    /// 公式は `Extract._processEntry`（`dist/merge/index.js` L68899-68941）で既存 regular file へ
+    /// `fs.createWriteStream(destPath)` を開くので、これは上書きであり、dir と file が逆になる
+    /// 名前とは違い必ず失敗する条件にはならない。勝者と内容は並列完了順で決まるため case 順では
+    /// 決められず、成否は unknown のまま残す（必須失敗にもしない）。
+    Overwrite(String),
+}
+
+impl MergeBlocker {
+    /// 診断 code。衝突・0件・列挙不能・同名上書きを分ける（未対応を衝突として数えない）。
+    fn code(&self) -> &'static str {
+        match self {
+            Self::Collision(_) => "artifact-collection-merge-collision",
+            Self::NoFiles => "artifact-collection-merge-no-files",
+            Self::Unverifiable(_) => "artifact-collection-merge-unverifiable",
+            Self::Overwrite(_) => "artifact-collection-merge-overwrite-unknown",
+        }
+    }
+
+    /// 診断本文。
+    fn message(&self) -> String {
+        match self {
+            Self::Collision(reason) | Self::Unverifiable(reason) | Self::Overwrite(reason) => {
+                reason.clone()
+            }
+            Self::NoFiles => {
+                "候補から展開される file が 0 件と確定する。公式は listArtifacts の候補 \
+                               0 件（merge-artifacts.ts L34-36）とは別に、uploadArtifact 内で \
+                               getUploadZipSpecification(...).length === 0 を FilesNotFoundError にする \
+                               （artifact631/ul.js L42-48）ため step 失敗になる"
+                    .to_owned()
+            }
+        }
+    }
+
+    /// 同じ候補組に複数当てはまるとき、より強い理由を1件として残すための順位。
+    /// 成否を決める FALSE（Collision・NoFiles）が Unknown 系より強い。
+    fn rank(&self) -> u8 {
+        match self {
+            Self::Collision(_) => 4,
+            Self::NoFiles => 3,
+            Self::Unverifiable(_) => 2,
+            Self::Overwrite(_) => 1,
+        }
+    }
+}
+
+/// 合成の障害を1件に絞る。後から現れたより強い理由で上書きするので、候補の登録順で
+/// 診断 code が変わらない（同じ入力に対し決定的）。
+fn raise_blocker(target: &mut Option<MergeBlocker>, next: MergeBlocker) {
+    if target
+        .as_ref()
+        .is_none_or(|current| next.rank() > current.rank())
+    {
+        *target = Some(next);
+    }
+}
+
+/// download の `merge-multiple: true` で候補を `path` 直下へ重ねたときの重なり方。
+/// 効果（配置）を出すか成否を決めるかは MergeBlocker 側と方針を揃え、診断 code を分ける。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DownloadMergeBlocker {
+    /// dir と file が逆になる祖先・子孫。
+    DirectoryToFile,
+    /// 同じ regular file 名が2候補から届く（公式は上書きし、勝者は並列完了順）。
+    SameNameOverwrite,
+    /// 候補の内容が未知 region 由来で、重ならないことを証明できない。
+    UnknownContents,
+}
+
+impl DownloadMergeBlocker {
+    /// 診断 code。同名上書きと dir/file 反転と列挙不能を分ける。
+    fn code(&self) -> &'static str {
+        match self {
+            Self::DirectoryToFile => "artifact-collection-merge-collision",
+            Self::SameNameOverwrite => "artifact-collection-merge-overwrite-unknown",
+            Self::UnknownContents => "artifact-collection-merge-unverifiable",
+        }
+    }
+
+    /// 診断本文の理由部分。
+    fn reason(&self, relative: &str, first: &str, second: &str) -> String {
+        match self {
+            Self::DirectoryToFile => format!(
+                "既知の member {relative} が同じ宛先、または dir と file が逆になる祖先・子孫として重なる"
+            ),
+            Self::SameNameOverwrite => format!(
+                "既知の member {relative} が候補 {first} と {second} で同じ regular file 名に重なる。\
+                 公式は unzip-stream の Extract._processEntry（dist/merge/index.js L68899-68941）で\
+                 既存 regular file へ fs.createWriteStream を開くのでこれは上書きであり、\
+                 dir と file が逆になる名前とは違い必ず失敗する条件にはならない。\
+                 勝者と内容は並列完了順で決まるため SMV の case 順（候補の登録順）を勝者にしない"
+            ),
+            Self::UnknownContents => format!(
+                "{first} の内容は未知 region 由来の member を含むため、{second} と同じ宛先に重ならないことを証明できない"
+            ),
+        }
+    }
+}
+
+/// `prepare_merge_members` が決めた合成 object の中身。SMV 記号名を持つので map には出さない。
+#[derive(Debug, Clone)]
+struct MergePlan {
+    /// 候補 object の id（宣言順）。
+    candidates: Vec<String>,
+    /// 候補のうち同じ artifact 名を2件以上含む名前（`latest: true` でどれが残るか決まらない）。
+    ambiguous_names: Vec<String>,
+    /// 合成 member と、その由来となる候補 member の記号。
+    members: Vec<MergeMember>,
+    /// 合成物をそのまま再保存できない理由。
+    blocker: Option<MergeBlocker>,
+    /// 「合成物をそのまま再保存できる」条件式。step 成否と object・member・artifact-id・削除の
+    /// 効果へ同じ式を渡す。列挙不能は両値を取り得る自由入力で、成否を決めない。
+    reusability: String,
+}
+/// 合成 object の member 1件が、どの候補 member を書き写すかを結ぶ対応。
+#[derive(Debug, Clone)]
+struct MergeMember {
+    /// 合成 member の presence 記号（`{object}_member_{相対パス}_present`）。
+    presence: String,
+    /// 合成 member の由来記号（`MemberSnapshot::origin`。presence 名から規則で作れるとは限らない
+    /// ので対応表として持つ）。
+    origin: String,
+    /// 由来となる候補 object の id。
+    source_object: String,
+    /// 由来となる候補 member の presence 記号（内容・digest snapshot もこの名前付き）。
+    source_presence: String,
+    /// 由来となる候補 member の由来記号。
+    source_origin: String,
 }
 fn is_false(value: &bool) -> bool {
     !*value
 }
+/// 2つの member 名が一時展開先でどう重なるか。同じ regular file 名は上書き、dir と file が
+/// 逆になる祖先・子孫は同時に置けない。`a` と `ab/b.txt` は重ならない（成分単位で比べる）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MemberOverlap {
+    /// 同じ名前。両方 regular file なので公式は上書きする（勝者は並列完了順）。
+    SameName,
+    /// 一方が他方の祖先で、dir と file が逆になる。同時に置けない。
+    DirectoryToFile,
+}
+
+/// `artifact_path::is_within` は `/` を成分境界に取る（`a` と `ab/b.txt` は別物）ため、相対
+/// member 名でも祖先判定に使える。同名は上の等値で先にさばく（is_within は自分自身に true）。
+fn member_overlap(left: &str, right: &str) -> Option<MemberOverlap> {
+    if left == right {
+        return Some(MemberOverlap::SameName);
+    }
+    if artifact_path::is_within(left, right) || artifact_path::is_within(right, left) {
+        return Some(MemberOverlap::DirectoryToFile);
+    }
+    None
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct MemberSnapshot {
     pub object: String,
@@ -173,6 +365,9 @@ struct Compiler {
     /// 初期 remote Cache 在庫 object の scope 式（object id → DEFINE 名）。
     /// 宣言 object は所属 run の scope を直接使うので、ここには初期在庫だけが入る。
     initial_scopes: BTreeMap<String, String>,
+    /// `actions/upload-artifact/merge` の合成 object が使う候補・member 由来・配置可否
+    /// （object id → 計画）。`prepare_merge_members` が埋め、効果側はここで決まった物だけ配線する。
+    merge_plans: BTreeMap<String, MergePlan>,
     /// 検査済みの初期 remote Cache 在庫（入力順）。空ならこの module 一式は何もしない。
     inventory: Vec<inventory::ResolvedInventory>,
     /// Cache version 同値性の有限 domain 宣言。初期在庫の version 記号も同じ集合を使う。
@@ -212,10 +407,13 @@ fn ids_upload_owners(input: &ModelInput, j: usize, s: usize, steps: &[String]) -
                 .position(|step| step.explicit_id && step.id.eq_ignore_ascii_case(id))
         })
         .filter(|owner| {
-            input.jobs[j].steps[*owner]
-                .operations
-                .iter()
-                .any(|op| matches!(op, Operation::Upload { .. }))
+            // merge サブAction も `artifact-id` 出力を持つ（src/shared/upload-artifact.ts が共通）。
+            input.jobs[j].steps[*owner].operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::Upload { .. } | Operation::MergeArtifacts { .. }
+                )
+            })
         })
         .collect();
     // 参照の記述順と重複回数は公式の取得結果を決めない（一覧側を1回しか通らない）ので、
@@ -337,6 +535,7 @@ fn compile_internal(
         content_changes: BTreeMap::new(),
         initial_scopes: BTreeMap::new(),
         inventory: vec![],
+        merge_plans: BTreeMap::new(),
         version_domain: String::new(),
         key_states: BTreeMap::new(),
         ids_referenced_uploads,
@@ -1084,6 +1283,27 @@ impl Compiler {
                         Operation::Download { path, .. } => {
                             self.file(j, path);
                         }
+                        Operation::MergeArtifacts {
+                            name,
+                            pattern,
+                            separate_directories,
+                            delete_merged,
+                            include_hidden_files,
+                        } => {
+                            // 合成物は公式が一時 dir（`mkdtemp('merge-artifact')`）で作り、workspace の
+                            // file 状態は経由しない（merge-artifacts.ts L21・L89-95）。よって検索 root に
+                            // 相当する file を宣言せず、object だけ宣言する。member 在庫は候補が揃った後の
+                            // `prepare_merge_members` が決める。`path` は合成 member の名前付けにしか
+                            // 使わない既定値（workspace のいかなる path の前にもなり得ない目印）。
+                            self.object(j, s, name, MERGE_TMP_MARKER, &[], false, None, false);
+                            let last = self.objects.last_mut().expect("直前に object を宣言した");
+                            last.merge = Some(MergeSpec {
+                                pattern: pattern.clone(),
+                                separate_directories: *separate_directories,
+                                delete_merged: *delete_merged,
+                                include_hidden_files: *include_hidden_files,
+                            });
+                        }
                         Operation::Cache {
                             key,
                             path,
@@ -1235,6 +1455,7 @@ impl Compiler {
             );
         }
         self.prepare_members();
+        self.prepare_merge_members();
         self.register_saturation_reps()?;
         self.prepare_contents();
         // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．
@@ -1317,6 +1538,7 @@ impl Compiler {
             saturation_rep: false,
             initial: false,
             inventory_id: None,
+            merge: None,
         });
     }
     /// epoch 宣言域の上限: Cache save 操作を宣言する step 数に、初期 remote Cache 在庫の数を足す。
@@ -2675,11 +2897,21 @@ impl Compiler {
         let index = self.objects.iter().position(|o| o.id == obj.id).unwrap() + 1;
         // 選択・保存物の存在・呼出し元の認証等が同時に成立した場合だけ復元する．
         let effect = and([guard, obj.id.clone(), format!("{selected} = {index}")]);
-        self.restore_at(j, path, obj, effect);
+        self.restore_at(j, path, obj, effect, true);
     }
     /// 既に選ぶべき object が決まっている復元の共通処理（effect は呼び出し側が作る）．
     /// 候補集合の取得では choice を足さず，一致した object を同時に復元する．
-    fn restore_at(&mut self, j: usize, path: &str, obj: &SharedObject, effect: String) {
+    /// `region` は復元 directory 自体（`path` そのものの追跡file）を更新するか。
+    /// merge-multiple: true は全候補が同じ directory を作るため、region は
+    /// [`Self::restore_merged_region`] で1回だけ更新する（候補の登録順で後勝ちを作らない）。
+    fn restore_at(
+        &mut self,
+        j: usize,
+        path: &str,
+        obj: &SharedObject,
+        effect: String,
+        region: bool,
+    ) {
         // 初期 remote Cache 在庫は、入力が示した archive 配置（`obj.path`）を配置基準として一貫して
         // 使う。restore 側 path が在庫の配置と違っても、member を consumer 側 root へ移して復元する
         // 根拠はない（I5）。かといって取得を受理したときに内容・存在・shared・untrusted まで消すと、
@@ -2689,6 +2921,11 @@ impl Compiler {
         let layout = if obj.initial { obj.path.as_str() } else { path };
         // 復元領域に属する追跡fileごとに，member存在とobject由来を同じguardで更新する．
         for (p, n) in self.files_under(j, layout) {
+            if !region && p == layout {
+                // merge-multiple: true の候補は同じ directory 展开なので、region は
+                // restore_merged_region で全候補分から1回だけ更新する。
+                continue;
+            }
             let (present, origin) = self.member_value(&obj.id, layout, &p, obj.cache);
             let member_effect = and([effect.clone(), present.clone()]);
             self.restore_contents(&obj.id, layout, &p, &n, &member_effect);
@@ -2706,6 +2943,160 @@ impl Compiler {
             "privileged_untrusted_download",
             and([untrusted, self.privilege(j, "any-write")]),
         );
+    }
+    /// merge step が宣言した合成 object と、`prepare_merge_members` が決めた計画。
+    fn merge_plan_for(&self, j: usize, s: usize) -> Option<(SharedObject, MergePlan)> {
+        let obj = self
+            .objects
+            .iter()
+            .find(|obj| obj.merge.is_some() && obj.job == Some(j) && obj.step == Some(s))?;
+        let plan = self.merge_plans.get(&obj.id)?.clone();
+        Some((obj.clone(), plan))
+    }
+    /// merge-multiple: true で全候補が同じ destination を展開するときの region 更新。
+    /// 候補ごとに [`Self::restore_at`] を呼ぶと `path` 自身の symbol へ後勝ちの式が並ぶので、
+    /// 存在・shared・untrusted を全候補分から1回の更新にまとめる（信頼側が後着で
+    /// untrusted が false へ落ちることを防ぎ、勝者も作らない）。
+    fn restore_merged_region(
+        &mut self,
+        j: usize,
+        destination: &str,
+        items: &[(String, &SharedObject)],
+    ) {
+        if items.is_empty() {
+            return;
+        }
+        let Some((_, symbol)) = self
+            .files_under(j, destination)
+            .into_iter()
+            .find(|(p, _)| p == destination)
+        else {
+            // destination 自体を追跡fileとして持たない（region を読む箇所が無い）ときは更新しない。
+            return;
+        };
+        let presence = or(items
+            .iter()
+            .map(|(guard, obj)| and([guard.clone(), obj.id.clone()])));
+        let origin = or(items
+            .iter()
+            .map(|(guard, obj)| and([guard.clone(), format!("{}_untrusted", obj.id)])));
+        self.ts.update(&symbol, presence.clone(), presence.clone());
+        self.ts.update(
+            &format!("{symbol}_shared"),
+            presence.clone(),
+            presence.clone(),
+        );
+        self.ts
+            .update(&format!("{symbol}_untrusted"), presence, origin);
+    }
+    /// merge-multiple: true の候補群で、`path` 直下配置を建模してよいかを判定する。
+    /// 塞がる場合は (重なる相対パス, 候補名, 候補名, 重なり方) を返す
+    /// （`UnknownContents` のとき、相対パスは空で「内容を決めきれない」ことを表す）。
+    ///
+    /// 公式は別名の artifact でも同じ member 名なら同じ file へ重ねる（download-artifact.ts
+    /// L189-195）ので、merge-multiple: false の「名前別 dir で非衝突」の論証は使えない。
+    /// よって、候補が1件（重ねる相手自体が無い）、または全候補の内容が既知 file から決まり
+    /// （`source_file` の在る member のみ）かつその member 名が候補同士で交わらない、
+    /// と証明できたときだけ配置を出す。
+    ///
+    /// `source_file` の無い member は未知 region が保存時に選ぶ自由候補
+    /// （`snapshots.rs` の unknown_region 分岐）で、列挙された名前以外も含み得る。
+    /// 読み step に名指しされない file は列挙に現れないので、「重ならない」の証明材料にはならない。
+    fn merge_blocker(
+        &self,
+        candidates: &[(usize, SharedObject, Option<String>)],
+    ) -> Option<(String, String, String, DownloadMergeBlocker)> {
+        let known = |obj: &SharedObject| -> BTreeSet<String> {
+            self.members
+                .iter()
+                .filter(|member| {
+                    member.object == obj.id && !member.initial && member.source_file.is_some()
+                })
+                .map(|member| member.relative_path.clone())
+                .collect()
+        };
+        let has_free_member = |obj: &SharedObject| {
+            self.members.iter().any(|member| {
+                member.object == obj.id && !member.initial && member.source_file.is_none()
+            })
+        };
+        // 1件は重ねる相手自体が無い（公式も `artifacts.length === 1` で resolvedPath を選ぶ）。
+        if candidates.len() < 2 {
+            return None;
+        }
+        // dir と file が逆になる衝突（同時に置けない）を、同名 regular file の上書きより先に立てる。
+        let mut overwrite: Option<(String, String, String)> = None;
+        for (i, (_, first, _)) in candidates.iter().enumerate() {
+            for (_, second, _) in candidates.iter().skip(i + 1) {
+                let (left, right) = (known(first), known(second));
+                // `a` と `a/b.txt` は同時に展開できない。`ab` は `a` の子ではない。
+                // 同じ名前の regular file 同士は上書きなので別の code に立てる。
+                let mut same_name: Option<(String, String)> = None;
+                let overlap = left
+                    .iter()
+                    .filter_map(|name| {
+                        right
+                            .iter()
+                            .find_map(|other| match member_overlap(name, other) {
+                                Some(MemberOverlap::DirectoryToFile) => {
+                                    Some((name.clone(), other.clone()))
+                                }
+                                Some(MemberOverlap::SameName) => {
+                                    if same_name.is_none() {
+                                        same_name = Some((name.clone(), other.clone()));
+                                    }
+                                    None
+                                }
+                                None => None,
+                            })
+                    })
+                    .min();
+                if let Some((left_name, right_name)) = overlap {
+                    // 診断は両方の member 名を挙げる。短い方だけだと `a` と `a/b.txt` の関係を
+                    // 追跡できない。
+                    let relative = if left_name == right_name {
+                        left_name
+                    } else {
+                        format!("{left_name} と {right_name}")
+                    };
+                    return Some((
+                        relative,
+                        first.name.clone(),
+                        second.name.clone(),
+                        DownloadMergeBlocker::DirectoryToFile,
+                    ));
+                }
+                if let Some((left_name, right_name)) = same_name {
+                    overwrite.get_or_insert((
+                        format!("{left_name} と {right_name}"),
+                        first.name.clone(),
+                        second.name.clone(),
+                    ));
+                }
+            }
+        }
+        if let Some((relative, first, second)) = overwrite {
+            return Some((
+                relative,
+                first,
+                second,
+                DownloadMergeBlocker::SameNameOverwrite,
+            ));
+        }
+        // 既知名が交わらなくても、内容を決めきれない候補が1件でもあれば「重ならない」を
+        // 証明できない（相手候補が持つ file を同じ名前で含み得る）。
+        for (i, (_, blocked, _)) in candidates.iter().enumerate() {
+            if has_free_member(blocked) {
+                let other = candidates[(i + 1) % candidates.len()].1.name.clone();
+                return Some((
+                    String::new(),
+                    blocked.name.clone(),
+                    other,
+                    DownloadMergeBlocker::UnknownContents,
+                ));
+            }
+        }
+        None
     }
     fn scope(&self, r: usize) -> String {
         format!(
@@ -2906,6 +3297,102 @@ impl Compiler {
                     self.ts.update(&issued, or(issued_guards), "TRUE".into());
                 }
             }
+            Operation::MergeArtifacts { delete_merged, .. } => {
+                let Some((object, plan)) = self.merge_plan_for(j, s) else {
+                    return;
+                };
+                let source = self.input.jobs[j].steps[s].source.clone();
+                if let Some(blocker) = &plan.blocker {
+                    let tail = match blocker {
+                        MergeBlocker::Collision(_) => {
+                            "公式は候補を1つの一時 dir へ展開してから1度だけ upsert する（merge-artifacts.ts L38-75）ので、並列完了順の勝者を作らず合成物を再保存しない。合成 object・member・artifact-id・delete-merged の削除は出さない"
+                                .to_owned()
+                        }
+                        MergeBlocker::NoFiles => {
+                            "よって合成 object・member・artifact-id・delete-merged の削除は出さない"
+                                .to_owned()
+                        }
+                        MergeBlocker::Unverifiable(_) => {
+                            "公式は同じ宛先へ重ねる順番を並列完了順で決める（merge-artifacts.ts L43-54 は downloadPromises を全件作って chunk ごとに await）ため、SMV の case 順（候補の登録順）を勝者にしない。合成 object の member も、後続の取得で復元される file も主張しない"
+                                .to_owned()
+                        }
+                        MergeBlocker::Overwrite(_) => {
+                            "よって合成成功経路を消さない（同名 file 上書きを必須失敗にしない）。成否は \
+                             merge_reusable の自由入力で決めないまま残し、合成 object・artifact-id・\
+                             delete-merged の削除はその条件が成立するとだけ結ぶ。勝者を候補の登録順で\
+                             決めることになるため、合成 member の宣言と内容は主張しない"
+                                .to_owned()
+                        }
+                    };
+                    self.input.diagnostic(
+                        blocker.code(),
+                        &source,
+                        &format!("{}。{}", blocker.message(), tail),
+                    );
+                }
+                // 合成物が出来るのは、実際に存在する候補が1件以上あり、且つ展開した中身をそのまま
+                // 再保存できるときの成功だけ。宛先衝突・file 0 件・同名既存 Artifact は success 側で
+                // 既に FALSE になるので、created も member 効果も artifact-id も削除も同時に止まる。
+                let created = and([success.into(), or(plan.candidates.iter().cloned())]);
+                // delete-merged: true は再保存の成功後に候補を artifact 名単位で削除する
+                // （merge-artifacts.ts L70-75 → L81-87）。合成先名が候補名と同じ場合は upsert が
+                // 先に失敗して step 全体が失敗するので、削除自体が走らない（success が FALSE）。
+                if *delete_merged {
+                    for id in &plan.candidates {
+                        self.ts.update(id, success.into(), "FALSE".into());
+                    }
+                }
+                self.ts.update(&object.id, created.clone(), "TRUE".into());
+                // 候補の実体をそのまま再アップロードするので、object の由来も候補 member の由来を継ぐ。
+                // member 在庫を決められない（Unverifiable）ときは member 粒度の主張が出来ないので、
+                // object 粒度の由来だけを立てる。このときは候補が揃って成功するケースが残るので、
+                // delete-merged の削除も効果として立ててよい（衝突・0件は success が FALSE）。
+                let origin = if plan.members.is_empty() {
+                    or(plan
+                        .candidates
+                        .iter()
+                        .map(|id| and([id.clone(), format!("{id}_untrusted")])))
+                } else {
+                    or(plan.members.iter().map(|member| {
+                        and([member.source_object.clone(), member.source_origin.clone()])
+                    }))
+                };
+                self.ts
+                    .update(&format!("{}_untrusted", object.id), created.clone(), origin);
+                for member in &plan.members {
+                    let guard = and([
+                        success.into(),
+                        member.source_object.clone(),
+                        member.source_presence.clone(),
+                    ]);
+                    self.ts
+                        .update(&member.presence, guard.clone(), "TRUE".into());
+                    self.ts
+                        .update(&member.origin, guard.clone(), member.source_origin.clone());
+                    // 内容は候補 member の保存時 snapshot を書き写す（workspace の file は経由しない）。
+                    if self.track_contents {
+                        self.ts.update(
+                            &format!("{}_content", member.presence),
+                            guard.clone(),
+                            format!("{}_content", member.source_presence),
+                        );
+                        if self.track_digests {
+                            self.ts.update(
+                                &format!("{}_digest", member.presence),
+                                guard.clone(),
+                                format!("{}_digest", member.source_presence),
+                            );
+                        }
+                    }
+                }
+                if self.ids_referenced_uploads.contains(&(j, s)) {
+                    // 合成も共通の uploadArtifact を通るので、artifact-id は uploadArtifact が返った後だけ
+                    // に設定される（src/shared/upload-artifact.ts L11-21 の setOutput）。
+                    let issued = format!("artifact_id_issued_j{j}_s{s}");
+                    self.ts.boolean(&issued, false, &source);
+                    self.ts.update(&issued, created, "TRUE".into());
+                }
+            }
             Operation::Download {
                 name,
                 path,
@@ -2914,6 +3401,7 @@ impl Compiler {
                 source_run,
                 digest_mismatch,
                 collection,
+                merge_multiple,
             } => {
                 let r = self.input.jobs[j].run;
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
@@ -2957,8 +3445,8 @@ impl Compiler {
                     }
                     // 候補集合の取得: 一致して存在する物をすべて復元する（どれか1つを選ばせない）．
                     // 公式は5件ずつ Promise.all で並列取得するので完了順は決まらないが、
-                    // listArtifacts({latest: true}) が id 降並べ＋name 別1件で同名を落とすため、
-                    // 1回の取得で同じ宛先へ同名 member を2件届ける経路がそもそも存在しない
+                    // merge-multiple: false は listArtifacts({latest: true}) が id 降並べ＋name 別1件で
+                    // 同名を落とすため、1回の取得で同じ宛先へ同名 member を2件届ける経路がそもそも存在しない
                     // （@actions/artifact@6.3.1 lib/internal/find/list-artifacts.js の filterLatest）．
                     // よって候補の登録順は file 状態を決めず、choice を足さないこの encoding で足りる．
                     Some(selector) => {
@@ -2973,33 +3461,74 @@ impl Compiler {
                                     .chain(selection.clone()))
                             })
                             .collect::<Vec<String>>();
-                        // 配置を決める個数は object の存在・取得元 run・selector guard から導く
-                        // （候補配列の長さではない）。2件以上が同時に復元されるときだけ，
-                        // 既定 merge-multiple: false の公式規則で path/<artifact名>/ へ分ける．
-                        let mut pairs = Vec::new();
-                        for i in 0..candidates.len() {
-                            for k in i + 1..candidates.len() {
-                                pairs.push(and([guards[i].clone(), guards[k].clone()]));
+                        if *merge_multiple {
+                            // merge-multiple: true は候補をすべて `path` 直下へ展開する
+                            // （download-artifact.ts L189-195）。別名の artifact でも同一相対パスなら
+                            // 同じ file に重なり、downloadPromises は全件を先に作って chunk ごとに
+                            // await するので後着は完了順で決まる（download-artifact.ts L185-205、
+                            // @actions/artifact 6.3.1 dl.js L125-131 は await 内で unzip 展開）。
+                            // よって false 向けの「名前別 dir で非衝突」の根拠は使えない。
+                            if let Some((relative, first, second, kind)) =
+                                self.merge_blocker(&candidates)
+                            {
+                                let step_source = self.input.jobs[j].steps[s].source.clone();
+                                let reason = kind.reason(&relative, &first, &second);
+                                self.input.diagnostic(
+                                    kind.code(),
+                                    &step_source,
+                                    &format!(
+                                        "merge-multiple: true で候補 {first} と {second} は {reason}。公式は downloadPromises を全件先に作り chunk ごとに await するので後着は並列完了順で決まる（download-artifact.ts L185-205）ため、SMV の case 順（候補の登録順）を勝者にしない。復元効果は出さず、復元済み file の残存も主張しない"
+                                    ),
+                                );
+                            } else {
+                                let items = candidates
+                                    .iter()
+                                    .enumerate()
+                                    .map(|(i, (_, obj, _))| (guards[i].clone(), obj))
+                                    .collect::<Vec<(String, &SharedObject)>>();
+                                for (guard, obj) in &items {
+                                    // 配置は件数で分けず常に path 直下（公式の path 式）。
+                                    // region は下の restore_merged_region でまとめて更新する。
+                                    self.restore_at(j, path, obj, guard.clone(), false);
+                                }
+                                self.restore_merged_region(j, path, &items);
                             }
-                        }
-                        let multiple = or(pairs);
-                        for i in 0..candidates.len() {
-                            let obj = &candidates[i].1;
-                            let guard = guards[i].clone();
-                            let others = or((0..candidates.len())
-                                .filter(|k| *k != i)
-                                .map(|k| guards[k].clone()));
-                            // 結果1件は path 直下（単一 name 取得と同じ配置）．
-                            self.restore_at(j, path, obj, and([guard.clone(), not(&others)]));
-                            // 2件以上のときは名前別 subdir だけを重ねる（1件のときは成立しない）．
-                            if candidates.len() > 1 {
-                                let destination = artifact_path::join(path, &obj.name);
+                        } else {
+                            // 配置を決める個数は object の存在・取得元 run・selector guard から導く
+                            // （候補配列の長さではない）。2件以上が同時に復元されるときだけ，
+                            // 既定 merge-multiple: false の公式規則で path/<artifact名>/ へ分ける．
+                            let mut pairs = Vec::new();
+                            for i in 0..candidates.len() {
+                                for k in i + 1..candidates.len() {
+                                    pairs.push(and([guards[i].clone(), guards[k].clone()]));
+                                }
+                            }
+                            let multiple = or(pairs);
+                            for i in 0..candidates.len() {
+                                let obj = &candidates[i].1;
+                                let guard = guards[i].clone();
+                                let others = or((0..candidates.len())
+                                    .filter(|k| *k != i)
+                                    .map(|k| guards[k].clone()));
+                                // 結果1件は path 直下（単一 name 取得と同じ配置）．
                                 self.restore_at(
                                     j,
-                                    &destination,
+                                    path,
                                     obj,
-                                    and([guard, multiple.clone()]),
+                                    and([guard.clone(), not(&others)]),
+                                    true,
                                 );
+                                // 2件以上のときは名前別 subdir だけを重ねる（1件のときは成立しない）．
+                                if candidates.len() > 1 {
+                                    let destination = artifact_path::join(path, &obj.name);
+                                    self.restore_at(
+                                        j,
+                                        &destination,
+                                        obj,
+                                        and([guard, multiple.clone()]),
+                                        true,
+                                    );
+                                }
                             }
                         }
                     }
@@ -3654,6 +4183,51 @@ impl Compiler {
                                 })
                                 .collect();
                             success_condition.push(selector_guard(choices));
+                        }
+                        Operation::MergeArtifacts { .. } => {
+                            // 公式は pattern に一致する Artifact が 0 件なら throw して step 失敗
+                            // （merge-artifacts.ts L34-36 → merge/index.ts L4-6 の setFailed）。
+                            // download-artifact の候補 0 件（warning で成功）とは逆なので、候補の存在を
+                            // step 成否そのものへ繋ぐ。候補が条件付き保存で実行時に居なくなるときも、
+                            // 同じ guard が失敗を作る（候选 0 件を成功として建模しない）。
+                            let plan = self.merge_plan_for(j, s);
+                            let candidates = match &plan {
+                                Some((_, plan)) if !plan.candidates.is_empty() => {
+                                    or(plan.candidates.iter().cloned())
+                                }
+                                // pattern に当たり得る object が無いときは常に失敗する。
+                                _ => "FALSE".into(),
+                            };
+                            success_condition.push(candidates);
+                            // 候補が1件あっても、展開した中身をそのまま再保存できるとは限らない。
+                            // 宛先衝突（同一宛先・dir/file 反転）と file 0 件は公式の失敗、
+                            // 候補内容を列挙できないときは成否未決定（自由入力）とする。
+                            if let Some((_, plan)) = &plan {
+                                if !plan.reusability.is_empty() {
+                                    success_condition.push(plan.reusability.clone());
+                                }
+                            }
+                            // merge の再アップロードは options を立てないので overwrite を渡せず（merge/action.yml
+                            // に入力がない）、公式の upload-artifact は overwrite 既定 false で「同名 Artifact が
+                            // 既にあれば失敗する」（README.md L100-104）。@actions/artifact 6.3.1 の側には同名の
+                            // クライアントチェックは無く（artifact631/ul.js L53-69 は CreateArtifact を呼ぶだけ）、
+                            // 同名拒否は backend の CreateArtifact 応答側なので原本では追えていない。よって同名
+                            // 既存の再保存は失敗経路に乗せる。候補の削除は再保存の成功後
+                            // （merge-artifacts.ts L81-87）なので、候補自身や前 step の同名 object はこの時点で
+                            // 消えていない。
+                            if let Some((object, _)) = &plan {
+                                let duplicates = or(self
+                                    .objects
+                                    .iter()
+                                    .filter(|o| {
+                                        !o.cache
+                                            && o.name == object.name
+                                            && self.object_run(o) == Some(r)
+                                            && o.id != object.id
+                                    })
+                                    .map(|o| o.id.clone()));
+                                success_condition.push(not(&duplicates));
+                            }
                         }
                         Operation::Read { path } | Operation::Copy { from: path, .. } => {
                             success_condition.push(self.file(j, path));

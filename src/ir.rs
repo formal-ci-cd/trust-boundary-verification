@@ -82,6 +82,23 @@ pub enum Operation {
         if_no_files_found: String,
         overwrite: bool,
     },
+    /// `actions/upload-artifact/merge`（v7.0.2 の merge サブAction）。公式は pattern に一致する
+    /// Artifact を一時目录へ展開し、そのまま1つの Artifact に再保存する
+    /// （`src/merge/merge-artifacts.ts` L21-75）。一時 dir は workspace の追跡対象ではない
+    /// （`merge-artifacts.ts` L21・L89-95）ので、合成物が file 状態として現れることはない。
+    MergeArtifacts {
+        /// 合成後の Artifact 名（`name:`。既定は `merged-artifacts`）。
+        name: String,
+        /// 候補の artifact 名を選ぶ glob（`pattern:`。既定は `*`）。
+        pattern: String,
+        /// `separate-directories: true` は候補を `tmpDir/<artifact名>/` へ分ける。
+        /// false は全候補を `tmpDir` 直下へ展開するので、候補同士が同じ member 相対パスに重なり得る。
+        separate_directories: bool,
+        /// `delete-merged: true` は再保存後に候補を name 単位で削除する。
+        delete_merged: bool,
+        /// `include-hidden-files`。false は dot 成分を持つ member を合成物に含めない。
+        include_hidden_files: bool,
+    },
     Download {
         /// 候補Artifactのname selector．
         name: String,
@@ -99,6 +116,13 @@ pub enum Operation {
         /// Some のときだけ pattern または全件の集合選択になる．省略時の map は変えない．
         #[serde(skip_serializing_if = "Option::is_none")]
         collection: Option<ArtifactCollection>,
+        /// `merge-multiple: true`。公式は候補をすべて `path` 直下へ展開する
+        /// （`download-artifact.ts` L189-195 の path 式）。false は 2件以上のときだけ
+        /// `path/<artifact名>/` を作る。既定 false なので map には出さない（既存 map を変えない）。
+        /// 単一 name 取得（`collection: None`）は公式も true/false 共通で `path` 直下なので、
+        /// この旗は候補集合取得の意味を持つ `Some` のときだけ効く。
+        #[serde(skip_serializing_if = "is_false")]
+        merge_multiple: bool,
     },
     Cache {
         /// setup-nodeはprefix hitでもcache-hit=trueを返す．保存抑止のexact判定とは別にする．

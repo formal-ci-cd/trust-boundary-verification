@@ -182,6 +182,7 @@ impl Compiler {
                     saturation_rep: true,
                     initial: false,
                     inventory_id: None,
+                    merge: None,
                 });
                 registered += 1;
             }

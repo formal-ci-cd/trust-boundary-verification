@@ -110,6 +110,10 @@ pub enum Unverifiable {
     Function,
     /// 括弧が閉じない、末尾が `.` や論理演算子で止まるなど式として完結しない
     Incomplete,
+    /// その位置に登録されていない named value（context 名）。`ExpressionParser.CreateTree`
+    /// （`ExpressionParser.cs` L136-147）が構文木を作る時点で `ParseException(UnrecognizedNamedValue)` にする。
+    /// 短絡（`||`）で値に使わない位置に現れても式全体が失敗するので、未対応へ寄せる。
+    NamedValue,
 }
 
 impl Unverifiable {
@@ -127,12 +131,53 @@ impl Unverifiable {
             Unverifiable::Incomplete => {
                 "開いた括弧が閉じない、または末尾が `.`・論理演算子・`,` で止まって式として完結しない"
             }
+            Unverifiable::NamedValue => {
+                "その位置に登録されていない named value（`CreateTree` が `UnrecognizedNamedValue` を投げる。公式docs の Context availability 表と、runner が `ExpressionValues` へ登録する語で判定）"
+            }
         }
     }
 }
 
+/// 式を検査する**位置**。named value の語彙は位置ごとに違うので、共通の一覧で作らない
+/// （公式docs の Context availability 表が行ごとに語彙を規定している）。
+/// 現状この検査を接続しているのは Action 入力（`jobs.<job_id>.steps.with`）だけ。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scope {
+    /// `jobs.<job_id>.steps.with`。公式docs の表は
+    /// `github, needs, strategy, matrix, job, runner, env, vars, secrets, steps, inputs`
+    /// （特殊関数は `hashFiles` のみ）。実行時は `ExecutionContext.cs` L860-910 が
+    /// `secrets`・`runner`・`job`・`env` を登録し、`StepsRunner.cs` L84・L90 が step スコープの
+    /// `steps`・`env` を登録、残りは `message.ContextData`（server 由来）で入る。
+    StepsWith,
+}
+
+impl Scope {
+    /// この位置で引ける named value。表に無い語は `NamedValue` の理由で未対応にする。
+    fn named_values(self) -> &'static [&'static str] {
+        match self {
+            // 公式docs（Contexts reference の Context availability 表）の `jobs.<job_id>.steps.with` 行どおり。
+            // `services` を含まない: runner は `job` の中の `services` としてしか持たない
+            // （`JobContext.cs` の `Services` accessor は `this["services"]` を読む）ため、トップレベルの
+            // `services` はこの位置で引けない。表に無い語を落とすのは過小評価側（安全側）の方針。
+            Scope::StepsWith => &[
+                "github", "needs", "strategy", "matrix", "job", "runner", "env", "vars", "secrets",
+                "steps", "inputs",
+            ],
+        }
+    }
+
+    /// 名前の突合は runner の索引と同じく大小文字を区別しない（`ExpressionParser.cs` L423・L445 の
+    /// `StringComparer.OrdinalIgnoreCase`。simple uppercase のみ。非 ASCII は `IsLegalKeyword` で先に落ちる）。
+    fn knows_named_value(self, name: &str) -> bool {
+        self.named_values()
+            .iter()
+            .any(|known| known.eq_ignore_ascii_case(name))
+    }
+}
+
 /// `${{ … }}` の原文を runner の字句・構文規則で検証できるか。検証できない理由を返す。
-pub fn unverifiable_expression(expr: &str) -> Option<Unverifiable> {
+/// `scope` は検査している位置で、named value の語彙を決める（[`Scope`]）。
+pub fn unverifiable_expression(expr: &str, scope: Scope) -> Option<Unverifiable> {
     /// runner の `TokenKind` のうち、`CreateToken` が合法表を持つもの。
     #[derive(Clone, Copy, PartialEq)]
     enum Kind {
@@ -343,6 +388,11 @@ pub fn unverifiable_expression(expr: &str) -> Option<Unverifiable> {
                 } else if chars.get(skip_ws(j)) == Some(&'(') {
                     last_function = Some(word.clone());
                     Some((Function, j))
+                } else if !scope.knows_named_value(&word) {
+                    // 語彙外の語（`foo` など）は、runner が構文木生成時点で失敗させる
+                    // （`ExpressionParser.cs` L136-147 の `UnrecognizedNamedValue`）。短絡して値に
+                    // 使われない位置でも式全体が落ちるので、受理せず理由付き未対応にする。
+                    return Some(Unverifiable::NamedValue);
                 } else {
                     Some((NamedValue, j))
                 }
@@ -438,8 +488,8 @@ fn is_number_start(c: char) -> bool {
 }
 
 /// 簡略版（理由が必要ない呼び出し側用）。
-pub fn has_unverifiable_expression(expr: &str) -> bool {
-    unverifiable_expression(expr).is_some()
+pub fn has_unverifiable_expression(expr: &str, scope: Scope) -> bool {
+    unverifiable_expression(expr, scope).is_some()
 }
 
 /// `Sdk/ExpressionUtility.cs` L193-259 の `ParseNumber` が数値トークンを受理するか（NaN は拒否）。
@@ -736,12 +786,12 @@ mod tests {
             ("matrix.a.", Unverifiable::Incomplete, "matrix.a.b"),
         ] {
             assert_eq!(
-                unverifiable_expression(expr),
+                unverifiable_expression(expr, Scope::StepsWith),
                 Some(want),
                 "{expr}: 理由が原本の失敗箇所と対応していない"
             );
             assert_eq!(
-                unverifiable_expression(accepted),
+                unverifiable_expression(accepted, Scope::StepsWith),
                 None,
                 "{accepted}: 正しい形まで検証できないとしている"
             );
@@ -828,9 +878,32 @@ mod tests {
             "success()",
             // 11回目指摘4の受理側: Unicode の White_Space（U+2028 LINE SEPARATOR）は空白として扱う
             "matrix.a\u{2028}|| 'x'",
+            // 12回目以降の残件Bの受理側: `jobs.<job_id>.steps.with` の語彙（docs の Context availability 表）。
+            // 実行時の登録は `ExecutionContext.cs` L859-906（`message.ContextData` + `secrets`・`runner`・`job`・
+            // `github`・`env`）と `StepsRunner.cs` L84・L90（step スコープの `steps`・`env`）。
+            // 語彙の突合は `ExpressionParser.cs` L423 の `StringComparer.OrdinalIgnoreCase`。
+            "github.sha",
+            "needs.build.outputs.name",
+            "strategy.matrix.x",
+            "matrix.target",
+            "job.status",
+            "runner.os",
+            "env.MY_VAR",
+            "vars.MY_VAR",
+            "secrets.GITHUB_TOKEN",
+            "steps.put0.outputs.artifact-id",
+            "inputs.release",
+            "Github.Sha",
+            "STEPS.put0.outputs.artifact-id",
+            // named value でない語は語彙を見ない: `.` の右は PropertyName（L158-161）、
+            // `'('` が続くなら Function、single quote 内は literal
+            "matrix.foo.bar",
+            "steps.a.outputs.foo",
+            "format('foo', 1)",
+            "fromJson('{\"foo\": 1}').foo",
         ] {
             assert!(
-                !has_unverifiable_expression(expr),
+                !has_unverifiable_expression(expr, Scope::StepsWith),
                 "runner が語れる式を弾いた: {expr}"
             );
         }
@@ -872,9 +945,27 @@ mod tests {
             // 実際は語の続きとして読み `IsLegalKeyword` に反するので runner も式全体を落とす。
             "matrix.\u{1c}0",
             "contains('a'\u{1c}, 'b')",
+            // 12回目以降の残件Bの拒否側: `jobs.<job_id>.steps.with` の語彙に無い named value。
+            // runner は構文木を作る段階で `ParseException(UnrecognizedNamedValue)`（`ExpressionParser.cs` L132-147）。
+            // 短絡演算子で値に使わない位置でも式全体が失敗するので、`||` の左右どちらでも落とす。
+            "foo",
+            "foo || 'part-a'",
+            "'part-a' || foo",
+            "foo && matrix.target",
+            "!foo",
+            "foo.bar",
+            "mysteps.emit.outputs.name",
+            // `services` は `job` の下位語（`JobContext.cs` の `this["services"]`）で、トップレベルでは引けない
+            "services.web.health",
+            // `true`・`false`・`null`・`NaN`・`Infinity` は `Ordinal` 比較（L163-185）。大文字混在は NamedValue になり登録外
+            "True",
+            "NULL",
+            "NAN",
+            // 語彙外の語が式の一部として混ざても落ちる（`||` の右端）
+            "steps.a.foo || bar",
         ] {
             assert!(
-                has_unverifiable_expression(expr),
+                has_unverifiable_expression(expr, Scope::StepsWith),
                 "runner が語れない並びを受理した: {expr}"
             );
         }

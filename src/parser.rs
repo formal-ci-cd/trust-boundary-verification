@@ -298,7 +298,9 @@ fn unverifiable_action_expression(step: &Value) -> Option<(String, &'static str)
     let map = step.get("with")?.as_object()?;
     for (key, value) in map {
         for expr in expansion::expressions(&text(value)) {
-            if let Some(reason) = expression::unverifiable_expression(&expr) {
+            if let Some(reason) =
+                expression::unverifiable_expression(&expr, expression::Scope::StepsWith)
+            {
                 return Some((key.clone(), reason.reason()));
             }
         }
@@ -400,6 +402,7 @@ fn operation(
     // 共有物の受渡しを追う公式Actionとcheckoutだけを登録し，第三者Actionを同じ契約で代用しない．
     let recognized = [
         "actions/upload-artifact",
+        "actions/upload-artifact/merge",
         "actions/download-artifact",
         "actions/cache",
         "actions/cache/save",
@@ -446,6 +449,21 @@ fn operation(
             "repository",
             "skip-decompress",
             "digest-mismatch",
+            // 配置先だけを変える旗（`download-artifact.ts` L189-195）。効くのは候補集合取得のとき
+            // だけで、単一 name 取得は true/false 共通の path 直下なので、旧版参照でも意味が変わらない。
+            "merge-multiple",
+        ],
+        // merge サブAction の入力は `src/merge/constants.ts` の Inputs と同じ。retention-days と
+        // compression-level は公式でも読まれるが追跡状態を変えないので、既知キーとして受け、
+        // 明示されたときは `artifact-merge-unmodeled-input` を残す。
+        "actions/upload-artifact/merge" => &[
+            "name",
+            "pattern",
+            "separate-directories",
+            "retention-days",
+            "compression-level",
+            "delete-merged",
+            "include-hidden-files",
         ],
         "actions/checkout" => &["ref", "persist-credentials", "fetch-depth"],
         "actions/cache" | "actions/cache/restore" => &[
@@ -460,12 +478,16 @@ fn operation(
     };
     if let Some(map) = with.as_object() {
         for key in map.keys() {
-            let versioned = match key.as_str() {
-                "archive" => Some("archive-input"),
-                "skip-decompress" => Some("skip-decompress-input"),
-                "digest-mismatch" => Some("digest-mismatch-input"),
+            let versioned = match (key.as_str(), name) {
+                ("archive", _) => Some("archive-input"),
+                ("skip-decompress", _) => Some("skip-decompress-input"),
+                ("digest-mismatch", _) => Some("digest-mismatch-input"),
                 // 候補集合の選択（pattern・name 省略・閉じた artifact-ids）は原本確認済みの v8 だけ。
-                "pattern" | "artifact-ids" => Some("artifact-collection"),
+                // merge サブAction の pattern は `merge-artifacts.ts` L26-29 の Minimatch で、
+                // download-artifact の一覧取得とは別実装なのでこの旗対象にしない。
+                ("pattern" | "artifact-ids", "actions/download-artifact") => {
+                    Some("artifact-collection")
+                }
                 _ => None,
             };
             if !known.contains(&key.as_str()) || versioned.is_some_and(|f| !has_feature(f)) {
@@ -588,7 +610,7 @@ fn operation(
     } else {
         workspace_path(&raw_path)
     };
-    if name != "actions/checkout" && path.is_none() {
+    if !matches!(name, "actions/checkout" | "actions/upload-artifact/merge") && path.is_none() {
         if name == "actions/upload-artifact" {
             // どの指定を解決できなかったか を残し，単一 path 規則の診断と混同しない．
             let unresolved = upload_entries
@@ -761,6 +783,99 @@ fn operation(
             }
             vec![Operation::Checkout]
         }
+        "actions/upload-artifact/merge" => {
+            // v7.0.2 の merge サブAction。入力の読み方は `src/merge/input-helper.ts`（name と
+            // pattern は getInput で前后を除く、旗は getBooleanInput）、動作は
+            // `src/merge/merge-artifacts.ts`（候補展開 → 再保存 → 削除）どおりに受ける。
+            let merged_name = official_trim(if with["name"].is_null() {
+                "merged-artifacts"
+            } else {
+                &supplied_name
+            })
+            .to_owned();
+            if merged_name.is_empty() {
+                // getInput(Name, {required: true}) は空で失敗する（公式も artifact を作らない）。
+                input.diagnostic(
+                    "artifact-name-empty",
+                    source,
+                    "解決後の合成先 name が空のため合成物を作らない（公式は required 入力で失敗する）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            if merged_name.contains("${{") {
+                input.diagnostic(
+                    "artifact-merge-name-expression",
+                    source,
+                    "merge の合成先 name の式解決は未移植（静的 name のみ対応）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            let raw_pattern = if with["pattern"].is_null() {
+                "*".to_owned()
+            } else {
+                text(&with["pattern"])
+            };
+            let pattern = official_trim(&raw_pattern).to_owned();
+            if pattern.is_empty() {
+                input.diagnostic(
+                    "artifact-collection-selector",
+                    source,
+                    "pattern が空のため候補を選べない（公式は getInput(Pattern, {required: true}) で失敗する）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            if pattern.contains("${{") {
+                input.diagnostic(
+                    "artifact-collection-selector",
+                    source,
+                    "merge の pattern の動的式解決は未移植（静的 pattern のみ対応）",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            if let Some(reason) = artifact_name::unsupported(&pattern) {
+                input.diagnostic(
+                    "artifact-collection-selector",
+                    source,
+                    &format!("merge の pattern として未確認の Minimatch 表記: {reason}"),
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            for key in [
+                "separate-directories",
+                "delete-merged",
+                "include-hidden-files",
+            ] {
+                // core.getBooleanInput は true/false 以外で TypeError（index.ts が setFailed して step 失敗）。
+                if artifact_boolean(&with[key], false).is_none() {
+                    input.diagnostic(
+                        "artifact-boolean-input",
+                        source,
+                        &format!(
+                            "{key} は true/false のみ受理（公式は getBooleanInput で失敗する）"
+                        ),
+                    );
+                    return vec![Operation::Unsupported { action: reference }];
+                }
+            }
+            for key in ["retention-days", "compression-level"] {
+                if !with[key].is_null() {
+                    input.diagnostic(
+                        "artifact-merge-unmodeled-input",
+                        source,
+                        &format!("{key} は公式が読むが保持期間・圧縮の話で追跡状態を変えない（未建模として残す）"),
+                    );
+                }
+            }
+            vec![Operation::MergeArtifacts {
+                name: merged_name,
+                pattern,
+                separate_directories: artifact_boolean(&with["separate-directories"], false)
+                    == Some(true),
+                delete_merged: artifact_boolean(&with["delete-merged"], false) == Some(true),
+                include_hidden_files: artifact_boolean(&with["include-hidden-files"], false)
+                    == Some(true),
+            }]
+        }
         "actions/upload-artifact" => {
             // 解決後nameが空ならGitHubではupload-artifactがエラーになりartifactは存在しない．
             // 空名を転送語彙に載せず，全件取得downloadとの照合で反例を捏造しない．
@@ -813,16 +928,12 @@ fn operation(
             }]
         }
         "actions/download-artifact" => {
-            // merge-multiple: true は同名衝突の配置が未移植。既定 false（1件は直下・複数件は名前別dir）だけ扱う。
-            match artifact_boolean(&with["merge-multiple"], false) {
-                Some(true) => {
-                    input.diagnostic(
-                        "artifact-collection-merge",
-                        source,
-                        "merge-multiple: true の同名衝突は未移植（次の増分）",
-                    );
-                    return vec![Operation::Unsupported { action: reference }];
-                }
+            // `merge-multiple` は公式では配置先だけを変える（`download-artifact.ts` L189-195）。
+            // true は候補をすべて `path` 直下へ展開するので、候補が同じ相対パスへ届くかどうかが
+            // 配置の決定性を分ける。member 名は compiler 側のデータなので、ここでは意図だけ通し、
+            // 衝突する候補組がある場合の診断（`artifact-collection-merge-collision`）は
+            // `Compiler::merge_collision` で立てる。
+            let merge_multiple = match artifact_boolean(&with["merge-multiple"], false) {
                 // core.getBooleanInput は trim 後も true/false に読めない値で TypeError を投げる
                 // （@actions/core 3.0.1 lib/core.js の getBooleanInput。既定の trim は ECMAScript の
                 // 文字集合なので `"\u0085true"` は "true" にならない）。失敗を false へ丸めない。
@@ -834,8 +945,8 @@ fn operation(
                     );
                     return vec![Operation::Unsupported { action: reference }];
                 }
-                Some(false) => {}
-            }
+                Some(value) => value,
+            };
             // `artifact-ids` は公式では name と排他であり、取得元 run の一覧（latest: true）を
             // server が採番した数値 ID で絞る。数値を object 番号や架空の文字列へ対応させられない
             // ため、受理するのは各 token が `${{ steps.<ID>.outputs.artifact-id }}` の閉じた形で、
@@ -912,14 +1023,17 @@ fn operation(
                 let owner = matched[0];
                 // 対応済み Upload が作る object とは、作成 job と作成 step の添字で結ばれる。
                 // 未登録 Action や Program で同名 output を echo したものは Upload にならない。
+                // merge サブAction も同じ `src/shared/upload-artifact.ts`（L21 の setOutput）で
+                // artifact-id を設定するので、合成 step への参照も同じ object 対応で結べる。
                 // 登録済みの upload 参照11件はすべて major 4 以上（registry 実測）なので、対応済み
                 // Upload は artifact-id 出力を持つという既知契約を使える（upload に失敗したときは
                 // 出力が空になる = action.yml の outputs 説明「Empty if the artifact upload failed」）。
-                if !prior_steps[owner]
-                    .operations
-                    .iter()
-                    .any(|op| matches!(op, Operation::Upload { .. }))
-                {
+                if !prior_steps[owner].operations.iter().any(|op| {
+                    matches!(
+                        op,
+                        Operation::Upload { .. } | Operation::MergeArtifacts { .. }
+                    )
+                }) {
                     unresolved = Some(
                         "artifact-ids の参照先は同じjobの先行する対応済みupload stepでなければならない",
                     );
@@ -1137,6 +1251,7 @@ fn operation(
                 authenticated,
                 digest_mismatch,
                 collection,
+                merge_multiple,
             }]
         }
         _ => {

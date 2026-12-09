@@ -437,6 +437,7 @@ impl Compiler {
                 saturation_rep: false,
                 initial: true,
                 inventory_id: Some(entry.id.clone()),
+                merge: None,
             });
             // path は配置・互換性の metadata であり、Cache 同一性の選別ではない（I5）。
             // 展開先は在庫の archive 配置側なので、観測可否は「その在庫を取得しうる restore 点を持つ

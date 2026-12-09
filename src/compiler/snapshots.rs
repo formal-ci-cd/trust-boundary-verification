@@ -1,12 +1,15 @@
 //! 保存時のmember在庫をsnapshotし，同じobjectの再取得で存在・由来が変わらないようにする．
 //! 元fileの既知在庫と未知regionを区別し，静的fileを別名のmemberとして復元しない．
-use super::{Compiler, MemberSnapshot};
+use super::{Compiler, MemberSnapshot, MergeBlocker, MergeMember, MergePlan, SharedObject};
 use crate::{
     artifact_path,
-    ir::Operation,
+    ir::{ArtifactCollection, Operation},
     smv::{and, atom, or},
 };
-use std::{collections::BTreeSet, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 impl Compiler {
     pub(super) fn prepare_members(&mut self) {
@@ -37,6 +40,11 @@ impl Compiler {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
             if obj.initial {
+                continue;
+            }
+            // merge サブAction の合成 object は候補の member から在庫を決める
+            // （[`Self::prepare_merge_members`]）。workspace の検索 root は持たない。
+            if obj.merge.is_some() {
                 continue;
             }
             let owner = obj.job.expect("宣言 object は job を持つ");
@@ -88,10 +96,13 @@ impl Compiler {
                             // 候補集合の取得（既定 merge-multiple: false）は、2件以上のときだけ
                             // destination/<artifact名>/ へ展開する。member 名は両配置から導き、
                             // 効果側だけ変えて snapshot の配置を置き去りにしない。
+                            // merge-multiple: true は常に destination 直下（download-artifact.ts
+                            // L189-195）なので、名前別 dir を member の来源にしない（次の arm に落ちる）。
                             let destinations: Vec<String> = match op {
                                 Operation::Download {
                                     path,
                                     collection: Some(_),
+                                    merge_multiple: false,
                                     ..
                                 } if !obj.cache => {
                                     vec![path.clone(), artifact_path::join(path, &obj.name)]
@@ -166,6 +177,238 @@ impl Compiler {
                     contents: Vec::new(),
                 });
             }
+        }
+    }
+
+    /// `actions/upload-artifact/merge` の合成 object について、候補から member 在庫と配置可否を決める。
+    /// 公式は候補を一時 dir へ展開し、その中身をそのまま 1 つの artifact に再保存する
+    /// （`src/merge/merge-artifacts.ts` L43-49・L65-75）。`separate-directories: true` は
+    /// `tmpDir/<artifact名>/`、false は `tmpDir` 直下へ展開し、再保存時の検索 root は tmpDir
+    /// （`src/shared/search.ts` L154-157）なので、合成後の archive entry 名は候補の member 相対パスに
+    /// 候補名を足すか、そのままになる。候補同士が同じ名前に重なると、後着は並列完了順で決まる
+    /// （`merge-artifacts.ts` L43-54）ので、勝者を作らず診断だけ立てる。
+    pub(super) fn prepare_merge_members(&mut self) {
+        let targets: Vec<SharedObject> = self
+            .objects
+            .iter()
+            .filter(|obj| obj.merge.is_some())
+            .cloned()
+            .collect();
+        for obj in targets {
+            let spec = obj.merge.clone().expect("merge object は MergeSpec を持つ");
+            let j = obj.job.expect("宣言 object は job を持つ");
+            let s = obj.step.expect("宣言 object は step を持つ");
+            let r = self.input.jobs[j].run;
+            let selector = ArtifactCollection::Pattern {
+                pattern: spec.pattern.clone(),
+            };
+            // listArtifacts は再保存より前に走る（merge-artifacts.ts L23-25 → L70-75）ので、この step
+            // 自身が宣言した合成 object は候補になり得ない。素のまま入れると合成先名が pattern に
+            // 当たったとき自分で自分を候補にしてしまう。
+            let candidates: Vec<(usize, SharedObject, Option<String>)> = self
+                .collection_candidates(j, s, &selector, &[(r, None)])
+                .into_iter()
+                .filter(|(_, cand, _)| !(cand.job == Some(j) && cand.step == Some(s)))
+                .collect();
+            let mut plan = MergePlan {
+                candidates: candidates
+                    .iter()
+                    .map(|(_, cand, _)| cand.id.clone())
+                    .collect(),
+                ambiguous_names: Vec::new(),
+                members: Vec::new(),
+                blocker: None,
+                reusability: String::new(),
+            };
+            // listArtifacts({latest: true}) は name 別1件なので、モデル上の同名 object が2件候補に
+            // なると、どちらが候補として残るか（＝どの member が合成物に入るか）が実行時の採番順に
+            // 依存する。静的に決められないので合成物を作らない。
+            let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+            for (_, cand, _) in &candidates {
+                *counts.entry(cand.name.as_str()).or_default() += 1;
+            }
+            plan.ambiguous_names = counts
+                .into_iter()
+                .filter(|(_, count)| *count > 1)
+                .map(|(name, _)| name.to_owned())
+                .collect();
+            if let Some(name) = plan.ambiguous_names.first() {
+                plan.blocker = Some(MergeBlocker::Unverifiable(format!(
+                    "候補に同じ artifact 名 {name} が2件以上あり、listArtifacts({{latest: true}}) がどれを残すか静的に決まらない"
+                )));
+            }
+            struct Placed {
+                /// 合成 object での member 名（一時展開後の相対パス）。
+                relative: String,
+                /// 由来となる候補 object の id。
+                source_object: String,
+                /// 候補の artifact 名。
+                source_name: String,
+                /// 由来となる候補 member の presence 記号。
+                source_presence: String,
+                /// 由来となる候補 member の由来記号。
+                source_origin: String,
+                /// 候補 member が既知 file 由来（内容を決められる）か。
+                known: bool,
+            }
+            let mut placed: Vec<Placed> = Vec::new();
+            for (_, cand, _) in &candidates {
+                let known: Vec<(String, String, String, bool)> = self
+                    .members
+                    .iter()
+                    .filter(|member| member.object == cand.id && !member.initial)
+                    .map(|member| {
+                        (
+                            member.relative_path.clone(),
+                            member.presence.clone(),
+                            member.origin.clone(),
+                            member.source_file.is_some(),
+                        )
+                    })
+                    .collect();
+                if known.is_empty() {
+                    super::raise_blocker(&mut plan.blocker, {
+                        MergeBlocker::Unverifiable(format!(
+                            "候補 {} の内容を列挙できない（既知 member が無い）ため、合成物の member も展開後 file 件数も決められない",
+                            cand.name
+                        ))
+                    });
+                }
+                for (relative, presence, origin, is_known) in known {
+                    let relative = if spec.separate_directories {
+                        artifact_path::join(&cand.name, &relative)
+                    } else {
+                        relative
+                    };
+                    placed.push(Placed {
+                        relative,
+                        source_object: cand.id.clone(),
+                        source_name: cand.name.clone(),
+                        source_presence: presence,
+                        source_origin: origin,
+                        known: is_known,
+                    });
+                }
+            }
+            // include-hidden-files: false は glob の既定で dot 成分を持つ file を拾わない
+            // （`merge-artifacts.ts` L65-68 → `search.ts` L82-90）。
+            if !spec.include_hidden_files {
+                placed.retain(|item| !item.relative.split('/').any(|part| part.starts_with('.')));
+            }
+            for (i, item) in placed.iter().enumerate() {
+                if !item.known {
+                    super::raise_blocker(&mut plan.blocker, {
+                        MergeBlocker::Unverifiable(format!(
+                            "候補 {} の member {} は未知 region 由来のため、他の候補と重ならないことも、展開後 file が 0 件でないことも証明できない",
+                            item.source_name, item.relative
+                        ))
+                    });
+                    continue;
+                }
+                for other in placed.iter().skip(i + 1) {
+                    if other.source_object == item.source_object || !other.known {
+                        continue;
+                    }
+                    // 同じ regular file 名は上書き（公式は既存 file へ createWriteStream を開く）。
+                    // dir と file が逆になる祖先・子孫（`a` と `a/b.txt`）だけが同時に置けない名前。
+                    // `ab` は `a` の子ではないので string prefix でなく成分単位で比べる。
+                    match super::member_overlap(&item.relative, &other.relative) {
+                        Some(super::MemberOverlap::DirectoryToFile) => super::raise_blocker(
+                            &mut plan.blocker,
+                            MergeBlocker::Collision(format!(
+                                "既知の member {} と {} が候補 {} と {} で、dir と file が逆になる祖先・子孫として重なる",
+                                item.relative, other.relative, item.source_name, other.source_name
+                            )),
+                        ),
+                        Some(super::MemberOverlap::SameName) => super::raise_blocker(
+                            &mut plan.blocker,
+                            MergeBlocker::Overwrite(format!(
+                                "既知の member {} と {} が候補 {} と {} で同じ regular file 名に重なる。\
+                                 公式は unzip-stream の Extract._processEntry（dist/merge/index.js \
+                                 L68899-68941）で既存 regular file へ fs.createWriteStream を開くので、\
+                                 これは上書きであり必ず失敗する条件にはならない。勝者と内容は並列完了順で\
+                                 決まるため SMV の case 順（候補の登録順）を勝者にしない",
+                                item.relative, other.relative, item.source_name, other.source_name
+                            )),
+                        ),
+                        None => {}
+                    }
+                }
+            }
+            if plan.blocker.is_none() {
+                let mut declared: BTreeSet<String> = BTreeSet::new();
+                for item in &placed {
+                    if !item.known || !declared.insert(item.relative.clone()) {
+                        continue;
+                    }
+                    let prefix = format!("{}_member_{}", obj.id, atom(&item.relative));
+                    let presence = format!("{prefix}_present");
+                    let origin = format!("{prefix}_untrusted");
+                    self.ts.boolean(&presence, false, &obj.id);
+                    self.ts.boolean(&origin, false, &obj.id);
+                    self.members.push(MemberSnapshot {
+                        object: obj.id.clone(),
+                        relative_path: item.relative.clone(),
+                        presence: presence.clone(),
+                        origin: origin.clone(),
+                        // 合成 member の内容は候補 member の snapshot を書き写す（file 経由ではない）。
+                        source_file: None,
+                        initial: false,
+                        contents: Vec::new(),
+                    });
+                    plan.members.push(MergeMember {
+                        presence: presence.clone(),
+                        origin: origin.clone(),
+                        source_object: item.source_object.clone(),
+                        source_presence: item.source_presence.clone(),
+                        source_origin: item.source_origin.clone(),
+                    });
+                }
+            }
+            // 候補の中身が列挙できていて、残った member が 0 件なら、公式は listArtifacts の候補 0 件
+            // とは別に uploadArtifact 内で失敗する（artifact631/ul.js L42-48 の
+            // getUploadZipSpecification(...).length === 0）。
+            if !candidates.is_empty() && plan.blocker.is_none() && placed.is_empty() {
+                super::raise_blocker(&mut plan.blocker, MergeBlocker::NoFiles);
+            }
+            // 隠し file を除外後に残る member が「実際に再保存対象の file を持つか」は、静的な
+            // 宣言の非空では決まらない。宣言済み member でも source_presence が現在の状態で
+            // FALSE のことがある（`ul.js` L42-48 は実ファイル仕様が 0 件なら FilesNotFoundError）。
+            // よって、残る既知 member ごとに「候補 object が存在し、且つその member の presence が
+            // 現在の状態で成立」の論理和を再保存対象がある条件として立てる。
+            // 未知 region 由来の member が残るときは列挙が閉じないので、空だと断定しない
+            // （条件を足さず、Unverifiable の自由入力に成否を預ける）。
+            let enumeration_closed = placed.iter().all(|item| item.known);
+            let resaved_files = if enumeration_closed {
+                or(placed
+                    .iter()
+                    .map(|item| and([item.source_object.clone(), item.source_presence.clone()])))
+            } else {
+                "TRUE".into()
+            };
+            // 「そのまま再保存できるか」を1つの条件式にまとめる。step 成否、合成 object、member、
+            // artifact-id、delete-merged の削除はすべてこの式を共有する。
+            let reusability = match &plan.blocker {
+                None => resaved_files,
+                // 列挙不能は成否を決めない。公式は file 0 件で失敗し、1件以上なら成功する可能性が
+                // 残るので、両値を取り得る自由入力を立てる（unknown を成功扱いしない）。
+                // 未知 member が残るときは列挙が閉じないので resaved_files は TRUE。
+                Some(MergeBlocker::Unverifiable(_)) => {
+                    let choice = format!("merge_reusable_j{j}_s{s}");
+                    self.ts.input(&choice, "boolean");
+                    choice
+                }
+                // 同名 file の上書きは成否を決めない（勝者・内容が並列完了順）。ただし再保存対象が
+                // 現状態で存在することまでは公式の条件なので、両方の論理積として立てる。
+                Some(MergeBlocker::Overwrite(_)) => {
+                    let choice = format!("merge_reusable_j{j}_s{s}");
+                    self.ts.input(&choice, "boolean");
+                    and([choice, resaved_files])
+                }
+                Some(_) => "FALSE".into(),
+            };
+            plan.reusability = reusability;
+            self.merge_plans.insert(obj.id.clone(), plan);
         }
     }
 

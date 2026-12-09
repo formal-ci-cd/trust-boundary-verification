@@ -1510,6 +1510,9 @@ fn apply_step(
                 );
             }
             Operation::Read { .. } | Operation::Upload { .. } | Operation::NoEffect => {}
+            // merge サブAction は一時 dir で合成し workspace の file を変えない（merge-artifacts.ts L21・L89-95）。合成物が
+            // 配下を開くのは、それを download したときの Download 側である。
+            Operation::MergeArtifacts { .. } => {}
             Operation::Download { path, .. } => {
                 // 取得内容は保存元しだいで既知でなく，配下の file 列も列挙できない（レビュー HK-2）．
                 // 単一 path を Open にするだけでは配下を閉じた集合にならないので，領域として開く．

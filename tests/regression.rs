@@ -34,6 +34,8 @@ mod restore_content_cases;
 mod restore_content_rci_probes;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
+#[path = "regression/upload_merge_cases.rs"]
+mod upload_merge_cases;
 #[path = "regression/visibility_cases.rs"]
 mod visibility_cases;
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -1254,6 +1256,8 @@ fn reviewed_reference_families_keep_their_operation_kinds() {
             matches!(
                 (action, op),
                 ("actions/upload-artifact", Operation::Upload { .. })
+                    // merge サブAction は候補を1つの Artifact に合成する別操作（download でも upload でもない）。
+                    | ("actions/upload-artifact/merge", Operation::MergeArtifacts { .. })
                     | ("actions/download-artifact", Operation::Download { .. })
                     | (
                         "actions/cache" | "actions/cache/save" | "actions/cache/restore",

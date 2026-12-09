@@ -62,15 +62,36 @@ const READ_ALL: &str = "          cat out/a.js out/part-a/a.js out/b.js out/part
 const READ_ONLY_ONE: &str =
     "          cat out/one.js out/only-one/one.js out/a.js out/part-a/a.js 2>/dev/null || true\n";
 
-/// 保存する Artifact（name, workspace 相対 path, 内容）。
-struct Put(&'static str, &'static str, &'static str);
+/// 保存する Artifact（name, 生成 path, 内容, upload の path 指定）。
+struct Put(
+    &'static str,
+    &'static str,
+    &'static str,
+    Option<&'static str>,
+);
+
+/// 既定は生成 path をそのまま upload path にする（単一 file 指定は root が親 dir になる）。
+fn put(name: &'static str, path: &'static str, body: &'static str) -> Put {
+    Put(name, path, body, None)
+}
+
+/// 生成 path と upload path を分ける。glob で dir 配下を渡すと member 名がその dir からの
+/// 相対パスになるので、候補同士で `a` と `a/b.txt` のような配置を作る検査に使える。
+fn put_globbed(
+    name: &'static str,
+    create: &'static str,
+    glob: &'static str,
+    body: &'static str,
+) -> Put {
+    Put(name, create, body, Some(glob))
+}
 
 /// 既定の3件（`part-a`・`part-b`・`only-one`）。
 fn puts() -> Vec<Put> {
     vec![
-        Put("part-a", "src/a.js", A_BODY),
-        Put("part-b", "src/b.js", B_BODY),
-        Put("only-one", "src/one.js", ONE_BODY),
+        put("part-a", "src/a.js", A_BODY),
+        put("part-b", "src/b.js", B_BODY),
+        put("only-one", "src/one.js", ONE_BODY),
     ]
 }
 
@@ -83,15 +104,23 @@ fn workflow_with(events: &str, puts: &[Put], download: &str, read: &str) -> Stri
         vec!["mkdir -p src".to_owned()]
     };
     let mut uploads = String::new();
-    for (index, Put(name, path, body)) in puts.iter().enumerate() {
+    let mut echos = Vec::new();
+    let mut extra_dirs: Vec<String> = Vec::new();
+    for (index, Put(name, path, body, upload_path)) in puts.iter().enumerate() {
         // `echo` が LF を付けるので、YAML へ埋める literal は末尾 LF を除く
         // （閉じ quote が別行になると YAML も Shell 契約も壊れる）。期待内容は `a-pr` + LF のまま。
         let line = body.strip_suffix('\n').unwrap_or(body);
         assert!(
-            path.starts_with("src/"),
-            "このfixtureの生成先はsrc配下に固定します"
+            path.starts_with("src") && upload_path.unwrap_or(path).starts_with("src"),
+            "このfixtureの生成先と upload path は src 配下に固定します"
         );
-        commands.push(format!(
+        // 親を持つ path は先に `mkdir -p <親>` を立てる（単一語のみ受理される限定形のまま）。
+        let parent = path.rsplit_once('/').map_or("src", |(dir, _)| dir);
+        let dir = format!("mkdir -p {parent}");
+        if parent != "src" && !extra_dirs.contains(&dir) {
+            extra_dirs.push(dir);
+        }
+        echos.push(format!(
             "echo {} > {path}",
             serde_json::to_string(line).unwrap()
         ));
@@ -106,11 +135,20 @@ fn workflow_with(events: &str, puts: &[Put], download: &str, read: &str) -> Stri
         };
         // step ID は `artifact-ids` の参照対照が使う。`with:` の後ろに置いたので、
         // `with` 本文を差し替える既存の対照（skip・overwrite）はそのまま通る。
+        let selected = upload_path.unwrap_or(path);
         uploads.push_str(&format!(
-            "      - uses: {UPLOAD}\n        with:\n          name: {quoted}\n          path: {path}\n        id: put{index}\n"
+            "      - uses: {UPLOAD}\n        with:\n          name: {quoted}\n          path: {selected}\n        id: put{index}\n"
         ));
     }
+    commands.extend(extra_dirs);
+    commands.extend(echos);
     // 生成は既存の限定した && 契約だけを使い、未対応Shell由来の推測を検査へ混ぜない。
+    // `&&` 連鎖は最大4要素（`shell.rs` の split_top_level_and）なので、溢れたら step index が
+    // ずれる前にここで止める。
+    assert!(
+        commands.len() <= 4,
+        "生成 step の && 連鎖が公式契約の4要素を超えるため step index がずれる: {commands:?}"
+    );
     let created = format!("          {}\n", commands.join(" && "));
     format!(
         "on: {events}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n{created}{uploads}      - uses: {DOWNLOAD}\n        with:\n{download}      - id: readstep\n        run: |\n{read}"
@@ -519,7 +557,7 @@ fn single_result_lands_directly_under_path() {
         &f,
         &workflow_with(
             "push",
-            &[Put("part-a", "src/a.js", A_BODY)],
+            &[put("part-a", "src/a.js", A_BODY)],
             &pattern("part-*"),
             "          cat out/a.js out/part-a/a.js 2>/dev/null || true\n",
         ),
@@ -552,8 +590,8 @@ fn name_with_brackets_is_exact_match() {
     let yaml = workflow_with(
         "push",
         &[
-            Put("[build]", "src/flag.txt", "flagged\n"),
-            Put("b", "src/one.txt", "single\n"),
+            put("[build]", "src/flag.txt", "flagged\n"),
+            put("b", "src/one.txt", "single\n"),
         ],
         "          name: \"[build]\"\n          path: out\n",
         "          cat out/flag.txt out/one.txt 2>/dev/null || true\n",
@@ -713,12 +751,9 @@ fn unsupported_collection_inputs_keep_diagnostics() {
             "          artifact-ids: \"12\"\n          path: out\n".to_owned(),
             "artifact-collection-ids",
         ),
-        (
-            "merge",
-            "          pattern: part-*\n          merge-multiple: true\n          path: out\n"
-                .to_owned(),
-            "artifact-collection-merge",
-        ),
+        // merge-multiple: true は配置が変わるだけの公式機能として受理する（既定 false との差は
+        // `merge_multiple_places_every_candidate_directly_under_path`。衝突する候補組だけを
+        // `merge_multiple_refuses_candidates_that_share_a_relative_path` で明示的に未対応にする）。
         // 旧版の name 省略・pattern は版ごとの公式差を確認するまで未対応のままとする。
         (
             "old-version",
@@ -788,6 +823,434 @@ fn digest_error_keeps_written_files_when_the_step_fails() {
     );
 }
 
+/// merge-multiple: true は候補をすべて `path` 直下へ展開する（download-artifact.ts L189-195 の
+/// path 式。action.yml L17-23 の description も同じ）。この fixture の候補は member 名が
+/// 交わらない（part-a: `a.js`、part-b: `b.js`）ので、勝者を決めずに配置を建模できる。
+/// 対照の merge-multiple: false は同じ入力で名前別 subdir を作る（配置が違うことを確認する）。
+#[test]
+fn merge_multiple_places_every_candidate_directly_under_path() {
+    let f = Fixture::new();
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: true\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "member 名が交わらない候補組に衝突診断が立った: {:?}",
+        codes(&c)
+    );
+    assert!(
+        downloads(&c)
+            .iter()
+            .all(|op| op["merge_multiple"] == serde_json::Value::Bool(true)),
+        "map へ merge-multiple の意図が残っていない: {:?}",
+        downloads(&c)
+    );
+    let dl = after(3, 2);
+    // 2件が同時に path 直下（1本の照会で揃う＝合成された配置）。
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "merge-both-direct.smv",
+            &format!("{dl} & {} & {}", file(0, DIRECT_A), file(0, DIRECT_B))
+        ),
+        "merge-multiple: true で 2件が path 直下へ揃わない: {:?}",
+        codes(&c)
+    );
+    // 名前別 subdir は作らない（既定 false の配置が混ざらない）。
+    for (label, path) in [("a.js", OUT_A), ("b.js", OUT_B)] {
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("merge-no-subdir-{label}.smv"),
+                &format!("{dl} & {}", file(0, path))
+            ),
+            "merge-multiple: true で名前別 subdir に {label} が現れた"
+        );
+    }
+    // 内容は各候補のまま（合成でも内容が混ざらないこと）。内容観測は読み step 以降なので
+    // 制御位置は after(3, 3)（取得直後ではない）。
+    let (flag_a, value_a) = read_site(&c, DIRECT_A);
+    let (flag_b, value_b) = read_site(&c, DIRECT_B);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "merge-contents.smv",
+            &format!(
+                "{} & {} & {} & {flag_a} & {value_a} = {} & {flag_b} & {value_b} = {}",
+                after(3, 3),
+                file(0, DIRECT_A),
+                file(0, DIRECT_B),
+                atom(A_BODY),
+                atom(B_BODY)
+            )
+        ),
+        "合成後の内容が各候補と結び付かない"
+    );
+    // 対: 既定 false は同じ入力で名前別 subdir（path 直下には置かない）。
+    let g = Fixture::new();
+    let d = compile(&g, &workflow(&pattern("part-*"), READ_A_B));
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &d.smv,
+            &g,
+            "no-merge-subdirs.smv",
+            &format!("{dl} & {} & {}", file(0, OUT_A), file(0, OUT_B))
+        ),
+        "既定 false の名前別 subdir 配置が崩れた: {:?}",
+        codes(&d)
+    );
+    assert!(
+        !reachable(
+            &d.smv,
+            &g,
+            "no-merge-no-direct.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "既定 false が path 直下へ置いた"
+    );
+}
+
+/// 候補が1件のとき merge-multiple: true/false は共通で path 直下
+/// （download-artifact.ts L191-194 は `artifacts.length === 1` でも resolvedPath を選ぶ）。
+#[test]
+fn merge_multiple_with_a_single_candidate_matches_the_single_artifact_placement() {
+    for merge in [true, false] {
+        let f = Fixture::new();
+        let mut with = pattern("only-one");
+        if merge {
+            with.push_str("          merge-multiple: true\n");
+        }
+        let c = compile(&f, &workflow(&with, READ_ALL));
+        let dl = after(3, 2);
+        assert!(
+            reachable(
+                &c.smv,
+                &f,
+                &format!("single-{merge}-direct.smv"),
+                &format!("{dl} & {}", file(0, DIRECT_ONE))
+            ),
+            "候補1件で path 直下へ復元されていない（merge: {merge}）: {:?}",
+            codes(&c)
+        );
+        assert!(
+            !reachable(
+                &c.smv,
+                &f,
+                &format!("single-{merge}-subdir.smv"),
+                &format!("{dl} & {}", file(0, OUT_ONE))
+            ),
+            "候補1件で名前別 subdir が成立した（merge: {merge}）"
+        );
+    }
+}
+
+/// 別名の artifact でも同じ regular file 名なら merge-multiple: true は同じ file に重なる。
+/// 公式は `Extract._processEntry`（`dist/merge/index.js` L68899-68941）で既存 regular file へ
+/// `fs.createWriteStream` を開くので、これは**上書き**であり、`a` と `a/b.txt` のような
+/// dir/file 反転（同時に置けない名前）とは別の話である。診断 code を分ける（F1-1）。
+/// downloadPromises は全件先に作られ chunk ごとに await するので後着は完了順で決まり
+/// （download-artifact.ts L185-205、dl.js L125-131）、SMV の case 順を勝者にできない。
+/// よって復元効果を出さないが、これは実装方針の確認であり、公式が上書きに成功する意味的一致は
+/// ここで主張していない（診断にもその旨を書く）。既定 false は同じ入力で名前別 subdir に
+/// 分かれるので建模できる。
+#[test]
+fn merge_multiple_reports_same_named_files_as_an_open_overwrite() {
+    const READ_DUP: &str =
+        "          cat out/a.js out/part-a/a.js out/part-dup/a.js 2>/dev/null || true\n";
+    let dupes = [
+        put("part-a", "src/a.js", A_BODY),
+        put("part-dup", "src/a.js", B_BODY),
+    ];
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: true\n");
+    let f = Fixture::new();
+    let c = compile(&f, &workflow_with("push", &dupes, &with, READ_DUP));
+    assert!(
+        codes(&c).contains(&"artifact-collection-merge-overwrite-unknown".to_owned()),
+        "同じ regular file 名の候補組に上書き診断が立たない: {:?}",
+        codes(&c)
+    );
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "同名 regular file の上書きを dir/file 反転の衝突として数えた: {:?}",
+        codes(&c)
+    );
+    let message = messages(&c, "artifact-collection-merge-overwrite-unknown").join("\n");
+    assert!(
+        message.contains("part-a") && message.contains("part-dup") && message.contains("a.js"),
+        "上書き診断が候補名と相対パスを挙げていない: {message}"
+    );
+    assert!(
+        message.contains("上書き") && message.contains("完了順"),
+        "上書き診断が上書きであることと勝者が決まらない理由を書いていない: {message}"
+    );
+    // 復元効果も残存も主張しない（未信頼由来を false に確定させるのも避ける）。
+    let dl = after(2, 2);
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "merge-collision-direct.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "衝突する merge-multiple: true が path 直下へ復元した"
+    );
+    // 対: 既定 false は同じ2件を名前別 subdir へ分けて復元できる（拒否は merge 側の判定）。
+    let g = Fixture::new();
+    let d = compile(
+        &g,
+        &workflow_with("push", &dupes, &pattern("part-*"), READ_DUP),
+    );
+    assert!(
+        reachable(
+            &d.smv,
+            &g,
+            "no-merge-dup-subdirs.smv",
+            &format!(
+                "{dl} & {} & {}",
+                file(0, OUT_A),
+                file(0, "/workspace/out/part-dup/a.js")
+            )
+        ),
+        "既定 false の名前別 subdir 配置が崩れた: {:?}",
+        codes(&d)
+    );
+}
+
+/// merge-multiple: true の候補名は dir と file が逆になるときも重なる。`a`（file）を置く先に
+/// `a/b.txt` は展開できないし、逆順も同じ path を奪い合う（download-artifact.ts L189-195 は
+/// 全候補を destination 直下へ展開する）。よって同一宛先と同じく衝突として扱い、勝者を作らず
+/// 復元效果を出さない。
+#[test]
+fn merge_multiple_treats_a_directory_and_file_name_as_a_collision() {
+    const READ_DIR: &str = "          cat out/a out/a/b.txt out/ab/b.txt 2>/dev/null || true\n";
+    let clash = [
+        put("part-a", "src/a", A_BODY),
+        put_globbed("part-b", "src2/a/b.txt", "src2/**", B_BODY),
+    ];
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: true\n");
+    let f = Fixture::new();
+    let c = compile(&f, &workflow_with("push", &clash, &with, READ_DIR));
+    let message = messages(&c, "artifact-collection-merge-collision").join("\n");
+    assert!(
+        message.contains("part-a") && message.contains("part-b") && message.contains("a/b.txt"),
+        "dir と file が逆になる候補名を衝突として診断していない: {:?}",
+        codes(&c)
+    );
+    let dl = after(2, 2);
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "merge-dir-prefix-collision.smv",
+            &format!(
+                "{dl} & {} & {}",
+                file(0, "/workspace/out/a"),
+                file(0, "/workspace/out/a/b.txt")
+            )
+        ),
+        "衝突する組が path 直下へ両方を復元した: {:?}",
+        codes(&c)
+    );
+}
+
+/// `ab` は `a` の子成分ではないので、`a` と `ab/b.txt` は重ならない。string prefix で衝突を
+/// 判定している場合、この対照が落ちて上の正対照と区別できなくなる。
+#[test]
+fn merge_multiple_keeps_sibling_names_that_only_share_a_prefix() {
+    const READ_DIR: &str = "          cat out/a out/a/b.txt out/ab/b.txt 2>/dev/null || true\n";
+    let siblings = [
+        put("part-a", "src/a", A_BODY),
+        put_globbed("part-b", "src2/ab/b.txt", "src2/**", B_BODY),
+    ];
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: true\n");
+    let f = Fixture::new();
+    let c = compile(&f, &workflow_with("push", &siblings, &with, READ_DIR));
+    assert!(
+        messages(&c, "artifact-collection-merge-collision").is_empty(),
+        "prefix を共有するだけの兄弟名を衝突にした: {:?}",
+        messages(&c, "artifact-collection-merge-collision")
+    );
+    let dl = after(2, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "merge-dir-prefix-siblings.smv",
+            &format!(
+                "{dl} & {} & {}",
+                file(0, "/workspace/out/a"),
+                file(0, "/workspace/out/ab/b.txt")
+            )
+        ),
+        "衝突しない兄弟名を path 直下へ復元しなかった: {:?}",
+        codes(&c)
+    );
+}
+
+/// IDs 指定＋merge-multiple: true は選択した候補だけを path 直下へ置く
+/// （IDs 経路の候補規則はそのまま、配置だけ変わる）。
+#[test]
+fn merge_multiple_with_ids_does_not_add_unselected_artifacts() {
+    let f = Fixture::new();
+    let mut with = ids(&id_of("put0"));
+    with.push_str("          merge-multiple: true\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "merge-ids-selected.smv",
+            &format!("{dl} & {}", file(0, DIRECT_A))
+        ),
+        "IDs で選んだ候補が path 直下へ復元されない: {:?}",
+        codes(&c)
+    );
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "merge-ids-unselected.smv",
+            &format!("{dl} & {}", file(0, DIRECT_B))
+        ),
+        "IDs が選んでいない候補が merge で紛れ込んだ"
+    );
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "1候補に衝突診断が立った: {:?}",
+        codes(&c)
+    );
+}
+
+/// 候補が0件の merge-multiple: true は公式も成功する（throw は name 経路と IDs 経路だけ。
+/// download-artifact.ts L148-173・L244）。file も作らない。
+#[test]
+fn merge_multiple_with_no_candidate_writes_nothing() {
+    let f = Fixture::new();
+    let mut with = pattern("nothing-*");
+    with.push_str("          merge-multiple: true\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    assert!(
+        !unsupported(&c)
+            .iter()
+            .any(|action| action.starts_with("actions/download-artifact")),
+        "候補0件を未対応にした: {:?}",
+        unsupported(&c)
+    );
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "候補0件に衝突診断が立った: {:?}",
+        codes(&c)
+    );
+    assert!(
+        !reachable(
+            &c.smv,
+            &f,
+            "merge-zero.smv",
+            &format!("{} & {}", after(3, 2), file(0, DIRECT_A))
+        ),
+        "候補0件で file が現れた"
+    );
+}
+
+/// digest-mismatch: error は全 chunk の展開後に throw するので、合成された file は残る
+/// （download-artifact.ts L205-241）。失敗と残存を同じ照会に書くのは既存の digest 検査と同じで、
+/// 後続 step の到達は別照会（公式の step 失敗で後続が走らない表現は未移植）。
+#[test]
+fn merge_multiple_keeps_written_files_when_the_digest_check_fails() {
+    let f = Fixture::new();
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: true\n          digest-mismatch: error\n");
+    let c = compile(&f, &workflow(&with, READ_A_B));
+    let dl = after(3, 2);
+    assert!(
+        reachable(
+            &c.smv,
+            &f,
+            "merge-digest-fail.smv",
+            &format!(
+                "{dl} & {} & {} & outcome_j0_s4 = {}",
+                file(0, DIRECT_A),
+                file(0, DIRECT_B),
+                atom("failure")
+            )
+        ),
+        "digest 不一致失敗で合成後の file まで消えた: {:?}",
+        codes(&c)
+    );
+}
+
+/// 候補の内容が既知 file から決まらない（生成 step が未対応Shellで、保存時に選ばれる member が
+/// 列挙し尽くせない）とき、merge-multiple: true は「重ならない」ことを証明できないので、
+/// 勝者を作らず診断を立てる（復元効果を出さないこと自体は
+/// `merge_multiple_refuses_candidates_that_share_a_relative_path` で model 側の欠如として確認する。
+/// 未対応Shellは追跡fileの生成自体を自由にするため、この検査では file の有無を見ない）。
+/// 同じ入力の merge-multiple: false は artifact 名別 dir に分かれるので、拒否が merge 側の
+/// 判定だと分かる対照にする。
+#[test]
+fn merge_multiple_refuses_candidates_whose_content_is_not_enumerable() {
+    let yaml = format!(
+        "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n          ./make-artifacts.sh\n      - uses: {UPLOAD}\n        with:\n          name: part-a\n          path: src/a.js\n        id: puta\n      - uses: {UPLOAD}\n        with:\n          name: part-b\n          path: docs/b.js\n        id: putb\n      - uses: {DOWNLOAD}\n        with:\n          pattern: part-*\n          merge-multiple: true\n          path: out\n      - id: readstep\n        run: |\n          cat out/a.js out/b.js out/part-a/a.js out/part-b/b.js 2>/dev/null || true\n"
+    );
+    let f = Fixture::new();
+    let c = compile(&f, &yaml);
+    assert!(
+        codes(&c).contains(&"artifact-collection-merge-unverifiable".to_owned()),
+        "内容を列挙し尽くせない候補を merge-multiple: true で受理した: {:?}",
+        codes(&c)
+    );
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "列挙不能を dir/file 反転の衝突として数えた: {:?}",
+        codes(&c)
+    );
+    let message = messages(&c, "artifact-collection-merge-unverifiable").join("\n");
+    assert!(
+        message.contains("証明できない")
+            && message.contains("part-a")
+            && message.contains("part-b"),
+        "衝突診断が証明できない理由と候補名を書いていない: {message}"
+    );
+    // 対: 同じ入力の既定 false は artifact 名別 dir に分かれる（衝突の心配が無い側は建模する）。
+    let g = Fixture::new();
+    let d = compile(&g, &yaml.replace("          merge-multiple: true\n", ""));
+    for code in [
+        "artifact-collection-merge-collision",
+        "artifact-collection-merge-unverifiable",
+        "artifact-collection-merge-overwrite-unknown",
+    ] {
+        assert!(
+            !codes(&d).contains(&code.to_owned()),
+            "merge-multiple: false に {code} が立った: {:?}",
+            codes(&d)
+        );
+    }
+}
+
+/// 候補が1件の merge-multiple: true は重ねる相手自体が無いので、内容を列挙し尽くせなくても
+/// 衝突の証明を要求しない（公式も `artifacts.length === 1` で `resolvedPath` を選ぶ）。
+/// 未知内容の候補は復元効果そのものを出さないため、ここでは判定の有無だけを見る。
+#[test]
+fn merge_multiple_does_not_demand_a_collision_proof_for_a_single_candidate() {
+    let yaml = format!(
+        "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - id: gen\n        run: |\n          ./make-artifacts.sh\n      - uses: {UPLOAD}\n        with:\n          name: part-a\n          path: src/a.js\n        id: puta\n      - uses: {DOWNLOAD}\n        with:\n          pattern: part-*\n          merge-multiple: true\n          path: out\n      - id: readstep\n        run: |\n          cat out/a.js 2>/dev/null || true\n"
+    );
+    let f = Fixture::new();
+    let c = compile(&f, &yaml);
+    assert!(
+        !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+        "候補1件に衝突診断が立った: {:?}",
+        codes(&c)
+    );
+}
+
 /// 宣言数ではなく実在数を使うことを、同じ2宣言の成立・遮断で確認する。
 #[test]
 fn skipped_uploads_do_not_count_toward_collection_layout() {
@@ -830,8 +1293,8 @@ fn overwritten_artifact_is_not_restored_by_collection() {
     let mut yaml = workflow_with(
         "push",
         &[
-            Put("bundle", "src/a.js", A_BODY),
-            Put("bundle", "src/b.js", B_BODY),
+            put("bundle", "src/a.js", A_BODY),
+            put("bundle", "src/b.js", B_BODY),
         ],
         "          path: out\n",
         "          cat out/a.js out/b.js out/bundle/a.js out/bundle/b.js 2>/dev/null || true\n",
@@ -1358,8 +1821,8 @@ fn an_overwritten_artifact_id_does_not_resolve_but_the_new_one_does() {
         let mut yaml = workflow_with(
             "push",
             &[
-                Put("bundle", "src/a.js", A_BODY),
-                Put("bundle", "src/b.js", B_BODY),
+                put("bundle", "src/a.js", A_BODY),
+                put("bundle", "src/b.js", B_BODY),
             ],
             &ids(&id_of(step)),
             "          echo done > after.txt\n          cat out/a.js out/b.js out/bundle/a.js out/bundle/b.js 2>/dev/null || true\n",
@@ -1683,7 +2146,7 @@ fn runner_accepted_number_and_function_forms_stay_supported() {
         let f = Fixture::new();
         let yaml = workflow_with(
             "push",
-            &[Put(supplied, "src/a.js", A_BODY)],
+            &[put(supplied, "src/a.js", A_BODY)],
             &ids(&id_of("put0")),
             READ_ALL,
         );
@@ -1740,7 +2203,7 @@ fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
         // 保存 step は1件（`put0`）。取得はその step の `artifact-id` 閉じた参照（公式と同じ形）で行う。
         let yaml = workflow_with(
             "push",
-            &[Put(supplied, "src/a.js", A_BODY)],
+            &[put(supplied, "src/a.js", A_BODY)],
             &ids(&id_of("put0")),
             READ_ALL,
         );
@@ -1784,7 +2247,7 @@ fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
     let f = Fixture::new();
     let yaml = workflow_with(
         "push",
-        &[Put(
+        &[put(
             "${{ 'part-a' || steps.gen.outputs.name }}",
             "src/a.js",
             A_BODY,
@@ -1805,6 +2268,112 @@ fn an_expression_the_runner_cannot_lex_is_rejected_before_simplification() {
         "正しい識別子の短絡形が呼出し未対応になっていない: {:?}",
         unsupported(&c)
     );
+}
+
+/// 12回目以降の残件B: `with:` の式に、その位置（`jobs.<job_id>.steps.with`）の語彙へ無い named value
+/// が混ざると、公式は**評価前の構文木生成**で式全体を失敗させる
+/// （`ExpressionParser.cs` L132-147 の `ParseException(UnrecognizedNamedValue)`。語彙は
+/// `TemplateContext.cs` L193-201 が `ExpressionValues` の key から作り、実行時は `ExecutionContext.cs`
+/// L859-906 と `StepsRunner.cs` L84・L90 が登録する）。短絡（`||`）で値に使わない位置でも式全体が
+/// 落ちるので、`${{ foo || 'part-a' }}` の `part-a` が保存名へ残る受理は誤り。
+#[test]
+fn an_unregistered_context_name_in_a_with_expression_keeps_the_call_unsupported() {
+    for (label, supplied) in [
+        ("未知語を短絡の左に", "${{ foo || 'part-a' }}"),
+        ("未知語だけ", "${{ foo }}"),
+        ("未知語を短絡の右に", "${{ 'part-a' || foo }}"),
+        ("未知語を論理積の左に", "${{ foo && matrix.target }}"),
+        ("未知語を単項否定の項に", "${{ !foo }}"),
+        ("未知語の索引", "${{ foo.bar }}"),
+        (
+            "表に無い services（job の下位語）",
+            "${{ services.web.health }}",
+        ),
+        (
+            "大文字混在の true（Ordinal 比較で語彙外）",
+            "${{ True || 'part-a' }}",
+        ),
+    ] {
+        let f = Fixture::new();
+        let yaml = workflow_with(
+            "push",
+            &[put(supplied, "src/a.js", A_BODY)],
+            &ids(&id_of("put0")),
+            READ_ALL,
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+            "{label}: 語彙外の named value に対する診断がない: {:?}",
+            codes(&c)
+        );
+        assert!(
+            messages(&c, "action-expression-unverifiable")
+                .iter()
+                .any(|message| message.contains("named value")),
+            "{label}: 診断が named value を挙げていない: {:?}",
+            messages(&c, "action-expression-unverifiable")
+        );
+        assert!(
+            unsupported(&c)
+                .iter()
+                .any(|action| action.contains("upload-artifact")),
+            "{label}: 呼出し全体が未対応になっていない: {:?}",
+            unsupported(&c)
+        );
+        let names: Vec<String> = c
+            .manifest
+            .objects
+            .iter()
+            .filter(|object| !object.cache)
+            .map(|object| object.name.clone())
+            .collect();
+        assert!(
+            !names.iter().any(|name| name == "part-a" || name == "true"),
+            "{label}: 簡約後の値が保存名に登録された: {names:?}"
+        );
+    }
+}
+
+/// 対照（過大拒否の防止）: `jobs.<job_id>.steps.with` の語彙に在る語は、式検査側で弾かない。
+/// 名前が解決できずに呼出しが未対応になる経路（`artifact-name-expression-unresolved`）とは別段で、
+/// ここでは **字句・構文検査の診断が出ないこと**だけを固定する。
+#[test]
+fn a_registered_context_name_in_a_with_expression_is_not_rejected_by_the_expression_check() {
+    // docs の Context availability 表 `jobs.<job_id>.steps.with` 行の11語
+    for (label, supplied) in [
+        ("github", "${{ github.sha }}"),
+        ("needs", "${{ needs.build.outputs.name }}"),
+        ("strategy", "${{ strategy.job-target }}"),
+        ("matrix", "${{ matrix.target }}"),
+        ("job", "${{ job.status }}"),
+        ("runner", "${{ runner.os }}"),
+        ("env", "${{ env.MY_VAR }}"),
+        ("vars", "${{ vars.MY_VAR }}"),
+        ("secrets", "${{ secrets.MY_SECRET }}"),
+        ("steps", "${{ steps.gen.outputs.name }}"),
+        ("inputs", "${{ inputs.release }}"),
+        // 大小文字を区別しない索引（`ExpressionParser.cs` L423）
+        ("大文字小文字の混在", "${{ Github.Sha }}"),
+        // named value でない語（`.` の右・literal 内）は語彙を見ない。`(` が続く未知語は
+        // named value ではなく関数表で落ちる（`notafunc('a')` は字句検査側で拒否済み）
+        ("プロパティ名 foo", "${{ matrix.foo }}"),
+        ("literal内の foo", "${{ format('foo', 1) }}"),
+    ] {
+        let f = Fixture::new();
+        let yaml = workflow_with(
+            "push",
+            &[put(supplied, "src/a.js", A_BODY)],
+            &ids(&id_of("put0")),
+            READ_ALL,
+        );
+        let c = compile(&f, &yaml);
+        assert!(
+            !codes(&c).contains(&"action-expression-unverifiable".to_owned()),
+            "{label}: 語彙に在る語／named value でない語を式検査で弾いた: {:?}",
+            codes(&c)
+        );
+    }
 }
 
 /// IDs 指定では公式が pattern を読まない（IDs 優先。pattern を併記しても引き金を増やさない）。
@@ -2287,8 +2856,8 @@ fn an_upload_name_is_trimmed_with_the_official_character_set() {
         let mut yaml = workflow_with(
             "push",
             &[
-                Put(escaped, "src/a.js", A_BODY),
-                Put("part-a", "src/b.js", B_BODY),
+                put(escaped, "src/a.js", A_BODY),
+                put("part-a", "src/b.js", B_BODY),
             ],
             &ids(&id_of("put0")),
             READ_A_B,
@@ -2418,12 +2987,7 @@ fn an_upload_path_is_trimmed_with_the_official_character_set() {
 /// （Codex 4 ラウンド目の指摘3）。
 #[test]
 fn a_merge_multiple_value_the_official_boolean_reader_rejects_keeps_the_call_unsupported() {
-    for (label, value, boolean_diagnostic) in [
-        ("U+0085-true", "\\u0085true", true),
-        ("garbage", "yes", true),
-        // U+FEFF は公式が落とすので "true" と読み、merge-multiple: true 側の未対応になる。
-        ("U+FEFF-true", "\\ufefftrue", false),
-    ] {
+    for (label, value) in [("U+0085-true", "\\u0085true"), ("garbage", "yes")] {
         let f = Fixture::new();
         let mut with = pattern("part-*");
         with.push_str(&format!("          merge-multiple: \"{value}\"\n"));
@@ -2440,22 +3004,20 @@ fn a_merge_multiple_value_the_official_boolean_reader_rejects_keeps_the_call_uns
             "{label}: 呼出し全体が未対応になっていない: {:?}",
             unsupported(&c)
         );
-        assert_eq!(
+        assert!(
             messages(&c, "artifact-boolean-input")
                 .iter()
                 .any(|m| m.contains("merge-multiple")),
-            boolean_diagnostic,
-            "{label}: getBooleanInput が失敗する旨の診断の有無が期待と違う: {:?}",
+            "{label}: getBooleanInput が失敗する旨の診断がない: {:?}",
             codes(&c)
         );
-        assert_eq!(
-            messages(&c, "artifact-collection-merge").is_empty(),
-            boolean_diagnostic,
-            "{label}: true と読める場合と読めない場合の診断が混ざった: {:?}",
+        assert!(
+            !codes(&c).contains(&"artifact-collection-merge-collision".to_owned()),
+            "{label}: 配置の衝突で語った診断へ化けた: {:?}",
             codes(&c)
         );
     }
-    // 対照: 公式が false と読む表記（U+FEFF 付きでも落ちる）は従来どおり受理する。
+    // 対照1: 公式が false と読む表記（U+FEFF 付きでも落ちる）は従来どおり受理する。
     let f = Fixture::new();
     let mut with = pattern("part-*");
     with.push_str("          merge-multiple: \"\\ufefffalse\"\n");
@@ -2464,6 +3026,26 @@ fn a_merge_multiple_value_the_official_boolean_reader_rejects_keeps_the_call_uns
         !downloads(&c).is_empty(),
         "公式が false と読む merge-multiple が弾かれた: {:?}",
         codes(&c)
+    );
+    // 対照2: U+FEFF は公式の trim で除かれるので "true" と読む（既定 false と違う配置になる）。
+    let g = Fixture::new();
+    let mut with = pattern("part-*");
+    with.push_str("          merge-multiple: \"\\ufefftrue\"\n");
+    let d = compile(&g, &workflow(&with, READ_A_B));
+    assert!(
+        messages(&d, "artifact-boolean-input").is_empty(),
+        "U+FEFF 付き true を getBooleanInput の失敗にした: {:?}",
+        codes(&d)
+    );
+    assert!(
+        reachable(
+            &d.smv,
+            &g,
+            "merge-feff-true.smv",
+            &format!("{} & {}", after(3, 2), file(0, DIRECT_A))
+        ),
+        "U+FEFF 付き true が true として配置へ効いていない: {:?}",
+        codes(&d)
     );
 }
 
@@ -2613,7 +3195,7 @@ fn a_policy_valued_action_input_is_trimmed_with_the_official_character_set() {
         let f = Fixture::new();
         let yaml = workflow_with(
             "push",
-            &[Put("part-a", "src/a.js", A_BODY)],
+            &[put("part-a", "src/a.js", A_BODY)],
             &ids(&id_of("put0")),
             READ_A_B,
         );
@@ -2861,7 +3443,9 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
         ("matrixのみ", "Raw${{ matrix.target }}"),
         ("needs経由", "Raw${{ needs.build.outputs.name }}"),
         ("needs経由の括弧", "Raw${{ (needs.build.outputs.name) }}"),
-        ("別トークン mysteps", "Raw${{ mysteps.emit.outputs.name }}"),
+        // `mysteps` はこの対照群から外した（12回目以降の残件B）。`steps` 参照ではないというだけなら
+        // 検出側ではないが、`mysteps` は `jobs.<job_id>.steps.with` の語彙に無い named value で、
+        // runner は構文木生成時に `UnrecognizedNamedValue` にする。→ `an_unregistered_context_name_keeps_the_call_unsupported`
         ("literal内の steps", "${{ format('steps.a', 1) }}"),
         // 数値 literal と比較演算子は runner も受理する（`.` を含めて読むのは数値トークンのときだけ）
         ("数値と比較", "Raw${{ matrix.count > 1.5 }}"),

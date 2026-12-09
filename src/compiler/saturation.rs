@@ -12,7 +12,7 @@
 //!   combined armed の exact 読みを exact^dec へ置き換える（C5）．
 //!   cache_save_count と post hook フィルタからの除外（C4）も compiler.rs 側．
 use super::{Compiler, MemberSnapshot, SharedObject};
-use crate::{ir::Operation, smv::atom};
+use crate::{artifact_path, ir::Operation, smv::atom};
 use std::collections::BTreeSet;
 
 /// SaveSig(W) の署名 σ = (宣言 run の scope 文脈, key, version 記号)．
@@ -145,11 +145,7 @@ impl Compiler {
                 // 配置先 restore 点の files_under(j, path) の相対パス集合から構築する．
                 // present/untrusted は INIT 自由 boolean（更新遷移は配線しない）．
                 for (file, _) in self.files_under(*j, path) {
-                    let relative = if &file == path {
-                        String::new()
-                    } else {
-                        file[path.len() + 1..].to_string()
-                    };
+                    let relative = artifact_path::relative_to(&file, path);
                     let prefix = format!("{id}_member_{}", atom(&relative));
                     let presence = format!("{prefix}_present");
                     let origin = format!("{prefix}_untrusted");
@@ -175,6 +171,9 @@ impl Compiler {
                     path: path.clone(),
                     // 飽和代表は Cache なので，検索 pattern も単一 path を 1 件として揃える．
                     patterns: vec![path.clone()],
+                    // 飽和代表は SaveSig の version 記号で同一性を決めるため、宣言時の path 列は
+                    // 未把握扱い（空）にして CPS-2 の列比較の対象にしない．
+                    cache_version_paths: Vec::new(),
                     cache: true,
                     version: sig.version.clone(),
                     post: false,

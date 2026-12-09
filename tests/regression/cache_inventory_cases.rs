@@ -1319,6 +1319,12 @@ fn open_inventory_keeps_diagnostic_and_closed_inventory_states_the_premise() {
 #[test]
 fn omitted_inventory_keeps_pre_inventory_model_bytes() {
     // saturation は scenario JSON では受け取らず CLI flag で立てる運用なので、ここで同じ形にする。
+    // 2026-12-09（CPS-3R）: Cache 保存存在条件が「既知追跡file集合が空か」で未知 member 候補を
+    // 落としていた規則を直し、未知 member の保存時選択（`object_N_member_v_present_save_choice`）を
+    // 常に論理和へ足した。SMV の digest は 4 ケースとも変わった（追加はその disjunct のみ。
+    // 追加分を落とすと before（fix1 実装）と byte 同一であることを diff で実測し、差分原本は
+    // outputs/stage3-cache-path-sets-next-fix2/evidence/model-diff-cps3r/ に保存）。
+    // map.json の digest は 4 ケースとも不変。
     for (label, inputs, scenario, saturate, smv_digest, map_digest) in [
         (
             "a16 2 workflow・scenario 空",
@@ -1328,7 +1334,7 @@ fn omitted_inventory_keeps_pre_inventory_model_bytes() {
             ],
             "{}",
             false,
-            "1b37cb4c7426230aac0ba6c2fa875d751ac27f5d69f7ee7230ba67bf1ae9f21d",
+            "b69a93d86e394910a9a947f7bade698149b8a21b3d8b803e330d1bd520ad83d4",
             "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
         ),
         (
@@ -1336,7 +1342,7 @@ fn omitted_inventory_keeps_pre_inventory_model_bytes() {
             vec![baseline_yaml("a20-combined.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "pull_request", "fork": false, "base_branch": "main", "default_branch": "main"}]}"#,
             false,
-            "9a8609c1244d5626ff02478c1a7dcd3e66ae36710b4109a952a9899e7bdf6a2d",
+            "a85529704457f5ed4e617e4e54b807afd1ab6d3ba0cc3c33d54d1435c1190d3d",
             "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
         ),
         (
@@ -1344,7 +1350,7 @@ fn omitted_inventory_keeps_pre_inventory_model_bytes() {
             vec![baseline_yaml("a20-combined.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "pull_request", "fork": false, "base_branch": "main", "default_branch": "main"}]}"#,
             true,
-            "0e97f51d6a421b51710e1c9a172747f8ad91541e7c6632bf474509df33d414c3",
+            "743558cb6fcecee14165570e004181c4cf7c89edbe00039b23618d80084a1a61",
             "3a80226cc381ee391c16b63da77e8bd833b130d3d61149fdabf985d50b138838",
         ),
         (
@@ -1352,7 +1358,7 @@ fn omitted_inventory_keeps_pre_inventory_model_bytes() {
             vec![baseline_yaml("placement-edge.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "push", "fork": false}]}"#,
             false,
-            "48aa7c869a8235c69d2ebdf13fe248b357be641f7355825c5aa26cdd9b3c3ca9",
+            "9048107a0590bc64a9bc934bf633361cc7ed966f4ca0f2aa03a671b0acb20f0a",
             "c80d6856358b0d8156f923058f4b98a9882dbae5ddbe61d534304331d6560ad4",
         ),
     ] {

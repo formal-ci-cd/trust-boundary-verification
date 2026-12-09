@@ -30,23 +30,28 @@ const UPLOAD_OUTPUTS: [&str; 3] = ["artifact-id", "artifact-digest", "artifact-u
 ///
 /// なので action 入力を読む場所では必ずこれを使う（`artifact-ids`・`name`・`pattern`・`path` など）。
 pub fn official_trim(text: &str) -> &str {
+    text.trim_matches(official_whitespace)
+}
+
+/// ECMAScript の WhiteSpace と LineTerminator（`String.prototype.trim` および正規表現 `\s` が使う
+/// 同じ集合）。公式の trim を再現する箇所は必ずこの述語を通す。Rust の `char::is_whitespace` は
+/// U+0085 を落とさない・U+FEFF を落とす方向で集合が違うため使わない。
+pub fn official_whitespace(c: char) -> bool {
     // 公式の集合を1対1で読めるよう、範囲2つと1対1の列挙に分けて書く。
-    text.trim_matches(|c: char| {
-        ('\u{0009}'..='\u{000D}').contains(&c)
-            || ('\u{2000}'..='\u{200A}').contains(&c)
-            || matches!(
-                c,
-                '\u{0020}'
-                    | '\u{00A0}'
-                    | '\u{1680}'
-                    | '\u{2028}'
-                    | '\u{2029}'
-                    | '\u{202F}'
-                    | '\u{205F}'
-                    | '\u{3000}'
-                    | '\u{FEFF}'
-            )
-    })
+    ('\u{0009}'..='\u{000D}').contains(&c)
+        || ('\u{2000}'..='\u{200A}').contains(&c)
+        || matches!(
+            c,
+            '\u{0020}'
+                | '\u{00A0}'
+                | '\u{1680}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202F}'
+                | '\u{205F}'
+                | '\u{3000}'
+                | '\u{FEFF}'
+        )
 }
 
 /// `artifact-ids` の token が、公式がそのまま数値に変換する閉じた参照かを確かめて解く。
@@ -597,6 +602,33 @@ fn operation(
             raw_path = format!("/runner-home/{rest}");
         }
     }
+    // Cache は公式 `getInputAsArray(Inputs.Path)`（値全体 trim → 改行分割 → 行頭 `!` 直後空白を除去 →
+    // 各行 trim → 空行除去）の pattern 列そのものが保存単位（save/action.yml の path 説明・
+    // dist L42043-42051・L94885-94890）。**version 列も解決済み pattern 列もこの 1 本の結果から作る**
+    // （[`artifact_path::cache_entries`]）。Artifact の [`artifact_path::entries`] は行 trim のみの
+    // 別規則なので、Cache 固有の `!` 正規化をそこへは入れない。
+    // 単一静的 path では従来どおり `path` 1件とし，2件以上・glob では解決した列をそのまま持つ。
+    // 解決できない指定は空列にして root 決定を失敗させ，診断だけを残す（推測で補わない）。
+    let cache_entries = if name.starts_with("actions/cache") {
+        artifact_path::cache_entries(&with["path"])
+    } else {
+        Vec::new()
+    };
+    let cache_paths: Vec<String> = if name.starts_with("actions/cache") {
+        cache_entries
+            .iter()
+            .map(|entry| {
+                // `~/` は行ごとに runner home へ写像する（単一 path 指定時代の規則を各行へ適用する）。
+                match entry.strip_prefix("~/") {
+                    Some(rest) => artifact_path::resolve(&format!("/runner-home/{rest}")),
+                    None => artifact_path::resolve(entry),
+                }
+            })
+            .collect::<Option<Vec<String>>>()
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     let default_path = with["path"].is_null()
         || with["path"]
             .as_str()
@@ -604,6 +636,10 @@ fn operation(
     let path = if name == "actions/upload-artifact" {
         // 検索 root は include だけから決める．除外は artifact の配置を変えない．
         artifact_path::artifact_root(&upload_paths)
+    } else if name.starts_with("actions/cache") {
+        // Cache も検索 root を include だけから決めるが，これは member 名と検索のための内部基準で，
+        // 公式の保存単位は pattern 列そのもの（cache_paths）である．単一指定ではその path 自身になる．
+        artifact_path::artifact_root(&cache_paths)
     } else if name == "actions/download-artifact" && default_path {
         // download-artifactのpath省略・空文字はGITHUB_WORKSPACEへの展開を表す．
         Some("/workspace".into())
@@ -636,6 +672,34 @@ fn operation(
                 source,
                 &format!("upload path を解決できない: {detail}"),
             );
+        } else if name.starts_with("actions/cache") {
+            // 単一指定（1行）は従来のメッセージを保つ（旧入力の map.json を変えない）。
+            // 2行以上を渡されたときだけ、どちらの指定で行き詰まったかを行単位で示す。
+            let detail = if cache_entries.len() > 1 {
+                match cache_entries
+                    .iter()
+                    .find(|entry| artifact_path::resolve(entry).is_none())
+                {
+                    Some(entry) => Some(format!(
+                        "解決できない指定 {entry}（動的 path・対応未確認の glob syntax・root 外）"
+                    )),
+                    None if cache_entries
+                        .iter()
+                        .all(|entry| artifact_path::is_excluded(entry)) =>
+                    {
+                        Some("除外指定だけでは保存対象を決められない".to_string())
+                    }
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            let message = match detail {
+                Some(detail) => format!("Cache path 指定を解決できない: {detail}"),
+                // 単一指定で行き詰まった場合は旧メッセージをそのまま使い、旧入力の map.json を変えない。
+                None => "単一の静的workspace/temp/home pathのみ対応する".to_string(),
+            };
+            input.diagnostic("workspace-path", source, &message);
         } else {
             input.diagnostic(
                 "workspace-path",
@@ -646,6 +710,17 @@ fn operation(
         return vec![Operation::Unsupported { action: reference }];
     }
     let path = path.unwrap_or_default();
+    // 単一静的 path（glob でない・除外を含まない）は従来の「path 1件」と同じ意味なので，
+    // pattern 列は空のままとし，IR・map・SMV を基準版と byte 同一に保つ。
+    let cache_paths = if name.starts_with("actions/cache")
+        && !(cache_paths.len() == 1
+            && !artifact_path::has_wildcard(&cache_paths[0])
+            && cache_paths[0].trim_end_matches('/') == path)
+    {
+        cache_paths
+    } else {
+        Vec::new()
+    };
     // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
     // nameはArtifact object名そのものなので，matrixのstatic解決と限定的な式評価まで行う．
     let supplied_name = expansion::selector_text(&text(&with["name"]), selector_bindings, matrix);
@@ -1289,6 +1364,9 @@ fn operation(
                 hit_on_any: false,
                 key,
                 path,
+                cache_paths,
+                // version 入力列は filesystem 解決前の生列（getInputAsArray 直後）。
+                cache_version_paths: cache_entries,
                 restore_keys,
                 save: name != "actions/cache/restore",
                 restore: name != "actions/cache/save",

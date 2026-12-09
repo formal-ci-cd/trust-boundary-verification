@@ -16,6 +16,8 @@ mod artifact_collection_cases;
 mod cache_inventory_cases;
 #[path = "regression/cache_key_cases.rs"]
 mod cache_key_cases;
+#[path = "regression/cache_path_sets_cases.rs"]
+mod cache_path_sets_cases;
 #[path = "regression/codex_inventory_probes.rs"]
 mod codex_inventory_probes;
 // レビュー由来の独立7検査（R1R-1・R1R-2 の再現対照を含む）。書式はレビュー原本のままなので fmt 対象外。
@@ -3498,6 +3500,12 @@ mod saturation {
         // Operation::Upload が path → paths になったことと、object へ patterns を追記したことの
         // 2 点だけ（実行条件・member・診断は不変）。差分原本は
         // outputs/upload-path-sets-2026-12-04/evidence/ に保存した。
+        // 2026-12-09（CPS-3R）: Cache 保存存在条件が「既知追跡file集合が空か」で未知 member 候補を
+        // 落としていた規則を直し、未知 member の保存時選択を常に論理和へ足すようにした。
+        // その結果 SMV の digest が3ケースとも変わった（追加は `| object_N_member_v_present_save_choice`
+        // の disjunct のみ。追加分を落とすと byte 同一であることを diff で実測し、差分原本は
+        // outputs/stage3-cache-path-sets-next-fix2/evidence/model-diff-cps3r/ に保存）。
+        // map.json の digest は3ケースとも不変（未知 member 候補自体は前回から出ていた）。
         let corpus = PathBuf::from(
             "benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml",
         );
@@ -3507,17 +3515,17 @@ mod saturation {
                     fixture_yaml("a16-w-pr.yml"),
                     fixture_yaml("a16-w-consume.yml"),
                 ],
-                "1b37cb4c7426230aac0ba6c2fa875d751ac27f5d69f7ee7230ba67bf1ae9f21d",
+                "b69a93d86e394910a9a947f7bade698149b8a21b3d8b803e330d1bd520ad83d4",
                 "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
             ),
             (
                 vec![fixture_yaml("a20-combined.yml")],
-                "43b755f0c20a1299e094c5719bb5f009197a5dd93d963755c5c6492e1ce736c5",
+                "1e0e421383c2b22edfa0bb9346949f69009eb02014091c526fc25a4604163d85",
                 "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
             ),
             (
                 vec![corpus],
-                "188f74eaa340119e7ccb734539f491bb0926359fa0d5f4ba57156c6c5dca39b6",
+                "8085fb13c3b5f51eb2afb8df46d6127f15a26a303a6584eccf24a6f4ea7489d2",
                 "bdfbdec7c7bf0222936758e46cd971397f025cd71d5d330fe69a00ce9cccd4f4",
             ),
         ];

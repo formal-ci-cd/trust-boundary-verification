@@ -430,6 +430,9 @@ impl Compiler {
                 name: item.key.clone(),
                 path: item.path.clone(),
                 patterns: vec![item.path.clone()],
+                // 初期 remote Cache 在庫は「既に存在する entry」で、保存時の path 列を知らない（unknown）。
+                // よって CPS-2 の列比較には加えない（候補選択・衝突ゲートの従来の扱いは維持する）。
+                cache_version_paths: Vec::new(),
                 cache: true,
                 version: entry.version.clone(),
                 post: false,

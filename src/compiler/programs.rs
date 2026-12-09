@@ -2,6 +2,7 @@
 //! 同じstep内の更新は局所frameに重ね，最後に1つのnext式へまとめる．
 use super::{Compiler, ContentUse, MemberSnapshot};
 use crate::{
+    artifact_path,
     ir::Operation,
     shell::{Instruction as I, Program, Value},
     smv::{and, atom, not, or},
@@ -531,11 +532,7 @@ impl Compiler {
         if !self.track_contents {
             return;
         }
-        let relative = if p == destination {
-            ""
-        } else {
-            &p[destination.len() + 1..]
-        };
+        let relative = artifact_path::relative_to(p, destination);
         if let Some(m) = self
             .members
             .iter()

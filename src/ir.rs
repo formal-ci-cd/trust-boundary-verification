@@ -130,8 +130,21 @@ pub enum Operation {
         hit_on_any: bool,
         /// 保存keyまたは主検索key．
         key: String,
-        /// 保存元・復元先となる追跡領域．
+        /// 保存元・復元先となる追跡領域の root．公式の保存単位は path **列**なので，
+        /// 複数指定では here には共通祖先が入り，選択は [`Self::cache_paths`] の pattern 列で行う．
+        /// 単一指定では従来どおりその path 自体であり，`cache_paths` は空（map・SMV を変えない）．
         path: String,
+        /// 公式 `getInputAsArray(Inputs.Path)` の結果を解決した pattern 列（先頭 `!` は除外）．
+        /// 2件以上・除外を含むときだけ立てる。空のときは `path` 1件と同じ意味で、IR 出力しない。
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        cache_paths: Vec<String>,
+        /// `getCacheVersion` が hash へ入れる列（dist L43408-43422）は、**filesystem 解決前**の
+        /// `getInputAsArray` 結果そのもの（改行分割・行 trim・空行除去・`!` 正規化まで）。
+        /// [`Self::cache_paths`]（解決後の保存対象 pattern）とは別物で、`./dist` と `dist`、
+        /// `dist/**` と `dist` は保存対象が同じでも別 version になる（CPS-2）。
+        /// 入力の `with.path` から直接導く値なので map.json には出さない（`#[serde(skip)]`）。
+        #[serde(skip)]
+        cache_version_paths: Vec<String>,
         /// 主keyの検索で見つからない場合に，順に試すprefix列．
         restore_keys: Vec<String>,
         /// 明示saveまたはcombined Actionのpost-saveを持つかを示す．

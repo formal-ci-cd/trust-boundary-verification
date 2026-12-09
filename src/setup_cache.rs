@@ -179,6 +179,11 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                 lowered.push(Operation::Cache {
                     key: binding.primary_key.clone(),
                     path,
+                    // setup-node の既存単一 path 契約は変えない（pattern 列は使わない）。
+                    cache_paths: Vec::new(),
+                    // setup-node の version は binding の同値性ラベルで決めるので、公式 path 列比較は行わない
+                    // （空 = 未把握として比較対象にしない）。
+                    cache_version_paths: Vec::new(),
                     restore_keys: vec![],
                     save: true,
                     restore: true,

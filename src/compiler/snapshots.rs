@@ -12,6 +12,22 @@ use std::{
 };
 
 impl Compiler {
+    /// 保存 step より前（combined の post 保存なら全 step）に、解決できない処理（`Opaque`）または
+    /// Checkout があるか。既定 merge の未知 member 候補（この module）と保存存在条件（`save`）が
+    /// 「未知処理が pattern 領域へ書く可能性」を同じ見立てで使うための共通判定（CPS-3）。
+    pub(super) fn unresolved_update_before(&self, owner: usize, obj: &SharedObject) -> bool {
+        self.input.jobs[owner]
+            .steps
+            .iter()
+            .take(if obj.post {
+                usize::MAX
+            } else {
+                obj.step.expect("宣言 object は step を持つ")
+            })
+            .flat_map(|s| &s.operations)
+            .any(|op| matches!(op, Operation::Opaque { .. } | Operation::Checkout))
+    }
+
     pub(super) fn prepare_members(&mut self) {
         let mut regular = BTreeSet::new();
         // 静的なfile操作で参照するpathはregular fileとして追跡する．
@@ -77,16 +93,7 @@ impl Compiler {
                 }
             }
             let unknown_region = !regular.contains(&(owner, obj.path.clone()))
-                && self.input.jobs[owner]
-                    .steps
-                    .iter()
-                    .take(if obj.post {
-                        usize::MAX
-                    } else {
-                        obj.step.expect("宣言 object は step を持つ")
-                    })
-                    .flat_map(|s| &s.operations)
-                    .any(|op| matches!(op, Operation::Opaque { .. } | Operation::Checkout));
+                && self.unresolved_update_before(owner, &obj);
             if members.is_empty() || unknown_region {
                 // 未知プログラムが作るregionについて，観測する各memberの存在を保存時に選ぶ．
                 let mut names = BTreeSet::new();
@@ -124,7 +131,8 @@ impl Compiler {
                                             names.insert(String::new());
                                         }
                                     } else {
-                                        names.insert(path[destination.len() + 1..].to_string());
+                                        names
+                                            .insert(artifact_path::relative_to(&path, destination));
                                     }
                                 }
                             }
@@ -143,7 +151,12 @@ impl Compiler {
                     }
                     // 未知領域の candidate 名も pattern で絞り，除外指定を無視しない．
                     let candidate = artifact_path::join(&obj.path, &name);
-                    if !artifact_path::selects(&obj.patterns, &candidate).unwrap_or(true) {
+                    let chosen = if obj.cache && obj.patterns.len() > 1 {
+                        artifact_path::cache_selects(&obj.patterns, &candidate)
+                    } else {
+                        artifact_path::selects(&obj.patterns, &candidate)
+                    };
+                    if !chosen.unwrap_or(true) {
                         continue;
                     }
                     members.push((name, None));
@@ -443,6 +456,38 @@ impl Compiler {
         }
     }
 
+    /// Cache 複数 path の復元値（[`Self::member_value`] の Cache 専用版）。
+    /// 公式は manifest へ glob 一致 entry を並べ、tar がそこから再帰して展開する（dist L94241）。
+    /// そのため archive 内の中间 directory 自体は member にならないので、exact member が無い path には
+    /// 「その配下の member が存在する」と同じ存在・由来を与える（無ければ存在しない＝FALSE）。
+    pub(super) fn cache_subtree_value(
+        &self,
+        object: &str,
+        destination: &str,
+        path: &str,
+    ) -> (String, String) {
+        // 相対名は保存側（prepare_members）と同じ relative_to の規則を使う（root=/ でも対応がずれない）。
+        let relative = artifact_path::relative_to(path, destination);
+        let exact: Vec<_> = self
+            .members
+            .iter()
+            .filter(|m| m.object == object && m.relative_path == relative)
+            .collect();
+        let chosen: Vec<&MemberSnapshot> = if !exact.is_empty() {
+            exact
+        } else {
+            let prefix = format!("{relative}/");
+            self.members
+                .iter()
+                .filter(|m| m.object == object && m.relative_path.starts_with(&prefix))
+                .collect()
+        };
+        (
+            or(chosen.iter().map(|m| m.presence.clone())),
+            or(chosen.iter().map(|m| m.origin.clone())),
+        )
+    }
+
     pub(super) fn member_value(
         &self,
         object: &str,
@@ -454,11 +499,7 @@ impl Compiler {
             // 復元directory自体は，未知コードがその配下を読む可能性のためのregionを表す．
             return (object.into(), format!("{object}_untrusted"));
         }
-        let relative = if path == destination {
-            String::new()
-        } else {
-            path[destination.len() + 1..].to_string()
-        };
+        let relative = artifact_path::relative_to(path, destination);
         let exact: Vec<_> = self
             .members
             .iter()

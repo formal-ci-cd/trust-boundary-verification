@@ -56,6 +56,12 @@ pub struct SharedObject {
     pub path: String,
     /// 選択に使う pattern 列．指定順を保ち，先頭 `!` は除外を表す．Cache は単一 path を1件として保持する．
     pub patterns: Vec<String>,
+    /// `getCacheVersion` の入力列（**filesystem 解決前**の `getInputAsArray` 結果，dist L43408-43422）。
+    /// [`Self::patterns`] は解決後の保存対象なので、`./dist` と `dist` のように保存対象が同じでも
+    /// ここでは別の列になり、version も別になる（CPS-2）。宣言 Cache だけが入り、初期 remote Cache
+    /// 在庫・飽和代表は保存時の列を未把握なので空（＝比較しない）。map.json は変えない。
+    #[serde(skip_serializing)]
+    pub cache_version_paths: Vec<String>,
     pub cache: bool,
     // 明示versionの同値性ラベル．Noneでは有限同値類を探索する．
     pub version: Option<String>,
@@ -498,6 +504,22 @@ fn compile_internal(
     if restrictions.saturation && !restrictions.cache_inventory.is_empty() {
         return Err(
             "--saturation と非空 cache_inventory の併用は未対応です。飽和モデルの SaveSig と exact^dec は宣言 cache 保存操作から構成されており、初期 remote Cache 在庫を初期状態へ加えた範囲では非上書き・非到達の系が再検証されていない（在庫を空にするか、飽和を無効化してください）"
+                .into(),
+        );
+    }
+    // 同じ理由で、飽和モデルと Cache の複数 path 指定の併用も明示拒否する。SaveSig と exact^dec の
+    // 非上書き・非到達は「宣言保存 1 件 = 単一 path」の範囲で検証済みで、path 列を保存単位にした
+    // 範囲では再検証していない（単一 path 指定の飽和対応はそのまま残す）。
+    if restrictions.saturation
+        && input
+            .jobs
+            .iter()
+            .flat_map(|job| job.steps.iter())
+            .flat_map(|step| step.operations.iter())
+            .any(|op| matches!(op, Operation::Cache { cache_paths, .. } if cache_paths.len() > 1))
+    {
+        return Err(
+            "--saturation と Cache の複数 path 指定の併用は未対応です。飽和モデルの SaveSig と exact^dec は単一 path の宣言 cache 保存操作から構成されており、path 列を 1 つの保存単位にした範囲では非上書き・非到達の系を再検証していない（複数 path を使わないか、飽和を無効化してください）"
                 .into(),
         );
     }
@@ -1307,6 +1329,7 @@ impl Compiler {
                         Operation::Cache {
                             key,
                             path,
+                            cache_paths,
                             save,
                             restore,
                             version,
@@ -1332,13 +1355,19 @@ impl Compiler {
                                 };
                                 for (key, _) in keys {
                                     let key = self.cache_key_text(j, s, 0, &key);
-                                    // Cache の検索領域は単一 path なので，pattern も同じ path を 1 件として保持する．
+                                    // Cache の保存単位は公式の path pattern 列（単一指定では path 1件）。
+                                    // pattern 列が空の単一 path 指定では、従来どおり path を 1 件として保持する。
+                                    let patterns: &[String] = if cache_paths.is_empty() {
+                                        std::slice::from_ref(path)
+                                    } else {
+                                        cache_paths
+                                    };
                                     self.object(
                                         j,
                                         s,
                                         &key,
                                         path,
-                                        std::slice::from_ref(path),
+                                        patterns,
                                         true,
                                         version.clone(),
                                         *restore,
@@ -1444,6 +1473,10 @@ impl Compiler {
                 }
             }
         }
+        // version 同値类に path 列の意味を入れる規則は [`Self::path_lists_incompatible`]。
+        // ここであらかじめ記号同士を禁止すると、禁じられた値を選んだ状態が successor を失って
+        // 非 total になり、NuSMV の deadlock 検査が壊れる（INVAR・TRANS どちらも同じ）。
+        // よって version 記号の領域は保ち、候補の採用可否（version 一致を評価するかどうか）で表現する。
         // 初期 remote Cache 在庫を、宣言 cache 保存 object と同じ候補集合へ登録する。
         // ここより後で member 領域と飽和代表を作るため、object 番号は宣言操作の後に続ける。
         self.register_initial_cache();
@@ -1523,6 +1556,22 @@ impl Compiler {
             name: name.into(),
             path: path.into(),
             patterns: patterns.to_vec(),
+            // version 入力列は宣言 step の Cache 操作から取る（解決前のみ比べる。CPS-2）。
+            cache_version_paths: self.input.jobs[j].steps[s]
+                .operations
+                .iter()
+                .find_map(|op| {
+                    if let Operation::Cache {
+                        cache_version_paths,
+                        ..
+                    } = op
+                    {
+                        Some(cache_version_paths.clone())
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or_default(),
             cache,
             version,
             post,
@@ -2791,7 +2840,14 @@ impl Compiler {
             .into_iter()
             .filter(|(path, _)| {
                 (region && path == &obj.path)
-                    || artifact_path::selects(&obj.patterns, path).unwrap_or(true)
+                    || if obj.cache && obj.patterns.len() > 1 {
+                        // Cache の複数 path は resolvePaths の glob 一致 entry を tar が再帰保存する規則
+                        // （Artifact の implicit descendants 展開とは違う。dist L43315・L94060-94077）。
+                        // 単一 path では従来経路のままなので、既存の入力は変化しない。
+                        artifact_path::cache_selects(&obj.patterns, path).unwrap_or(true)
+                    } else {
+                        artifact_path::selects(&obj.patterns, path).unwrap_or(true)
+                    }
             })
             .collect();
         if obj.cache || obj.include_hidden_files {
@@ -2816,8 +2872,36 @@ impl Compiler {
         let owner = obj.job.expect("save される object は宣言操作の job を持つ");
         // 保存元pathそのものと配下の追跡fileを集め，少なくとも1つ存在することを要求する．
         let files = self.object_files(obj);
-        // directory相当のpathでは，配下に存在する追跡fileがあれば保存可能とする．
-        let exists = or(files.iter().map(|(_, n)| n.clone()));
+        // directory相当のpathでは，配下に存在する追跡fileがあれば保存可能とする。
+        // 追跡file集合が空か否かでは保存時の存在は決まらない（CPS-3R）: `rm dist/a.txt` のように
+        // 追跡済み file が集合に残ったまま実行時不在である場合、その member は archive へ入らない。
+        // そこで未知 member 候補の保存時選択を、既知 file の実行時存在値との論理和として常に足す。
+        // 「有限の追跡fileが無い」ことも「集合が非空」も公式の「実際に対象0件」の証明にならない: 未知処理
+        // （Opaque/Checkout）が pattern 領域へ書く可能性は prepare_members が未知 member 候補として
+        // 登録済みで、save_members はそれを保存時の自由選択 `<presence>_save_choice` で現れる物として
+        // 配線する。存在条件は同じ選択名を使うので、保存が立った実行とその snapshot の member 集合は
+        // 食い違わない（選択がTRUEのmemberだけが存在になる）。
+        // 未知 member 候補があるだけでも、保存 step より前に未知処理がなければ（生成 step が閉じて
+        // いるなら）可能性は無いので既知 file の実行時存在だけで決め、削除済み file だけの閉じた対照は
+        // 保存不可のままにする。Artifact 保存の未知領域扱いは本次対象外（現状維持）。
+        let unknown_possible = obj.cache && self.unresolved_update_before(owner, obj);
+        let unknown_choices: Vec<String> = if unknown_possible {
+            self.members
+                .iter()
+                .filter(|m| m.object == obj.id && m.source_file.is_none())
+                .map(|m| format!("{}_save_choice", m.presence))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        for choice in &unknown_choices {
+            // save_members と同じ名前の IVAR を宣言する（declare は同名なら最初の宣言を使い冪等）。
+            self.ts.input(choice, "boolean");
+        }
+        let exists = or(files
+            .iter()
+            .map(|(_, n)| n.clone())
+            .chain(unknown_choices.iter().cloned()));
         let mut requirements = vec![guard, exists, not(&obj.id)];
         // Cache保存にはmode，既存entryとの衝突，保存clock上限を追加する．
         if obj.cache {
@@ -2834,6 +2918,13 @@ impl Compiler {
                         && !other.saturation_rep
                         && other.id != obj.id
                         && other.name == obj.name
+                        // version 入力列（解決前の生列）が静的に違う宣言保存同士は version が一致し得ないので、
+                        // 上書き衝突に数えない（getCacheVersion の根拠＝上記 CPS-2）。初期在庫・飽和代表は
+                        // 列を unknown（空）として扱うので比較せず、衝突ゲートへ残す（従来の抑止は変えない）。
+                        && !Self::path_lists_incompatible(
+                            &other.cache_version_paths,
+                            &obj.cache_version_paths,
+                        )
                 })
                 .map(|other| {
                     and([
@@ -2919,6 +3010,10 @@ impl Compiler {
         // restore_contents へ同じ基準を渡す。path を scope/key/version に代わる identity にはしない
         // （候補は消さない）。宣言 Cache と通常 Artifact は obj.path と path が一致するので挙動不変。
         let layout = if obj.initial { obj.path.as_str() } else { path };
+        // Cache の複数 path では layout が共通祖先に過ぎない。tar は manifest へ載った entry だけを
+        // 展開するので（dist L94241・L94078-94081）、archive に入らない workspace file を
+        // 復元の副作用で消してはならない。単一 path 指定では下の規則は常に通過し、挙動は不変。
+        let cache_multi = obj.cache && obj.patterns.len() > 1;
         // 復元領域に属する追跡fileごとに，member存在とobject由来を同じguardで更新する．
         for (p, n) in self.files_under(j, layout) {
             if !region && p == layout {
@@ -2926,7 +3021,18 @@ impl Compiler {
                 // restore_merged_region で全候補分から1回だけ更新する。
                 continue;
             }
-            let (present, origin) = self.member_value(&obj.id, layout, &p, obj.cache);
+            if cache_multi && !artifact_path::cache_selects(&obj.patterns, &p).unwrap_or(true) {
+                continue;
+            }
+            if cache_multi && p == layout {
+                // 共通祖先そのものは archive の entry ではないので region 更新をしない。
+                continue;
+            }
+            let (present, origin) = if cache_multi {
+                self.cache_subtree_value(&obj.id, layout, &p)
+            } else {
+                self.member_value(&obj.id, layout, &p, obj.cache)
+            };
             let member_effect = and([effect.clone(), present.clone()]);
             self.restore_contents(&obj.id, layout, &p, &n, &member_effect);
             self.ts.update(&n, member_effect.clone(), present.clone());
@@ -3663,6 +3769,34 @@ impl Compiler {
         ])
     }
 
+    /// 公式 `getCacheVersion` は **filesystem 解決前**の path 列（`getInputAsArray` 直後の生列）を
+    /// hash へ混ぜる（dist L43408-43422）。よって保存対象 pattern（解決後）が同じでも、
+    /// `[dist, vendor]` と `[./dist, vendor]`、単一 glob `[dist/**]` と単一静的 `[dist]` は
+    /// 同じ圧縮・OS・salt でも別 version で、復元は成立しない（CPS-2）。
+    /// どちらかの列が未把握（空）なら比較しない: 初期 remote Cache 在庫・飽和代表・setup-node は
+    /// 保存時の生列を unknown として扱う（従来の候補選択・衝突ゲートの意味を変えない）。
+    fn path_lists_incompatible(a: &[String], b: &[String]) -> bool {
+        !a.is_empty() && !b.is_empty() && a != b
+    }
+
+    /// step の Cache 操作が持つ **version 入力列**（解決前の生列。CPS-2）。Cache 操作でなければ None。
+    fn cache_path_list(&self, j: usize, s: usize) -> Option<Vec<String>> {
+        self.input.jobs[j].steps[s]
+            .operations
+            .iter()
+            .find_map(|op| {
+                if let Operation::Cache {
+                    cache_version_paths,
+                    ..
+                } = op
+                {
+                    Some(cache_version_paths.clone())
+                } else {
+                    None
+                }
+            })
+    }
+
     /// 復元の成否と選択順位に使う候補を同じ条件で列挙する．
     fn cache_candidates(
         &self,
@@ -3682,6 +3816,8 @@ impl Compiler {
             .map(|(slot, prefix)| self.cache_key_text(j, s, slot + 1, prefix))
             .collect();
         let restore_keys = restore_keys.as_slice();
+        // 取得操作側の静的 path 列。保存物側の列と静的に違うときは候補から落とす（上記根拠）。
+        let consumer_paths = self.cache_path_list(j, s);
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
@@ -3697,6 +3833,13 @@ impl Compiler {
             let Some(rank) = cache::key_rank(&obj.name, key, restore_keys) else {
                 continue;
             };
+            // version 入力列（解決前の生列）が静的に違う保存物は version が一致し得ないので候補に
+            // しない（上記 CPS-2）。初期 remote Cache 在庫・飽和代表は列が空（unknown）なので比較しない。
+            if let Some(list) = &consumer_paths {
+                if Self::path_lists_incompatible(list, &obj.cache_version_paths) {
+                    continue;
+                }
+            }
             let source_scope = self.object_scope_expr(obj);
             // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
             let same = format!("({source_scope}) = ({})", self.scope(r));

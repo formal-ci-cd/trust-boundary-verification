@@ -51,6 +51,58 @@ pub fn entries(raw: &Value) -> Vec<String> {
         .collect()
 }
 
+/// actions/cache の path 指定だけを通る列変換。公式 `getInputAsArray(Inputs.Path)` の固定順序を
+/// そのまま再現するので、**version 入力列と解決済み pattern 列は必ずこの結果から作る**
+/// （src/saveImpl.ts L57・src/restoreImpl.ts L36 が同じ helper を呼び、save 側と restore 側で
+/// 同じ列になる）。固定原本 dist/restore/index.js L94885-94890:
+///
+/// ```js
+/// getInput(name, options)
+///     .split("\n")
+///     .map(s => s.replace(/^!\s+/, "!").trim())
+///     .filter(x => x !== "");
+/// ```
+///
+/// 順序が意味を持つ 2 点:
+/// - `getInput` は値全体を先に trim する（同 dist L42043-42051。`trimWhitespace: false` は渡っていない）
+///   ので、先頭行の leading whitespace は split より前に消える。`"   ! dist/x"` は公式で `!dist/x` に
+///   なる（trim 後に `!` 始まりなら `\s+` が効く）ため、値全体 trim を split 前に置く。
+/// - `!` 直後の空白除去（行頭 anchored・グローバルフラグ無し）を行 trim より**先**に行う。
+///   2 行目以降の leading whitespace は値全体 trim で消えないので、`"a\n  !  dist/x"` は公式で
+///   `!  dist/x`（内部の空白は残る）。trim を先に行うと `!dist/x` になり、公式より狭くなる。
+///
+/// [`entries`]（actions/upload-artifact の規則＝行 trim のみ）とは別規則なので、この `!` 正規化を
+/// Artifact 共通処理へ混ぜない。空白集合は公式 trim と同じ [`crate::parser::official_whitespace`]。
+pub fn cache_entries(raw: &Value) -> Vec<String> {
+    let text = match raw {
+        Value::Array(items) => items
+            .iter()
+            .filter_map(|item| item.as_str())
+            .collect::<Vec<&str>>()
+            // runner は list input を改行区切りの env 値にする（getInputAsArray は 1 つの文字列を split する）。
+            .join("\n"),
+        other => crate::parser::text(other),
+    };
+    official_trim(&text)
+        .split('\n')
+        .map(|line| official_trim(&negation_space_once(line)).to_string())
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+/// `/^!\s+/` → `!` を 1 回だけ適用する（グローバルフラグが無いので先頭 1 箇所のみ）。
+/// 置換が起きなかった行（`!` が無い・`!!` のように `!` の直後が空白でない）はそのまま返す。
+fn negation_space_once(line: &str) -> String {
+    let Some(rest) = line.strip_prefix('!') else {
+        return line.to_string();
+    };
+    let stripped = rest.trim_start_matches(crate::parser::official_whitespace);
+    if stripped.is_empty() || stripped.len() == rest.len() {
+        return line.to_string();
+    }
+    format!("!{stripped}")
+}
+
 /// 行頭の `!` を公式と同じ規則で数え、(除外か, 本体) に分ける。
 /// internal-pattern.js L34-37 は先頭に `!` が残る限り `negate` を反転し，`!` を除くたびに空白を trim する。
 /// よって `!!dist/**` は除外でなく，`dist/**` を選ぶ pattern になる。途中の `!` は通常の文字。
@@ -221,7 +273,13 @@ pub fn is_within(path: &str, root: &str) -> bool {
 }
 
 /// 絶対 path を root からの相対 member 名へ直す。
+/// `path` を `root` からの相対名へ直す。member 名・復元先の対応はすべてこの規則で作る
+/// （`root` が `/` のときは先頭 slash だけを落とす。`path[root.len() + 1..]` を直呼びすると
+/// root=`/` で先頭1文字を過剰に削り、保存 member 名と復元先の対応がずれる）。
 pub fn relative_to(path: &str, root: &str) -> String {
+    if path == root {
+        return String::new();
+    }
     if root == "/" {
         return path.trim_start_matches('/').to_string();
     }
@@ -234,15 +292,22 @@ pub fn relative_to(path: &str, root: &str) -> String {
 /// trailingSeparator の pattern が directory ビットしか立てないため，
 /// `dist/` は regular file `dist` を file として選ばない（internal-pattern.js L90-91 と internal-globber.js L142）。
 pub fn selects(patterns: &[String], path: &str) -> Option<bool> {
-    // internal-match-kind.js のビット。file として選ばれるのは All ビットが立ったときだけ。
-    const DIRECTORY: u8 = 1;
-    const FILE: u8 = 2;
+    // internal-match-kind.js のビット。file として選ばれるのは FILE ビットが立ったときだけ。
+    Some(match_bits(patterns, path, true)? & FILE != 0)
+}
+
+const DIRECTORY: u8 = 1;
+const FILE: u8 = 2;
+
+/// pattern 列を 1 path に照合して MatchKind ビットを合成する（internal-pattern-helper.js
+/// `match()` L42531-42542 と同じ順・同じビット合成。negative はクリア，positive はセット）。
+/// `implicit_descendants` は internal-globber.js L75-83 の「末尾 `**` でない pattern に `/**` を
+/// 直後へ足す」展開を行うかどうか。Artifact の検索（既定 true）と Cache（`implicitDescendants:
+/// false`，dist L43315）で違うため，展開の有無だけを引数に取る。
+fn match_bits(patterns: &[String], path: &str, implicit_descendants: bool) -> Option<u8> {
     let mut result = 0u8;
     for pattern in patterns {
         let (excluded, text) = negation(pattern);
-        // 公式 globber は末尾 `**` でない pattern と trailingSeparator の pattern について，
-        // 同じ除外設定のまま `/**` を足した implicit pattern を直後へ追加する
-        // （internal-globber.js L75-83）。`dist/*` が `dist/sub/a.txt` を選ぶのはこの展開による。
         let directory_only = text.ends_with('/');
         let mut bits = 0u8;
         if selects_segment(text, path)? {
@@ -250,7 +315,7 @@ pub fn selects(patterns: &[String], path: &str) -> Option<bool> {
         }
         let base = text.trim_end_matches('/');
         let last = base.rsplit('/').next().unwrap_or("");
-        if directory_only || last != "**" {
+        if implicit_descendants && (directory_only || last != "**") {
             // implicit pattern は trailingSeparator を持たないので file を選べる。
             if selects_segment(&format!("{base}/**"), path)? {
                 bits |= 3;
@@ -262,7 +327,46 @@ pub fn selects(patterns: &[String], path: &str) -> Option<bool> {
             result |= bits;
         }
     }
-    Some(result & FILE != 0)
+    Some(result)
+}
+
+/// Cache の保存・復元対象になる file か（actions/cache v6.1.0）。
+/// 公式は 2 段構えで，
+///
+/// 1.  `resolvePaths`（dist L43308-43335）が glob 一致した entry だけを workspace 相対で並べる
+///     （`implicitDescendants: false` なので `!dir` は dir 自身にだけ効き，子孫は
+///     `partialMatch` L42547 が正 pattern で降ろす限り残る），
+/// 2.  `tar --posix -cf ... -C <workspace> --files-from manifest.txt`（dist L94060-94077・L94241）が
+///     その entry を**再帰的に**保存する。
+///
+/// よって file は「自分自身か，いずれかの祖先が pattern 列に選ばれる」なら保存対象になる。
+/// 逆に `dist` を指定した配下の `!dist/x.txt` は，manifest へ `dist` だけが入るため**除かれない**
+/// （公式の 2 段構えそのまま）。Artifact の implicit descendants 展開とは規則が違う。
+pub fn cache_selects(patterns: &[String], path: &str) -> Option<bool> {
+    if patterns.is_empty() {
+        return None;
+    }
+    let mut unknown = false;
+    let mut candidate = path;
+    loop {
+        match match_bits(patterns, candidate, false) {
+            Some(bits) => {
+                if bits & FILE != 0 || (bits & DIRECTORY != 0 && candidate != path) {
+                    return Some(true);
+                }
+            }
+            None => unknown = true,
+        }
+        let Some((parent, _)) = candidate.rsplit_once('/') else {
+            break;
+        };
+        // 許可 root は /workspace・/tmp/runner・/runner-home なので，成分が無くなれば打ち切り。
+        if parent.is_empty() {
+            break;
+        }
+        candidate = parent;
+    }
+    if unknown { None } else { Some(false) }
 }
 
 /// 1 pattern と 1 path を成分単位で照合する。対応外 syntax は None を返し，呼び出し側は候補を絞らない側へ置く。
@@ -573,9 +677,62 @@ mod tests {
         assert!(is_within("/tmp/runner/b.txt", "/"));
         assert!(!is_within("/workspaceX", "/workspace"));
         assert_eq!(relative_to("/tmp/runner/b.txt", "/"), "tmp/runner/b.txt");
+        // root 自身（単一 file 指定で root == path のとき）は空 name。`path[root.len() + 1..]` を
+        // 直呼びすると root=`/` では先頭1文字を過剰に削るので、member 名と復元先の対応がずれる（CPS-1）。
+        assert_eq!(relative_to("/workspace/dist", "/workspace/dist"), "");
+        assert_eq!(relative_to("/", "/"), "");
+        assert_eq!(
+            relative_to("/workspace/dist/a.txt", "/workspace"),
+            "dist/a.txt"
+        );
         assert_eq!(selects(&patterns, "/workspace/a.txt"), Some(true));
         assert_eq!(selects(&patterns, "/tmp/runner/b.txt"), Some(true));
         assert_eq!(selects(&patterns, "/workspace/other"), Some(false));
+    }
+
+    #[test]
+    fn cache_entries_follows_the_official_get_input_as_array_order() {
+        // getInputAsArray の固定順序（dist L94885-94890）: 値全体 trim（L42043-42051）→ 改行分割 →
+        // 行頭 `!` 直後の空白除去 → 各行 trim → 空行除去。保存側 `! dist/x.txt` と
+        // 復元側 `!dist/x.txt` は公式では同じ列になる（レビュー CPS-2R）。
+        let spaced = json!("dist/*\n! dist/x.txt\nvendor");
+        let plain = json!("dist/*\n!dist/x.txt\nvendor");
+        assert_eq!(cache_entries(&spaced), cache_entries(&plain));
+        assert_eq!(cache_entries(&spaced), ["dist/*", "!dist/x.txt", "vendor"]);
+        // list 入力も runner では改行区切りの env 値になるので同じ規則（空要素は落ちる）。
+        assert_eq!(
+            cache_entries(&json!(["dist/*", "! dist/x.txt", "", "vendor"])),
+            ["dist/*", "!dist/x.txt", "vendor"]
+        );
+        // 順序が意味を持つ 2 箇所を切り分ける。まず **値全体 trim が split より前**:
+        // 先頭行の leading whitespace は置換前に消えるので、`"  !  dist/x"` は `!` 始まりになり
+        // `\s+` が効いて `!dist/x` になる。
+        assert_eq!(cache_entries(&json!("  !  dist/x")), ["!dist/x"]);
+        // 次に行内顺序: 2 行目は value trim の対象にならないので leading whitespace が残る。
+        // 公式は置換（行頭 anchored）→ trim なので `!  dist/x`（内部の空白は残る）。
+        // trim を先に行う実装だと `!dist/x` になり、公式より狭い一致になる。
+        assert_eq!(
+            cache_entries(&json!("dist\n  !  dist/x")),
+            ["dist", "!  dist/x"]
+        );
+        // 値全体の trim は split より前。末尾の改行と先頭空白はまとめて消える。
+        assert_eq!(cache_entries(&json!("   ! dist/x.txt\n")), ["!dist/x.txt"]);
+        // `!` が複数ある行は先頭 1 箇所のみ（グローバルフラグ無し）: `!!` の次が空白でないと不変。
+        assert_eq!(cache_entries(&json!("!!  dist/x")), ["!!  dist/x"]);
+        // 空白集合は公式 trim（ECMAScript）と同じ。NBSP も `\s` なので落ちる。
+        assert_eq!(cache_entries(&json!("!\u{00a0}dist/x")), ["!dist/x"]);
+        // filesystem 正規化は version 入力列へ適用しない（別 version を保つ）。
+        assert_ne!(
+            cache_entries(&json!("dist")),
+            cache_entries(&json!("./dist"))
+        );
+        assert_ne!(
+            cache_entries(&json!("dist/**")),
+            cache_entries(&json!("dist"))
+        );
+        // Artifact 側（entries）は行 trim のみの別規則。Cache 固有の `!` 正規化を混ぜていない。
+        assert_eq!(entries(&spaced), ["dist/*", "! dist/x.txt", "vendor"]);
+        assert_eq!(entries(&plain), ["dist/*", "!dist/x.txt", "vendor"]);
     }
 
     #[test]

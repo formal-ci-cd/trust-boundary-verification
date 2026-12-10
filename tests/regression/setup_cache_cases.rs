@@ -373,3 +373,282 @@ fn setup_observations_pass_through_cli_scenario() {
             .any(|d| d["code"] == "setup-cache-binding")
     );
 }
+
+/// 新規4 Action と v7 の契約が、Actionごとに違う形でしか効果を飛ばさないことを確かめる対。
+/// 期待値は cases/contracts.json（実装前に固定した仕様表）から書き、実装出力からは逆算していない。
+#[test]
+fn new_setup_action_contracts_dispatch_per_action() {
+    let hex = |digit: char| digit.to_string().repeat(64);
+    let cases: Vec<(&str, &str, &str, String, String)> = vec![
+        // (reference, cache入力, revision, 主キー, 期待: enabled|disabled|unsupported)
+        (
+            "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "cache: pip",
+            "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            format!("setup-python-Linux-x64-python-3.12.0-pip-{}", hex('a')),
+            "python".into(),
+        ),
+        (
+            "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "",
+            "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            String::new(),
+            "disabled".into(),
+        ),
+        (
+            "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "",
+            "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            format!("setup-go-Linux-x64-ubuntu24.04-go-1.23.0-{}", hex('b')),
+            "go".into(),
+        ),
+        (
+            "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "cache: false",
+            "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            String::new(),
+            "disabled".into(),
+        ),
+        (
+            "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+            "",
+            "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+            String::new(),
+            "disabled".into(),
+        ),
+        (
+            "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+            "cache: true",
+            "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+            format!("dotnet-cache-Linux-{}", hex('c')),
+            "dotnet".into(),
+        ),
+        (
+            "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            "cache: maven",
+            "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            format!("setup-java-Linux-x64-maven-{}", hex('d')),
+            "maven".into(),
+        ),
+        (
+            "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            "cache: sbt",
+            "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            format!("setup-java-Linux-x64-sbt-{}", hex('e')),
+            "sbt".into(),
+        ),
+        (
+            "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            "cache: cargo",
+            "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            String::new(),
+            "unsupported".into(),
+        ),
+        (
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+            "",
+            "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+            format!("node-cache-Linux-x64-npm-{}", hex('f')),
+            "node7".into(),
+        ),
+    ];
+    for (reference, with, revision, primary, expected) in cases {
+        let f = Fixture::new();
+        let source = f.put(
+            "actions.yml",
+            &format!(
+                "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          {with}\n"
+            ),
+        );
+        let binding = || Binding {
+            run: "run0".into(),
+            job: "test".into(),
+            source: format!("{}:jobs.test.steps[0]", source.display()),
+            workflow_sha256: format!("{:x}", Sha256::digest(fs::read(&source).unwrap())),
+            action_revision: revision.into(),
+            path: "/runner-home/cache".into(),
+            primary_key: primary.clone(),
+            version: Some("fixture-version".into()),
+            evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
+        };
+        let compiled = compiler::compile(
+            parser::parse_workflows(&[&source]).unwrap(),
+            Restrictions {
+                setup_cache_bindings: if expected == "disabled" || expected == "unsupported" {
+                    vec![]
+                } else {
+                    vec![binding()]
+                },
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let codes: Vec<&str> = compiled
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .map(|d| d.code.as_str())
+            .collect();
+        let cache = compiled
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .find_map(|s| {
+                s.operations.iter().find_map(|op| match op {
+                    workflow_smv::ir::Operation::Cache {
+                        key,
+                        path,
+                        cache_paths,
+                        restore_keys,
+                        save,
+                        hit_on_any,
+                        ..
+                    } => Some((key.clone(), path.clone(), cache_paths.clone(), restore_keys.clone(), *save, *hit_on_any)),
+                    _ => None,
+                })
+            });
+        match expected.as_str() {
+            // 公式に既定無効・既定true・manager 指定の三通りを、Cache操作の有無で分ける。
+            "disabled" => {
+                assert!(cache.is_none(), "{reference} {with}");
+                assert!(!codes.contains(&"setup-cache-unresolved"), "{reference}");
+                assert!(codes.contains(&"setup-runtime"), "{reference}");
+            }
+            "unsupported" => {
+                assert!(cache.is_none(), "{reference}");
+                assert!(
+                    codes.contains(&"setup-cache-manager-unsupported"),
+                    "{reference}"
+                );
+            }
+            _ => {
+                let (key, path, cache_paths, restore_keys, save, hit_on_any) =
+                    cache.unwrap_or_else(|| panic!("{reference} {with}: Cache操作が無い"));
+                assert_eq!(key, primary);
+                assert_eq!(compiled.manifest.objects.len(), 1, "{reference}");
+                match expected.as_str() {
+                    // python: 公式は restore-keys を渡す／cache-hit は主key完全一致のみ true。
+                    "python" => {
+                        assert_eq!(restore_keys, vec![primary[..primary.len() - 64].to_string()]);
+                        assert!(!hit_on_any);
+                        assert_eq!(path, "/runner-home/cache");
+                    }
+                    // go: 既定有効・restore-keys 無し・復元成否で true。binding の複数 path を1本のCacheに保つ。
+                    "go" => {
+                        assert!(restore_keys.is_empty());
+                        assert!(hit_on_any);
+                        assert_eq!(path, "/runner-home/cache");
+                    }
+                    // dotnet: 主キーに architecture を含まない（契約表が arch 位置を持たない）。
+                    "dotnet" => {
+                        assert!(restore_keys.is_empty());
+                        assert!(hit_on_any);
+                    }
+                    // java: path が公式から静的に決まる／cache-hit は完全一致のみ／post 保存あり。
+                    "maven" => {
+                        assert_eq!(path, "/runner-home/.m2/repository");
+                        assert!(cache_paths.is_empty());
+                        assert!(!hit_on_any);
+                        assert!(save);
+                    }
+                    "sbt" => {
+                        // 3 path + 除外2件を1本のCacheの pattern 列として保持し、root は共通祖先。
+                        assert_eq!(cache_paths.len(), 5, "{cache_paths:?}");
+                        assert_eq!(path, "/runner-home");
+                        assert!(cache_paths.iter().filter(|p| p.starts_with('!')).count() == 2);
+                    }
+                    // v7 も npm 自動有効化の候補を立てる（明示 cache 無し）。
+                    "node7" => {
+                        assert_eq!(path, "/runner-home/cache");
+                        assert!(hit_on_any);
+                    }
+                    other => unreachable!("{other}"),
+                }
+                assert!(codes.contains(&"setup-runtime"), "{reference}");
+            }
+        }
+    }
+}
+
+/// 契約が restore-keys を渡さない manager への key 不一致と、追加Cache未接続の診断。
+#[test]
+fn new_setup_action_bindings_refuse_officially_absent_paths() {
+    let hex = "a".repeat(64);
+    for (reference, revision, primary, note) in [
+        // 公式の prefix は setup-python-…。python-cache-… という key は別Actionのもので通さない。
+        (
+            "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            format!("python-cache-Linux-x64-python-3.12.0-pip-{hex}"),
+            "prefix",
+        ),
+        // java の manager 語を含まない key（maven でも gradle でもない）。
+        (
+            "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+            format!("setup-java-Linux-x64-{hex}"),
+            "manager語",
+        ),
+    ] {
+        let f = Fixture::new();
+        let source = f.put(
+            "bad.yml",
+            &format!(
+                "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          cache: {}\n",
+                if note == "prefix" { "pip" } else { "maven" }
+            ),
+        );
+        let restrictions = Restrictions {
+            setup_cache_bindings: vec![Binding {
+                run: "run0".into(),
+                job: "test".into(),
+                source: format!("{}:jobs.test.steps[0]", source.display()),
+                workflow_sha256: format!("{:x}", Sha256::digest(fs::read(&source).unwrap())),
+                action_revision: revision.into(),
+                path: "/runner-home/cache".into(),
+                primary_key: primary,
+                version: Some("fixture-version".into()),
+                evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
+            }],
+            ..Default::default()
+        };
+        assert!(
+            compiler::compile(parser::parse_workflows(&[&source]).unwrap(), restrictions).is_err(),
+            "{note} を受け入れた"
+        );
+    }
+    // setup-java の wrapper / JDK 追加Cacheは未接続。依存Cacheは立てつつ診断を残す。
+    let f = Fixture::new();
+    let source = f.put(
+        "jdk.yml",
+        "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880\n        with:\n          cache: maven\n          cache-jdk: true\n",
+    );
+    let compiled = compiler::compile(
+        parser::parse_workflows(&[&source]).unwrap(),
+        Restrictions {
+            setup_cache_bindings: vec![Binding {
+                run: "run0".into(),
+                job: "test".into(),
+                source: format!("{}:jobs.test.steps[0]", source.display()),
+                workflow_sha256: format!("{:x}", Sha256::digest(fs::read(source).unwrap())),
+                action_revision: "d1374f8ac74474200d16ef8ecee22c7ae7a51880".into(),
+                path: "/runner-home/cache".into(),
+                primary_key: format!("setup-java-Linux-x64-maven-{}", "b".repeat(64)),
+                version: Some("fixture-version".into()),
+                evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(compiled
+        .manifest
+        .ir
+        .diagnostics
+        .iter()
+        .any(|d| d.code == "setup-cache-additional-unsupported"));
+    assert_eq!(compiled.manifest.objects.len(), 1);
+}

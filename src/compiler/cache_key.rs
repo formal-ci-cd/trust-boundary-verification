@@ -1533,7 +1533,7 @@ fn apply_step(
             Operation::Checkout => ws.open_all("checkout"),
             Operation::Opaque { .. } => ws.open_all("opaque-processing"),
             Operation::Unsupported { .. } => ws.open_all("unsupported-action"),
-            Operation::SetupNodeCache { .. } => ws.open_all("setup-cache"),
+            Operation::SetupCache { .. } => ws.open_all("setup-cache"),
         }
     }
 }

@@ -1,0 +1,855 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-10",
+  "note": "5 setup Action の内部Cache契約。revision と source_files の sha256 は outputs/stage3-overnight-setup-cache-d9e8315/sources/fetched-sources.json に記録した固定SHA tar から展開した現物から計算。key_prefix の {os} は runner OS、arch_component は '-' 分割で architecture 語が来る位置、key_contains は prefix より後へ出現順に現れる語。paths_mode=static は公式ソースから決まる path、binding は実行時発見なので binding の観測値を要求する。additional_caches は本次未接続（診断を残す）",
+  "setup_node_v3_to_v6_remain_in": "assets/setup-node-references.json（既存契約を壊さないため据え置き。ここでは v7 のみ）",
+  "references": {
+    "actions/setup-node@v7": {
+      "action": "actions/setup-node",
+      "revision": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "major": 7,
+      "restore_error": "main-fails",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": true,
+      "single_manager_input": "cache",
+      "managers": {
+        "npm": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-npm-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "package-lock.json"
+          ],
+          "cache_folder_command": "npm config get cache",
+          "additional_caches": [],
+          "components_after_prefix": 3
+        },
+        "yarn": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-yarn-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "yarn.lock"
+          ],
+          "cache_folder_command": "yarn config get cacheFolder",
+          "additional_caches": [],
+          "restore_keys_note": "yarn berry 管理依存のときだけ [keyPrefix]",
+          "components_after_prefix": 3
+        },
+        "pnpm": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-pnpm-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "pnpm-lock.yaml"
+          ],
+          "cache_folder_command": "cache-utils.ts:20-60 の pnpm 定義（実行時）",
+          "additional_caches": [],
+          "components_after_prefix": 3
+        }
+      },
+      "source_files": {
+        "action.yml": "20ccd79458f29cad2bc186c3cc5247b2b3523230375c0e2453dce033979804a8",
+        "package.json": "9be149cd7aac5154f41bbca555954bc24fc1976c54405b7fdaa8cd2c7c889388",
+        "package-lock.json": "a51f0a17001d437fee6228611988b7da94c8110dc142956af37e4f91923cdd26",
+        "src/authutil.ts": "295e125e7c37ffcace774dfb3e39ced341506d7c09c91c29576a9a36c58ca4ed",
+        "src/cache-restore.ts": "8ac2beebb16c5680b8afbbcf0ead1d11f64eacbca4a34439c7dcd2e675e62b3a",
+        "src/cache-save.ts": "c4dc282d17437999734e20d0d36bfa4da28edb8caf4d23aad6f171deefa3ebd4",
+        "src/cache-utils.ts": "8236bdd110136616d2dcca58fcba4ab2eb09868774e5b8aa48d95cd3fd9fdcf9",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/distributions/base-distribution-prerelease.ts": "fea7eaaee790fb6dc5e2cfe3a6ad6230ac9adda81ddefe6068f33546aa2ce996",
+        "src/distributions/base-distribution.ts": "ea74bec3695a0c4f0825aea8a662aa4ad439b257465ec3427bcde044a400844e",
+        "src/distributions/base-models.ts": "33389bf27ef6560cba51a712ee7e79091dc580c71b4d1941d45eb10d26e3778e",
+        "src/distributions/installer-factory.ts": "26ab1a9035b7266a2a8c627aa8d151b52035b070e88f3c99c4b84ade823dd813",
+        "src/distributions/nightly/nightly_builds.ts": "b353b1f34e7272d70ff55baeaad294610763c669b7786661239fc6db6dd064f1",
+        "src/distributions/official_builds/official_builds.ts": "503d9754a76ed354f4cbf6c370c74cf0a6033649822dc24a92a058b36422d7c7",
+        "src/distributions/rc/rc_builds.ts": "48e9187d338fd2fd55665caa4d6a858efd2f53ec6be27a97ec4ab8170d30b492",
+        "src/distributions/v8-canary/canary_builds.ts": "51ede1f42f9f2c5fe4b01c714f9788f6da3cd5bf6b0de0b890b8b745153acab0",
+        "src/main.ts": "bf5ca26b29dd0803cefc34d2dd352c45c5e41f5aeaf8821aa17942db4407e70a",
+        "src/setup-node.ts": "533fb31558a04b24655d91326194ff50f7ecde0bd60c63677015d6f2f0e6133d",
+        "src/util.ts": "def0d082b0a5d1e7db1cbadc2b230ae1da026c873cb895765a3ae0f607c7a1d6"
+      },
+      "automatic_manager": "npm"
+    },
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": {
+      "action": "actions/setup-node",
+      "revision": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "major": 7,
+      "restore_error": "main-fails",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": true,
+      "single_manager_input": "cache",
+      "managers": {
+        "npm": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-npm-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "package-lock.json"
+          ],
+          "cache_folder_command": "npm config get cache",
+          "additional_caches": [],
+          "components_after_prefix": 3
+        },
+        "yarn": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-yarn-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "yarn.lock"
+          ],
+          "cache_folder_command": "yarn config get cacheFolder",
+          "additional_caches": [],
+          "restore_keys_note": "yarn berry 管理依存のときだけ [keyPrefix]",
+          "components_after_prefix": 3
+        },
+        "pnpm": {
+          "key_prefix": "node-cache-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-pnpm-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "pnpm-lock.yaml"
+          ],
+          "cache_folder_command": "cache-utils.ts:20-60 の pnpm 定義（実行時）",
+          "additional_caches": [],
+          "components_after_prefix": 3
+        }
+      },
+      "source_files": {
+        "action.yml": "20ccd79458f29cad2bc186c3cc5247b2b3523230375c0e2453dce033979804a8",
+        "package.json": "9be149cd7aac5154f41bbca555954bc24fc1976c54405b7fdaa8cd2c7c889388",
+        "package-lock.json": "a51f0a17001d437fee6228611988b7da94c8110dc142956af37e4f91923cdd26",
+        "src/authutil.ts": "295e125e7c37ffcace774dfb3e39ced341506d7c09c91c29576a9a36c58ca4ed",
+        "src/cache-restore.ts": "8ac2beebb16c5680b8afbbcf0ead1d11f64eacbca4a34439c7dcd2e675e62b3a",
+        "src/cache-save.ts": "c4dc282d17437999734e20d0d36bfa4da28edb8caf4d23aad6f171deefa3ebd4",
+        "src/cache-utils.ts": "8236bdd110136616d2dcca58fcba4ab2eb09868774e5b8aa48d95cd3fd9fdcf9",
+        "src/constants.ts": "82dcd499bab5084ba2eae0081e3b9e37e04e360bd7cebe9c7b438b84750b74ed",
+        "src/distributions/base-distribution-prerelease.ts": "fea7eaaee790fb6dc5e2cfe3a6ad6230ac9adda81ddefe6068f33546aa2ce996",
+        "src/distributions/base-distribution.ts": "ea74bec3695a0c4f0825aea8a662aa4ad439b257465ec3427bcde044a400844e",
+        "src/distributions/base-models.ts": "33389bf27ef6560cba51a712ee7e79091dc580c71b4d1941d45eb10d26e3778e",
+        "src/distributions/installer-factory.ts": "26ab1a9035b7266a2a8c627aa8d151b52035b070e88f3c99c4b84ade823dd813",
+        "src/distributions/nightly/nightly_builds.ts": "b353b1f34e7272d70ff55baeaad294610763c669b7786661239fc6db6dd064f1",
+        "src/distributions/official_builds/official_builds.ts": "503d9754a76ed354f4cbf6c370c74cf0a6033649822dc24a92a058b36422d7c7",
+        "src/distributions/rc/rc_builds.ts": "48e9187d338fd2fd55665caa4d6a858efd2f53ec6be27a97ec4ab8170d30b492",
+        "src/distributions/v8-canary/canary_builds.ts": "51ede1f42f9f2c5fe4b01c714f9788f6da3cd5bf6b0de0b890b8b745153acab0",
+        "src/main.ts": "bf5ca26b29dd0803cefc34d2dd352c45c5e41f5aeaf8821aa17942db4407e70a",
+        "src/setup-node.ts": "533fb31558a04b24655d91326194ff50f7ecde0bd60c63677015d6f2f0e6133d",
+        "src/util.ts": "def0d082b0a5d1e7db1cbadc2b230ae1da026c873cb895765a3ae0f607c7a1d6"
+      },
+      "pinned_by_sha": true,
+      "automatic_manager": "npm"
+    },
+    "actions/setup-python@v7": {
+      "action": "actions/setup-python",
+      "revision": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "major": 7,
+      "restore_error": "warn-continue",
+      "post_if_success": true,
+      "state_before_restore": false,
+      "read_only_input": null,
+      "automatic_cache": false,
+      "single_manager_input": "cache",
+      "managers": {
+        "pip": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-pip-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "**/requirements.txt",
+            "**/pyproject.toml"
+          ],
+          "cache_folder_command": "pip cache dir",
+          "additional_caches": []
+        },
+        "pipenv": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-pipenv-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.local/share/virtualenvs"
+          ],
+          "hash_patterns": [
+            "**/Pipfile"
+          ],
+          "cache_folder_command": "公式に静的（pipenv-cache.ts:16-30）",
+          "additional_caches": []
+        },
+        "poetry": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-poetry-",
+            "-v2-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "**/pyproject.toml",
+            "**/poetry.lock"
+          ],
+          "cache_folder_command": "poetry config cache-dir 由来（複数）",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "0829b3f54d769f8b25cefd4d856c735bc8e097d6597835b838ebb4da497c838d",
+        "package.json": "73d578934f56cf27fdc59ea9c18bcbf9a2e104fc9b8ce1a953b7effd9fcc8d51",
+        "package-lock.json": "75ff9899550d072e1b6c82d2ab23786f9b3c91b0a045271809bd05955bbb7471",
+        "src/cache-distributions/cache-distributor.ts": "9fc7249f9d7d44d26c5c228cbb80fd9ae7e1a34a158f1da987881004068a7d27",
+        "src/cache-distributions/cache-factory.ts": "d47a29a549e76fe8493c3ac93cd9b2f2e8a45266addfee99a25babd32c21ba0f",
+        "src/cache-distributions/constants.ts": "f82e7c823a6b3f99cfc4f0e14292b166e3e4b5d56cdda200d9dbc241877bddcc",
+        "src/cache-distributions/pip-cache.ts": "2232207bfbdc7a8bc701cf2a0ab9a82c3412f9db111d968cab6962a74d6d57bf",
+        "src/cache-distributions/pipenv-cache.ts": "a7748d7c831d9918c087bd8e3e074be3d95b4bb8360c0c4373e85592f634d6ce",
+        "src/cache-distributions/poetry-cache.ts": "98e247fb688b4328c9acd04baf954f06828674da1c0a350d26b94b33673a1186",
+        "src/cache-save.ts": "03eb8df251f058f8b8c3bede5e2358b62f9c9a9abe4d9971a07fa846220b43e9",
+        "src/find-graalpy.ts": "7632373dab3266a11fd2bfade1eaeff6ba58d7a62b174769c28aa95242b3c0f1",
+        "src/find-pypy.ts": "ff30384a79692773ec796ac4800594a0571279374f107cb86a7bc0c58980fb06",
+        "src/find-python.ts": "b1683bd497b769fa6b28638e22a5772c2f78489bc3be0c85019d5b7ff4094b51",
+        "src/install-graalpy.ts": "1004ada74efced24d3faf2c9e1f2f19d1ac573008aadf3470f327a685df5e2d0",
+        "src/install-pypy.ts": "8e51ae43e1df16633694974fb08fce1b9c3c93320c14cb9b992c94a7d0887c9f",
+        "src/install-python.ts": "b839607c2fcf8f77d2eedb12a3d1ba27df89a3851c3e8b56b1a530bd3774115b",
+        "src/setup-python.ts": "1b84c8485369cb595c91d1a404087cff419c84de9d20451718d332cecd8bc64d",
+        "src/utils.ts": "b5334a13b264ac3f7b86a339f542ee20a834442a852b487b90375bd6c8a3d87c"
+      }
+    },
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": {
+      "action": "actions/setup-python",
+      "revision": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "major": 7,
+      "restore_error": "warn-continue",
+      "post_if_success": true,
+      "state_before_restore": false,
+      "read_only_input": null,
+      "automatic_cache": false,
+      "single_manager_input": "cache",
+      "managers": {
+        "pip": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-pip-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "**/requirements.txt",
+            "**/pyproject.toml"
+          ],
+          "cache_folder_command": "pip cache dir",
+          "additional_caches": []
+        },
+        "pipenv": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-pipenv-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.local/share/virtualenvs"
+          ],
+          "hash_patterns": [
+            "**/Pipfile"
+          ],
+          "cache_folder_command": "公式に静的（pipenv-cache.ts:16-30）",
+          "additional_caches": []
+        },
+        "poetry": {
+          "key_prefix": "setup-python-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-python-",
+            "-poetry-",
+            "-v2-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": true,
+          "hit_on_any": false,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "**/pyproject.toml",
+            "**/poetry.lock"
+          ],
+          "cache_folder_command": "poetry config cache-dir 由来（複数）",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "0829b3f54d769f8b25cefd4d856c735bc8e097d6597835b838ebb4da497c838d",
+        "package.json": "73d578934f56cf27fdc59ea9c18bcbf9a2e104fc9b8ce1a953b7effd9fcc8d51",
+        "package-lock.json": "75ff9899550d072e1b6c82d2ab23786f9b3c91b0a045271809bd05955bbb7471",
+        "src/cache-distributions/cache-distributor.ts": "9fc7249f9d7d44d26c5c228cbb80fd9ae7e1a34a158f1da987881004068a7d27",
+        "src/cache-distributions/cache-factory.ts": "d47a29a549e76fe8493c3ac93cd9b2f2e8a45266addfee99a25babd32c21ba0f",
+        "src/cache-distributions/constants.ts": "f82e7c823a6b3f99cfc4f0e14292b166e3e4b5d56cdda200d9dbc241877bddcc",
+        "src/cache-distributions/pip-cache.ts": "2232207bfbdc7a8bc701cf2a0ab9a82c3412f9db111d968cab6962a74d6d57bf",
+        "src/cache-distributions/pipenv-cache.ts": "a7748d7c831d9918c087bd8e3e074be3d95b4bb8360c0c4373e85592f634d6ce",
+        "src/cache-distributions/poetry-cache.ts": "98e247fb688b4328c9acd04baf954f06828674da1c0a350d26b94b33673a1186",
+        "src/cache-save.ts": "03eb8df251f058f8b8c3bede5e2358b62f9c9a9abe4d9971a07fa846220b43e9",
+        "src/find-graalpy.ts": "7632373dab3266a11fd2bfade1eaeff6ba58d7a62b174769c28aa95242b3c0f1",
+        "src/find-pypy.ts": "ff30384a79692773ec796ac4800594a0571279374f107cb86a7bc0c58980fb06",
+        "src/find-python.ts": "b1683bd497b769fa6b28638e22a5772c2f78489bc3be0c85019d5b7ff4094b51",
+        "src/install-graalpy.ts": "1004ada74efced24d3faf2c9e1f2f19d1ac573008aadf3470f327a685df5e2d0",
+        "src/install-pypy.ts": "8e51ae43e1df16633694974fb08fce1b9c3c93320c14cb9b992c94a7d0887c9f",
+        "src/install-python.ts": "b839607c2fcf8f77d2eedb12a3d1ba27df89a3851c3e8b56b1a530bd3774115b",
+        "src/setup-python.ts": "1b84c8485369cb595c91d1a404087cff419c84de9d20451718d332cecd8bc64d",
+        "src/utils.ts": "b5334a13b264ac3f7b86a339f542ee20a834442a852b487b90375bd6c8a3d87c"
+      },
+      "pinned_by_sha": true
+    },
+    "actions/setup-go@v7": {
+      "action": "actions/setup-go",
+      "revision": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "major": 7,
+      "restore_error": "warn-continue",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": true,
+      "single_manager_input": null,
+      "managers": {
+        "go": {
+          "key_prefix": "setup-go-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-go-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "go.mod"
+          ],
+          "cache_folder_command": "go env GOMODCACHE / go env GOCACHE",
+          "additional_caches": [],
+          "linux_image_os_in_key": true
+        }
+      },
+      "source_files": {
+        "action.yml": "c8933dc2705820ff2c867f11ba9ab629a034dae1e74fcc87f581e78ed8814768",
+        "package.json": "f1053388ab14b28694027de55323e587e972a398ccc4be8b28043528e3e763c6",
+        "package-lock.json": "d6b003bce8f399808040134b0415ff2a5bef6721a6d4ef773ddfd89fad65625b",
+        "src/cache-restore.ts": "34f22ca1d5e895de99bbcf62e34e4d646f005c9bd42e42626b1d1f76874c1383",
+        "src/cache-save.ts": "f9487eac0732e4625914f745d7514d23dca170995a2c1631c0b01a0caad978ee",
+        "src/cache-utils.ts": "d0b70e3b7b53bc68a84916404995a3ae7f80044bca81d09d7e92a718ab08cfda",
+        "src/constants.ts": "1dc366ffc1aa6f8a580c5cc00ba70ca505016bdf64516d72a7644f8d04d09259",
+        "src/go-version-fetch.ts": "2d52c45857bd4f009becaf23f1627e0e02e2b2de9ededdd3c51cd437028ecb9f",
+        "src/installer.ts": "623a1d38c5397af4b26716f3b4f1d467e392fdb74900f24647c71712a6c652b6",
+        "src/main.ts": "e9ba75a383f091425cc23534c88b47391be43349fe1adbb743ce33fa8bfd4bc1",
+        "src/package-managers.ts": "f6bf7f15a6122e5bf6c03b6e07487af454ada07cf754812d006637e81022edbb",
+        "src/setup-go.ts": "533fb31558a04b24655d91326194ff50f7ecde0bd60c63677015d6f2f0e6133d",
+        "src/system.ts": "301031997f451038995e26936e637b331756029b4d686ba2de2509a9e008b17d",
+        "src/types.ts": "b55cd9effc3c8a3157287d51a0ad371e655297d06a6b95301719cd5b31783d73",
+        "src/utils.ts": "fab4c2c523065660c39594a92ab42280f5db38783a44c1a4b864c2a5e773ef27"
+      },
+      "cache_default": true
+    },
+    "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5": {
+      "action": "actions/setup-go",
+      "revision": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "major": 7,
+      "restore_error": "warn-continue",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": true,
+      "single_manager_input": null,
+      "managers": {
+        "go": {
+          "key_prefix": "setup-go-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-go-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "go.mod"
+          ],
+          "cache_folder_command": "go env GOMODCACHE / go env GOCACHE",
+          "additional_caches": [],
+          "linux_image_os_in_key": true
+        }
+      },
+      "source_files": {
+        "action.yml": "c8933dc2705820ff2c867f11ba9ab629a034dae1e74fcc87f581e78ed8814768",
+        "package.json": "f1053388ab14b28694027de55323e587e972a398ccc4be8b28043528e3e763c6",
+        "package-lock.json": "d6b003bce8f399808040134b0415ff2a5bef6721a6d4ef773ddfd89fad65625b",
+        "src/cache-restore.ts": "34f22ca1d5e895de99bbcf62e34e4d646f005c9bd42e42626b1d1f76874c1383",
+        "src/cache-save.ts": "f9487eac0732e4625914f745d7514d23dca170995a2c1631c0b01a0caad978ee",
+        "src/cache-utils.ts": "d0b70e3b7b53bc68a84916404995a3ae7f80044bca81d09d7e92a718ab08cfda",
+        "src/constants.ts": "1dc366ffc1aa6f8a580c5cc00ba70ca505016bdf64516d72a7644f8d04d09259",
+        "src/go-version-fetch.ts": "2d52c45857bd4f009becaf23f1627e0e02e2b2de9ededdd3c51cd437028ecb9f",
+        "src/installer.ts": "623a1d38c5397af4b26716f3b4f1d467e392fdb74900f24647c71712a6c652b6",
+        "src/main.ts": "e9ba75a383f091425cc23534c88b47391be43349fe1adbb743ce33fa8bfd4bc1",
+        "src/package-managers.ts": "f6bf7f15a6122e5bf6c03b6e07487af454ada07cf754812d006637e81022edbb",
+        "src/setup-go.ts": "533fb31558a04b24655d91326194ff50f7ecde0bd60c63677015d6f2f0e6133d",
+        "src/system.ts": "301031997f451038995e26936e637b331756029b4d686ba2de2509a9e008b17d",
+        "src/types.ts": "b55cd9effc3c8a3157287d51a0ad371e655297d06a6b95301719cd5b31783d73",
+        "src/utils.ts": "fab4c2c523065660c39594a92ab42280f5db38783a44c1a4b864c2a5e773ef27"
+      },
+      "cache_default": true,
+      "pinned_by_sha": true
+    },
+    "actions/setup-dotnet@v6": {
+      "action": "actions/setup-dotnet",
+      "revision": "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+      "major": 6,
+      "restore_error": "main-fails",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": false,
+      "single_manager_input": null,
+      "managers": {
+        "nuget": {
+          "key_prefix": "dotnet-cache-{os}-",
+          "arch_component": null,
+          "key_contains": [],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "packages.lock.json"
+          ],
+          "cache_folder_command": "getNuGetFolderPath()['global-packages']",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "c96dc8e11d5e6f64fb48a3221e7b1446821955cdcbecb1bf5697c93e24d4f9f2",
+        "package.json": "f96675591ded19d602274a4a34d295327523a64089e24549ede4097df98ecf2c",
+        "package-lock.json": "282d9327d2b1009f9c343ec476b2fb94416bda41c2fca3f80981b321de2186a5",
+        "src/authutil.ts": "1b55b2c031c1330dd8653e403ac83aad212ebe61ed67be244c22b8ee9778c369",
+        "src/cache-restore.ts": "a61ce401422ffe99f8ae80c088efa46a9498fafe9e1113cb71b705b2bc13ccfd",
+        "src/cache-save.ts": "95cec9301a7164a8c226420cb5dbea04f19bbcb2c1c9caa5b25a77fdeee3aab4",
+        "src/cache-utils.ts": "36d3640d290d56a83e1f17acae217b8f64bd475667d6322b7a2d1f9df05a10ad",
+        "src/constants.ts": "65db6217ddcde61f763dd7c8514ad17e330955a9c7f7ebfc31762274c4ee445d",
+        "src/installer.ts": "fb9985a2126db2a2b4e33780e53692b7c16e67ea41c4856061fd9f7a3ba4da1c",
+        "src/setup-dotnet.ts": "a52f2b7639922d531c38daa90a7b6bd0d51c271eb9d385a6cb3e8df47131ba3b",
+        "src/utils.ts": "b04911d61935451f9285ad456a7edaa2e8d191fc6b73dd68eeab1c676431a91d"
+      },
+      "cache_default": false
+    },
+    "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73": {
+      "action": "actions/setup-dotnet",
+      "revision": "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
+      "major": 6,
+      "restore_error": "main-fails",
+      "post_if_success": true,
+      "state_before_restore": true,
+      "read_only_input": null,
+      "automatic_cache": false,
+      "single_manager_input": null,
+      "managers": {
+        "nuget": {
+          "key_prefix": "dotnet-cache-{os}-",
+          "arch_component": null,
+          "key_contains": [],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": true,
+          "paths_mode": "binding",
+          "paths": [],
+          "hash_patterns": [
+            "packages.lock.json"
+          ],
+          "cache_folder_command": "getNuGetFolderPath()['global-packages']",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "c96dc8e11d5e6f64fb48a3221e7b1446821955cdcbecb1bf5697c93e24d4f9f2",
+        "package.json": "f96675591ded19d602274a4a34d295327523a64089e24549ede4097df98ecf2c",
+        "package-lock.json": "282d9327d2b1009f9c343ec476b2fb94416bda41c2fca3f80981b321de2186a5",
+        "src/authutil.ts": "1b55b2c031c1330dd8653e403ac83aad212ebe61ed67be244c22b8ee9778c369",
+        "src/cache-restore.ts": "a61ce401422ffe99f8ae80c088efa46a9498fafe9e1113cb71b705b2bc13ccfd",
+        "src/cache-save.ts": "95cec9301a7164a8c226420cb5dbea04f19bbcb2c1c9caa5b25a77fdeee3aab4",
+        "src/cache-utils.ts": "36d3640d290d56a83e1f17acae217b8f64bd475667d6322b7a2d1f9df05a10ad",
+        "src/constants.ts": "65db6217ddcde61f763dd7c8514ad17e330955a9c7f7ebfc31762274c4ee445d",
+        "src/installer.ts": "fb9985a2126db2a2b4e33780e53692b7c16e67ea41c4856061fd9f7a3ba4da1c",
+        "src/setup-dotnet.ts": "a52f2b7639922d531c38daa90a7b6bd0d51c271eb9d385a6cb3e8df47131ba3b",
+        "src/utils.ts": "b04911d61935451f9285ad456a7edaa2e8d191fc6b73dd68eeab1c676431a91d"
+      },
+      "cache_default": false,
+      "pinned_by_sha": true
+    },
+    "actions/setup-java@v6": {
+      "action": "actions/setup-java",
+      "revision": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "major": 6,
+      "restore_error": "main-fails",
+      "post_if_success": false,
+      "state_before_restore": true,
+      "read_only_input": "cache-read-only",
+      "automatic_cache": false,
+      "single_manager_input": "cache",
+      "managers": {
+        "maven": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-maven-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.m2/repository"
+          ],
+          "hash_patterns": [
+            "**/pom.xml",
+            "**/.mvn/wrapper/maven-wrapper.properties",
+            "**/.mvn/extensions.xml"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:60）",
+          "additional_caches": [
+            "maven-wrapper"
+          ]
+        },
+        "gradle": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-gradle-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.gradle/caches"
+          ],
+          "hash_patterns": [
+            "**/*.gradle*",
+            "**/gradle.properties",
+            "**/gradle-wrapper.properties"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:81）",
+          "additional_caches": [
+            "gradle-wrapper"
+          ]
+        },
+        "sbt": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-sbt-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.ivy2/cache",
+            "/runner-home/.sbt",
+            "/runner-home/.cache/coursier"
+          ],
+          "path_exclusions": [
+            "!/runner-home/.sbt/*.lock",
+            "!/runner-home/**/ivydata-*.properties"
+          ],
+          "hash_patterns": [
+            "**/*.sbt",
+            "**/project/build.properties",
+            "**/project/**.sbt"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:106-125）",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "438144b4f12c9816776d8a6157b3fdfe156ffe5eacb955dd7205b9dde16c5feb",
+        "package.json": "8f9bfcb60c6ebd728da7c85ae90f93877581c2429d795a7672a985aba9039ab4",
+        "package-lock.json": "8ea9a84642daad81b59521369b28298fee4013c5c3c1eb3f4ee8403d577bace4",
+        "src/auth.ts": "8c7b1b4b58b827ecb7a8e4f0d57395f0d95d9a43cf85e6616a93c21b3a4e2530",
+        "src/cache-feature.ts": "17b64705f8e87090984effc891686129ef6efca68876b41bd1f7e54891d1f68e",
+        "src/cache.ts": "957ae97f43d3a54489e1406116c10f855b896231b34c224699257a4dbbf831b4",
+        "src/checksum.ts": "d097420d8d8888ef2f0a6664bacbe813dab073ec8df7b61a4691dec91f281373",
+        "src/cleanup-java.ts": "6375ca56a94bf350d19ee64422196d8b8305ab13c80294b54dc830524a8f0950",
+        "src/constants.ts": "59cbaef7f9ba3dbe5674dabeaeae59136711917d7d0231bc6ee3822f3143ec05",
+        "src/distributions/base-installer.ts": "0e9b147a264a5ee19b12d85141e0f9609ae2b02d4a90c8ef3ec3cbc3ec6d68e7",
+        "src/distributions/base-models.ts": "fb74196b21b165bbe1fb05d1caad9fcab781fa5039aed4d1437d590525c20c06",
+        "src/distributions/corretto/installer.ts": "d25d325f3032f46fb1d5a5c1e0103d3ab64a83ae27c4bd0307c4b1e01af5be6a",
+        "src/distributions/corretto/models.ts": "62e3c64f300712d167a7908740b4e18e0302a81c5077045a11015bafd1801cbd",
+        "src/distributions/distribution-factory.ts": "7ecf2a969eba04defb66941333e34b53c207eaaf2ea5f1e4495d52a81f237123",
+        "src/distributions/dragonwell/installer.ts": "ae9eacc51a6a85f69ba7cf53df7d3966f52522dca4aa6e74a21d7e42ea6c7c1d",
+        "src/distributions/dragonwell/models.ts": "759041f3297821e93527ede443b5722c2a623b5221fa621a62793c767e6fdea1",
+        "src/distributions/graalvm/installer.ts": "535690a9256ba61d7cafbc22ebaad47c906be15f592d611ebdadd0a025fbd1ba",
+        "src/distributions/graalvm/models.ts": "644654c9c754d173adb8a7a495bd06fdbdc0d690394f791b77f69c182c954217",
+        "src/distributions/jetbrains/installer.ts": "4d48658f8fc56c1e7f29a41b1d1baf7992f006efa26feb296095517bc2a19ab8",
+        "src/distributions/jetbrains/models.ts": "bcad613b6dd3dfb2787ee5eabdf5144aef1895ca09748db7ffac559389bcf361",
+        "src/distributions/kona/installer.ts": "8ee8ba6d8908159c53f1b4249fcf8844b7239866f68b3f0058e1fe5edaaef8e7",
+        "src/distributions/kona/models.ts": "f6df6b80ae1c61356da4dd790eecce70a46a903a47b95006a68822eaea51f248",
+        "src/distributions/liberica-nik/installer.ts": "8037c0fab9fcc49e6851539ff75c5dbf478e9f65c8d483f9c753d705ebdaa61d",
+        "src/distributions/liberica-nik/models.ts": "7e14e90d393ee3075cdaeebaaf6c71a29d7ab4327d4ccf00c3e573838aece0ad",
+        "src/distributions/liberica/installer.ts": "68a9e4907d658c7ffd8fcdfd2b91a0e8d4fcc7ea56add5914bc39e08c6ccd3a8",
+        "src/distributions/liberica/models.ts": "fdf89427d8e85a013f082b8729a80fb62578d04c8014b8a78865c731f754bb88",
+        "src/distributions/local/installer.ts": "d837579db194bb3179710ed5d1100516c6b41b59e057e2029e3d4cc06949514c",
+        "src/distributions/microsoft/installer.ts": "5c6bf6c51a46d2b760ef1bbbb6621168167fc423d7e381a0e54d9cd07991c3e0",
+        "src/distributions/microsoft/microsoft-key.ts": "e24246cecc513f32b24d08e0022e5a8253af3f99a95b8039db1571d89a3c8a7c",
+        "src/distributions/microsoft/models.ts": "e7ed78a146bdb434819db881601dd85c7e300bb2fab34f99a00c7af43a63fa92",
+        "src/distributions/openjdk/installer.ts": "e8f9e42d8e3b5e1c26590716689c2e063c75607150ee5ab33323ea6c54e76800",
+        "src/distributions/oracle/installer.ts": "f7e9ea9e115f8bf7f26f280b2942c65e0784006fb0256c4a566d4cdbe3a84f80",
+        "src/distributions/oracle/models.ts": "7c6985b4a8047fde71737db1ed991892699fe6f2bc898e02e9abb3f84aa3848e",
+        "src/distributions/package-types.ts": "d6349288c6f0642231c47aa8e1cb673883eb14e3744467efb09c3e04f0e66846",
+        "src/distributions/platform-types.ts": "7637768e399efc47b96c15f7df38c641021c213173a9cd34992555b4e5e14bec",
+        "src/distributions/redhat/installer.ts": "4dc15a602c76653fc8913b3d9eeb0ec4101b380dcabb53b0c8fbfcc474bc7a62",
+        "src/distributions/redhat/models.ts": "35b40b5e92e1adfca290b56ff54064b9d0e25112df9b26f821b0ffa5069aab60",
+        "src/distributions/sapmachine/installer.ts": "16f9ae150824e991ebb5352af6f4c82232f9218a912215d84bf82368f8bafc07",
+        "src/distributions/sapmachine/models.ts": "418704923d90a14e8c766f4891b8f3793c7f0bf0d74ed5433571f242de52ad86",
+        "src/distributions/semeru/installer.ts": "960f2eb24b5aac5014a414cbe8974f2f36d111689b90b25e9144b88d81c77312",
+        "src/distributions/semeru/models.ts": "6ec260a584193444749ff58bcc6527be1833063e794fe20319532c1b81ab94eb",
+        "src/distributions/temurin/adoptium-key.ts": "58ce37a58d3594d037969dbf01e30de5fb6b4f2bb65566585476076046e9dd4b",
+        "src/distributions/temurin/installer.ts": "94e1c87f2022c8b1ff347a3c3e26760444991d4cf24901af73284ea039b4bd50",
+        "src/distributions/temurin/models.ts": "bdfc0fe2434d179c87a2a0bc0f0330bab261a0939193c31caee5fb2e08de5222",
+        "src/distributions/zulu/installer.ts": "7dc5db9f5e6a7e01a56d11d0abf9669a59fa227fc7f0b327413419ed2da240dc",
+        "src/distributions/zulu/models.ts": "f793d8775f5d991fa29ab8a88201e717c56eb43e7f179289cddd0b52327da6d6",
+        "src/gpg.ts": "5c36eac639f710d9f69d9cec8e2a1ed98a8ba78730554d9ba04f1d6d83a1b978",
+        "src/is-main-module.ts": "525c5a23c691a5640ef8f21ed28883398ceb2c2a1196b31452adcb747bd77707",
+        "src/jdk-cache.ts": "6b1fb1208ba5174ca3e328f1b0c1c5dde140f8e178ee4ca6e2d4ffcae7f39072",
+        "src/jdk-resolution-cache.ts": "46667fd1e3536609c345838542ffc0ca6881dd25372b6f7739cafcfed175b57c",
+        "src/maven-args.ts": "d2f7d9d55f9ba4e3f364e33ffbf6b05f1a69228d466202bf630c667d8645a05e",
+        "src/problem-matcher.ts": "2362a479db38ae219c9c04bbf8db1cff0500d4d9e4aeeee1dfdbf9009a729f3c",
+        "src/retrying-http-client.ts": "31cee9dc3818462a228b91d9b61f89140d6d162e8cd9d8f17ce55caa95d4df84",
+        "src/setup-java.ts": "73505985ff892e90773edd4f38b4b00b11b850b4ee296dc1cae6148d6a51e4cf",
+        "src/toolchain-ids.ts": "81b6a034a9c263c038f19f67ac872523724b06e0c0505991702822c8552b60ea",
+        "src/toolchains.ts": "33c77a814c7915916eee1fe0a6c94c2264199ac1f8d34674eb15324a292a6bb5",
+        "src/util.ts": "e25bc07a12079e67187a54457c4d75b46f5ae0c36ee980c1c2f1db7fe6106738",
+        "src/xml.ts": "53edf788d889e34672827275009527a562118047610d441da1c088388a007afb"
+      },
+      "jdk_cache_input": "cache-jdk",
+      "additional_path_input": "cache-path"
+    },
+    "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880": {
+      "action": "actions/setup-java",
+      "revision": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "major": 6,
+      "restore_error": "main-fails",
+      "post_if_success": false,
+      "state_before_restore": true,
+      "read_only_input": "cache-read-only",
+      "automatic_cache": false,
+      "single_manager_input": "cache",
+      "managers": {
+        "maven": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-maven-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.m2/repository"
+          ],
+          "hash_patterns": [
+            "**/pom.xml",
+            "**/.mvn/wrapper/maven-wrapper.properties",
+            "**/.mvn/extensions.xml"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:60）",
+          "additional_caches": [
+            "maven-wrapper"
+          ]
+        },
+        "gradle": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-gradle-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.gradle/caches"
+          ],
+          "hash_patterns": [
+            "**/*.gradle*",
+            "**/gradle.properties",
+            "**/gradle-wrapper.properties"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:81）",
+          "additional_caches": [
+            "gradle-wrapper"
+          ]
+        },
+        "sbt": {
+          "key_prefix": "setup-java-{os}-",
+          "arch_component": 3,
+          "key_contains": [
+            "-sbt-"
+          ],
+          "hash_hex64": true,
+          "restore_keys_allowed": false,
+          "hit_on_any": false,
+          "paths_mode": "static",
+          "paths": [
+            "/runner-home/.ivy2/cache",
+            "/runner-home/.sbt",
+            "/runner-home/.cache/coursier"
+          ],
+          "path_exclusions": [
+            "!/runner-home/.sbt/*.lock",
+            "!/runner-home/**/ivydata-*.properties"
+          ],
+          "hash_patterns": [
+            "**/*.sbt",
+            "**/project/build.properties",
+            "**/project/**.sbt"
+          ],
+          "cache_folder_command": "公式に静的（cache.ts:106-125）",
+          "additional_caches": []
+        }
+      },
+      "source_files": {
+        "action.yml": "438144b4f12c9816776d8a6157b3fdfe156ffe5eacb955dd7205b9dde16c5feb",
+        "package.json": "8f9bfcb60c6ebd728da7c85ae90f93877581c2429d795a7672a985aba9039ab4",
+        "package-lock.json": "8ea9a84642daad81b59521369b28298fee4013c5c3c1eb3f4ee8403d577bace4",
+        "src/auth.ts": "8c7b1b4b58b827ecb7a8e4f0d57395f0d95d9a43cf85e6616a93c21b3a4e2530",
+        "src/cache-feature.ts": "17b64705f8e87090984effc891686129ef6efca68876b41bd1f7e54891d1f68e",
+        "src/cache.ts": "957ae97f43d3a54489e1406116c10f855b896231b34c224699257a4dbbf831b4",
+        "src/checksum.ts": "d097420d8d8888ef2f0a6664bacbe813dab073ec8df7b61a4691dec91f281373",
+        "src/cleanup-java.ts": "6375ca56a94bf350d19ee64422196d8b8305ab13c80294b54dc830524a8f0950",
+        "src/constants.ts": "59cbaef7f9ba3dbe5674dabeaeae59136711917d7d0231bc6ee3822f3143ec05",
+        "src/distributions/base-installer.ts": "0e9b147a264a5ee19b12d85141e0f9609ae2b02d4a90c8ef3ec3cbc3ec6d68e7",
+        "src/distributions/base-models.ts": "fb74196b21b165bbe1fb05d1caad9fcab781fa5039aed4d1437d590525c20c06",
+        "src/distributions/corretto/installer.ts": "d25d325f3032f46fb1d5a5c1e0103d3ab64a83ae27c4bd0307c4b1e01af5be6a",
+        "src/distributions/corretto/models.ts": "62e3c64f300712d167a7908740b4e18e0302a81c5077045a11015bafd1801cbd",
+        "src/distributions/distribution-factory.ts": "7ecf2a969eba04defb66941333e34b53c207eaaf2ea5f1e4495d52a81f237123",
+        "src/distributions/dragonwell/installer.ts": "ae9eacc51a6a85f69ba7cf53df7d3966f52522dca4aa6e74a21d7e42ea6c7c1d",
+        "src/distributions/dragonwell/models.ts": "759041f3297821e93527ede443b5722c2a623b5221fa621a62793c767e6fdea1",
+        "src/distributions/graalvm/installer.ts": "535690a9256ba61d7cafbc22ebaad47c906be15f592d611ebdadd0a025fbd1ba",
+        "src/distributions/graalvm/models.ts": "644654c9c754d173adb8a7a495bd06fdbdc0d690394f791b77f69c182c954217",
+        "src/distributions/jetbrains/installer.ts": "4d48658f8fc56c1e7f29a41b1d1baf7992f006efa26feb296095517bc2a19ab8",
+        "src/distributions/jetbrains/models.ts": "bcad613b6dd3dfb2787ee5eabdf5144aef1895ca09748db7ffac559389bcf361",
+        "src/distributions/kona/installer.ts": "8ee8ba6d8908159c53f1b4249fcf8844b7239866f68b3f0058e1fe5edaaef8e7",
+        "src/distributions/kona/models.ts": "f6df6b80ae1c61356da4dd790eecce70a46a903a47b95006a68822eaea51f248",
+        "src/distributions/liberica-nik/installer.ts": "8037c0fab9fcc49e6851539ff75c5dbf478e9f65c8d483f9c753d705ebdaa61d",
+        "src/distributions/liberica-nik/models.ts": "7e14e90d393ee3075cdaeebaaf6c71a29d7ab4327d4ccf00c3e573838aece0ad",
+        "src/distributions/liberica/installer.ts": "68a9e4907d658c7ffd8fcdfd2b91a0e8d4fcc7ea56add5914bc39e08c6ccd3a8",
+        "src/distributions/liberica/models.ts": "fdf89427d8e85a013f082b8729a80fb62578d04c8014b8a78865c731f754bb88",
+        "src/distributions/local/installer.ts": "d837579db194bb3179710ed5d1100516c6b41b59e057e2029e3d4cc06949514c",
+        "src/distributions/microsoft/installer.ts": "5c6bf6c51a46d2b760ef1bbbb6621168167fc423d7e381a0e54d9cd07991c3e0",
+        "src/distributions/microsoft/microsoft-key.ts": "e24246cecc513f32b24d08e0022e5a8253af3f99a95b8039db1571d89a3c8a7c",
+        "src/distributions/microsoft/models.ts": "e7ed78a146bdb434819db881601dd85c7e300bb2fab34f99a00c7af43a63fa92",
+        "src/distributions/openjdk/installer.ts": "e8f9e42d8e3b5e1c26590716689c2e063c75607150ee5ab33323ea6c54e76800",
+        "src/distributions/oracle/installer.ts": "f7e9ea9e115f8bf7f26f280b2942c65e0784006fb0256c4a566d4cdbe3a84f80",
+        "src/distributions/oracle/models.ts": "7c6985b4a8047fde71737db1ed991892699fe6f2bc898e02e9abb3f84aa3848e",
+        "src/distributions/package-types.ts": "d6349288c6f0642231c47aa8e1cb673883eb14e3744467efb09c3e04f0e66846",
+        "src/distributions/platform-types.ts": "7637768e399efc47b96c15f7df38c641021c213173a9cd34992555b4e5e14bec",
+        "src/distributions/redhat/installer.ts": "4dc15a602c76653fc8913b3d9eeb0ec4101b380dcabb53b0c8fbfcc474bc7a62",
+        "src/distributions/redhat/models.ts": "35b40b5e92e1adfca290b56ff54064b9d0e25112df9b26f821b0ffa5069aab60",
+        "src/distributions/sapmachine/installer.ts": "16f9ae150824e991ebb5352af6f4c82232f9218a912215d84bf82368f8bafc07",
+        "src/distributions/sapmachine/models.ts": "418704923d90a14e8c766f4891b8f3793c7f0bf0d74ed5433571f242de52ad86",
+        "src/distributions/semeru/installer.ts": "960f2eb24b5aac5014a414cbe8974f2f36d111689b90b25e9144b88d81c77312",
+        "src/distributions/semeru/models.ts": "6ec260a584193444749ff58bcc6527be1833063e794fe20319532c1b81ab94eb",
+        "src/distributions/temurin/adoptium-key.ts": "58ce37a58d3594d037969dbf01e30de5fb6b4f2bb65566585476076046e9dd4b",
+        "src/distributions/temurin/installer.ts": "94e1c87f2022c8b1ff347a3c3e26760444991d4cf24901af73284ea039b4bd50",
+        "src/distributions/temurin/models.ts": "bdfc0fe2434d179c87a2a0bc0f0330bab261a0939193c31caee5fb2e08de5222",
+        "src/distributions/zulu/installer.ts": "7dc5db9f5e6a7e01a56d11d0abf9669a59fa227fc7f0b327413419ed2da240dc",
+        "src/distributions/zulu/models.ts": "f793d8775f5d991fa29ab8a88201e717c56eb43e7f179289cddd0b52327da6d6",
+        "src/gpg.ts": "5c36eac639f710d9f69d9cec8e2a1ed98a8ba78730554d9ba04f1d6d83a1b978",
+        "src/is-main-module.ts": "525c5a23c691a5640ef8f21ed28883398ceb2c2a1196b31452adcb747bd77707",
+        "src/jdk-cache.ts": "6b1fb1208ba5174ca3e328f1b0c1c5dde140f8e178ee4ca6e2d4ffcae7f39072",
+        "src/jdk-resolution-cache.ts": "46667fd1e3536609c345838542ffc0ca6881dd25372b6f7739cafcfed175b57c",
+        "src/maven-args.ts": "d2f7d9d55f9ba4e3f364e33ffbf6b05f1a69228d466202bf630c667d8645a05e",
+        "src/problem-matcher.ts": "2362a479db38ae219c9c04bbf8db1cff0500d4d9e4aeeee1dfdbf9009a729f3c",
+        "src/retrying-http-client.ts": "31cee9dc3818462a228b91d9b61f89140d6d162e8cd9d8f17ce55caa95d4df84",
+        "src/setup-java.ts": "73505985ff892e90773edd4f38b4b00b11b850b4ee296dc1cae6148d6a51e4cf",
+        "src/toolchain-ids.ts": "81b6a034a9c263c038f19f67ac872523724b06e0c0505991702822c8552b60ea",
+        "src/toolchains.ts": "33c77a814c7915916eee1fe0a6c94c2264199ac1f8d34674eb15324a292a6bb5",
+        "src/util.ts": "e25bc07a12079e67187a54457c4d75b46f5ae0c36ee980c1c2f1db7fe6106738",
+        "src/xml.ts": "53edf788d889e34672827275009527a562118047610d441da1c088388a007afb"
+      },
+      "jdk_cache_input": "cache-jdk",
+      "additional_path_input": "cache-path",
+      "pinned_by_sha": true
+    }
+  }
+}

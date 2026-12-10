@@ -53,11 +53,16 @@ pub enum ArtifactCollection {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind")]
 pub enum Operation {
-    /// 原本を確認したsetup内部Cache．compile開始時に観測値付きCacheかUnsupportedへ変換する．
-    SetupNodeCache {
+    /// 原本を確認したsetup Actionの内部Cache．compile開始時に観測値付きCacheかUnsupportedへ変換する．
+    /// `manager` は `with.cache`（または公式の既定値）から決めた package manager 名，
+    /// `read_only` は `cache-read-only` 指定（復元だけ行って post 保存をしない）．
+    SetupCache {
+        action: String,
         reference: String,
         manager: String,
         workflow_sha256: String,
+        #[serde(default, skip_serializing_if = "is_false")]
+        read_only: bool,
     },
     Write {
         path: String,

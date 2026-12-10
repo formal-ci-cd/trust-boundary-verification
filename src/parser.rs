@@ -391,7 +391,7 @@ fn operation(
     // usesの完全な参照を保持し，Action名と版を@の位置で分ける．
     let reference = text(&raw["uses"]);
     let (name, _version) = reference.rsplit_once('@').unwrap_or((&reference, ""));
-    if name == "actions/setup-node" {
+    if crate::setup_cache::uses_setup_action(&reference) {
         return crate::setup_cache::parse(raw, source, workflow_sha256, input);
     }
     let with = &raw["with"];
@@ -1763,7 +1763,7 @@ pub fn parse_workflows_with_sources(
                     );
                 }
                 // 再利用workflowでは，呼出し元でなくstepの原本へ観測値を結び付ける．
-                let step_hash = if text(&step["uses"]).starts_with("actions/setup-node@") {
+                let step_hash = if crate::setup_cache::uses_setup_action(&text(&step["uses"])) {
                     let original = ss.split(":jobs.").next().unwrap_or(&source);
                     format!(
                         "{:x}",

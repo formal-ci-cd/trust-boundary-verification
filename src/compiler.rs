@@ -3230,7 +3230,7 @@ impl Compiler {
     /// 1つの操作をguard付き更新へ変換し，実行と成功の条件を使い分ける．
     fn operation(&mut self, j: usize, s: usize, op: &Operation, success: &str, execute: &str) {
         match op {
-            Operation::SetupNodeCache { .. } => {
+            Operation::SetupCache { .. } => {
                 unreachable!("setup Cacheはcompile開始時に変換する")
             }
             // 既知の書込みは現在の由来を置き換え，過去の復元由来をそのまま残さない．

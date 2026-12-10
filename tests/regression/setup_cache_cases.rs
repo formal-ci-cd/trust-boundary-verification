@@ -506,7 +506,14 @@ fn new_setup_action_contracts_dispatch_per_action() {
                         save,
                         hit_on_any,
                         ..
-                    } => Some((key.clone(), path.clone(), cache_paths.clone(), restore_keys.clone(), *save, *hit_on_any)),
+                    } => Some((
+                        key.clone(),
+                        path.clone(),
+                        cache_paths.clone(),
+                        restore_keys.clone(),
+                        *save,
+                        *hit_on_any,
+                    )),
                     _ => None,
                 })
             });
@@ -532,7 +539,10 @@ fn new_setup_action_contracts_dispatch_per_action() {
                 match expected.as_str() {
                     // python: 公式は restore-keys を渡す／cache-hit は主key完全一致のみ true。
                     "python" => {
-                        assert_eq!(restore_keys, vec![primary[..primary.len() - 64].to_string()]);
+                        assert_eq!(
+                            restore_keys,
+                            vec![primary[..primary.len() - 64].to_string()]
+                        );
                         assert!(!hit_on_any);
                         assert_eq!(path, "/runner-home/cache");
                     }
@@ -644,11 +654,13 @@ fn new_setup_action_bindings_refuse_officially_absent_paths() {
         },
     )
     .unwrap();
-    assert!(compiled
-        .manifest
-        .ir
-        .diagnostics
-        .iter()
-        .any(|d| d.code == "setup-cache-additional-unsupported"));
+    assert!(
+        compiled
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "setup-cache-additional-unsupported")
+    );
     assert_eq!(compiled.manifest.objects.len(), 1);
 }

@@ -67,11 +67,7 @@ fn legacy_contract(entry: &Value) -> Value {
     let (arch, middle, components) = if entry["major"] == 3 {
         (Value::Null, serde_json::json!(["npm"]), 2)
     } else {
-        (
-            serde_json::json!(3),
-            serde_json::json!(["-npm-"]),
-            3,
-        )
+        (serde_json::json!(3), serde_json::json!(["-npm-"]), 3)
     };
     serde_json::json!({
         "action": "actions/setup-node",
@@ -287,9 +283,11 @@ pub(crate) fn parse(
         .as_array()
         .map(|items| items.len())
         .unwrap_or(0)
-        + usize::from(contract["jdk_cache_input"].as_str().is_some_and(|key| {
-            boolean_input(&text(&with[key]), true) == Some(true)
-        }));
+        + usize::from(
+            contract["jdk_cache_input"]
+                .as_str()
+                .is_some_and(|key| boolean_input(&text(&with[key]), true) == Some(true)),
+        );
     if additional > 0 {
         input.diagnostic(
             "setup-cache-additional-unsupported",
@@ -376,7 +374,7 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                 }
                 let os = &input.jobs[j].runner_os;
                 validate_key(&contract, spec, os, &binding.primary_key, &source)?;
-                let restore_keys = derive_restore_keys(&contract, spec, &binding, &source)?;
+                let restore_keys = derive_restore_keys(&contract, spec, binding, &source)?;
                 if restrictions.runs.iter().any(|r| {
                     (r.run == run || r.run == input.workflows[input.jobs[j].run].name)
                         && r.runner_os.as_ref().is_some_and(|value| value != os)
@@ -446,7 +444,10 @@ fn validate_key(
             "{source}: setup Cache主キーのOS・形式・hashが不正です"
         ));
     }
-    let prefix = spec["key_prefix"].as_str().unwrap_or("").replace("{os}", os);
+    let prefix = spec["key_prefix"]
+        .as_str()
+        .unwrap_or("")
+        .replace("{os}", os);
     let Some(rest) = key.strip_prefix(&prefix) else {
         return Err(format!(
             "{source}: setup Cache主キーのOS・形式・hashが不正です"
@@ -506,7 +507,9 @@ fn derive_restore_keys(
     let key = &binding.primary_key;
     let hash_len = usize::from(spec["hash_hex64"] == true) * 64;
     if key.len() <= hash_len {
-        return Err(format!("{source}: setup Cacheのrestore-keys導元に主キーが足りません"));
+        return Err(format!(
+            "{source}: setup Cacheのrestore-keys導元に主キーが足りません"
+        ));
     }
     Ok(vec![key[..key.len() - hash_len].to_string()])
 }
@@ -558,7 +561,8 @@ fn resolve_paths(
         return Ok((patterns[0].clone(), Vec::new()));
     }
     // 複数 path は公式どおり1本のCacheとして保存対象列を持つ（key は1つ）．
-    let root = artifact_path::artifact_root(&patterns)
-        .ok_or(format!("{source}: setup Cache path列の root を決められません"))?;
+    let root = artifact_path::artifact_root(&patterns).ok_or(format!(
+        "{source}: setup Cache path列の root を決められません"
+    ))?;
     Ok((root, patterns))
 }

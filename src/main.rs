@@ -244,6 +244,8 @@ fn run() -> Result<(), String> {
             "--operation-outcome" => restrictions.operation_outcome = Some(boolean(value)?),
             // 履歴版のCache規則か現行mode規則かを選び，異なる時期の仮定を混ぜない．
             "--cache-policy" => restrictions.cache_policy = Some(value.clone()),
+            // setup Action の restore API 失敗事象を立てるかどうか（既定 off＝模型 bytes 不変）。
+            "--setup-restore-failure" => restrictions.setup_restore_failure = boolean(value)?,
             _ => return Err(format!("未知の引数: {}", args[i])),
         }
         i += 2;
@@ -278,6 +280,7 @@ fn run() -> Result<(), String> {
         restrictions.operation_outcome =
             restrictions.operation_outcome.or(loaded.operation_outcome);
         restrictions.trace_uses |= loaded.trace_uses;
+        restrictions.setup_restore_failure |= loaded.setup_restore_failure;
         restrictions.files = loaded.files;
         // scenario 入力だけで供給する初期 remote Cache 在庫。フィールド毎コピーを忘れると黙って
         // 無視されるため、files と同じ列で明示的に移す。

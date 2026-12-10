@@ -1,0 +1,12 @@
+# digest 固定用の合成 fixture（実 repository の観測ではない）。setup-dotnet は cache: true で有効。
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - id: cache
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '8.0.x'
+          cache: true
+      - run: echo after

@@ -24,6 +24,25 @@ const REFERENCES: &str = include_str!("../assets/setup-cache-references.json");
 const ARCHITECTURES: [&str; 3] = ["x64", "arm64", "ia32"];
 const OPERATING_SYSTEMS: [&str; 3] = ["Linux", "Windows", "macOS"];
 
+/// restore API 失敗の公式の帰属（`cases/contracts.json` の `restore_error` と同じ対応）。
+/// manager ではなく Action の性質なので契約表には持たせず、ここで固定する。
+/// 根拠（固定SHA原本の file:line）は次:
+/// - setup-node: `restoreCache` の例外が main の try に届く（main.ts。v3–v7 共通）→ main 失敗
+/// - setup-python: catch して警告＋`cache-hit=false`、state 書込みは restore の後（cache-distributor.ts:74-81）
+/// - setup-go: catch して警告継続、`cache-hit` は未設定（main.ts:95-103）
+/// - setup-dotnet: catch しない（setup-dotnet.ts:197-200 → run() の catch）→ main 失敗
+/// - setup-java: catch しない（setup-java.ts:332 → run() の catch:145-157）→ main 失敗
+fn restore_error_attribution(action: &str) -> Option<SetupRestoreError> {
+    match action {
+        "actions/setup-node" | "actions/setup-dotnet" | "actions/setup-java" => {
+            Some(SetupRestoreError::MainFail)
+        }
+        "actions/setup-python" => Some(SetupRestoreError::WarnHitFalse),
+        "actions/setup-go" => Some(SetupRestoreError::WarnUnset),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Binding {
@@ -406,6 +425,26 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                         binding.evidence
                     ),
                 );
+                let restore_error = restrictions
+                    .setup_restore_failure
+                    .then(|| restore_error_attribution(&action))
+                    .flatten();
+                if let Some(mode) = restore_error {
+                    input.diagnostic(
+                        "setup-restore-failure",
+                        &source,
+                        &format!(
+                            "{action} の restore API 失敗事象を自由入力として立てる（--setup-restore-failure）。公式の帰属: {}。失敗の起こり自体は模型の世界の外の入力なので、既定では立てない",
+                            match mode {
+                                SetupRestoreError::MainFail => "main step 失敗",
+                                SetupRestoreError::WarnHitFalse =>
+                                    "警告継続・cache-hit=false・post 保存の前提（state の主キー）も消える",
+                                SetupRestoreError::WarnUnset =>
+                                    "警告継続・cache-hit 未設定・state の主キーは restore 前に書くため post 保存経路は残る",
+                            }
+                        ),
+                    );
+                }
                 lowered.push(Operation::Cache {
                     key: binding.primary_key.clone(),
                     path,
@@ -420,6 +459,7 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                     fail_on_miss: false,
                     version: binding.version.clone(),
                     hit_on_any: spec["hit_on_any"] == true,
+                    restore_error,
                 });
             }
             input.jobs[j].steps[s].operations = lowered;

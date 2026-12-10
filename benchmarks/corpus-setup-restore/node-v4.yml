@@ -1,0 +1,12 @@
+# digest 固定用の合成 fixture（実 repository の観測ではない）。
+# setup-node v4 の内部Cacheと、その後の通常 step（失敗時に skip されることを見る）。
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - id: cache
+        uses: actions/setup-node@v4
+        with:
+          cache: npm
+      - run: echo after

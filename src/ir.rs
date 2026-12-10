@@ -162,6 +162,11 @@ pub enum Operation {
         fail_on_miss: bool,
         /// 検証用のopaqueなversion同値性ラベル．実サービスのhashと混同しない．
         version: Option<String>,
+        /// setup Action 由来で、かつ `Restrictions::setup_restore_failure` が on のときだけ立つ．
+        /// restore API 失敗事象を自由入力として立て、公式の帰属（step 失敗／警告継続）を分ける．
+        /// 既定（off）では None のままなので IR・map・SMV は不変．
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        restore_error: Option<SetupRestoreError>,
     },
     /// 閉じた契約を命令列として保持し，順序・分岐・output/env更新を失わない．
     Program {
@@ -335,6 +340,28 @@ pub struct Restrictions {
     /// `hashFiles()`/`runner.os` を含む key を評価点で解決するときの前提と突合材料。既定は空で、
     /// 空でも変換器が模型の構造から解決できるものは derived として解決する（入力を信任しない）。
     pub cache_keys: Vec<CacheKeyAssumption>,
+    #[serde(default)]
+    /// setup Action の restore API 失敗事象を自由入力として立てるオプトイン。
+    /// false（既定）では失敗事変を1つも作らず、生成 SMV・map.json・診断は現状と byte 同一。
+    /// on では公式の帰属に分ける: setup-node / setup-dotnet / setup-java は main step 失敗、
+    /// setup-python は警告継続＋`cache-hit=false`、setup-go は警告継続＋`cache-hit` 未設定。
+    /// 失敗事象そのものは模型の世界に無い入力（サービス側の挙動）なので、既定で開かない。
+    pub setup_restore_failure: bool,
+}
+
+/// setup Action が公式に restore API 失敗をどう扱うか（`cases/contracts.json` の `restore_error`）。
+/// 模型側は this を持つ Cache 操作だけで帰属を分け、Action 名のパターン照合はしない。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SetupRestoreError {
+    /// restoreCache の例外が main の try に届き step 失敗（node: main.ts／dotnet: setup-dotnet.ts:197-200／java: setup-java.ts:332）。
+    MainFail,
+    /// 例外を catch して警告し、`cache-hit=false` で継続（python: cache-distributor.ts:74-77）。
+    /// state への primaryKey 書込みは restore の後（:81）なので、post 保存の前提も消える。
+    WarnHitFalse,
+    /// 例外を catch して警告し継続。この経路では `cache-hit` 出力を設定しない（go: main.ts:95-103）。
+    /// state の primaryKey は restore 前に書くため、post 保存経路は残る。
+    WarnUnset,
 }
 
 /// 初期 Cache 在庫の scope 指定。`branch` と `run` のどちらか一方だけを指定する。

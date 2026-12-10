@@ -1373,6 +1373,9 @@ fn operation(
                 lookup,
                 fail_on_miss,
                 version: with.get("version").map(text),
+                // actions/cache 本体は restore 失敗を catch せず fail-on-cache-miss だけを見る．
+                // restore API 失敗の分類は setup Action 側の契約なのでここでは持たない．
+                restore_error: None,
             }]
         }
     }

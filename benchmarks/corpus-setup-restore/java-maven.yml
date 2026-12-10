@@ -1,0 +1,13 @@
+# digest 固定用の合成 fixture（実 repository の観測ではない）。
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - id: cache
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: echo after

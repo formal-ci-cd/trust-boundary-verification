@@ -360,6 +360,9 @@ struct Compiler {
     up_candidates: Vec<Vec<usize>>,
     /// envやsteps contextを解決する際に，現在処理中のstepを示す．job ifではNoneとする．
     evaluating_step: Option<usize>,
+    /// `--setup-restore-failure` を立てた setup Cache step の失敗事変。
+    /// (変数名, 公式の帰属) で、`cache_operation` だけが読む。他の step では None。
+    setup_restore: Option<(String, SetupRestoreError)>,
     scalars: BTreeSet<String>,
     slots: BTreeMap<(usize, usize, String), String>,
     dynamic_env: BTreeMap<(usize, String), String>,
@@ -547,6 +550,7 @@ fn compile_internal(
         use_sites: vec![],
         files: BTreeMap::new(),
         evaluating_step: None,
+        setup_restore: None,
         scalars: BTreeSet::new(),
         slots: BTreeMap::new(),
         dynamic_env: BTreeMap::new(),
@@ -3972,6 +3976,13 @@ impl Compiler {
             .iter()
             .filter(|(obj, _)| obj.name == key && !obj.saturation_rep)
             .map(|(_, g)| g.clone()));
+        // setup Action の restore API 失敗（`self.setup_restore`）が立ったときは，復元側の効果だけを
+        // 止める。step の成否は呼び出し側で既に公式どおり（main 失敗系は success が成立しない）。
+        let setup_restore = self.setup_restore.clone();
+        let restore_success = match &setup_restore {
+            Some((var, _)) => and([success.into(), not(var)]),
+            None => success.to_string(),
+        };
         if restore {
             // setup-nodeはBoolean(hit)，通常Cacheはexact/prefix/missをtrue/false/空文字で返す．
             let any_hit = self.input.jobs[j].steps[s].operations.iter().any(|op| {
@@ -3990,8 +4001,20 @@ impl Compiler {
                 atom("false"),
                 atom(if any_hit { "false" } else { "" })
             );
-            self.ts
-                .update(&format!("cache_hit_j{j}_s{s}"), success.into(), value);
+            self.ts.update(
+                &format!("cache_hit_j{j}_s{s}"),
+                restore_success.clone(),
+                value.clone(),
+            );
+            if let Some((var, SetupRestoreError::WarnHitFalse)) = &setup_restore {
+                // python は restoreCache の例外を catch して `cache-hit=false` を書く（cache-distributor.ts:74-77）。
+                // 主key完全一致・prefix一致との区別は無く，失敗時は常に false。
+                self.ts.update(
+                    &format!("cache_hit_j{j}_s{s}"),
+                    and([success.into(), var.clone()]),
+                    atom("false"),
+                );
+            }
             if !lookup && !eligible.is_empty() {
                 let choice = format!("choice_j{j}_s{s}");
                 self.ts.input(&choice, &format!("0..{}", objects.len()));
@@ -4007,12 +4030,18 @@ impl Compiler {
                 // hitなのにchoice=0で復元を省略するような架空の遷移を禁止する．
                 self.ts
                     .constraints
-                    .push(format!("({success} & {hit}) -> {selected}"));
+                    .push(format!("({restore_success} & {hit}) -> {selected}"));
                 self.ts
                     .constraints
-                    .push(format!("({success} & !({hit})) -> {choice} = 0"));
+                    .push(format!("({restore_success} & !({hit})) -> {choice} = 0"));
                 for (obj, guard) in &eligible {
-                    self.restore(j, s, path, obj, and([success.into(), guard.clone()]));
+                    self.restore(
+                        j,
+                        s,
+                        path,
+                        obj,
+                        and([restore_success.clone(), guard.clone()]),
+                    );
                 }
             }
         }
@@ -4034,9 +4063,18 @@ impl Compiler {
                 if restore {
                     // combined Actionはexact hit時に同じkeyをpost-saveし直さない．
                     // guard の exact は定義A.21により exact^dec（宣言 object 制限）で読む．
+                    // python は primaryKey を restore の後に state へ書く（cache-distributor.ts:81）ため，
+                    // 復元失敗時は post 保存の前提そのものが消える。go は restore 前に書く（main.ts:95-103）
+                    // ので post 保存経路を残す（contracts.json REV-01）。
+                    let armed_guard = match &setup_restore {
+                        Some((var, SetupRestoreError::WarnHitFalse)) => {
+                            and([success.into(), not(var)])
+                        }
+                        _ => success.to_string(),
+                    };
                     self.ts.latch(
                         &format!("{}_armed", obj.id),
-                        and([success.into(), not(&exact_dec)]),
+                        and([armed_guard, not(&exact_dec)]),
                     );
                 } else {
                     self.save(obj, success.into());
@@ -4262,6 +4300,38 @@ impl Compiler {
                     .unwrap_or("operation_success".into());
                 // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
                 let mut success_condition = vec![outcome.clone()];
+                // setup Action の restore API 失敗事象（`--setup-restore-failure` のときだけ立つ）。
+                // 公式の帰属を分ける: main 失敗系（node/dotnet/java）は成否条件へ織り込んで step を
+                // 失敗させ，警告継続系（python/go）は成否条件を汚さず Cache の効果だけ止める
+                // （効果側は `cache_operation` が `self.setup_restore` を読む）。
+                self.setup_restore = None;
+                for op in &step.operations {
+                    let Operation::Cache {
+                        restore: true,
+                        restore_error: Some(mode),
+                        ..
+                    } = op
+                    else {
+                        continue;
+                    };
+                    let var = format!("setup_restore_failure_j{j}_s{s}");
+                    self.ts.input(&var, "boolean");
+                    // 失敗事象は IVAR（NuSMV は CTL 式に input 変数を含められない）なので、
+                    // 「この step で restore が失敗した」を状態 latch として観察可能にする。
+                    self.ts.boolean(
+                        &format!("setup_restore_failed_j{j}_s{s}"),
+                        false,
+                        &step.source,
+                    );
+                    self.ts.latch(
+                        &format!("setup_restore_failed_j{j}_s{s}"),
+                        and([execute.clone(), var.clone()]),
+                    );
+                    if *mode == SetupRestoreError::MainFail {
+                        success_condition.push(not(&var));
+                    }
+                    self.setup_restore = Some((var, *mode));
+                }
                 let mut cache_miss = None;
                 for op in &step.operations {
                     if let Operation::Cache {

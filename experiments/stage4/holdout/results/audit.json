@@ -1,0 +1,114 @@
+{
+  "cases": {
+    "joint": 14,
+    "agree": 12,
+    "unknown": 1,
+    "disagree": 3
+  },
+  "stages": {
+    "match": 128,
+    "unknown": 9,
+    "mismatch": 7
+  },
+  "privileged": {
+    "match": 14,
+    "unknown": 1,
+    "mismatch": 1
+  },
+  "local_vs_model": {
+    "match": 57,
+    "unknown": 4,
+    "mismatch": 3
+  },
+  "by_case": {
+    "ac-pass": {
+      "observed": "111111111",
+      "file_events": "1111"
+    },
+    "ac-sibling": {
+      "observed": "?????????",
+      "file_events": "1111"
+    },
+    "ac-rebuild": {
+      "observed": "111111100",
+      "file_events": "1111"
+    },
+    "ac-disabled": {
+      "observed": "111100000",
+      "file_events": "1000"
+    },
+    "ac-divert": {
+      "observed": "111110000",
+      "file_events": "1100"
+    },
+    "ac-unread": {
+      "observed": "111111000",
+      "file_events": "1110"
+    },
+    "ac-readonly": {
+      "observed": "111111110",
+      "file_events": "1111"
+    },
+    "ac-split": {
+      "observed": "111110000",
+      "file_events": "1100"
+    },
+    "ca-pass": {
+      "observed": "111111111",
+      "file_events": "1111"
+    },
+    "ca-sibling": {
+      "observed": "111100000",
+      "file_events": "1111"
+    },
+    "ca-rebuild": {
+      "observed": "111111100",
+      "file_events": "1111"
+    },
+    "ca-disabled": {
+      "observed": "111100000",
+      "file_events": "1000"
+    },
+    "ca-divert": {
+      "observed": "111110000",
+      "file_events": "1100"
+    },
+    "ca-unread": {
+      "observed": "111111000",
+      "file_events": "1110"
+    },
+    "ca-readonly": {
+      "observed": "111111110",
+      "file_events": "1111"
+    },
+    "ca-split": {
+      "observed": "100000000",
+      "file_events": "0000"
+    }
+  },
+  "scans": {
+    "default": {
+      "rules": {
+        "actions/missing-workflow-permissions": 7
+      },
+      "both": 0,
+      "changed": 0
+    },
+    "broad": {
+      "rules": {
+        "actions/missing-workflow-permissions": 7
+      },
+      "both": 0,
+      "changed": 0
+    },
+    "zizmor": {
+      "rules": {
+        "zizmor/excessive-permissions": 7,
+        "zizmor/dangerous-triggers": 7,
+        "zizmor/cache-poisoning": 14
+      },
+      "both": 0,
+      "changed": 0
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # 研究の現状
 
-更新 2026年12月13日．**段階④のうち，② [形式化の妥当性と結論の適用範囲](validity.md)を整理しました．次は③ 未使用の入力による成立・遮断条件の評価です．論文執筆は保留中です．**
+更新 2026年12月13日．**段階④のうち，③・④ [新規入力による経路の検査と既存ツールとの比較](relay-evaluation.md)を完了しました．中継ファイルの取り落としを修正課題として残しました．論文執筆は保留中です．**
 
 [前回の論文から何が変わったか](evaluation.md#前回の論文から何が変わったか)に，旧版との比較，現行版で確認できたこと，残る課題をまとめました．
 
@@ -24,7 +24,8 @@ PR等が生成過程へ影響できるArtifact／Cacheを，後続のwrite権限
 
 1. 段階③の検証版は `5fb08d7` です．修正前後で135入力821式を照合し，期待とのずれは56式から0式になりました．Xeonの通常テストは473件成功，除外2件はローカルで別途確認しました．[検査結果](../experiments/stage4/results/stage3-audit.json)
 2. 段階④は[人工16入力の比較](../experiments/stage4/README.md)と，旧稿の19構成・追補3構成，旧208比較の再集計を実施しました．[A1〜A5・TanStack・固定68構成の再検査](evaluation.md#現行版による旧実験の再検査)では，A1とA2で利用の分岐を確認し，[外部Action展開後の再検査](evaluation.md#外部action展開後のtanstack再検査)ではTanStackの対象経路が対策前は条件付きで到達し，初期対策後はモデル内で遮断されました．
-3. RQ1は `fe52408` で[16条件の成功経路と112段階の状態](../experiments/stage4/validity/README.md)を照合しました．動的な保存パスで候補を取り落とす例があるため，モデル内の不達から元のworkflowの安全性を一律には導けません．次は[研究課題ごとの終了条件](evaluation.md#執筆に進む前の判断)に沿ってRQ2へ進みます．
+3. RQ1は `fe52408` で[16条件の成功経路と112段階の状態](../experiments/stage4/validity/README.md)を照合しました．動的な保存パスで候補を取り落とす例があるため，モデル内の不達から元のworkflowの安全性を一律には導けません．[形式化の適用条件](validity.md)
+4. RQ2・RQ3は[異なる保存先を中継する2系列](relay-evaluation.md)で，16条件中12条件が全項目一致，3条件が不一致，1条件が未決でした．静的解析で警告の種類と件数が同じでも，成立・遮断の段階を識別できる場合を示しました．[手順と記録](../experiments/stage4/holdout/README.md)
 
 ## 12月6日までの基準と実例
 
@@ -44,7 +45,7 @@ PR等が生成過程へ影響できるArtifact／Cacheを，後続のwrite権限
 不一致1件はCacheのbase/version前提が未固定の照合です．入力前提を揃えた追加照会では期待どおりの保存抑止を確認しており，この不一致だけからRustのキー解決不具合とは判断していません．
 
 **結果を探すときは，[outputs/00_確認用](../outputs/00_確認用/)を開いてください．**
-段階③の詳細は `outputs/stage3-validation-20261213/report.md`，段階④の比較は `outputs/stage4-comparison-20261213/`，RQ1の修正後の再実行ログは `outputs/rq1-validation-32d5b8b/replay/` にローカル保存しています．原本の場所と内容は維持しています．
+段階③の詳細は `outputs/stage3-validation-20261213/report.md`，段階④の比較は `outputs/stage4-comparison-20261213/`，RQ1の修正後の再実行ログは `outputs/rq1-validation-32d5b8b/replay/`，RQ2・RQ3の記録は `outputs/rq23-97f6de9/` にローカル保存しています．原本の場所と内容は維持しています．
 
 ## 研究計画の進捗
 
@@ -65,12 +66,13 @@ PR等が生成過程へ影響できるArtifact／Cacheを，後続のwrite権限
 | [使い方](usage.md) | 変換・検証・Web画面・テストの手順 |
 | [実装](implementation.md) | 変換の流れ，対応範囲，主な制限 |
 | [形式化の妥当性](validity.md) | 主要規則の根拠と誤差の方向，元のworkflowに結論を移す条件 |
+| [経路の検査と比較](relay-evaluation.md) | 異なる保存先の中継，警告と経路の差，不一致の原因 |
 | [評価](evaluation.md) | 固定200件の結果と，独立した期待結果を付ける手順 |
 
 旧資料35件は，[圧縮した原本](archive/2026-12-03-documents.tar.gz)へ保存しました．
 [原本一覧とSHA-256](archive/manifest.json)で照合できます．未コミットの追記も保存しています．
 理論草案，最小YAML集，個別実験の詳細は原本に残しています．
 
-研究の説明はこの5ページを更新します．
+研究の説明はこの6ページを更新します．
 段階④の再現用データは`experiments/stage4/results/`，以前の機械生成の表は`docs/generated/`，入力・モデル・ログ等の証拠は従来の保存先に置きます．
 新しい出力を作ったら，`python3 tools/organize_outputs.py`で閲覧用の分類も更新します．

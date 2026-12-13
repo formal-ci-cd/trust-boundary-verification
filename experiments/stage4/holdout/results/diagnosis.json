@@ -1,0 +1,104 @@
+{
+  "ac-rebuild": {
+    "sha": "a0af05816f500ed11e09bfaf5406adeede030795f147bcc34b4fbb8e3952c413",
+    "answers": {
+      "retained": true,
+      "retained_cancelled": true,
+      "retained_active": true,
+      "retained_success": false,
+      "offered_success": true,
+      "stored_after_retained": false,
+      "retained_without_skip": false,
+      "retained_clean": false,
+      "retained_after_failed_restore": true
+    }
+  },
+  "ac-sibling-original": {
+    "sha": "005c361da5f41633cb63a6f795eeb32ab379b65e6614bc9ff5ec15695ff71b76",
+    "answers": {
+      "object": true,
+      "member": false,
+      "target_read": false,
+      "privileged": false
+    },
+    "member_source": null,
+    "relay_variable": false
+  },
+  "ac-sibling-caption": {
+    "sha": "e2ec298a1cf7d31bdf5d562f8772e2d8aab7d4423398cc78ee35cfecaa9e2767",
+    "answers": {
+      "object": true,
+      "member": false,
+      "target_read": false,
+      "privileged": false,
+      "skipped": true,
+      "executed": false
+    },
+    "member_source": null,
+    "relay_variable": false
+  },
+  "ac-sibling-target": {
+    "sha": "32badde7a75076dd99d49c123f4811ff6cdb49fae47f056cf2fd6a13cb4764b6",
+    "answers": {
+      "object": true,
+      "member": true,
+      "target_read": true,
+      "privileged": true,
+      "skipped": true,
+      "executed": false
+    },
+    "member_source": "file_j1_v2f776f726b73706163652f747261792f706574616c2e747874",
+    "relay_variable": true
+  },
+  "ca-rebuild": {
+    "sha": "c15063ae3965b2d30d1aac8c3f9ace41984559cb5a630ea1e85c772647bc62b4",
+    "answers": {
+      "retained": true,
+      "retained_cancelled": true,
+      "retained_active": false,
+      "retained_success": false,
+      "offered_success": true,
+      "stored_after_retained": false,
+      "retained_without_skip": false,
+      "retained_clean": false,
+      "retained_after_failed_restore": false
+    }
+  },
+  "ca-sibling-original": {
+    "sha": "fa8fbf066cffcb4b4253bfe0f10aa10bd4bd7f80ba999d3ac493493ee689d910",
+    "answers": {
+      "object": true,
+      "member": false,
+      "target_read": false,
+      "privileged": false
+    },
+    "member_source": null,
+    "relay_variable": true
+  },
+  "ca-sibling-caption": {
+    "sha": "fd35d7e6fa499fe6dafa92ec109a6ef0660d0a438bacf8ec92f4c844b8260e1f",
+    "answers": {
+      "object": true,
+      "member": false,
+      "target_read": false,
+      "privileged": false,
+      "skipped": true,
+      "executed": false
+    },
+    "member_source": null,
+    "relay_variable": true
+  },
+  "ca-sibling-target": {
+    "sha": "77c373e13dbb9ac0671edfab725688cb9cb8377a5f80017af33bc950b17af423",
+    "answers": {
+      "object": true,
+      "member": true,
+      "target_read": true,
+      "privileged": true,
+      "skipped": true,
+      "executed": false
+    },
+    "member_source": "file_j0_v2f776f726b73706163652f747261792f706574616c2e747874",
+    "relay_variable": true
+  }
+}

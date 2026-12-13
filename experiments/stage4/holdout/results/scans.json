@@ -1,0 +1,1086 @@
+{
+  "ac-pass": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              25,
+              25
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    }
+  },
+  "ac-sibling": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              24,
+              24
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    }
+  },
+  "ac-rebuild": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              24,
+              24
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 20,
+      "read": 34,
+      "same_rules": true
+    }
+  },
+  "ac-disabled": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 36,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 36,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              26,
+              26
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 36,
+      "same_rules": true
+    }
+  },
+  "ac-divert": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              25,
+              25
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    }
+  },
+  "ac-unread": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              25,
+              25
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    }
+  },
+  "ac-readonly": {
+    "default": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [
+        {
+          "rule": "actions/missing-workflow-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              5,
+              11
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [
+        {
+          "rule": "zizmor/excessive-permissions",
+          "locations": [
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ],
+            [
+              "collect.yml",
+              4,
+              12
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/dangerous-triggers",
+          "locations": [
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              8,
+              8
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        },
+        {
+          "rule": "zizmor/cache-poisoning",
+          "locations": [
+            [
+              "shelve.yml",
+              25,
+              25
+            ],
+            [
+              "shelve.yml",
+              3,
+              3
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ],
+            [
+              "shelve.yml",
+              6,
+              6
+            ]
+          ],
+          "both": false
+        }
+      ],
+      "store": 21,
+      "read": 35,
+      "same_rules": true
+    }
+  },
+  "ac-split": {
+    "reuse": "ac-pass"
+  },
+  "ca-pass": {
+    "default": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    }
+  },
+  "ca-sibling": {
+    "default": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    }
+  },
+  "ca-rebuild": {
+    "default": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 14,
+      "read": 28,
+      "same_rules": true
+    }
+  },
+  "ca-disabled": {
+    "default": {
+      "alerts": [],
+      "store": 15,
+      "read": 30,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 15,
+      "read": 30,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 15,
+      "read": 30,
+      "same_rules": true
+    }
+  },
+  "ca-divert": {
+    "default": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    }
+  },
+  "ca-unread": {
+    "default": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    }
+  },
+  "ca-readonly": {
+    "default": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "broad": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    },
+    "zizmor": {
+      "alerts": [],
+      "store": 15,
+      "read": 29,
+      "same_rules": true
+    }
+  },
+  "ca-split": {
+    "reuse": "ca-pass"
+  }
+}

@@ -1,0 +1,789 @@
+{
+  "ac-pass": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "winter-724",
+        "member": "tray/petal.txt",
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ac-sibling": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "write",
+        "previous": null,
+        "path": "relay/caption.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "winter-724",
+        "member": "tray/petal.txt",
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ac-rebuild": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "write",
+        "previous": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "winter-724",
+        "member": "tray/petal.txt",
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ac-disabled": {
+    "physical": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "save_skipped"
+      },
+      {
+        "event": "miss",
+        "key": "winter-724",
+        "fmt": "tar",
+        "version": "same"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ac-divert": {
+    "physical": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "miss",
+        "key": "spring-406",
+        "fmt": "tar",
+        "version": "same"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ac-unread": {
+    "physical": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "winter-724",
+        "member": "tray/petal.txt",
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ac-readonly": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "winter-724",
+        "member": "tray/petal.txt",
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ac-split": {
+    "physical": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "write",
+        "previous": null,
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "herbarium",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "seed/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "herbarium",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "miss",
+        "key": "winter-724",
+        "fmt": "tar",
+        "version": "different"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ca-pass": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "winter-724",
+        "member": "petal.txt",
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ca-sibling": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "write",
+        "previous": null,
+        "path": "relay/caption.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "winter-724",
+        "member": "petal.txt",
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ca-rebuild": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "write",
+        "previous": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "winter-724",
+        "member": "petal.txt",
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ca-disabled": {
+    "physical": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "save_skipped"
+      },
+      {
+        "event": "miss",
+        "key": "winter-724",
+        "fmt": "zip",
+        "version": "same"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ca-divert": {
+    "physical": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "miss",
+        "key": "spring-406",
+        "fmt": "zip",
+        "version": "same"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ca-unread": {
+    "physical": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "winter-724",
+        "member": "petal.txt",
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  },
+  "ca-readonly": {
+    "physical": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "tar",
+        "key": "autumn-724",
+        "member": "tray/petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "archive",
+        "key": "winter-724",
+        "fmt": "zip",
+        "member": "petal.txt",
+        "path": "relay/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "unpack",
+        "fmt": "zip",
+        "key": "winter-724",
+        "member": "petal.txt",
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "read",
+        "size": 13,
+        "path": "last/gallery/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      }
+    ]
+  },
+  "ca-split": {
+    "physical": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "event": "archive",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "member": "tray/petal.txt",
+        "path": "seed/tray/petal.txt",
+        "sha256": "1a4ab767baa2e992f5598320c0a48b2bb72c648415fe9dc5686cdae8fd27ef25"
+      },
+      {
+        "event": "miss",
+        "key": "autumn-724",
+        "fmt": "tar",
+        "version": "different"
+      },
+      {
+        "event": "empty"
+      },
+      {
+        "event": "miss",
+        "key": "winter-724",
+        "fmt": "zip",
+        "version": "same"
+      },
+      {
+        "event": "no_read"
+      }
+    ]
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "as_of": "2026-12-13",
+  "cases": [
+    {
+      "id": "tanstack",
+      "project": "TanStack/router",
+      "channel": "Cache",
+      "evidence": "incident",
+      "status": "reference",
+      "sources": [
+        "https://tanstack.com/blog/npm-supply-chain-compromise-postmortem",
+        "https://github.com/TanStack/router/security/advisories/GHSA-g7cv-rxg3-hmpx"
+      ],
+      "limits": "既知例．歴史的な共有範囲と外部Actionの仮定が必要．可能利用と明示利用を分ける．",
+      "existing_manifest": "../tanstack/manifest.json"
+    },
+    {
+      "id": "ultralytics",
+      "project": "ultralytics/ultralytics",
+      "channel": "Cache",
+      "evidence": "incident",
+      "status": "report",
+      "sources": [
+        "https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/",
+        "https://github.com/ultralytics/ultralytics/issues/18027"
+      ],
+      "limits": "PyPIがCacheの関与を報告した初回と，別の認証情報が使われた後続事象を分ける．同一原因として数えない．"
+    },
+    {
+      "id": "cline",
+      "project": "cline/cline",
+      "channel": "Cache",
+      "evidence": "incident",
+      "status": "report",
+      "sources": [
+        "https://cline.ghost.io/post-mortem-unauthorized-cline-cli-npm/",
+        "https://github.com/cline/cline/security/advisories/GHSA-9ppg-jx86-fqw7"
+      ],
+      "limits": "不正公開の確認と報告されたCache経路の各段階を区別する．外部エージェントや発行用資格情報の影響を通常の実効writeに置き換えない．"
+    },
+    {
+      "id": "rsshub",
+      "project": "DIYgod/RSSHub",
+      "channel": "Artifact",
+      "evidence": "disclosure",
+      "status": "paired",
+      "sources": [
+        "https://securitylab.github.com/advisories/GHSL-2024-178_RSSHub/",
+        "https://github.com/DIYgod/RSSHub/commit/64e00e743aba2a239508fea97825994e3d687ecc"
+      ],
+      "limits": "展開先の分離．ファイルの取得と既存パスへの影響を別に評価する．",
+      "parent": "574d053ad3f393ba67d635875b70fa4abde2995b",
+      "fix": "64e00e743aba2a239508fea97825994e3d687ecc",
+      "files": [
+        {
+          "path": ".github/workflows/docker-test.yml",
+          "before": "037c3b43e2db41ecb57cb4dc91f76d9b1fa10732351b76ae1ed420d31d6bd0b2",
+          "after": "037c3b43e2db41ecb57cb4dc91f76d9b1fa10732351b76ae1ed420d31d6bd0b2"
+        },
+        {
+          "path": ".github/workflows/docker-test-cont.yml",
+          "before": "b0465e7f024484c88e02e78a7282ba8782a3317b595a296d832c949245b96273",
+          "after": "a3081e8336aa23a2b39399082d842a5506a9218c83dbf597d59a43eb34632e0a"
+        }
+      ]
+    },
+    {
+      "id": "spire",
+      "project": "spiffe/spire",
+      "channel": "Artifact",
+      "evidence": "disclosure",
+      "status": "paired",
+      "sources": [
+        "https://securitylab.github.com/advisories/GHSL-2026-204_spiffe_spire_repository/",
+        "https://github.com/spiffe/spire/pull/7268",
+        "https://github.com/spiffe/spire/commit/0e39414b9c76cf9ab302d7f9ecc4fbfaca8d70c9"
+      ],
+      "limits": "展開先の分離．レビューイベントと外部スクリプトに関する前提を明記する．RSSHubと同じ種類の対策．",
+      "parent": "75475bebd52fbd0448e679d319c40fdb9c046d4e",
+      "fix": "0e39414b9c76cf9ab302d7f9ecc4fbfaca8d70c9",
+      "files": [
+        {
+          "path": ".github/workflows/assign_reviewer_review_capture.yaml",
+          "before": "8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac",
+          "after": "8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac"
+        },
+        {
+          "path": ".github/workflows/assign_reviewer_review_apply.yaml",
+          "before": "0f726e15366fa28bf8f6a16762d235c9a5fc6b9389e545c432b672bb138d17de",
+          "after": "0449573362a5a9dcaf045c56bd2baf79cd960f57bd10bd085a4cfe0b81bf26e2"
+        }
+      ]
+    },
+    {
+      "id": "attest",
+      "project": "actions/attest",
+      "channel": "Artifact",
+      "evidence": "disclosure",
+      "status": "paired",
+      "sources": [
+        "https://securitylab.github.com/advisories/GHSL-2026-225_actions_attest/",
+        "https://github.com/actions/attest/pull/488",
+        "https://github.com/actions/attest/commit/df58aac46d81704f082eb59b10ad9eb894077126"
+      ],
+      "limits": "後続処理を決めるメタデータの取得元変更．ファイル内容の読取りと制御への影響を分ける．",
+      "parent": "60c80190bb1a4fb35e5724ede753db5656412b68",
+      "fix": "df58aac46d81704f082eb59b10ad9eb894077126",
+      "files": [
+        {
+          "path": ".github/workflows/rebuild-dist.yml",
+          "before": "9271429ea031f270bc8fc635d4906fe6eb9b3075c5229a211d804f84ea7159bf",
+          "after": "b65dd46cd264b06aac520d7f80ec2adb464b016aa4a2ad5c12ac4a24ddd4920b"
+        },
+        {
+          "path": ".github/workflows/commit-dist.yml",
+          "before": "42d07de2fd3e4a6f1e2bdb76e6313b4d82f02dcccbd9265fbb89f9473f13e053",
+          "after": "91fc55400089a3ca572e7cd07b005dc1f7f37e9edf45899bb404e25a483b38fe"
+        }
+      ]
+    },
+    {
+      "id": "rust-gcc",
+      "project": "rust-lang/rustc_codegen_gcc",
+      "channel": "Artifact",
+      "evidence": "disclosure",
+      "status": "paired",
+      "sources": [
+        "https://www.legitsecurity.com/blog/artifact-poisoning-vulnerability-discovered-in-rust",
+        "https://github.com/rust-lang/rustc_codegen_gcc/commit/d9edc8e8691d3b65665a9fb12d4dcd1a3fe4cab6"
+      ],
+      "limits": "取得元選択に関わる履歴．別リポジトリや外部Actionを含むため，一つのYAMLだけで全体を判定しない．",
+      "parent": "1724042e228c331832d12cf9f198696c750f51ba",
+      "fix": "d9edc8e8691d3b65665a9fb12d4dcd1a3fe4cab6",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "before": "98dc84512d76b92878466b21366628877d172317f829a56492ba49b15c4b4e1a",
+          "after": "587f125a323c5dfeaf5d40b2bd58c4365fea48006c643d8be2b45d24558c12d7"
+        }
+      ]
+    },
+    {
+      "id": "cilium",
+      "project": "cilium/cilium",
+      "channel": "Cache",
+      "evidence": "disclosure",
+      "status": "partial",
+      "sources": [
+        "https://securitylab.github.com/advisories/GHSL-2024-226_GHSL-2024-227_Cilium/",
+        "https://github.com/cilium/cilium/commit/d5f9e045a59301d0bb6ce864009f2844150dd445"
+      ],
+      "limits": "Cacheへの波及可能性に関する報告．修正対象ファイルだけを固定．復元と利用までの実証例に含めない．",
+      "parent": "e666aa087fbbf37e72b1ae01fd87981db66e1dfb",
+      "fix": "d5f9e045a59301d0bb6ce864009f2844150dd445",
+      "files": [
+        {
+          "path": ".github/workflows/push-chart-ci.yaml",
+          "before": "868d1618b29bd37d92722e3b8522c45dbe03642a6a9d034a816497e751e99ac3",
+          "after": "9a719297f5368fd6e1175740a845d354617f8a9df5243dad5897873f2c5eef7f"
+        }
+      ]
+    },
+    {
+      "id": "quarkus",
+      "project": "quarkusio/quarkus",
+      "channel": "Artifact",
+      "evidence": "disclosure",
+      "status": "report",
+      "sources": [
+        "https://securitylab.github.com/advisories/GHSL-2024-124_GHSL-2024-125_quarkus/"
+      ],
+      "limits": "報告のうちGHSL-2024-125のみが対象．この調査で対応する修正ペアを確定できず保留．"
+    }
+  ]
+}

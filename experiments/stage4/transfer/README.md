@@ -21,3 +21,13 @@ python3 -B experiments/stage4/transfer/controls.py "$out"
 5. [controls.py](controls.py) は旧版で追跡するYAMLとの重複と，コンパイラの適用範囲表示を確認する．終了マーカー欠落，型エラー，遷移全域性の確認欠落，初期状態の欠落，読取りハッシュの改変をメモリ上で個別に与え，採用されないことを検査する．
 
 元の手元の生ログは `outputs/transfer-ef48c48/` にあり，Gitには再生成用コードと結果JSONを収録した．コンパイラ自身の主命題の成否を採点した実験ではない．評価対象の6列は[計画](plan.md)で定義した．
+
+## 追加比較と成功条件の検査
+
+~~~bash
+bash experiments/stage4/transfer/scan.sh "$(mktemp -d)/scan"
+bash experiments/stage4/transfer/invariants.sh "$(mktemp -d)/prefix"
+~~~
+
+1. [静的解析](comparison-plan.md)は[既存ツール配置](../README.md)とローカルのDockerイメージが必要．CodeQLをネットワークなしで動かし，zizmorはオフライン実行する．手元の生ログを再利用する場合は `scan.sh` の第2引数に `outputs/transfer-ef48c48/scanning/codeql` を指定する．その場合も入力・規則・終了状態を照合し，zizmorを実行する．[規則と行範囲](results/scans.json)．
+2. [成功条件での追加検査](invariant-plan.md)は `2ccda78` をオフラインでビルドし，初回と同じSMVであることを照合する．NuSMVは最大2本並行．[結果](results/invariants.json)の各時点のキーは前提の到達，`diff_` は前提を満たす反例の到達，`control` は誤った予測への反例の到達を表す．

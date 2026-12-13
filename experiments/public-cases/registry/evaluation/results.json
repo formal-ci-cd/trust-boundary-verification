@@ -1,0 +1,523 @@
+{
+  "packet": "ff1120c0bf124de1a32d4703f2d99f325012cd225d231b2dcf6970e7c56d638e",
+  "binary": "9b75c5b2a6e9e960280d24c5e95fad840f629d531af1446771d564f4bb00c77f",
+  "nusmv": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "archive_completions": {
+    "P06-frozen": 8,
+    "P05-frozen": 1,
+    "P01-frozen": 15,
+    "P09-frozen": 1,
+    "P04-frozen": 2,
+    "P03-frozen": 3,
+    "P02-frozen": 18,
+    "P07-frozen": 3,
+    "P10-frozen": 2,
+    "P08-frozen": 2
+  },
+  "rows": [
+    {
+      "id": "rsshub-before",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 0,
+      "reads": 0,
+      "model": "58223dc6b8ecfa40e42e41ac9f851e6c5dd07558b4acb5926c321d00b756d555",
+      "extended": false,
+      "opaque_acquisition": true,
+      "destinations": [],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": true,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 1,
+        "broad": 10,
+        "zizmor": 18
+      }
+    },
+    {
+      "id": "rsshub-after",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 0,
+      "reads": 0,
+      "model": "58223dc6b8ecfa40e42e41ac9f851e6c5dd07558b4acb5926c321d00b756d555",
+      "extended": false,
+      "opaque_acquisition": true,
+      "destinations": [],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": true,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 1,
+        "broad": 10,
+        "zizmor": 18
+      }
+    },
+    {
+      "id": "spire-before",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 1,
+      "reads": 0,
+      "model": "493d5d8e62e6584ba9824fa536ff47e3a794257ab1d7b88b6043dff90dfa24c7",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [
+        "/workspace"
+      ],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": true,
+        "untrusted_saved": false,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 1,
+        "broad": 1,
+        "zizmor": 1
+      }
+    },
+    {
+      "id": "spire-after",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 1,
+      "reads": 0,
+      "model": "460cc5f74154c37eb1bb5d5d6fcc769f9f4c93525208a465da3f83ee5b9d1eb3",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [
+        "/tmp/runner/assign-reviewer-review"
+      ],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": true,
+        "untrusted_saved": false,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 0,
+        "broad": 0,
+        "zizmor": 1
+      }
+    },
+    {
+      "id": "attest-before",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 3,
+      "uploads": 1,
+      "downloads": 1,
+      "reads": 0,
+      "model": "6eca259e97aa2a591794b60bdd0d7f7b227cf96f7bfe4f9e2c3077b0f274e605",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [
+        "/tmp/runner/incoming"
+      ],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": true,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 4,
+        "broad": 5,
+        "zizmor": 8
+      }
+    },
+    {
+      "id": "attest-after",
+      "files": 2,
+      "jobs": 2,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 1,
+      "reads": 0,
+      "model": "af9293506250cc45acda2c43f1fe0caf9a8c25e4ca9d7da9d9734460fdcb63ca",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [
+        "/tmp/runner/incoming/dist"
+      ],
+      "consumer_explicit_sites": 0,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": true,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 0,
+        "broad": 0,
+        "zizmor": 4
+      }
+    },
+    {
+      "id": "rust-gcc-before",
+      "files": 1,
+      "jobs": 28,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "42d66ee612da01b83abf1273ba1c38502619a59e92b194e2b88e9a0f2a30a083",
+      "extended": false,
+      "opaque_acquisition": true,
+      "destinations": [],
+      "consumer_explicit_sites": null,
+      "encode": 0,
+      "fsm": "timeout",
+      "alerts": {
+        "default": 2,
+        "broad": 5,
+        "zizmor": 18
+      }
+    },
+    {
+      "id": "rust-gcc-after",
+      "files": 1,
+      "jobs": 28,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "d71cfa946669dade9962fbf9cd640b005499d05a198c9ed4e9c7efd49bc67754",
+      "extended": false,
+      "opaque_acquisition": true,
+      "destinations": [],
+      "consumer_explicit_sites": null,
+      "encode": 0,
+      "fsm": "timeout",
+      "alerts": {
+        "default": 0,
+        "broad": 2,
+        "zizmor": 15
+      }
+    },
+    {
+      "id": "cilium-before",
+      "files": 1,
+      "jobs": 1,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "53f89ddb29c5090feceebe7e2960253240dd94cd01c6d73675cda292cfaadfa9",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [],
+      "consumer_explicit_sites": null,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": false,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 2,
+        "broad": 2,
+        "zizmor": 12
+      }
+    },
+    {
+      "id": "cilium-after",
+      "files": 1,
+      "jobs": 3,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "b37739b3dd5a6b9bebb480034d4228164d1453267c4406417e9cd517f9fc4715",
+      "extended": false,
+      "opaque_acquisition": false,
+      "destinations": [],
+      "consumer_explicit_sites": null,
+      "encode": 0,
+      "fsm": 0,
+      "query": 0,
+      "answers": {
+        "transfer": false,
+        "untrusted_saved": false,
+        "untrusted_transfer": false,
+        "privileged_untrusted_download": false,
+        "untrusted_use": false,
+        "privileged_untrusted_use": false,
+        "possible_privileged_untrusted_use": false
+      },
+      "alerts": {
+        "default": 2,
+        "broad": 2,
+        "zizmor": 10
+      }
+    },
+    {
+      "id": "P01-frozen",
+      "files": 15,
+      "jobs": 31,
+      "coverage": "unknown-coverage",
+      "objects": 13,
+      "members": 0,
+      "uploads": 13,
+      "downloads": 3,
+      "reads": 0,
+      "model": "ab503282701f2043d879a8de2d8f0e6b22acecb2818140f74816ff3ae96234a0",
+      "extended": false,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P02-frozen",
+      "files": 18,
+      "jobs": 51,
+      "coverage": "unknown-coverage",
+      "objects": 8,
+      "members": 0,
+      "uploads": 5,
+      "downloads": 4,
+      "reads": 0,
+      "model": "91dc6adad39d24d9f21990fea39a84f36eb18799ddeb15dcaa8ed0939da447b1",
+      "extended": true,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P03-frozen",
+      "files": 3,
+      "jobs": 13,
+      "coverage": "unknown-coverage",
+      "objects": 2,
+      "members": 0,
+      "uploads": 2,
+      "downloads": 7,
+      "reads": 0,
+      "model": "db2c868bb93c1e4f284eee96229a0254dbd5e8df48d9a48fbf304cbeed18cf7f",
+      "extended": false,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P04-frozen",
+      "files": 2,
+      "jobs": 6,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 0,
+      "uploads": 1,
+      "downloads": 0,
+      "reads": 0,
+      "model": "853d6a2679d92535875f3a413e7276a34f6db18c50f2011eeb5d3d553fe662c0",
+      "extended": false,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P05-frozen",
+      "files": 1,
+      "jobs": 18,
+      "coverage": "unknown-coverage",
+      "objects": 36,
+      "members": 0,
+      "uploads": 36,
+      "downloads": 2,
+      "reads": 0,
+      "model": "ca5f8d6d327fd3e7de5654c43a73ff6cc869ab5fdf410042f114e943af7eac38",
+      "extended": false,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P06-frozen",
+      "files": 8,
+      "jobs": 37,
+      "coverage": "unknown-coverage",
+      "objects": 20,
+      "members": 1,
+      "uploads": 19,
+      "downloads": 0,
+      "reads": 0,
+      "model": "c4e13e87d9d0bc86251f0e8667ff6a2e8c0dd4d38b9a271e4d83d89112235f23",
+      "extended": true,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P07-frozen",
+      "files": 3,
+      "jobs": 3,
+      "coverage": "unknown-coverage",
+      "objects": 1,
+      "members": 1,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "1796f208a7d76c505b48aaaa77e0c28199f717d3c4392538cad1f1b024b79992",
+      "extended": false,
+      "encode": 0,
+      "fsm": 0
+    },
+    {
+      "id": "P08-frozen",
+      "files": 2,
+      "jobs": 6,
+      "coverage": "unknown-coverage",
+      "objects": 5,
+      "members": 5,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "e5540eb2faa1351aff85faf0fe8b314044d348036c83fa561cce15aaad4d634b",
+      "extended": false,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P09-frozen",
+      "files": 1,
+      "jobs": 44,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "a87cfd95368963234295a796503fff3f0f73e93ce46980d9605bd68a763b0608",
+      "extended": true,
+      "encode": 0,
+      "fsm": "timeout"
+    },
+    {
+      "id": "P10-frozen",
+      "files": 2,
+      "jobs": 3,
+      "coverage": "unknown-coverage",
+      "objects": 0,
+      "members": 0,
+      "uploads": 0,
+      "downloads": 0,
+      "reads": 0,
+      "model": "63fb30e357eed012288bc55bebd3a520a2d594d3198a6121be2aaa00d5682aa9",
+      "extended": false,
+      "encode": 0,
+      "fsm": 0
+    }
+  ],
+  "tanstack": {
+    "pre-incident": {
+      "model": "3eed07a2b1346405caa62601a1092a20d063e039196fd0ddc244d7b6de123e41",
+      "verdict": "conditional-may-read",
+      "states": {
+        "saved": 18,
+        "restored": 19,
+        "may_read": 20
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": true,
+        "joint": true,
+        "materialized": true,
+        "possible_anywhere": true,
+        "explicit": false
+      }
+    },
+    "mitigation": {
+      "model": "b9211af807bfff77940fde328ff07ac54905642afc07545c76b65233787efd06",
+      "verdict": "blocked-in-model",
+      "states": null,
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": false,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    }
+  }
+}

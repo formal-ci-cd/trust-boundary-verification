@@ -1,5 +1,7 @@
 # 公開報告に基づく評価データの候補　v0.1
 
+[変換と修正前後の評価](evaluation/README.md) ／ [提案手法・CodeQL・zizmor・参照判定の比較表](evaluation/comparison.csv)
+
 **最初に測るのは，第三者の説明がある変更で，どの段階まで判定の根拠を示せるか．** 公開事例の9件を正解付きの陽性9件として採点しない．これは2026年12月13日時点の候補台帳である．
 
 [出典・コミット・SHA-256](cases.json) ／ [抽出と判定の規則](protocol.md) ／ [比較用10件の固定表](pilot.json) ／ [判定票の原紙](annotation.csv)

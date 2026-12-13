@@ -1,6 +1,7 @@
 """Evaluate the registered nine observations. No invocation of workflow steps."""
 from pathlib import Path
 from collections import Counter
+import argparse
 import sys
 
 from inputs import HERE, VALUE, expectations, sha
@@ -14,7 +15,7 @@ def terms(*expressions):
     return ' & '.join(expressions)
 
 
-def queries(m, case, expected):
+def queries(m, case, expected, *, legacy=False):
     kind, mode = case.split('-')
     ac = kind == 'ac'
     bridge, reader = int(ac), int(ac) + 1
@@ -61,7 +62,19 @@ def queries(m, case, expected):
         read=observed,
         used=terms(observed, site['symbol']),
         privileged=terms(observed, site['privileged_symbol']))
-    # Do not restrict standalone reachability to a successful job or the predicted trace.
+    if not legacy:
+        # A step position also follows a failed download or a cancelled/skipped write.
+        # Observe the intended prefix, without conditioning on a later successful save.
+        condition = m['ir']['jobs'][bridge]['steps'][1]['condition']
+        if condition not in ('', 'false'):
+            raise ValueError('unsupported relay step condition')
+        outcome = 'skipped' if condition == 'false' else 'success'
+        prefix = terms(f'!cancelled_j{bridge}', f'outcome_j{bridge}_s0 = {atom("success")}',
+                       f'outcome_j{bridge}_s1 = {atom(outcome)}')
+        q['retained_any'] = q['retained']
+        q['offered'] = terms(q['offered'], prefix)
+        q['retained'] = terms(q['retained'], prefix)
+    # Keep final use unconditional, including prefixes of later failures.
     q['reader_ready'] = after + ' = s0'
     q['any_privileged'] = site['privileged_symbol']
     q['new_untrusted'] = terms(second, second_u)
@@ -97,7 +110,7 @@ def queries(m, case, expected):
     return {k: terms(version, '(' + expr + ')') for k, expr in q.items()}
 
 
-def evaluate(binary, out, case, expected):
+def evaluate(binary, out, case, expected, *, legacy=False):
     d = out / 'models' / case
     d.mkdir()
     source = out / 'inputs' / case
@@ -110,7 +123,7 @@ def evaluate(binary, out, case, expected):
     m = read(d / 'model.smv.map.json')
     row.update(model=sha(d / 'model.smv'), diagnostics=[x['code'] for x in m['ir']['diagnostics']])
     try:
-        q = queries(m, case, expected)
+        q = queries(m, case, expected, legacy=legacy)
     except (ValueError, KeyError) as exc:
         return dict(row, reason=str(exc))
     save(d / 'queries.json', q)
@@ -125,7 +138,7 @@ def evaluate(binary, out, case, expected):
     return dict(row, status='agree' if same else 'disagree')
 
 
-def main(binary, out):
+def main(binary, out, *, legacy=False):
     hashes = {str(p.relative_to(out / 'inputs')): sha(p)
               for p in (out / 'inputs').rglob('*') if p.is_file()}
     if hashes != read(HERE / 'inputs.json'):
@@ -133,7 +146,7 @@ def main(binary, out):
     (out / 'models').mkdir()
     rows = {}
     for case, expected in expectations().items():
-        row = evaluate(binary, out, case, expected)
+        row = evaluate(binary, out, case, expected, legacy=legacy)
         rows[case] = row
         print(case, row['status'], row.get('actual'), row.get('reason', ''), flush=True)
     for case, row in rows.items():
@@ -145,4 +158,9 @@ def main(binary, out):
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Do not use -O')
-    main(*(Path(p).resolve() for p in sys.argv[1:]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('binary', type=Path)
+    parser.add_argument('out', type=Path)
+    parser.add_argument('--legacy', action='store_true', help='replay the original position-only queries')
+    args = parser.parse_args()
+    main(args.binary.resolve(), args.out.resolve(), legacy=args.legacy)

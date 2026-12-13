@@ -14,7 +14,7 @@ git archive 97f6de916db6f483f3e3f1b1cb5f8031667f293f Cargo.toml Cargo.lock src a
 (cd "$build" && CARGO_TARGET_DIR="$build/target" cargo build --locked --offline) >"$out/build.log" 2>&1
 bin="$build/target/debug/workflow-smv"
 python3 "$p/inputs.py" "$out/inputs"
-python3 "$p/check.py" "$bin" "$out"
+python3 "$p/check.py" --legacy "$bin" "$out"
 python3 "$p/diagnose.py" "$bin" "$out"
 python3 "$p/local.py" "$out"
 if [[ -n "${2:-}" ]]; then

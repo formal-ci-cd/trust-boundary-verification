@@ -81,6 +81,160 @@ impl Compiler {
         }
     }
 
+    // 静的に分かる復元元と配置先だけを列挙する．実際の存在，選択，権限，
+    // 成否はここでは確定しない．値を変更するのは従来の restore_at だけ．
+    fn relay_sources(&self, j: usize, s: usize, op: &Operation) -> BTreeSet<(String, String)> {
+        let mut sources = BTreeSet::new();
+        match op {
+            Operation::Download {
+                name,
+                path,
+                upstream,
+                authenticated,
+                source_run,
+                collection,
+                merge_multiple,
+                ..
+            } => {
+                let runs = self.download_source(
+                    self.input.jobs[j].run,
+                    *upstream,
+                    source_run.as_deref(),
+                    *authenticated,
+                );
+                let candidates = match collection {
+                    Some(selector) => self.collection_candidates(j, s, selector, &runs),
+                    None => self.artifact_candidates(j, s, name, &runs),
+                };
+                let nested = collection.is_some() && !merge_multiple && candidates.len() > 1;
+                for (_, obj, _) in candidates {
+                    if nested {
+                        sources.insert((obj.id.clone(), artifact_path::join(path, &obj.name)));
+                    }
+                    sources.insert((obj.id, path.clone()));
+                }
+            }
+            Operation::Cache {
+                key,
+                path,
+                restore_keys,
+                restore: true,
+                lookup: false,
+                ..
+            } => {
+                for (key, _) in self.save_selectors(j, s, key) {
+                    for (obj, _, _, _) in self.cache_candidates(j, s, &key, restore_keys, "") {
+                        let layout = if obj.initial { obj.path } else { path.clone() };
+                        sources.insert((obj.id, layout));
+                    }
+                }
+            }
+            _ => {}
+        }
+        sources
+    }
+
+    /// 復元した後に再保存する file は，Shell からの参照がなくても観測対象になる．
+    /// 保存物ごとに具体的な workspace path を集め，job の宣言順に依存せず中継する．
+    fn relay_files(&mut self, regular: &BTreeSet<(usize, String)>) -> Vec<BTreeSet<String>> {
+        let mut edges: BTreeMap<String, BTreeSet<(usize, String)>> = BTreeMap::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            let saves: Vec<_> = self
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|(_, o)| o.job == Some(j) && o.merge.is_none())
+                .collect();
+            for (s, step) in job.steps.iter().enumerate() {
+                let later: Vec<_> = saves
+                    .iter()
+                    .filter(|(_, o)| o.post || o.step > Some(s))
+                    .collect();
+                if later.is_empty() {
+                    continue;
+                }
+                for op in &step.operations {
+                    for (src, layout) in self.relay_sources(j, s, op) {
+                        for &&(index, dst) in &later {
+                            if src != dst.id
+                                && (artifact_path::is_within(&dst.path, &layout)
+                                    || artifact_path::is_within(&layout, &dst.path))
+                            {
+                                edges
+                                    .entry(src.clone())
+                                    .or_default()
+                                    .insert((index, layout.clone()));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut added = vec![BTreeSet::new(); self.objects.len()];
+        if edges.is_empty() {
+            return added;
+        }
+        let mut pending = BTreeSet::new();
+        for member in &self.members {
+            if member.initial {
+                pending.insert((member.object.clone(), member.relative_path.clone()));
+            }
+        }
+        for obj in &self.objects {
+            if obj.initial || !edges.contains_key(&obj.id) || obj.merge.is_some() {
+                continue;
+            }
+            for (path, _) in self.object_files(obj) {
+                if regular.contains(&(obj.job.unwrap(), path.clone())) {
+                    pending.insert((obj.id.clone(), Self::member_name(obj, &path)));
+                }
+            }
+        }
+        // 各宣言の保存は高々一度．循環する静的候補でも，同じ保存を繰り返して
+        // 無限に深い相対パスを作らない．不透明処理用の自由な存在選択も追加しない．
+        for _ in 0..self.objects.len() {
+            if pending.is_empty() {
+                break;
+            }
+            for (src, relative) in std::mem::take(&mut pending) {
+                let Some(targets) = edges.get(&src) else {
+                    continue;
+                };
+                for (i, layout) in targets {
+                    let dst = &self.objects[*i];
+                    let path = artifact_path::join(layout, &relative);
+                    let owner = dst.job.unwrap();
+                    if !artifact_path::is_within(&path, &dst.path)
+                        || !Self::selects_file(dst, &path)
+                        || regular.contains(&(owner, path.clone()))
+                        || !added[*i].insert(path.clone())
+                    {
+                        continue;
+                    }
+                    pending.insert((dst.id.clone(), Self::member_name(dst, &path)));
+                }
+            }
+        }
+        for (i, paths) in added.iter().enumerate() {
+            for path in paths {
+                self.file(self.objects[i].job.unwrap(), path);
+            }
+        }
+        added
+    }
+
+    fn member_name(obj: &SharedObject, path: &str) -> String {
+        if path == obj.path && !obj.cache {
+            Path::new(path)
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            artifact_path::relative_to(path, &obj.path)
+        }
+    }
+
     pub(super) fn prepare_members(&mut self) {
         let mut regular = BTreeSet::new();
         // 静的なfile操作で参照するpathはregular fileとして追跡する．
@@ -107,7 +261,8 @@ impl Compiler {
         regular.extend(self.key_hashed_files());
         // 観測用に追加する保存元パスを後続の復元要求に再投入しない．
         let observed: Vec<_> = self.files.keys().cloned().collect();
-        for obj in self.objects.clone() {
+        let relays = self.relay_files(&regular);
+        for (obj, relayed) in self.objects.clone().into_iter().zip(relays) {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
             if obj.initial {
@@ -125,30 +280,22 @@ impl Compiler {
             // basename を入れる（search.ts が単一 file の root を親 directory にする規則）．
             // glob や複数 path では root が選ばれないので，下の member 列挙へ回る．
             let selects_root = artifact_path::selects(&obj.patterns, &obj.path).unwrap_or(true);
-            if selects_root && regular.contains(&(owner, obj.path.clone())) {
-                let relative = if obj.cache {
-                    String::new()
-                } else {
-                    Path::new(&obj.path)
-                        .file_name()
-                        .unwrap()
-                        .to_string_lossy()
-                        .into_owned()
-                };
+            let known =
+                |path: &String| regular.contains(&(owner, path.clone())) || relayed.contains(path);
+            if selects_root && known(&obj.path) {
                 members.push((
-                    relative,
+                    Self::member_name(&obj, &obj.path),
                     Some(self.files[&(owner, obj.path.clone())].clone()),
                 ));
             } else {
                 for (path, symbol) in self.object_files(&obj) {
-                    if path != obj.path && regular.contains(&(owner, path.clone())) {
-                        // member 名は検索 root からの相対パス。複数 path では共通祖先が root になる。
-                        members.push((artifact_path::relative_to(&path, &obj.path), Some(symbol)));
+                    if path != obj.path && known(&path) {
+                        members.push((Self::member_name(&obj, &path), Some(symbol)));
                     }
                 }
             }
             let unresolved = self.unresolved_update_before(owner, &obj);
-            let unknown_region = !regular.contains(&(owner, obj.path.clone())) && unresolved;
+            let unknown_region = !known(&obj.path) && unresolved;
             if members.is_empty() || unknown_region {
                 // 未知プログラムが作るregionについて，観測する各memberを復元先から列挙する．
                 let mut names = BTreeSet::new();

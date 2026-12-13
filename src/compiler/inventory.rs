@@ -330,36 +330,6 @@ impl Compiler {
         let entries = self.restrictions.cache_inventory.clone();
         let resolved = self.inventory.clone();
         let epoch_domain = self.cache_epoch_domain();
-        // path の配置検査は、現行 run が実際に読む restore 点との対応だけを見る（I5）。
-        let mut restores: Vec<(usize, usize, String, String, Vec<String>)> = Vec::new();
-        for (j, job) in self.input.jobs.iter().enumerate() {
-            for (s, step) in job.steps.iter().enumerate() {
-                for op in &step.operations {
-                    if let crate::ir::Operation::Cache {
-                        key,
-                        path,
-                        restore_keys,
-                        restore: true,
-                        ..
-                    } = op
-                    {
-                        // 照合に使う key と restore-keys は評価点で解決後の文字列にする。未解決の
-                        // 指定だけ `${{` を残すので、未決定の判定は解決後値で行う。
-                        restores.push((
-                            j,
-                            s,
-                            path.clone(),
-                            self.cache_key_text(j, s, 0, key),
-                            restore_keys
-                                .iter()
-                                .enumerate()
-                                .map(|(slot, prefix)| self.cache_key_text(j, s, slot + 1, prefix))
-                                .collect(),
-                        ));
-                    }
-                }
-            }
-        }
         for (entry, item) in entries.iter().zip(resolved) {
             let id = format!("object_{}", self.objects.len());
             let source = format!("初期 remote Cache 在庫 {}", entry.id);
@@ -443,6 +413,47 @@ impl Compiler {
                 inventory_id: Some(entry.id.clone()),
                 merge: None,
             });
+        }
+    }
+
+    /// 中継用に追加される追跡 file も含め，登録後の配置を診断する．
+    pub(super) fn diagnose_inventory_layout(&mut self) {
+        if self.inventory.is_empty() {
+            return;
+        }
+        let entries = &self.restrictions.cache_inventory;
+        // path の配置検査は、現行 run が実際に読む restore 点との対応だけを見る（I5）。
+        let mut restores: Vec<(usize, usize, String, String, Vec<String>)> = Vec::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    if let crate::ir::Operation::Cache {
+                        key,
+                        path,
+                        restore_keys,
+                        restore: true,
+                        ..
+                    } = op
+                    {
+                        // 照合に使う key と restore-keys は評価点で解決後の文字列にする。未解決の
+                        // 指定だけ `${{` を残すので、未決定の判定は解決後値で行う。
+                        restores.push((
+                            j,
+                            s,
+                            path.clone(),
+                            self.cache_key_text(j, s, 0, key),
+                            restore_keys
+                                .iter()
+                                .enumerate()
+                                .map(|(slot, prefix)| self.cache_key_text(j, s, slot + 1, prefix))
+                                .collect(),
+                        ));
+                    }
+                }
+            }
+        }
+        for (entry, item) in entries.iter().zip(&self.inventory) {
+            let source = format!("初期 remote Cache 在庫 {}", entry.id);
             // path は配置・互換性の metadata であり、Cache 同一性の選別ではない（I5）。
             // 展開先は在庫の archive 配置側なので、観測可否は「その在庫を取得しうる restore 点を持つ
             // job が、archive 配置上の file を追跡しているか」で決める（Compiler::restore の layout

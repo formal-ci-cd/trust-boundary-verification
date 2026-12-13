@@ -38,6 +38,8 @@ mod input_matrix_cases;
 mod literal_output_cases;
 #[path = "regression/post_hook_terminal_cases.rs"]
 mod post_hook_terminal_cases;
+#[path = "regression/relay_cases.rs"]
+mod relay_cases;
 #[path = "regression/restore_content_cases.rs"]
 mod restore_content_cases;
 #[path = "regression/restore_content_rci_probes.rs"]

@@ -22,6 +22,8 @@ def main(binary, out):
         d.mkdir()
         (d / 'model.smv').write_bytes((original / 'model.smv').read_bytes())
         q = read(original / 'queries.json')
+        # Keep the exploratory cancellation probes on the unrestricted observation.
+        q['retained'] = q.get('retained_any', q['retained'])
         succeeded = f'outcome_j{j}_s1 = ' + atom('success')
         cancel = f'cancelled_j{j}'
         failed = f'outcome_j{j}_s0 = ' + atom('failure')

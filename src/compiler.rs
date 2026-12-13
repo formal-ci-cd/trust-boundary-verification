@@ -1552,6 +1552,7 @@ impl Compiler {
             );
         }
         self.prepare_members();
+        self.diagnose_inventory_layout();
         self.prepare_merge_members();
         self.register_saturation_reps()?;
         self.prepare_contents();
@@ -2962,42 +2963,34 @@ impl Compiler {
             debug_assert!(obj.initial, "宣言 object は job を持つ");
             return Vec::new();
         };
-        let files = self.files_under(owner, &obj.path);
-        // upload は include / exclude pattern で member を選ぶ．Cache は単一 path を 1 件の
-        // pattern として保持するので，従来と同じ「検索領域配下すべて」になる．
-        // 判定できない syntax は候補を絞らない側（安全側）へ置き，parser 側の診断に任せる．
-        // Artifact の検索 root は通常ファイルとして選ばれた場合にだけ数える．
-        // 未列挙の子は root の存在とは別の状態．Cache の領域は従来の規則を使う．
-        let region = obj.cache && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p));
-        let files: Vec<(String, String)> = files
+        self.files_under(owner, &obj.path)
             .into_iter()
-            .filter(|(path, _)| {
-                (region && path == &obj.path)
-                    || if obj.cache && obj.patterns.len() > 1 {
-                        // Cache の複数 path は resolvePaths の glob 一致 entry を tar が再帰保存する規則
-                        // （Artifact の implicit descendants 展開とは違う。dist L43315・L94060-94077）。
-                        // 単一 path では従来経路のままなので、既存の入力は変化しない。
-                        artifact_path::cache_selects(&obj.patterns, path).unwrap_or(true)
-                    } else {
-                        artifact_path::selects(&obj.patterns, path).unwrap_or(true)
-                    }
-            })
-            .collect();
-        if obj.cache || obj.include_hidden_files {
-            return files;
-        }
-        // 単一fileを直接指定した場合はそのbasenameを，directory指定は探索rootと子孫の各成分を検査する．
-        files
-            .into_iter()
-            .filter(|(p, _)| {
-                let relative = if p == &obj.path {
-                    p.rsplit('/').next().unwrap_or("")
-                } else {
-                    &p[obj.path.rfind('/').unwrap_or(0) + 1..]
-                };
-                !relative.split('/').any(|part| part.starts_with('.'))
-            })
+            .filter(|(p, _)| Self::selects_file(obj, p))
             .collect()
+    }
+
+    /// 検索 root 以下のパスについて，追跡候補と実際の保存に同じ選択規則を使う．
+    fn selects_file(obj: &SharedObject, path: &str) -> bool {
+        // 複数 Cache path は tar の再帰保存．未対応構文の診断は parser 側に任せる．
+        let selected = if obj.cache
+            && path == obj.path
+            && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p))
+        {
+            true
+        } else if obj.cache && obj.patterns.len() > 1 {
+            artifact_path::cache_selects(&obj.patterns, path).unwrap_or(true)
+        } else {
+            artifact_path::selects(&obj.patterns, path).unwrap_or(true)
+        };
+        if !selected || obj.cache || obj.include_hidden_files {
+            return selected;
+        }
+        let relative = if path == obj.path {
+            path.rsplit('/').next().unwrap_or("")
+        } else {
+            &path[obj.path.rfind('/').map_or(0, |i| i + 1)..]
+        };
+        !relative.split('/').any(|part| part.starts_with('.'))
     }
     /// 未知生成機会: 保存 step より前に Checkout・解析不能処理を含む step が「実行された」ことを
     /// outcome 式で返す（success または failure。失敗でも失敗前の書込みがあり得るので成功だけに

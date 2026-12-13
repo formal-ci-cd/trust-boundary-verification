@@ -4,7 +4,19 @@
 
 対象実装 `97f6de9`．先に `3744a3a` で生成器，入力SHA-256，計画，期待を固定した．検証器は変更していない．このディレクトリの「再現成功」は**不一致と未決も含めて同じ結果を得た**ことを指す．
 
-## 再現
+## 修正後の回帰検査
+
+リポジトリ直下で実行する．Git履歴，RustとCargoの依存キャッシュ，Python 3.10以上，PATH上のNuSMV 2.7.0を使う．
+
+~~~bash
+bash experiments/stage4/holdout/regression.sh "$(mktemp -d)/check"
+~~~
+
+[regression.sh](regression.sh) は修正前 `9b64195` と修正後 `56e05e1` を別々にビルドする．[regression.py](regression.py) が旧照会と新照会で各版を検査し，生ログと模型・照会のハッシュ，初回回答，変更された模型，未実行stepの影響を照合する．最後に [regression.json](regression.json) との完全一致を要求する．`matrix` は4通りの集計，`physical` は保存済みのローカル記録との比較，`fixed` は修正後の回答，`controls` は追加検査．CodeQL・zizmor・実workflowは起動しない．
+
+## 初回評価の再現
+
+`repro.sh` では `check.py --legacy` を使い，③④の位置だけを指定した元の照会を維持する．
 
 リポジトリ直下から実行する．出力先はまだ存在しないディレクトリを指定する．実workflowとYAML内のコマンドは実行しない．
 

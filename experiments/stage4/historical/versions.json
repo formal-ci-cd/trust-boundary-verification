@@ -1,0 +1,20 @@
+{
+  "sha256": {
+    "workflow-smv": "ce6463bff4acc1fc3297e54d99f66c0f04de80daf943f8718fc55bd6e27442c8",
+    "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471",
+    "codeql.jar": "91dac2736df6ba70e11115fa5cc83042a6aac5131a2aabfc5964ca1349759824",
+    "NuSMV": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+    "paper-workflow-smv": "6aee5ab54486a535a0ff851219d4d40b230e827c3c415ed15b1f3d4861f859c1"
+  },
+  "inputs": {
+    "A1-A4.json": "f299f8e7f40168e83edf58b0bcaa0fab44b6ee3834d68d51f8067268eab2e639",
+    "A5.json": "da3ea058e587daa5e7c99406f710acb3575912b1d4f4b09fd5691facf9c924f8",
+    "plan.md": "c6582933dc746933b84a9d9fac7ef1ccf19d153b248c703b84698d71faeca80c",
+    "results-68.tsv": "d8a43f32c628d7ff8a1f2048f25b01e35c0b41843fd5da23231e8a50eaf5a34e",
+    "input-sha256.txt": "923180f5f0a72d38aba2ce5662eefaa2d81d2b91d55dbd3612e636d1384931c8"
+  },
+  "NuSMV": "2.7.0",
+  "zizmor": "1.33.1",
+  "codeql": "2.27.6",
+  "actions_queries": "0.6.41"
+}

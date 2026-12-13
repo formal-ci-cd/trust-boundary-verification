@@ -1,0 +1,55 @@
+{
+  "operation_outcome": true,
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "activity": "opened",
+      "fork": true,
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    },
+    {
+      "run": "run1",
+      "event": "workflow_run",
+      "activity": "completed",
+      "fork": false,
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    }
+  ],
+  "files": [
+    {
+      "run": "run0",
+      "path": ".research-artifact-a5-input/dist/index.js",
+      "contents": [
+        "untrusted\n"
+      ]
+    },
+    {
+      "run": "run0",
+      "path": ".research-artifact-a5-input/head-ref.txt",
+      "contents": [
+        "main\n",
+        "topic\n",
+        "invalid space\n"
+      ]
+    },
+    {
+      "run": "run0",
+      "path": ".research-artifact-a5-input/head-sha.txt",
+      "contents": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+        "invalid\n"
+      ]
+    }
+  ],
+  "send_write_tokens": false
+}

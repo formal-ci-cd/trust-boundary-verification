@@ -1,0 +1,38 @@
+{
+  "operation_outcome": true,
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "activity": "opened",
+      "fork": true,
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    },
+    {
+      "run": "run1",
+      "event": "workflow_run",
+      "activity": "completed",
+      "fork": false,
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    }
+  ],
+  "files": [
+    {
+      "run": "run0",
+      "path": ".research-artifact-input/payload.txt",
+      "contents": [
+        "publish=true\n",
+        "publish=false\n"
+      ]
+    }
+  ],
+  "send_write_tokens": false
+}

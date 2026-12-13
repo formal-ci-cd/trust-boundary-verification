@@ -1,0 +1,73 @@
+{
+  "manifest": "a3a1aed333d624d9988dabcb9f7f42ca1917ab8a287619715dc6f8634bad02cb",
+  "repositories": 100,
+  "workflows": 531,
+  "population": {
+    "cache-setup": 35,
+    "cache-direct": 33,
+    "artifact-same-run": 30,
+    "artifact-other-run": 2
+  },
+  "pilot": [
+    {
+      "id": "P01",
+      "group": "artifact-other-run",
+      "key": "150d69c74a6ff8186030e8e981bd486b1c733eea01a0bb4d58829db6d9eab859",
+      "files": 15
+    },
+    {
+      "id": "P02",
+      "group": "artifact-other-run",
+      "key": "4e35c91eab3021fcf34a0f7cbe42d9325682dc1bfc295dfcc796d97a268ebc05",
+      "files": 18
+    },
+    {
+      "id": "P03",
+      "group": "artifact-same-run",
+      "key": "14ef50818f0b4c0e92c25854a534aa0490446dce95b4620b6513c1df0d0af2f9",
+      "files": 3
+    },
+    {
+      "id": "P04",
+      "group": "artifact-same-run",
+      "key": "19d6d8791837daac37aefe730b29b9bafebd8cb03bc7de7a602f0d3b87df0306",
+      "files": 2
+    },
+    {
+      "id": "P05",
+      "group": "artifact-same-run",
+      "key": "1dd512c8e8d5e79d9f587f26412af024986f7b8f5b200b6ae5a9a11a168ace0c",
+      "files": 1
+    },
+    {
+      "id": "P06",
+      "group": "cache-direct",
+      "key": "048d1cb233f4c379b7d878d0961230242a28715cbb32caf9ca3ae88e28b30152",
+      "files": 8
+    },
+    {
+      "id": "P07",
+      "group": "cache-direct",
+      "key": "093205e927fa129a21f0bcc56b93abcb48518b72443fc69e7cd7491c698735a2",
+      "files": 3
+    },
+    {
+      "id": "P08",
+      "group": "cache-direct",
+      "key": "0b0d41c884da4e6241e9b6ec3b6d0d95c7370af6a322aa423e26a5a204fec4b0",
+      "files": 2
+    },
+    {
+      "id": "P09",
+      "group": "cache-setup",
+      "key": "006a323488a0f552cb578d8ea722c036003749f8360172bbdeab087a0848f072",
+      "files": 1
+    },
+    {
+      "id": "P10",
+      "group": "cache-setup",
+      "key": "02229516d6882f693e6ac75d45962d09f34b45c315cd386ca0c683c734539667",
+      "files": 2
+    }
+  ]
+}

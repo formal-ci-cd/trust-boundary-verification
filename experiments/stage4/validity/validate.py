@@ -179,7 +179,7 @@ def main_case(binary, out, kind, order, perm, value):
     return d.name, verify(d, checks(trace, artifact, site))
 
 
-def boundaries(binary, out):
+def boundaries(binary, out, *, adjacent=False):
     """Characterize limitations after inspection. These are not success predictions."""
     base = CASES / 'artifact-read-first'
     noop = "python3 -c 'print(7)'"
@@ -209,20 +209,21 @@ def boundaries(binary, out):
                  f'env_j0_{atom("ITEM")} = {atom("packages/entry.txt")}')
         joint = (f'untrusted_saved & untrusted_transfer & {site["content_flag"]} & '
                  f'{site["privileged_symbol"]} & {site["content_value"]} = ')
+        represented = adjacent or not dynamic
         checks = {
             'input_ready': (ready + ' & ' + src + '_content = ' + atom(VALUE), True),
-            'saved': ('untrusted_saved', not dynamic),
-            'restored': ('untrusted_transfer', not dynamic),
-            'joint': (joint + atom(VALUE), not dynamic),
-            'possible': ('possible_privileged_untrusted_use', not dynamic),
+            'saved': ('untrusted_saved', represented),
+            'restored': ('untrusted_transfer', represented),
+            'joint': (joint + atom(VALUE), represented),
+            'possible': ('possible_privileged_untrusted_use', represented),
         }
         other = atom('__unrepresented_content__')
         checks['other_ready'] = (ready + ' & ' + src + '_content = ' + other, opaque)
-        checks['other_joint'] = (joint + other, opaque and not dynamic)
+        checks['other_joint'] = (joint + other, opaque and represented)
         row = verify(d, checks)
         row['objects'] = len(m['objects'])
         row['diagnostics'] = [x['code'] for x in m['ir']['diagnostics']]
-        if row['objects'] != int(not dynamic) or ('workspace-path' in row['diagnostics']) != dynamic:
+        if row['objects'] != int(represented) or ('workspace-path' in row['diagnostics']) == represented:
             raise ValueError('reassess path coverage')
         yield d.name, row
 
@@ -245,7 +246,7 @@ def sensitivity(out, kind):
     return row
 
 
-def main(binary, out):
+def main(binary, out, *, adjacent=False):
     for line in (HERE / 'inputs.sha256').read_text().splitlines():
         digest, name = line.split()
         if sha(CASES / name) != digest:
@@ -257,7 +258,7 @@ def main(binary, out):
         name, row = main_case(binary, out, *args)
         rows[name] = row
         print(name, row['differences'], flush=True)
-    limits = dict(boundaries(binary, out))
+    limits = dict(boundaries(binary, out, adjacent=adjacent))
     wrong = {kind: sensitivity(out, kind) for kind in ['artifact', 'cache']}
     save(out / 'results.json', {'projections': rows, 'boundaries': limits, 'negative_controls': wrong})
     if any(r['differences'] for r in [*rows.values(), *limits.values()]):

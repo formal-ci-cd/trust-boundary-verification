@@ -1,0 +1,622 @@
+{
+  "before": {
+    "ac-plain-direct": {
+      "model": "534b685bfc7d3a4db977faf13a06145a4b2b58277706a96c4f419482da2c3a0e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "b745e3b1d48118ad8f1ced740c930b951680375ca72ce043625cf0022adf80b0",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ac-plain-direct",
+      "status": "agree"
+    },
+    "ac-plain-load": {
+      "model": "446bcff9283347ed9028e0dd7e160e2bf4d82edc736126aa85a5cd28880f59b5",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-plain-store": {
+      "model": "3ff3d38a1059a698c29db8d925822300f69a673de6d9a09ee35f1968b16be12f",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-plain-both": {
+      "model": "836815fe861eb1854701baef2b9d3a34234c6cb3a6f1651932cd5c92ca42c8de",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-plain-skip": {
+      "model": "33cde6dbb9a243d1d63990f40a28a15c5feb1e6621203f0b391815605d3bfb3b",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-reader-direct": {
+      "model": "cb4e00ac54502459d450245092cc03c76f1af63f6cf459d0ab8714092ac4b59e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "097c72be2d289cb0f68894fd87d4d28fca0073b44f772722adee9091486ff8b5",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ac-reader-direct",
+      "status": "agree"
+    },
+    "ac-reader-load": {
+      "model": "f2a2c29505d1cca7ff77217c323ccfed7fe98a694d4bee1ebe1bc9d2623a3967",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-reader-store": {
+      "model": "94714824b17c7e93cff43d1b04eafe52dd677c771342ce1fa6db47358c9379e5",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-reader-both": {
+      "model": "980aa7a6da6260b26d7b96a6ebaeb678c9820a7d9916f8fbf2b78f758a1da3f7",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-reader-skip": {
+      "model": "a81fc7c8b044dee630d2b9615ea85cfa7ff540fc13c203b83b83a93731223a6b",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ca-plain-direct": {
+      "model": "52a92c0bbd0bad2bb608321830f2d94b83a6d64526f9ae5f9c7fe1aa950b9f60",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "8ff62d1e80f0a9ba20b045befe5411a774e481f52958dd99e644b9ec38198f2e",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ca-plain-direct",
+      "status": "agree"
+    },
+    "ca-plain-load": {
+      "model": "bcbdfd29f75377b47ddf6a57b386d9bb78225696cc939b6bd93bbe4867bfa278",
+      "diagnostics": [
+        "workspace-path",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-plain-store": {
+      "model": "77c5952d7e38e49dbf0c654e3d89a6892dbaaf32fa752f4967c7a0e8c5e1b2e1",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-plain-both": {
+      "model": "b9c327ba63a60df5be5755f7a05646f69799a8aa4c0236026865b0aaf9e6b4ce",
+      "diagnostics": [
+        "workspace-path",
+        "workspace-path",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-plain-skip": {
+      "model": "11267fea70637dd17613efa4344f295d5fa737dc28bf694cfe1d0bffc9d58367",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-reader-direct": {
+      "model": "0b0b0a91c886b5622b00e1ea5c0c81e4db18e74ccfc2302d6792dbceaf93de89",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "43cdd01345a62c5f00c578fd6210a1455adaf20a5156e4e02e4e92c406497652",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ca-reader-direct",
+      "status": "agree"
+    },
+    "ca-reader-load": {
+      "model": "a960df1eec34b194db3585de9c5c69479586e5f7b3eae06d2584f9dff733d198",
+      "diagnostics": [
+        "workspace-path",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-reader-store": {
+      "model": "61fb9666eb4de05534eca9dec6ba9c509b69f13b86e4204da02dbfa381cd3de5",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-reader-both": {
+      "model": "a8a695793a9a070dcec23a85fabeff5febf3ad60f7ec5130921bc16f7b274c1d",
+      "diagnostics": [
+        "workspace-path",
+        "workspace-path",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-reader-skip": {
+      "model": "3e6a19442066649976eff646008b139c7e0794b6635459fb94cc6a22c451bba2",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    }
+  },
+  "after": {
+    "ac-plain-direct": {
+      "model": "534b685bfc7d3a4db977faf13a06145a4b2b58277706a96c4f419482da2c3a0e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "b745e3b1d48118ad8f1ced740c930b951680375ca72ce043625cf0022adf80b0",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ac-plain-direct",
+      "status": "agree"
+    },
+    "ac-plain-load": {
+      "model": "534b685bfc7d3a4db977faf13a06145a4b2b58277706a96c4f419482da2c3a0e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "b745e3b1d48118ad8f1ced740c930b951680375ca72ce043625cf0022adf80b0",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ac-plain-direct",
+      "status": "agree"
+    },
+    "ac-plain-store": {
+      "model": "534b685bfc7d3a4db977faf13a06145a4b2b58277706a96c4f419482da2c3a0e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "b745e3b1d48118ad8f1ced740c930b951680375ca72ce043625cf0022adf80b0",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ac-plain-direct",
+      "status": "agree"
+    },
+    "ac-plain-both": {
+      "model": "534b685bfc7d3a4db977faf13a06145a4b2b58277706a96c4f419482da2c3a0e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "b745e3b1d48118ad8f1ced740c930b951680375ca72ce043625cf0022adf80b0",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ac-plain-direct",
+      "status": "agree"
+    },
+    "ac-plain-skip": {
+      "model": "33cde6dbb9a243d1d63990f40a28a15c5feb1e6621203f0b391815605d3bfb3b",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ac-reader-direct": {
+      "model": "cb4e00ac54502459d450245092cc03c76f1af63f6cf459d0ab8714092ac4b59e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "097c72be2d289cb0f68894fd87d4d28fca0073b44f772722adee9091486ff8b5",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ac-reader-direct",
+      "status": "agree"
+    },
+    "ac-reader-load": {
+      "model": "cb4e00ac54502459d450245092cc03c76f1af63f6cf459d0ab8714092ac4b59e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "097c72be2d289cb0f68894fd87d4d28fca0073b44f772722adee9091486ff8b5",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ac-reader-direct",
+      "status": "agree"
+    },
+    "ac-reader-store": {
+      "model": "cb4e00ac54502459d450245092cc03c76f1af63f6cf459d0ab8714092ac4b59e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "097c72be2d289cb0f68894fd87d4d28fca0073b44f772722adee9091486ff8b5",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ac-reader-direct",
+      "status": "agree"
+    },
+    "ac-reader-both": {
+      "model": "cb4e00ac54502459d450245092cc03c76f1af63f6cf459d0ab8714092ac4b59e",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "cache-inventory-closed",
+        "cache-version",
+        "cache-version"
+      ],
+      "queries": "097c72be2d289cb0f68894fd87d4d28fca0073b44f772722adee9091486ff8b5",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ac-reader-direct",
+      "status": "agree"
+    },
+    "ac-reader-skip": {
+      "model": "a81fc7c8b044dee630d2b9615ea85cfa7ff540fc13c203b83b83a93731223a6b",
+      "diagnostics": [
+        "shell-restricted-form",
+        "shell-restricted-form",
+        "workspace-path",
+        "cache-inventory-closed",
+        "cache-version"
+      ],
+      "status": "unknown"
+    },
+    "ca-plain-direct": {
+      "model": "52a92c0bbd0bad2bb608321830f2d94b83a6d64526f9ae5f9c7fe1aa950b9f60",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "8ff62d1e80f0a9ba20b045befe5411a774e481f52958dd99e644b9ec38198f2e",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ca-plain-direct",
+      "status": "agree"
+    },
+    "ca-plain-load": {
+      "model": "52a92c0bbd0bad2bb608321830f2d94b83a6d64526f9ae5f9c7fe1aa950b9f60",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "8ff62d1e80f0a9ba20b045befe5411a774e481f52958dd99e644b9ec38198f2e",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ca-plain-direct",
+      "status": "agree"
+    },
+    "ca-plain-store": {
+      "model": "52a92c0bbd0bad2bb608321830f2d94b83a6d64526f9ae5f9c7fe1aa950b9f60",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "8ff62d1e80f0a9ba20b045befe5411a774e481f52958dd99e644b9ec38198f2e",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ca-plain-direct",
+      "status": "agree"
+    },
+    "ca-plain-both": {
+      "model": "52a92c0bbd0bad2bb608321830f2d94b83a6d64526f9ae5f9c7fe1aa950b9f60",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "8ff62d1e80f0a9ba20b045befe5411a774e481f52958dd99e644b9ec38198f2e",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": true,
+        "joint": true
+      },
+      "probe": "before/ca-plain-direct",
+      "status": "agree"
+    },
+    "ca-plain-skip": {
+      "model": "11267fea70637dd17613efa4344f295d5fa737dc28bf694cfe1d0bffc9d58367",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    },
+    "ca-reader-direct": {
+      "model": "0b0b0a91c886b5622b00e1ea5c0c81e4db18e74ccfc2302d6792dbceaf93de89",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "43cdd01345a62c5f00c578fd6210a1455adaf20a5156e4e02e4e92c406497652",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ca-reader-direct",
+      "status": "agree"
+    },
+    "ca-reader-load": {
+      "model": "0b0b0a91c886b5622b00e1ea5c0c81e4db18e74ccfc2302d6792dbceaf93de89",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "43cdd01345a62c5f00c578fd6210a1455adaf20a5156e4e02e4e92c406497652",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ca-reader-direct",
+      "status": "agree"
+    },
+    "ca-reader-store": {
+      "model": "0b0b0a91c886b5622b00e1ea5c0c81e4db18e74ccfc2302d6792dbceaf93de89",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "43cdd01345a62c5f00c578fd6210a1455adaf20a5156e4e02e4e92c406497652",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ca-reader-direct",
+      "status": "agree"
+    },
+    "ca-reader-both": {
+      "model": "0b0b0a91c886b5622b00e1ea5c0c81e4db18e74ccfc2302d6792dbceaf93de89",
+      "diagnostics": [
+        "cache-version",
+        "cache-inventory-closed"
+      ],
+      "queries": "43cdd01345a62c5f00c578fd6210a1455adaf20a5156e4e02e4e92c406497652",
+      "answers": {
+        "seed": true,
+        "a": true,
+        "b": false,
+        "joint": true
+      },
+      "probe": "before/ca-reader-direct",
+      "status": "agree"
+    },
+    "ca-reader-skip": {
+      "model": "3e6a19442066649976eff646008b139c7e0794b6635459fb94cc6a22c451bba2",
+      "diagnostics": [
+        "workspace-path",
+        "cache-version",
+        "cache-inventory-layout",
+        "cache-inventory-layout",
+        "cache-inventory-closed"
+      ],
+      "status": "unknown"
+    }
+  },
+  "unique_probes": 4,
+  "rq1": {
+    "producer-known-dynamic": {
+      "model": "01a5b711c5ea81527e787f4799f2e37951e05e98d59efba5d917d17996a0469b",
+      "queries": "18c8a03239f935fce24bf6871a3f4b1e9c7296b8783d888e01f25b32ac2e5715",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": true,
+        "restored": true,
+        "joint": true,
+        "possible": true,
+        "other_ready": false,
+        "other_joint": false
+      },
+      "objects": 1,
+      "diagnostics": []
+    },
+    "producer-opaque-dynamic": {
+      "model": "0ed96c7ea7cd0a04b851bfb21d38274398a2715fecc5fab6c4f600c4768eea7e",
+      "queries": "8aabd54662a26e40d9f58d1dad63f48680a19bde700b0918fd8aa0f4e849a7f0",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": true,
+        "restored": true,
+        "joint": true,
+        "possible": true,
+        "other_ready": true,
+        "other_joint": true
+      },
+      "objects": 1,
+      "diagnostics": [
+        "shell-contract",
+        "content-abstraction"
+      ]
+    }
+  }
+}

@@ -104,6 +104,8 @@ Bad = 対象とする Hᵢ の論理和
 
 後者は途中に未知処理を置く場合と置かない場合の両方で再現した．未知処理ありでは，保存前の内容が `other` となる状態も両方で到達し，その値での特権利用は直接指定でだけ到達した．**未対応の変数指定については，元のworkflowでの判定を未決とする．** 診断を取り除いたり，不達を対策効果に数えたりしない．
 
+**追補（`2ccda78`）**．上表は初回版の観測である．後者の2例で使用した直前の固定相対パス代入を解決するよう変更し，直接指定と同じSMV・照会回答を確認した．[適用条件と未決の対照](../experiments/stage4/env-path/README.md)．条件付きの書込みや未知の動的パスには依然としてこの規則を適用できない．
+
 具体側では前stepの `GITHUB_ENV` への書込みが成功し，次stepで同じ値を参照できる条件を置いた．[後続stepへの環境変数の引渡し](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-environment-variable)，[withで参照可能なcontext](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability)，[runnerでのenv更新例](https://github.com/actions/runner/blob/v2.325.0/src/Runner.Worker/FileCommandManager.cs#L153-L164)と対応する．実サービスでの再現は行っていない．
 
 ## 5．旧稿§3.5の仮定をどう扱うか

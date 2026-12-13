@@ -492,7 +492,8 @@ impl Compiler {
         if !self.track_contents {
             return;
         }
-        if let Some(n) = &m.source_file {
+        // 具体名を持つ未知の子も同じ workspace から複写する．
+        if let Some(n) = m.source_file.as_ref().or(m.ws_file.as_ref()) {
             for suffix in ["content", "digest"] {
                 if suffix == "digest" && !self.track_digests {
                     continue;
@@ -504,6 +505,8 @@ impl Compiler {
                 );
             }
         } else {
+            // Cache 初期在庫・飽和代表など ws file を持たない member: 従来どおり候補から選ぶ
+            // （初期在庫 member は prepare_initial_member_states の INIT 制約で結ばれる）。
             let values = self.scalars.clone();
             let content = self.choice("unknown_member", &values);
             let digest = if self.track_digests {
@@ -1139,6 +1142,8 @@ impl Compiler {
                 // 現在のfile状態を消すが，以前の利用を記録したlatchは消さない．
                 I::Remove { path } => {
                     let n = self.shell_path(j, s, path, static_env)?;
+                    // 単一ファイルの rm（-f なし）は欠落時に失敗する．同じ step 内の先行書込みも見る．
+                    self.require(frame, Self::state(frame, &n));
                     for suffix in ["", "_shared", "_untrusted"] {
                         self.put(frame, &format!("{n}{suffix}"), "FALSE".into());
                     }

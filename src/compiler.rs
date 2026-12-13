@@ -276,6 +276,10 @@ pub struct MemberSnapshot {
     pub presence: String,
     pub origin: String,
     pub source_file: Option<String>,
+    // 未知でも具体名のある子は同じ (job, path) の状態を共有する．
+    // 初期在庫と Cache の領域全体（空の相対名）は別扱い．
+    #[serde(skip)]
+    pub ws_file: Option<String>,
     // 初期 remote Cache 在庫から登録した member。宣言 object の保存 snapshot とは初期化規則が違う。
     #[serde(skip_serializing_if = "is_false")]
     pub initial: bool,
@@ -356,6 +360,8 @@ struct Compiler {
     use_sites: Vec<UseSite>,
     // 辞書のキーをjob添字とpathの組にし，同じjobの繰返し参照を同じ状態変数へ結び付ける．
     files: BTreeMap<(usize, String), String>,
+    // 列挙外の子の有無．同一 job・同一の選択規則では再保存しても同じ状態を読む．
+    residuals: BTreeMap<(usize, Vec<String>, bool), String>,
     up: Vec<Option<usize>>,
     up_candidates: Vec<Vec<usize>>,
     /// envやsteps contextを解決する際に，現在処理中のstepを示す．job ifではNoneとする．
@@ -363,6 +369,18 @@ struct Compiler {
     /// `--setup-restore-failure` を立てた setup Cache step の失敗事変。
     /// (変数名, 公式の帰属) で、`cache_operation` だけが読む。他の step では None。
     setup_restore: Option<(String, SetupRestoreError)>,
+    /// 現 step の Cache 操作が持つ post 保存 API 失敗の公式帰属（操作ループで設定）。
+    setup_post_save: Option<SetupSaveError>,
+    /// 現 step の Cache API 以外の post 例外（IVAR 名, 公式帰属）。操作ループで設定。
+    setup_post_other: Option<(String, String, SetupPostOtherError)>,
+    /// object id → Cache API 以外の post 例外（IVAR 名, 公式帰属）。post hook の guard・
+    /// had_failure 配線は object（＝操作）単位で必要なため、`cache_operation` で登録する。
+    /// (IVAR名, latch名, 帰属)。IVAR 名も保持する（latch だけでは同一 tick の試行を
+    /// 止められないため、attempt 側から IVAR を直接除外する）。
+    post_other_by_object: BTreeMap<String, (String, String, SetupPostOtherError)>,
+    /// `--setup-post-save-failure` で有効になった post 保存 API 失敗事象（公式帰属）。
+    /// object id 単位で持ち、post hook の保存 guard・attempt/failed latch・had_failure 配線に使う。
+    post_save_failures: std::collections::BTreeMap<String, SetupSaveError>,
     scalars: BTreeSet<String>,
     slots: BTreeMap<(usize, usize, String), String>,
     dynamic_env: BTreeMap<(usize, String), String>,
@@ -549,8 +567,13 @@ fn compile_internal(
         members: vec![],
         use_sites: vec![],
         files: BTreeMap::new(),
+        residuals: BTreeMap::new(),
         evaluating_step: None,
         setup_restore: None,
+        post_save_failures: std::collections::BTreeMap::new(),
+        setup_post_save: None,
+        setup_post_other: None,
+        post_other_by_object: BTreeMap::new(),
         scalars: BTreeSet::new(),
         slots: BTreeMap::new(),
         dynamic_env: BTreeMap::new(),
@@ -1421,11 +1444,8 @@ impl Compiler {
             .jobs
             .iter()
             .flat_map(|j| j.steps.iter())
-            .filter(|s| {
-                s.operations
-                    .iter()
-                    .any(|op| matches!(op, Operation::Cache { .. }))
-            })
+            .flat_map(|s| s.operations.iter())
+            .filter(|op| matches!(op, Operation::Cache { .. }))
             .count();
         for n in 0..cache_operations {
             versions.insert(format!("version{n}"));
@@ -1453,8 +1473,21 @@ impl Compiler {
             for si in 0..self.input.jobs[j].steps.len() {
                 let step = self.input.jobs[j].steps[si].clone();
                 for op in &step.operations {
-                    if let Operation::Cache { version, .. } = op {
-                        let symbol = format!("version_j{j}_s{si}");
+                    if let Operation::Cache {
+                        version,
+                        internal,
+                        key,
+                        restore,
+                        path,
+                        ..
+                    } = op
+                    {
+                        // internal（追加 Cache）は主 Cache と version 記号を共有しない。
+                        let symbol = if *internal {
+                            format!("version_j{j}_s{si}_{}", atom(key))
+                        } else {
+                            format!("version_j{j}_s{si}")
+                        };
                         self.ts.frozen(&symbol, &domain, &step.source);
                         if let Some(v) = version {
                             self.ts.initial.push(format!("{symbol} = {}", atom(v)));
@@ -1465,14 +1498,26 @@ impl Compiler {
                                 "version同値性は有限候補であり，サービスのhashそのものではない",
                             );
                         }
-                        let hit = format!("cache_hit_j{j}_s{si}");
-                        self.ts.declare(
-                            &hit,
-                            "VAR",
-                            &format!("{{{}, {}, {}}}", atom(""), atom("true"), atom("false")),
-                            Some(&atom("")),
-                            &step.source,
-                        );
+                        if !internal {
+                            let hit = format!("cache_hit_j{j}_s{si}");
+                            self.ts.declare(
+                                &hit,
+                                "VAR",
+                                &format!("{{{}, {}, {}}}", atom(""), atom("true"), atom("false")),
+                                Some(&atom("")),
+                                &step.source,
+                            );
+                        }
+                        if self.restrictions.observe_restore_placement && *restore {
+                            // 配置器は候補不一致（restore が effect へ配線されない）でも照会
+                            // できるよう、宣言段で region file と一緒に立てる（init FALSE・latch のみ）。
+                            let n = self.file(j, path);
+                            self.ts.boolean(
+                                &format!("restore_placed_j{j}_{n}"),
+                                false,
+                                &step.source,
+                            );
+                        }
                     }
                 }
             }
@@ -1542,9 +1587,16 @@ impl Compiler {
             );
         }
         if cache {
-            self.ts
-                .defines
-                .insert(format!("{id}_version"), format!("version_j{j}_s{s}"));
+            self.ts.defines.insert(
+                format!("{id}_version"),
+                if self.input.jobs[j].steps[s].operations.iter().any(
+                    |op| matches!(op, Operation::Cache { key, internal: true, .. } if key == name),
+                ) {
+                    format!("version_j{j}_s{s}_{}", atom(name))
+                } else {
+                    format!("version_j{j}_s{s}")
+                },
+            );
             self.ts.declare(
                 &format!("{id}_epoch"),
                 "VAR",
@@ -1603,11 +1655,8 @@ impl Compiler {
             .jobs
             .iter()
             .flat_map(|j| j.steps.iter())
-            .filter(|s| {
-                s.operations
-                    .iter()
-                    .any(|op| matches!(op, Operation::Cache { save: true, .. }))
-            })
+            .flat_map(|s| s.operations.iter())
+            .filter(|op| matches!(op, Operation::Cache { save: true, .. }))
             .count()
             + self.restrictions.cache_inventory.len()
     }
@@ -2709,6 +2758,58 @@ impl Compiler {
             .position(|step| step.id == id)?;
         self.slots.get(&(j, owner, key.into()))
     }
+    /// 候補列挙用の静的判定: step `(j, s)` の Download が obj を取得し得るか。
+    /// 取得側（`artifact_candidates`・`collection_candidates`）の選択規則をそのまま鏡写しにする
+    /// （第3回レビュー P1: ステップ出力を経た動的名で候補だけ消え、固定名と非対称だった。
+    /// v8 の pattern 取得で不一致の `zzz*` が保存候補だけ作っていた것도 取得側とそろえる）。
+    /// 条件式ではなく bool を返す（候補の存在可否だけが必要で、guard の合成は取得側が持つ）。
+    fn download_may_select(&self, j: usize, s: usize, op: &Operation, obj: &SharedObject) -> bool {
+        let Operation::Download {
+            collection, name, ..
+        } = op
+        else {
+            return false;
+        };
+        if let Some(selector) = collection {
+            return match selector {
+                ArtifactCollection::All => true,
+                // 取得側と同じく部分一致で絞り、移植外（None）は一致させない。
+                ArtifactCollection::Pattern { pattern } => {
+                    artifact_name::matches(pattern, &obj.name).unwrap_or(false)
+                }
+                ArtifactCollection::Ids {
+                    steps,
+                    single_token,
+                    fallback_pattern,
+                } => {
+                    let owners = ids_upload_owners(&self.input, j, s, steps);
+                    owners
+                        .iter()
+                        .any(|owner| obj.job == Some(j) && obj.step == Some(*owner))
+                        || (*single_token
+                            && match fallback_pattern {
+                                Some(pattern) => {
+                                    artifact_name::matches(pattern, &obj.name).unwrap_or(false)
+                                }
+                                None => true,
+                            })
+                }
+            };
+        }
+        if let Some(_slot) = self.selector_output(j, s, name) {
+            // 取得側は「step 出力の取り得る scalar 値 == obj.name」で named 取得を選ぶ
+            // （artifact_candidates の guards と同じ述語）。その値域が空でなければ候補を立てる。
+            return self.scalars.iter().any(|value| {
+                let requested = crate::parser::official_trim(value.as_str());
+                value.as_str() != programs::OTHER && !requested.is_empty() && requested == obj.name
+            });
+        }
+        if name.contains("${{") {
+            // 解決不能な step 出力参照は取得側も一致させない（推測で選ばない）。
+            return false;
+        }
+        name.is_empty() || name.as_str() == obj.name
+    }
     fn cache_primary_key_source(
         &self,
         j: usize,
@@ -2832,14 +2933,9 @@ impl Compiler {
         // upload は include / exclude pattern で member を選ぶ．Cache は単一 path を 1 件の
         // pattern として保持するので，従来と同じ「検索領域配下すべて」になる．
         // 判定できない syntax は候補を絞らない側（安全側）へ置き，parser 側の診断に任せる．
-        // glob 指定では，検索 root そのものの entry を「候補に挙がらない file があり得る領域」
-        // として残す。未知コードが root 配下を作る場合、保存の成否（if-no-files-found）は
-        // 既知 member だけでは決められない。member 列挙側は root を member にしないので、
-        // 配置は変わらない。
-        let region = obj
-            .patterns
-            .iter()
-            .any(|pattern| artifact_path::has_wildcard(pattern));
+        // Artifact の検索 root は通常ファイルとして選ばれた場合にだけ数える．
+        // 未列挙の子は root の存在とは別の状態．Cache の領域は従来の規則を使う．
+        let region = obj.cache && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p));
         let files: Vec<(String, String)> = files
             .into_iter()
             .filter(|(path, _)| {
@@ -2870,42 +2966,93 @@ impl Compiler {
             })
             .collect()
     }
+    /// 未知生成機会: 保存 step より前に Checkout・解析不能処理を含む step が「実行された」ことを
+    /// outcome 式で返す（success または failure。失敗でも失敗前の書込みがあり得るので成功だけに
+    /// 限定しない）。対象 step が無ければ FALSE。構文上の出現だけでは許可しない（レビュー P1-1:
+    /// 唯一の生成元が if: false で skipped の実行に未知 member の自由選択を立てない）。
+    fn unknown_generation_guard(&self, owner: usize, obj: &SharedObject) -> String {
+        let limit = if obj.post {
+            usize::MAX
+        } else {
+            obj.step.expect("宣言 object は step を持つ")
+        };
+        or(self.input.jobs[owner]
+            .steps
+            .iter()
+            .enumerate()
+            .take(limit)
+            .filter_map(|(k, step)| {
+                // 操作別に分ける（第3回レビュー P1）。Checkout は追跡 file を成功時にだけ更新する
+                // 既存の file 更新抽象と同じ条件にそろえ、continue-on-error で failure の実行に
+                // 未知 member を立てない。Opaque は失敗前の書込みを表すため success・failure 両方を
+                // 残す。実 Checkout の失敗時の書込み有無は未確認なので成功側だけ許す方にそろえる。
+                let atoms = step
+                    .operations
+                    .iter()
+                    .filter_map(|op| match op {
+                        Operation::Checkout => {
+                            Some(format!("outcome_j{owner}_s{k} = {}", atom("success")))
+                        }
+                        Operation::Opaque { .. } => Some(or([
+                            format!("outcome_j{owner}_s{k} = {}", atom("success")),
+                            format!("outcome_j{owner}_s{k} = {}", atom("failure")),
+                        ])),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>();
+                (!atoms.is_empty()).then(|| or(atoms))
+            }))
+    }
+    /// Cache の空相対名等で具体的な workspace ファイルを持たない場合．
+    pub(super) fn cache_unknown_member_present(
+        &self,
+        owner: usize,
+        obj: &SharedObject,
+        m: &MemberSnapshot,
+    ) -> String {
+        // Cache 未知 member の保存時存在式（fix5・レビュー §3/第5版 D5）。第4版まで選択 IVAR
+        // 単体だったため、生成元を `if: false` でスキップしても catch-all member が自由選択で
+        // 立ち、生成元のみをスキップする対照実験が成立していなかった。未知 member の具体 file は
+        // registry に無い（Opaque の生成物）ため「配下の追跡 file 実行時存在」では gen と skip を
+        // 区別できない（論理和が空で恒真化し、複数 path では同一 job の symbol が引けず過小になる）。
+        // そこで Artifact と同じ「未知生成機会の実行」ゲート（当該 step がこの実行で success／
+        // Opaque は失敗前の書込みを許し failure 到達も可。if:false で skipped の step は立たない）
+        // と選択の積に結ぶ。CPS-3（既知追跡 file が無くても未知処理が領域を満たし得る保存可能性）は
+        // ゲートが実行式なので保つ。
+        let guard = self.unknown_generation_guard(owner, obj);
+        if guard == "FALSE" {
+            return guard;
+        }
+        and([format!("{}_save_choice", m.presence), guard])
+    }
+    // 保存，削除，ID発行，空集合判定が同じ式を使う．具体名は workspace に登録済み．
+    fn save_present(&self, owner: usize, obj: &SharedObject) -> String {
+        let mut present: Vec<_> = self.object_files(obj).into_iter().map(|(_, n)| n).collect();
+        if obj.cache && self.unresolved_update_before(owner, obj) {
+            for m in self
+                .members
+                .iter()
+                .filter(|m| m.object == obj.id && m.source_file.is_none() && m.ws_file.is_none())
+            {
+                present.push(self.cache_unknown_member_present(owner, obj, m));
+            }
+        }
+        if !obj.cache
+            && let Some(other) =
+                self.residuals
+                    .get(&(owner, obj.patterns.clone(), obj.include_hidden_files))
+        {
+            present.push(other.clone());
+        }
+        or(present)
+    }
     fn save(&mut self, obj: &SharedObject, guard: String) {
         // save は宣言操作の object だけへ配線する．初期 remote Cache 在庫は現行 workflow が
         // 保存する対象ではないので，作成 job を持たない（レビュー不変条件 I1）。
         let owner = obj.job.expect("save される object は宣言操作の job を持つ");
         // 保存元pathそのものと配下の追跡fileを集め，少なくとも1つ存在することを要求する．
         let files = self.object_files(obj);
-        // directory相当のpathでは，配下に存在する追跡fileがあれば保存可能とする。
-        // 追跡file集合が空か否かでは保存時の存在は決まらない（CPS-3R）: `rm dist/a.txt` のように
-        // 追跡済み file が集合に残ったまま実行時不在である場合、その member は archive へ入らない。
-        // そこで未知 member 候補の保存時選択を、既知 file の実行時存在値との論理和として常に足す。
-        // 「有限の追跡fileが無い」ことも「集合が非空」も公式の「実際に対象0件」の証明にならない: 未知処理
-        // （Opaque/Checkout）が pattern 領域へ書く可能性は prepare_members が未知 member 候補として
-        // 登録済みで、save_members はそれを保存時の自由選択 `<presence>_save_choice` で現れる物として
-        // 配線する。存在条件は同じ選択名を使うので、保存が立った実行とその snapshot の member 集合は
-        // 食い違わない（選択がTRUEのmemberだけが存在になる）。
-        // 未知 member 候補があるだけでも、保存 step より前に未知処理がなければ（生成 step が閉じて
-        // いるなら）可能性は無いので既知 file の実行時存在だけで決め、削除済み file だけの閉じた対照は
-        // 保存不可のままにする。Artifact 保存の未知領域扱いは本次対象外（現状維持）。
-        let unknown_possible = obj.cache && self.unresolved_update_before(owner, obj);
-        let unknown_choices: Vec<String> = if unknown_possible {
-            self.members
-                .iter()
-                .filter(|m| m.object == obj.id && m.source_file.is_none())
-                .map(|m| format!("{}_save_choice", m.presence))
-                .collect()
-        } else {
-            Vec::new()
-        };
-        for choice in &unknown_choices {
-            // save_members と同じ名前の IVAR を宣言する（declare は同名なら最初の宣言を使い冪等）。
-            self.ts.input(choice, "boolean");
-        }
-        let exists = or(files
-            .iter()
-            .map(|(_, n)| n.clone())
-            .chain(unknown_choices.iter().cloned()));
+        let exists = self.save_present(owner, obj);
         let mut requirements = vec![guard, exists, not(&obj.id)];
         // Cache保存にはmode，既存entryとの衝突，保存clock上限を追加する．
         if obj.cache {
@@ -2983,9 +3130,19 @@ impl Compiler {
     }
     /// 選択された保存物の由来を復元先へ渡し，転送履歴を記録する．
     /// 単一 choice を使う既存経路（Cache の restore と単一 name 取得）はここを通す．
-    fn restore(&mut self, j: usize, step: usize, path: &str, obj: &SharedObject, guard: String) {
-        // 取得操作ごとの選択入力を用意し，候補のどのobjectを復元したかを決める．
-        let selected = format!("choice_j{j}_s{step}");
+    fn restore(
+        &mut self,
+        j: usize,
+        step: usize,
+        path: &str,
+        obj: &SharedObject,
+        guard: String,
+        tag: &str,
+    ) {
+        // 取得操作ごとの選択入力を用意し，候補のどのobjectを復元したかを決める。
+        // 同一 step に Cache 復元が複数（setup の主と wrapper 等）ある場合は tag 付きの専用
+        // 選択入力を使い、片方の hit と他方の miss で矛盾した選択制約を作らない。
+        let selected = format!("choice_j{j}_s{step}{tag}");
         self.ts
             .input(&selected, &format!("0..{}", self.objects.len()));
         // 選択入力の0は未選択用に残し，登録済みobjectは添字+1で表す．
@@ -3043,7 +3200,15 @@ impl Compiler {
             self.ts
                 .update(&format!("{n}_shared"), member_effect.clone(), present);
             self.ts
-                .update(&format!("{n}_untrusted"), member_effect, origin);
+                .update(&format!("{n}_untrusted"), member_effect.clone(), origin);
+            if obj.cache && self.restrictions.observe_restore_placement {
+                // 復元配置の観測器（--observe-restore-placement）: この file が restore 効果で
+                // 元場所へ置かれたことを latch で残す。file 変数自体は初期在庫との区別がないため、
+                // 復元配置の主張にはこの器が必要（既定 off では変数を作らず model bytes 不変）。
+                let placed = format!("restore_placed_j{j}_{n}");
+                self.ts.boolean(&placed, false, &self.input.jobs[j].id);
+                self.ts.latch(&placed, member_effect.clone());
+            }
         }
         self.ts.latch("transfer", effect.clone());
         // 通常のtransferと，未信頼なobjectのtransferを別々に記録する．
@@ -3290,6 +3455,7 @@ impl Compiler {
                     .latch("possible_privileged_untrusted_use", privileged);
             }
             Operation::Checkout => {
+                self.update_residuals(j, success, true);
                 for (_, n) in self.files_under(j, "/workspace") {
                     let present = format!("checkout_{}", n);
                     self.ts
@@ -3307,6 +3473,7 @@ impl Compiler {
             }
             // 未知コードはexecuteで副作用を持てるため，最終的に失敗する実行の途中の生成も残す．
             Operation::Opaque { .. } => {
+                self.update_residuals(j, execute, false);
                 let files: Vec<_> = self
                     .files
                     .iter()
@@ -3366,7 +3533,7 @@ impl Compiler {
                 let mut issued_guards: Vec<String> = Vec::new();
                 for (object, selection) in self.artifact_save_candidates(j, s, name) {
                     if *overwrite {
-                        let present = or(self.object_files(&object).iter().map(|(_, n)| n.clone()));
+                        let present = self.save_present(j, &object);
                         let deletion = format!("artifact_delete_j{j}_s{s}");
                         self.ts.input(&deletion, "boolean");
                         let guard = and([execute.into(), present, deletion]
@@ -3392,10 +3559,7 @@ impl Compiler {
                         .map_or_else(|| success.into(), |g| and([success.into(), g.clone()]));
                     if track_issued {
                         // member が1つも無い artifact は公式ではアップロード自体が飛んで出力が無い。
-                        let members = or(self
-                            .object_files(&object)
-                            .iter()
-                            .map(|(_, name)| name.clone()));
+                        let members = self.save_present(j, &object);
                         issued_guards.push(and([save_guard.clone(), members]));
                     }
                     self.save(&object, save_guard);
@@ -3550,6 +3714,7 @@ impl Compiler {
                                 and([received.clone(), auth.clone()]
                                     .into_iter()
                                     .chain(name_guard)),
+                                "",
                             );
                         }
                     }
@@ -3651,6 +3816,7 @@ impl Compiler {
                 restore,
                 save,
                 lookup,
+                setup_binding,
                 ..
             } if *restore && !*save && expression::step_output_template(key).is_some() => {
                 if let Some(slot) = self.selector_output(j, s, key).cloned() {
@@ -3671,6 +3837,8 @@ impl Compiler {
                             false,
                             *lookup,
                             &guard,
+                            false,
+                            *setup_binding,
                         );
                     }
                 }
@@ -3682,6 +3850,7 @@ impl Compiler {
                 restore,
                 save,
                 lookup,
+                setup_binding,
                 ..
             } => {
                 if *save
@@ -3703,6 +3872,8 @@ impl Compiler {
                         true,
                         *lookup,
                         &and([success.into(), published]),
+                        false,
+                        false,
                     );
                     return;
                 }
@@ -3727,6 +3898,8 @@ impl Compiler {
                         *save,
                         *lookup,
                         &guard,
+                        matches!(op, Operation::Cache { internal: true, .. }),
+                        *setup_binding,
                     );
                 }
             }
@@ -3802,12 +3975,14 @@ impl Compiler {
     }
 
     /// 復元の成否と選択順位に使う候補を同じ条件で列挙する．
+    #[allow(clippy::too_many_arguments)]
     fn cache_candidates(
         &self,
         j: usize,
         s: usize,
         key: &str,
         restore_keys: &[String],
+        tag: &str,
     ) -> Vec<(SharedObject, String, usize, usize)> {
         let r = self.input.jobs[j].run;
         // 解決済みの key と restore-keys は解決後文字列で照合する．呼び出し側が selector の候補値や
@@ -3873,7 +4048,7 @@ impl Compiler {
                 let available = and([
                     obj.id.clone(),
                     visible,
-                    format!("{}_version = version_j{j}_s{s}", obj.id),
+                    format!("{}_version = version_j{j}_s{s}{tag}", obj.id),
                     self.cache_mode(j, false),
                 ]);
                 candidates.push((obj.clone(), available, scope_rank, rank));
@@ -3893,7 +4068,7 @@ impl Compiler {
     ) -> String {
         let candidates = |requested: &str| {
             or(self
-                .cache_candidates(j, s, requested, restore_keys)
+                .cache_candidates(j, s, requested, restore_keys, "")
                 .into_iter()
                 .map(|(_, available, _, _)| available))
         };
@@ -3932,10 +4107,18 @@ impl Compiler {
         save: bool,
         lookup: bool,
         success: &str,
+        internal: bool,
+        setup_binding: bool,
     ) {
+        // internal（追加 Cache）は key 由来の専用 tag で version/choice 記号を主 Cache から分ける。
+        let tag = if internal {
+            format!("_{}", atom(key))
+        } else {
+            String::new()
+        };
         let objects = self.objects.clone();
         let candidates = if restore {
-            self.cache_candidates(j, s, key, restore_keys)
+            self.cache_candidates(j, s, key, restore_keys, &tag)
         } else {
             Vec::new()
         };
@@ -3985,27 +4168,37 @@ impl Compiler {
         };
         if restore {
             // setup-nodeはBoolean(hit)，通常Cacheはexact/prefix/missをtrue/false/空文字で返す．
-            let any_hit = self.input.jobs[j].steps[s].operations.iter().any(|op| {
-                matches!(
-                    op,
-                    Operation::Cache {
-                        hit_on_any: true,
-                        ..
-                    }
-                )
-            });
-            let output_true = if any_hit { &hit } else { &exact };
-            let value = format!(
-                "case {output_true} : {}; {hit} : {}; TRUE : {}; esac",
-                atom("true"),
-                atom("false"),
-                atom(if any_hit { "false" } else { "" })
-            );
-            self.ts.update(
-                &format!("cache_hit_j{j}_s{s}"),
-                restore_success.clone(),
-                value.clone(),
-            );
+            // 追加 Cache（internal）は cache-hit 出力を持たない（公式は state キーのみ・名前空間別）
+            // ので、出力更新だけが internal をスキップし、選択・復元配線は全操作で通す。
+            if !internal {
+                let any_hit = self.input.jobs[j].steps[s].operations.iter().any(|op| {
+                    matches!(
+                        op,
+                        Operation::Cache {
+                            hit_on_any: true,
+                            ..
+                        }
+                    )
+                });
+                let output_true = if any_hit { &hit } else { &exact };
+                // setup binding 操作は候補0件（不一致在庫なし）でも miss で false を書く
+                // （公式は Boolean 出力: 上記 ir.rs setup_binding の file:line）。
+                let value = format!(
+                    "case {output_true} : {}; {hit} : {}; TRUE : {}; esac",
+                    atom("true"),
+                    atom("false"),
+                    atom(if any_hit || setup_binding {
+                        "false"
+                    } else {
+                        ""
+                    })
+                );
+                self.ts.update(
+                    &format!("cache_hit_j{j}_s{s}"),
+                    restore_success.clone(),
+                    value.clone(),
+                );
+            }
             if let Some((var, SetupRestoreError::WarnHitFalse)) = &setup_restore {
                 // python は restoreCache の例外を catch して `cache-hit=false` を書く（cache-distributor.ts:74-77）。
                 // 主key完全一致・prefix一致との区別は無く，失敗時は常に false。
@@ -4016,7 +4209,7 @@ impl Compiler {
                 );
             }
             if !lookup && !eligible.is_empty() {
-                let choice = format!("choice_j{j}_s{s}");
+                let choice = format!("choice_j{j}_s{s}{tag}");
                 self.ts.input(&choice, &format!("0..{}", objects.len()));
                 // 同じeligible集合から，選択入力で実際に選んだobjectの条件を作る．
                 let selected = or(eligible.iter().map(|(obj, g)| {
@@ -4041,6 +4234,7 @@ impl Compiler {
                         path,
                         obj,
                         and([restore_success.clone(), guard.clone()]),
+                        &tag,
                     );
                 }
             }
@@ -4072,10 +4266,31 @@ impl Compiler {
                         }
                         _ => success.to_string(),
                     };
+                    // レビュー SC-2: 公式の post 保存抑止条件は matched key == primary key，つまり
+                    // 「完全一致が実際に復元された」という事実で，完全一致在庫の「存在」ではない．
+                    // go は主キー state を restore 前に書き（cache-restore.ts:38），取得成功後に
+                    // matched key を書く（:49）．cache-save.ts:68-82 は primaryKey===state のときだけ
+                    // 保存を諦めるので，例外時（matched state 無し）は post は保存を試みる．
+                    // 旧実装は例外の有無にかかわらず !exact_dec を抑止へ入れていたため，
+                    // 完全一致在庫がある状態で例外が立っても post 試行が消えていた（review SC-2）．
+                    // 既定 off は旧式のまま（model bytes 不変）。on のときだけ抑止を
+                    // restore_success && exact_dec（実際に復元された完全一致）へ読む．
+                    let suppress = match &setup_restore {
+                        Some(_) => and([restore_success.clone(), exact_dec.clone()]),
+                        None => exact_dec.clone(),
+                    };
                     self.ts.latch(
                         &format!("{}_armed", obj.id),
-                        and([armed_guard, not(&exact_dec)]),
+                        and([armed_guard, not(&suppress)]),
                     );
+                    if let Some(mode) = self.setup_post_save {
+                        self.post_save_failures.insert(obj.id.clone(), mode);
+                    }
+                    // latch 名を登録する（IVAR は非決定なので、保存試行の抑止と job 失敗は
+                    // 同じ latch 事実から導き、時点の違う 2 事象にしない）。
+                    if let Some(entry) = self.setup_post_other.clone() {
+                        self.post_other_by_object.insert(obj.id.clone(), entry);
+                    }
                 } else {
                     self.save(obj, success.into());
                 }
@@ -4301,36 +4516,98 @@ impl Compiler {
                 // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
                 let mut success_condition = vec![outcome.clone()];
                 // setup Action の restore API 失敗事象（`--setup-restore-failure` のときだけ立つ）。
-                // 公式の帰属を分ける: main 失敗系（node/dotnet/java）は成否条件へ織り込んで step を
-                // 失敗させ，警告継続系（python/go）は成否条件を汚さず Cache の効果だけ止める
+                // 公式の帰属を分ける: main 失敗系（node/dotnet/java 主 Cache）は成否条件へ織り込んで
+                // step を失敗させ，警告継続系（python/go/JDK）は成否条件を汚さず Cache の効果だけ止める
                 // （効果側は `cache_operation` が `self.setup_restore` を読む）。
+                // TD-2: 失敗事象は**操作別**に持つ。同一 step の主 Cache と JDK/wrapper を
+                // 単一の自由入力でまとめない。step 内で唯一の失敗事象操作のときだけ旧名
+                // `setup_restore_failure_j<j>_s<s>` を保つ（既存の恒久検査・凍結証拠の式名）。
                 self.setup_restore = None;
-                for op in &step.operations {
-                    let Operation::Cache {
-                        restore: true,
-                        restore_error: Some(mode),
-                        ..
-                    } = op
-                    else {
-                        continue;
+                self.setup_post_save = None;
+                self.setup_post_other = None;
+                let restore_ops: Vec<usize> = step
+                    .operations
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(n, op)| {
+                        matches!(
+                            op,
+                            Operation::Cache {
+                                restore: true,
+                                restore_error: Some(_),
+                                ..
+                            }
+                        )
+                        .then_some(n)
+                    })
+                    .collect();
+                let mut restore_var_for: std::collections::BTreeMap<
+                    usize,
+                    (String, SetupRestoreError),
+                > = std::collections::BTreeMap::new();
+                for (rank, &n) in restore_ops.iter().enumerate() {
+                    let mode = match &step.operations[n] {
+                        Operation::Cache {
+                            restore_error: Some(mode),
+                            ..
+                        } => *mode,
+                        _ => continue,
                     };
-                    let var = format!("setup_restore_failure_j{j}_s{s}");
+                    let var = if restore_ops.len() == 1 {
+                        format!("setup_restore_failure_j{j}_s{s}")
+                    } else {
+                        format!("setup_restore_failure_j{j}_s{s}_op{rank}")
+                    };
                     self.ts.input(&var, "boolean");
                     // 失敗事象は IVAR（NuSMV は CTL 式に input 変数を含められない）なので、
-                    // 「この step で restore が失敗した」を状態 latch として観察可能にする。
+                    // 「この操作で restore が失敗した」を状態 latch として観察可能にする。
+                    let latch = if restore_ops.len() == 1 {
+                        format!("setup_restore_failed_j{j}_s{s}")
+                    } else {
+                        format!("setup_restore_failed_j{j}_s{s}_op{rank}")
+                    };
+                    self.ts.boolean(&latch, false, &step.source);
+                    self.ts.latch(&latch, and([execute.clone(), var.clone()]));
+                    if mode == SetupRestoreError::MainFail {
+                        success_condition.push(not(&var));
+                    }
+                    restore_var_for.insert(n, (var, mode));
+                }
+                // Cache API 以外の post 例外（python の state 解析 / java の GPG home 削除）は
+                // step 単位の別事象として立てる（TD-1: Cache API 例外と混ぜない）。
+                let other_mode = step.operations.iter().find_map(|op| match op {
+                    Operation::Cache {
+                        post_other_error: Some(mode),
+                        ..
+                    } => Some(*mode),
+                    _ => None,
+                });
+                if let Some(mode) = other_mode {
+                    let var = format!("setup_post_other_failure_j{j}_s{s}");
+                    self.ts.input(&var, "boolean");
                     self.ts.boolean(
-                        &format!("setup_restore_failed_j{j}_s{s}"),
+                        &format!("setup_post_other_failed_j{j}_s{s}"),
                         false,
                         &step.source,
                     );
                     self.ts.latch(
-                        &format!("setup_restore_failed_j{j}_s{s}"),
+                        &format!("setup_post_other_failed_j{j}_s{s}"),
                         and([execute.clone(), var.clone()]),
                     );
-                    if *mode == SetupRestoreError::MainFail {
-                        success_condition.push(not(&var));
+                    self.setup_post_other = Some((
+                        var.clone(),
+                        format!("setup_post_other_failed_j{j}_s{s}"),
+                        mode,
+                    ));
+                }
+                for op in &step.operations {
+                    if let Operation::Cache {
+                        save_api_failure: Some(mode),
+                        ..
+                    } = op
+                    {
+                        self.setup_post_save = Some(*mode);
                     }
-                    self.setup_restore = Some((var, *mode));
                 }
                 let mut cache_miss = None;
                 for op in &step.operations {
@@ -4362,10 +4639,7 @@ impl Compiler {
                                 .artifact_save_candidates(j, s, name)
                                 .into_iter()
                                 .map(|(object, selection)| {
-                                    let present = or(self
-                                        .object_files(&object)
-                                        .iter()
-                                        .map(|(_, n)| n.clone()));
+                                    let present = self.save_present(j, &object);
                                     let duplicates = or(self
                                         .objects
                                         .iter()
@@ -4640,30 +4914,123 @@ impl Compiler {
                 };
                 self.ts.update(&pc(j), selected, next);
                 // このstepに対応する操作へ，同じexecute/successの式を渡して更新規則を追加する．
-                for op in &step.operations {
+                // 失敗事象の自由入力は**操作単位**で割り当てる（TD-2: 同一 step の
+                // 主 Cache / wrapper / JDK で別事象を別 IVAR にする）．
+                for (n, op) in step.operations.iter().enumerate() {
+                    self.setup_restore = restore_var_for.get(&n).cloned();
+                    self.setup_post_save = match op {
+                        Operation::Cache {
+                            save_api_failure: Some(mode),
+                            ..
+                        } => Some(*mode),
+                        _ => None,
+                    };
                     self.operation(j, s, op, &success, &execute);
                 }
             }
             self.ts
                 .constraints
                 .push(format!("{choose} -> {}", or(legal)));
+            // TD-6（レビュー WEND-1）: 終端で失敗履歴を見るかどうかは、**job 全体の post hook**
+            // を見て決める。ApiSetFailed（node / dotnet）または独立 post 例外源（python の
+            // state 解析・java の GPG home 削除）を 1 つも持たない job は post 中に
+            // had_failure_j が立たないので、従来の done 出力をそのまま保つ
+            // （既定 off の生成 bytes を変えない）。最後の hook だけの局所条件には戻さない。
+            let post_can_fail = post_hooks.iter().flatten().any(|obj| {
+                self.post_save_failures.get(&obj.id) == Some(&SetupSaveError::ApiSetFailed)
+                    || self.post_other_by_object.contains_key(&obj.id)
+            });
             // post hookを逆順に1つずつ処理し，最後の保存を終えてからrun完了を公開する．
             for (index, objects) in post_hooks.iter().enumerate() {
                 let selected = and([choose.clone(), format!("{} = post{index}", pc(j))]);
+                // FR-2: この post 遷移で had_failure_j を arm する項をため、job 終端の
+                // pc 選択に使う。had_failure latch は 1 tick 遅れるため、最後の post で
+                // 立ち上げる失敗だけでは pc=done と食い違う（review FR-2）。
+                let mut post_fail_now: Vec<String> = Vec::new();
                 for obj in objects {
-                    self.save(
-                        obj,
-                        and([
-                            selected.clone(),
-                            format!("{}_armed", obj.id),
-                            not(&format!("cancelled_j{j}")),
-                        ]),
-                    );
+                    let base = and([
+                        selected.clone(),
+                        format!("{}_armed", obj.id),
+                        not(&format!("cancelled_j{j}")),
+                    ]);
+                    // TD-1: Cache API 以外の post 例外（python の state 解析 / java の GPG home 削除）。
+                    // Cache API 失敗とは**別の自由入力**で、帰属も独立に決める。
+                    let other = self.post_other_by_object.get(&obj.id).cloned();
+                    // FR-1: 保存前の例外は saveCache 呼び出しに至らない（cache-save.ts:36 → :20-23）。
+                    // 試行（attempt）だけでなく**保存効果（Cache entry 作成）も同一条件で止める**。
+                    // latch だけでなく IVAR 自体でも同一 tick を止める。sticky な attempt/保存の
+                    // 後から other が立つ実行でも「試行なし・保存物なし」を保証する
+                    // （latch は状態なので 1 tick 遅れるため IVAR 成立時も止める）。
+                    let before_save_guard = match &other {
+                        Some((ovar, olatch, SetupPostOtherError::SetFailedBeforeSave)) => {
+                            and([base.clone(), not(olatch), not(ovar)])
+                        }
+                        _ => base.clone(),
+                    };
+                    let attempt_guard = before_save_guard.clone();
+                    let mut guard = before_save_guard;
+                    if let Some(mode) = self.post_save_failures.get(&obj.id).copied() {
+                        // post 保存 API 失敗事象（--setup-post-save-failure のときだけ立つ）。
+                        // IVAR なので CTL 式には含めず、attempt / failed の latch を観察用にする。
+                        // 失敗が立った実行では object（Cache entry）を作成しない。
+                        let ivar = format!("setup_post_save_failure_{0}", obj.id);
+                        self.ts.input(&ivar, "boolean");
+                        for name in [
+                            format!("setup_post_save_attempt_{}", obj.id),
+                            format!("setup_post_save_failed_{}", obj.id),
+                        ] {
+                            self.ts.boolean(&name, false, &format!("post hook j{j}"));
+                        }
+                        self.ts.latch(
+                            &format!("setup_post_save_attempt_{}", obj.id),
+                            attempt_guard.clone(),
+                        );
+                        self.ts.latch(
+                            &format!("setup_post_save_failed_{}", obj.id),
+                            and([attempt_guard, ivar.clone()]),
+                        );
+                        guard = and([guard, not(&ivar)]);
+                        if mode == SetupSaveError::ApiSetFailed {
+                            // 公式: 例外が post run() の catch に届き setFailed（node / dotnet）。
+                            // 警告継続系（python / java / go / JDK）は job 成否を立てない。
+                            // FR-2: 同じ項を post_fail_now にも入れ、この遷移で立つ失敗でも
+                            // 終端 pc が failed へ進むようにする。
+                            let fail_now = and([base, ivar]);
+                            post_fail_now.push(fail_now.clone());
+                            self.ts.latch(&format!("had_failure_j{j}"), fail_now);
+                        }
+                    }
+                    if let Some((_, olatch, _)) = &other {
+                        // 両 variant とも公式は setFailed（python cache-save.ts:20-23 /
+                        // java cleanup-java.ts:18-23）。SetFailedIndependent は保存を止めない
+                        // （java は removeGpgHome の失敗後も ignoreError(saveCaches()) を続ける）。
+                        let fail_now = and([selected.clone(), olatch.clone()]);
+                        post_fail_now.push(fail_now.clone());
+                        self.ts.latch(&format!("had_failure_j{j}"), fail_now);
+                    }
+                    self.save(obj, guard);
                 }
+                // FR-2: 最後の post で失敗が残る（またはこの遷移で立つ）実行は job を
+                // failed 終端へ進める。pc=done は成功の事実であり、既定 needs の後続 job
+                // と success()/failure() の評価はこれを信用する。had_failure は履歴を、
+                // post_fail_now は同一遷移で arm される失敗を見る。
+                // TD-6（review で再現）: 失敗源がある job（post_can_fail）の最後の hook では、
+                // post_fail_now が空でも had_failure_j を見る。step0=setup-go（警告継続のみ）
+                // + step1=setup-node（ApiSetFailed）のように失敗源が前段 hook にある並びで、
+                // 前段の setFailed を無視して pc=done になり、既定 needs の後続 job が
+                // 成功していた（groupA/repro_multi_post_hook_terminal2-v3）。
+                // 失敗源が job 中に無いときは上の分岐で従来の done を保つ。main 終端が
+                // had_failure_j を検査してから post へ進むので、この条件の下では post 中に
+                // 新しい失敗履歴は立たない（had_failure_j は前段 hook 分の履歴のみ）。
                 let next = if index + 1 < post_hooks.len() {
                     format!("post{}", index + 1)
-                } else {
+                } else if !post_can_fail {
+                    // 失敗源の無い job: 器導入前と同じ done 直進（既定 off の bytes 互換）。
                     "done".into()
+                } else {
+                    let fail =
+                        or(std::iter::once(format!("had_failure_j{j}")).chain(post_fail_now));
+                    format!("case {fail} : failed; TRUE : done; esac")
                 };
                 self.ts.update(&pc(j), selected, next);
             }

@@ -28,6 +28,59 @@ impl Compiler {
             .any(|op| matches!(op, Operation::Opaque { .. } | Operation::Checkout))
     }
 
+    // 採用され得る未列挙の子を一つ構成できる場合にだけ，存在を抽象化する．
+    // shortcut: 代表名は保存存在のみ．複雑な glob の空性判定には別途パターンの交差判定が必要．
+    fn prepare_residual(&mut self, j: usize, obj: &SharedObject) {
+        let key = (j, obj.patterns.clone(), obj.include_hidden_files);
+        if self.residuals.contains_key(&key) {
+            return;
+        }
+        let fresh = (0..)
+            .map(|i| format!("__other_{i}"))
+            .find(|s| {
+                !obj.patterns.iter().any(|p| p.contains(s))
+                    && !self
+                        .files
+                        .keys()
+                        .any(|(owner, p)| *owner == j && p.contains(s))
+            })
+            .unwrap();
+        let possible = obj
+            .patterns
+            .iter()
+            .filter(|p| !artifact_path::is_excluded(p))
+            .any(|p| {
+                let mut path = p.replace("**", &fresh).replace('*', &fresh);
+                if path.ends_with('/') || !artifact_path::has_wildcard(p) {
+                    path = artifact_path::join(path.trim_end_matches('/'), &fresh);
+                }
+                !artifact_path::has_wildcard(&path)
+                    && (obj.include_hidden_files || !path.split('/').any(|s| s.starts_with('.')))
+                    && artifact_path::selects(&obj.patterns, &path) == Some(true)
+            });
+        if possible {
+            let flag = format!("artifact_other_j{j}_{}", self.residuals.len());
+            self.ts.boolean(&flag, false, &obj.path);
+            self.residuals.insert(key, flag);
+        }
+    }
+
+    pub(super) fn update_residuals(&mut self, j: usize, guard: &str, checkout: bool) {
+        for ((owner, patterns, _), flag) in &self.residuals {
+            if *owner != j
+                || (checkout
+                    && !patterns.iter().any(|p| {
+                        !artifact_path::is_excluded(p) && artifact_path::is_within(p, "/workspace")
+                    }))
+            {
+                continue;
+            }
+            let input = format!("choose_{flag}");
+            self.ts.input(&input, "boolean");
+            self.ts.update(flag, guard.into(), input);
+        }
+    }
+
     pub(super) fn prepare_members(&mut self) {
         let mut regular = BTreeSet::new();
         // 静的なfile操作で参照するpathはregular fileとして追跡する．
@@ -52,6 +105,8 @@ impl Compiler {
         regular.extend(self.program_regular_files());
         // `hashFiles` が名指しする file も同じ内容状態へ結ぶ（レビュー HK-4）．
         regular.extend(self.key_hashed_files());
+        // 観測用に追加する保存元パスを後続の復元要求に再投入しない．
+        let observed: Vec<_> = self.files.keys().cloned().collect();
         for obj in self.objects.clone() {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
@@ -92,13 +147,13 @@ impl Compiler {
                     }
                 }
             }
-            let unknown_region = !regular.contains(&(owner, obj.path.clone()))
-                && self.unresolved_update_before(owner, &obj);
+            let unresolved = self.unresolved_update_before(owner, &obj);
+            let unknown_region = !regular.contains(&(owner, obj.path.clone())) && unresolved;
             if members.is_empty() || unknown_region {
-                // 未知プログラムが作るregionについて，観測する各memberの存在を保存時に選ぶ．
+                // 未知プログラムが作るregionについて，観測する各memberを復元先から列挙する．
                 let mut names = BTreeSet::new();
                 for (j, job) in self.input.jobs.iter().enumerate() {
-                    for step in &job.steps {
+                    for (si, step) in job.steps.iter().enumerate() {
                         for op in &step.operations {
                             // 候補集合の取得（既定 merge-multiple: false）は、2件以上のときだけ
                             // destination/<artifact名>/ へ展開する。member 名は両配置から導き、
@@ -106,15 +161,20 @@ impl Compiler {
                             // merge-multiple: true は常に destination 直下（download-artifact.ts
                             // L189-195）なので、名前別 dir を member の来源にしない（次の arm に落ちる）。
                             let destinations: Vec<String> = match op {
+                                // 候補名はこの object を取得し得る Download だけから立てる（レビュー P1-2）。
+                                // 取得し得るかの判定は取得側の選択規則を鏡写しにした `download_may_select`
+                                // （別名固定名・動的名・pattern・IDs を取得側とそろえる。第3回レビュー P1）。
                                 Operation::Download {
                                     path,
                                     collection: Some(_),
                                     merge_multiple: false,
                                     ..
-                                } if !obj.cache => {
+                                } if !obj.cache && self.download_may_select(j, si, op, &obj) => {
                                     vec![path.clone(), artifact_path::join(path, &obj.name)]
                                 }
-                                Operation::Download { path, .. } if !obj.cache => {
+                                Operation::Download { path, .. }
+                                    if !obj.cache && self.download_may_select(j, si, op, &obj) =>
+                                {
                                     vec![path.clone()]
                                 }
                                 Operation::Cache {
@@ -125,14 +185,16 @@ impl Compiler {
                                 _ => Vec::new(),
                             };
                             for destination in &destinations {
-                                for (path, _) in self.files_under(j, destination) {
+                                for (owner, path) in &observed {
+                                    if *owner != j || !artifact_path::is_within(path, destination) {
+                                        continue;
+                                    }
                                     if path == destination.as_str() {
                                         if obj.cache {
                                             names.insert(String::new());
                                         }
                                     } else {
-                                        names
-                                            .insert(artifact_path::relative_to(&path, destination));
+                                        names.insert(artifact_path::relative_to(path, destination));
                                     }
                                 }
                             }
@@ -174,18 +236,43 @@ impl Compiler {
                     );
                 }
             }
+            if !obj.cache && unresolved && members.is_empty() {
+                // 列挙外の子の存在から復元先の具体名は導けない．
+                if let Some(step) = obj.step {
+                    let source = self.input.jobs[owner].steps[step].source.clone();
+                    self.input.diagnostic(
+                        "artifact-region-unexpressed",
+                        &source,
+                        "Checkout または解析不能な処理が pattern 配下へ member を書き得るが，具体名を指す member 候補が無い。保存の可能性は unknown で，不達の証明ではない",
+                    );
+                }
+            }
+            if !obj.cache && unresolved && !selects_root {
+                self.prepare_residual(owner, &obj);
+            }
             for (relative, source_file) in members {
                 let prefix = format!("{}_member_{}", obj.id, atom(&relative));
                 let presence = format!("{prefix}_present");
                 let origin = format!("{prefix}_untrusted");
                 self.ts.boolean(&presence, false, &obj.id);
                 self.ts.boolean(&origin, false, &obj.id);
+                // 未知 member は保存元の workspace path（検索 root と member 相対名の連結）を
+                // 既知 file と同じ `file()` registry に登録し、存在・内容・digest・由来を
+                // job/path 単位で共有する状態変数を結ぶ。登録だけなら Checkout/Opaque/既知書込みの
+                // 更新経路は追跡 file と完全に同一で、member 側の配線（save_members /
+                // snapshot_contents / save_present）がこの状態を読む。
+                let ws_file = if source_file.is_none() && unresolved && !relative.is_empty() {
+                    Some(self.file(owner, &artifact_path::join(&obj.path, &relative)))
+                } else {
+                    None
+                };
                 self.members.push(MemberSnapshot {
                     object: obj.id.clone(),
                     relative_path: relative,
                     presence,
                     origin,
                     source_file,
+                    ws_file,
                     initial: false,
                     contents: Vec::new(),
                 });
@@ -366,6 +453,7 @@ impl Compiler {
                         origin: origin.clone(),
                         // 合成 member の内容は候補 member の snapshot を書き写す（file 経由ではない）。
                         source_file: None,
+                        ws_file: None,
                         initial: false,
                         contents: Vec::new(),
                     });
@@ -427,27 +515,26 @@ impl Compiler {
 
     pub(super) fn save_members(&mut self, object: &str, guard: &str, region_origin: &str) {
         for member in self.members.clone().iter().filter(|m| m.object == object) {
-            let (present, origin) = if let Some(file) = &member.source_file {
-                // 既知memberは実際のsource file存在と現在の由来を同時に保存する．
-                (
-                    file.clone(),
-                    or([
-                        format!("{file}_untrusted"),
-                        self.influence(
-                            self.objects
-                                .iter()
-                                .find(|o| o.id == object)
-                                .unwrap()
-                                .job
-                                .expect("save 対象の object は job を持つ"),
-                        ),
-                    ]),
-                )
-            } else {
-                let choice = format!("{}_save_choice", member.presence);
-                self.ts.input(&choice, "boolean");
-                (choice, region_origin.into())
-            };
+            let owner_obj = self
+                .objects
+                .iter()
+                .find(|o| o.id == object)
+                .expect("save 対象 object は登録済み");
+            let owner = owner_obj.job.expect("save 対象の object は job を持つ");
+            let (present, origin) =
+                if let Some(file) = member.source_file.as_ref().or(member.ws_file.as_ref()) {
+                    (
+                        file.clone(),
+                        or([format!("{file}_untrusted"), self.influence(owner)]),
+                    )
+                } else if owner_obj.cache {
+                    let present = self.cache_unknown_member_present(owner, owner_obj, member);
+                    self.ts
+                        .input(&format!("{}_save_choice", member.presence), "boolean");
+                    (present, region_origin.into())
+                } else {
+                    ("FALSE".into(), region_origin.into())
+                };
             self.snapshot_contents(member, guard);
             self.ts
                 .update(&member.presence, guard.into(), present.clone());

@@ -157,6 +157,7 @@ impl Compiler {
                         presence,
                         origin,
                         source_file: None,
+                        ws_file: None,
                         initial: false,
                         contents: Vec::new(),
                     });

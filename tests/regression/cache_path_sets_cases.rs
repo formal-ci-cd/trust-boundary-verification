@@ -923,11 +923,18 @@ fn a_deleted_tracked_file_still_leaves_the_unknown_member_as_a_save_choice() {
         ),
         "rm した dist/a.txt が復元された（未知 member 経由で存在を復活させている）"
     );
-    // 未知 member の保存時選択が実際に配線されていることも見る（save_members と同じ変数名）。
+    // 保存時に再抽選すると同一 workspace からの反復保存で内容が分岐する．
+    let member = compiled
+        .manifest
+        .members
+        .iter()
+        .find(|m| m.object == "object_0" && m.relative_path == "vendor/b.txt")
+        .unwrap();
+    assert_eq!(member.ws_file, Some(file(0, "/workspace/vendor/b.txt")));
     assert!(
-        compiled.smv.contains("_save_choice"),
-        "未知 member の保存時選択が model に現れていない: {:?}",
-        member_names(&compiled)
+        !compiled
+            .smv
+            .contains(&format!("{}_save_choice", member.presence))
     );
 }
 
@@ -1000,4 +1007,40 @@ fn probe_globstar_exclusion_against_tar_recursion() {
         let compiled = compile(&f, &two_job_workflow(path, path, created));
         println!("{label} -> members = {:?}", names(&compiled));
     }
+}
+
+#[test]
+fn projected_sources_do_not_become_new_restore_requests() {
+    let f = Fixture::new();
+    let compiled = compile_probe(
+        &f,
+        &format!(
+            "on: push
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: {CACHE_SAVE}
+        with: {{key: a, path: base/n}}
+      - uses: {CACHE_SAVE}
+        with: {{key: b, path: base/n}}
+      - uses: {CACHE_RESTORE}
+        with: {{key: b, path: base}}
+      - run: cat base/x
+"
+        ),
+    );
+    let names = |object: &str| {
+        compiled
+            .manifest
+            .members
+            .iter()
+            .filter(|m| m.object == object)
+            .map(|m| m.relative_path.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert!(names("object_0").contains(&"x"));
+    assert!(!names("object_0").contains(&"n/x"));
+    assert_eq!(names("object_0"), names("object_1"));
 }

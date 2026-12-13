@@ -63,6 +63,12 @@ pub enum Operation {
         workflow_sha256: String,
         #[serde(default, skip_serializing_if = "is_false")]
         read_only: bool,
+        /// setup-java の `cache-jdk` 入力状態（TD-2）。`cache` 入力が空でも
+        /// `cache-jdk: true` なら JDK 単独の Cache 操作を作る判断に使う
+        /// （原本 `util.ts:44-47` `isJdkCacheEnabled` + `cleanup-java.ts:35` の
+        /// `if (!jobStatus || (!cache && !cacheJdk)) return;`）。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        jdk_input: Option<SetupJdkInput>,
     },
     Write {
         path: String,
@@ -167,6 +173,31 @@ pub enum Operation {
         /// 既定（off）では None のままなので IR・map・SMV は不変．
         #[serde(default, skip_serializing_if = "Option::is_none")]
         restore_error: Option<SetupRestoreError>,
+        /// setup Action 由来で、`Restrictions::setup_post_save_failure` が on のときだけ立つ。
+        /// post 保存 API 失敗事象の公式帰属（上方 `SetupSaveError` の根拠）。on では保存試行
+        /// latch を立て、失敗が立った実行では object を作らない。SetFailed 系は post で
+        /// `had_failure` を立てる。既定 off では IR・map・SMV は現状と byte 同一。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        save_api_failure: Option<SetupSaveError>,
+        /// Cache API **以外** の post 例外（TD-1）。`--setup-post-save-failure` のときだけ
+        /// step 単位の自由入力 `setup_post_other_failure_j<j>_s<s>` を立てる。
+        /// `SetFailedBeforeSave` はその操作の保存試行を消し、`SetFailedIndependent` は
+        /// 保存を試行させたまま job 失敗だけ立てる（帰属は列挙体の doc の原本）。
+        /// 既定 off では None のままなので IR・map・SMV は現状と byte 同一。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        post_other_error: Option<SetupPostOtherError>,
+        /// setup-java の wrapper / JDK cache など、同一 step の **追加** Cache 操作。
+        /// true の操作は `cache-hit` 出力と主 Cache の version/choice 記号を共有しない
+        /// （操作ごとに `version_j<j>_s<s>_<key>` と `choice_j<j>_s<s>_<key>` を持つ）。
+        /// 値・出典・適用時点は binding の additional 観測値で明示する（架空の既定値を作らない）。
+        #[serde(default, skip_serializing_if = "is_false")]
+        internal: bool,
+        /// setup Action の明示 binding 由来の操作。公式の `cache-hit` 出力は Boolean で、
+        /// miss でも false を書く（空文字にしない）: setup-python cache-distributor.ts:95、
+        /// setup-java cache.ts:269、setup-go cache-restore.ts:41、setup-dotnet
+        /// cache-restore.ts:27。actions/cache 本体は miss 時に空文字のまま。
+        #[serde(default, skip_serializing_if = "is_false")]
+        setup_binding: bool,
     },
     /// 閉じた契約を命令列として保持し，順序・分岐・output/env更新を失わない．
     Program {
@@ -347,6 +378,19 @@ pub struct Restrictions {
     /// setup-python は警告継続＋`cache-hit=false`、setup-go は警告継続＋`cache-hit` 未設定。
     /// 失敗事象そのものは模型の世界に無い入力（サービス側の挙動）なので、既定で開かない。
     pub setup_restore_failure: bool,
+    #[serde(default)]
+    /// setup Action の post 保存 API 失敗事象を自由入力として立てるオプトイン。
+    /// false（既定）では事象を1つも作らず、生成 SMV・map.json・診断は現状と byte 同一。
+    /// on では公式の帰属に分ける（`SetupSaveError` の根拠コメント）: node / python /
+    /// dotnet / java は post setFailed、go は warning 継続。post が実行される条件
+    /// （job 完了・非 cancelled・armed）自体は事象の有無と変えない。
+    pub setup_post_save_failure: bool,
+    #[serde(default)]
+    /// Cache 復元が file を元場所へ配置した事実を `restore_placed_j<j>_<file>` latch で
+    /// 観測可能にするオプトイン（群2 review: file 変数の初期値だけでは「復元による配置」と
+    /// 「開始時点から在った」を区別できない）。意味は観察のみで、到達集合・object・転送の
+    /// 効果は変えない。false（既定）では変数を1も作らず SMV・map は現状と byte 同一。
+    pub observe_restore_placement: bool,
 }
 
 /// setup Action が公式に restore API 失敗をどう扱うか（`cases/contracts.json` の `restore_error`）。
@@ -361,7 +405,69 @@ pub enum SetupRestoreError {
     WarnHitFalse,
     /// 例外を catch して警告し継続。この経路では `cache-hit` 出力を設定しない（go: main.ts:95-103）。
     /// state の primaryKey は restore 前に書くため、post 保存経路は残る。
+    /// setup-java の JDK 復元も同じ形（`jdk-cache.ts:44-47` で catch して warning。
+    /// 復元失敗でも JDK 下载経路が残る。TD-2: 主 Cache の MainFail とは別の自由入力にする）。
     WarnUnset,
+}
+
+/// setup-java の `cache-jdk` 入力状態（TD-2）。原本 `util.ts:44-47`:
+/// 入力が非空ならその boolean、未指定なら `Boolean(cache)` に従う。
+/// binding の供給だけで YAML の無効化を覆わない判断に使う。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SetupJdkInput {
+    /// `cache-jdk: true`（明示有効）
+    ExplicitTrue,
+    /// `cache-jdk: false`（明示無効。binding を供給しても JDK 操作を作らない）
+    ExplicitFalse,
+    /// 未指定 → `Boolean(cache)`。内側は解決済みの `cache` 入力が有効かどうか。
+    DefaultedFromCache(bool),
+    /// `true`/`false` 以外の値。公式 `getBooleanInput` は throw し、`saveCaches()` の
+    /// 内側（`cleanup-java.ts:34`）なので `ignoreError` で警告になる＝JDK 経路は無効。
+    /// 文字列は診断に表示するため保持する。
+    Invalid(String),
+}
+
+/// setup Action の post **Cache API** 失敗事象の公式の帰属（例外が発生した箇所から
+/// 最初の catch まで追った結果。TD-1 訂正: 旧版は python / java を `SetFailed` にしていた）。
+/// 意味は帰属共通で、post の保存 **試行** は残り、Cache entry（object）は作られない。
+/// 適用範囲: setup Action 由来の Cache 保存だけで立てる。`actions/cache` 本体の save は
+/// 失敗時の成否を呼び出し側 step が直接受けるため、この分類は持たない。
+///
+/// 固定SHA原本での判定（`call site` → `最初の catch`）:
+/// - setup-node: `cache-save.ts:64` の `saveCache` は内側で catch されず、`run()` の
+///   `:30-32 catch { core.setFailed }` に届く → job 失敗
+/// - setup-dotnet: `cache-save.ts:49` → `run():20-22 catch { core.setFailed }` → job 失敗
+/// - setup-python: `cache-save.ts:65-71` の**内側** `try/catch` が受け
+///   `core.info('[warning]…')` + return。外側 `:20-23` には届かない → job 非失敗
+/// - setup-java: `cleanup-java.ts:77` `await ignoreError(saveCaches())`。`:64-73` の
+///   `ignoreError` が `core.warning` で受ける → job 非失敗
+/// - setup-java JDK: `jdk-cache.ts:184-202` entry ごとに catch（info / warning）→ job 非失敗
+/// - setup-go: `cache-save.ts:82` → `run():29-38 catch { core.warning }` → job 非失敗
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SetupSaveError {
+    /// 例外を内側 catch / `ignoreError` で受け、警告のみ。job 成否・state・出力を変えない
+    /// （python / java / JDK / go）。
+    ApiWarnContinue,
+    /// 例外が post `run()` の catch に届き `core.setFailed`（main step が成功でも job 失敗）
+    /// （node / dotnet）。
+    ApiSetFailed,
+}
+
+/// Cache API **以外** の post 例外の公式帰属（TD-1: API 例外と同一事象にまとめない）。
+/// `--setup-post-save-failure` のときだけ、step 単位の自由入力として立てる。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SetupPostOtherError {
+    /// 保存前の例外（state の JSON 解析など）→ 外側 catch が setFailed し、保存試行に至らない。
+    /// setup-python `cache-save.ts:36` `JSON.parse(cachePathState)` → `run():20-23 setFailed`
+    SetFailedBeforeSave,
+    /// Cache 保存と独立の例外 → setFailed は立つが保存は best-effort で続く。
+    /// setup-java `cleanup-java.ts:75-78`（`await removeGpgHome(); await ignoreError(saveCaches())`。
+    /// setFailed 自体は job を失敗させるが同一 post の後続処理は止めない。GPG 以外の
+    /// `setFailed` を Cache 保存失敗として扱わないこと）
+    SetFailedIndependent,
 }
 
 /// 初期 Cache 在庫の scope 指定。`branch` と `run` のどちらか一方だけを指定する。

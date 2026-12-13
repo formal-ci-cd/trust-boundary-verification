@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 use workflow_smv::ir::SetupRestoreError;
 use workflow_smv::setup_cache::Binding;
 
-fn digest(text: &str) -> String {
+pub(super) fn digest(text: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(text.as_bytes());
     hasher
@@ -14,7 +14,7 @@ fn digest(text: &str) -> String {
 }
 
 /// 契約表（2系統）から revision を引く。テスト側でrevisionを写すと表の更新に追従しないので引く。
-fn revision(reference: &str) -> String {
+pub(super) fn revision(reference: &str) -> String {
     for catalog in [
         include_str!("../../assets/setup-node-references.json"),
         include_str!("../../assets/setup-cache-references.json"),
@@ -30,7 +30,7 @@ fn revision(reference: &str) -> String {
 /// digest 固定 fixture 5本（`benchmarks/corpus-setup-restore/`）と、それぞれに必要な観測値。
 /// 主キー・revision・path は `setup_cache_cases.rs` の契約表実測と揃える。
 /// step 0 = setup Action、step 1 = 後続の通常 step（失敗時の skip を見る）。
-fn setup_fixture(rel: &str) -> (PathBuf, Binding) {
+pub(super) fn setup_fixture(rel: &str) -> (PathBuf, Binding) {
     let (revision, primary, path) = match rel {
         "node-v4.yml" => (
             revision("actions/setup-node@v4"),
@@ -74,12 +74,14 @@ fn setup_fixture(rel: &str) -> (PathBuf, Binding) {
         path,
         primary_key: primary,
         version: Some("fixture-version".into()),
+        berry_managed: None,
+        additional: Vec::new(),
         evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
     };
     (source, binding)
 }
 
-fn compile_setup(rel: &str, mut restrictions: Restrictions) -> compiler::Compiled {
+pub(super) fn compile_setup(rel: &str, mut restrictions: Restrictions) -> compiler::Compiled {
     let (source, binding) = setup_fixture(rel);
     restrictions.setup_cache_bindings = vec![binding];
     compiler::compile(parser::parse_workflows(&[source]).unwrap(), restrictions).unwrap()
@@ -90,7 +92,7 @@ fn compile_setup(rel: &str, mut restrictions: Restrictions) -> compiler::Compile
 const FAILED: &str = "setup_restore_failed_j0_s0";
 const FAILED_INPUT: &str = "setup_restore_failure_j0_s0";
 
-fn atom(text: &str) -> String {
+pub(super) fn atom(text: &str) -> String {
     workflow_smv::smv::atom(text)
 }
 
@@ -98,35 +100,53 @@ fn outcome(step: usize, value: &str) -> String {
     format!("outcome_j0_s{step} = {}", atom(value))
 }
 
-/// 既定 off で、5 fixture の SMV・map.json が `--setup-restore-failure` 導入前と byte 同一。
-/// digest は commit 02af863（本機能導入前）のコンパイラ実測値。
+/// 既定 off で、5 fixture の SMV・map.json が器導入前の基準値と byte 同一であること
+/// （=`--setup-restore-failure` 等が off のとき模型に何も足さない）。
+/// digest は 2026-12-10 の群3実装後に再実測した基準。再実測に至った公式修正:
+/// - SC-1 訂正（レビュー指摘）: 公式の pip restoreKey は主キーから `-{hash}` を除いた
+///   接頭辞で末尾ハイフなし（pip-cache.ts:71）。旧実装は hash だけ切って `...-pip-` を渡していた。
+/// - setup binding の miss 出力（python-pip / java-maven の SMV）: 公式の cache-hit は
+///   Boolean で miss でも false を書く（setup-python cache-distributor.ts:95、
+///   setup-java cache.ts:269）。候補0件のとき空文字を返していた実装を修正。
+///   map の差分（全 fixture）は Cache 操作の setup_binding フィールド追録と上記診断文。
+/// - 2026-12-12（fix5・Cache 未知 member の保存時結線）: 保存存在条件を選択 IVAR 単体から
+///   `and(選択, 未知生成機会の実行)` へ結線したため SMV digest が全 fixture で変化した
+///   （node/python/go/dotnet は同一形で 39d0085→ecad24b3、java は dfd7d6b→eaedba65）。
+///   差分はいずれも save_choice の結線行のみで map.json digest は 5 fixture 不変。
+///   根拠は binding 込みの CLI 再現（scenario JSON の setup_cache_bindings で同一 Binding を
+///   供給し fix4/fix5 で差分 14 行＝結線のみ・fix5 digest が本 pin と一致）。原本は
+///   /Users/bob/stage3-fix5-run/fix6/g1/rst-*-bound.diff（g1-digest-audit.json）。
 #[test]
 fn setup_restore_failure_default_off_is_byte_identical() {
     let pinned = [
         (
             "node-v4.yml",
-            "39d00858ee8173d63680b1ed559ef5540056156830546e35890e4836699f7b9d",
-            "97a2a23c6bff02c17dd59330e7b303ab761f22d026049c7e5e7778fc03f32d7e",
+            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
+            "7c80f7bccba3a83a43238d13c56885321b961725b410946856fbf4a7d1a0793b",
         ),
         (
             "python-pip.yml",
-            "e38de91c7ab84d33426be40cc3d3c9197eefbb78b896ba3d679f013a3bd835c0",
-            "4224ff04737b1d5706a357a2bc2c5a14ab6311cf0ef939397aacdab2c0fa07b3",
+            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
+            // SC-1 訂正後（公式 restoreKey 接頭辞・末尾ハイフなし）の map 実測値。
+            "744c0358ad16195574f689f3b65822a6db4c645dd11486d37f3c12b3edbb53f7",
         ),
         (
             "go.yml",
-            "39d00858ee8173d63680b1ed559ef5540056156830546e35890e4836699f7b9d",
-            "e71bbb30dc5486170c9fa19e4b94ff2f8f6fc60adaf3a5b027081005db3251a8",
+            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
+            "88b91ca01097152a2332088cbf0768cc13c07437b168fd044b312f9f752dfcc9",
         ),
         (
             "dotnet.yml",
-            "39d00858ee8173d63680b1ed559ef5540056156830546e35890e4836699f7b9d",
-            "651540c3239cc77fb8c8be3faf88d548afb67122882dc1cbfe9cbcdeb817cba6",
+            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
+            "5ad43971dc92336e9e7f34c043f69b2d239272f32c6a32ffca3a01ca050f66c4",
         ),
         (
             "java-maven.yml",
-            "f2c78082cedcfec422767dcd51f982452eeda9f26a0ca794c3a83963f48f3253",
-            "56e7b0b86591c93fb5678cc7b9d906b8f3e4c5df00d80957cae452a9a5541c1c",
+            "eaedba65130cc80699c1a07087137db6ddde6cca74d709dd9265e18d2ccde3fd",
+            // 2026-12-10 追加Cache接続（群3）: binding.additional の観測値が無い系統の
+            // setup-cache-additional-unsupported 診断文が「操作を作らない（供給手順つき）」へ
+            // 更新されたための map 差分。SMV は不変（この fixture は追加 Cache 操作を持たない）。
+            "b6e418f245429e6967e65243c875ce5071cdb8f563e9ad6f3225cd9807105dfa",
         ),
     ];
     for (rel, smv, map) in pinned {
@@ -329,4 +349,81 @@ fn a_failed_restore_sets_cache_hit_and_post_save_per_official_action() {
             "{rel}: 失敗時の post 保存の前提が公式と違う（期待 reachable={save_possible}）"
         );
     }
+}
+
+/// 審査 SC-2 の恒久対（修正前に失敗し、修正後に成功する）。
+/// 完全一致在庫がある状態で復元例外が立っても、post 保存の準備（armed）が消えてはならない。
+/// 公式 go: 主キー state を restore 前に書き（cache-restore.ts:38）、取得成功後に matched key を
+/// 書く（:49）。cache-save.ts:68-82 は primaryKey===state のときだけ保存を諦める →
+/// 例外時（matched state 無し）post は保存の試行対象になる（サービスが同名保存を受け付けるか
+/// までではなく、試行経路そのものについて主張する）。
+/// 公式 python: primaryKey を restore の後に書く（cache-distributor.ts:81）→
+/// 例外時は post 保存の前提そのものが消える。
+#[test]
+fn sc2_exact_inventory_exception_keeps_go_post_attempt_and_drops_python_premise() {
+    let restrictions_for = |key: String| Restrictions {
+        operation_outcome: Some(true),
+        setup_restore_failure: true,
+        runs: vec![RunRestriction {
+            run: "run0".into(),
+            event: Some("push".into()),
+            base_branch: Some("main".into()),
+            default_branch: Some("main".into()),
+            fork: Some(false),
+            ..Default::default()
+        }],
+        cache_inventory: vec![workflow_smv::ir::CacheInventoryEntry {
+            id: "inv0".into(),
+            scope: workflow_smv::ir::CacheInventoryScope {
+                branch: Some("main".into()),
+                run: None,
+            },
+            key,
+            path: "/runner-home/cache".into(),
+            version: Some("fixture-version".into()),
+            created_order: 0,
+            untrusted: false,
+            members: vec![workflow_smv::ir::CacheInventoryMember {
+                relative_path: "marker.txt".into(),
+                contents: vec!["c1".into()],
+            }],
+        }],
+        cache_inventory_complete: true,
+        ..Default::default()
+    };
+    let f = Fixture::new();
+
+    // go: 例外 ∧ main成功は同時に到達し、例外 ∧ armed も到達する（post 試行は消えない）。
+    let (source, binding) = setup_fixture("go.yml");
+    let compiled = compiler::compile(parser::parse_workflows(&[source]).unwrap(), {
+        let mut r = restrictions_for(binding.primary_key.clone());
+        r.setup_cache_bindings = vec![binding];
+        r
+    })
+    .unwrap();
+    assert!(
+        !additional_property(
+            &f,
+            &compiled,
+            &format!("AG !({FAILED} & {})", outcome(0, "success"))
+        ),
+        "SC-2: go の例外と main 成功が同時に到達しない"
+    );
+    assert!(
+        !additional_property(&f, &compiled, &format!("AG !({FAILED} & object_0_armed)")),
+        "SC-2: 完全一致在庫下有効で例外時に post 保存の準備が消えている（review SC-2）"
+    );
+
+    // python: 例外 ∧ armed は到達しない（state の主キーが restore 後の書き込みなので前提が消える）。
+    let (source, binding) = setup_fixture("python-pip.yml");
+    let compiled = compiler::compile(parser::parse_workflows(&[source]).unwrap(), {
+        let mut r = restrictions_for(binding.primary_key.clone());
+        r.setup_cache_bindings = vec![binding];
+        r
+    })
+    .unwrap();
+    assert!(
+        additional_property(&f, &compiled, &format!("AG !({FAILED} & object_0_armed)")),
+        "SC-2: python の post 保存前提が例外時にも残っている"
+    );
 }

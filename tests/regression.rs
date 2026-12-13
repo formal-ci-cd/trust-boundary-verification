@@ -12,6 +12,8 @@ use workflow_smv::{
 };
 #[path = "regression/artifact_collection_cases.rs"]
 mod artifact_collection_cases;
+#[path = "regression/artifact_unknown_directory_cases.rs"]
+mod artifact_unknown_directory_cases;
 #[path = "regression/cache_inventory_cases.rs"]
 mod cache_inventory_cases;
 #[path = "regression/cache_key_cases.rs"]
@@ -24,18 +26,24 @@ mod codex_inventory_probes;
 #[rustfmt::skip]
 #[path = "regression/codex_r1_probes.rs"]
 mod codex_r1_probes;
+#[path = "regression/ctl_initial_state_controls.rs"]
+mod ctl_initial_state_controls;
 #[path = "regression/fixed_path_shell_cases.rs"]
 mod fixed_path_shell_cases;
 #[path = "regression/input_matrix_cases.rs"]
 mod input_matrix_cases;
 #[path = "regression/literal_output_cases.rs"]
 mod literal_output_cases;
+#[path = "regression/post_hook_terminal_cases.rs"]
+mod post_hook_terminal_cases;
 #[path = "regression/restore_content_cases.rs"]
 mod restore_content_cases;
 #[path = "regression/restore_content_rci_probes.rs"]
 mod restore_content_rci_probes;
 #[path = "regression/setup_cache_cases.rs"]
 mod setup_cache_cases;
+#[path = "regression/setup_post_save_cases.rs"]
+mod setup_post_save_cases;
 #[path = "regression/setup_restore_failure_cases.rs"]
 mod setup_restore_failure_cases;
 #[path = "regression/upload_availability_cases.rs"]
@@ -3508,6 +3516,21 @@ mod saturation {
         // の disjunct のみ。追加分を落とすと byte 同一であることを diff で実測し、差分原本は
         // outputs/stage3-cache-path-sets-next-fix2/evidence/model-diff-cps3r/ に保存）。
         // map.json の digest は3ケースとも不変（未知 member 候補自体は前回から出ていた）。
+        // 2026-12-12（未知ファイル修正2・レビュー P1-2）: 診断 artifact-region-unexpressed の
+        // 「全 job に Download があるときだけ報告」ゲートを外した（保存可能性の観測に Download は
+        // 不要）。corpus（unity-builder.yml）は保存単独・未知領域に具体名候補の無い入力なので
+        // map.json へ当該診断1件（index 20）が加わり、digest を bdfbdec→51c6f6ae へ更新した。
+        // 新 map から当該診断1件だけを除去すると旧期待値 bdfbdec が byte 同一で再現されること
+        // （＝差分は診断追加のみ）と SMV digest が3ケースとも不変であることを実測済み。
+        // 原本は outputs/artifact-unknown-save-fix2-20261212T011911/evidence/saturation-map-diff/ に保存。
+        // 2026-12-12（fix5・Cache 未知 member の保存時結線）: Cache 未知 member の保存存在条件を
+        // 選択 IVAR 単体から `and(選択, 未知生成機会の実行)` へ結線した（第5版 D5 で生成元を
+        // if:false でスキップしても catch-all member が立ち、生成元のみをスキップする対照実験が
+        // 成立していなかった対策）。SMV の digest は Cache 未知 member を論理和に含む3ケースすべてで
+        // 変化した（a16 b69a93d→81988cee、a20 1e0e421→977fe9bb、unity 8085fb13→622d7448）。
+        // 差分が全ケースで `object_N_member_v_present_save_choice` の実行ゲート and 結線行のみ
+        // （save_choice を含まない差分行 0 行）と map.json digest 3ケース不変を fix4/fix5 バイナリ
+        // 実測で確認済み。原本は /Users/bob/stage3-fix5-run/fix5-model-diff/（a16.diff・unity.diff・a20.diff）。
         let corpus = PathBuf::from(
             "benchmarks/corpus/oss-unity-windows/.github/workflows/unity-builder.yml",
         );
@@ -3517,18 +3540,18 @@ mod saturation {
                     fixture_yaml("a16-w-pr.yml"),
                     fixture_yaml("a16-w-consume.yml"),
                 ],
-                "b69a93d86e394910a9a947f7bade698149b8a21b3d8b803e330d1bd520ad83d4",
+                "81988cee52e03e6b17ba99baa80536e2d7c6c9c7edbb5ea1703b961e2ace4fbc",
                 "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
             ),
             (
                 vec![fixture_yaml("a20-combined.yml")],
-                "1e0e421383c2b22edfa0bb9346949f69009eb02014091c526fc25a4604163d85",
+                "977fe9bbf8c45fe17a1d2b0366d4c851d63576621d8af1afd2fee04b8ea3acbd",
                 "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
             ),
             (
                 vec![corpus],
-                "8085fb13c3b5f51eb2afb8df46d6127f15a26a303a6584eccf24a6f4ea7489d2",
-                "bdfbdec7c7bf0222936758e46cd971397f025cd71d5d330fe69a00ce9cccd4f4",
+                "622d7448e9d8c723d7373d52a045fb959a63e770141e336f98ec85fed3b13641",
+                "51c6f6aeef877cfffc20023eae95085b52417b43f1cdda0bf06b30f9acb7e510",
             ),
         ];
         for (inputs, smv_digest, map_digest) in cases {
@@ -3956,8 +3979,7 @@ fn additional_property(f: &Fixture, compiled: &compiler::Compiled, expression: &
     f.put(&format!("{name}.smv.map.json"), &manifest.to_string());
     let log = f.root.join(format!("{name}.log"));
     let checked = verification::verify(&model, &log, 40).unwrap();
-    assert_eq!(checked.exit_code, Some(0));
-    assert_eq!(checked.initial_states_nonempty, Some(true));
+    // 失敗時も検査物・ログを残す（panic 後に fixture temp が消えると原因が追えない）。
     if let Ok(out) = std::env::var("SMV_TEST_OUTPUT") {
         let dest = PathBuf::from(out).join(f.root.file_name().unwrap());
         fs::create_dir_all(&dest).unwrap();
@@ -3969,6 +3991,8 @@ fn additional_property(f: &Fixture, compiled: &compiler::Compiled, expression: &
             fs::copy(path, dest.join(path.file_name().unwrap())).unwrap();
         }
     }
+    assert_eq!(checked.exit_code, Some(0));
+    assert_eq!(checked.initial_states_nonempty, Some(true));
     // NuSMVは式表記と検査順を変えるため，追加命題だけを検査して取り違えを防ぐ．
     assert_eq!(checked.properties.len(), 1);
     checked.properties[0].value

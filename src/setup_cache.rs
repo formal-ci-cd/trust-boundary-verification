@@ -43,6 +43,30 @@ fn restore_error_attribution(action: &str) -> Option<SetupRestoreError> {
     }
 }
 
+/// post **Cache API** 失敗の公式の帰属（固定SHA原本の file:line は `SetupSaveError` の doc）。
+/// TD-1 訂正: node / dotnet だけが外側 catch で setFailed。python は内側 catch、java は
+/// `ignoreError`、go は外側 catch が `core.warning` なので job を失敗させない。
+fn save_error_attribution(action: &str) -> Option<SetupSaveError> {
+    match action {
+        "actions/setup-node" | "actions/setup-dotnet" => Some(SetupSaveError::ApiSetFailed),
+        "actions/setup-python" | "actions/setup-go" | "actions/setup-java" => {
+            Some(SetupSaveError::ApiWarnContinue)
+        }
+        _ => None,
+    }
+}
+
+/// Cache API **以外** の post 例外を立てる Action（TD-1: API 例外と混ぜない）。
+/// node / dotnet / go は Cache API 例外と同じ catch に入るため、別の事象を立てない
+/// （`--setup-post-save-failure` の `ApiSetFailed` / `ApiWarnContinue` が帰属を表す）。
+fn post_other_error_attribution(action: &str) -> Option<SetupPostOtherError> {
+    match action {
+        "actions/setup-python" => Some(SetupPostOtherError::SetFailedBeforeSave),
+        "actions/setup-java" => Some(SetupPostOtherError::SetFailedIndependent),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Binding {
@@ -56,7 +80,37 @@ pub struct Binding {
     pub path: String,
     pub primary_key: String,
     pub version: Option<String>,
+    /// 公式の `repoHasYarnBerryManagedDependencies`（cache-restore.ts:50-52）の観測値。
+    /// restore_keys_condition を持つ manager（現状 yarn）でのみ意味を持つ。
+    /// 未観測（None）なら公式に存在しない接頭辞経路を作らないので restore-keys は空になる。
+    /// 未観測のときは map.json へ出さない（既存 binding の bytes を変えない）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub berry_managed: Option<bool>,
     pub evidence: String,
+    /// setup-java の wrapper / JDK cache の観測値（追加 Cache 用最小拡張）。
+    /// 公式のキーは runtime 値（wrapper properties hash・解決済み JDK digest）を含むため
+    /// 静的に導出不可能。値・出典・適用時点をここで明示し、未観測なら操作を作らない
+    /// （架空の既定値にしない）。id は契約 additional_caches / jdk_cache と照合する。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional: Vec<AdditionalBinding>,
+}
+
+/// 追加 Cache（wrapper / JDK）の binding 観測値。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AdditionalBinding {
+    /// "maven-wrapper" / "gradle-wrapper" / "jdk"（契約表と照合）。
+    pub id: String,
+    pub primary_key: String,
+    /// version 同値性ラベル（実 hash ではない）。
+    pub version: String,
+    /// 値の出典（実測 source の説明。runtime 導出不可の理由を含む）。
+    pub value_origin: String,
+    /// 適用時点（公式の呼び出し位置。restore/save のどちらで使われる値か）。
+    pub applies_at: String,
+    /// JDK cache は配置が runtime 決定のため観測値必須。wrapper は契約の静的 path を使う。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
 }
 
 /// `uses:` が本次のsetup Action群か．workflow hash を callee 原本へ束縛する判定も同じ表で揃える．
@@ -249,9 +303,38 @@ pub(crate) fn parse(
         ),
     );
     let with = &raw["with"];
+    let read_only = contract["read_only_input"]
+        .as_str()
+        .is_some_and(|key| boolean_input(&text(&with[key]), false) == Some(true));
     let manager = match resolve_manager(&contract, with) {
         Use::Disabled => {
             // Cache無効は観測値不足でも miss でもない．setup-cache-unresolved は出さない．
+            // ただし setup-java で `cache-jdk: true` の明示指定があれば JDK 単独の Cache
+            // 操作を作る（TD-2）。原本 util.ts:44-47 は入力が非空ならその boolean を使い、
+            // cleanup-java.ts:35 の早期 return は `!cache && !cacheJdk` のときだけ。
+            let jdk_input = jdk_input_state(&contract, with, false);
+            if jdk_input == Some(SetupJdkInput::ExplicitTrue) {
+                input.diagnostic(
+                    "setup-cache-jdk-only",
+                    source,
+                    &format!(
+                        "{name} の cache 入力は無効だが cache-jdk: true を明示したため JDK 単独の Cache 操作を作る（主 Cache 操作は作らない）。原本 util.ts:44-47 と cleanup-java.ts:35 の契約。binding.additional に jdk の観測値が必要"
+                    ),
+                );
+                return vec![
+                    Operation::SetupCache {
+                        action: name.into(),
+                        reference: reference.clone(),
+                        manager: JDK_ONLY_MANAGER.into(),
+                        workflow_sha256: hash.into(),
+                        read_only,
+                        jdk_input,
+                    },
+                    Operation::Opaque {
+                        script: format!("uses: {reference}"),
+                    },
+                ];
+            }
             return vec![Operation::Opaque {
                 script: format!("uses: {reference}"),
             }];
@@ -297,28 +380,24 @@ pub(crate) fn parse(
         }
         Use::Enabled(manager) => manager,
     };
-    // setup-java の wrapper / JDK 追加Cacheは本次未接続．同一step内の別Cache操作を押し込まない．
+    // setup-java の wrapper / JDK 追加Cache: binding.additional で観測値を供給した系統だけを
+    // 個別の Cache 操作として接続する（同一 step の主 Cache とは key・path・version 記号・
+    // 選択入力を共有しない）。供給しない系統は操作を作らず、この診断だけを残す。
+    let jdk_input = jdk_input_state(&contract, with, true);
     let additional = contract["managers"][&manager]["additional_caches"]
         .as_array()
         .map(|items| items.len())
         .unwrap_or(0)
-        + usize::from(
-            contract["jdk_cache_input"]
-                .as_str()
-                .is_some_and(|key| boolean_input(&text(&with[key]), true) == Some(true)),
-        );
+        + usize::from(jdk_enabled(jdk_input.as_ref()));
     if additional > 0 {
         input.diagnostic(
             "setup-cache-additional-unsupported",
             source,
             &format!(
-                "{name} {manager} の追加Cache（wrapper・JDK 等 {additional} 系統）は未接続．同一step中に key/path/version/選択/出力/post が別々のCache操作を，現行の step 単位 slot へは押し込まない"
+                "{name} {manager} の追加Cache（wrapper・JDK 等 {additional} 系統）に binding.additional の観測値が無い．キーの runtime 値を捏造しないため操作を作らない（供給する場合は id・primary_key・version・value_origin・applies_at を明示）"
             ),
         );
     }
-    let read_only = contract["read_only_input"]
-        .as_str()
-        .is_some_and(|key| boolean_input(&text(&with[key]), false) == Some(true));
     vec![
         Operation::SetupCache {
             action: name.into(),
@@ -326,12 +405,46 @@ pub(crate) fn parse(
             manager,
             workflow_sha256: hash.into(),
             read_only,
+            jdk_input,
         },
         Operation::Opaque {
             script: format!("uses: {reference}"),
         },
     ]
 }
+
+/// `cache-jdk` 入力状態（TD-2）。原本 `util.ts:44-47` `isJdkCacheEnabled`:
+/// 入力が非空ならその boolean（`getBooleanInput` は `true`/`false` 以外で throw）、
+/// 未指定なら `Boolean(cache)`。
+fn jdk_input_state(contract: &Value, with: &Value, cache_enabled: bool) -> Option<SetupJdkInput> {
+    let key = contract["jdk_cache_input"].as_str()?;
+    let declared = text(&with[key]);
+    let raw = official_trim(&declared);
+    if raw.is_empty() {
+        return Some(SetupJdkInput::DefaultedFromCache(cache_enabled));
+    }
+    match boolean_input(raw, false) {
+        Some(true) => Some(SetupJdkInput::ExplicitTrue),
+        Some(false) => Some(SetupJdkInput::ExplicitFalse),
+        // 公式は `getBooleanInput` が throw。cleanup-java.ts:34 は saveCaches の内側なので
+        // ignoreError（:64-73）で警告になり、JDK 側の保存は走らない＝無効扱い。
+        None => Some(SetupJdkInput::Invalid(raw.to_string())),
+    }
+}
+
+/// `cache-jdk` の解決値で JDK Cache 経路が有効か（`Invalid` は無効）。
+fn jdk_enabled(state: Option<&SetupJdkInput>) -> bool {
+    match state {
+        Some(SetupJdkInput::ExplicitTrue) => true,
+        Some(SetupJdkInput::ExplicitFalse) | Some(SetupJdkInput::Invalid(_)) => false,
+        Some(SetupJdkInput::DefaultedFromCache(value)) => *value,
+        None => false,
+    }
+}
+
+/// `cache` 入力なし＋`cache-jdk: true` の JDK 単独形を表す仮の manager 名（TD-2）。
+/// 契約表の manager 列には無く、`lower()` でだけ扱う。
+const JDK_ONLY_MANAGER: &str = "__jdk-only__";
 
 pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Result<(), String> {
     let mut addresses = BTreeSet::new();
@@ -355,6 +468,7 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                     manager,
                     workflow_sha256,
                     read_only,
+                    jdk_input,
                 } = operation
                 else {
                     lowered.push(operation);
@@ -383,26 +497,36 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                         "{source}: setup Cache観測値のYAMLまたはAction revisionが一致しません"
                     ));
                 }
-                let Some(spec) = contract["managers"].get(&manager) else {
-                    return Err(format!(
+                let jdk_only = manager == JDK_ONLY_MANAGER;
+                let spec = if jdk_only {
+                    &Value::Null
+                } else {
+                    contract["managers"].get(&manager).ok_or(format!(
                         "{source}: {action} の manager {manager} は固定版契約にありません"
-                    ));
+                    ))?
                 };
                 if input.jobs[j].steps[s].continue_on_error {
                     return Err(format!("{source}: setup Cacheの失敗後継続は契約外です"));
                 }
-                let os = &input.jobs[j].runner_os;
-                validate_key(&contract, spec, os, &binding.primary_key, &source)?;
-                let restore_keys = derive_restore_keys(&contract, spec, binding, &source)?;
-                if restrictions.runs.iter().any(|r| {
-                    (r.run == run || r.run == input.workflows[input.jobs[j].run].name)
-                        && r.runner_os.as_ref().is_some_and(|value| value != os)
-                }) {
-                    return Err(format!(
-                        "{source}: setup Cache主キーとrunner OS制約が矛盾しています"
-                    ));
-                }
-                let (path, cache_paths) = resolve_paths(&contract, spec, binding, &source)?;
+                let os = input.jobs[j].runner_os.clone();
+                let (path, cache_paths, restore_keys) = if jdk_only {
+                    // JDK 単独形は主 Cache 操作を作らないので、binding の primary_key・
+                    // 保存 path・restore-keys は使わない（追加操作側が観測値を持つ）。
+                    (String::new(), Vec::new(), Vec::new())
+                } else {
+                    validate_key(&contract, spec, &os, &binding.primary_key, &source)?;
+                    let restore_keys = derive_restore_keys(&contract, spec, binding, &source)?;
+                    if restrictions.runs.iter().any(|r| {
+                        (r.run == run || r.run == input.workflows[input.jobs[j].run].name)
+                            && r.runner_os.as_ref().is_some_and(|value| value != &os)
+                    }) {
+                        return Err(format!(
+                            "{source}: setup Cache主キーとrunner OS制約が矛盾しています"
+                        ));
+                    }
+                    let (path, cache_paths) = resolve_paths(&contract, spec, binding, &source)?;
+                    (path, cache_paths, restore_keys)
+                };
                 if binding
                     .version
                     .as_ref()
@@ -413,18 +537,30 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                         "{source}: setup Cacheのversion同値性と根拠が必要です"
                     ));
                 }
-                input.diagnostic(
-                    "setup-cache-binding",
-                    &source,
-                    &format!(
-                        "{action} {manager} Cache有効・サービス利用可能・明示観測値への条件付き接続．versionは実hashではなく同値性ラベル．保存path {}件・restore-keys {}本・cache-hitは{}・保存は{}．根拠: {}",
-                        if cache_paths.is_empty() { 1 } else { cache_paths.len() },
-                        restore_keys.len(),
-                        if spec["hit_on_any"] == true { "復元成否（prefix一致でも true）" } else { "主key完全一致のみ" },
-                        if read_only { "cache-read-only のため行わない" } else { "post で行う（完全一致時は抑止）" },
-                        binding.evidence
-                    ),
-                );
+                if jdk_only {
+                    input.diagnostic(
+                        "setup-cache-binding",
+                        &source,
+                        &format!(
+                            "{action} JDK 単独 Cache（cache 入力なし＋cache-jdk: true）．主 Cache 操作は作らず、binding.additional の jdk 観測値だけを操作にする．versionは実hashではなく同値性ラベル．保存は{}．原本 util.ts:44-47 / cleanup-java.ts:35．根拠: {}",
+                            if read_only { "cache-read-only のため行わない（cleanup-java.ts:39-42）" } else { "post の saveJdkCaches で行う（entry 別 catch: jdk-cache.ts:184-202）" },
+                            binding.evidence
+                        ),
+                    );
+                } else {
+                    input.diagnostic(
+                        "setup-cache-binding",
+                        &source,
+                        &format!(
+                            "{action} {manager} Cache有効・サービス利用可能・明示観測値への条件付き接続．versionは実hashではなく同値性ラベル．保存path {}件・restore-keys {}本・cache-hitは{}・保存は{}．根拠: {}",
+                            if cache_paths.is_empty() { 1 } else { cache_paths.len() },
+                            restore_keys.len(),
+                            if spec["hit_on_any"] == true { "復元成否（prefix一致でも true）" } else { "主key完全一致のみ" },
+                            if read_only { "cache-read-only のため行わない" } else { "post で行う（完全一致時は抑止）" },
+                            binding.evidence
+                        ),
+                    );
+                }
                 let restore_error = restrictions
                     .setup_restore_failure
                     .then(|| restore_error_attribution(&action))
@@ -445,22 +581,111 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                         ),
                     );
                 }
-                lowered.push(Operation::Cache {
-                    key: binding.primary_key.clone(),
-                    path,
-                    cache_paths,
-                    // setup の version は binding の同値性ラベルで決める．公式の hash 対象列
-                    // （contract の hash_patterns）は本次は比較に使わない（空＝未把握）．
-                    cache_version_paths: Vec::new(),
-                    restore_keys,
-                    save: !read_only,
-                    restore: true,
-                    lookup: false,
-                    fail_on_miss: false,
-                    version: binding.version.clone(),
-                    hit_on_any: spec["hit_on_any"] == true,
-                    restore_error,
-                });
+                let save_api_failure = restrictions
+                    .setup_post_save_failure
+                    .then(|| save_error_attribution(&action))
+                    .flatten();
+                if let Some(mode) = save_api_failure {
+                    input.diagnostic(
+                        "setup-post-save-failure",
+                        &source,
+                        &format!(
+                            "{action} の post **Cache API** 失敗事象を自由入力として立てる（--setup-post-save-failure）。意味: 保存試行は残り object（Cache entry）は作らない。公式の帰属（例外の最初の catch）: {}。既定 off では事象を立てない。このフラグは post 保存を行う系統（cache-read-only 以外）でのみ効果を持つ",
+                            match mode {
+                                SetupSaveError::ApiWarnContinue =>
+                                    "warning 継続・job 非失敗（python cache-save.ts:65-71 の内側 catch / java cleanup-java.ts:77 ignoreError / go :29-38 core.warning）",
+                                SetupSaveError::ApiSetFailed =>
+                                    "post run() の catch が setFailed（job 失敗: node :30-32 / dotnet :20-22）",
+                            }
+                        ),
+                    );
+                }
+                // Cache API **以外** の post 例外（TD-1: API 例外と混ぜない）。
+                let post_other_error = restrictions
+                    .setup_post_save_failure
+                    .then(|| post_other_error_attribution(&action))
+                    .flatten();
+                if let Some(mode) = post_other_error {
+                    input.diagnostic(
+                        "setup-post-other-failure",
+                        &source,
+                        &format!(
+                            "{action} の Cache API **以外** の post 例外を自由入力 setup_post_other_failure_j…s… で立てる（--setup-post-save-failure）。Cache 保存 API 例外とは別の入力なので同時に立たせられる。公式の帰属: {}",
+                            match mode {
+                                SetupPostOtherError::SetFailedBeforeSave =>
+                                    "state の JSON 解析等の例外 → 外側 catch が setFailed し保存試行に至らない（cache-save.ts:36 → run():20-23）",
+                                SetupPostOtherError::SetFailedIndependent =>
+                                    "GPG home 削除の例外 → setFailed は立つが保存は best-effort で続く（cleanup-java.ts:13-25 と :75-78）",
+                            }
+                        ),
+                    );
+                }
+                if !jdk_only {
+                    lowered.push(Operation::Cache {
+                        key: binding.primary_key.clone(),
+                        path,
+                        cache_paths,
+                        // setup の version は binding の同値性ラベルで決める．公式の hash 対象列
+                        // （contract の hash_patterns）は本次は比較に使わない（空＝未把握）．
+                        cache_version_paths: Vec::new(),
+                        restore_keys,
+                        save: !read_only,
+                        restore: true,
+                        lookup: false,
+                        fail_on_miss: false,
+                        version: binding.version.clone(),
+                        hit_on_any: spec["hit_on_any"] == true,
+                        restore_error,
+                        save_api_failure,
+                        post_other_error,
+                        internal: false,
+                        setup_binding: true,
+                    });
+                }
+                let jdk_id = contract["jdk_cache"]["id"]
+                    .as_str()
+                    .unwrap_or("jdk")
+                    .to_string();
+                for ab in &binding.additional {
+                    // TD-2: binding の供給だけでは YAML の無効化を覆わない。
+                    // `cache-jdk: false`（または未指定で cache 無効）なのに jdk の観測値が
+                    // 来た場合は操作を作らず、矛盾を診断に残す。
+                    if ab.id == jdk_id && !jdk_enabled(jdk_input.as_ref()) {
+                        input.diagnostic(
+                            "setup-cache-additional-contradiction",
+                            &source,
+                            &format!(
+                                "binding.additional に JDK Cache の観測値があるが、YAML の cache-jdk 指定は {:?} で無効。binding の供給で YAML の無効化は覆わないため JDK 操作を作らない（原本 util.ts:44-47）",
+                                jdk_input
+                            ),
+                        );
+                        continue;
+                    }
+                    lowered.push(additional_operation(
+                        &contract,
+                        &manager,
+                        ab,
+                        &os,
+                        &source,
+                        read_only,
+                        FailureModes {
+                            main_restore: restore_error,
+                            additional_save: restrictions
+                                .setup_post_save_failure
+                                .then_some(SetupSaveError::ApiWarnContinue),
+                            other: post_other_error,
+                        },
+                    )?);
+                }
+                if jdk_only
+                    && !lowered
+                        .iter()
+                        .any(|op| matches!(op, Operation::Cache { internal: true, .. }))
+                {
+                    return Err(format!(
+                        "{source}: cache-jdk: true の JDK 単独形では binding.additional の jdk 観測値が必要です（観測値なしでは架空の JDK key・path を作りません）"
+                    ));
+                }
             }
             input.jobs[j].steps[s].operations = lowered;
         }
@@ -469,6 +694,140 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
         return Err("setup Cache観測値に，対応する有効なstepがありません".into());
     }
     Ok(())
+}
+
+/// 追加 Cache 操作へ接続する失敗事象の役割別規則（TD-2）。`lower()` が YAML と
+/// `--setup-*-failure` から解決し、`additional_operation` は役割（jdk / wrapper）で選ぶ。
+#[derive(Debug, Clone, Copy)]
+struct FailureModes {
+    /// 主 Cache の restore 失敗帰属。wrapper は公式に主 Cache と同じ try にあるため流用する。
+    main_restore: Option<SetupRestoreError>,
+    /// 追加 Cache（wrapper / JDK）の post 保存 API 失敗。
+    /// 公式はいずれも警告側（java は `ignoreError`、JDK は entry 別 catch）。
+    additional_save: Option<SetupSaveError>,
+    /// Cache API 以外の post 例外（python state 解析 / java GPG home 削除）。
+    other: Option<SetupPostOtherError>,
+}
+
+/// 追加 Cache（wrapper / JDK）を個別の Cache 操作にする。キー書式の根拠（固定SHA原本）:
+/// - wrapper: `buildCacheKey` = `setup-java-{RUNNER_OS}-{process.arch}-{name}-{fileHash}`
+///   （setup-java cache.ts:179-182。fileHash は glob.hashFiles の結果で、additional が
+///   未使用のプロジェクトでは undefined になり操作自体が走らない——供給時は fileHash 由来の
+///   値が観測されていることを value_origin で明示する）
+/// - JDK: `setup-java-jdk-v1-{runnerOs}-{normalizedArchitecture}-{digest}`
+///   （jdk-cache.ts:207-217。digest は解決済み JDK に依存する runtime 値）
+///
+/// 公式の呼び出しは restore が Promise.all（cache.ts:233-234）、save は
+/// `saveCaches()` 経由で `cleanup-java.ts:77` の `ignoreError` の内側にある。
+/// TD-2 で操作別の規則を接続した:
+/// - 保存可否: `cache-read-only: true` は**全 Cache 保存**を止める（`cleanup-java.ts:39-42`）。
+///   主操作だけ `save: !read_only` で、追加操作は常に保存する形にしない。
+/// - wrapper: restore は `setup-java.ts:332` の try に届く（主 Cache と同じ main 失敗帰属）、
+///   save は `ignoreError` で警告継続。
+/// - JDK: restore は `jdk-cache.ts:44-47` で catch して警告（JDK 下载経路は残る）、
+///   save は `jdk-cache.ts:184-202` の entry 別 catch で警告。どちらも主 Cache とは
+///   **別の自由入力**になる（操作 index 付き IVAR は `compiler::transitions` 側）。
+#[allow(clippy::too_many_arguments)] // 契約表・manager・観測値・OS・出典・read-only・失敗規則は役割が別
+fn additional_operation(
+    contract: &Value,
+    manager: &str,
+    ab: &AdditionalBinding,
+    os: &str,
+    source: &str,
+    read_only: bool,
+    modes: FailureModes,
+) -> Result<Operation, String> {
+    if ab.value_origin.trim().is_empty() || ab.applies_at.trim().is_empty() {
+        return Err(format!(
+            "{source}: 追加Cache観測値に value_origin と applies_at が必要です"
+        ));
+    }
+    let jdk_id = contract["jdk_cache"]["id"]
+        .as_str()
+        .unwrap_or("jdk")
+        .to_string();
+    let listed: Vec<String> = contract["managers"][manager]["additional_caches"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|item| {
+            item.as_str()
+                .or_else(|| item.get("id").and_then(Value::as_str))
+                .map(str::to_string)
+        })
+        .collect();
+    let wrapper_path = contract["managers"][manager]["additional_paths"]
+        .get(&ab.id)
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let (path, key_check) = if ab.id == jdk_id {
+        if contract["jdk_cache_input"].is_null() {
+            return Err(format!("{source}: {manager} に JDK Cache 契約がありません"));
+        }
+        let path = ab.path.clone().ok_or(format!(
+            "{source}: JDK Cache の配置は runtime 決定のため path 観測値が必要です（架空の既定値にしません）"
+        ))?;
+        (path, ("setup-java-jdk-v1-".to_string(), format!("-{os}-")))
+    } else if let Some(path) = wrapper_path {
+        if !listed.iter().any(|id| id == &ab.id) {
+            return Err(format!(
+                "{source}: 追加Cache id {} は {manager} の契約にありません",
+                ab.id
+            ));
+        }
+        (path, (format!("setup-java-{os}-"), format!("-{}-", ab.id)))
+    } else {
+        return Err(format!(
+            "{source}: 追加Cache id {} は契約にありません",
+            ab.id
+        ));
+    };
+    let (prefix, middle) = key_check;
+    if !ab.primary_key.starts_with(&prefix) || !ab.primary_key.contains(&middle) {
+        return Err(format!(
+            "{source}: 追加Cacheのキーが公式書式（{prefix}…{middle}…）と違い、runtime 値の導出根拠を確かめられません"
+        ));
+    }
+    if ab.primary_key.rsplit('-').next().unwrap_or("").is_empty() {
+        return Err(format!(
+            "{source}: 追加Cacheのキーに hash・digest 成分がありません"
+        ));
+    }
+    if ab.version.trim().is_empty() {
+        return Err(format!(
+            "{source}: 追加Cacheのversion同値性ラベルが必要です"
+        ));
+    }
+    let resolved = crate::artifact_path::resolve(&path)
+        .ok_or(format!("{source}: 追加Cache pathが契約外です"))?;
+    // JDK の restore 失敗は `jdk-cache.ts:44-47` で catch して警告（下载経路は残る）ので
+    // 主 Cache の MainFail とは別規則。wrapper は主 Cache と同じ try（setup-java.ts:332）。
+    let restore_error = if ab.id == jdk_id {
+        modes.main_restore.map(|_| SetupRestoreError::WarnUnset)
+    } else {
+        modes.main_restore
+    };
+    let save_api_failure = modes.additional_save;
+    Ok(Operation::Cache {
+        hit_on_any: false,
+        key: ab.primary_key.clone(),
+        path: resolved.clone(),
+        cache_paths: Vec::new(),
+        cache_version_paths: Vec::new(),
+        restore_keys: Vec::new(),
+        // TD-2: read-only は追加 Cache にも及ぼす（cleanup-java.ts:39-42）。
+        save: !read_only,
+        restore: true,
+        lookup: false,
+        fail_on_miss: false,
+        version: Some(ab.version.clone()),
+        restore_error,
+        save_api_failure,
+        post_other_error: modes.other,
+        internal: true,
+        setup_binding: true,
+    })
 }
 
 /// 主キーを契約の形（prefix・architecture 位置・出現順の語・末尾64桁hash）で検証する．
@@ -531,8 +890,13 @@ fn validate_key(
 }
 
 /// 公式が restoreCache へ渡す restore-keys を，主キーから導く．
-/// python は hash を除いた同一 prefix を渡し（pip-cache.ts:71），yarn berry は keyPrefix を渡す
-/// （cache-restore.ts:59）．どちらも「末尾の64桁hashを除いた文字列」で一致する．
+/// 公式の取得用接頭辞は「主キーから `-{hash}` を除いた文字列」で，python は hash を除いた
+/// 同一 prefix を渡し（pip-cache.ts:71），yarn berry は keyPrefix を渡す（cache-restore.ts:43-45,59）．
+/// 64桁hashだけで切ると末尾ハイフン残り，公式の接頭辞（`...-pip`，`node-cache-Linux-x64-yarn`）
+/// と一致しなくなる（レビュー SC-1: 公式接頭辞のみの在庫が見逃しになる）．
+/// pipenv/poetry は公式が restoreKey=undefined（pipenv-cache.ts:38，poetry-cache.ts:52）なので
+/// 契約の restore_keys_allowed=false で受け入れない．yarn は berry 管理依存のときだけ接頭辞を
+/// 取得する（cache-restore.ts:50-61）ので，restore_keys_condition と binding の観測値で制御する．
 /// 契約が restore-keys を渡さない manager で受け入れたら，公式に存在しない取得経路を作るため拒否する．
 fn derive_restore_keys(
     contract: &Value,
@@ -544,14 +908,31 @@ fn derive_restore_keys(
     if spec["restore_keys_allowed"] != true {
         return Ok(Vec::new());
     }
+    if let Some(condition) = spec["restore_keys_condition"].as_str() {
+        match condition {
+            "yarn-berry-managed" if binding.berry_managed == Some(true) => {}
+            "yarn-berry-managed" => return Ok(Vec::new()),
+            other => {
+                return Err(format!(
+                    "{source}: setup Cacheのrestore_keys_condition {other} は未対応です"
+                ));
+            }
+        }
+    }
+    if spec["hash_hex64"] != true {
+        return Err(format!(
+            "{source}: setup Cacheのrestore-keys導出は hash_hex64 契約のみ未検証です"
+        ));
+    }
     let key = &binding.primary_key;
-    let hash_len = usize::from(spec["hash_hex64"] == true) * 64;
-    if key.len() <= hash_len {
+    // `-{64桁hash}` の65文字を除いたのが公式の接頭辞（上記根拠）．
+    const STRIP: usize = 65;
+    if key.len() <= STRIP {
         return Err(format!(
             "{source}: setup Cacheのrestore-keys導元に主キーが足りません"
         ));
     }
-    Ok(vec![key[..key.len() - hash_len].to_string()])
+    Ok(vec![key[..key.len() - STRIP].to_string()])
 }
 
 /// 保存 path 列を作る．公式から静的に決まる manager（setup-java・setup-python の pipenv）は契約表，

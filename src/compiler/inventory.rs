@@ -418,6 +418,7 @@ impl Compiler {
                     presence,
                     origin,
                     source_file: None,
+                    ws_file: None,
                     initial: true,
                     contents: member.contents.clone(),
                 });

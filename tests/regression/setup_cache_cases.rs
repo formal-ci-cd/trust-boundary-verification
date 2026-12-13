@@ -21,6 +21,8 @@ fn binding(path: &Path, run: &str, job: &str, step: usize, key: String) -> Bindi
         path: "/workspace/cache".into(),
         primary_key: key,
         version: Some("fixture-version".into()),
+        berry_managed: None,
+        additional: Vec::new(),
         evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
     }
 }
@@ -469,6 +471,8 @@ fn new_setup_action_contracts_dispatch_per_action() {
             path: "/runner-home/cache".into(),
             primary_key: primary.clone(),
             version: Some("fixture-version".into()),
+            berry_managed: None,
+            additional: Vec::new(),
             evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
         };
         let compiled = compiler::compile(
@@ -537,11 +541,12 @@ fn new_setup_action_contracts_dispatch_per_action() {
                 assert_eq!(key, primary);
                 assert_eq!(compiled.manifest.objects.len(), 1, "{reference}");
                 match expected.as_str() {
-                    // python: 公式は restore-keys を渡す／cache-hit は主key完全一致のみ true。
+                    // python: 公式は restore-keys を渡す（pip-cache.ts:71＝主キーから `-{hash}` を
+                    // 除いた接頭辞、末尾ハイフなし）／cache-hit は主key完全一致のみ true。
                     "python" => {
                         assert_eq!(
                             restore_keys,
-                            vec![primary[..primary.len() - 64].to_string()]
+                            vec![primary[..primary.len() - 65].to_string()]
                         );
                         assert!(!hit_on_any);
                         assert_eq!(path, "/runner-home/cache");
@@ -621,6 +626,8 @@ fn new_setup_action_bindings_refuse_officially_absent_paths() {
                 path: "/runner-home/cache".into(),
                 primary_key: primary,
                 version: Some("fixture-version".into()),
+                berry_managed: None,
+                additional: Vec::new(),
                 evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
             }],
             ..Default::default()
@@ -648,6 +655,8 @@ fn new_setup_action_bindings_refuse_officially_absent_paths() {
                 path: "/runner-home/cache".into(),
                 primary_key: format!("setup-java-Linux-x64-maven-{}", "b".repeat(64)),
                 version: Some("fixture-version".into()),
+                berry_managed: None,
+                additional: Vec::new(),
                 evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
             }],
             ..Default::default()
@@ -663,4 +672,162 @@ fn new_setup_action_bindings_refuse_officially_absent_paths() {
             .any(|d| d.code == "setup-cache-additional-unsupported")
     );
     assert_eq!(compiled.manifest.objects.len(), 1);
+}
+
+/// 審査 SC-1 の恒久対（修正前に失敗し、修正後に成功する）。
+/// 1) 公式 Poetry 主キー `...-poetry-v2-<64hex>`（隣接1区切り、poetry-cache.ts:51）を受理する。
+/// 2) pipenv/poetry は公式 restoreKey=undefined（pipenv-cache.ts:38, poetry-cache.ts:52）なので
+///    restore-keys を導出しない（過剰復元経路を作らない）。
+/// 3) pip の公式接頭辞は末尾ハイフなし `...-pip`（pip-cache.ts:71）。公式接頭辞のみの在庫
+///    `...-pipOTHER` が候補になる（見逃しない）。
+#[test]
+fn sc1_official_poetry_key_and_manager_restore_prefixes() {
+    let hex = "a".repeat(64);
+    let compile_python = |manager: &str, primary: String| {
+        let f = Fixture::new();
+        let source = f.put(
+            "python.yml",
+            &format!(
+                "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n        with:\n          python-version: '3.12.0'\n          cache: {manager}\n      - run: echo after\n"
+            ),
+        );
+        let binding = Binding {
+            run: "run0".into(),
+            job: "test".into(),
+            source: format!("{}:jobs.test.steps[0]", source.display()),
+            workflow_sha256: format!("{:x}", Sha256::digest(fs::read(&source).unwrap())),
+            action_revision: "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0".into(),
+            path: "/runner-home/cache".into(),
+            primary_key: primary,
+            version: Some("fixture-version".into()),
+            berry_managed: None,
+            additional: Vec::new(),
+            evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
+        };
+        compiler::compile(
+            parser::parse_workflows(&[source]).unwrap(),
+            Restrictions {
+                setup_cache_bindings: vec![binding],
+                ..Default::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("SC-1: {manager} の公式キーが拒否された: {e}"))
+    };
+    let restore_keys_of = |compiled: &compiler::Compiled| -> Vec<String> {
+        compiled
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .flat_map(|s| s.operations.iter())
+            .find_map(|op| match op {
+                workflow_smv::ir::Operation::Cache { restore_keys, .. } => {
+                    Some(restore_keys.clone())
+                }
+                _ => None,
+            })
+            .expect("Cache操作が無い")
+    };
+
+    // 1) Poetry: 公式の隣接形 `-poetry-v2-` を受理し、restore-keys は無い（undefined）。
+    let poetry_key = format!("setup-python-Linux-x64-python-3.12.0-poetry-v2-{hex}");
+    let compiled = compile_python("poetry", poetry_key);
+    assert!(
+        restore_keys_of(&compiled).is_empty(),
+        "SC-1: poetry は restoreKey=undefined なのに接頭辞がある"
+    );
+
+    // 2) pipenv: 同上（修正前は `...-pipenv-` 接頭辞を導出して過剰復元経路があった）。
+    let pipenv_key = format!("setup-python-Linux-x64-python-3.12.0-pipenv-{hex}");
+    let compiled = compile_python("pipenv", pipenv_key);
+    assert!(
+        restore_keys_of(&compiled).is_empty(),
+        "SC-1: pipenv は restoreKey=undefined なのに接頭辞がある"
+    );
+
+    // 3) pip: 接頭辞は末尾ハイフなしの公式形そのもの。
+    let pip_primary = format!("setup-python-Linux-x64-python-3.12.0-pip-{hex}");
+    let compiled = compile_python("pip", pip_primary.clone());
+    let restore = restore_keys_of(&compiled);
+    assert_eq!(
+        restore,
+        vec![pip_primary[..pip_primary.len() - 65].to_string()],
+        "SC-1: pip の公式接頭辞（末尾ハイフなし）と違う"
+    );
+    // 公式接頭辞だけ一致する在庫（`...-pipOTHER`）が候補になる。修正前は `...-pip-`
+    // で照合して `...-pipOTHER` を見逃していた。
+    assert_eq!(
+        workflow_smv::cache::key_rank(
+            "setup-python-Linux-x64-python-3.12.0-pipOTHER",
+            &pip_primary,
+            &restore
+        ),
+        Some(3),
+        "SC-1: 公式接頭辞のみの在庫が候補にならない"
+    );
+}
+
+/// 審査 SC-1: yarn は berry 管理依存のときだけ接頭辞を取得する（cache-restore.ts:50-61）。
+/// 契約の restore_keys_condition と binding の berry_managed 観測で表現する。
+/// 未観測・false なら公式に存在しない経路を作らず、true のときだけ keyPrefix（末尾ハイフなし）。
+#[test]
+fn sc1_yarn_restore_prefix_requires_berry_condition() {
+    let compile_yarn = |berry: Option<bool>| {
+        let f = Fixture::new();
+        let source = f.put(
+            "yarn.yml",
+            "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-node@v7\n        with:\n          cache: yarn\n      - run: echo after\n",
+        );
+        let binding = Binding {
+            run: "run0".into(),
+            job: "test".into(),
+            source: format!("{}:jobs.test.steps[0]", source.display()),
+            workflow_sha256: format!("{:x}", Sha256::digest(fs::read(&source).unwrap())),
+            action_revision: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce".into(),
+            path: "/runner-home/cache".into(),
+            primary_key: format!("node-cache-Linux-x64-yarn-{}", "d".repeat(64)),
+            version: Some("fixture-version".into()),
+            berry_managed: berry,
+            evidence: "合成対照の明示仮定．実repositoryの観測ではない".into(),
+            additional: Vec::new(),
+        };
+        compiler::compile(
+            parser::parse_workflows(&[source]).unwrap(),
+            Restrictions {
+                setup_cache_bindings: vec![binding],
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    };
+    let restore_keys_of = |compiled: &compiler::Compiled| -> Vec<String> {
+        compiled
+            .manifest
+            .ir
+            .jobs
+            .iter()
+            .flat_map(|j| j.steps.iter())
+            .flat_map(|s| s.operations.iter())
+            .find_map(|op| match op {
+                workflow_smv::ir::Operation::Cache { restore_keys, .. } => {
+                    Some(restore_keys.clone())
+                }
+                _ => None,
+            })
+            .expect("Cache操作が無い")
+    };
+    for berry in [None, Some(false)] {
+        let compiled = compile_yarn(berry);
+        assert!(
+            restore_keys_of(&compiled).is_empty(),
+            "SC-1: berry 条件不成立（{berry:?}）なのに接頭辞がある"
+        );
+    }
+    let compiled = compile_yarn(Some(true));
+    assert_eq!(
+        restore_keys_of(&compiled),
+        vec!["node-cache-Linux-x64-yarn".to_string()],
+        "SC-1: yarn berry の keyPrefix（末尾ハイフなし）と違う"
+    );
 }

@@ -13,7 +13,19 @@ class OfficialScopeTests(unittest.TestCase):
         self.document = json.loads((ROOT / 'docs/official-feature-review.json').read_text())
 
     def test_catalog_is_consistent(self):
-        self.assertEqual(validate(self.document, ROOT)['primary_inputs'], 294)
+        summary = validate(self.document, ROOT)
+        self.assertEqual(summary['primary_inputs'], 294)
+        self.assertEqual(summary['registered_references'], 60)
+
+    def test_wrong_primary_or_compatibility_revision_is_rejected(self):
+        merge = next(a for a in self.document['action_metadata'] if a['action'] == 'actions/upload-artifact/merge')
+        for entry in (merge, self.document['compatibility_profiles'][0]):
+            with self.subTest(action=entry['action']):
+                original = entry['revision']
+                entry['revision'] = '0' * 40
+                with self.assertRaisesRegex(ValueError, '登録済みの参照'):
+                    validate(self.document, ROOT)
+                entry['revision'] = original
 
     def test_input_without_effect_is_rejected(self):
         action = self.document['action_metadata'][0]

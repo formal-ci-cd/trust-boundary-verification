@@ -59,10 +59,16 @@ def validate(document, root):
     for path in ['assets/action-references.json', 'assets/setup-node-references.json']:
         for alias, entry in json.loads((root / path).read_text())['references'].items():
             registered[alias] = (alias.split('@')[0], entry['revision'])
-    require(registered == aliases, '基準版に登録された参照が仕様表から消えています')
+    # 互換版の集計後に登録されたmergeは，主対象の固定版で照合する．
+    merge = 'actions/upload-artifact/merge'
+    primary = [a for a in document['action_metadata'] if a['action'] == merge]
+    require(len(primary) == 1, 'mergeの主対象が一意に決まりません')
+    revision, tag = primary[0]['revision'], primary[0]['tag']
+    added = {f'{merge}@{ref}': (merge, revision) for ref in (revision, tag, tag.split('.')[0])}
+    require(registered == aliases | added, '登録済みの参照と仕様表のAction・版が一致しません')
     require(len(document['scope_decisions']) == 5, '対象範囲の決定が欠けています')
     return {'primary_declarations': len(pairs), 'primary_inputs': input_count,
-            'compatibility_profiles': len(document['compatibility_profiles']), 'registered_references': len(aliases)}
+            'compatibility_profiles': len(document['compatibility_profiles']), 'registered_references': len(registered)}
 
 
 def main():

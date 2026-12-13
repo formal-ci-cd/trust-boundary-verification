@@ -85,6 +85,32 @@ YAMLの異なる8対でも両ツールの警告の種類と件数は左右で同
 3. **旧208比較と旧未決46行**．[比較ID対応表](../experiments/stage4/results/crosswalk.csv)は105リポジトリの208比較です．段階③の修正前後で140模型にバイト差がありました．旧試行48行中46行の時間超過は34比較IDに対応．そのうち固定20件に10 ID，小規模追加分に1 ID，今回の両集合の外に23 IDです．旧試行の結果は置換していません．
 4. **計算限界**．段階③の保存ログを再採点しました．比較台帳の旧版と最終版で，固定20件の180秒列では両側決着4件・56式一致，未決16件．別の480秒列で2件中1件が決着し旧版から2式反転，1件は未決．小規模追加46件は36件決着，496式一致・8式反転．比較台帳の旧版，論文参照版，修正直前版は区別します．下の200件評価とも合算しません．
 
+## 旧実験で確認できた比較上の強み
+
+**固定したA1〜A4では，提案側が模擬公開地点への到達と遮断を区別し，保存されたCodeQLとzizmorの警告では同じ区別が付きませんでした．** これは検査した構成・版・命題で得られた説明上の優位性です．以下はGit履歴 `dfdde91` にある旧モデルの評価で，段階④の16入力や草稿の19構成とは別の実験です．
+
+### A1〜A4　同一の成果物を取得した後に何が起きたか
+
+[旧モデルの結果](https://github.com/formal-ci-cd/trust-boundary-verification/blob/dfdde9141d773a2ac46c37ef0294678337f22cfe/results/core-artifact-subset/analysis.json)では，A1で未信頼の成果物の保存・復元・利用から模擬公開地点までの条件付き反例がありました．A2は完全性確認，A3は取得後の非利用，A4は対象権限なしという条件で，その地点への反例がありませんでした．A3では対象権限もなく，非利用だけの単独効果とは言えません．
+
+[GitHub Actionsの実験記録](https://github.com/formal-ci-cd/trust-boundary-verification/blob/dfdde9141d773a2ac46c37ef0294678337f22cfe/results/github-actions-artifact-runtime-2026-08-22.md)では，A1とA2が同じArtifact ID `9476722196` を取得しました．A1では模擬公開の印が真，A2では信頼済みの期待値とダイジェストが一致せず停止し，印は偽でした．実際の公開権限や秘密情報は使っていません．
+
+[A1〜A5の比較記録](https://github.com/formal-ci-cd/trust-boundary-verification/blob/dfdde9141d773a2ac46c37ef0294678337f22cfe/results/core-artifact-tool-baselines/property-level-comparison.json)の7ファイルのSHAを同コミットに照合し，圧縮済みSARIFも確認しました．CodeQL 2.27.1・Actions 0.6.36の既定とsecurity-and-qualityはともに結果0件．zizmor 1.30.1は5つの取得側で同じ `dangerous-triggers` を報告し，ほか2件はA5生成側の別の警告でした．この模擬操作を両ツールが検出対象とする前提は置けません．脆弱性の見落とし件数や静的解析一般の限界には換算しません．
+
+### TanStack Router　旧モデルの条件付き反例とRust版の未決
+
+[固定入力](../experiments/public-cases/tanstack/manifest.json)は侵害前 `b1c061a` と初期対策後 `5d92d5a` です．各版の2つのYAMLは旧実験時と現在の保存物でバイト一致しました．
+
+|検査したもの|侵害前|初期対策後|
+|---|---|---|
+|[当時利用可能なCodeQL既定とzizmorの記録](https://github.com/formal-ci-cd/trust-boundary-verification/blob/dfdde9141d773a2ac46c37ef0294678337f22cfe/results/tanstack-cache-chain/property-level-comparison.json)|それぞれ対象の入口に警告あり|それぞれ対象の入口警告なし|
+|[旧モデルで公開側2実行を検査](https://github.com/formal-ci-cd/trust-boundary-verification/blob/dfdde9141d773a2ac46c37ef0294678337f22cfe/results/tanstack-cache-chain/two-consumers/analysis-native.json)|未信頼のCache内容をOIDC権限付きジョブが実行する条件付き反例あり．到達状態5,968|対象モデル内で当該反例なし．到達状態5,760|
+|11月26日のRust版の保存記録|保存候補0，35秒で未決|保存候補0，35秒で未決|
+
+旧モデルのNuSMVと独立探索の結論は両版で一致しました．ほかの成功条件を固定した侵害前モデルでは，保存が両復元より先なら両方，復元の間なら後の実行だけ，両復元より後ならどちらにも届きませんでした．実効キーの一致・復元時の同一内容・実行の成否は仮定です．静的解析でも入口の差は出ています．追加で示したのは，保存から別実行の権限付きジョブまでをつないだ条件と，順序による到達先の変化です．
+
+草稿§5の記述は後者のRust版の未決と整合します．手元の `outputs/rust/tanstack-meeting.pr8OmB/` では両版とも `NoModeledSharedObject` とタイムアウトが残り，照会回答は0件です．現行版で同じ判定を再現したとは言えません．
+
 ## 執筆に進む前の判断
 
 現時点で最も根拠のある主張は，**指定した前提の下で，どの共有物が選択され，どの処理で由来が失われ，どの権限で読まれたかを，実行順に沿って検査できる**ことです．供給元の一意性を確認できる例に限定します．

@@ -314,6 +314,63 @@ fn unverifiable_action_expression(step: &Value) -> Option<(String, &'static str)
     None
 }
 
+/// 直前の単一の GITHUB_ENV 代入を，保存・復元の path に限って畳み込む．
+/// 両 step が既定の成功条件で隣接するとき，後者の実行には前者の実行成功が必要．
+/// step 自体の実行条件，実際の env 更新，保存・復元の成否は遷移側に残す．
+fn adjacent_env_path<'a>(raw: &Value, prior: &'a [Step]) -> Option<&'a str> {
+    let action = raw["uses"].as_str()?.split_once('@')?.0;
+    if !matches!(
+        action,
+        "actions/upload-artifact"
+            | "actions/download-artifact"
+            | "actions/cache/save"
+            | "actions/cache/restore"
+    ) || !raw["if"].is_null()
+    {
+        return None;
+    }
+    let key = raw["with"]["path"]
+        .as_str()?
+        .trim()
+        .strip_prefix("${{")?
+        .strip_suffix("}}")?
+        .trim()
+        .strip_prefix("env.")?;
+    if raw["env"].get(key).is_some()
+        || key.starts_with("GITHUB_")
+        || key.starts_with("RUNNER_")
+        || matches!(key, "NODE_OPTIONS" | "CI")
+    {
+        return None;
+    }
+    let previous = prior.last()?;
+    if !previous.condition.is_empty() || previous.continue_on_error {
+        return None;
+    }
+    let [Operation::Program { program }] = previous.operations.as_slice() else {
+        return None;
+    };
+    let [
+        structured::Instruction::Environment {
+            key: assigned,
+            value,
+        },
+    ] = program.instructions.as_slice()
+    else {
+        return None;
+    };
+    let (structured::Value::Literal(path) | structured::Value::Template(path)) = value;
+    // 展開・glob・複数行・上位への移動を含まない単純な相対パスだけを認める．
+    (assigned == key
+        && path.split('/').all(|part| {
+            !matches!(part, "" | "." | "..")
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        }))
+    .then_some(path)
+}
+
 // 実行Shellの契約・selector展開・step解決・閉じた IDs 参照の対照・展開前原文の式検査を
 // 呼出し箇所で明示するため、引数は束ねない（`#[allow]` の根拠はこの方針）。
 #[allow(clippy::too_many_arguments)]
@@ -1728,6 +1785,11 @@ pub fn parse_workflows_with_actions(
                     .map(|(k, v)| (format!("env.{k}"), v.clone()))
                     .collect();
                 let mut step = expansion::value(raw_step, &bindings);
+                if let Some(path) = adjacent_env_path(raw_step, &steps)
+                    && step["with"]["path"] == raw_step["with"]["path"]
+                {
+                    step["with"]["path"] = Value::String(path.into());
+                }
                 // ifのenv/outputは実行時の状態を参照するため，静的envで先に置換しない．
                 if !raw_step["if"].is_null() {
                     step["if"] = raw_step["if"].clone();

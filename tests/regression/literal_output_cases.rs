@@ -333,3 +333,106 @@ fn constant_input_folding_requires_a_scalar_producer_and_success_dependency() {
         );
     }
 }
+fn environment_path_model(
+    write: &str,
+    flags: &str,
+    action: &str,
+    overrides: &str,
+) -> compiler::Compiled {
+    let f = Fixture::new();
+    let y = format!(
+        r#"on: push
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "sample" > trace.txt
+      - run: {write}
+{flags}      - uses: actions/{action}@v4
+{overrides}        with:
+          path: ${{{{ env.ITEM }}}}
+          {selector}
+"#,
+        selector = if action.starts_with("cache") {
+            "key: pack"
+        } else {
+            "name: pack"
+        }
+    );
+    let p = f.put("path.yml", &y);
+    compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn adjacent_environment_path_is_resolved_for_artifacts_and_cache() {
+    for action in [
+        "upload-artifact",
+        "cache/save",
+        "download-artifact",
+        "cache/restore",
+    ] {
+        let model =
+            environment_path_model(r#"echo "ITEM=trace.txt" >> "$GITHUB_ENV""#, "", action, "");
+        assert!(
+            !model
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "workspace-path"),
+            "{action}"
+        );
+        let op = &model.manifest.ir.jobs[0].steps[2].operations[0];
+        match op {
+            workflow_smv::ir::Operation::Upload { paths, .. } => {
+                assert_eq!(paths, &["/workspace/trace.txt"])
+            }
+            workflow_smv::ir::Operation::Download { path, .. }
+            | workflow_smv::ir::Operation::Cache { path, .. } => {
+                assert_eq!(path, "/workspace/trace.txt")
+            }
+            _ => panic!("{action}: {op:?}"),
+        }
+    }
+}
+
+#[test]
+fn uncertain_environment_paths_are_not_promoted_to_literals() {
+    let literal = r#"echo "ITEM=trace.txt" >> "$GITHUB_ENV""#;
+    for (write, flags, overrides) in [
+        (literal, "        if: false\n", ""),
+        (literal, "        continue-on-error: true\n", ""),
+        (literal, "", "        if: always()\n"),
+        (literal, "      - run: echo gap\n", ""),
+        (
+            r#"echo "ITEM=$NAME" >> "$GITHUB_ENV""#,
+            "        env:\n          NAME: trace.txt\n",
+            "",
+        ),
+        (r#"echo "ITEM=../trace.txt" >> "$GITHUB_ENV""#, "", ""),
+        (r#"echo "ITEM=trace.txt" >> "$GITHUB_OUTPUT""#, "", ""),
+    ] {
+        let model = environment_path_model(write, flags, "upload-artifact", overrides);
+        assert!(
+            model
+                .manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "workspace-path"),
+            "{write} {flags} {overrides}"
+        );
+        assert!(model.manifest.objects.is_empty());
+    }
+    let model = environment_path_model(
+        literal,
+        "",
+        "upload-artifact",
+        "        env:\n          ITEM: override.txt\n",
+    );
+    assert_eq!(model.manifest.objects[0].path, "/workspace/override.txt");
+}

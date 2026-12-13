@@ -1,0 +1,17 @@
+name: Recall
+on: push
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: test-aaa
+          restore-keys: test-
+          path: library
+          version: match
+          lookup-only: false
+      - run: echo "witness" > library/a
+      - run: cat library/a

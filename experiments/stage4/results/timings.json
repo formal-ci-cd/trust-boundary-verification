@@ -1,0 +1,98 @@
+{
+  "artifact-absent": {
+    "compile": 385,
+    "verify": 273,
+    "zizmor": 147,
+    "codeql": 9885
+  },
+  "artifact-local-same": {
+    "compile": 33,
+    "verify": 398,
+    "zizmor": 144,
+    "codeql": 9860
+  },
+  "artifact-positive": {
+    "compile": 32,
+    "verify": 451,
+    "zizmor": 146,
+    "codeql": 9997
+  },
+  "artifact-read-first": {
+    "compile": 32,
+    "verify": 454,
+    "zizmor": 147,
+    "codeql": 9378
+  },
+  "artifact-read-last": {
+    "compile": 34,
+    "verify": 403,
+    "zizmor": 149,
+    "codeql": 9310
+  },
+  "artifact-readonly": {
+    "compile": 32,
+    "verify": 435,
+    "zizmor": 145,
+    "codeql": 9592
+  },
+  "cache-exact": {
+    "compile": 25,
+    "verify": 309,
+    "zizmor": 145,
+    "codeql": 9579
+  },
+  "cache-local-same": {
+    "compile": 23,
+    "verify": 234,
+    "zizmor": 146,
+    "codeql": 9179
+  },
+  "cache-lookup": {
+    "compile": 24,
+    "verify": 152,
+    "zizmor": 150,
+    "codeql": 9586
+  },
+  "cache-prefix": {
+    "compile": 24,
+    "verify": 270,
+    "zizmor": null,
+    "codeql": null
+  },
+  "cache-read-first": {
+    "compile": 26,
+    "verify": 237,
+    "zizmor": 147,
+    "codeql": 10042
+  },
+  "cache-read-last": {
+    "compile": 24,
+    "verify": 235,
+    "zizmor": 150,
+    "codeql": 9555
+  },
+  "cache-readonly": {
+    "compile": 24,
+    "verify": 285,
+    "zizmor": 145,
+    "codeql": 11123
+  },
+  "cache-trusted": {
+    "compile": 24,
+    "verify": 302,
+    "zizmor": null,
+    "codeql": null
+  },
+  "cache-wrong-scope": {
+    "compile": 24,
+    "verify": 282,
+    "zizmor": null,
+    "codeql": null
+  },
+  "cache-wrong-version": {
+    "compile": 24,
+    "verify": 284,
+    "zizmor": null,
+    "codeql": null
+  }
+}

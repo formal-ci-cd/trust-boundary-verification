@@ -1,0 +1,24 @@
+{
+  "repository_default_write": false,
+  "repository_visibility": "public",
+  "operation_outcome": true,
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "base_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "fork": true,
+      "head_branch": "branch",
+      "activity": "opened"
+    },
+    {
+      "run": "run1",
+      "event": "workflow_run",
+      "base_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true
+    }
+  ]
+}

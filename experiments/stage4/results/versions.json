@@ -1,0 +1,36 @@
+{
+  "source": "5fb08d765ff350b9099d10e3f6daf0bc88f8bfcf",
+  "source_manifest": "053444873eaf05c698acbd69c984bc9db9757b7a0b9849213050f8b61955b737",
+  "paper": "713305e512c1c6a47008100519670ac091abf4b3",
+  "paper_tex": "dd79c7b99d2ca58724ea974ede1871c221264c0f6ad878d4dede58fa2cacfdbb",
+  "paper_executable": "6aee5ab54486a535a0ff851219d4d40b230e827c3c415ed15b1f3d4861f859c1",
+  "common_v4": {
+    "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+    "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177"
+  },
+  "tools": {
+    "compiler": "052cb5114740a0c1d61d7583126de401bba8f41098b51e39de4cebbd6e042645",
+    "nusmv": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+    "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+  },
+  "codeql_jar": "91dac2736df6ba70e11115fa5cc83042a6aac5131a2aabfc5964ca1349759824",
+  "codeql_release": "2.27.6",
+  "actions_queries": "0.6.41",
+  "zizmor_release": "1.33.1",
+  "nusmv_release": "2.7.0",
+  "stage4_plan": "92338297ab93ee3bd30cf0ccc45315546160be7500fb15d6a3212c7a5b77952e",
+  "inputs": "b73cd45e22ea6e66a087cbf8c723d07f2dfc21f7f3f4d8d07cfcada9b51dfe89",
+  "stage3": {
+    "population.json": "4d4c3125956a7015ff0914ad2c68e464d2075da66175da385c0df9309fe9ae11",
+    "supplement-results.json": "fcc0b03f129982d9d94977c971a3d63867596969d8ea770b27156734b9bfeee8",
+    "delta.json": "096fea136dbb3232b2d75e47f61010a99ba646b8382afb446f6e46c5b05b71b8",
+    "supplement.json": "d45ab4bf83844c5041739ddb9e6e25c19e7bd264c0c51e59461a2b3c5fee67b5",
+    "panel-results.json": "c70343f09e60073d361e2a4ed90d03e9d007671c85b7d75c98da681446c0eba8",
+    "time-extension.json": "7901a8a57b7efa8738fcfe5f2d57f8db4e5a093ecbf0af5377673983e099d26d",
+    "recompiled.json": "0c0ce3ca6698305a0eddb1a29ebaa13d6287e7fb6fbd7374dd2531f93591a268"
+  },
+  "docs_local": {
+    "stage3": "487a7bb25e4ac25c602a77a5e67e2c4a1afa2784c8b5b9355ec30ac6c0be6e9c",
+    "stage3_evidence": "cad173137882a85cbf8ce868bce9cd050949eae817bf848e4d0393e504f7eb9b"
+  }
+}

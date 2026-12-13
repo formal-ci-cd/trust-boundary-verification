@@ -1,0 +1,36 @@
+{
+  "repository_default_write": false,
+  "repository_visibility": "public",
+  "operation_outcome": true,
+  "runs": [
+    {
+      "run": "run0",
+      "event": "push",
+      "base_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true
+    }
+  ],
+  "cache_inventory_complete": true,
+  "cache_inventory": [
+    {
+      "id": "older",
+      "key": "test-aaa",
+      "scope": {
+        "branch": "main"
+      },
+      "version": "match",
+      "created_order": 4,
+      "path": "/workspace/pkg",
+      "untrusted": false,
+      "members": [
+        {
+          "relative_path": "a",
+          "contents": [
+            "witness\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

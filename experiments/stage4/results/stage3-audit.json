@@ -1,0 +1,389 @@
+{
+ "revision": "053444873eaf05c698acbd69c984bc9db9757b7a0b9849213050f8b61955b737",
+ "binary": "052cb5114740a0c1d61d7583126de401bba8f41098b51e39de4cebbd6e042645",
+ "probes": {
+  "controls": {
+   "n": 15,
+   "queries": 103,
+   "pre_diff": 9,
+   "post_diff": 0,
+   "changed_inputs": 3
+  },
+  "regression": {
+   "n": 20,
+   "queries": 118,
+   "pre_diff": 17,
+   "post_diff": 0,
+   "changed_inputs": 5
+  },
+  "region": {
+   "n": 100,
+   "queries": 600,
+   "pre_diff": 30,
+   "post_diff": 0,
+   "changed_inputs": 12
+  }
+ },
+ "traces": {
+  "artifact-positive": {
+   "file": "/workspace/inspect/entry.txt",
+   "placed": "7.6",
+   "read": "7.8",
+   "states": [
+    {
+     "state": "7.1",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "7.2",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "7.3",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "7.4",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "7.5",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s0",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "7.6",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s1",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "7.7",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s2",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "7.8",
+     "read": "TRUE",
+     "value": "v7769746e6573730a",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "TRUE",
+     "privileged": "TRUE",
+     "pc": "done",
+     "transfer": "TRUE"
+    }
+   ]
+  },
+  "cache-exact": {
+   "file": "/workspace/pkg/a",
+   "placed": "9.3",
+   "read": "9.5",
+   "states": [
+    {
+     "state": "9.1",
+     "hit": "v",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "9.2",
+     "hit": "v",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s0",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "9.3",
+     "hit": "v74727565",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s1",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "9.4",
+     "hit": "v74727565",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s2",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "9.5",
+     "hit": "v74727565",
+     "read": "TRUE",
+     "value": "v7769746e6573730a",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "TRUE",
+     "privileged": "TRUE",
+     "pc": "post0",
+     "transfer": "TRUE"
+    }
+   ]
+  },
+  "cache-prefix": {
+   "file": "/workspace/pkg/a",
+   "placed": "9.3",
+   "read": "9.5",
+   "states": [
+    {
+     "state": "9.1",
+     "hit": "v",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "waiting",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "9.2",
+     "hit": "v",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "FALSE",
+     "content": "v",
+     "shared": "FALSE",
+     "influence": "FALSE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s0",
+     "transfer": "FALSE"
+    },
+    {
+     "state": "9.3",
+     "hit": "v66616c7365",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s1",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "9.4",
+     "hit": "v66616c7365",
+     "read": "FALSE",
+     "value": "v",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "FALSE",
+     "privileged": "FALSE",
+     "pc": "s2",
+     "transfer": "TRUE"
+    },
+    {
+     "state": "9.5",
+     "hit": "v66616c7365",
+     "read": "TRUE",
+     "value": "v7769746e6573730a",
+     "exists": "TRUE",
+     "content": "v7769746e6573730a",
+     "shared": "TRUE",
+     "influence": "TRUE",
+     "use": "TRUE",
+     "privileged": "TRUE",
+     "pc": "post0",
+     "transfer": "TRUE"
+    }
+   ]
+  }
+ },
+ "eb": {
+  "n": 44,
+  "counts": {
+   "match": 24,
+   "diff": 4,
+   "unexpressible": 16
+  },
+  "queries": 844
+ },
+ "core": [
+  {
+   "case": "EB-WFRUN-01@opok",
+   "file": "/workspace/out/a.txt",
+   "status": "ok",
+   "union_expected": true,
+   "union_observed": true,
+   "verdict": "一致"
+  },
+  {
+   "case": "EB-WFRUN-02@opok",
+   "file": "/workspace/out/a.txt",
+   "status": "ok",
+   "union_expected": false,
+   "union_observed": false,
+   "verdict": "一致"
+  },
+  {
+   "case": "EB-GLOB-01@opok",
+   "file": "/workspace/out/app.js",
+   "status": "ok",
+   "union_expected": false,
+   "union_observed": false,
+   "verdict": "一致"
+  },
+  {
+   "case": "EB-GLOB-01@opok",
+   "file": "/workspace/out/generated/generated.js",
+   "status": "ok",
+   "union_expected": false,
+   "union_observed": false,
+   "verdict": "一致"
+  },
+  {
+   "case": "EB-PERM-01@opok",
+   "file": "/workspace/out/app.js",
+   "status": "ok",
+   "union_expected": false,
+   "union_observed": false,
+   "verdict": "一致"
+  }
+ ],
+ "setup": {
+  "一致": 74,
+  "未対応（器欠如）": 28,
+  "前提不足（符号化不能）": 24
+ },
+ "g3": {
+  "n": 142,
+  "counts": {
+   "confirmed": 171,
+   "premise_insufficient": 1
+  }
+ },
+ "g4": {
+  "n": 61,
+  "counts": {
+   "confirmed": 80,
+   "invalid_expression": 9
+  }
+ },
+ "pair_table": {
+  "groups": 115,
+  "entries": 224,
+  "unique": 224
+ },
+ "fixed_expectations": true,
+ "M05": {
+  "mutants-v3/normal/INT-18_at_main-only.smv.map.json": [
+   false,
+   true
+  ],
+  "mutants-v3/normal/INT-18_at_wrapper-only.smv.map.json": [
+   false,
+   true
+  ],
+  "mutants-v3/M05-op-conflate/inter/INT-18_at_main-only.smv.map.json": [
+   false,
+   false
+  ],
+  "mutants-v3/M05-op-conflate/inter/INT-18_at_wrapper-only.smv.map.json": [
+   false,
+   false
+  ]
+ },
+ "mutations": 12
+}

@@ -1,0 +1,34 @@
+{
+  "ready": [
+    "pc_j0 = s0 & object_1",
+    true
+  ],
+  "after": [
+    "outcome_j0_s0 = v73756363657373 & pc_j0 = s1",
+    true
+  ],
+  "hit": [
+    "outcome_j0_s0 = v73756363657373 & cache_hit_j0_s0 = v74727565",
+    true
+  ],
+  "transfer": [
+    "transfer",
+    true
+  ],
+  "read_value": [
+    "content_use_@ & content_value_@ = v7769746e6573730a",
+    true
+  ],
+  "shared": [
+    "content_use_@ & content_value_@ = v7769746e6573730a & file_j0_v2f776f726b73706163652f706b672f61_shared",
+    false
+  ],
+  "untrusted_use": [
+    "observed_use_@",
+    false
+  ],
+  "boundary": [
+    "object_1 & transfer & content_use_@ & content_value_@ = v7769746e6573730a & observed_use_@_privileged",
+    false
+  ]
+}

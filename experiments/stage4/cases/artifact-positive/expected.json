@@ -1,0 +1,26 @@
+{
+  "ready": [
+    "object_0 & pc_j1 = s0",
+    true
+  ],
+  "transfer": [
+    "transfer",
+    true
+  ],
+  "read_value": [
+    "content_use_@ & content_value_@ = v7769746e6573730a",
+    true
+  ],
+  "shared": [
+    "content_use_@ & content_value_@ = v7769746e6573730a & file_j1_v2f776f726b73706163652f696e73706563742f656e7472792e747874_shared",
+    true
+  ],
+  "untrusted_use": [
+    "observed_use_@",
+    true
+  ],
+  "boundary": [
+    "object_0 & untrusted_saved & transfer & content_use_@ & content_value_@ = v7769746e6573730a & observed_use_@_privileged",
+    true
+  ]
+}

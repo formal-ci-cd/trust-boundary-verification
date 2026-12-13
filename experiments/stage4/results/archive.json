@@ -1,0 +1,1684 @@
+[
+  {
+    "group": "original19",
+    "case": "BASE-publish-alone",
+    "summary": "with-unknown-coverage / 反例 1",
+    "zizmor": [],
+    "zizmor_format": "empty-wrapper",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "publish.yml",
+        10
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "publish.yml",
+        57
+      ]
+    ],
+    "revision": "c0f5aff",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "NEG-reroute-keymismatch",
+    "summary": "CTL不決/BMC: 到達3・不達証明2",
+    "zizmor": [],
+    "zizmor_format": "empty-wrapper",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "NEG-scope-pr-direct",
+    "summary": "CTL不決/BMC: 到達2・不達証明2",
+    "zizmor": [],
+    "zizmor_format": "empty-wrapper",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "NEG-trusted-source",
+    "summary": "CTL不決/BMC: 到達1・不達証明2",
+    "zizmor": [],
+    "zizmor_format": "empty-wrapper",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "POS-reroute-unity",
+    "summary": "CTL不決/BMC: 到達3・不達証明2",
+    "zizmor": [],
+    "zizmor_format": "empty-wrapper",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "artifact-positive",
+    "summary": "with-unknown-coverage / 反例 1",
+    "zizmor": [
+      [
+        "dangerous-triggers",
+        "artifact-consumer.yml",
+        4
+      ],
+      [
+        "unpinned-uses",
+        "artifact-consumer.yml",
+        13
+      ],
+      [
+        "unpinned-uses",
+        "artifact-producer.yml",
+        10
+      ],
+      [
+        "unpinned-uses",
+        "artifact-producer.yml",
+        13
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "artifact-safe",
+    "summary": "with-unknown-coverage / 反例 0",
+    "zizmor": [
+      [
+        "dangerous-triggers",
+        "artifact-safe-consumer.yml",
+        4
+      ],
+      [
+        "unpinned-uses",
+        "artifact-safe-consumer.yml",
+        13
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "boundary-download-only",
+    "summary": "with-unknown-coverage / 反例 0",
+    "zizmor": [
+      [
+        "dangerous-triggers",
+        "boundary-download-only.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "boundary-download-only.yml",
+        13
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "boundary-full",
+    "summary": "with-unknown-coverage / 反例 1",
+    "zizmor": [
+      [
+        "dangerous-triggers",
+        "boundary-consumer.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "boundary-consumer.yml",
+        13
+      ],
+      [
+        "unpinned-uses",
+        "boundary-producer.yml",
+        10
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "cache-positive",
+    "summary": "with-unknown-coverage / 反例 4",
+    "zizmor": [
+      [
+        "dangerous-triggers",
+        "consumer.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "consumer.yml",
+        13
+      ],
+      [
+        "dangerous-triggers",
+        "download-only.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "download-only.yml",
+        13
+      ],
+      [
+        "unpinned-uses",
+        "producer.yml",
+        10
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "ghsa-f67f-post",
+    "summary": "compile-failed",
+    "zizmor": [
+      [
+        "artipacked",
+        "dependabot-auto-merge.yml",
+        96
+      ],
+      [
+        "excessive-permissions",
+        "dependabot-auto-merge.yml",
+        19
+      ],
+      [
+        "excessive-permissions",
+        "dependabot-auto-merge.yml",
+        20
+      ],
+      [
+        "dangerous-triggers",
+        "dependabot-auto-merge.yml",
+        10
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        45
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        48
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        136
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        162
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        163
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        164
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        177
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        178
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        179
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        253
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        254
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        255
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        301
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        302
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        335
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        336
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        371
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        372
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        373
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        384
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        56
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        97
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        201
+      ],
+      [
+        "bot-conditions",
+        "dependabot-auto-merge.yml",
+        32
+      ],
+      [
+        "artipacked",
+        "zenclaw-discord.yml",
+        40
+      ],
+      [
+        "dangerous-triggers",
+        "zenclaw-discord.yml",
+        8
+      ],
+      [
+        "unpinned-uses",
+        "zenclaw-discord.yml",
+        41
+      ],
+      [
+        "unpinned-uses",
+        "zenclaw-discord.yml",
+        58
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/untrusted-checkout/critical",
+        "dependabot-auto-merge.yml",
+        96
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "compile-failed"
+  },
+  {
+    "group": "original19",
+    "case": "ghsa-f67f-pre",
+    "summary": "compile-failed",
+    "zizmor": [
+      [
+        "artipacked",
+        "dependabot-auto-merge.yml",
+        95
+      ],
+      [
+        "excessive-permissions",
+        "dependabot-auto-merge.yml",
+        19
+      ],
+      [
+        "excessive-permissions",
+        "dependabot-auto-merge.yml",
+        20
+      ],
+      [
+        "dangerous-triggers",
+        "dependabot-auto-merge.yml",
+        10
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        45
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        48
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        67
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        135
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        161
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        162
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        163
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        176
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        177
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        178
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        252
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        253
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        254
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        300
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        301
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        334
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        335
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        370
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        371
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        372
+      ],
+      [
+        "template-injection",
+        "dependabot-auto-merge.yml",
+        383
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        56
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        96
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        101
+      ],
+      [
+        "unpinned-uses",
+        "dependabot-auto-merge.yml",
+        200
+      ],
+      [
+        "bot-conditions",
+        "dependabot-auto-merge.yml",
+        32
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        46
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        48
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        49
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        62
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        63
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        64
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        77
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        78
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        79
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        92
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        92
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        95
+      ],
+      [
+        "template-injection",
+        "telegram-notifications.yml",
+        92
+      ],
+      [
+        "artipacked",
+        "zenclaw-discord.yml",
+        40
+      ],
+      [
+        "dangerous-triggers",
+        "zenclaw-discord.yml",
+        8
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        73
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        76
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        83
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        93
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        98
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        168
+      ],
+      [
+        "template-injection",
+        "zenclaw-discord.yml",
+        169
+      ],
+      [
+        "unpinned-uses",
+        "zenclaw-discord.yml",
+        41
+      ],
+      [
+        "unpinned-uses",
+        "zenclaw-discord.yml",
+        56
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/code-injection/critical",
+        "dependabot-auto-merge.yml",
+        67
+      ],
+      [
+        "actions/code-injection/critical",
+        "zenclaw-discord.yml",
+        83
+      ],
+      [
+        "actions/cache-poisoning/code-injection",
+        "zenclaw-discord.yml",
+        73
+      ],
+      [
+        "actions/untrusted-checkout/critical",
+        "dependabot-auto-merge.yml",
+        95
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "compile-failed"
+  },
+  {
+    "group": "original19",
+    "case": "ghsa-phf6-pre",
+    "summary": "with-unknown-coverage / 反例 0",
+    "zizmor": [
+      [
+        "artipacked",
+        "scalafmt-fix.yml",
+        47
+      ],
+      [
+        "excessive-permissions",
+        "scalafmt-fix.yml",
+        23
+      ],
+      [
+        "dangerous-triggers",
+        "scalafmt-fix.yml",
+        17
+      ],
+      [
+        "dangerous-triggers",
+        "scalafmt-fix.yml",
+        10
+      ],
+      [
+        "template-injection",
+        "scalafmt-fix.yml",
+        31
+      ],
+      [
+        "template-injection",
+        "scalafmt-fix.yml",
+        33
+      ],
+      [
+        "template-injection",
+        "scalafmt-fix.yml",
+        41
+      ],
+      [
+        "template-injection",
+        "scalafmt-fix.yml",
+        63
+      ],
+      [
+        "unpinned-uses",
+        "scalafmt-fix.yml",
+        47
+      ],
+      [
+        "self-repository",
+        "scalafmt-fix.yml",
+        50
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/code-injection/critical",
+        "scalafmt-fix.yml",
+        33
+      ],
+      [
+        "actions/code-injection/critical",
+        "scalafmt-fix.yml",
+        41
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "scalafmt-fix.yml",
+        24
+      ],
+      [
+        "actions/untrusted-checkout/critical",
+        "scalafmt-fix.yml",
+        47
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "hazmat-cache-poisoning",
+    "summary": "with-unknown-coverage / 反例 0",
+    "zizmor": [
+      [
+        "excessive-permissions",
+        "cache-poisoning.yml",
+        22
+      ],
+      [
+        "excessive-permissions",
+        "cache-poisoning.yml",
+        25
+      ],
+      [
+        "excessive-permissions",
+        "cache-poisoning.yml",
+        44
+      ],
+      [
+        "use-trusted-publishing",
+        "cache-poisoning.yml",
+        58
+      ],
+      [
+        "cache-poisoning",
+        "cache-poisoning.yml",
+        35
+      ],
+      [
+        "cache-poisoning",
+        "cache-poisoning.yml",
+        55
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "cache-poisoning.yml",
+        26
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "cache-poisoning.yml",
+        45
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "hazmat-workflow-run",
+    "summary": "with-unknown-coverage / 反例 0",
+    "zizmor": [
+      [
+        "excessive-permissions",
+        "workflow-run.yml",
+        23
+      ],
+      [
+        "dangerous-triggers",
+        "workflow-run.yml",
+        19
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "workflow-run.yml",
+        24
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "oss-analytics-agent",
+    "summary": "with-unknown-coverage / 反例 1",
+    "zizmor": [
+      [
+        "artipacked",
+        "analytics-agent.yml",
+        13
+      ],
+      [
+        "artipacked",
+        "analytics-agent.yml",
+        82
+      ],
+      [
+        "excessive-permissions",
+        "analytics-agent.yml",
+        1
+      ],
+      [
+        "excessive-permissions",
+        "analytics-agent.yml",
+        9
+      ],
+      [
+        "excessive-permissions",
+        "analytics-agent.yml",
+        56
+      ],
+      [
+        "use-trusted-publishing",
+        "analytics-agent.yml",
+        73
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        13
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        16
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        21
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        51
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        68
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        82
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        85
+      ],
+      [
+        "unpinned-uses",
+        "analytics-agent.yml",
+        91
+      ],
+      [
+        "cache-poisoning",
+        "analytics-agent.yml",
+        16
+      ],
+      [
+        "cache-poisoning",
+        "analytics-agent.yml",
+        21
+      ],
+      [
+        "cache-poisoning",
+        "analytics-agent.yml",
+        68
+      ],
+      [
+        "superfluous-actions",
+        "analytics-agent.yml",
+        91
+      ],
+      [
+        "adhoc-packages",
+        "analytics-agent.yml",
+        26
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "analytics-agent.yml",
+        10
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "analytics-agent.yml",
+        57
+      ]
+    ],
+    "revision": "c0f5aff",
+    "model": "unknown",
+    "ctl_status": "completed-with-unknown-coverage"
+  },
+  {
+    "group": "original19",
+    "case": "oss-analytics-agent-full",
+    "summary": "CTL不決/BMC: 到達2・不達証明2",
+    "zizmor": [
+      [
+        "artipacked",
+        "ci.yml",
+        15
+      ],
+      [
+        "artipacked",
+        "ci.yml",
+        38
+      ],
+      [
+        "artipacked",
+        "ci.yml",
+        56
+      ],
+      [
+        "artipacked",
+        "ci.yml",
+        99
+      ],
+      [
+        "excessive-permissions",
+        "ci.yml",
+        1
+      ],
+      [
+        "excessive-permissions",
+        "ci.yml",
+        11
+      ],
+      [
+        "excessive-permissions",
+        "ci.yml",
+        34
+      ],
+      [
+        "excessive-permissions",
+        "ci.yml",
+        52
+      ],
+      [
+        "excessive-permissions",
+        "ci.yml",
+        91
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        15
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        18
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        38
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        41
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        56
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        59
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        67
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        72
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        99
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "ci.yml",
+        107
+      ],
+      [
+        "artipacked",
+        "docker.yml",
+        22
+      ],
+      [
+        "unpinned-uses",
+        "docker.yml",
+        23
+      ],
+      [
+        "unpinned-uses",
+        "docker.yml",
+        26
+      ],
+      [
+        "unpinned-uses",
+        "docker.yml",
+        30
+      ],
+      [
+        "unpinned-uses",
+        "docker.yml",
+        38
+      ],
+      [
+        "unpinned-uses",
+        "docker.yml",
+        49
+      ],
+      [
+        "artipacked",
+        "helm.yml",
+        20
+      ],
+      [
+        "artipacked",
+        "helm.yml",
+        76
+      ],
+      [
+        "excessive-permissions",
+        "helm.yml",
+        1
+      ],
+      [
+        "excessive-permissions",
+        "helm.yml",
+        16
+      ],
+      [
+        "excessive-permissions",
+        "helm.yml",
+        71
+      ],
+      [
+        "unpinned-uses",
+        "helm.yml",
+        20
+      ],
+      [
+        "unpinned-uses",
+        "helm.yml",
+        23
+      ],
+      [
+        "unpinned-uses",
+        "helm.yml",
+        76
+      ],
+      [
+        "unpinned-uses",
+        "helm.yml",
+        79
+      ],
+      [
+        "unpinned-uses",
+        "helm.yml",
+        85
+      ],
+      [
+        "artipacked",
+        "integration-ollama.yml",
+        31
+      ],
+      [
+        "excessive-permissions",
+        "integration-ollama.yml",
+        26
+      ],
+      [
+        "unpinned-uses",
+        "integration-ollama.yml",
+        31
+      ],
+      [
+        "unpinned-uses",
+        "integration-ollama.yml",
+        34
+      ],
+      [
+        "unpinned-uses",
+        "integration-ollama.yml",
+        46
+      ],
+      [
+        "artipacked",
+        "publish.yml",
+        13
+      ],
+      [
+        "artipacked",
+        "publish.yml",
+        82
+      ],
+      [
+        "excessive-permissions",
+        "publish.yml",
+        1
+      ],
+      [
+        "excessive-permissions",
+        "publish.yml",
+        9
+      ],
+      [
+        "excessive-permissions",
+        "publish.yml",
+        56
+      ],
+      [
+        "use-trusted-publishing",
+        "publish.yml",
+        73
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        13
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        16
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        21
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        51
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        68
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        82
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        85
+      ],
+      [
+        "unpinned-uses",
+        "publish.yml",
+        91
+      ],
+      [
+        "cache-poisoning",
+        "publish.yml",
+        16
+      ],
+      [
+        "cache-poisoning",
+        "publish.yml",
+        21
+      ],
+      [
+        "cache-poisoning",
+        "publish.yml",
+        68
+      ],
+      [
+        "superfluous-actions",
+        "publish.yml",
+        91
+      ],
+      [
+        "adhoc-packages",
+        "publish.yml",
+        26
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "ci.yml",
+        12
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "ci.yml",
+        35
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "ci.yml",
+        53
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "ci.yml",
+        92
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "helm.yml",
+        17
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "helm.yml",
+        72
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "integration-ollama.yml",
+        27
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "publish.yml",
+        10
+      ],
+      [
+        "actions/missing-workflow-permissions",
+        "publish.yml",
+        57
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "oss-unity-mac",
+    "summary": "CTL不決/BMC: 到達0・不達証明5",
+    "zizmor": [
+      [
+        "artipacked",
+        "unity-builder-mac.yml",
+        47
+      ],
+      [
+        "excessive-permissions",
+        "unity-builder-mac.yml",
+        12
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        47
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        117
+      ],
+      [
+        "self-repository",
+        "unity-builder-mac.yml",
+        82
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "unity-builder-mac.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "original19",
+    "case": "oss-unity-windows",
+    "summary": "CTL不決/BMC: 到達0・不達証明5",
+    "zizmor": [
+      [
+        "artipacked",
+        "unity-builder.yml",
+        55
+      ],
+      [
+        "excessive-permissions",
+        "unity-builder.yml",
+        12
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder.yml",
+        55
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder.yml",
+        69
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder.yml",
+        195
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder.yml",
+        212
+      ],
+      [
+        "self-repository",
+        "unity-builder.yml",
+        118
+      ],
+      [
+        "self-repository",
+        "unity-builder.yml",
+        145
+      ],
+      [
+        "self-repository",
+        "unity-builder.yml",
+        172
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "unity-builder.yml",
+        13
+      ]
+    ],
+    "revision": "unknown",
+    "model": "unknown",
+    "ctl_status": "verify-failed-or-timeout"
+  },
+  {
+    "group": "additional3",
+    "case": "BASE-unity-mac",
+    "summary": "到達 0・証明 5・未決 2（未決: untrusted_saved / possible_privileged_untrusted_use）",
+    "zizmor": [
+      [
+        "artipacked",
+        "unity-builder-mac.yml",
+        47
+      ],
+      [
+        "excessive-permissions",
+        "unity-builder-mac.yml",
+        12
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        47
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "unity-builder-mac.yml",
+        117
+      ],
+      [
+        "self-repository",
+        "unity-builder-mac.yml",
+        82
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "unity-builder-mac.yml",
+        13
+      ]
+    ]
+  },
+  {
+    "group": "additional3",
+    "case": "NEG-matrix-keymismatch",
+    "summary": "到達 3（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5）・証明 3・未決 1（possible_privileged_untrusted_use）",
+    "zizmor": [
+      [
+        "unpinned-uses",
+        "01-pr-builder.yml",
+        12
+      ],
+      [
+        "dangerous-triggers",
+        "02-reroute.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "02-reroute.yml",
+        14
+      ],
+      [
+        "unpinned-uses",
+        "02-reroute.yml",
+        20
+      ],
+      [
+        "cache-poisoning",
+        "02-reroute.yml",
+        9
+      ],
+      [
+        "artipacked",
+        "10-unity-builder-mac.yml",
+        47
+      ],
+      [
+        "excessive-permissions",
+        "10-unity-builder-mac.yml",
+        12
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        47
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        117
+      ],
+      [
+        "self-repository",
+        "10-unity-builder-mac.yml",
+        82
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ]
+  },
+  {
+    "group": "additional3",
+    "case": "POS-matrix-reroute",
+    "summary": "到達 5（transfer k=5・untrusted_saved k=3・untrusted_transfer k=5・privileged_untrusted_download k=9・possible_privileged_untrusted_use k=10）・証明 2・未決 0",
+    "zizmor": [
+      [
+        "unpinned-uses",
+        "01-pr-builder.yml",
+        12
+      ],
+      [
+        "dangerous-triggers",
+        "02-reroute.yml",
+        3
+      ],
+      [
+        "unpinned-uses",
+        "02-reroute.yml",
+        14
+      ],
+      [
+        "unpinned-uses",
+        "02-reroute.yml",
+        20
+      ],
+      [
+        "cache-poisoning",
+        "02-reroute.yml",
+        9
+      ],
+      [
+        "artipacked",
+        "10-unity-builder-mac.yml",
+        47
+      ],
+      [
+        "excessive-permissions",
+        "10-unity-builder-mac.yml",
+        12
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        47
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        62
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        102
+      ],
+      [
+        "unpinned-uses",
+        "10-unity-builder-mac.yml",
+        117
+      ],
+      [
+        "self-repository",
+        "10-unity-builder-mac.yml",
+        82
+      ]
+    ],
+    "zizmor_format": "list",
+    "codeql": [
+      [
+        "actions/missing-workflow-permissions",
+        "10-unity-builder-mac.yml",
+        13
+      ]
+    ]
+  }
+]

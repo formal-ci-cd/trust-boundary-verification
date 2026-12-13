@@ -83,6 +83,11 @@ pub enum Operation {
     Read {
         path: String,
     },
+    /// Opaque の観測点．本文全体の効果，必ず読んだという事実，出力値を表さない．
+    FileCandidate {
+        path: String,
+        role: String,
+    },
     Checkout,
     Upload {
         name: String,

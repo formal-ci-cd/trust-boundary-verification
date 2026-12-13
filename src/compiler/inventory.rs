@@ -281,12 +281,13 @@ impl Compiler {
         }
         let r = self.inventory_run_index(scope);
         let fixed = self.restrict(r);
-        // `Compiler::scope` は event が pull_request の経路だけ merge ref を返し、それ以外の経路は
+        // `Compiler::scope` は event が pull_request または pull_request_review の経路だけ merge ref を返し、それ以外の経路は
         // base branch を返す。event が pull_request に固定されているなら base branch ラベルは取り得ない
         // （レビューCINV-2: base ブランチ指定と同一PRの merge ref 指定は別 identity で併存できる）。
         let event = fixed.event.as_deref();
-        let merge_possible = event.is_none_or(|value| value == "pull_request");
-        let base_possible = !matches!(event, Some("pull_request"));
+        let merge_possible =
+            event.is_none_or(|value| matches!(value, "pull_request" | "pull_request_review"));
+        let base_possible = !matches!(event, Some("pull_request" | "pull_request_review"));
         let mut labels = BTreeSet::new();
         if merge_possible {
             labels.insert(format!("pr-scope-run{r}"));

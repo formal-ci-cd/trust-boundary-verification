@@ -934,22 +934,23 @@ impl Compiler {
             self.boolean_condition("fork", &format!("fork_r{r}"), fixed.fork, &w.id);
             // forkという条件が成立し得るのはPR系イベントの場合だけとし，pushとの不正な組合せを除く．
             let pr = or([
-                format!("event_r{r} = {}", atom("pull_request")),
+                self.merge_event(r),
                 format!("event_r{r} = {}", atom("pull_request_target")),
             ]);
             self.ts.initial.push(format!("fork_r{r} -> {pr}"));
             if fixed.fork == Some(true)
-                && !events
-                    .iter()
-                    .any(|e| ["pull_request", "pull_request_target"].contains(&e.as_str()))
+                && !events.iter().any(|e| {
+                    ["pull_request", "pull_request_target", "pull_request_review"]
+                        .contains(&e.as_str())
+                })
             {
                 return Err(format!("run{r}: fork=trueが宣言eventと矛盾しています"));
             }
             if fixed.fork == Some(true)
-                && fixed
-                    .event
-                    .as_ref()
-                    .is_some_and(|e| !["pull_request", "pull_request_target"].contains(&e.as_str()))
+                && fixed.event.as_ref().is_some_and(|e| {
+                    !["pull_request", "pull_request_target", "pull_request_review"]
+                        .contains(&e.as_str())
+                })
             {
                 return Err(format!("run{r}: fork=trueとeventが矛盾しています"));
             }
@@ -1026,6 +1027,9 @@ impl Compiler {
                             vec!["opened".into(), "synchronize".into(), "reopened".into()]
                         }
                         "workflow_run" => vec!["completed".into()],
+                        "pull_request_review" => {
+                            vec!["submitted".into(), "edited".into(), "dismissed".into()]
+                        }
                         _ => vec!["none".into()],
                     }
                 };
@@ -1072,6 +1076,9 @@ impl Compiler {
                                 vec!["opened".into(), "synchronize".into(), "reopened".into()]
                             }
                             "workflow_run" => vec!["completed".into()],
+                            "pull_request_review" => {
+                                vec!["submitted".into(), "edited".into(), "dismissed".into()]
+                            }
                             _ => vec!["none".into()],
                         }
                     };
@@ -1090,6 +1097,9 @@ impl Compiler {
                             vec!["opened".into(), "synchronize".into(), "reopened".into()]
                         }
                         "workflow_run" => vec!["completed".into()],
+                        "pull_request_review" => {
+                            vec!["submitted".into(), "edited".into(), "dismissed".into()]
+                        }
                         _ => vec!["none".into()],
                     }
                 };
@@ -1325,7 +1335,8 @@ impl Compiler {
                                 }];
                             }
                         }
-                        Operation::Write { path }
+                        Operation::FileCandidate { path, .. }
+                        | Operation::Write { path }
                         | Operation::Remove { path }
                         | Operation::Read { path } => {
                             self.file(j, path);
@@ -2027,7 +2038,7 @@ impl Compiler {
             .filter(|trigger| {
                 matches!(
                     trigger.event.as_str(),
-                    "pull_request" | "pull_request_target"
+                    "pull_request" | "pull_request_target" | "pull_request_review"
                 )
             })
             .map(|trigger| format!("event_r{r} = {}", atom(&trigger.event)))
@@ -2369,7 +2380,7 @@ impl Compiler {
         };
         // fork PRでwrite token提供が無効なら，YAMLのwrite指定にも制限を重ねる．
         let restricted = and([
-            format!("event_r{r} = {}", atom("pull_request")),
+            self.merge_event(r),
             format!("fork_r{r}"),
             not("send_write_tokens"),
         ]);
@@ -2452,10 +2463,36 @@ impl Compiler {
         });
         Some(index)
     }
+    fn has_review(&self, r: usize) -> bool {
+        self.input.workflows[r]
+            .triggers
+            .iter()
+            .any(|t| t.event == "pull_request_review")
+    }
+    fn merge_event(&self, r: usize) -> String {
+        let pr = format!("event_r{r} = {}", atom("pull_request"));
+        if self.has_review(r) {
+            or([pr, format!("event_r{r} = {}", atom("pull_request_review"))])
+        } else {
+            pr
+        }
+    }
     fn influence(&self, j: usize) -> String {
         let job = &self.input.jobs[j];
         let r = job.run;
         let pr = format!("event_r{r} = {}", atom("pull_request"));
+        // forkのレビューイベントで生成処理がPR側の影響を受け得るという仮定．
+        let pr = if self.has_review(r) {
+            or([
+                pr,
+                and([
+                    format!("event_r{r} = {}", atom("pull_request_review")),
+                    format!("fork_r{r}"),
+                ]),
+            ])
+        } else {
+            pr
+        };
         if !self.restrictions.assume_pr_merge_checkout
             || !job.steps.iter().any(|s| s.pr_merge_checkout)
         {
@@ -3401,8 +3438,8 @@ impl Compiler {
     }
     fn scope(&self, r: usize) -> String {
         format!(
-            "case event_r{r} = {} : {}; TRUE : base_branch_r{r}; esac",
-            atom("pull_request"),
+            "case {} : {}; TRUE : base_branch_r{r}; esac",
+            self.merge_event(r),
             atom(&format!("pr-scope-run{r}"))
         )
     }
@@ -3429,6 +3466,29 @@ impl Compiler {
                 unreachable!("setup Cacheはcompile開始時に変換する")
             }
             // 既知の書込みは現在の由来を置き換え，過去の復元由来をそのまま残さない．
+            Operation::FileCandidate { path, role } => {
+                // 観測専用．書込みは既存の Opaque 更新に一本化し，同じstepの更新後を先読みしない．
+                if role != "writer" && self.restrictions.trace_uses {
+                    let n = self.file(j, path);
+                    let selected = format!("candidate_read_j{j}_s{s}_{}", self.use_sites.len());
+                    self.ts.input(&selected, "boolean");
+                    let guard = and([
+                        execute.into(),
+                        format!("may_read_j{j}"),
+                        selected,
+                        n.clone(),
+                        format!("{n}_shared"),
+                        format!("{n}_untrusted"),
+                    ]);
+                    self.observe_use_site(
+                        j,
+                        &format!("candidate-{role}-read"),
+                        Some(path.clone()),
+                        guard,
+                        None,
+                    );
+                }
+            }
             Operation::Write { path } => {
                 let n = self.file(j, path);
                 self.content_changed(&format!("{n}_content"), success);
@@ -3707,6 +3767,14 @@ impl Compiler {
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
                 let source =
                     self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
+                if *authenticated
+                    && source.iter().any(|(owner, _)| *owner != r)
+                    && self.privilege(j, "actions") == "FALSE"
+                {
+                    let location = self.input.jobs[j].steps[s].source.clone();
+                    self.input.diagnostic("artifact-read-permission",&location,
+                        "明示された権限では別run取得のactions: readが成立しない．実サービスの取得結果は未確認");
+                }
                 // 別 run からの取得は Actions API 呼び出しを伴う．token 明示と actions 権限が
                 // 揃わない呼び出しは成功しない（単一 name 取得も候補集合取得も同じ条件）．
                 let auth = if source.iter().any(|(source, _)| *source != r) {
@@ -3957,6 +4025,7 @@ impl Compiler {
             "page_build",
             "schedule",
             "pull_request",
+            "pull_request_review",
         ]
         .iter()
         .filter(|e| {
@@ -4048,15 +4117,17 @@ impl Compiler {
             let source_scope = self.object_scope_expr(obj);
             // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
             let same = format!("({source_scope}) = ({})", self.scope(r));
-            let pr = or(["pull_request", "pull_request_target"]
-                .iter()
-                .filter(|e| {
-                    self.input.workflows[r]
-                        .triggers
-                        .iter()
-                        .any(|t| t.event == **e)
-                })
-                .map(|e| format!("event_r{r} = {}", atom(e))));
+            let pr = or(
+                ["pull_request", "pull_request_target", "pull_request_review"]
+                    .iter()
+                    .filter(|e| {
+                        self.input.workflows[r]
+                            .triggers
+                            .iter()
+                            .any(|t| t.event == **e)
+                    })
+                    .map(|e| format!("event_r{r} = {}", atom(e))),
+            );
             // PR系ではbase branchも可視にするが，同じscopeとして既に採用した候補を二重計上しない．
             let base = and([
                 pr,

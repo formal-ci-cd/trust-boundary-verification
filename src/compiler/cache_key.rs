@@ -1532,6 +1532,7 @@ fn apply_step(
             Operation::Cache { .. } => {}
             Operation::Checkout => ws.open_all("checkout"),
             Operation::Opaque { .. } => ws.open_all("opaque-processing"),
+            Operation::FileCandidate { .. } => {} // 観測のみ．更新は同じstepのOpaqueが担う．
             Operation::Unsupported { .. } => ws.open_all("unsupported-action"),
             Operation::SetupCache { .. } => ws.open_all("setup-cache"),
         }

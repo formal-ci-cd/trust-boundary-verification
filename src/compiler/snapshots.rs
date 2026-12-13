@@ -242,6 +242,9 @@ impl Compiler {
             for step in &job.steps {
                 for op in &step.operations {
                     match op {
+                        Operation::FileCandidate { path, role } if role == "writer" => {
+                            regular.insert((j, path.clone()));
+                        }
                         Operation::Write { path, .. }
                         | Operation::Read { path }
                         | Operation::Remove { path } => {

@@ -4,6 +4,7 @@
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
 mod composite;
 mod matrix;
+mod observations;
 mod reusable;
 use crate::{artifact_name, artifact_path, expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
@@ -453,6 +454,20 @@ fn operation(
         return crate::setup_cache::parse(raw, source, workflow_sha256, input);
     }
     let with = &raw["with"];
+    if reference == "dawidd6/action-download-artifact@v6"
+        && let Some(download) = observations::named_download(with)
+    {
+        input.diagnostic("named-download-v6", source,
+            "v6の同一repo・上流run・固定名取得を仮定．可変タグ，重複名，展開失敗時の部分書込みは未確定");
+        return vec![download];
+    }
+    if name == "dawidd6/action-download-artifact" && !with["repo"].is_null() {
+        input.diagnostic(
+            "external-artifact-history",
+            source,
+            "外部repoの履歴と取得候補の対応が入力に無い．ローカル保存物には接続しない",
+        );
+    }
     // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
     let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
         .expect("同梱catalogのJSONが不正です");
@@ -1858,7 +1873,7 @@ pub fn parse_workflows_with_actions(
                 } else {
                     workflow_sha256.clone()
                 };
-                let operations = operation(
+                let mut operations = operation(
                     &step,
                     &step_hash,
                     &RunContract {
@@ -1877,6 +1892,15 @@ pub fn parse_workflows_with_actions(
                     offender,
                     &mut input,
                 );
+                let sibling = directory
+                    .and_then(Value::as_str)
+                    .and_then(observations::sibling);
+                let observed_dir = if directory.is_none() {
+                    Some("/workspace")
+                } else {
+                    working_directory.as_deref().or(sibling.as_deref())
+                };
+                observations::observe(&step, observed_dir, &mut operations, &mut input, &ss);
                 // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．
                 let coe = match &step["continue-on-error"] {
                     Value::Null => false,

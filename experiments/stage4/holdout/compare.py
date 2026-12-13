@@ -32,7 +32,7 @@ def locations(tree, known):
             yield from locations(value, known)
 
 
-def summarize(out, name, files, suite):
+def checked_run(out, name, files, suite):
     root = out / 'codeql' / name
     stem = out / 'zizmor' / name if suite == 'zizmor' else root / suite
     log = stem.with_suffix('.log').read_text()
@@ -54,6 +54,11 @@ def summarize(out, name, files, suite):
         hashes = {Path(line.split()[1]).name: line.split()[0]
                   for line in (root / 'hashes.txt').read_text().splitlines()}
         require(hashes == {p.name: sha(p) for p in files}, root)
+    return run
+
+
+def summarize(out, name, files, suite):
+    run = checked_run(out, name, files, suite)
     workflow, = [p for p in files if p.name == 'shelve.yml']
     lines = workflow.read_text().splitlines()
 

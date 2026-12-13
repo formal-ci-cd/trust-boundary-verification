@@ -1,0 +1,1656 @@
+{
+  "totals": {
+    "default": {
+      "runs": 20,
+      "alerts": 10,
+      "cases_flagged": 10,
+      "store_and_read": 0,
+      "pairs": 18,
+      "same_rules": 18,
+      "same_rules_changed_reach": 14,
+      "changed_reach": 14
+    },
+    "broad": {
+      "runs": 20,
+      "alerts": 10,
+      "cases_flagged": 10,
+      "store_and_read": 0,
+      "pairs": 18,
+      "same_rules": 18,
+      "same_rules_changed_reach": 14,
+      "changed_reach": 14
+    },
+    "zizmor": {
+      "runs": 20,
+      "alerts": 40,
+      "cases_flagged": 10,
+      "store_and_read": 0,
+      "pairs": 18,
+      "same_rules": 18,
+      "same_rules_changed_reach": 14,
+      "changed_reach": 14
+    }
+  },
+  "cases": {
+    "ac-plain": {
+      "privileged": "11",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-skip": {
+      "privileged": "11",
+      "lines": {
+        "store": 21,
+        "a": 37,
+        "b": 38
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                26,
+                26
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-same-a": {
+      "privileged": "01",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-same-b": {
+      "privileged": "10",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-copy-a": {
+      "privileged": "01",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-copy-b": {
+      "privileged": "10",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-late": {
+      "privileged": "11",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-reader": {
+      "privileged": "10",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-both": {
+      "privileged": "00",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ac-readonly": {
+      "privileged": "00",
+      "lines": {
+        "store": 20,
+        "a": 36,
+        "b": 37
+      },
+      "default": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "broad": {
+        "rules": {
+          "actions/missing-workflow-permissions": 1
+        },
+        "alerts": [
+          {
+            "rule": "actions/missing-workflow-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                5,
+                12
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      },
+      "zizmor": {
+        "rules": {
+          "zizmor/excessive-permissions": 1,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/cache-poisoning": 2
+        },
+        "alerts": [
+          {
+            "rule": "zizmor/excessive-permissions",
+            "locations": [
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ],
+              [
+                "01-pair.yml",
+                4,
+                13
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/dangerous-triggers",
+            "locations": [
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                8,
+                8
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          },
+          {
+            "rule": "zizmor/cache-poisoning",
+            "locations": [
+              [
+                "02-forward.yml",
+                25,
+                25
+              ],
+              [
+                "02-forward.yml",
+                3,
+                3
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ],
+              [
+                "02-forward.yml",
+                6,
+                6
+              ]
+            ],
+            "covers": []
+          }
+        ]
+      }
+    },
+    "ca-plain": {
+      "privileged": "11",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-skip": {
+      "privileged": "11",
+      "lines": {
+        "store": 15,
+        "a": 31,
+        "b": 32
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-same-a": {
+      "privileged": "01",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-same-b": {
+      "privileged": "10",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-copy-a": {
+      "privileged": "01",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-copy-b": {
+      "privileged": "10",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-late": {
+      "privileged": "11",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-reader": {
+      "privileged": "10",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-both": {
+      "privileged": "00",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    },
+    "ca-readonly": {
+      "privileged": "00",
+      "lines": {
+        "store": 14,
+        "a": 30,
+        "b": 31
+      },
+      "default": {
+        "rules": {},
+        "alerts": []
+      },
+      "broad": {
+        "rules": {},
+        "alerts": []
+      },
+      "zizmor": {
+        "rules": {},
+        "alerts": []
+      }
+    }
+  }
+}

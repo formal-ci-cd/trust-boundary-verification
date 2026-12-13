@@ -1,0 +1,343 @@
+{
+  "projections": {
+    "artifact-first-write-same": {
+      "model": "d8ab3c041d518e52444450b3a289051fac84eaedcbdf3f1dec561c728bfeaef4",
+      "queries": "a95a50791fe983cdefe2d1c2446b83180d96ffb43420f2565c47c0ef4c95e268",
+      "count": 12,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": true
+      }
+    },
+    "artifact-first-write-different": {
+      "model": "97e26d1c0bdce02c89a8c27d0f27f954d1ee2426094f0a86deeb80768f17fc41",
+      "queries": "dac4b3286f35bde7cc540ba48b7fc53d857adbba382b13574b54ef7d06825443",
+      "count": 13,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": true,
+        "wrong_read": false
+      }
+    },
+    "artifact-first-read-same": {
+      "model": "ec2afbbd94f7fb7d34f58ecab0d68c2fabc0466bc41741287f66f42022e992e5",
+      "queries": "16c582c0bf3f9f2069cdb229e9312315dff3877fc43a45ea0d486bbc130518ab",
+      "count": 12,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": false
+      }
+    },
+    "artifact-first-read-different": {
+      "model": "2fd10ea59ed288c27b318aa5e3f28e99bae183eb6cd5f1581b3879bb47ff734e",
+      "queries": "f5509b5e541d1f0c5eb4a8de9dc8156f67d107d4c99e01e48698ecb8251d7cb0",
+      "count": 13,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": false,
+        "wrong_read": false
+      }
+    },
+    "artifact-last-write-same": {
+      "model": "6110ae20dbdf242dd9cfa5dc94fbd7760e1953582312571fbeef64b84c746489",
+      "queries": "07c68803ccbbf9c81f03d8d0e9b72e6248bc4f77bd71bb1809e142ca61700adb",
+      "count": 12,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false
+      }
+    },
+    "artifact-last-write-different": {
+      "model": "a8bd3790ed755248d4a711e0a754dd7454b263a573d18116bca889d17c492239",
+      "queries": "ca6ea25041a52cf54ffeaaf51f91dcac192fc6476f15c264532b3d010d4b1ad2",
+      "count": 13,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false,
+        "wrong_read": false
+      }
+    },
+    "artifact-last-read-same": {
+      "model": "31878307d556fdd1383257f831a5b13ce99c1dc6355ed7ff9b1ed4dc68a3e7e7",
+      "queries": "07c68803ccbbf9c81f03d8d0e9b72e6248bc4f77bd71bb1809e142ca61700adb",
+      "count": 12,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false
+      }
+    },
+    "artifact-last-read-different": {
+      "model": "6f9353e00c2103d9188ec9bd4109638d27b61258631d2d931f6618c37c6bc999",
+      "queries": "ca6ea25041a52cf54ffeaaf51f91dcac192fc6476f15c264532b3d010d4b1ad2",
+      "count": 13,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false,
+        "wrong_read": false
+      }
+    },
+    "cache-first-write-same": {
+      "model": "f8d37403e6b5529f5985f8a9c07a554f06a13e3c95ffcdda5cb340a2b59eede4",
+      "queries": "4c1ece086c0fe396172a51df8021a046a810cc88ca28935ece9858b585b2a144",
+      "count": 10,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": true
+      }
+    },
+    "cache-first-write-different": {
+      "model": "d59e9e65e5b7ec8efc8faeaf0e3a84010de204503ee855f5f0606d13a847c6f6",
+      "queries": "0c8e93472b7dcc950759b9d07f6fa0e16bfec6e264ee095aa36435ebbf4db92b",
+      "count": 11,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": true,
+        "wrong_read": false
+      }
+    },
+    "cache-first-read-same": {
+      "model": "90ac443f96a550839a3178f895384158c6d586d0bae926e7b12281e947188f33",
+      "queries": "cf4c76d872966ccf38ceecf855ed613234ddb09c3af0f7faad55645c2b0d02e7",
+      "count": 10,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": false
+      }
+    },
+    "cache-first-read-different": {
+      "model": "346f8d51e9e252be5117895806ecaba83450ccf886ce0f722383d7961bbd2527",
+      "queries": "26d15f1ae767fe3d7c6639e11d6ba82f9238fa17ae60b426b6c980c296084c95",
+      "count": 11,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": true,
+        "bad": false,
+        "wrong_read": false
+      }
+    },
+    "cache-last-write-same": {
+      "model": "d9fa7b8a8eeee95b37de1f691cfebef3dbf9ab5e9247adf1371b88072d385dcb",
+      "queries": "c5c98bb2514023255e47f99c85414e1f06e9dc7c59b377fb3aaab45192173f0b",
+      "count": 10,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false
+      }
+    },
+    "cache-last-write-different": {
+      "model": "72559f94634809b5ce59b0e6529206354de72908ab24f775483319ffc0529d7d",
+      "queries": "466f3338c87ecedbe18ddc13516cf93ce0ef2dfa24398ad5898801551310522b",
+      "count": 11,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false,
+        "wrong_read": false
+      }
+    },
+    "cache-last-read-same": {
+      "model": "8d9b93359aa210d64d08de93378208c1edf161e3f0cfacec076662b4a340a048",
+      "queries": "c5c98bb2514023255e47f99c85414e1f06e9dc7c59b377fb3aaab45192173f0b",
+      "count": 10,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false
+      }
+    },
+    "cache-last-read-different": {
+      "model": "5dcbfed331166b21965b09987d490a3e84abf33c8c0c8996b9ff74c3e2a9bdb4",
+      "queries": "466f3338c87ecedbe18ddc13516cf93ce0ef2dfa24398ad5898801551310522b",
+      "count": 11,
+      "differences": [],
+      "observations": {
+        "one_trace": true,
+        "read_value": true,
+        "used": false,
+        "bad": false,
+        "wrong_read": false
+      }
+    }
+  },
+  "boundaries": {
+    "reader-known": {
+      "model": "75ea026ba8c60dc0e2ea3135689111e46a4152e498a2c6e42b560c7bb2a170f8",
+      "queries": "2cd11153ec3ddb3c658f37391916c139eea9f016c7a10032506d0854b2a6850b",
+      "count": 3,
+      "differences": [],
+      "observations": {
+        "restored": true,
+        "explicit": false,
+        "possible": false
+      },
+      "diagnostics": []
+    },
+    "reader-opaque": {
+      "model": "1b84824ea6f46c0d3f1d14613752b9bb97a068ffc5a7082e577d96ebf7467f89",
+      "queries": "162f412b47569cebccae12c303ad3b048cca74a011fe297ddfa5d51da30d015f",
+      "count": 3,
+      "differences": [],
+      "observations": {
+        "restored": true,
+        "explicit": false,
+        "possible": true
+      },
+      "diagnostics": [
+        "shell-contract"
+      ]
+    },
+    "producer-known-static": {
+      "model": "01a5b711c5ea81527e787f4799f2e37951e05e98d59efba5d917d17996a0469b",
+      "queries": "18c8a03239f935fce24bf6871a3f4b1e9c7296b8783d888e01f25b32ac2e5715",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": true,
+        "restored": true,
+        "joint": true,
+        "possible": true,
+        "other_ready": false,
+        "other_joint": false
+      },
+      "objects": 1,
+      "diagnostics": []
+    },
+    "producer-known-dynamic": {
+      "model": "81e24a8fbd6d260b5ffc868f277651cfa603034d96ee3fcb2808cf52e9453f2f",
+      "queries": "d85b3d2f3f375d003a0e45bc3386b14f87bc9deca4e4c7010094e1871e336a2e",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": false,
+        "restored": false,
+        "joint": false,
+        "possible": false,
+        "other_ready": false,
+        "other_joint": false
+      },
+      "objects": 0,
+      "diagnostics": [
+        "workspace-path",
+        "NoModeledSharedObject"
+      ]
+    },
+    "producer-opaque-static": {
+      "model": "0ed96c7ea7cd0a04b851bfb21d38274398a2715fecc5fab6c4f600c4768eea7e",
+      "queries": "8aabd54662a26e40d9f58d1dad63f48680a19bde700b0918fd8aa0f4e849a7f0",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": true,
+        "restored": true,
+        "joint": true,
+        "possible": true,
+        "other_ready": true,
+        "other_joint": true
+      },
+      "objects": 1,
+      "diagnostics": [
+        "shell-contract",
+        "content-abstraction"
+      ]
+    },
+    "producer-opaque-dynamic": {
+      "model": "57d4cded14431c886a4d00dfc00e0a310077d359c2adbcd79790c6e56bcdcd8b",
+      "queries": "c310f131891df9c520c91cd3d84bea36ad0acf8b3640512ea9c8db66960a0ccf",
+      "count": 7,
+      "differences": [],
+      "observations": {
+        "input_ready": true,
+        "saved": false,
+        "restored": false,
+        "joint": false,
+        "possible": false,
+        "other_ready": true,
+        "other_joint": false
+      },
+      "objects": 0,
+      "diagnostics": [
+        "shell-contract",
+        "workspace-path",
+        "NoModeledSharedObject",
+        "content-abstraction"
+      ]
+    }
+  },
+  "negative_controls": {
+    "artifact": {
+      "model": "d8ab3c041d518e52444450b3a289051fac84eaedcbdf3f1dec561c728bfeaef4",
+      "queries": "b7dadab850f14e23323e9d6dc2ed278e0ea80c2d51900d66f7ac7264628f6d0d",
+      "count": 12,
+      "differences": [
+        "diff_restore",
+        "one_trace"
+      ],
+      "observations": {
+        "one_trace": false,
+        "read_value": true,
+        "used": true,
+        "bad": true
+      }
+    },
+    "cache": {
+      "model": "f8d37403e6b5529f5985f8a9c07a554f06a13e3c95ffcdda5cb340a2b59eede4",
+      "queries": "c1009f62d76d05b1ee8047556dd6f78fbb74315072708a7dc22609ef808b921d",
+      "count": 10,
+      "differences": [
+        "diff_restore",
+        "one_trace"
+      ],
+      "observations": {
+        "one_trace": false,
+        "read_value": true,
+        "used": true,
+        "bad": true
+      }
+    }
+  }
+}

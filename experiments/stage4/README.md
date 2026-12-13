@@ -2,6 +2,8 @@
 
 [結果の読み方](../../docs/evaluation.md) ／ [測定前の取り決め](plan.md) ／ [版とSHA](results/versions.json)
 
+追加検査の[② 形式化の妥当性](validity/README.md)は別集計です．既知の入力で保存から利用までの中間状態を照合します．
+
 このディレクトリには合成したYAML，シナリオ，照会と期待，実行・集計コード，比較結果を保存しています．YAML内の命令は実行しません．GitHub Actionsに登録しないでください．[比較表](results/comparison.json)の各ケースの `answers` は，述語を満たす状態に一つ以上の初期状態から到達できたかを表します．`hit` は期待した出力文字列との一致を問う式です．値そのものは各ケースの `expected.json` を参照してください．
 
 ## 1．事前条件

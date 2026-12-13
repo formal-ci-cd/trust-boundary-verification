@@ -219,6 +219,9 @@ fn is_false(value: &bool) -> bool {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// opt-in の生成過程モデル専用．明示的な PR merge checkout をソースで照合．
+    #[serde(skip)]
+    pub pr_merge_checkout: bool,
     /// YAMLのstep id，または省略時に付ける内部ID．steps contextの参照に使う．
     pub id: String,
     /// idをYAMLで明示したか．steps contextのキーは明示したidだけなので，省略時に付けた内部ID
@@ -333,6 +336,9 @@ pub struct ModelInput {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    /// fork の merge checkout 成功後，同一jobでの生成過程にPRが影響し得ると仮定する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub assume_pr_merge_checkout: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     /// setup内部Cacheの実行時観測値．未指定時は推測で補わず診断を残す．
     pub setup_cache_bindings: Vec<crate::setup_cache::Binding>,

@@ -15,7 +15,7 @@ class OfficialScopeTests(unittest.TestCase):
     def test_catalog_is_consistent(self):
         summary = validate(self.document, ROOT)
         self.assertEqual(summary['primary_inputs'], 294)
-        self.assertEqual(summary['registered_references'], 60)
+        self.assertEqual(summary['registered_references'], 61)
 
     def test_wrong_primary_or_compatibility_revision_is_rejected(self):
         merge = next(a for a in self.document['action_metadata'] if a['action'] == 'actions/upload-artifact/merge')

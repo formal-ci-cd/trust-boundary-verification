@@ -27,6 +27,12 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 外部再利用workflowは`--workflow-source REF=PATH`で保存済み原本を渡します．自動取得しません．
 `--no-job-limit`はjob数と静的matrix候補数の制限を解除します．探索の完了は保証しません．
 
+### 保存した外部Composite Actionを指定する
+
+`compile --composite-sources FILE` で[参照と原本の対応](../experiments/public-cases/tanstack/composite-contracts.json)を指定できます．JSONのキーは呼出し参照，値の `path` は作業ディレクトリから読む原本，`sha256` はそのダイジェストです．自動のネットワーク取得は行いません．[対応範囲](implementation.md#外部composite-actionの部分展開)を確認してください．
+
+`python3 experiments/stage4/composite/check.py` で[固定事例の対策前後](../experiments/stage4/composite/README.md)を検査できます．この例では別途，保存領域とhashFiles結果，scenarioの `assume_pr_merge_checkout` を仮定しています．
+
 ## Web画面
 
 ```sh

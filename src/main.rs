@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定の外部Composite Action定義と任意のCache仮定）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
   scenario JSONのcache_keysでhashFiles/runner.osを含むCache keyの評価点（run・展開後job・step・input）を指定する．未指定でも変換器が模型の構造から解決できるものはderivedとして解決し，根拠が足りないものは未決定のまま残す\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
@@ -146,6 +146,7 @@ fn run() -> Result<(), String> {
     };
     let mut restrictions = Restrictions::default();
     let mut job_limit = Some(workflow_smv::ir::DEFAULT_JOB_LIMIT);
+    let mut composites = None;
     let mut workflow_sources = std::collections::BTreeMap::new();
     let mut cli_used = false;
     let mut export_transitions = false;
@@ -180,6 +181,11 @@ fn run() -> Result<(), String> {
         }
         let value = args.get(i + 1).ok_or("オプションの値が必要です")?;
         match args[i].as_str() {
+            "--composite-sources" => {
+                if composites.replace(PathBuf::from(value)).is_some() {
+                    return Err("--composite-sources が重複しています".into());
+                }
+            }
             "--workflow-source" => {
                 let (reference, path) = value
                     .split_once('=')
@@ -289,6 +295,7 @@ fn run() -> Result<(), String> {
         restrictions.setup_restore_failure |= loaded.setup_restore_failure;
         restrictions.setup_post_save_failure |= loaded.setup_post_save_failure;
         restrictions.observe_restore_placement |= loaded.observe_restore_placement;
+        restrictions.assume_pr_merge_checkout = loaded.assume_pr_merge_checkout;
         restrictions.files = loaded.files;
         // scenario 入力だけで供給する初期 remote Cache 在庫。フィールド毎コピーを忘れると黙って
         // 無視されるため、files と同じ列で明示的に移す。
@@ -317,7 +324,12 @@ fn run() -> Result<(), String> {
         }
     }
     // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
-    let model = parser::parse_workflows_with_sources(&inputs, job_limit, &workflow_sources)?;
+    let model = parser::parse_workflows_with_actions(
+        &inputs,
+        job_limit,
+        &workflow_sources,
+        composites.as_deref(),
+    )?;
     let compiled = if export_transitions {
         compiler::compile_with_transitions(model, restrictions, job_limit)?
     } else {

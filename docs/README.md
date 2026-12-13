@@ -13,7 +13,7 @@ PR等が生成過程へ影響できるArtifact／Cacheを，後続のwrite権限
 ## 現在地
 
 1. 段階③の検証版は `5fb08d7` です．修正前後で135入力821式を照合し，期待とのずれは56式から0式になりました．Xeonの通常テストは473件成功，除外2件はローカルで別途確認しました．[検査結果](../experiments/stage4/results/stage3-audit.json)
-2. 段階④は[人工16入力の比較](../experiments/stage4/README.md)と，旧稿の19構成・追補3構成，旧208比較の再集計を実施しました．[A1〜A5・TanStack・固定68構成の再検査](evaluation.md#現行版による旧実験の再検査)では，A1とA2で利用の分岐を確認し，TanStackのCache経路は未決です．
+2. 段階④は[人工16入力の比較](../experiments/stage4/README.md)と，旧稿の19構成・追補3構成，旧208比較の再集計を実施しました．[A1〜A5・TanStack・固定68構成の再検査](evaluation.md#現行版による旧実験の再検査)では，A1とA2で利用の分岐を確認し，[外部Action展開後の再検査](evaluation.md#外部action展開後のtanstack再検査)ではTanStackの対象経路が対策前は条件付きで到達し，初期対策後はモデル内で遮断されました．
 3. 次は，主張の範囲を[研究成果の整理](evaluation.md#執筆に進む前の判断)に沿って議論します．
 
 ## 12月6日までの基準と実例

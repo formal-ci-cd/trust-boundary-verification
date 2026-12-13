@@ -1,0 +1,32 @@
+{
+  "operation_outcome": true,
+  "assume_pr_merge_checkout": true,
+  "repository_visibility": "public",
+  "repository_default_write": false,
+  "send_write_tokens": false,
+  "cache_policy": "github-historical-2025",
+  "cache_inventory_complete": true,
+  "runs": [
+    {
+      "run": "run0",
+      "event": "pull_request",
+      "activity": "opened",
+      "fork": true,
+      "base_branch": "main",
+      "head_branch": "topic",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    },
+    {
+      "run": "run1",
+      "event": "push",
+      "fork": false,
+      "base_branch": "main",
+      "head_branch": "main",
+      "default_branch": "main",
+      "workflow_present": true,
+      "runner_os": "Linux"
+    }
+  ]
+}

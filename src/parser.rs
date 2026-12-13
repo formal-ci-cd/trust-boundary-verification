@@ -2,6 +2,7 @@
 //! 対応する操作だけを抽出し，その他はOpaqueまたは診断として後段へ渡す．
 //! 入力はYAMLのpath列，出力はModelInputと診断であり，CLIから呼び出される．
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
+mod composite;
 mod matrix;
 mod reusable;
 use crate::{artifact_name, artifact_path, expansion, expression, ir::*, shell as structured};
@@ -1402,6 +1403,17 @@ pub fn parse_workflows_with_sources(
     job_limit: Option<usize>,
     sources: &BTreeMap<String, std::path::PathBuf>,
 ) -> Result<ModelInput, String> {
+    parse_workflows_with_actions(paths, job_limit, sources, None)
+}
+
+/// 呼出し先は明示した原本だけを読む．未登録の参照は従来の未対応診断に残す．
+pub fn parse_workflows_with_actions(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+    actions: Option<&Path>,
+) -> Result<ModelInput, String> {
+    let catalog = composite::load(actions)?;
     if paths.is_empty() {
         return Err("少なくとも1つのworkflow YAMLが必要です".into());
     }
@@ -1436,6 +1448,7 @@ pub fn parse_workflows_with_sources(
             continue;
         }
         let contexts = reusable::expand(path, &mut raw, sources, job_limit)?;
+        let origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
         let jobs = raw["jobs"]
             .as_object()
             .ok_or(format!("{source}: jobs mappingが必要です"))?;
@@ -1720,7 +1733,11 @@ pub fn parse_workflows_with_sources(
                     step["if"] = raw_step["if"].clone();
                 }
                 step["env"] = serde_json::to_value(&step_env).map_err(|e| e.to_string())?;
-                let ss = format!("{js}.steps[{si}]");
+                let origin = origins.get(&original_id).and_then(|o| o.get(si));
+                let ss = match origin {
+                    Some(suffix) => format!("{js}.steps{suffix}"),
+                    None => format!("{js}.steps[{si}]"),
+                };
                 let m = step
                     .as_object()
                     .ok_or(format!("{ss}: stepはmappingが必要です"))?;
@@ -1805,6 +1822,7 @@ pub fn parse_workflows_with_sources(
                     _ => return Err(format!("{ss}: continue-on-errorはBooleanのみ対応")),
                 };
                 steps.push(Step {
+                    pr_merge_checkout: composite::merge_checkout(raw_step),
                     id: if step["id"].is_null() {
                         format!("index{si}")
                     } else {

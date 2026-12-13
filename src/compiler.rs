@@ -504,6 +504,21 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.assume_pr_merge_checkout {
+        let sources: Vec<_> = input
+            .jobs
+            .iter()
+            .flat_map(|j| &j.steps)
+            .filter(|s| s.pr_merge_checkout)
+            .map(|s| s.source.clone())
+            .collect();
+        if sources.is_empty() {
+            return Err("assume_pr_merge_checkout: 対応するmerge checkoutがありません".into());
+        }
+        for source in sources {
+            input.diagnostic("pr-merge-assumption", &source, "fork PRのmerge checkout成功後に同じjobの生成過程への影響を仮定．個別ファイルの実内容は不明");
+        }
+    }
     match restrictions.repository_visibility.as_deref() {
         Some("public") => {
             if restrictions.send_write_tokens == Some(true) {
@@ -2437,11 +2452,29 @@ impl Compiler {
         Some(index)
     }
     fn influence(&self, j: usize) -> String {
-        format!(
-            "event_r{} = {}",
-            self.input.jobs[j].run,
-            atom("pull_request")
-        )
+        let job = &self.input.jobs[j];
+        let r = job.run;
+        let pr = format!("event_r{r} = {}", atom("pull_request"));
+        if !self.restrictions.assume_pr_merge_checkout
+            || !job.steps.iter().any(|s| s.pr_merge_checkout)
+        {
+            return pr;
+        }
+        // 成功履歴を参照し，未実行・失敗・他jobから影響を作らない．既存のPR規則は保つ．
+        let finished = or(job
+            .steps
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.pr_merge_checkout)
+            .map(|(s, _)| format!("outcome_j{j}_s{s} = {}", atom("success"))));
+        or([
+            pr,
+            and([
+                format!("event_r{r} = {}", atom("pull_request_target")),
+                format!("fork_r{r}"),
+                finished,
+            ]),
+        ])
     }
     /// 宣言イベントの候補ごとに，branch・activity・上流完了を結合する．
     fn trigger(&mut self, r: usize) -> String {

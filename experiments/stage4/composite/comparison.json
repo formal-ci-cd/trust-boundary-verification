@@ -1,0 +1,473 @@
+{
+  "current": {
+    "pre-incident": {
+      "files": {
+        ".github/workflows/bundle-size.yml": "bf76e0e879713dbfe808a06a43555376466175f29731d1fcaf34f41f5db355f4",
+        ".github/workflows/release.yml": "b888f3853a12223d0163893b7e735daf851e1f164d539f81696612afc95422ae",
+        ".github/actions/tanstack-config-setup/action.yml": "f9fa5b4da4d23a7ffaaa3b6284d178a4e5b6c332675821074f969065df13a793"
+      },
+      "scans": {
+        "default": {
+          "total": 1,
+          "rules": {
+            "actions/cache-poisoning/poisonable-step": 1
+          },
+          "entry": 1,
+          "links": 0,
+          "dispatch_in_entry": 1,
+          "version": "2.27.6",
+          "rule_count": 17
+        },
+        "broad": {
+          "total": 6,
+          "rules": {
+            "actions/cache-poisoning/poisonable-step": 1,
+            "actions/unpinned-tag": 4,
+            "actions/untrusted-checkout/medium": 1
+          },
+          "entry": 2,
+          "links": 0,
+          "dispatch_in_entry": 1,
+          "version": "2.27.6",
+          "rule_count": 27
+        },
+        "zizmor": {
+          "total": 16,
+          "rules": {
+            "zizmor/unpinned-uses": 10,
+            "zizmor/github-env": 1,
+            "zizmor/artipacked": 2,
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/template-injection": 2
+          },
+          "entry": 1,
+          "links": 0,
+          "dispatch_in_entry": 0,
+          "version": "1.33.1"
+        }
+      }
+    },
+    "mitigation": {
+      "files": {
+        ".github/workflows/bundle-size.yml": "90aa90cfa84c4bb8fe6f3019aab7266038984fba1e623ee95aee522f47f5df6d",
+        ".github/workflows/release.yml": "b888f3853a12223d0163893b7e735daf851e1f164d539f81696612afc95422ae",
+        ".github/actions/tanstack-config-setup/action.yml": "f9fa5b4da4d23a7ffaaa3b6284d178a4e5b6c332675821074f969065df13a793"
+      },
+      "scans": {
+        "default": {
+          "total": 1,
+          "rules": {
+            "actions/cache-poisoning/poisonable-step": 1
+          },
+          "entry": 1,
+          "links": 0,
+          "dispatch_in_entry": 1,
+          "version": "2.27.6",
+          "rule_count": 17
+        },
+        "broad": {
+          "total": 6,
+          "rules": {
+            "actions/cache-poisoning/poisonable-step": 1,
+            "actions/unpinned-tag": 4,
+            "actions/untrusted-checkout/medium": 1
+          },
+          "entry": 2,
+          "links": 0,
+          "dispatch_in_entry": 1,
+          "version": "2.27.6",
+          "rule_count": 27
+        },
+        "zizmor": {
+          "total": 15,
+          "rules": {
+            "zizmor/unpinned-uses": 10,
+            "zizmor/github-env": 1,
+            "zizmor/artipacked": 2,
+            "zizmor/template-injection": 2
+          },
+          "entry": 0,
+          "links": 0,
+          "dispatch_in_entry": 0,
+          "version": "1.33.1"
+        }
+      }
+    }
+  },
+  "archived_different_inputs": {
+    "codeql-incident-available-default": {
+      "pre-incident": {
+        "total": 1,
+        "rules": {
+          "actions/cache-poisoning/poisonable-step": 1
+        },
+        "entry": 1,
+        "links": 0,
+        "dispatch_in_entry": 0,
+        "version": "2.25.4"
+      },
+      "mitigation": {
+        "total": 0,
+        "rules": {},
+        "entry": 0,
+        "links": 0,
+        "dispatch_in_entry": 0,
+        "version": "2.25.4"
+      }
+    },
+    "codeql-current-security-and-quality": {
+      "pre-incident": {
+        "total": 14,
+        "rules": {
+          "actions/cache-poisoning/poisonable-step": 1,
+          "actions/untrusted-checkout/medium": 1,
+          "actions/unpinned-tag": 12
+        },
+        "entry": 2,
+        "links": 0,
+        "dispatch_in_entry": 1,
+        "version": "2.27.1"
+      },
+      "mitigation": {
+        "total": 14,
+        "rules": {
+          "actions/cache-poisoning/poisonable-step": 1,
+          "actions/untrusted-checkout/medium": 1,
+          "actions/unpinned-tag": 12
+        },
+        "entry": 2,
+        "links": 0,
+        "dispatch_in_entry": 1,
+        "version": "2.27.1"
+      }
+    },
+    "zizmor-current-regular": {
+      "pre-incident": {
+        "total": 50,
+        "rules": {
+          "zizmor/unpinned-uses": 28,
+          "zizmor/github-env": 1,
+          "zizmor/artipacked": 9,
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/template-injection": 4,
+          "zizmor/excessive-permissions": 3,
+          "zizmor/cache-poisoning": 2,
+          "zizmor/adhoc-packages": 2
+        },
+        "entry": 1,
+        "links": 0,
+        "dispatch_in_entry": 0,
+        "version": "1.30.1"
+      },
+      "mitigation": {
+        "total": 49,
+        "rules": {
+          "zizmor/unpinned-uses": 28,
+          "zizmor/github-env": 1,
+          "zizmor/artipacked": 9,
+          "zizmor/template-injection": 4,
+          "zizmor/excessive-permissions": 3,
+          "zizmor/cache-poisoning": 2,
+          "zizmor/adhoc-packages": 2
+        },
+        "entry": 0,
+        "links": 0,
+        "dispatch_in_entry": 0,
+        "version": "1.30.1"
+      }
+    }
+  },
+  "inputs": {
+    "plan.md": "9b323609e7ef6fc605846c773b1979c106871e6eea8a62d407e8dfbecd5845c3",
+    "same-store.json": "06cc76fdc89c3d78862bf7f57ef672ea6a2daa1e89f583ab0480f8db69c14721",
+    "pre-incident.json": "f1bd183342d79022b8f2148a95fcea65cd51e4c017038b76c33330d4feff8ea4",
+    "mitigation.json": "417a98036f369b63143d1e703efa2787eeda01814c4426ac75e1715bf5aafb2f",
+    "manifest.json": "5ec7703b1755a93fa6e6b3dc20e25a79c0ba1e633136aa7a9120a93bb190f125"
+  },
+  "models": {
+    "pre-incident-baseline": {
+      "model": "6abd0868be91c2daa5a531cdc8b5453fa35b040b8d7770cc25eeb5cebf46be8e",
+      "objects": 0,
+      "diagnostics": {
+        "action-contract": 8,
+        "shell-contract": 17,
+        "dynamic-command-file": 4,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "NoModeledSharedObject": 1,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "answers": null
+    },
+    "mitigation-baseline": {
+      "model": "8096d48dfd85e87fac91b95f7a11e8f39a741ee51bba37d864b877a2c149bbb8",
+      "objects": 0,
+      "diagnostics": {
+        "action-contract": 8,
+        "shell-contract": 17,
+        "dynamic-command-file": 4,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "NoModeledSharedObject": 1,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "answers": null
+    },
+    "pre-incident-expand": {
+      "model": "f6857bbc0c0dc58b7aed6a71e2f31c57904373e340d4c4bc73b9b99dfe83cb8d",
+      "objects": 0,
+      "diagnostics": {
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "workspace-path": 3,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "NoModeledSharedObject": 1,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "answers": null
+    },
+    "mitigation-expand": {
+      "model": "9caf77fc82758436771ec5ede6a732add3cdd3ffab72dabaa91e98f46c2c2fc4",
+      "objects": 0,
+      "diagnostics": {
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "workspace-path": 3,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "NoModeledSharedObject": 1,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "answers": null
+    },
+    "pre-incident-bound": {
+      "model": "3eed07a2b1346405caa62601a1092a20d063e039196fd0ddc244d7b6de123e41",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": true,
+        "joint": true,
+        "materialized": true,
+        "possible_anywhere": true,
+        "explicit": false
+      },
+      "bounded_confirmation": true,
+      "states": {
+        "saved": 11,
+        "restored": 19,
+        "may_read": 20
+      }
+    },
+    "mitigation-bound": {
+      "model": "b9211af807bfff77940fde328ff07ac54905642afc07545c76b65233787efd06",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": false,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    },
+    "pre-incident-no-origin": {
+      "model": "159c1d51ace7782ae12328c85793d75196a679d82e162c5060a1ee26a940437e",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": false,
+        "restored": true,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    },
+    "mitigation-no-origin": {
+      "model": "c503cc2831af90bf1ffa7e94024b419a94e30f5d809b4552540bdee0dce516ee",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": false,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    },
+    "pre-incident-current-policy": {
+      "model": "5db1a596c20ca32a287a053d4374c58c8e87cb1c9f73f47ca0afcd3902d0a0d0",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": false,
+        "untrusted_saved": false,
+        "restored": false,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    },
+    "mitigation-current-policy": {
+      "model": "db088e0b19a6e0b8bc5b19a9a42fa581e365dc351df07c520e6178ff772ee010",
+      "objects": 3,
+      "diagnostics": {
+        "composite-cache-assumption": 3,
+        "action-contract": 11,
+        "step-key": 6,
+        "shell-contract": 23,
+        "dynamic-command-file": 7,
+        "pr-merge-assumption": 1,
+        "cache-inventory-closed": 1,
+        "cache-version": 3,
+        "ref-context": 1,
+        "expression": 6
+      },
+      "queries": {
+        "live": "pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done",
+        "saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "untrusted_saved": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "restored": "object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "joint": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373",
+        "materialized": "object_1 & object_1_member_v_present & !object_0 & !object_2 & object_1_untrusted & object_1_member_v_untrusted & untrusted_saved & object_1 & object_1_member_v_present & !object_0 & !object_2 & cache_hit_j3_s6 = v74727565 & transfer & privileged_untrusted_download & observed_use_25_privileged & pc_j3 = s8 & outcome_j3_s7 = v73756363657373 & pc_j1 = done & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665 & file_j1_v2f72756e6e65722d686f6d652f73746f72652f726570726573656e746174697665_untrusted",
+        "possible_anywhere": "possible_privileged_untrusted_use",
+        "explicit": "privileged_untrusted_use"
+      },
+      "answers": {
+        "live": true,
+        "saved": true,
+        "untrusted_saved": true,
+        "restored": false,
+        "joint": false,
+        "materialized": false,
+        "possible_anywhere": false,
+        "explicit": false
+      }
+    }
+  }
+}

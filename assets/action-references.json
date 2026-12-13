@@ -632,6 +632,39 @@
       "reviewed": "2026-12-02",
       "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
     },
+    "actions/cache@v5.0.4": {
+      "revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+      "major": 5,
+      "runtime": "node24",
+      "features": [
+
+      ],
+      "defaults": {
+        "enableCrossOsArchive": "false",
+        "fail-on-cache-miss": "false",
+        "lookup-only": "false",
+        "save-always": "false"
+      },
+      "metadata": "https://raw.githubusercontent.com/actions/cache/668228422ae6a00e4ad889ee87cd7109ec5666a7/action.yml",
+      "metadataSha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+      "source": "https://github.com/actions/cache/tree/668228422ae6a00e4ad889ee87cd7109ec5666a7/src",
+      "sourceFiles": {
+        "package-lock.json": "e0dfe942464bdacd923551b195ae6dc82d2b96b62dff1de870f7156ba7b4255b",
+        "package.json": "60b2be1461caed57fe10037d4f46d06bd2e70bbbf311df36225bf1d13ebbd0a2",
+        "src/constants.ts": "a0db1967ec756a542c3f19162887df8d0496e7d86234ce8b88b66de2558f1115",
+        "src/restore.ts": "5d59b95344d3bf0da0556b9c24e36a2017f452d1e8508fa864a2baeff43e6f00",
+        "src/restoreImpl.ts": "a826ba32c328383f17db138d061c684481c18220fd72733e4bfd552be456c1ec",
+        "src/restoreOnly.ts": "24d7dc25604aa9a08c6db13687c78dbcf16fdbf9d3523f01ab92fff21ce6abc9",
+        "src/save.ts": "5f4cea669a4ef6f0726cd0ac36f15dd2ff35374cd59ea57e0ecbdce9e710b7d7",
+        "src/saveImpl.ts": "1e619eb826ff8cde79c58fd3ff8bc3f922f1fca1bf9cd2dfd3aafa068c1148bb",
+        "src/saveOnly.ts": "d5058ae39dcef774584c36253dd9ad7bde82d141022946bff3302ad195f01a5a",
+        "src/stateProvider.ts": "9472ba03576e3388cadbf2c976d744962e91373858caab0afb44ef92a09fd251",
+        "src/utils/actionUtils.ts": "a8d969ee4025af7558261b142a2a0899e2e83690afd01ecc1532986557e07d09",
+        "src/utils/testUtils.ts": "e1b68318e03ec9ce4ac2f4b8f6976f252a88eb4b221e791b68e0c8b4a971c365"
+      },
+      "reviewed": "2026-12-02",
+      "scope": "bounded modern storage effects; archive:false and skip-decompress:true remain unsupported; digest error is post-download failure; runtime and service availability are external assumptions"
+    },
     "actions/cache@v6": {
       "revision": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
       "major": 6,

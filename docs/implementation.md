@@ -55,7 +55,7 @@ Actionは[確認済み参照表](../assets/action-references.json)に登録し�
 | Pages | 2／10 | upload-pages-artifact，deploy-pages |
 | その他の内部保存 | 4／154 | stale，dependency-review-action，GitHubのGradle forkのsetup-gradleとdependency-submission |
 
-既存の57参照は互換版31定義として別記しました．入力・既定値・post条件を版ごとに保持します．
+互換版31定義に58参照を登録しています．[actions/cache v5.0.4](https://github.com/actions/cache/releases/tag/v5.0.4) は，登録済みの[固定コミット](https://github.com/actions/cache/commit/668228422ae6a00e4ad889ee87cd7109ec5666a7)と同じ契約です．入力・既定値・post条件を版ごとに保持します．
 全入力に効果・抽象化条件・実装状況と不足理由を付けました．仕様表の完成を実装完了とはしません．
 調査報告の誤りと，衝突・部分更新・失敗の扱いは同じ表の`corrections`と`extraction_review`に記録しています．
 公開範囲をpublicへ固定したfork PRでは，write token提供を無効にします．他イベントの権限と混同しません．
@@ -64,6 +64,14 @@ Actionは[確認済み参照表](../assets/action-references.json)に登録し�
 定数job出力は開始前のskip・取消では空にします．参照名に似た文字列から由来を引き継ぎません．
 通常のneeds成功待機を保つ限定した再利用呼出しでは，定数JSON断片を入力へ束縛できます．
 status関数，matrix producer，未確定の断片等へ，この事前評価を広げません．
+
+### 外部Composite Actionの部分展開
+
+[parser/composite.rs](../src/parser/composite.rs) は再利用workflow展開後，matrix展開前に，登録した参照の呼出しを同じjobの内部step列へ置換します．シェルや外部Actionを実行せず，原本のSHAと内外の位置を保持します．Cacheの復元は展開位置で，複合Cacheの保存は既存のjob終了処理で判定します．登録しない呼出しは従来どおり未対応です．
+
+- 対象は入出力なしの直列呼出しです．外側の条件・id・env・with，内側の条件・id，登録済み定義の入れ子などは拒否します．任意の境界変数や独自の実行環境の等価性は保証しません．
+- 外部仮定のある場合だけ，指定内部stepで環境変数の保存先を1つの代表ファイルへ，指定のhashFiles式を仮定したダイジェストへ対応させます．診断に仮定を残します．特定のキー全体や転送成否は指定しません．
+- 生成過程への影響は従来のpull_request条件を維持します．追加の仮定を有効にすると，pull_request_targetかつforkで，対象のmerge checkoutが同じjobで既に成功した場合も含めます．個々の書込みがPR由来であることを確定する規則ではありません．
 
 ## 未対応と近似
 

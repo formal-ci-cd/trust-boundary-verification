@@ -23,7 +23,7 @@
     "input_count_note": "同名の入力もActionごとに数えます．入力名だけで意味を共通化しません．",
     "missing_fields": "defaultやrequiredがない項目には値を補いません．required宣言だけで実行時の失敗伝播を断定しません．",
     "compatibility_declarations": 31,
-    "registered_compatibility_references": 57,
+    "registered_compatibility_references": 58,
     "compatibility_input_declarations": 257,
     "note": "主対象17定義の294入力と既存互換版31定義は別集計です．版ごとの重複を含む入力数であり，294個の独立した実装が必要という意味ではありません．"
   },
@@ -8275,7 +8275,8 @@
       "action": "actions/cache",
       "revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
       "aliases": [
-        "actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7"
+        "actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7",
+        "actions/cache@v5.0.4"
       ],
       "metadata_url": "https://raw.githubusercontent.com/actions/cache/668228422ae6a00e4ad889ee87cd7109ec5666a7/action.yml",
       "metadata_sha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",

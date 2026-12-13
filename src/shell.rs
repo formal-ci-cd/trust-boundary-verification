@@ -910,26 +910,24 @@ impl Program {
         walk(&self.instructions)
     }
 
-    /// file へ書く静的な値（`_content` の domain 必要値）を branch 内も含めて集める。
-    /// `literals()` は `Value::Literal` だけ拾うため、`echo "x" > f` のように引用符付きで
-    /// lowering される `Value::Template` の payload が domain から落ちる。content 追跡を有効に
-    /// した入力では NuSMV が domain 外値の割込みを拒否するので、引用符を除くと静的に決まる
-    /// payload（`$` を含まない Template）も这里で列挙する。`$v` のように実行時变量を読む
-    /// payload は従来の未知内容 choice のままにし、domain へ増やさない。
+    // shell_value は変数展開のない二重引用符内も定数として代入する．
+    // 比較式などで再登場しない値も代入先の有限値域に含める．
+    fn collect_static_value(value: &Value, set: &mut BTreeSet<String>) {
+        let text = match value {
+            Value::Literal(text) => text,
+            Value::Template(text) if !text.contains('$') => text,
+            Value::Template(_) => return,
+        };
+        set.insert(text.clone());
+    }
+
+    /// ファイルへの二重引用符付き書込みは，内容追跡時だけ値域に加える．
     pub fn write_payloads(&self) -> BTreeSet<String> {
         fn walk(items: &[Instruction], set: &mut BTreeSet<String>) {
             for item in items {
                 match item {
                     Instruction::Write { value, .. } | Instruction::WriteIfAbsent { value, .. } => {
-                        match value {
-                            Value::Literal(text) => {
-                                set.insert(text.clone());
-                            }
-                            Value::Template(text) if !text.contains('$') => {
-                                set.insert(text.clone());
-                            }
-                            Value::Template(_) => {}
-                        }
+                        Program::collect_static_value(value, set);
                     }
                     Instruction::Branch { yes, no, .. } => {
                         walk(yes, set);
@@ -995,19 +993,19 @@ impl Program {
         (outputs, env)
     }
     pub fn literals(&self) -> BTreeSet<String> {
-        fn val(v: &Value, set: &mut BTreeSet<String>) {
-            if let Value::Literal(v) = v {
-                set.insert(v.clone());
-            }
-        }
         fn walk(items: &[Instruction], set: &mut BTreeSet<String>) {
             for item in items {
                 match item {
                     Instruction::Assign { value, .. }
                     | Instruction::Output { value, .. }
-                    | Instruction::Environment { value, .. }
-                    | Instruction::Write { value, .. }
-                    | Instruction::WriteIfAbsent { value, .. } => val(value, set),
+                    | Instruction::Environment { value, .. } => {
+                        Program::collect_static_value(value, set)
+                    }
+                    Instruction::Write { value, .. } | Instruction::WriteIfAbsent { value, .. } => {
+                        if let Value::Literal(text) = value {
+                            set.insert(text.clone());
+                        }
+                    }
                     Instruction::Branch {
                         left,
                         right,
@@ -1015,8 +1013,8 @@ impl Program {
                         no,
                         ..
                     } => {
-                        val(left, set);
-                        val(right, set);
+                        Program::collect_static_value(left, set);
+                        Program::collect_static_value(right, set);
                         walk(yes, set);
                         walk(no, set);
                     }

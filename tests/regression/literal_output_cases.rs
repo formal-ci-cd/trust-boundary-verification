@@ -1,6 +1,41 @@
 use super::*;
 
 #[test]
+fn double_quoted_env_and_output_are_in_domain_without_a_literal_consumer() {
+    use workflow_smv::smv::atom;
+    let f = Fixture::new();
+    let source = f.put(
+        "quoted.yml",
+        r#"on: push
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - id: define
+        run: |
+          echo "ITEM=packages/entry.txt" >> "$GITHUB_ENV"
+          echo "label=release data" >> "$GITHUB_OUTPUT"
+      - run: echo ready
+"#,
+    );
+    let (c, _) = f.check(&[source], Restrictions::default());
+    let values = format!(
+        "env_j0_{} = {} & output_j0_s0_{} = {}",
+        atom("ITEM"),
+        atom("packages/entry.txt"),
+        atom("label"),
+        atom("release data")
+    );
+    let after = format!("pc_j0 = s1 & outcome_j0_s0 = {}", atom("success"));
+    assert!(!additional_property(&f, &c, &format!("AG !({after})")));
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!("AG (({after}) -> ({values}))")
+    ));
+}
+
+#[test]
 fn literal_job_output_flows_into_a_step_output_without_changing_its_value() {
     for value in ["release data", "true", "steps.missing.outputs.value"] {
         let f = Fixture::new();

@@ -1,0 +1,2050 @@
+{
+  "ac-both": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-copy-a": {
+    "actual": [
+      "01",
+      "10"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-copy-b": {
+    "actual": [
+      "10",
+      "01"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      }
+    ]
+  },
+  "ac-late": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-plain": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-reader": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-readonly": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-same-a": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-same-b": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ac-skip": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "write",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": null
+      },
+      {
+        "kind": "write",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "prepare/bundle/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-both": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-copy-a": {
+    "actual": [
+      "01",
+      "10"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-copy-b": {
+    "actual": [
+      "10",
+      "01"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      }
+    ]
+  },
+  "ca-late": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-plain": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-reader": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-readonly": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-same-a": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "previous": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-same-b": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "previous": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  },
+  "ca-skip": {
+    "actual": [
+      "11",
+      "00"
+    ],
+    "events": [
+      {
+        "kind": "stock",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "stock",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "stock/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "twins",
+        "member": "kit/a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "twins",
+        "member": "kit/b/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "save",
+        "path": "forward/kit/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "forward/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94",
+        "key": "second-pair",
+        "member": "a/index.txt"
+      },
+      {
+        "kind": "restore",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd",
+        "key": "second-pair",
+        "member": "b/index.txt"
+      },
+      {
+        "kind": "write",
+        "path": "inspect/note.txt",
+        "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+        "previous": null
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/a/index.txt",
+        "sha256": "796531497087b4addb2533d91008e4c8c1b5e0ebedbe577dd2015169cd006d94"
+      },
+      {
+        "kind": "read",
+        "path": "inspect/shelf/b/index.txt",
+        "sha256": "6c394e6c8f740e3a59d5bb99945885786ece8059a0dea6fa431db209155ddadd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "conditions": {
+    "agree": 20
+  },
+  "observations": {
+    "match": 240
+  },
+  "positives": {
+    "stored": 30,
+    "restored": 30,
+    "own": 36,
+    "other": 4,
+    "used": 26,
+    "privileged": 22
+  },
+  "local_read_predicates": {
+    "match": 80
+  },
+  "joint": 20,
+  "matched_hashes": 160,
+  "traces": {
+    "ac-plain": {
+      "timeline": {
+        "forward_s1": "13.7",
+        "forward_s2": "13.8",
+        "forward_s3": "13.9",
+        "forward_done": "13.10",
+        "inspect_s1": "13.12",
+        "inspect_s2": "13.13",
+        "inspect_s3": "13.14",
+        "inspect_done": "13.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ca-plain": {
+      "timeline": {
+        "forward_s1": "13.3",
+        "forward_s2": "13.4",
+        "forward_s3": "13.5",
+        "forward_done": "13.6",
+        "inspect_s1": "13.8",
+        "inspect_s2": "13.9",
+        "inspect_s3": "13.10",
+        "inspect_done": "13.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ac-skip": {
+      "timeline": {
+        "forward_s1": "13.7",
+        "forward_s2": "13.8",
+        "forward_s3": "13.9",
+        "forward_done": "13.10",
+        "inspect_s1": "13.12",
+        "inspect_s2": "13.13",
+        "inspect_s3": "13.14",
+        "inspect_done": "13.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ca-skip": {
+      "timeline": {
+        "forward_s1": "13.3",
+        "forward_s2": "13.4",
+        "forward_s3": "13.5",
+        "forward_done": "13.6",
+        "inspect_s1": "13.8",
+        "inspect_s2": "13.9",
+        "inspect_s3": "13.10",
+        "inspect_done": "13.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ac-same-a": {
+      "timeline": {
+        "forward_s1": "9.7",
+        "forward_s2": "9.8",
+        "forward_s3": "9.9",
+        "forward_done": "9.10",
+        "inspect_s1": "9.12",
+        "inspect_s2": "9.13",
+        "inspect_s3": "9.14",
+        "inspect_done": "9.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1111"
+      ]
+    },
+    "ca-same-a": {
+      "timeline": {
+        "forward_s1": "9.3",
+        "forward_s2": "9.4",
+        "forward_s3": "9.5",
+        "forward_done": "9.6",
+        "inspect_s1": "9.8",
+        "inspect_s2": "9.9",
+        "inspect_s3": "9.10",
+        "inspect_done": "9.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1111"
+      ]
+    },
+    "ac-same-b": {
+      "timeline": {
+        "forward_s1": "9.7",
+        "forward_s2": "9.8",
+        "forward_s3": "9.9",
+        "forward_done": "9.10",
+        "inspect_s1": "9.12",
+        "inspect_s2": "9.13",
+        "inspect_s3": "9.14",
+        "inspect_done": "9.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "0000"
+      ]
+    },
+    "ca-same-b": {
+      "timeline": {
+        "forward_s1": "9.3",
+        "forward_s2": "9.4",
+        "forward_s3": "9.5",
+        "forward_done": "9.6",
+        "inspect_s1": "9.8",
+        "inspect_s2": "9.9",
+        "inspect_s3": "9.10",
+        "inspect_done": "9.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "0000"
+      ]
+    },
+    "ac-copy-a": {
+      "timeline": {
+        "forward_s1": "9.7",
+        "forward_s2": "9.8",
+        "forward_s3": "9.9",
+        "forward_done": "9.10",
+        "inspect_s1": "9.12",
+        "inspect_s2": "9.13",
+        "inspect_s3": "9.14",
+        "inspect_done": "9.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1111"
+      ]
+    },
+    "ca-copy-a": {
+      "timeline": {
+        "forward_s1": "9.3",
+        "forward_s2": "9.4",
+        "forward_s3": "9.5",
+        "forward_done": "9.6",
+        "inspect_s1": "9.8",
+        "inspect_s2": "9.9",
+        "inspect_s3": "9.10",
+        "inspect_done": "9.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1111"
+      ]
+    },
+    "ac-copy-b": {
+      "timeline": {
+        "forward_s1": "9.7",
+        "forward_s2": "9.8",
+        "forward_s3": "9.9",
+        "forward_done": "9.10",
+        "inspect_s1": "9.12",
+        "inspect_s2": "9.13",
+        "inspect_s3": "9.14",
+        "inspect_done": "9.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "0000"
+      ]
+    },
+    "ca-copy-b": {
+      "timeline": {
+        "forward_s1": "9.3",
+        "forward_s2": "9.4",
+        "forward_s3": "9.5",
+        "forward_done": "9.6",
+        "inspect_s1": "9.8",
+        "inspect_s2": "9.9",
+        "inspect_s3": "9.10",
+        "inspect_done": "9.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "0000"
+      ]
+    },
+    "ac-late": {
+      "timeline": {
+        "forward_s1": "13.7",
+        "forward_s2": "13.8",
+        "forward_s3": "13.9",
+        "forward_done": "13.10",
+        "inspect_s1": "13.12",
+        "inspect_s2": "13.13",
+        "inspect_s3": "13.14",
+        "inspect_done": "13.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ca-late": {
+      "timeline": {
+        "forward_s1": "13.3",
+        "forward_s2": "13.4",
+        "forward_s3": "13.5",
+        "forward_done": "13.6",
+        "inspect_s1": "13.8",
+        "inspect_s2": "13.9",
+        "inspect_s3": "13.10",
+        "inspect_done": "13.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1111"
+      ]
+    },
+    "ac-reader": {
+      "timeline": {
+        "forward_s1": "11.7",
+        "forward_s2": "11.8",
+        "forward_s3": "11.9",
+        "forward_done": "11.10",
+        "inspect_s1": "11.12",
+        "inspect_s2": "11.13",
+        "inspect_s3": "11.14",
+        "inspect_done": "11.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1100"
+      ]
+    },
+    "ca-reader": {
+      "timeline": {
+        "forward_s1": "11.3",
+        "forward_s2": "11.4",
+        "forward_s3": "11.5",
+        "forward_done": "11.6",
+        "inspect_s1": "11.8",
+        "inspect_s2": "11.9",
+        "inspect_s3": "11.10",
+        "inspect_done": "11.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1111",
+        "1100"
+      ]
+    },
+    "ac-both": {
+      "timeline": {
+        "forward_s1": "7.7",
+        "forward_s2": "7.8",
+        "forward_s3": "7.9",
+        "forward_done": "7.10",
+        "inspect_s1": "7.12",
+        "inspect_s2": "7.13",
+        "inspect_s3": "7.14",
+        "inspect_done": "7.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1100"
+      ]
+    },
+    "ca-both": {
+      "timeline": {
+        "forward_s1": "7.3",
+        "forward_s2": "7.4",
+        "forward_s3": "7.5",
+        "forward_done": "7.6",
+        "inspect_s1": "7.8",
+        "inspect_s2": "7.9",
+        "inspect_s3": "7.10",
+        "inspect_done": "7.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "0000",
+        "1100"
+      ]
+    },
+    "ac-readonly": {
+      "timeline": {
+        "forward_s1": "11.7",
+        "forward_s2": "11.8",
+        "forward_s3": "11.9",
+        "forward_done": "11.10",
+        "inspect_s1": "11.12",
+        "inspect_s2": "11.13",
+        "inspect_s3": "11.14",
+        "inspect_done": "11.15"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1110",
+        "1110"
+      ]
+    },
+    "ca-readonly": {
+      "timeline": {
+        "forward_s1": "11.3",
+        "forward_s2": "11.4",
+        "forward_s3": "11.5",
+        "forward_done": "11.6",
+        "inspect_s1": "11.8",
+        "inspect_s2": "11.9",
+        "inspect_s3": "11.10",
+        "inspect_done": "11.11"
+      },
+      "hashes_matched": 8,
+      "origins": [
+        "1110",
+        "1110"
+      ]
+    }
+  }
+}

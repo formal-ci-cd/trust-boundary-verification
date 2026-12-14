@@ -1,0 +1,32 @@
+{
+  "mac": {
+    "binary": "7c2092227e58fe16b3487d6c66dae27918de385b8f2f7ae35666f78310ae3618",
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+    "packet": "ff1120c0bf124de1a32d4703f2d99f325012cd225d231b2dcf6970e7c56d638e",
+    "scripts": {
+      "boundary.py": "47e75e30c1503ac5e3589d18d17bb2e8695824b04f6bb591801a4c65f0ae2454",
+      "induction.py": "a35df114d52907575d1133ce329ec739feaaa359c07cb9c00ef21d214291cf82",
+      "strengthen.py": "0712ca994ce026cae9e666a1abfc84a3869bdaff03e905a3d4df127fdebb57d3"
+    },
+    "plan.json": "b292319588c0eaaebb3fc63b49eec189352a52b0bf13415143ccf31343ab5547",
+    "results.csv": "abfad66c8eafa1a4ccde510e34958e7aec49e89366f388dd4f493c4e358134a1",
+    "witness.csv": "a9e107fd4d1df0903806d73cb75a2365ff45be6c7a17d05cf1f5736b9a8686f5",
+    "solver_processes": 65,
+    "solver_longest_seconds": 113.39
+  },
+  "xeon": {
+    "binary": "389e5f994fdf495d9469abe3b63eac243f385d4d7b35a9aec3ce977f18b2bbcf",
+    "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+    "packet": "ff1120c0bf124de1a32d4703f2d99f325012cd225d231b2dcf6970e7c56d638e",
+    "scripts": {
+      "boundary.py": "47e75e30c1503ac5e3589d18d17bb2e8695824b04f6bb591801a4c65f0ae2454",
+      "induction.py": "a35df114d52907575d1133ce329ec739feaaa359c07cb9c00ef21d214291cf82",
+      "strengthen.py": "0712ca994ce026cae9e666a1abfc84a3869bdaff03e905a3d4df127fdebb57d3"
+    },
+    "plan.json": "6e49e30ce91b4c94ae0f44a5cc4ed501bff7daa0c02db54ce7f3e75071c07e44",
+    "results.csv": "abfad66c8eafa1a4ccde510e34958e7aec49e89366f388dd4f493c4e358134a1",
+    "witness.csv": "a9e107fd4d1df0903806d73cb75a2365ff45be6c7a17d05cf1f5736b9a8686f5",
+    "solver_processes": 65,
+    "solver_longest_seconds": 149.87
+  }
+}

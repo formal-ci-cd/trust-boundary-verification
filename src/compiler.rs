@@ -2,6 +2,7 @@
 //! Python版の呼出しや到達性の事前計算は行わず，未対応範囲をmanifestへ記録する．
 //! 入力はModelInputと部分条件，出力はSMV文字列とmanifestであり，検証プロセスは起動しない．
 //! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
+mod boundary;
 mod cache_key;
 mod inventory;
 mod programs;
@@ -296,6 +297,8 @@ pub struct UseSite {
     pub source: String,
     pub kind: String,
     pub file: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_artifact: Option<ArtifactObservation>,
     pub privilege_guard: String,
     pub privileged_symbol: String,
     pub privileged_property: String,
@@ -316,6 +319,8 @@ pub(crate) struct ContentUse {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub artifact_assumptions: Vec<ArtifactAssumption>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repository_visibility: Option<String>,
     /// 条件付きsetup Cacheの再現用に，原本hashと外部指定値を対応表にも残す．
@@ -350,6 +355,14 @@ pub struct TransitionExport {
     /// nextのcaseと同じ順序を保持する．後の規則を先に適用してはいけない．
     pub updates: BTreeMap<String, Vec<(String, String)>>,
 }
+#[derive(Debug, Clone, Serialize)]
+pub struct ArtifactObservation {
+    pub privileged_symbol: String,
+    /// 0 は初期状態・別の更新．1 以上は member の presence 記号に対応する．
+    pub tag: String,
+    pub members: BTreeMap<usize, String>,
+}
+
 struct Compiler {
     input: ModelInput,
     restrictions: Restrictions,
@@ -358,6 +371,7 @@ struct Compiler {
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
     use_sites: Vec<UseSite>,
+    artifact_writes: BTreeMap<String, BTreeMap<usize, String>>,
     // 辞書のキーをjob添字とpathの組にし，同じjobの繰返し参照を同じ状態変数へ結び付ける．
     files: BTreeMap<(usize, String), String>,
     // 列挙外の子の有無．同一 job・同一の選択規則では再保存しても同じ状態を読む．
@@ -570,6 +584,7 @@ fn compile_internal(
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     // `artifact-ids` に参照される upload step を先に洗う。参照された upload だけが出力設定を
     // 覚える変数を持つので、未使用の model を増やさない。
+    restrictions.trace_uses |= restrictions.trace_artifact_origins;
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         up: vec![None; input.workflows.len()],
@@ -581,6 +596,7 @@ fn compile_internal(
         objects: vec![],
         members: vec![],
         use_sites: vec![],
+        artifact_writes: BTreeMap::new(),
         files: BTreeMap::new(),
         residuals: BTreeMap::new(),
         evaluating_step: None,
@@ -620,6 +636,9 @@ fn compile_internal(
     // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
     c.transitions()?;
     c.correlate_file_lengths();
+    if c.restrictions.trace_artifact_origins {
+        c.observe_artifact_origins();
+    }
     if export {
         // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
         for j in 0..c.input.jobs.len() {
@@ -650,6 +669,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
         schema_version: 2,
@@ -1563,6 +1583,7 @@ impl Compiler {
             );
         }
         self.prepare_members();
+        self.prepare_artifact_assumptions()?;
         self.diagnose_inventory_layout();
         self.prepare_merge_members();
         self.register_saturation_reps()?;
@@ -2455,6 +2476,7 @@ impl Compiler {
             source: self.input.jobs[j].steps[step].source.clone(),
             kind: kind.into(),
             file,
+            direct_artifact: None,
             privilege_guard,
             privileged_symbol,
             privileged_property,
@@ -3259,6 +3281,20 @@ impl Compiler {
             };
             let member_effect = and([effect.clone(), present.clone()]);
             self.restore_contents(&obj.id, layout, &p, &n, &member_effect);
+            if self.restrictions.trace_artifact_origins && !obj.cache && p != layout {
+                let relative = artifact_path::relative_to(&p, layout);
+                if let Some(m) = self
+                    .members
+                    .iter()
+                    .find(|m| m.object == obj.id && m.relative_path == relative)
+                {
+                    let index = self.ts.updates.get(&n).map_or(0, Vec::len);
+                    self.artifact_writes
+                        .entry(n.clone())
+                        .or_default()
+                        .insert(index, m.presence.clone());
+                }
+            }
             self.ts.update(&n, member_effect.clone(), present.clone());
             self.ts
                 .update(&format!("{n}_shared"), member_effect.clone(), present);
@@ -3769,7 +3805,7 @@ impl Compiler {
                     self.download_source(r, *upstream, source_run.as_deref(), *authenticated);
                 if *authenticated
                     && source.iter().any(|(owner, _)| *owner != r)
-                    && self.privilege(j, "actions") == "FALSE"
+                    && self.artifact_access(j, s) == "FALSE"
                 {
                     let location = self.input.jobs[j].steps[s].source.clone();
                     self.input.diagnostic("artifact-read-permission",&location,
@@ -3780,7 +3816,7 @@ impl Compiler {
                 let auth = if source.iter().any(|(source, _)| *source != r) {
                     and([
                         b(*authenticated),
-                        self.privilege(j, "actions"),
+                        self.artifact_access(j, s),
                         if *upstream {
                             format!("event_r{r} = {}", atom("workflow_run"))
                         } else {
@@ -4853,7 +4889,7 @@ impl Compiler {
                                 // actions 権限不足は API 呼び出しの失敗（401/403）であり、名前不一致0件
                                 // （正常応答）とは違う。後続 step へ進ませず、取得 effect と同じ条件を掛ける。
                                 let api_allowed = if source.iter().any(|(source, _)| *source != r) {
-                                    and([b(*authenticated), self.privilege(j, "actions")])
+                                    and([b(*authenticated), self.artifact_access(j, s)])
                                 } else {
                                     "TRUE".into()
                                 };
@@ -4917,7 +4953,7 @@ impl Compiler {
                                             .chain(name_guard))
                                     }));
                                 let auth = if source.iter().any(|(source, _)| *source != r) {
-                                    and([b(*authenticated), self.privilege(j, "actions")])
+                                    and([b(*authenticated), self.artifact_access(j, s)])
                                 } else {
                                     "TRUE".into()
                                 };

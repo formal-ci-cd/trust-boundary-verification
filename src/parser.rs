@@ -1908,6 +1908,7 @@ pub fn parse_workflows_with_actions(
                     _ => return Err(format!("{ss}: continue-on-errorはBooleanのみ対応")),
                 };
                 steps.push(Step {
+                    external_artifact_selector: observations::external_selector(&step),
                     pr_merge_checkout: composite::merge_checkout(raw_step),
                     id: if step["id"].is_null() {
                         format!("index{si}")

@@ -85,6 +85,11 @@ pub(super) fn observe(
             r#"(?:^|[ =(])(require|fs\.readFileSync|fs\.writeFileSync)\('([a-zA-Z0-9_./-]+)'[,)]"#,
         )
         .unwrap();
+        // 式展開後の workspace 直下の静的な import のみ．URLや計算されたファイル名は対象外．
+        let import = Regex::new(
+            r#"(?:^|[ =(])import\('\$\{\{\s*github\.workspace\s*\}\}/([a-zA-Z0-9_./-]+)'\)"#,
+        )
+        .unwrap();
         let joined = Regex::new(
             r#"^const (\w+) = path\.join\(process\.env\.RUNNER_TEMP, '([\w.-]+)', '([\w.-]+)'\);$"#,
         )
@@ -96,6 +101,13 @@ pub(super) fn observe(
                 && ![&c[2], &c[3]].iter().any(|s| matches!(*s, "." | ".."))
             {
                 paths.insert(c[1].to_owned(), format!("/tmp/runner/{}/{}", &c[2], &c[3]));
+            }
+            for c in import.captures_iter(line) {
+                if !c[1].split('/').any(|part| matches!(part, "" | "." | ".."))
+                    && let Some(p) = workspace_path(&c[1])
+                {
+                    add("module", p);
+                }
             }
             for c in call.captures_iter(line) {
                 let name = &c[2];
@@ -162,4 +174,43 @@ pub(super) fn observe(
             ops.push(Operation::FileCandidate { path, role });
         }
     }
+}
+
+/// 外部履歴の必要条件のうち，指定された識別子のみ記録．認証情報や実行時の値は収集しない．
+/// 省略されたフィールドから既定値を推定したり，他の保存元へ結び直したりしない．
+pub(super) fn external_selector(step: &Value) -> Option<BTreeMap<String, String>> {
+    step["uses"]
+        .as_str()?
+        .strip_prefix("dawidd6/action-download-artifact@")?;
+    let fields = step["with"].as_object()?;
+    if fields.get("repo")?.is_null() {
+        return None;
+    }
+    let mut summary = BTreeMap::new();
+    for key in [
+        "repo",
+        "workflow",
+        "name",
+        "branch",
+        "event",
+        "run_id",
+        "search_artifacts",
+    ] {
+        if let Some(v) = fields.get(key) {
+            let value = match v {
+                Value::String(s)
+                    if !s.is_empty()
+                        && s.bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"_./-".contains(&b)) =>
+                {
+                    s.clone()
+                }
+                Value::Bool(b) => b.to_string(),
+                Value::Number(n) => n.to_string(),
+                _ => "<unresolved>".into(),
+            };
+            summary.insert(key.into(), value);
+        }
+    }
+    Some(summary)
 }

@@ -224,6 +224,9 @@ fn is_false(value: &bool) -> bool {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// 外部履歴を要求する取得の入力記録．選択や復元が成立した根拠にはしない．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_artifact_selector: Option<BTreeMap<String, String>>,
     /// opt-in の生成過程モデル専用．明示的な PR merge checkout をソースで照合．
     #[serde(skip)]
     pub pr_merge_checkout: bool,
@@ -337,10 +340,29 @@ pub struct ModelInput {
     pub diagnostics: Vec<Diagnostic>,
 }
 
+/// 感度試験に限る外部仮定．job, step はIRでの0始まりの位置，nameも照合する．
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ArtifactAssumption {
+    UpstreamRead {
+        job: usize,
+        step: usize,
+        name: String,
+    },
+    ForkMember {
+        job: usize,
+        step: usize,
+        name: String,
+        relative: String,
+    },
+}
+
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub artifact_assumptions: Vec<ArtifactAssumption>,
     /// fork の merge checkout 成功後，同一jobでの生成過程にPRが影響し得ると仮定する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_pr_merge_checkout: bool,
@@ -368,6 +390,9 @@ pub struct Restrictions {
     #[serde(default)]
     /// 利用箇所ごとの履歴と性質を追加し，照合・読取り・未知処理を個別に説明する．
     pub trace_uses: bool,
+    /// 読取り候補の直前のファイル更新がArtifactの具体的なmember復元かを記録する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_artifact_origins: bool,
     #[serde(default)]
     pub files: Vec<FileRestriction>,
     #[serde(default)]

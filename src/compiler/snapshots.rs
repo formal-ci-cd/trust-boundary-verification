@@ -682,6 +682,15 @@ impl Compiler {
                     self.ts
                         .input(&format!("{}_save_choice", member.presence), "boolean");
                     (present, region_origin.into())
+                } else if self.is_fork_member(owner_obj, &member.relative_path) {
+                    // 正規の保存が成立した時だけ，保存時に一度選択し，すべての取得で共有する．
+                    let run = self.input.jobs[owner].run;
+                    let choice = format!("{}_fork_choice", member.presence);
+                    self.ts.input(&choice, "boolean");
+                    (
+                        and([self.merge_event(run), format!("fork_r{run}"), choice]),
+                        "TRUE".into(),
+                    )
                 } else {
                     ("FALSE".into(), region_origin.into())
                 };

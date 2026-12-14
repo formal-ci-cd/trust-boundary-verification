@@ -181,3 +181,268 @@ fn data_path_aliases_do_not_become_definite_uses() {
             .any(|s| s.kind == "file-read")
     );
 }
+
+fn with_boundary(fork: bool, read: bool, extra: bool) -> Restrictions {
+    use workflow_smv::ir::ArtifactAssumption::*;
+    let mut r = options(fork);
+    r.trace_uses = false;
+    r.trace_artifact_origins = true;
+    if read {
+        r.artifact_assumptions.push(UpstreamRead {
+            job: 1,
+            step: 0,
+            name: "output".into(),
+        });
+    }
+    if extra {
+        r.artifact_assumptions.push(ForkMember {
+            job: 0,
+            step: 1,
+            name: "output".into(),
+            relative: "config.js".into(),
+        });
+    }
+    r
+}
+
+#[test]
+fn direct_member_requires_permission_fork_and_destination_in_one_execution() {
+    for (dir, fork, grant, extra, data, module) in [
+        (".", true, false, true, false, false),
+        (".", true, true, false, true, false),
+        (".", true, true, true, true, true),
+        (".", false, true, true, false, false),
+        ("${{ runner.temp }}/inbox", true, true, true, false, false),
+    ] {
+        let f = Fixture::new();
+        let (c, r) = f.check(
+            &fixture(&f, "", dir, "none", "true"),
+            with_boundary(fork, grant, extra),
+        );
+        assert_eq!(!property(&r, "transfer"), grant);
+        for (role, expected) in [("data", data), ("module", module)] {
+            let site = c
+                .manifest
+                .use_sites
+                .iter()
+                .find(|s| s.kind == format!("candidate-{role}-read"))
+                .unwrap();
+            let obs = site.direct_artifact.as_ref().unwrap();
+            assert_eq!(
+                !property(&r, &obs.privileged_symbol),
+                expected,
+                "{dir} {fork} {grant} {extra} {role}"
+            );
+            if expected {
+                assert_eq!(obs.members.len(), 1);
+                assert!(
+                    c.manifest
+                        .members
+                        .iter()
+                        .any(|m| m.presence == obs.members[&1] && m.object == "object_0")
+                );
+            }
+        }
+        assert!(property(&r, "privileged_untrusted_use"));
+    }
+}
+
+#[test]
+fn no_synthetic_save_or_write_right_from_assumptions() {
+    for (generate, upload, write, transfer) in [
+        (true, false, true, false),
+        (true, true, false, true),
+        (false, true, true, false),
+    ] {
+        let f = Fixture::new();
+        let paths = fixture(&f, "", ".", "none", "true");
+        fs::write(
+            &paths[0],
+            format!(
+                r#"name: Sample
+on: pull_request_review
+permissions: read-all
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - if: {generate}
+        run: echo demo > sample.json
+      - if: {upload}
+        uses: actions/upload-artifact@v4
+        with: {{name: output, path: sample.json}}
+"#
+            ),
+        )
+        .unwrap();
+        if !write {
+            let c = fs::read_to_string(&paths[1])
+                .unwrap()
+                .replace("contents: write", "contents: read");
+            fs::write(&paths[1], c).unwrap();
+        }
+        let (c, r) = f.check(&paths, with_boundary(true, true, true));
+        assert_eq!(!property(&r, "transfer"), transfer);
+        assert_eq!(!property(&r, "untrusted_saved"), transfer);
+        let s = c
+            .manifest
+            .use_sites
+            .iter()
+            .find(|s| s.kind == "candidate-module-read")
+            .unwrap();
+        assert!(property(
+            &r,
+            &s.direct_artifact.as_ref().unwrap().privileged_symbol
+        ));
+        assert_eq!(!property(&r, &s.symbol), transfer);
+    }
+}
+
+#[test]
+fn origin_is_cleared_by_later_write_and_missing_for_other_destinations() {
+    for (middle, expected) in [
+        ("", true),
+        ("      - run: echo demo > config.js\n", false),
+        ("      - run: rm config.js\n", false),
+    ] {
+        let f = Fixture::new();
+        let paths = fixture(&f, "", ".", "none", "true");
+        let c = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replace(
+                "      - uses: actions/github-script",
+                &format!("{middle}      - uses: actions/github-script"),
+            )
+            .replace(
+                "require('./config.js')",
+                "await import('${{ github.workspace }}/config.js')",
+            );
+        fs::write(&paths[1], c).unwrap();
+        let (c, r) = f.check(&paths, with_boundary(true, true, true));
+        assert!(!property(&r, "transfer"));
+        let site = c
+            .manifest
+            .use_sites
+            .iter()
+            .find(|s| s.kind == "candidate-module-read")
+            .unwrap();
+        assert_eq!(
+            !property(
+                &r,
+                &site.direct_artifact.as_ref().unwrap().privileged_symbol
+            ),
+            expected,
+            "{middle:?}"
+        );
+    }
+}
+
+#[test]
+fn invalid_assumptions_do_not_silently_target_another_operation() {
+    use workflow_smv::ir::ArtifactAssumption::*;
+    let f = Fixture::new();
+    let paths = fixture(&f, "", ".", "none", "true");
+    let ir = parser::parse_workflows(&paths).unwrap();
+    for relative in [
+        "",
+        "..",
+        "a//b",
+        "/p",
+        "a/../b",
+        "config.js",
+        "sample.json",
+        "sample.json/extra",
+        "x\\y",
+    ] {
+        let mut r = with_boundary(true, true, true);
+        r.artifact_assumptions.push(ForkMember {
+            job: 0,
+            step: 1,
+            name: "output".into(),
+            relative: relative.into(),
+        });
+        assert!(compiler::compile(ir.clone(), r).is_err(), "{relative}");
+    }
+    for (job, step, name) in [
+        (0, 1, "output"),
+        (1, 0, "output"),
+        (1, 0, "typo"),
+        (1, 2, "output"),
+        (3, 0, "output"),
+    ] {
+        let mut r = with_boundary(true, true, true);
+        r.artifact_assumptions.push(UpstreamRead {
+            job,
+            step,
+            name: name.into(),
+        });
+        assert!(compiler::compile(ir.clone(), r).is_err());
+    }
+}
+
+#[test]
+fn derived_opaque_file_has_no_direct_member_origin() {
+    let f = Fixture::new();
+    let paths = fixture(&f, "", "${{ runner.temp }}/inbox", "read", "true");
+    let c = fs::read_to_string(&paths[1]).unwrap().replace(
+        "      - uses: actions/github-script",
+        "      - run: python generate.py\n      - uses: actions/github-script",
+    );
+    fs::write(&paths[1], c).unwrap();
+    let (c, r) = f.check(&paths, with_boundary(true, false, true));
+    let site = c
+        .manifest
+        .use_sites
+        .iter()
+        .find(|s| s.kind == "candidate-module-read")
+        .unwrap();
+    assert!(!property(&r, &site.privileged_symbol));
+    assert!(property(
+        &r,
+        &site.direct_artifact.as_ref().unwrap().privileged_symbol
+    ));
+    assert!(site.direct_artifact.as_ref().unwrap().members.is_empty());
+}
+
+#[test]
+fn external_selector_preserves_filters_without_linking_local_objects() {
+    let f = Fixture::new();
+    let paths = fixture(
+        &f,
+        "repo: other/source\n          event: push\n          branch: stable\n          github_token: ${{ secrets.TEST }}",
+        ".",
+        "read",
+        "true",
+    );
+    let ir = parser::parse_workflows(&paths).unwrap();
+    let step = &ir.jobs[1].steps[0];
+    let fields = step.external_artifact_selector.as_ref().unwrap();
+    assert_eq!(fields["event"], "push");
+    assert_eq!(fields["branch"], "stable");
+    assert_eq!(fields["run_id"], "<unresolved>");
+    assert!(!fields.contains_key("github_token"));
+    assert!(compiler::compile(ir, with_boundary(true, true, false)).is_err());
+}
+
+#[test]
+fn read_access_applies_to_only_one_step() {
+    let f = Fixture::new();
+    let paths = fixture(&f, "", ".", "none", "true");
+    let c = fs::read_to_string(&paths[1]).unwrap();
+    let (_, steps) = c.split_once("    steps:\n").unwrap();
+    let (download, _) = steps
+        .split_once("      - uses: actions/github-script")
+        .unwrap();
+    fs::write(&paths[1], format!("{c}{download}")).unwrap();
+    let (c, r) = f.check(&paths, with_boundary(true, true, false));
+    assert!(!property(&r, "transfer"));
+    let denials: Vec<_> = c
+        .manifest
+        .ir
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "artifact-read-permission")
+        .collect();
+    assert_eq!(denials.len(), 1);
+    assert!(denials[0].source.ends_with("steps[2]"));
+}

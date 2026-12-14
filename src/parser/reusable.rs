@@ -306,8 +306,7 @@ fn visit(
         return Err("再利用workflowのYAMLは4 MiB以下にしてください".into());
     }
     let mut called: Value =
-        serde_saphyr::from_str(&fs::read_to_string(&target).map_err(|e| e.to_string())?)
-            .map_err(|e| e.to_string())?;
+        super::action_yaml(&fs::read_to_string(&target).map_err(|e| e.to_string())?)?;
     if !called["on"]
         .as_object()
         .is_some_and(|m| m.contains_key("workflow_call"))

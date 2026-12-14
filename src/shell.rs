@@ -99,6 +99,9 @@ pub enum Instruction {
     },
     Remove {
         path: Value,
+        /// -f のときだけ対象の欠落を許す．権限エラー等のI/O失敗は残す．
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        force: bool,
     },
     Observe {
         path: Value,
@@ -219,7 +222,7 @@ fn single_word(s: &str) -> bool {
     }
     if (s.starts_with('"') && s.ends_with('"')) || (s.starts_with('\'') && s.ends_with('\'')) {
         let q = s.chars().next().unwrap();
-        return !s[1..s.len() - 1].contains(q);
+        return s.len() >= 2 && !s[1..s.len() - 1].contains(q);
     }
     !s.chars().any(char::is_whitespace) && !s.contains(['\'', '"', '*', '?', '[', ']', '<', '>'])
 }
@@ -801,10 +804,27 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 continue;
             }
             if let Some(path) = line.strip_prefix("rm ") {
+                let forced = path.strip_prefix("-f ");
+                let path = forced.unwrap_or(path);
                 if !single_word(path) || path.starts_with('-') {
-                    return Err("rmはflagなしの単一fileだけを削除します".into());
+                    return Err("rmは単一fileのみ対応します".into());
                 }
-                result.push(Instruction::Remove { path: value(path) });
+                if forced.is_some()
+                    && (!static_path(path)
+                        || path.starts_with('/')
+                        || path.split('/').any(|s| {
+                            matches!(s, "" | "." | "..")
+                                || !s
+                                    .bytes()
+                                    .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+                        }))
+                {
+                    return Err("rm -fの対象は固定の相対fileのみ対応します".into());
+                }
+                result.push(Instruction::Remove {
+                    path: value(path),
+                    force: forced.is_some(),
+                });
                 continue;
             }
             if line == "exit 0" || line == "exit 1" {

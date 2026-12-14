@@ -1,5 +1,5 @@
 //! 取得側が依存している前提を分離する感度試験．既定の権限や保存対象を上書きしない．
-use super::{Compiler, MemberSnapshot, SharedObject};
+use super::{Compiler, MemberSnapshot, SharedObject, UpstreamDownload};
 use crate::{
     ir::{ArtifactAssumption, Operation},
     smv::atom,
@@ -7,6 +7,62 @@ use crate::{
 use std::collections::BTreeSet;
 
 impl Compiler {
+    /// 認証の有無，権限，取得候補，後続の読取り候補を別々に公開する．
+    /// 仮定を自動で付与しない．Stepの順序だけで因果や実行を推定しない．
+    pub(super) fn upstream_downloads(&self) -> Vec<UpstreamDownload> {
+        let mut rows = Vec::new();
+        if !self.restrictions.trace_artifact_origins {
+            return rows;
+        }
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                let [
+                    Operation::Download {
+                        upstream: true,
+                        authenticated,
+                        collection: None,
+                        name,
+                        path,
+                        ..
+                    },
+                ] = step.operations.as_slice()
+                else {
+                    continue;
+                };
+                if name.is_empty() || name.contains("${{") {
+                    continue;
+                }
+                let candidates = if *authenticated {
+                    let owners = self.download_source(job.run, true, None, true);
+                    self.artifact_candidates(j, s, name, &owners)
+                        .into_iter()
+                        .map(|(_, o, guard)| (o.id, guard))
+                        .collect()
+                } else {
+                    Default::default()
+                };
+                let later_reads = self
+                    .use_sites
+                    .iter()
+                    .filter(|site| site.job == j && site.step > s && site.direct_artifact.is_some())
+                    .map(|site| site.symbol.clone())
+                    .collect();
+                rows.push(UpstreamDownload {
+                    job: j,
+                    step: s,
+                    name: name.clone(),
+                    destination: path.clone(),
+                    authenticated: *authenticated,
+                    actions_read: self.permission(j, "actions", true),
+                    modeled_read: self.artifact_access(j, s),
+                    candidates,
+                    later_reads,
+                });
+            }
+        }
+        rows
+    }
+
     pub(super) fn artifact_access(&self, j: usize, s: usize) -> String {
         if self.restrictions.artifact_assumptions.iter().any(|a| {
             matches!(a,
@@ -14,7 +70,7 @@ impl Compiler {
         }) {
             "TRUE".into()
         } else {
-            self.privilege(j, "actions")
+            self.permission(j, "actions", true)
         }
     }
 

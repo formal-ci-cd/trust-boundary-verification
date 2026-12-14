@@ -115,7 +115,7 @@ fn visit_paths(
             | I::Read { path: p, .. }
             | I::Digest { path: p, .. }
             | I::Observe { path: p }
-            | I::Remove { path: p }
+            | I::Remove { path: p, .. }
             | I::AssertFile { path: p }
             | I::AssertRegex { path: p, .. } => {
                 let expanded = expand_static(p, env)
@@ -1140,10 +1140,12 @@ impl Compiler {
                     }
                 }
                 // 現在のfile状態を消すが，以前の利用を記録したlatchは消さない．
-                I::Remove { path } => {
+                I::Remove { path, force } => {
                     let n = self.shell_path(j, s, path, static_env)?;
                     // 単一ファイルの rm（-f なし）は欠落時に失敗する．同じ step 内の先行書込みも見る．
-                    self.require(frame, Self::state(frame, &n));
+                    if !force {
+                        self.require(frame, Self::state(frame, &n));
+                    }
                     for suffix in ["", "_shared", "_untrusted"] {
                         self.put(frame, &format!("{n}{suffix}"), "FALSE".into());
                     }

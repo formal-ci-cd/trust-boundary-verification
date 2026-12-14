@@ -70,6 +70,13 @@ fn closed_step_reference(token: &str) -> Option<(&str, &str)> {
     expression::step_output_template(trimmed)
 }
 
+/// workflow・再利用workflow・Action定義のplain scalarを同じ規則で読む．
+/// YAML 1.1互換の推論では path: y や name: off が true/false に変わってしまう．
+fn action_yaml(source: &str) -> Result<Value, String> {
+    serde_saphyr::from_str_with_options(source, serde_saphyr::options! {strict_booleans:true})
+        .map_err(|e| e.to_string())
+}
+
 pub fn text(value: &Value) -> String {
     // YAMLのscalarだけを文字列へそろえる．配列やmappingはこの関数の対象にしない．
     match value {
@@ -1506,7 +1513,7 @@ pub fn parse_workflows_with_actions(
         let yaml = fs::read_to_string(path).map_err(|e| format!("{source}: {e}"))?;
         let workflow_sha256 = format!("{:x}", Sha256::digest(yaml.as_bytes()));
         // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
-        let mut raw: Value = serde_saphyr::from_str(&yaml).map_err(|e| format!("{source}: {e}"))?;
+        let mut raw: Value = action_yaml(&yaml).map_err(|e| format!("{source}: {e}"))?;
         let call_only = raw["on"] == "workflow_call"
             || raw["on"]
                 .as_object()

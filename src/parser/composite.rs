@@ -114,7 +114,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         if hash != spec.sha256 {
             return Err(format!("{name}: Composite原本のSHA-256が不一致"));
         }
-        let raw: Value = serde_saphyr::from_str(&data).map_err(|e| e.to_string())?;
+        let raw: Value = super::action_yaml(&data)?;
         if raw["runs"]["using"] != "composite"
             || raw.get("inputs").is_some()
             || raw.get("outputs").is_some()

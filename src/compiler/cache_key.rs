@@ -396,7 +396,7 @@ fn apply_program(items: &[I], conditional: bool, directory: Option<&str>, ws: &m
                 };
                 ws.files.insert(to, copied);
             }
-            I::Remove { path } => {
+            I::Remove { path, .. } => {
                 let Some(path) = resolved_path(path, directory) else {
                     ws.taint("unresolved-path");
                     continue;
@@ -521,7 +521,7 @@ fn collect_program_paths(items: &[I], directory: Option<&str>, out: &mut BTreeSe
             | I::Read { path, .. }
             | I::Digest { path, .. }
             | I::Observe { path }
-            | I::Remove { path }
+            | I::Remove { path, .. }
             | I::AssertFile { path, .. }
             | I::AssertRegex { path, .. } => {
                 // 静的に決まらないpathも，閉包を主張する妨げとして素の文字列で残す．

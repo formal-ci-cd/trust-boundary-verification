@@ -396,6 +396,9 @@ pub struct Restrictions {
     /// Cache復元効果と同じ遷移で選択されたobjectの番号を記録する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_cache_sources: bool,
+    /// 追跡する利用について，指定スコープのwrite権限を各jobに出力する．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trace_write_scopes: Vec<String>,
     /// 反復するCacheの選択条件をDEFINEで共有する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub share_cache_guards: bool,

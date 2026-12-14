@@ -446,3 +446,122 @@ fn read_access_applies_to_only_one_step() {
     assert_eq!(denials.len(), 1);
     assert!(denials[0].source.ends_with("steps[2]"));
 }
+
+#[test]
+fn scoped_history_does_not_promote_other_permissions_or_actions_read() {
+    for (permissions, contents, issues, actions, any) in [
+        (
+            "contents: read, issues: write, actions: read",
+            false,
+            true,
+            false,
+            true,
+        ),
+        ("contents: write, actions: read", true, false, false, true),
+        ("actions: write", false, false, true, true),
+        ("id-token: write, actions: read", false, false, false, true),
+        ("actions: read", false, false, false, false),
+    ] {
+        let f = Fixture::new();
+        let paths = fixture(&f, "", ".", "read", "true");
+        let text = fs::read_to_string(&paths[1])
+            .unwrap()
+            .replace(
+                "permissions: {contents: write, actions: read}",
+                "permissions: write-all",
+            )
+            .replace(
+                "    runs-on: ubuntu-latest",
+                &format!("    permissions: {{{permissions}}}\n    runs-on: ubuntu-latest"),
+            );
+        fs::write(&paths[1], text).unwrap();
+        let mut r = options(true);
+        r.trace_uses = false;
+        r.trace_write_scopes = vec!["contents".into(), "issues".into(), "actions".into()];
+        let (c, checked) = f.check(&paths, r);
+        let site = c
+            .manifest
+            .use_sites
+            .iter()
+            .find(|s| s.kind == "candidate-data-read")
+            .unwrap();
+        assert!(!property(&checked, &site.symbol));
+        assert_eq!(!property(&checked, &site.privileged_symbol), any);
+        for (scope, allowed) in [
+            ("contents", contents),
+            ("issues", issues),
+            ("actions", actions),
+        ] {
+            assert_eq!(
+                !property(&checked, &site.scoped_write[scope]),
+                allowed,
+                "{scope} {permissions}"
+            );
+        }
+    }
+}
+
+#[test]
+fn invalid_or_repeated_scope_names_are_errors() {
+    let f = Fixture::new();
+    let paths = fixture(&f, "", ".", "read", "true");
+    let ir = parser::parse_workflows(&paths).unwrap();
+    for scopes in [
+        vec!["contents", "contents"],
+        vec!["id-token"],
+        vec!["other"],
+        vec![""],
+    ] {
+        let mut r = options(true);
+        r.trace_write_scopes = scopes.into_iter().map(String::from).collect();
+        assert!(compiler::compile(ir.clone(), r).is_err());
+    }
+}
+
+#[test]
+fn forced_literal_removal_handles_absence_and_clears_only_the_selected_member() {
+    for (prior, force, success) in [
+        (false, true, true),
+        (true, true, true),
+        (false, false, false),
+        (true, false, true),
+    ] {
+        let f = Fixture::new();
+        let applied = if prior {
+            "echo initial > x"
+        } else {
+            "echo ready"
+        };
+        let path=f.put("x.yml",&format!("on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: {applied}\n      - run: echo second > kept.txt\n      - run: rm {}x\n      - uses: actions/upload-artifact@v4\n        with: {{name: data, path: kept.txt}}\n",if force {"-f "}else{""}));
+        let mut r = fixed("pull_request");
+        r.runs.truncate(1);
+        let (c, out) = f.check(&[path], r);
+        assert_eq!(
+            !property(&out, "untrusted_saved"),
+            success,
+            "{prior} {force}"
+        );
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "shell-contract")
+        );
+    }
+    for invalid in [
+        "rm -f",
+        "rm -f -q",
+        "rm -f $path",
+        "rm -f *",
+        "rm -rf dir",
+        "rm -f a b",
+        "rm -f ../x",
+        "rm -f a/",
+        "rm -f /x",
+        "rm -f '",
+        "rm -f \"",
+    ] {
+        assert!(workflow_smv::shell::parse(invalid).is_err(), "{invalid}");
+    }
+}

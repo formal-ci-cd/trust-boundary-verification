@@ -299,6 +299,9 @@ pub struct UseSite {
     pub file: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub direct_artifact: Option<ArtifactObservation>,
+    /// 利用と同じjobの指定権限の積．権限は同じ実行中に変化しない．
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub scoped_write: BTreeMap<String, String>,
     pub privilege_guard: String,
     pub privileged_symbol: String,
     pub privileged_property: String,
@@ -317,8 +320,24 @@ pub(crate) struct ContentUse {
     pub content: String,
 }
 
+/// 固定名・上流run指定の取得1箇所．静的な候補と実行時の選択は区別する．
+#[derive(Serialize)]
+pub struct UpstreamDownload {
+    pub job: usize,
+    pub step: usize,
+    pub name: String,
+    pub destination: String,
+    pub authenticated: bool,
+    pub actions_read: String,
+    pub modeled_read: String,
+    pub candidates: BTreeMap<String, Option<String>>,
+    pub later_reads: Vec<String>,
+}
+
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub upstream_downloads: Vec<UpstreamDownload>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub artifact_assumptions: Vec<ArtifactAssumption>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -584,7 +603,24 @@ fn compile_internal(
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     // `artifact-ids` に参照される upload step を先に洗う。参照された upload だけが出力設定を
     // 覚える変数を持つので、未使用の model を増やさない。
-    restrictions.trace_uses |= restrictions.trace_artifact_origins;
+    let mut seen_scopes = BTreeSet::new();
+    for scope in &restrictions.trace_write_scopes {
+        if !matches!(
+            scope.as_str(),
+            "contents"
+                | "pull-requests"
+                | "issues"
+                | "actions"
+                | "checks"
+                | "packages"
+                | "statuses"
+        ) || !seen_scopes.insert(scope)
+        {
+            return Err(format!("未対応または重複した書込みスコープ: {scope}"));
+        }
+    }
+    restrictions.trace_uses |=
+        restrictions.trace_artifact_origins || !restrictions.trace_write_scopes.is_empty();
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         up: vec![None; input.workflows.len()],
@@ -639,6 +675,20 @@ fn compile_internal(
     if c.restrictions.trace_artifact_origins {
         c.observe_artifact_origins();
     }
+    // 既存のDEFINEの採番が済んでから，観測式だけを追加する．権限式が参照する
+    // event, fork, send_write_tokens, repository_default_write は全てrun中不変．
+    for i in 0..c.use_sites.len() {
+        for scope in &c.restrictions.trace_write_scopes {
+            let site = &c.use_sites[i];
+            let scoped = format!("{}_write_{}", site.symbol, scope.replace('-', "_"));
+            let right = c.privilege(site.job, scope);
+            c.ts.defines
+                .insert(scoped.clone(), and([site.symbol.clone(), right]));
+            c.ts.properties
+                .insert(format!("no_{scoped}"), format!("AG !{scoped}"));
+            c.use_sites[i].scoped_write.insert(scope.clone(), scoped);
+        }
+    }
     if export {
         // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
         for j in 0..c.input.jobs.len() {
@@ -669,6 +719,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        upstream_downloads: c.upstream_downloads(),
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
@@ -2343,6 +2394,10 @@ impl Compiler {
     }
     /// job→workflow→repositoryの順に権限を決め，fork PRのwrite制限を重ねる．
     fn privilege(&self, j: usize, scope: &str) -> String {
+        self.permission(j, scope, false)
+    }
+
+    fn permission(&self, j: usize, scope: &str, read: bool) -> String {
         let job = &self.input.jobs[j];
         let r = job.run;
         let workflow = &self.input.workflows[r];
@@ -2365,7 +2420,7 @@ impl Compiler {
             } else {
                 match level {
                     "write" => "TRUE".into(),
-                    "read" if scope == "actions" => "TRUE".into(),
+                    "read" if read => "TRUE".into(),
                     "default" => "repository_default_write".into(),
                     _ => "FALSE".into(),
                 }
@@ -2382,7 +2437,7 @@ impl Compiler {
                             .or(values.get("*"))
                             .map(String::as_str)
                             .unwrap_or("none");
-                        b(level == "write" || (scope == "actions" && level == "read"))
+                        b(level == "write" || (read && level == "read"))
                     }
                 }))
             };
@@ -2406,7 +2461,7 @@ impl Compiler {
             not("send_write_tokens"),
         ]);
         // fork PRのwrite制限は読取り権限を消さないため，actions読取りの判定をwriteとは分ける．
-        if scope == "actions" {
+        if read {
             right
         } else {
             and([right, not(&restricted)])
@@ -2477,6 +2532,7 @@ impl Compiler {
             kind: kind.into(),
             file,
             direct_artifact: None,
+            scoped_write: BTreeMap::new(),
             privilege_guard,
             privileged_symbol,
             privileged_property,

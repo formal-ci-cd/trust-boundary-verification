@@ -200,3 +200,36 @@ CTLSPEC AG !inconsistent;
         assert!(property(&result, "inconsistent"), "{raw}: {activity}");
     }
 }
+
+#[test]
+fn legacy_boolean_spellings_remain_names_in_composites_and_reusable_workflows() {
+    let f = Fixture::new();
+    let inner = "    - uses: actions/upload-artifact@v4\n      with: {name: yes, path: y}\n";
+    let ir = parse(&f, &spec(&f, inner), "").unwrap();
+    assert!(
+        matches!(&ir.jobs[0].steps[1].operations[0],Operation::Upload{name,paths,..}
+        if name=="yes" && paths==&["/workspace/y"])
+    );
+    f.put("copy.yml","on: workflow_call\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with: {name: off, path: n}\n");
+    let caller = f.put(
+        "caller.yml",
+        "on: push\njobs:\n  invoke:\n    uses: ./.github/workflows/copy.yml\n",
+    );
+    let ir = parser::parse_workflows(&[caller]).unwrap();
+    assert!(ir.jobs.iter().flat_map(|j|&j.steps).flat_map(|s|&s.operations).any(|o|
+        matches!(o,Operation::Upload{name,paths,..} if name=="off" && paths==&["/workspace/n"])));
+}
+
+#[test]
+fn unquoted_y_is_a_path_and_true_false_keep_boolean_semantics() {
+    for (name, path) in [("on", "y"), ("off", "N"), ("YES", "no")] {
+        let f = Fixture::new();
+        let caller=f.put("caller.yml",&format!("on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - if: true\n        run: echo test > {path}\n      - if: false\n        run: rm {path}\n      - uses: actions/upload-artifact@v4\n        with: {{name: {name}, path: {path}}}\n"));
+        let mut r = fixed("pull_request");
+        r.runs.truncate(1);
+        let (c, result) = f.check(&[caller], r);
+        assert_eq!(c.manifest.objects[0].name, name);
+        assert_eq!(c.manifest.objects[0].path, format!("/workspace/{path}"));
+        assert!(!property(&result, "untrusted_saved"));
+    }
+}

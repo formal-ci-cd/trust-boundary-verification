@@ -224,6 +224,9 @@ fn is_false(value: &bool) -> bool {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// checkoutのrefに指定した式の照合用．値やtokenをmanifestへ複写しない．
+    #[serde(skip)]
+    pub checkout_ref: Option<String>,
     /// 外部履歴を要求する取得の入力記録．選択や復元が成立した根拠にはしない．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub external_artifact_selector: Option<BTreeMap<String, String>>,
@@ -399,6 +402,8 @@ pub struct Restrictions {
     /// 追跡する利用について，指定スコープのwrite権限を各jobに出力する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub trace_write_scopes: Vec<String>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_checkout_inputs: bool,
     /// 反復するCacheの選択条件をDEFINEで共有する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub share_cache_guards: bool,

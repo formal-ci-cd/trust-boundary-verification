@@ -565,3 +565,110 @@ fn forced_literal_removal_handles_absence_and_clears_only_the_selected_member() 
         assert!(workflow_smv::shell::parse(invalid).is_err(), "{invalid}");
     }
 }
+
+#[test]
+fn metadata_candidate_requires_a_matching_live_producer_and_consumer() {
+    for (variant, expect) in [
+        ("ordinary", Some(true)),
+        ("wrong-name", None),
+        ("missing-output", None),
+        ("changed", None),
+        ("duplicate", None),
+        ("no-file", Some(false)),
+        ("denied", Some(false)),
+        ("output-skip", Some(false)),
+        ("checkout-skip", Some(false)),
+        ("isolated", Some(false)),
+        ("event-ref", None),
+    ] {
+        let f = Fixture::new();
+        let source = f.put(
+            "write.yml",
+            &r#"name: Source
+on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - if: ENABLE
+        run: echo token > choice.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: files, path: choice.txt}
+"#
+            .replace(
+                "ENABLE",
+                if variant == "no-file" {
+                    "false"
+                } else {
+                    "true"
+                },
+            ),
+        );
+        let mut yaml = r#"on:
+  workflow_run:
+    workflows: [Source]
+    types: [completed]
+permissions: {actions: read, contents: write}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: files
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: ${{ runner.temp }}/box
+      - id: data
+        if: true
+        run: |
+          dir="${{ runner.temp }}/box"
+          unit="$(head -n1 "$dir/choice.txt")"
+          echo "value=$unit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.data.outputs.value }}
+"#
+        .to_owned();
+        let emit = r#"echo "value=$unit" >> "$GITHUB_OUTPUT""#;
+        yaml = match variant {
+            "wrong-name" => yaml.replace("outputs.value", "outputs.another"),
+            "missing-output" => yaml.replace(emit, "echo other"),
+            "changed" => yaml.replace(emit, &format!("unit=other\n          {emit}")),
+            "duplicate" => yaml.replace(emit, &format!("{emit}\n          {emit}")),
+            "denied" => yaml.replace("actions: read", "actions: none"),
+            "output-skip" => yaml.replace("if: true", "if: false"),
+            "checkout-skip" => yaml.replace(
+                "- uses: actions/checkout@v4",
+                "- if: false\n        uses: actions/checkout@v4",
+            ),
+            "isolated" => yaml.replace(
+                "path: ${{ runner.temp }}/box",
+                "path: ${{ runner.temp }}/other",
+            ),
+            "event-ref" => yaml.replace(
+                "steps.data.outputs.value",
+                "github.event.workflow_run.head_branch",
+            ),
+            _ => yaml,
+        };
+        let mut r = fixed("pull_request");
+        r.trace_checkout_inputs = true;
+        let (c, out) = f.check(&[source, f.put("read.yml", &yaml)], r);
+        let [input] = c.manifest.checkout_inputs.as_slice() else {
+            panic!("{variant}")
+        };
+        assert_eq!(
+            input
+                .joint_candidate
+                .as_ref()
+                .map(|symbol| !property(&out, symbol)),
+            expect,
+            "{variant}"
+        );
+        if variant == "event-ref" {
+            assert_eq!(input.ref_source, "workflow_run.head_branch");
+            assert!(!property(&out, &input.succeeded));
+        }
+    }
+}

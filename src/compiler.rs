@@ -5,6 +5,8 @@
 mod boundary;
 mod cache_key;
 mod inventory;
+mod metadata;
+pub use metadata::CheckoutInput;
 mod programs;
 mod saturation;
 mod snapshots;
@@ -337,6 +339,8 @@ pub struct UpstreamDownload {
 #[derive(Serialize)]
 pub struct Manifest {
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub checkout_inputs: Vec<CheckoutInput>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upstream_downloads: Vec<UpstreamDownload>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub artifact_assumptions: Vec<ArtifactAssumption>,
@@ -603,6 +607,7 @@ fn compile_internal(
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     // `artifact-ids` に参照される upload step を先に洗う。参照された upload だけが出力設定を
     // 覚える変数を持つので、未使用の model を増やさない。
+    restrictions.trace_artifact_origins |= restrictions.trace_checkout_inputs;
     let mut seen_scopes = BTreeSet::new();
     for scope in &restrictions.trace_write_scopes {
         if !matches!(
@@ -689,6 +694,7 @@ fn compile_internal(
             c.use_sites[i].scoped_write.insert(scope.clone(), scoped);
         }
     }
+    let checkout_inputs = c.observe_checkout_inputs();
     if export {
         // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
         for j in 0..c.input.jobs.len() {
@@ -719,6 +725,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),

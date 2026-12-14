@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-write-scope contents|pull-requests|issues|packages|actions|checks|statuses （複数指定可）\n  --trace-cache-sources （復元したCacheの選択番号を記録）\n  --share-cache-guards （Cache選択条件の重複をDEFINEで削減）\n  --trace-artifact-origins （読取り候補の直接のArtifact由来を記録．trace-usesを含む）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定の外部Composite Action定義と任意のCache仮定）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-write-scope contents|pull-requests|issues|packages|actions|checks|statuses （複数指定可）\n  --trace-checkout-inputs （checkoutのrefとメタデータ候補を観測）\n  --trace-cache-sources （復元したCacheの選択番号を記録）\n  --share-cache-guards （Cache選択条件の重複をDEFINEで削減）\n  --trace-artifact-origins （読取り候補の直接のArtifact由来を記録．trace-usesを含む）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定の外部Composite Action定義と任意のCache仮定）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
   scenario JSONのcache_keysでhashFiles/runner.osを含むCache keyの評価点（run・展開後job・step・input）を指定する．未指定でも変換器が模型の構造から解決できるものはderivedとして解決し，根拠が足りないものは未決定のまま残す\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
@@ -161,6 +161,11 @@ fn run() -> Result<(), String> {
         // 値を取らないフラグは，値付きオプションの読取りより先に扱う．
         if args[i] == "--saturation" {
             restrictions.saturation = true;
+            i += 1;
+            continue;
+        }
+        if args[i] == "--trace-checkout-inputs" {
+            restrictions.trace_checkout_inputs = true;
             i += 1;
             continue;
         }
@@ -310,6 +315,7 @@ fn run() -> Result<(), String> {
         restrictions.trace_uses |= loaded.trace_uses;
         restrictions.trace_artifact_origins |= loaded.trace_artifact_origins;
         restrictions.trace_cache_sources |= loaded.trace_cache_sources;
+        restrictions.trace_checkout_inputs |= loaded.trace_checkout_inputs;
         restrictions
             .trace_write_scopes
             .extend(loaded.trace_write_scopes);

@@ -1,0 +1,194 @@
+{
+  "59-historical-success-equal": {
+    "case": "59",
+    "policy": "historical",
+    "outcome": "success",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": true,
+      "read_with_contents": true
+    }
+  },
+  "59-historical-success-different": {
+    "case": "59",
+    "policy": "historical",
+    "outcome": "success",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "59-historical-free-equal": {
+    "case": "59",
+    "policy": "historical",
+    "outcome": "free",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": true,
+      "read_with_contents": true
+    }
+  },
+  "59-historical-free-different": {
+    "case": "59",
+    "policy": "historical",
+    "outcome": "free",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "59-current-success-equal": {
+    "case": "59",
+    "policy": "current",
+    "outcome": "success",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": false,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "59-current-success-different": {
+    "case": "59",
+    "policy": "current",
+    "outcome": "success",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": false,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "59-current-free-equal": {
+    "case": "59",
+    "policy": "current",
+    "outcome": "free",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": false,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "59-current-free-different": {
+    "case": "59",
+    "policy": "current",
+    "outcome": "free",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": false,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-historical-success-equal": {
+    "case": "66",
+    "policy": "historical",
+    "outcome": "success",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-historical-success-different": {
+    "case": "66",
+    "policy": "historical",
+    "outcome": "success",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-historical-free-equal": {
+    "case": "66",
+    "policy": "historical",
+    "outcome": "free",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-historical-free-different": {
+    "case": "66",
+    "policy": "historical",
+    "outcome": "free",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-current-success-equal": {
+    "case": "66",
+    "policy": "current",
+    "outcome": "success",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-current-success-different": {
+    "case": "66",
+    "policy": "current",
+    "outcome": "success",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-current-free-equal": {
+    "case": "66",
+    "policy": "current",
+    "outcome": "free",
+    "version": "equal",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  },
+  "66-current-free-different": {
+    "case": "66",
+    "policy": "current",
+    "outcome": "free",
+    "version": "different",
+    "expected": {
+      "both_active": true,
+      "saved_active": true,
+      "picked": false,
+      "read_with_contents": false
+    }
+  }
+}

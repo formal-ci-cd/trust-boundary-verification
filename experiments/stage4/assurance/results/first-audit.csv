@@ -1,0 +1,12 @@
+case,variant,objects,explicit,possible,sample_sites,global_s,global_peak_kib,q_producer,q_reader,q_saved,q_chosen,q_placed,q_joint,q_later,steps,proved_extra,route_s,route_peak_kib,q_draft_joint,q_draft_live,q_ready_joint
+59,original,13,False,True,j12s5,519.245,4000796,True,True,True,True,True,True,True,11/19/20,none,175.082,975920,NA,NA,NA
+60,producer-disabled,13,False,True,j8s5,534.297,3909992,False,True,False,False,False,False,False,NA,q_saved|q_chosen|q_placed|q_joint|q_later,486.383,1330976,NA,NA,NA
+61,producer-condition-unknown,13,False,True,j14s5,509.274,3967708,True,True,True,True,True,True,True,15/19/20,q_draft_joint,316.282,1297084,False,True,True
+62,read-disabled,13,False,True,j8s5,653.342,3983272,True,False,True,False,False,False,False,NA,q_placed|q_joint|q_later,297.153,1290976,NA,NA,NA
+63,sink-disabled,13,False,True,j9s5,640.387,4081248,True,True,True,True,True,True,False,17/19/20,q_later,254.253,1286004,NA,NA,NA
+64,authority-absent,13,False,True,j10s5,623.329,4016752,True,True,True,True,True,True,True,18/19/20,none,203.218,976700,NA,NA,NA
+65,fork-excluded,13,False,True,j8s5,435.278,3936620,False,True,False,False,False,False,False,NA,q_producer|q_saved|q_chosen|q_placed|q_joint|q_later,599.505,1383288,NA,NA,NA
+66,mitigation,13,False,True,j7s5,419.269,3980424,True,True,True,False,False,False,False,NA,q_chosen|q_placed|q_joint|q_later,436.228,1350244,NA,NA,NA
+67-current,mitigation-policy-unknown,13,False,True,j14s5,462.254,3986912,True,True,True,False,False,False,False,NA,q_chosen|q_placed|q_joint|q_later,442.42,1353780,NA,NA,NA
+67-historical,mitigation-policy-unknown,13,False,True,j14s5,545.341,4049636,True,True,True,False,False,False,False,NA,q_chosen|q_placed|q_joint|q_later,432.363,1348128,NA,NA,NA
+68,composite-unsupported,0,False,False,NA,0.373,68096,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA

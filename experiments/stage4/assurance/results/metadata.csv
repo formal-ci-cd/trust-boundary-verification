@@ -1,0 +1,5 @@
+id,source,key,transferred,consumer,joint,model
+attest-before.direct-base,step-output,head-ref,False,True,False,04984f967918b0eb0c858c09e4b20f2a4df39fff7b01e0c8170489c9e69d0a57
+attest-before.direct-read,step-output,head-ref,True,True,True,f53bbb640ea1f82b52dd6a779497bd309f18c811e623e8275f4108f896599ce8
+attest-after.direct-base,workflow_run.head_branch,NA,False,True,NA,7bde04c23fdadb09955b6112400e934162f20f047b6386e091fb0846165edfe4
+attest-after.direct-read,workflow_run.head_branch,NA,True,True,NA,b66b4a0163786ac94b45f9dd66c68a27f8ddc917e5c57aa80cad72ae738cd53b

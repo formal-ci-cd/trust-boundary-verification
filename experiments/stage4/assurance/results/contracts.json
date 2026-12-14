@@ -1,0 +1,52 @@
+[
+  {
+    "id": "attest-after",
+    "read": "FALSE",
+    "controls": [
+      "upstream_read"
+    ],
+    "checked_subsets": 2
+  },
+  {
+    "id": "attest-before",
+    "read": "FALSE",
+    "controls": [
+      "upstream_read"
+    ],
+    "checked_subsets": 2
+  },
+  {
+    "id": "rsshub-after",
+    "read": "FALSE",
+    "controls": [
+      "upstream_read",
+      "fork_member"
+    ],
+    "checked_subsets": 4
+  },
+  {
+    "id": "rsshub-before",
+    "read": "FALSE",
+    "controls": [
+      "upstream_read",
+      "fork_member"
+    ],
+    "checked_subsets": 4
+  },
+  {
+    "id": "spire-after",
+    "read": "TRUE",
+    "controls": [
+      "fork_member"
+    ],
+    "checked_subsets": 2
+  },
+  {
+    "id": "spire-before",
+    "read": "TRUE",
+    "controls": [
+      "fork_member"
+    ],
+    "checked_subsets": 2
+  }
+]

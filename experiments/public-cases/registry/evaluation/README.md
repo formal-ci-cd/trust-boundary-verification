@@ -1,5 +1,7 @@
 # YAMLからの変換と修正前後の評価　2026年12月13日
 
+**12月14日追試**　[固定20入力の安全性2項目と補助条件を用いた証明](induction.md) ／ [現行版の比較表](comparison-induction.csv)．以下は初回の記録．
+
 [改善版とXEONでの長時間検証](xeon.md)
 [版ごとの4列比較 CSV](comparison.csv) ／ [合成20条件 CSV](controls.csv) ／ [判定・模型SHA](results.json) ／ [計測前の取り決め](plan.md) ／ [再検査](reproduce.md)
 

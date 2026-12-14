@@ -1,0 +1,11 @@
+case,objects,model,live,saved,untrusted_saved,restored,joint,materialized,possible_anywhere,explicit
+pre-incident-baseline,0,6abd0868be91c2daa5a531cdc8b5453fa35b040b8d7770cc25eeb5cebf46be8e,NA,NA,NA,NA,NA,NA,NA,NA
+mitigation-baseline,0,8096d48dfd85e87fac91b95f7a11e8f39a741ee51bba37d864b877a2c149bbb8,NA,NA,NA,NA,NA,NA,NA,NA
+pre-incident-expand,0,f6857bbc0c0dc58b7aed6a71e2f31c57904373e340d4c4bc73b9b99dfe83cb8d,NA,NA,NA,NA,NA,NA,NA,NA
+mitigation-expand,0,9caf77fc82758436771ec5ede6a732add3cdd3ffab72dabaa91e98f46c2c2fc4,NA,NA,NA,NA,NA,NA,NA,NA
+pre-incident-bound,3,3eed07a2b1346405caa62601a1092a20d063e039196fd0ddc244d7b6de123e41,True,True,True,True,True,True,True,False
+mitigation-bound,3,b9211af807bfff77940fde328ff07ac54905642afc07545c76b65233787efd06,True,True,True,False,False,False,False,False
+pre-incident-no-origin,3,159c1d51ace7782ae12328c85793d75196a679d82e162c5060a1ee26a940437e,True,True,False,True,False,False,False,False
+mitigation-no-origin,3,c503cc2831af90bf1ffa7e94024b419a94e30f5d809b4552540bdee0dce516ee,True,True,True,False,False,False,False,False
+pre-incident-current-policy,3,5db1a596c20ca32a287a053d4374c58c8e87cb1c9f73f47ca0afcd3902d0a0d0,True,False,False,False,False,False,False,False
+mitigation-current-policy,3,db088e0b19a6e0b8bc5b19a9a42fa581e365dc351df07c520e6178ff772ee010,True,True,True,False,False,False,False,False

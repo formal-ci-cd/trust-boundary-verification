@@ -1,6 +1,7 @@
 """Local tests of scoring assumptions. No solver or network required."""
 import unittest
 import automatic
+import state_bounds
 import expanded
 import post
 import oracle
@@ -67,6 +68,24 @@ class Invariants(unittest.TestCase):
         for generate in (automatic.extend,expanded.extend):
             with self.assertRaises(ValueError):
                 generate(TOY+"FAIRNESS TRUE\n",EXPR)
+
+    def test_frozen_values_count_but_transition_inputs_do_not(self):
+        tiny = """MODULE main
+FROZENVAR
+  fixed : {one, two, three};
+IVAR
+  actor : 0..15;
+VAR
+  flag : boolean;
+  singleton : {a};
+INIT fixed = one
+"""
+        result = state_bounds.cardinality(tiny.splitlines())
+        self.assertEqual(result["state_upper"],"6")
+        self.assertEqual(result["input_combinations"],"16")
+        self.assertEqual(result["bits_sum"],3)
+        with self.assertRaises(ValueError):
+            state_bounds.cardinality(tiny.replace("boolean","integer").splitlines())
 
     def test_target_queries_not_relabelled_after_observation(self):
         self.assertEqual(len(registry()),16)

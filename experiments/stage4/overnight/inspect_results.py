@@ -8,7 +8,7 @@ from audit import evidence, states
 from routes import atom
 
 
-def route(log, model):
+def route(log, model, projected=False):
     key = "read_with_contents"
     st, inp = states(log, key)
     mapping = read(model.parent/"base.smv.map.json")
@@ -31,7 +31,11 @@ def route(log, model):
     require(st[use-1]["pc_j3"] == "s7" and inp[use]["actor"] == "4" and inp[use]["may_read_j3"] == "TRUE", model)
     require(st[use]["pc_j3"] == "s8" and st[use]["pc_j1"] == "done", model)
     require(st[use][site["privileged_symbol"]] == "TRUE", model)
-    require(all(st[use][s] == atom("success") for s in ("outcome_j1_s4","outcome_j3_s6","outcome_j3_s7")), model)
+    # The original query has no producer-step outcome literal. COI can omit that
+    # observation. Do not reconstruct it from the later post save.
+    if not projected or "outcome_j1_s4" in st[use]:
+        require(st[use]["outcome_j1_s4"] == atom("success"), model)
+    require(all(st[use][s] == atom("success") for s in ("outcome_j3_s6","outcome_j3_s7")), model)
     require(all(x["version_j1_s4"] == x["version_j3_s6"] for x in st), model)
     return "/".join(str(i+1) for i in (save,restore,use))
 

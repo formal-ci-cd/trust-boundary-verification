@@ -44,6 +44,7 @@ bash experiments/stage4/overnight/recheck.sh
 |補助条件の選択|auto2，auto-results-raw，auto3，expanded-results-raw|
 |別の合成Cache入力|cache-plan.json，cache-x，cache-results-raw，post-x，post-results-raw|
 |先行する長時間検査|context-final-raw，bdd-final-raw，retry-final-raw|
+|深さ128の取得時点の記録|depth-report|
 
 ## 3．XEONで個別に追試する場合
 
@@ -87,3 +88,33 @@ tar xzf "$w/s1-results.tgz" -C "$w/s1-results-raw"
 ~~~
 
 検証用のスクリプトは各バッチの終了を確認後，対応する `-raw` ディレクトリと照会・SMVから結果を作る．照合順は `recheck.sh` に記載した．モデル生成時の環境差がある場合は，探索より先に入力，コンパイラ，SMVのハッシュを確認する．
+
+## 4．長時間の比較を途中で読み取る
+
+[深さ128の計画](deep.md)に[設定別の比較](paired-depth.md)を追加した．同じ4模型を使用する．`deep.tgz` が COIありのdual forward，`paired-depth.tgz` が残り3設定．次は既存の2実験を読み取るだけの例である．再実行した場合は `snapshot_depth.py` の2個のディレクトリ名を新しいものに合わせる．
+
+~~~sh
+w=outputs/overnight-5cd0c19-20261214T1422Z
+d=$(mktemp -d)
+ssh Olab-XEON "cd $base && python3 -" < "$n/snapshot_depth.py" > "$d/depth.tgz"
+mkdir "$d/raw"
+tar xzf "$d/depth.tgz" -C "$d/raw"
+python3 "$n/report_depth.py" "$w" "$d/raw" "$d/state.csv"
+~~~
+
+`running` は取得直前90秒以内に試料が届き，終了記録がまだなかったことを表す．最後にログに出た未証明の深さは，現在探索している深さとは限らない．完了分には照会名，SMV，実行指示，出力，終了状態，初期非空の検査を適用する．比較用の1・2・4時間欄はそれぞれの経過時間を過ぎた実行に限り，境界の20秒以内かつ境界以前の最後の累積ピークを採る．時間が短いものは空欄にする．
+
+### 今回の資源調整
+
+2026年12月15日06時36分13秒（日本時間）にXeonの利用可能メモリは約14 GiB，空きスワップは約17 MiBになった．追加比較のコンテナにCPU合計0.5コア相当の上限を一時設定した．06時37分から，この2個の試行用コンテナに限り，30秒ごとに利用可能メモリを見てCPU割当てを調整する．同時に起動した検査数と，各プロセスの12時間の実時間上限は変更していない．
+
+|利用可能メモリ|追加比較のコンテナ|先行4条件のコンテナ|
+|---|---:|---:|
+|32 GiB以上|解除|解除|
+|25 GiB以上32 GiB未満|3|解除|
+|19 GiB以上25 GiB未満|1.5|解除|
+|12 GiB以上19 GiB未満|0.5|解除|
+|8 GiB以上12 GiB未満|0.12|1|
+|8 GiB未満|0.06|0.12|
+
+表の値はコンテナ全体で使えるコア数相当．メモリが戻れば再び増やす．CPU割当ての変更はメモリを直ちに解放せず，枯渇の防止を保証しない．終了したコンテナは設定を解除して監視対象から外す．手動で割当てを変更した場合も該当コンテナの監視を終了する．今回の一時処理は両方が終了するか，遅くとも同日13時45分の終了判定で停止する．Xeonの実験領域の `night-depth-monitor/monitor.log` に変更を記録する．この調整を始めた時点で全設定の4時間比較区間は終了していた．調整後の所要時間は無制限で並列に動かしたときの所要時間とは区別する．

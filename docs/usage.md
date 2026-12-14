@@ -19,6 +19,10 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 
 出力先は毎回新しくします．`/out`はホストの`outputs/rust`です．
 `.smv`はモデル，`.smv.map.json`は中間表現・条件・診断，`check.log`はNuSMVの結果です．
+
+`verify` は生成したモデルの照会名とCTL式を隣の対応表と照合し，NuSMVの回答についても式と重複数を確認します．対応しない場合は `verification-failed` として，まず同じ変換で生成したモデルと対応表が揃っているかを確認してください．壊れたJSONがあれば読込み時にエラーになります．対応表がない独立したSMVでは，変換の網羅性は不明です．
+
+`compile --trace-artifact-origins` は，読取り候補のファイルが直接復元されたものかを追跡します．対応するShellの分岐で更新を実行しなかった場合は復元元を保持します．`--trace-cache-sources` はCacheの復元時に選択された保存元の番号を記録します．[例と検査範囲](../experiments/stage4/overnight/README.md)を参照してください．
 時間切れは不達と区別します．上の300秒は実行時間の上限です．
 
 入力順が`run0`，`run1`に対応します．複数YAMLは同じcompileへ渡します．

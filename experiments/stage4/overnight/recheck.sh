@@ -28,6 +28,8 @@ python3 "$n/inspect_post.py" "$w" "$out/post-results.csv"
 python3 "$n/inspect_long.py" "$prev" "$w" context "$out/ctl-finished.csv"
 python3 "$n/inspect_long.py" "$prev" "$w" bdd "$out/bdd-finished.csv"
 python3 "$n/inspect_long.py" "$prior" "$w" retry "$out/retry-finished.csv"
+python3 "$n/state_bounds.py" "$prev" "$w" "$out/bounds.csv"
+python3 "$n/report_depth.py" "$w" "$w/depth-report" "$out/depth.csv"
 for reference in "$n"/results/*; do
     cmp "$reference" "$out/${reference##*/}"
 done

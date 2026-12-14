@@ -1464,3 +1464,70 @@ fn restore_only_inventory_has_nonempty_initial_states_and_bounded_epochs() {
         "在庫からの復元が到達不能"
     );
 }
+
+#[test]
+fn cache_source_number_uses_the_winning_restore_not_an_arbitrary_choice() {
+    for (low, high, source) in [(2, 8, 2), (8, 2, 1)] {
+        for compact in [false, true] {
+            let f = Fixture::new();
+            let mut r = scenario(&inventory_of(&order_pair(low, high)));
+            r.trace_cache_sources = true;
+            r.share_cache_guards = compact;
+            let mut c = compile(&f, &restore_yaml(NEW_KEY, PREFIX_LINE, VERSION, READ), r);
+            assert_eq!(c.smv.contains("cache_guard_"), compact);
+            let expected = if source == 2 { CONTENT_A } else { CONTENT_OLD };
+            // s1に進んでも中止ならs0がskippedになる．成功と非成功を別々に調べる．
+            let success = hex("success");
+            c.smv.push_str(&format!(
+                r#"
+DEFINE
+  restored := outcome_j0_s0 = {success};
+  correct_history := pc_j0 = s1 & restored & cache_source_j0_s0 = {source} & {};
+  wrong_history := pc_j0 = s1 & restored & cache_source_j0_s0 != {source};
+  stale_history := pc_j0 = s1 & !restored & cache_source_j0_s0 != 0;
+CTLSPEC AG !correct_history;
+CTLSPEC AG !wrong_history;
+CTLSPEC AG !stale_history;
+"#,
+                content_is(MARKER, expected)
+            ));
+            let result = inspect(&f, c, &[]);
+            assert!(reaches_named(&result, "correct_history"));
+            assert!(!reaches_named(&result, "wrong_history"));
+            assert!(!reaches_named(&result, "stale_history"));
+        }
+    }
+}
+
+#[test]
+fn cache_source_is_never_fabricated_on_skip_failure_miss_or_lookup() {
+    for mode in ["skip", "failure", "miss", "lookup"] {
+        let f = Fixture::new();
+        let mut r = scenario(&inventory_of(&order_pair(1, 2)));
+        r.trace_cache_sources = true;
+        r.share_cache_guards = true;
+        let mut yaml = restore_yaml(
+            NEW_KEY,
+            if mode == "miss" { "" } else { PREFIX_LINE },
+            VERSION,
+            "",
+        );
+        match mode {
+            "skip" => yaml = yaml.replace("- uses:", "- if: false\n        uses:"),
+            "lookup" => yaml.push_str("          lookup-only: true\n"),
+            "failure" => r.operation_outcome = Some(false),
+            _ => {}
+        }
+        let mut c = compile(&f, &yaml, r);
+        if mode == "lookup" {
+            assert!(!c.smv.contains("cache_source_j0_s0"));
+        } else {
+            c.smv.push_str("\nDEFINE\n  observed_source := cache_source_j0_s0 != 0;\nCTLSPEC AG !observed_source;\n");
+        }
+        let result = inspect(&f, c, &[]);
+        assert!(!reaches_named(&result, "transfer"), "{mode}");
+        if mode != "lookup" {
+            assert!(!reaches_named(&result, "observed_source"), "{mode}");
+        }
+    }
+}

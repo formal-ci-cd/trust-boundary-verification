@@ -3234,6 +3234,14 @@ impl Compiler {
         let index = self.objects.iter().position(|o| o.id == obj.id).unwrap() + 1;
         // 選択・保存物の存在・呼出し元の認証等が同時に成立した場合だけ復元する．
         let effect = and([guard, obj.id.clone(), format!("{selected} = {index}")]);
+        if obj.cache && self.restrictions.trace_cache_sources {
+            // choice は毎遷移で変わる入力．実際の復元時だけ同じ番号を履歴に残す．
+            self.ts.update(
+                &format!("cache_source_j{j}_s{step}{tag}"),
+                effect.clone(),
+                index.to_string(),
+            );
+        }
         self.restore_at(j, path, obj, effect, true);
     }
     /// 既に選ぶべき object が決まっている復元の共通処理（effect は呼び出し側が作る）．
@@ -4250,11 +4258,27 @@ impl Compiler {
             String::new()
         };
         let objects = self.objects.clone();
-        let candidates = if restore {
+        let mut candidates = if restore {
             self.cache_candidates(j, s, key, restore_keys, &tag)
         } else {
             Vec::new()
         };
+        // DEFINEは追加状態を持たない．異なるkey候補が同じstep番号を共有し得るので
+        // step番号だけで再利用せず，操作ごとに異なる記号へ束縛する．
+        let mut share = |expr: String| {
+            if !self.restrictions.share_cache_guards {
+                return expr;
+            }
+            let symbol = format!("cache_guard_{}", self.ts.defines.len());
+            let prior = self.ts.defines.insert(symbol.clone(), expr);
+            debug_assert!(prior.is_none());
+            symbol
+        };
+        if self.restrictions.share_cache_guards {
+            for (_, available, _, _) in &mut candidates {
+                *available = share(std::mem::take(available));
+            }
+        }
         let mut eligible = Vec::new();
         for (obj, available, scope_rank, key_rank) in &candidates {
             // 自分より優先される「現在存在する候補」が1つでもあれば，自分を選択肢から外す．
@@ -4277,7 +4301,7 @@ impl Compiler {
                         None
                     }
                 }));
-            eligible.push((obj.clone(), and([available.clone(), not(&better)])));
+            eligible.push((obj.clone(), share(and([available.clone(), not(&better)]))));
         }
         // 優先順位を満たす候補が1つ以上あるかを計算し，hit/missとselector制約で共有する．
         let hit = or(eligible.iter().map(|(_, g)| g.clone()));
@@ -4339,6 +4363,16 @@ impl Compiler {
                     &format!("cache_hit_j{j}_s{s}"),
                     and([success.into(), var.clone()]),
                     atom("false"),
+                );
+            }
+            if !lookup && self.restrictions.trace_cache_sources {
+                // 0 は復元効果なし（未実行，miss，取得失敗を含む）．lookup-only は復元しない．
+                self.ts.declare(
+                    &format!("cache_source_j{j}_s{s}{tag}"),
+                    "VAR",
+                    &format!("0..{}", objects.len().max(1)),
+                    Some("0"),
+                    &self.input.jobs[j].steps[s].source,
                 );
             }
             if !lookup && !eligible.is_empty() {

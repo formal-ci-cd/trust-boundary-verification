@@ -393,6 +393,12 @@ pub struct Restrictions {
     /// 読取り候補の直前のファイル更新がArtifactの具体的なmember復元かを記録する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_artifact_origins: bool,
+    /// Cache復元効果と同じ遷移で選択されたobjectの番号を記録する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_cache_sources: bool,
+    /// 反復するCacheの選択条件をDEFINEで共有する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub share_cache_guards: bool,
     #[serde(default)]
     pub files: Vec<FileRestriction>,
     #[serde(default)]

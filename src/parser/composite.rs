@@ -173,6 +173,26 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
     Ok(out)
 }
 
+/// 内部stepは条件も状態関数も持たない．呼出し時と全内部stepで値の変わらない
+/// Booleanだけを伝播する．出力やenvのように条件が途中で変わる呼出しは拒否する．
+fn stable_condition(value: &Value) -> bool {
+    let raw = super::text(value);
+    let raw = raw.trim();
+    let body = raw
+        .strip_prefix("${{")
+        .and_then(|s| s.strip_suffix("}}"))
+        .unwrap_or(raw)
+        .trim();
+    // parse() は空のifを恒真にする．ここでは省略と明示された空式を区別する．
+    if body.is_empty() || body.len() > 256 {
+        return false;
+    }
+    static FIXED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^(?:true|false|!?\s*github\.event\.pull_request\.draft|github\.event\.pull_request\.draft\s*(?:==|!=)\s*(?:true|false)|(?:true|false)\s*(?:==|!=)\s*github\.event\.pull_request\.draft)$").unwrap()
+    });
+    FIXED.is_match(body)
+}
+
 /// jobの順序と，呼出し元・内部step双方の位置を保持．未登録参照は通常のparserに渡す．
 pub(super) fn expand(
     raw: &mut Value,
@@ -206,9 +226,12 @@ pub(super) fn expand(
                 .as_object()
                 .unwrap()
                 .keys()
-                .any(|k| !matches!(k.as_str(), "name" | "uses"))
+                .any(|k| !matches!(k.as_str(), "name" | "uses" | "if"))
+                || step.get("if").is_some_and(|v| !stable_condition(v))
             {
-                return Err(format!("{name}: 条件・入出力・env等を伴う呼出しは未対応"));
+                return Err(format!(
+                    "{name}: 呼出し条件は固定Boolean・PR draftのみ．入出力・env等は未対応"
+                ));
             }
             budget = budget
                 .checked_sub(def.steps.len())
@@ -231,7 +254,11 @@ pub(super) fn expand(
                         note,
                     );
                 }
-                expanded.push(inner.clone());
+                let mut expanded_step = inner.clone();
+                if let Some(condition) = step.get("if") {
+                    expanded_step["if"] = condition.clone();
+                }
+                expanded.push(expanded_step);
                 names.push(suffix);
             }
         }

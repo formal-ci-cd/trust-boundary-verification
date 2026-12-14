@@ -43,7 +43,21 @@ fn inlines_once_preserving_caller_order_source_and_post() {
 fn mismatched_bytes_and_unsupported_boundary_fail_closed() {
     let f = Fixture::new();
     let mut config = spec(&f, STATIC);
-    assert!(parse(&f, &config, "        if: false\n").is_err());
+    for guard in [
+        "false &&",
+        "env.ENABLED",
+        "always()",
+        "steps.a.outputs.ok",
+        "null",
+        "' '",
+        "'${{ }}'",
+        "false == true",
+    ] {
+        assert!(
+            parse(&f, &config, &format!("        if: {guard}\n")).is_err(),
+            "{guard}"
+        );
+    }
     assert!(parse(&f, &config, "        continue-on-error: true\n").is_err());
     config["lab/example@v1"]["sha256"] = json!("0".repeat(64));
     assert!(parse(&f, &config, "").unwrap_err().contains("SHA-256"));
@@ -107,5 +121,82 @@ fn pr_merge_influence_requires_opt_in_fork_and_successful_checkout() {
         let (_, result) = f.check(&[src], options);
         assert_eq!(result.initial_states_nonempty, Some(true));
         assert_eq!(!property(&result, "untrusted_saved"), expected);
+    }
+}
+
+#[test]
+fn call_condition_guards_the_entire_composite_and_the_cache_post() {
+    for (raw, activity, enabled) in [
+        ("false", "opened", false),
+        ("true", "opened", true),
+        ("${{ false }}", "opened", false),
+        (
+            "github.event.pull_request.draft == false",
+            "converted_to_draft",
+            false,
+        ),
+        (
+            "github.event.pull_request.draft == false",
+            "ready_for_review",
+            true,
+        ),
+        (
+            "${{ !github.event.pull_request.draft }}",
+            "converted_to_draft",
+            false,
+        ),
+        (
+            "false != github.event.pull_request.draft",
+            "converted_to_draft",
+            true,
+        ),
+    ] {
+        let f = Fixture::new();
+        let cfg = spec(
+            &f,
+            "    - run: echo x > store\n      shell: bash\n    - uses: actions/cache@v5.0.4\n      with: {key: fixed, path: store}\n    - run: echo y > last\n      shell: bash\n",
+        );
+        let caller=f.put("caller.yml",&format!("on:\n  pull_request:\n    types: [opened, converted_to_draft, ready_for_review]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: lab/example@v1\n        if: {raw}\n      - run: echo after\n"));
+        let catalog = f.put("catalog.json", &cfg.to_string());
+        let ir = parser::parse_workflows_with_actions(
+            &[caller],
+            Some(4),
+            &Default::default(),
+            Some(&catalog),
+        )
+        .unwrap();
+        let mut options = fixed("pull_request");
+        options.runs.truncate(1);
+        options.runs[0].activity = Some(activity.into());
+        let compiled = compiler::compile(ir, options).unwrap();
+        let mut model = compiled.smv;
+        // The successful successor is a liveness control even when the call was skipped.
+        let status = workflow_smv::smv::atom(if enabled { "success" } else { "skipped" });
+        let after = workflow_smv::smv::atom("success");
+        model.push_str(&format!("DEFINE
+  call_finished := pc_j0 = done & outcome_j0_s3 = {after};
+  inconsistent := pc_j0 = done & !(outcome_j0_s0 = {status} & outcome_j0_s1 = {status} & outcome_j0_s2 = {status});
+CTLSPEC AG !call_finished;
+CTLSPEC AG !inconsistent;
+"));
+        let result = verification::verify(
+            &f.put("conditional.smv", &model),
+            &f.root.join("check.log"),
+            40,
+        )
+        .unwrap();
+        assert_eq!(
+            result.initial_states_nonempty,
+            Some(true),
+            "{raw}: {activity}"
+        );
+        assert_eq!(
+            !property(&result, "untrusted_saved"),
+            enabled,
+            "{raw}: {activity}"
+        );
+        assert_eq!(result.exit_code, Some(0));
+        assert!(!property(&result, "call_finished"), "{raw}: {activity}");
+        assert!(property(&result, "inconsistent"), "{raw}: {activity}");
     }
 }

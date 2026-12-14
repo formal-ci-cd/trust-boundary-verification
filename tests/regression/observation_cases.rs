@@ -672,3 +672,59 @@ jobs:
         }
     }
 }
+
+#[test]
+fn direct_origin_follows_executed_shell_mutations() {
+    // 復元済みファイルをそのまま読む場合と，実際に置き換えた場合を分ける．
+    // 失敗後にも観測できるように，後続 step は !cancelled() にする．
+    // always() では書換え前のキャンセルで中間 step を飛び越せる．
+    let cases = [
+        ("test -f sample.json || echo 'fallback' > sample.json", true),
+        ("exit 0\necho demo > sample.json", true),
+        ("cp missing.txt sample.json", true),
+        ("exit 1\nrm sample.json", true),
+        ("echo demo > sample.json\nexit 1", false),
+        (
+            "echo demo > sample.json\ntest -f sample.json || echo 'fallback' > sample.json",
+            false,
+        ),
+        (
+            "test -f sample.json || echo 'fallback' > sample.json\necho demo > sample.json",
+            false,
+        ),
+        (
+            "rm sample.json\ntest -f sample.json || echo 'fallback' > sample.json",
+            false,
+        ),
+        ("cp sample.json copy.json\ncp copy.json sample.json", false),
+        ("echo demo > other.txt", true),
+    ];
+    let mut differences = Vec::new();
+    for (script, expected) in cases {
+        let f = Fixture::new();
+        let paths = fixture(&f, "", ".", "none", "${{ !cancelled() }}");
+        let text = fs::read_to_string(&paths[1]).unwrap().replace(
+            "      - uses: actions/github-script",
+            &format!(
+                "      - run: |\n          {}\n      - uses: actions/github-script",
+                script.replace('\n', "\n          ")
+            ),
+        );
+        fs::write(&paths[1], text).unwrap();
+        let (c, r) = f.check(&paths, with_boundary(true, true, false));
+        assert!(!property(&r, "transfer"), "{script}");
+        let site = c
+            .manifest
+            .use_sites
+            .iter()
+            .find(|s| s.kind == "candidate-data-read")
+            .unwrap();
+        let obs = site.direct_artifact.as_ref().unwrap();
+        assert_eq!(obs.members.len(), 1, "{script}");
+        let reached = !property(&r, &obs.privileged_symbol);
+        if reached != expected {
+            differences.push((script, expected, reached));
+        }
+    }
+    assert!(differences.is_empty(), "{differences:?}");
+}

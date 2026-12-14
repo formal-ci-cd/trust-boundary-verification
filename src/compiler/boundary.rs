@@ -204,7 +204,17 @@ impl Compiler {
                         .and_then(|w| w.get(&i))
                         .and_then(|member| members.iter().find(|(_, n)| *n == member))
                         .map_or(0, |(index, _)| *index);
-                    self.ts.update(&tag, guard, value.to_string());
+                    let mut next = value.to_string();
+                    if let Some(changes) = self.shell_writes.get(file).and_then(|w| w.get(&i)) {
+                        // 外側の case の優先順位を保ち，書込み命令を通らなかった
+                        // 分岐ではファイルと同様に tag も遷移前の値を保持する．
+                        debug_assert_eq!(value, 0);
+                        if !changes.contains(&guard) {
+                            let changed = crate::smv::or(changes.iter().cloned());
+                            next = format!("case {changed} : 0; TRUE : {tag}; esac");
+                        }
+                    }
+                    self.ts.update(&tag, guard, next);
                 }
             }
             // step 直前の tag と当該遷移の実行・読取り・権限を同時に評価する．

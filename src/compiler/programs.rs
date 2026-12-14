@@ -568,6 +568,21 @@ impl Compiler {
     }
     // aliveがtrueの経路だけへ代入し，後の代入が前の代入を上書きする順序を保つ．
     fn put(&mut self, frame: &mut Frame, n: &str, value: String) {
+        // 分岐の選択，先行する失敗と exit は alive に反映済み．同じファイルへ
+        // 複数回書く場合は，いずれか一つでも実行されれば直接の復元元を失う．
+        // step の最後に frame.state から各ファイルにつき一つだけ更新を発行する．
+        if self.restrictions.trace_artifact_origins
+            && n.starts_with("file_")
+            && self.files.values().any(|name| name == n)
+        {
+            let index = self.ts.updates.get(n).map_or(0, Vec::len);
+            self.shell_writes
+                .entry(n.into())
+                .or_default()
+                .entry(index)
+                .or_default()
+                .push(frame.alive.clone());
+        }
         // step自体ではなく，実際に書込み命令まで到達した経路でだけ長さの状態を更新する．
         if n.starts_with("file_") && n.ends_with("_content") {
             self.content_changed(n, &frame.alive);

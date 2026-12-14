@@ -395,6 +395,8 @@ struct Compiler {
     members: Vec<MemberSnapshot>,
     use_sites: Vec<UseSite>,
     artifact_writes: BTreeMap<String, BTreeMap<usize, String>>,
+    // ファイル名と更新順ごとに，Shell内で実際に変更命令へ到達する条件を記録する．
+    shell_writes: BTreeMap<String, BTreeMap<usize, Vec<String>>>,
     // 辞書のキーをjob添字とpathの組にし，同じjobの繰返し参照を同じ状態変数へ結び付ける．
     files: BTreeMap<(usize, String), String>,
     // 列挙外の子の有無．同一 job・同一の選択規則では再保存しても同じ状態を読む．
@@ -638,6 +640,7 @@ fn compile_internal(
         members: vec![],
         use_sites: vec![],
         artifact_writes: BTreeMap::new(),
+        shell_writes: BTreeMap::new(),
         files: BTreeMap::new(),
         residuals: BTreeMap::new(),
         evaluating_step: None,

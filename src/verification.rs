@@ -57,12 +57,47 @@ impl Drop for Scratch {
 }
 
 /// stdout/stderrを直接fileへ流し，大きな反例がパイプに詰まることを防ぐ．
+// 生成器が出力する1行単位の名前付きCTL式を対象とする．NuSMVは名前でなく
+// 式を返し，回答順も入力順と異なるため，宣言と回答を別々に突き合わせる．
+fn queries_match(original: &str, manifest: &Value, properties: &[PropertyResult]) -> bool {
+    let Some(expected) = manifest["properties"].as_object() else {
+        return false;
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut planned = Vec::new();
+    for line in original.lines().map(str::trim) {
+        let Some(declaration) = line.strip_prefix("CTLSPEC NAME ") else {
+            continue;
+        };
+        let Some((name, expression)) = declaration
+            .strip_suffix(';')
+            .and_then(|v| v.split_once(":="))
+        else {
+            return false;
+        };
+        let (name, expression) = (name.trim(), expression.trim());
+        if !seen.insert(name) || expected.get(name).and_then(Value::as_str) != Some(expression) {
+            return false;
+        }
+        planned.push(expression);
+    }
+    let mut actual: Vec<_> = properties.iter().map(|p| p.expression.as_str()).collect();
+    planned.sort_unstable();
+    actual.sort_unstable();
+    seen.len() == expected.len() && planned == actual
+}
+
 pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, String> {
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
-    let manifest = fs::read_to_string(PathBuf::from(format!("{}.map.json", model.display())))
-        .ok()
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok());
+    let map = PathBuf::from(format!("{}.map.json", model.display()));
+    let manifest = match fs::read_to_string(&map) {
+        Ok(s) => {
+            Some(serde_json::from_str::<Value>(&s).map_err(|e| format!("{}: {e}", map.display()))?)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(format!("{}: {e}", map.display())),
+    };
     let scratch = Scratch::new()?;
     let checked = scratch.path.join("model.smv");
     // CTLは全初期状態で評価するため，FALSEがfalseなら初期状態が少なくとも1つある．
@@ -148,11 +183,16 @@ pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, Str
         .as_ref()
         .and_then(|m| m["objects"].as_array())
         .is_some_and(|o| o.is_empty());
-    let expected = manifest
+    let mismatch = manifest
         .as_ref()
-        .and_then(|m| m["properties"].as_object())
-        .map(|m| m.len());
-    let partial = expected.is_some_and(|n| properties.len() != n);
+        .is_some_and(|m| !queries_match(&original, m, &properties));
+    if mismatch && !timed_out {
+        writeln!(
+            file,
+            "\nCTL query mismatch between model, map and NuSMV output."
+        )
+        .map_err(|e| e.to_string())?;
+    }
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
     let status = if timed_out {
         "timeout"
@@ -160,7 +200,7 @@ pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, Str
         "empty-initial-domain"
     } else if !exit.success()
         || properties.is_empty()
-        || partial
+        || mismatch
         || initial_states_nonempty != Some(true)
     {
         "verification-failed"
@@ -189,4 +229,30 @@ pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, Str
     )
     .map_err(|e| e.to_string())?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn solver_answers_are_compared_as_a_multiset() {
+        let model = "CTLSPEC NAME a := AG !p;\nCTLSPEC NAME b := AG !q;\n";
+        let map = serde_json::json!({"properties":{"a":"AG !p","b":"AG !q"}});
+        let result = |s: &str| PropertyResult {
+            expression: s.to_owned(),
+            value: true,
+        };
+        assert!(queries_match(
+            model,
+            &map,
+            &[result("AG !q"), result("AG !p")]
+        ));
+        assert!(!queries_match(
+            model,
+            &map,
+            &[result("AG !p"), result("AG !p")]
+        ));
+        assert!(!queries_match(model, &map, &[result("AG !p")]));
+    }
 }

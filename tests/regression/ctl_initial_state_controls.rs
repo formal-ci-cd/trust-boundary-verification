@@ -114,3 +114,54 @@ fn ev1_ctl_initial_state_quantification_controls() {
         assert_eq!(ag_not, ag_not_expected, "{name}: AG !p の回答");
     }
 }
+
+#[test]
+fn verification_checks_the_declared_queries_not_only_their_count() {
+    // 同じ問合せ数を保ったまま，宣言の式や照会名だけを入れ替える．
+    let mut wrong = Vec::new();
+    for (first, second, expected) in [
+        (
+            "safe_p := AG !p",
+            "safe_q := AG !q",
+            "completed-within-finite-model",
+        ),
+        (
+            "safe_q := AG !q",
+            "safe_p := AG !p",
+            "completed-within-finite-model",
+        ),
+        ("safe_p := AG !p", "safe_q := AG !p", "verification-failed"),
+        ("safe_p := AG !q", "safe_q := AG !p", "verification-failed"),
+    ] {
+        let f = Fixture::new();
+        let model = f.put("test.smv", &format!(
+            "MODULE main\nVAR p : boolean; q : boolean;\nASSIGN\n  init(p) := FALSE;\n  init(q) := TRUE;\n  next(p) := p;\n  next(q) := q;\nCTLSPEC NAME {first};\nCTLSPEC NAME {second};\n"));
+        f.put(
+            "test.smv.map.json",
+            r#"{"ir":{"diagnostics":[]},"properties":{"safe_p":"AG !p","safe_q":"AG !q"}}"#,
+        );
+        let r = verification::verify(&model, &f.root.join("check.log"), 40).unwrap();
+        assert_eq!(r.exit_code, Some(0));
+        assert_eq!(r.initial_states_nonempty, Some(true));
+        assert_eq!(r.properties.len(), 2);
+        if r.status != expected {
+            wrong.push((first, second, r.status));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+#[test]
+fn broken_sidecar_is_not_treated_as_an_unmapped_model() {
+    let f = Fixture::new();
+    let model = f.put(
+        "standalone.smv",
+        "MODULE main\nVAR p : boolean;\nASSIGN init(p) := FALSE; next(p) := p;\nCTLSPEC NAME safe_p := AG !p;\n",
+    );
+    let r = verification::verify(&model, &f.root.join("standalone.log"), 40).unwrap();
+    assert_eq!(r.status, "completed-with-unknown-coverage");
+    f.put("standalone.smv.map.json", "{");
+    let err = verification::verify(&model, &f.root.join("broken.log"), 40).unwrap_err();
+    assert!(err.contains("standalone.smv.map.json"));
+    assert!(!f.root.join("broken.log").exists());
+}

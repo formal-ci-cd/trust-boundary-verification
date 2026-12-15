@@ -57,6 +57,61 @@ pub(super) fn winners(
     result
 }
 
+/// 同順位の最大epochを，既存の状態と入力から一意に決まる補助入力で指定する．
+/// 上界，かつ空なら0・非空なら有効な時刻のいずれかである．
+/// どの組にも解があるため，補助入力を忘れると元の遷移が残る．
+pub(super) fn constrained(
+    rows: &[Candidate<'_>],
+    ts: &mut crate::smv::TransitionSystem,
+    bound: usize,
+) -> Vec<String> {
+    let mut groups: BTreeMap<_, Vec<usize>> = BTreeMap::new();
+    for (i, row) in rows.iter().enumerate() {
+        groups.entry(row.rank).or_default().push(i);
+    }
+    let mut result = vec![String::new(); rows.len()];
+    let mut higher = "FALSE".to_string();
+    let bind = |ts: &mut crate::smv::TransitionSystem, expr: String| {
+        let key = format!("cache_guard_{}", ts.defines.len());
+        let prior = ts.defines.insert(key.clone(), expr);
+        debug_assert!(prior.is_none());
+        key
+    };
+    for ids in groups.values() {
+        let maximum = if ids.len() == 1 || bound == 0 {
+            None
+        } else {
+            let key = format!("cache_max_{}", ts.variables.len());
+            ts.input(&key, &format!("0..{bound}"));
+            let mut attained = vec![format!("{key} = 0")];
+            for &i in ids {
+                let r = &rows[i];
+                ts.constraints
+                    .push(format!("{} -> ({}_epoch <= {key})", r.available, r.id));
+                attained.push(and([
+                    r.available.to_owned(),
+                    format!("{}_epoch = {key}", r.id),
+                ]));
+            }
+            ts.constraints.push(or(attained));
+            Some(key)
+        };
+        for &i in ids {
+            let r = &rows[i];
+            let mut terms = vec![r.available.to_owned(), not(&higher)];
+            if let Some(m) = &maximum {
+                terms.push(format!("{}_epoch = {m}", r.id));
+            }
+            result[i] = bind(ts, and(terms));
+        }
+        higher = bind(
+            ts,
+            or(std::iter::once(higher).chain(ids.iter().map(|&i| rows[i].available.to_owned()))),
+        );
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -91,6 +146,7 @@ mod tests {
                 ts.defines.insert(label.clone(), expr);
                 label
             });
+            let constrained_guards = constrained(&rows, &mut ts, 3);
             for (i, r) in rows.iter().enumerate() {
                 let beats = or(rows.iter().filter_map(|s| {
                     if s.rank < r.rank {
@@ -105,6 +161,12 @@ mod tests {
                     }
                 }));
                 let old = and([r.available.to_owned(), not(&beats)]);
+                // CTLSPECではIVARを直接読めないので，差があれば次状態へ残す．
+                let bad = format!("diff_{}_{i}", u8::from(reverse));
+                ts.boolean(&bad, false, "candidate mismatch");
+                ts.latch(&bad, format!("!({old} <-> {})", constrained_guards[i]));
+                ts.properties
+                    .insert(format!("never_{bad}"), format!("AG !{bad}"));
                 ts.properties.insert(
                     format!("same_{}_{i}", u8::from(reverse)),
                     format!("AG ({old} <-> {})", shared[i]),
@@ -121,7 +183,12 @@ mod tests {
                 .unwrap();
         assert_eq!(answer.initial_states_nonempty, Some(true));
         assert_eq!(answer.exit_code, Some(0));
-        assert_eq!(answer.properties.len(), 12);
+        assert_eq!(answer.properties.len(), 24);
+        assert!(
+            std::fs::read_to_string(dir.join("result.log"))
+                .unwrap()
+                .contains("No deadlock state exists")
+        );
         assert!(answer.properties.iter().all(|p| p.value));
     }
 }

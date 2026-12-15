@@ -347,3 +347,20 @@ fn control_only_summary_has_no_duplicate_queries() {
         &c.manifest.properties[&c.manifest.primary_property]
     ));
 }
+
+#[test]
+fn conflicting_cache_priority_encodings_are_not_combined() {
+    let f = Fixture::new();
+    let p = f.put(
+        "root.yml",
+        "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo local\n",
+    );
+    let m = parser::parse_workflows(&[p]).unwrap();
+    let r = Restrictions {
+        compact_cache_priority: true,
+        constrain_cache_priority: true,
+        ..Default::default()
+    };
+    let error = compiler::compile(m, r).err().unwrap();
+    assert!(error.contains("最大時刻"));
+}

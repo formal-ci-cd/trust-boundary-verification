@@ -8,7 +8,10 @@ import sys
 from levels import atom, execute, sha, save
 from selection import generate
 
-def run(binary, out, compact=False):
+def run(binary, out, compact=False, constrained=False):
+    if compact and constrained:
+        raise ValueError('select a single priority encoding')
+    flags = ['--compact-cache-priority'] if compact else ['--constrain-cache-priority'] if constrained else []
     out.mkdir()
     rows=[]
     for exact,newer,replace in product(('A','B','neither'),'AB',(False,True)):
@@ -30,7 +33,7 @@ def run(binary, out, compact=False):
             w=d/origin
             w.mkdir()
             key=identities[origin]+':a'
-            subprocess.run(cmd[:-1]+(['--compact-cache-priority'] if compact else [])+['--trace-lineage',key,'--output',str(w/'model.smv')],
+            subprocess.run(cmd[:-1]+flags+['--trace-lineage',key,'--output',str(w/'model.smv')],
                            cwd=d,check=True,capture_output=True)
             mapping=json.loads((w/'model.smv.map.json').read_text())
             site,=[s for s in mapping['use_sites'] if s['kind']=='file-read']
@@ -57,8 +60,11 @@ def run(binary, out, compact=False):
             except ValueError as exc:
                 r.update(status='unknown',error=str(exc))
             rows.append(r)
-    save(out/'summary.json',dict(compiler=sha(binary),compact=compact,cases=rows))
+    save(out/'summary.json',dict(compiler=sha(binary),compact=compact,cases=rows,**({'constrained':True} if constrained else {})))
     print('matches',sum(r['status']=='match' for r in rows),'of',len(rows))
 
 if __name__=='__main__':
-    run(*(Path(x).resolve() for x in sys.argv[1:3]),compact=sys.argv[3:]==['--compact'])
+    if sys.argv[3:] not in ([],['--compact'],['--constrained']):
+        raise ValueError('expected --compact or --constrained')
+    run(*(Path(x).resolve() for x in sys.argv[1:3]),compact=sys.argv[3:]==['--compact'],
+        constrained=sys.argv[3:]==['--constrained'])

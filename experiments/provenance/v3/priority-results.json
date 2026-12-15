@@ -1,0 +1,28 @@
+{
+  "compiler": "8f1477597faff0f3d8fc3c699bfa3bd529dd5f045496b12a70b586d5bc06c6fb",
+  "query_sha256": "9c303656b72b130389939b4c0ed44d39e0a83e151dff56a358b414119d630247",
+  "runs": {
+    "238": {
+      "exit": 0,
+      "elapsed_seconds": 170,
+      "status": "entered",
+      "cgroup_peak_bytes": 18730360832,
+      "log_sha256": "8fb123acee03f7403c88724038eb0db67c0545a6ee592c3af356af8b0867224b",
+      "model_sha256": "396823052a1c42c01ba088743c1325b026ff084bf6b322b98622416b6412535c",
+      "size": 77964233,
+      "jobs": 121,
+      "auxiliary_inputs": 288
+    },
+    "328": {
+      "exit": 0,
+      "elapsed_seconds": 7,
+      "status": "entered",
+      "cgroup_peak_bytes": 957698048,
+      "log_sha256": "b2abcbe8813bbc367e2726c42dbbc358b8baedb830e3e9e97a3e7e24eb0caf92",
+      "model_sha256": "9bc69904b6f66f998c542210936636de498c4fa871ec838daf5c83ff46a8076a",
+      "size": 6622048,
+      "jobs": 32,
+      "auxiliary_inputs": 96
+    }
+  }
+}

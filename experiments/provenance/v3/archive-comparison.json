@@ -1,0 +1,240 @@
+{
+  "P01-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P02-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P03-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P04-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P05-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P06-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P07-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P08-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P09-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "P10-frozen": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "attest-after": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "attest-before": {
+    "current": false,
+    "current_boundary": false,
+    "diagnostic_counts_same": false,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": false
+  },
+  "cilium-after": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "cilium-before": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "reference-mitigation": {
+    "current": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "reference-pre-incident": {
+    "current": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "rsshub-after": {
+    "current": false,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": false,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "rsshub-before": {
+    "current": false,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": false,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "rust-gcc-after": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "rust-gcc-before": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "spire-after": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  },
+  "spire-before": {
+    "current": true,
+    "current_boundary": true,
+    "diagnostic_counts_same": true,
+    "job_count_same": true,
+    "object_count_same": true,
+    "previous": true,
+    "previous_boundary": true,
+    "status": "converted",
+    "unchanged": true
+  }
+}

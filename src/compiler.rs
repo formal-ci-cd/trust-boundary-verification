@@ -571,7 +571,11 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
-    restrictions.share_cache_guards |= restrictions.compact_cache_priority;
+    if restrictions.compact_cache_priority && restrictions.constrain_cache_priority {
+        return Err("Cacheの最大時刻の方式は1つだけ指定してください".into());
+    }
+    restrictions.share_cache_guards |=
+        restrictions.compact_cache_priority || restrictions.constrain_cache_priority;
     if restrictions.trace_lineage.is_some() {
         restrictions.trace_uses = true;
         restrictions.trace_member_receipts = true;
@@ -4433,7 +4437,7 @@ impl Compiler {
             }
         }
         let mut eligible = Vec::new();
-        if self.restrictions.compact_cache_priority {
+        if self.restrictions.compact_cache_priority || self.restrictions.constrain_cache_priority {
             let rows: Vec<_> = candidates
                 .iter()
                 .map(|(obj, available, scope, key)| priority::Candidate {
@@ -4442,7 +4446,12 @@ impl Compiler {
                     rank: (*scope, *key),
                 })
                 .collect();
-            let guards = priority::winners(&rows, share);
+            let guards = if self.restrictions.constrain_cache_priority {
+                let bound = self.cache_epoch_domain();
+                priority::constrained(&rows, &mut self.ts, bound)
+            } else {
+                priority::winners(&rows, share)
+            };
             eligible.extend(
                 candidates
                     .into_iter()

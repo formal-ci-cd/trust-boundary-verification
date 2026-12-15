@@ -1,0 +1,224 @@
+//! 一つの具体メンバーからのデータ・制御依存を既存遷移に並行して記録する．
+//! 経路探索は行わない．元の変数は新しい変数を参照しない．
+use super::{Compiler, and, artifact_path};
+use regex::Regex;
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Default)]
+pub(super) struct Inputs {
+    // 同じファイルへの複数復元は既存の case の優先順位を使う．
+    restores: BTreeMap<(String, usize), String>,
+    reads: BTreeMap<usize, String>,
+    limits: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Lineage {
+    pub source: String,
+    /// 操作契約の権限条件（job添字 → scope → DEFINE）．
+    pub rights: BTreeMap<usize, BTreeMap<String, String>>,
+    /// baseのshared変数 → 指定メンバーの現在の影響．
+    pub states: BTreeMap<String, String>,
+    /// 保存メンバーのpresence → 保存時点の影響．
+    pub snapshots: BTreeMap<String, String>,
+    /// 明示読取りの利用記号 → 指定メンバーに由来する読取り履歴（権限不問）．
+    pub reads: BTreeMap<String, String>,
+    pub limits: BTreeSet<String>,
+}
+
+impl Compiler {
+    pub(super) fn lineage_region(&mut self, file: &str) {
+        if self.restrictions.trace_lineage.is_some() {
+            let name = format!("{file}_shared");
+            let position = self.ts.updates.get(&name).map_or(0, Vec::len);
+            self.lineage_inputs
+                .limits
+                .insert("region-not-tracked".into());
+            self.lineage_inputs
+                .restores
+                .insert((name, position), "FALSE".into());
+        }
+    }
+
+    pub(super) fn lineage_restore(&mut self, file: &str, object: &str, root: &str, path: &str) {
+        if self.restrictions.trace_lineage.is_none() {
+            return;
+        }
+        let relative = artifact_path::relative_to(path, root);
+        let name = format!("{file}_shared");
+        let position = self.ts.updates.get(&name).map_or(0, Vec::len);
+        let tag = self
+            .members
+            .iter()
+            .find(|m| m.object == object && !relative.is_empty() && m.relative_path == relative)
+            .map(|m| format!("lineage_{}", m.presence))
+            .unwrap_or_else(|| {
+                // directory 自体の非空性は具体メンバーのタグの根拠としない．
+                self.lineage_inputs
+                    .limits
+                    .insert("region-not-tracked".into());
+                "FALSE".into()
+            });
+        self.lineage_inputs.restores.insert((name, position), tag);
+    }
+
+    pub(super) fn lineage_read(&mut self, index: Option<usize>, expr: String) {
+        if let Some(i) = index
+            && self.restrictions.trace_lineage.is_some()
+        {
+            self.lineage_inputs.reads.insert(i, expr);
+        }
+    }
+
+    pub(super) fn attach_lineage(&mut self) -> Result<Option<Lineage>, String> {
+        let Some(source) = self.restrictions.trace_lineage.as_ref() else {
+            return Ok(None);
+        };
+        let (object, member) = source
+            .split_once(':')
+            .ok_or("trace-lineage: object_N:relative/path が必要です")?;
+        if member.is_empty()
+            || self
+                .members
+                .iter()
+                .filter(|m| m.object == object && m.relative_path == member)
+                .count()
+                != 1
+        {
+            return Err("trace-lineage: 指定した具体メンバーを一意に特定できません".into());
+        }
+        let mut input = std::mem::take(&mut self.lineage_inputs);
+        if self.restrictions.saturation || !self.merge_plans.is_empty() {
+            return Err("trace-lineage: 飽和代表・merge再保存の世代識別は未対応です".into());
+        }
+
+        // shared は既存のShell値・分岐・出力の伝搬チャネル．その式だけに
+        // 同型のチャネルを重ねる．変数名は英数字と下線のみ，リテラルはatom．
+        let states: BTreeMap<_, _> = self
+            .ts
+            .variables
+            .keys()
+            .filter(|n| n.ends_with("_shared"))
+            .map(|n| (n.clone(), format!("lineage_{n}")))
+            .collect();
+        let mut aliases = states.clone();
+        let token = Regex::new(r"[A-Za-z_][A-Za-z_0-9]*").unwrap();
+        // 中間式が複数段のDEFINEを参照する場合にも，名前の辞書順に依存させない．
+        let mut users: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for (name, expr) in &self.ts.defines {
+            for m in token.find_iter(expr) {
+                users.entry(m.as_str()).or_default().push(name);
+            }
+        }
+        let mut pending: Vec<_> = states.keys().cloned().collect();
+        while let Some(key) = pending.pop() {
+            if let Some(names) = users.get(key.as_str()) {
+                for &n in names {
+                    if !aliases.contains_key(n) {
+                        aliases.insert(n.into(), format!("lineage_{n}"));
+                        pending.push(n.into());
+                    }
+                }
+            }
+        }
+        drop(users);
+        let shadow = |expr: &str| {
+            token
+                .replace_all(expr, |caps: &regex::Captures<'_>| {
+                    aliases
+                        .get(&caps[0])
+                        .cloned()
+                        .unwrap_or_else(|| caps[0].to_owned())
+                })
+                .into_owned()
+        };
+        for (name, alias) in &aliases {
+            if let Some(expr) = self.ts.defines.get(name) {
+                self.ts.defines.insert(alias.clone(), shadow(expr));
+            }
+        }
+        let mut snapshots = BTreeMap::new();
+        for m in &self.members {
+            let tag = format!("lineage_{}", m.presence);
+            if m.object == object && m.relative_path == member {
+                self.ts.defines.insert(tag.clone(), m.presence.clone());
+            } else if let Some(file) = m.source_file.as_ref().or(m.ws_file.as_ref()) {
+                let Some(channel) = states.get(&format!("{file}_shared")) else {
+                    return Err("trace-lineage: 保存元の状態がありません".into());
+                };
+                self.ts.boolean(&tag, false, &m.object);
+                for (guard, present) in self
+                    .ts
+                    .updates
+                    .get(&m.presence)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    self.ts.update(&tag, guard, and([present, channel.clone()]));
+                }
+            } else {
+                if !m.initial {
+                    input.limits.insert("unmapped-save".into());
+                }
+                self.ts.defines.insert(tag.clone(), "FALSE".into());
+            }
+            snapshots.insert(m.presence.clone(), tag);
+        }
+        for (name, tag) in &states {
+            self.ts.boolean(tag, false, source);
+            for (i, (guard, value)) in self
+                .ts
+                .updates
+                .get(name)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .enumerate()
+            {
+                let next = input
+                    .restores
+                    .remove(&(name.clone(), i))
+                    .unwrap_or_else(|| shadow(&value));
+                self.ts.update(tag, guard, next);
+            }
+        }
+        if !input.restores.is_empty() {
+            return Err("trace-lineage: 復元とファイル更新が対応しません".into());
+        }
+        let mut rights = BTreeMap::new();
+        for job in 0..self.input.jobs.len() {
+            let mut row = BTreeMap::new();
+            for scope in &self.restrictions.trace_write_scopes {
+                let name = format!("lineage_right_j{job}_{}", scope.replace('-', "_"));
+                self.ts
+                    .defines
+                    .insert(name.clone(), self.privilege(job, scope));
+                row.insert(scope.clone(), name);
+            }
+            rights.insert(job, row);
+        }
+        let mut reads = BTreeMap::new();
+        for (index, expr) in input.reads {
+            let site = &self.use_sites[index];
+            let tag = format!("lineage_{}", site.symbol);
+            self.ts.boolean(&tag, false, source);
+            self.ts.latch(&tag, shadow(&expr));
+            for scope in &self.restrictions.trace_write_scopes {
+                let name = format!("{tag}_write_{}", scope.replace('-', "_"));
+                self.ts
+                    .defines
+                    .insert(name, and([tag.clone(), self.privilege(site.job, scope)]));
+            }
+            reads.insert(site.symbol.clone(), tag);
+        }
+        Ok(Some(Lineage {
+            source: source.clone(),
+            rights,
+            states,
+            snapshots,
+            reads,
+            limits: input.limits,
+        }))
+    }
+}

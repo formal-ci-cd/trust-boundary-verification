@@ -141,3 +141,96 @@ fn cache_branches_share_an_observation_and_lookup_does_not_restore() {
         }
     }
 }
+
+#[test]
+fn lineage_follows_the_instruction_frame_even_for_equal_bytes() {
+    for (command, expected) in [
+        ("cp payload/result.txt b.txt\n          cat b.txt", true),
+        (
+            "echo item > payload/result.txt\n          cat payload/result.txt",
+            false,
+        ),
+        (
+            "if [ false = true ]; then\n            echo item > payload/result.txt\n          fi\n          cat payload/result.txt",
+            true,
+        ),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", &format!("|\n          {command}"), true);
+        let source = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            source.replace("python build.py", "echo item > result.txt"),
+        )
+        .unwrap();
+        let c = compiler::compile(
+            parser::parse_workflows(&paths).unwrap(),
+            Restrictions {
+                trace_lineage: Some("object_0:result.txt".into()),
+                trace_write_scopes: vec!["contents".into()],
+                ..fixed("pull_request")
+            },
+        )
+        .unwrap();
+        let trace = c.manifest.lineage.as_ref().unwrap();
+        assert_eq!(trace.reads.len(), 1, "{command}");
+        let tag = trace.reads.values().next().unwrap();
+        let received = &c.manifest.member_receipts[0].received;
+        assert_eq!(
+            observe(&c, &f, &[received, tag, &format!("{tag}_write_contents")]),
+            [true, expected, expected],
+            "{command}"
+        );
+    }
+}
+
+#[test]
+fn lineage_requires_a_concrete_source() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "cat payload/result.txt", true);
+    for key in [
+        "object_0",
+        "object_0:",
+        "object_1:result.txt",
+        "object_0:absent",
+    ] {
+        let err = compiler::compile(
+            parser::parse_workflows(&paths).unwrap(),
+            Restrictions {
+                trace_lineage: Some(key.into()),
+                ..fixed("pull_request")
+            },
+        )
+        .err()
+        .unwrap();
+        assert!(err.contains("trace-lineage"), "{err}");
+    }
+}
+
+#[test]
+fn lineage_does_not_require_a_trust_difference() {
+    let f = Fixture::new();
+    let path=f.put("in.yml","on: push\njobs:\n  read:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    steps:\n      - uses: actions/cache/restore@v4\n        with:\n          key: sample\n          path: restored\n      - run: cat restored/entry.txt\n");
+    let r: Restrictions = serde_json::from_str(
+        r#"{
+        "trace_lineage":"object_0:entry.txt","operation_outcome":true,
+        "trace_write_scopes":["contents"],
+        "runs":[{"run":"run0","event":"push","default_branch":"main","base_branch":"main"}],
+        "cache_inventory_complete":true,
+        "cache_inventory":[{"id":"first","scope":{"branch":"main"},"created_order":1,
+        "path":"/workspace/restored","key":"sample","untrusted":false,"version":"match",
+        "members":[{"relative_path":"entry.txt","contents":["item"]}]}]}"#,
+    )
+    .unwrap();
+    let c = compiler::compile(parser::parse_workflows(&[path]).unwrap(), r).unwrap();
+    let trace = c.manifest.lineage.as_ref().unwrap();
+    let tag = trace.reads.values().next().unwrap();
+    assert_eq!(
+        observe(
+            &c,
+            &f,
+            &[tag, &format!("{tag}_write_contents"), "untrusted_use"]
+        ),
+        [true, false, false]
+    );
+}

@@ -5,6 +5,8 @@
 mod boundary;
 mod cache_key;
 mod inventory;
+mod lineage;
+pub use lineage::Lineage;
 mod metadata;
 pub use metadata::CheckoutInput;
 mod programs;
@@ -371,6 +373,8 @@ pub struct Manifest {
     pub members: Vec<MemberSnapshot>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub member_receipts: Vec<MemberReceipt>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lineage: Option<Lineage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub use_sites: Vec<UseSite>,
     pub schema_version: u32,
@@ -415,6 +419,7 @@ struct Compiler {
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
+    lineage_inputs: lineage::Inputs,
     use_sites: Vec<UseSite>,
     artifact_writes: BTreeMap<String, BTreeMap<usize, String>>,
     // ファイル名と更新順ごとに，Shell内で実際に変更命令へ到達する条件を記録する．
@@ -565,6 +570,10 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.trace_lineage.is_some() {
+        restrictions.trace_uses = true;
+        restrictions.trace_member_receipts = true;
+    }
     if restrictions.assume_pr_merge_checkout {
         let sources: Vec<_> = input
             .jobs
@@ -662,6 +671,7 @@ fn compile_internal(
         members: vec![],
         use_sites: vec![],
         member_receipts: BTreeMap::new(),
+        lineage_inputs: lineage::Inputs::default(),
         artifact_writes: BTreeMap::new(),
         shell_writes: BTreeMap::new(),
         files: BTreeMap::new(),
@@ -720,6 +730,7 @@ fn compile_internal(
             c.use_sites[i].scoped_write.insert(scope.clone(), scoped);
         }
     }
+    let lineage = c.attach_lineage()?;
     let checkout_inputs = c.observe_checkout_inputs();
     if export {
         // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
@@ -764,6 +775,7 @@ fn compile_internal(
         external_conditions: c.conditions,
         objects: c.objects,
         members:c.members,
+        lineage,
         member_receipts:c.member_receipts.into_values().collect(),
         use_sites:c.use_sites,
         variables: c.ts.variables,
@@ -3396,6 +3408,7 @@ impl Compiler {
                         .insert(index, m.presence.clone());
                 }
             }
+            self.lineage_restore(&n, &obj.id, layout, &p);
             self.ts.update(&n, member_effect.clone(), present.clone());
             self.ts
                 .update(&format!("{n}_shared"), member_effect.clone(), present);
@@ -3456,6 +3469,8 @@ impl Compiler {
             .iter()
             .map(|(guard, obj)| and([guard.clone(), format!("{}_untrusted", obj.id)])));
         self.ts.update(&symbol, presence.clone(), presence.clone());
+        // merge-multiple の root は非空の領域．個別メンバーの由来を付けない．
+        self.lineage_region(&symbol);
         self.ts.update(
             &format!("{symbol}_shared"),
             presence.clone(),
@@ -3669,7 +3684,12 @@ impl Compiler {
                     format!("{n}_untrusted"),
                     format!("{n}_shared"),
                 ]);
-                self.observe_use_site(j, "file-read", Some(path.clone()), read.clone(), None);
+                let site =
+                    self.observe_use_site(j, "file-read", Some(path.clone()), read.clone(), None);
+                self.lineage_read(
+                    site,
+                    and([success.into(), n.clone(), format!("{n}_shared")]),
+                );
                 self.ts.latch("untrusted_use", read.clone());
                 let privileged = and([read, self.privilege(j, "any-write")]);
                 self.ts

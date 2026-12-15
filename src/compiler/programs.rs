@@ -797,7 +797,17 @@ impl Compiler {
             guard: and([alive.into(), Self::state(frame, n)]),
             content: Self::state(frame, &format!("{n}_content")),
         });
-        self.observe_use_site(j, "file-read", path, read.clone(), content);
+        let site = self.observe_use_site(j, "file-read", path, read.clone(), content);
+        if self.restrictions.trace_lineage.is_some() {
+            self.lineage_read(
+                site,
+                and([
+                    alive.into(),
+                    Self::state(frame, n),
+                    Self::state(frame, &format!("{n}_shared")),
+                ]),
+            );
+        }
         self.ts.latch("untrusted_use", read.clone());
         let p = and([read, self.privilege(j, "any-write")]);
         self.ts.latch("privileged_untrusted_use", p.clone());

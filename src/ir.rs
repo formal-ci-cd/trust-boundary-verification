@@ -402,6 +402,9 @@ pub struct Restrictions {
     /// 復元時の具体的なメンバーごとに受信と未信頼な由来を観測する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_member_receipts: bool,
+    /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trace_lineage: Option<String>,
     /// 追跡する利用について，指定スコープのwrite権限を各jobに出力する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub trace_write_scopes: Vec<String>,

@@ -71,6 +71,20 @@ python3 "$S/trace_replay.py" "$W" "$W/replayed.json"
 
 保存済みのアーカイブとの比較を必須にした検査器は，元の実験の再監査用である．再計測では経過時間やtarの時刻まで固定できないため，保存された元の集計から独立して，各試行の解答と未決を比較する．
 
+### 深さ64での受信例の探索
+
+この試行は元の37件・5件の入力と証明結果および未決の集合が固定済みの場合にだけ適用する．1回目の集計のSHAが異なる再測定は別試行とする．
+
+~~~bash
+python3 "$S/receipt_extension.py" prepare "$W" "$W/deep-receipt2"
+# XEONで TRIAL=deep LIMIT=600 PARALLEL=4 CPUS=5 MEMORY=70g を指定し，
+# deep-receipt2/input.tar.gz を consistency-xeon.sh の標準入力に渡す．
+# 出力の traces.tgz は W 直下の deep-traces.tgz とする．
+python3 "$S/receipt_extension.py" audit "$W"
+~~~
+
+保存物の13照会とメンバーの1照会を区別するため，後者の試行番号に1000を加算した．[追加検査](receipt-additional.json)は従来の回答との合計に同一入力を二重に加算しない．
+
 ## 版の照合と標本の重複
 
 手元の実験で最終版の実行物を `$W/objects` とした．`$W/rebuild-final` の下に，前段のaccepted，call-only，confirmed.json，final-set，final-sat，補足のpins.json，およびこのページのinvariants，receipt3，whole，scope2を再生成した．VとWは元の資料を読むための変数とし，各コマンド末尾の出力先だけを新規のディレクトリにした．sat.pyの入力には再生成したfinal-setを指定した．

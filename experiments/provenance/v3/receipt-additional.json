@@ -1,0 +1,36 @@
+{
+  "archive": "d47a40de992a043ce73e0cc4c155ff00699ebf5ecb06e65f321ad4370b048c0e",
+  "named": {
+    "answers": {
+      "unknown": 1
+    },
+    "combined": {
+      "proved/present": 4,
+      "proved/unknown": 1
+    },
+    "exit_codes": {
+      "124": 1
+    },
+    "longest": null,
+    "shortest": null
+  },
+  "whole": {
+    "answers": {
+      "present": 3,
+      "unconfirmed": 5,
+      "unknown": 5
+    },
+    "combined": {
+      "proved/absent": 1,
+      "proved/present": 25,
+      "proved/unknown": 10,
+      "unknown/unknown": 1
+    },
+    "exit_codes": {
+      "0": 8,
+      "124": 5
+    },
+    "longest": 64,
+    "shortest": 35
+  }
+}

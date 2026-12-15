@@ -20,4 +20,5 @@ if test "${1:-public}" = local; then
   for name in consistency_audit consistency_followup receipt_audit final_retries order_certificate trace_replay; do
     python3 "$S/$name.py" "$W"
   done
+  python3 "$S/receipt_extension.py" audit "$W"
 fi

@@ -1,15 +1,25 @@
 #!/bin/sh
 # Run from the previous Xeon work root. Never executes the archived workflow.
 set -eu
-source=$PWD/provenance-resolve.RLUSyNju
+baseline=$PWD/provenance-resolve.RLUSyNju
+case ${TRIAL:-original} in
+  original)
+    source=$baseline
+    pin=967ce5e837aaa111322d94e686517c53616e06a322e11ffb439eedcc8047ec32;;
+  constraint)
+    source=$(mktemp -d "$PWD/priority-source.XXXXXXXX")
+    gzip -dc > "$source/model.smv"
+    pin=9ccdb9e93e977098acb6be68129d26d4e4d61dcf4af22cdb0a300814386aac02;;
+  *) exit 2;;
+esac
 solver=$PWD/NuSMV-2.7.0-linux64
-echo "967ce5e837aaa111322d94e686517c53616e06a322e11ffb439eedcc8047ec32  $source/model.smv" | sha256sum -c -
+echo "$pin  $source/model.smv" | sha256sum -c -
 echo "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f  $solver/bin/NuSMV" | sha256sum -c -
 out=$(mktemp -d "$PWD/recheck-structure.XXXXXXXX")
 cd "$out"
 echo "${out##*/}"
 printf '%s\n' 'read_model -i model.smv' go_bmc 'check_ltlspec_bmc_onepb -p "FALSE" -k 1 -l X' quit > request.txt
-cmp request.txt "$source/request.txt"
+cmp request.txt "$baseline/request.txt"
 image=sha256:f1c49d9be782036d88309529706dcd820539c00ba6632337a0fd50cd21383c48
 cat >run.sh <<'CONTAINER'
 set -eu

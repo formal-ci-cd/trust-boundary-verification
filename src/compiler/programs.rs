@@ -608,23 +608,31 @@ impl Compiler {
         }
         let text = raw(v);
         let pattern = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
-        let captures: Vec<_> = pattern.captures_iter(text).collect();
-        if captures.is_empty() {
-            if text.contains("${{") {
-                let expr = text
-                    .trim()
-                    .strip_prefix("${{")
-                    .and_then(|v| v.strip_suffix("}}"))
-                    .ok_or("複合GitHub式のShell展開は契約外です")?;
-                return Ok(self.string_expr(j, &crate::expression::parse(expr.trim())));
-            }
-            return Ok(self.literal(text));
+        // Shellの引用がliteralでもActions式は展開する．式内部の変数名を
+        // 二重にShell変数へ展開せず，echoが加える末尾改行を保持する．
+        if matches!(v, Value::Literal(_)) {
+            return self.env_value(j, text);
         }
+        let mut rest = text;
         let mut parts = Vec::new();
-        let mut offset = 0;
-        for capture in &captures {
+        loop {
+            let github = rest.find("${{");
+            let var = pattern.captures(rest);
+            if let Some(start) = github
+                && var
+                    .as_ref()
+                    .is_none_or(|c| c.get(0).unwrap().start() > start)
+            {
+                let end = crate::expansion::expression_end(rest, start + 3)
+                    .ok_or("閉じていないShell内のActions式です")?;
+                parts.push((rest[..start].to_owned(), false));
+                parts.push(self.expression_piece(j, &rest[start + 3..end]));
+                rest = &rest[end + 2..];
+                continue;
+            }
+            let Some(capture) = var else { break };
             let matched = capture.get(0).unwrap();
-            parts.push((text[offset..matched.start()].to_string(), false));
+            parts.push((rest[..matched.start()].to_owned(), false));
             let key = &capture[1];
             let value = if let Some(value) = frame.locals.get(key) {
                 value.clone()
@@ -635,6 +643,26 @@ impl Compiler {
                 value.clone()
             } else if let Some(value) = self.input.jobs[j].steps[s].env.get(key).cloned() {
                 self.env_value(j, &value)?
+            } else if matches!(key, "ImageVersion" | "ImageOS") {
+                // 実際のrunner imageはYAMLで確定しない．同じjobでの再読取りは
+                // 同一の値を用い，宣言済みのenv・局所変数を優先する．
+                let symbol = format!("runner_image_j{j}_{key}");
+                if !self.ts.variables.contains_key(&symbol) {
+                    let source = self.input.jobs[j].steps[s].source.clone();
+                    self.condition(
+                        key,
+                        symbol.clone(),
+                        self.scalars.iter().cloned().collect(),
+                        source.clone(),
+                        false,
+                    );
+                    self.input.diagnostic(
+                        "runner-image-value",
+                        &source,
+                        &format!("{key}はjobごとに固定した外部値．未設定と有限集合外の値を含む"),
+                    );
+                }
+                symbol
             } else {
                 let reference = match key {
                     "GITHUB_REF" => "github.ref",
@@ -647,13 +675,31 @@ impl Compiler {
                     .ok_or(format!("未対応context: {reference}"))?
             };
             parts.push((value, true));
-            offset = matched.end();
+            rest = &rest[matched.end()..];
         }
-        parts.push((text[offset..].to_string(), false));
+        if parts.is_empty() {
+            return Ok(self.literal(text));
+        }
+        parts.push((rest.to_owned(), false));
         if parts.len() == 3 && parts[0].0.is_empty() && parts[2].0.is_empty() {
-            return Ok(parts[1].0.clone());
+            return Ok(if parts[1].1 {
+                parts[1].0.clone()
+            } else {
+                self.literal(&parts[1].0)
+            });
         }
         self.concatenate_value(j, s, &parts)
+    }
+
+    // 引用された式の定数はそのまま照合する．部分文字列が変数の
+    // 有限値域に単独で現れなくても，連結後の値なら追跡できる．
+    fn expression_piece(&mut self, j: usize, raw: &str) -> (String, bool) {
+        let expr = crate::expression::parse(raw);
+        if let crate::expression::Expr::Text(text) = expr {
+            (text, false)
+        } else {
+            (self.string_expr(j, &expr), true)
+        }
     }
 
     fn concatenate_value(
@@ -737,15 +783,16 @@ impl Compiler {
             parts.push((rest[..start].to_string(), false));
             let end =
                 crate::expansion::expression_end(rest, start + 3).ok_or("閉じていないenv式です")?;
-            parts.push((
-                self.string_expr(j, &crate::expression::parse(&rest[start + 3..end])),
-                true,
-            ));
+            parts.push(self.expression_piece(j, &rest[start + 3..end]));
             rest = &rest[end + 2..];
         }
         parts.push((rest.to_string(), false));
         if parts.len() == 3 && parts[0].0.is_empty() && parts[2].0.is_empty() {
-            return Ok(parts[1].0.clone());
+            return Ok(if parts[1].1 {
+                parts[1].0.clone()
+            } else {
+                self.literal(&parts[1].0)
+            });
         }
         self.concatenate_value(j, self.evaluating_step.unwrap_or(0), &parts)
     }
@@ -820,7 +867,12 @@ impl Compiler {
         }
         let regex = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
         let mut sources = Vec::new();
-        for c in regex.captures_iter(raw(v)) {
+        let shell_text = if matches!(v, Value::Literal(_)) {
+            String::new()
+        } else {
+            crate::expansion::rewrite_expressions(raw(v), |_| String::new())
+        };
+        for c in regex.captures_iter(&shell_text) {
             let key = &c[1];
             let local = if shared { &f.shared } else { &f.origins };
             if let Some(v) = local.get(key) {

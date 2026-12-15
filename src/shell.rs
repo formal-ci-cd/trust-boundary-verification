@@ -171,6 +171,39 @@ fn re(pattern: &'static str) -> Regex {
         .or_insert_with(|| Regex::new(pattern).expect("契約の正規表現が不正です"))
         .clone()
 }
+// NAME=value command はcommand用の環境設定であり，永続するShell代入ではない．
+// Actions式の内部の空白・引用符は外側のShell構文から分離する．
+fn standalone_assignment(rhs: &str) -> bool {
+    let mut rest = rhs;
+    let mut quoted = None;
+    while !rest.is_empty() {
+        if rest.starts_with("${{") {
+            let Some(end) = crate::expansion::expression_end(rest, 3) else {
+                return false;
+            };
+            rest = &rest[end + 2..];
+            continue;
+        }
+        let c = rest.chars().next().unwrap();
+        rest = &rest[c.len_utf8()..];
+        if c == '\\' && quoted != Some('\'') {
+            let Some(escaped) = rest.chars().next() else {
+                return false;
+            };
+            rest = &rest[escaped.len_utf8()..];
+        } else if quoted == Some(c) {
+            quoted = None;
+        } else if quoted.is_none() {
+            if matches!(c, '\'' | '"') {
+                quoted = Some(c);
+            } else if c.is_whitespace() || matches!(c, '&' | '<' | '>' | '(' | ')') {
+                return false;
+            }
+        }
+    }
+    quoted.is_none()
+}
+
 fn value(raw: &str) -> Value {
     let s = raw.trim();
     if s.starts_with('\'') && s.ends_with('\'') && s.len() >= 2 {
@@ -769,7 +802,10 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 continue;
             }
             if let Some(c) = re(r#"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"#).captures(line) {
-                if c[2].contains([';', '|', '`']) || c[2].contains("$(") {
+                if !standalone_assignment(&c[2])
+                    || c[2].contains([';', '|', '`'])
+                    || c[2].contains("$(")
+                {
                     return Err("未対応の代入式です".into());
                 }
                 result.push(Instruction::Assign {

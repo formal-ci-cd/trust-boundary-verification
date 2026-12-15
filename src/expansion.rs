@@ -176,6 +176,9 @@ fn matrix_bindings(
 ) -> Result<(), String> {
     // include/excludeの照合を済ませた後で，参照先のscalarをドット区切りのキーへ展開する．
     for (key, value) in values {
+        if key.contains(['[', ']']) {
+            return Err(format!("matrixの添字と衝突するキーは未対応: {prefix}{key}"));
+        }
         if key.contains('.') {
             return Err(format!(
                 "matrixのキーにドットを含む場合は未対応: {prefix}{key}"
@@ -187,6 +190,14 @@ fn matrix_bindings(
                 return Err(format!("空のmatrixオブジェクトは未対応: {name}"));
             }
             matrix_bindings(object, &format!("{name}."), bindings)?;
+        } else if let Some(items) = value.as_array() {
+            // 軸の各候補がタプルのとき，組を崩さず定数添字の参照だけを束縛する．
+            if items.is_empty() {
+                return Err(format!("空のmatrix配列候補は未対応: {name}"));
+            }
+            for (i, item) in items.iter().enumerate() {
+                bindings.insert(format!("{name}[{i}]"), binding(item)?);
+            }
         } else {
             bindings.insert(name, binding(value)?);
         }
@@ -231,7 +242,7 @@ pub(crate) fn cache_key_template(
         }
         // オブジェクト自体への参照は空にせず，静的matrixに存在しない単純な属性だけ空へ展開する．
         (!matrix.keys().any(|name| {
-            name.split_once('.')
+            name.split_once(['.', '['])
                 .is_some_and(|(root, _)| root.eq_ignore_ascii_case(field))
         }))
         .then_some("")
@@ -308,7 +319,7 @@ fn selector_reference<'a>(
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
     let object_descendant = matrix.keys().any(|name| {
-        name.split_once('.')
+        name.split_once(['.', '['])
             .is_some_and(|(root, _)| root.eq_ignore_ascii_case(field))
     });
     (!object_descendant && simple).then_some(&EMPTY_BINDING)

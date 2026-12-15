@@ -311,6 +311,9 @@ fn visit(
         .as_object()
         .is_some_and(|m| m.contains_key("workflow_call"))
         && called["on"] != "workflow_call"
+        && !called["on"].as_array().is_some_and(|events| {
+            events.iter().all(Value::is_string) && events.iter().any(|e| e == "workflow_call")
+        })
     {
         return Err(format!("{reference}: workflow_call宣言がありません"));
     }

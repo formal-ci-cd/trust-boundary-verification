@@ -123,3 +123,12 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 ### Cacheの候補数が多い場合
 
 `--constrain-cache-priority` で，各順位の最新時刻を一意に指定する遷移制約を生成します．`--share-cache-save-guards` を併用できます．最新時刻の求め方は `--compact-cache-priority` と同時指定できません．既定では従来の候補間比較を使用します．[式の意味と2モデルでの測定結果](../experiments/provenance/v3/addendum.md)
+
+### 保存物の選択と，個別ファイルの復元を区別する
+
+`--trace-object-receipts` を指定すると，`.smv.map.json` の `object_receipts` に，Job，Step，保存物番号，配置先，観測記号が出ます．scenario JSON では `"trace_object_receipts": true` を使います．既定は無効です．
+
+- `received` はその保存物を選択して復元する遷移があったという履歴です．ダウンロード操作やCacheの検索が存在するだけでは成立しません．lookup-only の検索は復元に含めません．
+- `untrusted` はその時点の保存物全体の未信頼性との積です．どのファイルが未信頼かは断定できません．
+- `--trace-member-receipts` は相対名が分かるメンバーに限って実際の配置をモデル内で記録します．`--trace-lineage` は特定した1つのメンバーの後続の内容への影響を追います．
+- 観測記号の存在は候補があることだけを示します．履歴が到達するかはNuSMVで別に調べます．取得後の削除で過去の受信履歴は消えません．

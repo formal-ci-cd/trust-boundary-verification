@@ -405,6 +405,9 @@ pub struct Restrictions {
     /// 復元時の具体的なメンバーごとに受信と未信頼な由来を観測する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_member_receipts: bool,
+    /// 保存物単位の復元．個々のメンバーの存在や内容は保証しない．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_object_receipts: bool,
     /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_lineage: Option<String>,

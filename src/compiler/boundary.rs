@@ -301,3 +301,30 @@ impl Compiler {
         }
     }
 }
+
+impl Compiler {
+    /// 全遷移の生成後に履歴を追加し，既存の補助入力の採番とファイル集合を保つ．
+    pub(super) fn observe_object_receipts(&mut self) -> Vec<super::ObjectReceipt> {
+        let mut result = Vec::new();
+        for (key, indices) in std::mem::take(&mut self.object_events) {
+            let source = &self.input.jobs[key.job].steps[key.step].source;
+            let received = format!("object_receipt_{}", result.len());
+            let untrusted = format!("{received}_untrusted");
+            self.ts.boolean(&received, false, source);
+            self.ts.boolean(&untrusted, false, source);
+            for i in indices {
+                let event = self.ts.updates["transfer"][i].0.clone();
+                let affected =
+                    crate::smv::and([event.clone(), format!("{}_untrusted", key.object)]);
+                self.ts.latch(&received, event);
+                self.ts.latch(&untrusted, affected);
+            }
+            result.push(super::ObjectReceipt {
+                key,
+                received,
+                untrusted,
+            });
+        }
+        result
+    }
+}

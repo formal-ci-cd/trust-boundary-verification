@@ -293,7 +293,24 @@ pub struct MemberSnapshot {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub contents: Vec<String>,
 }
-/// 同じ取得箇所で，同じ保存メンバーを同じ配置先へ復元する分岐は合流させる．
+/// 同じ取得箇所で，同一保存物を同じ配置先へ復元する分岐は合流させる．
+#[derive(Debug, Clone, Ord, PartialOrd, Eq, PartialEq, Serialize)]
+pub struct ObjectReceiptKey {
+    pub job: usize,
+    pub step: usize,
+    pub object: String,
+    pub destination: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ObjectReceipt {
+    #[serde(flatten)]
+    pub key: ObjectReceiptKey,
+    pub received: String,
+    pub untrusted: String,
+}
+
+/// 名前を持つメンバーの展開先を識別する．
 #[derive(Debug, Clone, Ord, PartialOrd, Eq, PartialEq, Serialize)]
 pub struct ReceiptKey {
     pub job: usize,
@@ -374,6 +391,8 @@ pub struct Manifest {
     pub members: Vec<MemberSnapshot>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub member_receipts: Vec<MemberReceipt>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub object_receipts: Vec<ObjectReceipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lineage: Option<Lineage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -420,6 +439,7 @@ struct Compiler {
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
+    object_events: BTreeMap<ObjectReceiptKey, Vec<usize>>,
     lineage_inputs: lineage::Inputs,
     use_sites: Vec<UseSite>,
     artifact_writes: BTreeMap<String, BTreeMap<usize, String>>,
@@ -677,6 +697,7 @@ fn compile_internal(
         members: vec![],
         use_sites: vec![],
         member_receipts: BTreeMap::new(),
+        object_events: BTreeMap::new(),
         lineage_inputs: lineage::Inputs::default(),
         artifact_writes: BTreeMap::new(),
         shell_writes: BTreeMap::new(),
@@ -737,6 +758,7 @@ fn compile_internal(
         }
     }
     let lineage = c.attach_lineage()?;
+    let object_receipts = c.observe_object_receipts();
     let checkout_inputs = c.observe_checkout_inputs();
     if export {
         // 既存の権限式を観測用DEFINEへ公開するだけで，状態・遷移は増やさない．
@@ -814,6 +836,7 @@ fn compile_internal(
         members:c.members,
         lineage,
         member_receipts:c.member_receipts.into_values().collect(),
+        object_receipts,
         use_sites:c.use_sites,
         variables: c.ts.variables,
         properties: c.ts.properties,
@@ -3466,6 +3489,16 @@ impl Compiler {
                 self.ts.boolean(&placed, false, &self.input.jobs[j].id);
                 self.ts.latch(&placed, member_effect.clone());
             }
+        }
+        if self.restrictions.trace_object_receipts {
+            let key = ObjectReceiptKey {
+                job: j,
+                step: self.evaluating_step.expect("復元はStep内"),
+                object: obj.id.clone(),
+                destination: layout.into(),
+            };
+            let n = self.ts.updates.get("transfer").map_or(0, Vec::len);
+            self.object_events.entry(key).or_default().push(n);
         }
         self.ts.latch("transfer", effect.clone());
         // 通常のtransferと，未信頼なobjectのtransferを別々に記録する．

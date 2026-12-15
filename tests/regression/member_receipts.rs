@@ -299,3 +299,102 @@ jobs:
     assert_eq!(base.smv, restored);
     assert_eq!(observe(&optimized, &f, &["transfer"]), [true]);
 }
+
+#[test]
+fn object_receipts_independent_of_member_names() {
+    for skip in [false, true] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let producer = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("path: result.txt", "path: dist/");
+        fs::write(&paths[0], producer).unwrap();
+        if skip {
+            let consumer = fs::read_to_string(&paths[1]).unwrap().replace(
+                "- uses: actions/download-artifact",
+                "- if: false\n        uses: actions/download-artifact",
+            );
+            fs::write(&paths[1], consumer).unwrap();
+        }
+        let model = parser::parse_workflows(&paths).unwrap();
+        let plain = compiler::compile(model.clone(), fixed("pull_request")).unwrap();
+        assert!(plain.manifest.object_receipts.is_empty());
+        assert!(!plain.smv.contains("object_receipt_"));
+        let c = compiler::compile(
+            model,
+            Restrictions {
+                trace_object_receipts: true,
+                trace_member_receipts: true,
+                ..fixed("pull_request")
+            },
+        )
+        .unwrap();
+        assert!(c.manifest.member_receipts.is_empty());
+        let [o] = &c.manifest.object_receipts[..] else {
+            panic!("one object")
+        };
+        assert_eq!(o.key.job, 1);
+        assert_eq!(o.key.step, 0);
+        assert_eq!(o.key.destination, "/workspace/payload");
+        assert_eq!(o.key.object, "object_0");
+        assert_eq!(
+            observe(&c, &f, &[&o.received, &o.untrusted]),
+            [!skip, !skip]
+        );
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!(
+                "AG (({} <-> transfer) & ({} <-> untrusted_transfer))",
+                o.received, o.untrusted
+            )
+        ));
+    }
+}
+
+#[test]
+fn object_receipts_follow_the_chosen_cache_only() {
+    for lookup in [true, false] {
+        let f = Fixture::new();
+        let path=f.put("in.yml",&format!("on: push\njobs:\n  read:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/cache/restore@v4\n        with:\n          key: group-a\n          restore-keys: group-\n          path: restored\n          version: match\n          lookup-only: {lookup}\n"));
+        let r: Restrictions = serde_json::from_str(
+            r#"{
+            "trace_object_receipts":true,"trace_member_receipts":true,"operation_outcome":true,
+            "runs":[{"run":"run0","event":"push","default_branch":"main","base_branch":"main"}],
+            "cache_inventory_complete":true,
+            "cache_inventory":[
+             {"id":"A","scope":{"branch":"main"},"created_order":1,
+             "path":"/workspace/restored","key":"group-a","version":"match","untrusted":true,
+             "members":[{"relative_path":"a","contents":["value"]}]},
+             {"id":"B","scope":{"branch":"main"},"created_order":2,
+             "path":"/workspace/restored","key":"group-b","version":"match","untrusted":true,
+             "members":[{"relative_path":"a","contents":["value"]}]}]}"#,
+        )
+        .unwrap();
+        let c = compiler::compile(parser::parse_workflows(&[path]).unwrap(), r).unwrap();
+        if lookup {
+            assert!(c.manifest.object_receipts.is_empty());
+            assert_eq!(observe(&c, &f, &["transfer"]), [false]);
+        } else {
+            let [a, b] = &c.manifest.object_receipts[..] else {
+                panic!("two candidates")
+            };
+            assert_eq!(a.key.object, "object_0");
+            assert_eq!(b.key.object, "object_1");
+            assert_eq!(observe(&c, &f, &[&a.received, &b.received]), [true, false]);
+            for member in &c.manifest.member_receipts {
+                let parent = c
+                    .manifest
+                    .object_receipts
+                    .iter()
+                    .find(|o| o.key.object == member.key.object)
+                    .unwrap();
+                assert!(additional_property(
+                    &f,
+                    &c,
+                    &format!("AG ({} -> {})", member.received, parent.received)
+                ));
+            }
+        }
+    }
+}

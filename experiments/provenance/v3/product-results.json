@@ -1,0 +1,40 @@
+{
+  "agreed_with_files": 96,
+  "by_group": {
+    "artifact_read": {
+      "same": 24
+    },
+    "artifact_write": {
+      "changed": 11,
+      "same": 13
+    },
+    "cache_read": {
+      "same": 24
+    },
+    "cache_write": {
+      "changed": 11,
+      "same": 13
+    }
+  },
+  "controls": {
+    "incompatible": "empty",
+    "left": "changed",
+    "no_use": "invalid",
+    "optional": "nonunique",
+    "right": "changed"
+  },
+  "inputs": 192,
+  "oracle": "27f5c84e862e88c8ca9014491168454cbc836e51dca466e9ac56c7584a0a1c6f",
+  "pairs": 96,
+  "positive": {
+    "changed": 22,
+    "detached": 0,
+    "outside": 0,
+    "paired": 96,
+    "same": 74
+  },
+  "status": {
+    "changed": 22,
+    "same": 74
+  }
+}

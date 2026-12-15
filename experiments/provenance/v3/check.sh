@@ -13,6 +13,7 @@ python3 "$S/composition.py" "$T/rule"
 printf 'Rule logs: %s\n' "$T/rule"
 if test "${1:-public}" = local; then
   python3 "$S/audit.py" "$V" "$W"
+  python3 "$S/product_audit.py" "$V" "$W"
   python3 "$S/verify_final.py" "$W" "$W/rebuild-final"
   python3 "$S/denominators.py" "$V" "$W" outputs/provenance-study-v1/selection.json
   python3 "$S/review_record.py" check "$W/worksheets"

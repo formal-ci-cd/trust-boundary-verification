@@ -1,5 +1,7 @@
 # 研究の現状
 
+[生成物の由来と再保存の再検証](../experiments/provenance/v2.md) ｜ [形式化の追加規則](provenance/lineage.md) ｜ [再計算](../experiments/provenance/reproduce-v2.md)
+
 2026年12月16日．[三段階の検査と500リポジトリの構造評価](../experiments/provenance/README.md)を追加しました．合成例では権限付き利用と模擬操作への影響を区別しました．一般標本は500件中455件でSMVの生成・読込みが完了しました．全455件に未対応範囲があります．
 
 [由来と伝搬の研究計画](provenance/README.md)と[最初の評価条件](../experiments/provenance/plan.md)を固定しました．取得・利用・権限操作への影響を分け，対象経路と未知処理の前提を明示します．

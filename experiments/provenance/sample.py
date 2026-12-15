@@ -57,12 +57,15 @@ def select(meta, dest):
 
 
 def unpack(archive, manifest, dest):
-    if digest(archive, 'md5') != ARCHIVE:
-        raise ValueError('different archive')
     selected = json.loads(manifest.read_text())['sample']
     if len(selected) != 500 or len({item['rank'] for item in selected}) != 500:
         raise ValueError('incorrect sample size')
-    needed = {item['sha256'] for item in selected}
+    extract_by_hash(archive, {item['sha256'] for item in selected}, dest)
+
+
+def extract_by_hash(archive, needed, dest):
+    if digest(archive, 'md5') != ARCHIVE:
+        raise ValueError('different archive')
     if not all(re.fullmatch('[a-f0-9]{64}', key) for key in needed):
         raise ValueError('invalid file digest')
     dest.mkdir()

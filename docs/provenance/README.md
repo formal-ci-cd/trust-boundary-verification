@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+[追加評価　再保存後の由来・操作の引数・同一コミットの関連ファイル](../../experiments/provenance/v2.md)
+
 2026年12月16日，研究計画 v1．出発点は `006fe79`．[共通規則](semantics.md)と[GitHub Actionsへの対応](github-actions.md)を分ける．[実験計画](../../experiments/provenance/plan.md)を先に固定し，結果を確認した後の変更は新しい版で記録する．論文本体の執筆は範囲外とする．
 
 [結果と主張の範囲](../../experiments/provenance/README.md) ｜ [再現手順](../../experiments/provenance/reproduce.md)

@@ -1,0 +1,1786 @@
+{
+  "cohort": {
+    "compact": [
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 93,
+        "jobs": 70,
+        "objects": false,
+        "sha": "bcd2bc6405f1c85532b25d701045692bbfb0224737f84b5e606ae7e61aa18724",
+        "size": 2862563,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 189,
+        "jobs": 87,
+        "objects": false,
+        "sha": "d5ea331580e9d2d5ff65bddbe45b5f4cec4bb68207bed8803ae9fe79e8608953",
+        "size": 4316678,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 242,
+        "jobs": 69,
+        "objects": true,
+        "sha": "2c88b4377b9c0f65e31daba4286f781fd781c4561f69f8faf28ec11fd12e35c9",
+        "size": 1215138,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": false,
+        "id": 328,
+        "jobs": 32,
+        "objects": true,
+        "sha": "7809f21f08b7513bd99a104b74180c3b4e86832a27bbcfef45854fcbb877581b",
+        "size": 19470861,
+        "status": "converted",
+        "witness": "timeout"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 343,
+        "jobs": 77,
+        "objects": true,
+        "sha": "c214ac80e80e4af6ddfc4d2c3f496a00dd3250c52d43b3d6dc01e3307f4d0525",
+        "size": 916006,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 355,
+        "jobs": 36,
+        "objects": false,
+        "sha": "356acfbd0afc9361fe66f610cbc2689de542731f571a849fc5f768496f3a40bf",
+        "size": 368459,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 409,
+        "jobs": 42,
+        "objects": false,
+        "sha": "05cf8985da1c429cd4d2d61512da07a2caf64b75b976bc10daa582fc8a5b0d0c",
+        "size": 411908,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "code": 1,
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "extended": true,
+        "id": 441,
+        "reason": "matrix",
+        "status": "unconfirmed"
+      },
+      {
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 490,
+        "jobs": 38,
+        "objects": true,
+        "sha": "b77acac0c66835b02160837570c53ffdadd7de67bda87f996aad2a8e3adfd9fe",
+        "size": 5008880,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "code": -25,
+        "compact": true,
+        "compiler": "c68733742b921eea0d51460ed40e4a2aebf1407c9daa9acb0876598c86f99b87",
+        "extended": true,
+        "id": 238,
+        "reason": "other",
+        "status": "unconfirmed"
+      }
+    ],
+    "normal": {
+      "ambiguous": 0,
+      "compiler": "54845597e6b65508163df3fb020383283c839352bf874b9b92bb6e26454d18a5",
+      "extended": {
+        "coverage": {
+          "unknown-coverage": 458
+        },
+        "objects": 98,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 8,
+          "matrix": 5,
+          "other": 4,
+          "resource-bound": 9,
+          "shape": 1
+        },
+        "status": {
+          "converted": 458,
+          "reject": 42
+        },
+        "witness": {
+          "one-step": 457,
+          "timeout": 1
+        }
+      },
+      "extended_retry": false,
+      "multi": {
+        "coverage": {
+          "unknown-coverage": 458
+        },
+        "objects": 98,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 8,
+          "matrix": 5,
+          "other": 4,
+          "resource-bound": 9,
+          "shape": 1
+        },
+        "status": {
+          "converted": 458,
+          "reject": 42
+        },
+        "witness": {
+          "one-step": 457,
+          "timeout": 1
+        }
+      },
+      "multi_extended": {
+        "converted->converted": 458,
+        "reject->reject": 42
+      },
+      "multi_extended_changed": 0,
+      "multiple": 123,
+      "n": 500,
+      "plan": "76f8f3b47f0c9a2ab1b71840b80d533c26770563d402be75c2e32fa050beeb8d",
+      "single": {
+        "coverage": {
+          "unknown-coverage": 455
+        },
+        "objects": 95,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 11,
+          "matrix": 5,
+          "other": 4,
+          "resource-bound": 9,
+          "shape": 1
+        },
+        "status": {
+          "converted": 455,
+          "reject": 45
+        },
+        "witness": {
+          "one-step": 454,
+          "timeout": 1
+        }
+      },
+      "single_multi": {
+        "converted->converted": 455,
+        "reject->converted": 3,
+        "reject->reject": 42
+      },
+      "single_multi_changed": 0,
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+    },
+    "save": [
+      {
+        "compact": true,
+        "compiler": "9148f2d950efed7da08c2b4caefe725086b832123f271d495f84f87bf98346ff",
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 238,
+        "jobs": 121,
+        "objects": true,
+        "sha": "967ce5e837aaa111322d94e686517c53616e06a322e11ffb439eedcc8047ec32",
+        "share_save": true,
+        "size": 80268446,
+        "status": "converted",
+        "witness": "process-error"
+      }
+    ],
+    "shared": [
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 93,
+        "jobs": 70,
+        "objects": false,
+        "sha": "bcd2bc6405f1c85532b25d701045692bbfb0224737f84b5e606ae7e61aa18724",
+        "size": 2862563,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 189,
+        "jobs": 87,
+        "objects": false,
+        "sha": "d5ea331580e9d2d5ff65bddbe45b5f4cec4bb68207bed8803ae9fe79e8608953",
+        "size": 4316678,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 242,
+        "jobs": 69,
+        "objects": true,
+        "sha": "2c88b4377b9c0f65e31daba4286f781fd781c4561f69f8faf28ec11fd12e35c9",
+        "size": 1215138,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": false,
+        "id": 328,
+        "jobs": 32,
+        "objects": true,
+        "sha": "462cf78f464035dc5964242c0bddfd5f376688ea63e87587e7fac3d04af74b06",
+        "size": 21297723,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 343,
+        "jobs": 77,
+        "objects": true,
+        "sha": "c214ac80e80e4af6ddfc4d2c3f496a00dd3250c52d43b3d6dc01e3307f4d0525",
+        "size": 916006,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 355,
+        "jobs": 36,
+        "objects": false,
+        "sha": "356acfbd0afc9361fe66f610cbc2689de542731f571a849fc5f768496f3a40bf",
+        "size": 368459,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 409,
+        "jobs": 42,
+        "objects": false,
+        "sha": "05cf8985da1c429cd4d2d61512da07a2caf64b75b976bc10daa582fc8a5b0d0c",
+        "size": 411908,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "code": 1,
+        "extended": true,
+        "id": 441,
+        "reason": "matrix",
+        "status": "unconfirmed"
+      },
+      {
+        "coverage": "unknown-coverage",
+        "extended": true,
+        "id": 490,
+        "jobs": 38,
+        "objects": true,
+        "sha": "b77acac0c66835b02160837570c53ffdadd7de67bda87f996aad2a8e3adfd9fe",
+        "size": 5008880,
+        "status": "converted",
+        "witness": "one-step"
+      },
+      {
+        "code": -25,
+        "extended": true,
+        "id": 238,
+        "reason": "other",
+        "status": "unconfirmed"
+      }
+    ],
+    "structure": {
+      "ambiguous": 0,
+      "compiler": "9d0cabfe9d2214990538222c6ea5cd238cfc14b8fb978c2892a51fca3d546d8b",
+      "extended": {
+        "coverage": {
+          "unknown-coverage": 465
+        },
+        "objects": 101,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 8,
+          "matrix": 6,
+          "other": 5,
+          "shape": 1
+        },
+        "status": {
+          "converted": 465,
+          "process-error": 1,
+          "reject": 34
+        },
+        "witness": {
+          "one-step": 465
+        }
+      },
+      "multi": {
+        "coverage": {
+          "unknown-coverage": 458
+        },
+        "objects": 98,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 8,
+          "matrix": 5,
+          "other": 4,
+          "resource-bound": 9,
+          "shape": 1
+        },
+        "status": {
+          "converted": 458,
+          "reject": 42
+        },
+        "witness": {
+          "one-step": 458
+        }
+      },
+      "multi_extended": {
+        "converted->converted": 458,
+        "reject->converted": 7,
+        "reject->process-error": 1,
+        "reject->reject": 34
+      },
+      "multi_extended_changed": 0,
+      "multiple": 123,
+      "n": 500,
+      "plan": "76f8f3b47f0c9a2ab1b71840b80d533c26770563d402be75c2e32fa050beeb8d",
+      "single": {
+        "coverage": {
+          "unknown-coverage": 455
+        },
+        "objects": 95,
+        "reasons": {
+          "external-workflow": 15,
+          "local-reference": 11,
+          "matrix": 5,
+          "other": 4,
+          "resource-bound": 9,
+          "shape": 1
+        },
+        "status": {
+          "converted": 455,
+          "reject": 45
+        },
+        "witness": {
+          "one-step": 455
+        }
+      },
+      "single_multi": {
+        "converted->converted": 455,
+        "reject->converted": 3,
+        "reject->reject": 42
+      },
+      "single_multi_changed": 0,
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+    }
+  },
+  "comparison": {
+    "baseline_sha": "e30a131b6a7b639e5470636ab1729c58de9c94f02964272764d630e14d76f8e9",
+    "boundary_sha": "abfad66c8eafa1a4ccde510e34958e7aec49e89366f388dd4f493c4e358134a1",
+    "controls": [
+      {
+        "direct": "argument",
+        "pair": "artifact-direct-argument-write",
+        "replace": "unchanged"
+      },
+      {
+        "direct": "presence",
+        "pair": "artifact-direct-branch-write",
+        "replace": "unchanged"
+      },
+      {
+        "direct": "unchanged",
+        "pair": "artifact-direct-constant-write",
+        "replace": "unchanged"
+      },
+      {
+        "direct": "argument",
+        "pair": "cache-direct-argument-write",
+        "replace": "unchanged"
+      },
+      {
+        "direct": "presence",
+        "pair": "cache-direct-branch-write",
+        "replace": "unchanged"
+      },
+      {
+        "direct": "unchanged",
+        "pair": "cache-direct-constant-write",
+        "replace": "unchanged"
+      }
+    ],
+    "index": {
+      "artifact-direct-argument-amber-write": "artifact-direct-argument-amber-write",
+      "artifact-direct-argument-blue-write": "artifact-direct-argument-blue-write",
+      "artifact-direct-branch-amber-write": "artifact-direct-branch-amber-write",
+      "artifact-direct-branch-blue-write": "artifact-direct-branch-blue-write",
+      "artifact-direct-constant-amber-write": "artifact-direct-constant-amber-write",
+      "artifact-direct-constant-blue-write": "artifact-direct-constant-blue-write",
+      "artifact-replace-argument-amber-write": "artifact-replace-argument-amber-write",
+      "artifact-replace-argument-blue-write": "artifact-replace-argument-blue-write",
+      "artifact-replace-branch-amber-write": "artifact-replace-branch-amber-write",
+      "artifact-replace-branch-blue-write": "artifact-replace-branch-blue-write",
+      "artifact-replace-constant-amber-write": "artifact-replace-constant-amber-write",
+      "artifact-replace-constant-blue-write": "artifact-replace-constant-blue-write",
+      "cache-direct-argument-amber-write": "cache-direct-argument-amber-write",
+      "cache-direct-argument-blue-write": "cache-direct-argument-amber-write",
+      "cache-direct-branch-amber-write": "cache-direct-branch-amber-write",
+      "cache-direct-branch-blue-write": "cache-direct-branch-amber-write",
+      "cache-direct-constant-amber-write": "cache-direct-constant-amber-write",
+      "cache-direct-constant-blue-write": "cache-direct-constant-amber-write",
+      "cache-replace-argument-amber-write": "cache-replace-argument-amber-write",
+      "cache-replace-argument-blue-write": "cache-replace-argument-amber-write",
+      "cache-replace-branch-amber-write": "cache-replace-branch-amber-write",
+      "cache-replace-branch-blue-write": "cache-replace-branch-amber-write",
+      "cache-replace-constant-amber-write": "cache-replace-constant-amber-write",
+      "cache-replace-constant-blue-write": "cache-replace-constant-amber-write"
+    },
+    "observations": {
+      "artifact-direct-argument-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-direct-argument-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-direct-branch-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-direct-branch-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-direct-constant-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-direct-constant-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-argument-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-argument-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-branch-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-branch-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-constant-amber-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "artifact-replace-constant-blue-write": {
+        "broad": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "default": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  5,
+                  13
+                ]
+              ],
+              "rule": "actions/missing-workflow-permissions"
+            }
+          ],
+          "counts": {
+            "actions/missing-workflow-permissions": 1
+          }
+        },
+        "zizmor": {
+          "alerts": [
+            {
+              "locations": [
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ],
+                [
+                  "0.yml",
+                  4,
+                  14
+                ]
+              ],
+              "rule": "zizmor/excessive-permissions"
+            },
+            {
+              "locations": [
+                [
+                  "1.yml",
+                  3,
+                  3
+                ],
+                [
+                  "1.yml",
+                  3,
+                  3
+                ]
+              ],
+              "rule": "zizmor/dangerous-triggers"
+            }
+          ],
+          "counts": {
+            "zizmor/dangerous-triggers": 1,
+            "zizmor/excessive-permissions": 1
+          }
+        }
+      },
+      "cache-direct-argument-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      },
+      "cache-direct-branch-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      },
+      "cache-direct-constant-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      },
+      "cache-replace-argument-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      },
+      "cache-replace-branch-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      },
+      "cache-replace-constant-amber-write": {
+        "broad": {
+          "alerts": [],
+          "counts": {}
+        },
+        "default": {
+          "alerts": [],
+          "counts": {}
+        },
+        "zizmor": {
+          "alerts": [],
+          "counts": {}
+        }
+      }
+    },
+    "previous": {
+      "Cilium": {
+        "after": [
+          "unreachable",
+          "unreachable"
+        ],
+        "before": [
+          "unreachable",
+          "unreachable"
+        ],
+        "change": false,
+        "codeql": [
+          "上流関連（2）",
+          "上流関連（2）"
+        ],
+        "original": [
+          "明示利用は不達，可能利用は不達，対象のCache保存オブジェクト0",
+          "明示利用は不達，可能利用は不達，対象のCache保存オブジェクト0"
+        ],
+        "reference": [
+          "上流の危険は報告あり・Cache経由不明",
+          "上流変更・Cache経由不明"
+        ],
+        "zizmor": [
+          "上流関連（12）",
+          "上流関連（10）"
+        ]
+      },
+      "RSSHub": {
+        "after": [
+          "unreachable",
+          "unreachable"
+        ],
+        "before": [
+          "unreachable",
+          "unreachable"
+        ],
+        "change": false,
+        "codeql": [
+          "対象警告（1）",
+          "対象警告が残る（1）"
+        ],
+        "original": [
+          "明示利用は不達，可能利用は不達，取得権限に関する診断あり",
+          "明示利用は不達，可能利用は不達，取得権限に関する診断あり"
+        ],
+        "reference": [
+          "報告対象に危険あり",
+          "展開先を分離"
+        ],
+        "zizmor": [
+          "関連する起動条件（18）",
+          "関連する起動条件（18）"
+        ]
+      },
+      "SPIRE": {
+        "after": [
+          "unreachable",
+          "reachable"
+        ],
+        "before": [
+          "unreachable",
+          "reachable"
+        ],
+        "change": false,
+        "codeql": [
+          "対象警告（1）",
+          "警告なし（0）"
+        ],
+        "original": [
+          "明示利用は不達，データ読取り候補で可能性に到達",
+          "明示利用は不達，データ読取り候補で可能性に到達"
+        ],
+        "reference": [
+          "報告対象に危険あり",
+          "展開先を分離"
+        ],
+        "zizmor": [
+          "関連する起動条件（1）",
+          "関連する起動条件（1）"
+        ]
+      },
+      "TanStack": {
+        "codeql": [
+          "入口1件（1）",
+          "入口1件（1）"
+        ],
+        "original": [
+          "読取り可能性に到達・明示利用は不達",
+          "対象の復元が不達・明示利用は不達"
+        ],
+        "reference": [
+          "侵害報告あり・同一実行の真値は未確認",
+          "共有範囲の対策・全体の安全は未判定"
+        ],
+        "zizmor": [
+          "入口1件（16）",
+          "入口0件（15）"
+        ]
+      },
+      "actions/attest": {
+        "after": [
+          "unreachable",
+          "unreachable"
+        ],
+        "before": [
+          "unreachable",
+          "unreachable"
+        ],
+        "change": false,
+        "codeql": [
+          "取得から関連利用を指摘（4）",
+          "警告なし（0）"
+        ],
+        "original": [
+          "明示利用は不達，可能利用は不達，取得権限の診断あり，制御値への由来は未確定",
+          "明示利用は不達，可能利用は不達，取得権限の診断あり，制御値への由来は未確定"
+        ],
+        "reference": [
+          "報告対象に危険あり",
+          "メタデータの取得元を変更"
+        ],
+        "zizmor": [
+          "関連する利用箇所（8）",
+          "当該利用の警告は解消（4）"
+        ]
+      },
+      "rustc_codegen_gcc": {
+        "after": [
+          "unreachable",
+          "unreachable"
+        ],
+        "before": [
+          "unreachable",
+          "unreachable"
+        ],
+        "change": false,
+        "codeql": [
+          "選択条件を指す警告なし（2）",
+          "警告なし（0）"
+        ],
+        "original": [
+          "明示利用は不達，可能利用は不達，外部の保存履歴が入力外，保存オブジェクト0",
+          "明示利用は不達，可能利用は不達，外部の保存履歴が入力外，保存オブジェクト0"
+        ],
+        "reference": [
+          "報告対象に危険あり",
+          "取得条件を変更"
+        ],
+        "zizmor": [
+          "選択条件を指す警告なし（18）",
+          "選択条件を指す警告なし（15）"
+        ]
+      }
+    }
+  },
+  "extra": {
+    "carried": 6,
+    "equal_trust_legacy_only": 6,
+    "joint": 3,
+    "publish": 24,
+    "published": 22,
+    "twins": 24
+  },
+  "primary": {
+    "answers": 4432,
+    "binaries": {
+      "new": "54845597e6b65508163df3fb020383283c839352bf874b9b92bb6e26454d18a5",
+      "old": "9d0cabfe9d2214990538222c6ea5cd238cfc14b8fb978c2892a51fca3d546d8b",
+      "registry": "40124a64593463f2a7a67904cbcc9ff1058f9518cd25be73afd7d67add4a5ea7",
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+    },
+    "effect": {
+      "argument": 10,
+      "presence": 10,
+      "unchanged": 64
+    },
+    "inputs": 168,
+    "intermediate_proved": 168,
+    "pairs": {
+      "artifact-control-argument-read": "unchanged",
+      "artifact-control-argument-write": "argument",
+      "artifact-control-branch-read": "unchanged",
+      "artifact-control-branch-write": "presence",
+      "artifact-control-constant-read": "unchanged",
+      "artifact-control-constant-write": "unchanged",
+      "artifact-copy-argument-read": "unchanged",
+      "artifact-copy-argument-write": "argument",
+      "artifact-copy-branch-read": "unchanged",
+      "artifact-copy-branch-write": "presence",
+      "artifact-copy-constant-read": "unchanged",
+      "artifact-copy-constant-write": "unchanged",
+      "artifact-direct-argument-read": "unchanged",
+      "artifact-direct-argument-write": "argument",
+      "artifact-direct-branch-read": "unchanged",
+      "artifact-direct-branch-write": "presence",
+      "artifact-direct-constant-read": "unchanged",
+      "artifact-direct-constant-write": "unchanged",
+      "artifact-recreate-argument-read": "unchanged",
+      "artifact-recreate-argument-write": "unchanged",
+      "artifact-recreate-branch-read": "unchanged",
+      "artifact-recreate-branch-write": "unchanged",
+      "artifact-recreate-constant-read": "unchanged",
+      "artifact-recreate-constant-write": "unchanged",
+      "artifact-replace-argument-read": "unchanged",
+      "artifact-replace-argument-write": "unchanged",
+      "artifact-replace-branch-read": "unchanged",
+      "artifact-replace-branch-write": "unchanged",
+      "artifact-replace-constant-read": "unchanged",
+      "artifact-replace-constant-write": "unchanged",
+      "artifact-skip-argument-read": "unchanged",
+      "artifact-skip-argument-write": "argument",
+      "artifact-skip-branch-read": "unchanged",
+      "artifact-skip-branch-write": "presence",
+      "artifact-skip-constant-read": "unchanged",
+      "artifact-skip-constant-write": "unchanged",
+      "artifact-variable-argument-read": "unchanged",
+      "artifact-variable-argument-write": "argument",
+      "artifact-variable-branch-read": "unchanged",
+      "artifact-variable-branch-write": "presence",
+      "artifact-variable-constant-read": "unchanged",
+      "artifact-variable-constant-write": "unchanged",
+      "cache-control-argument-read": "unchanged",
+      "cache-control-argument-write": "argument",
+      "cache-control-branch-read": "unchanged",
+      "cache-control-branch-write": "presence",
+      "cache-control-constant-read": "unchanged",
+      "cache-control-constant-write": "unchanged",
+      "cache-copy-argument-read": "unchanged",
+      "cache-copy-argument-write": "argument",
+      "cache-copy-branch-read": "unchanged",
+      "cache-copy-branch-write": "presence",
+      "cache-copy-constant-read": "unchanged",
+      "cache-copy-constant-write": "unchanged",
+      "cache-direct-argument-read": "unchanged",
+      "cache-direct-argument-write": "argument",
+      "cache-direct-branch-read": "unchanged",
+      "cache-direct-branch-write": "presence",
+      "cache-direct-constant-read": "unchanged",
+      "cache-direct-constant-write": "unchanged",
+      "cache-recreate-argument-read": "unchanged",
+      "cache-recreate-argument-write": "unchanged",
+      "cache-recreate-branch-read": "unchanged",
+      "cache-recreate-branch-write": "unchanged",
+      "cache-recreate-constant-read": "unchanged",
+      "cache-recreate-constant-write": "unchanged",
+      "cache-replace-argument-read": "unchanged",
+      "cache-replace-argument-write": "unchanged",
+      "cache-replace-branch-read": "unchanged",
+      "cache-replace-branch-write": "unchanged",
+      "cache-replace-constant-read": "unchanged",
+      "cache-replace-constant-write": "unchanged",
+      "cache-skip-argument-read": "unchanged",
+      "cache-skip-argument-write": "argument",
+      "cache-skip-branch-read": "unchanged",
+      "cache-skip-branch-write": "presence",
+      "cache-skip-constant-read": "unchanged",
+      "cache-skip-constant-write": "unchanged",
+      "cache-variable-argument-read": "unchanged",
+      "cache-variable-argument-write": "argument",
+      "cache-variable-branch-read": "unchanged",
+      "cache-variable-branch-write": "presence",
+      "cache-variable-constant-read": "unchanged",
+      "cache-variable-constant-write": "unchanged"
+    },
+    "privileged_use": 60,
+    "recompiled": {
+      "compiler": "9148f2d950efed7da08c2b4caefe725086b832123f271d495f84f87bf98346ff",
+      "rebuilt": 168,
+      "reference": "9d0cabfe9d2214990538222c6ea5cd238cfc14b8fb978c2892a51fca3d546d8b",
+      "with_save_guards": 84
+    }
+  }
+}

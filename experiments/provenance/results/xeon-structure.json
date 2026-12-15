@@ -1,0 +1,15 @@
+{
+  "experiment": "one-step-retry",
+  "input_id_zero_based": 238,
+  "model_sha256": "967ce5e837aaa111322d94e686517c53616e06a322e11ffb439eedcc8047ec32",
+  "solver_sha256": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "solver_version": "NuSMV 2.7.0 Linux",
+  "log_sha256": "a5f9d9aa12656f34e2b28b7b0692e792280db930648cc7f58d045d1becc08dcf",
+  "docker_limit_gib": 64,
+  "memory_sample_gib": 19.43,
+  "peak_rss_gib": null,
+  "timeout_seconds": 360,
+  "elapsed_seconds": 362,
+  "exit_code": 124,
+  "witness": "unknown-timeout"
+}

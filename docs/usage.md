@@ -94,3 +94,16 @@ tar -xOf docs/archive/2026-12-03-documents.tar.gz docs/boundary-pattern-inventor
 `.smv.map.json` の `member_receipts` は受信Job・Step，保存物，メンバー名，配置先ごとの**候補**です．`received` の指す履歴は復元効果とそのメンバーの存在が同じ遷移で成立したとき，`untrusted` はさらに当該メンバーに未信頼の由来があったときに真になります．`--trace-write-scope contents` も指定すると，`scoped_write.contents` に未信頼の受信と受信側の実効contents書込み権限を同時に要求する式名が入ります．名前のない領域やlookup-onlyは含めません．候補がないときはフィールドを省略します．
 
 この履歴は取得した事実だけを保持し，後から値が上書きされても消えません．読取り時の由来の証明に単独で使わないでください．[合成例での検査条件](../experiments/provenance/plan.md)では，供給元と取得地点を一つに絞り，読取り地点まで同じ経路をたどります．
+
+### 指定メンバーを再保存後まで追う
+
+最初に通常の `compile` で出力した `.smv.map.json` の `objects` と `members` から起点を選び，同じ入力で指定します．以下は起点が `object_0` の `entry.txt` の場合です．
+
+~~~sh
+workflow-smv compile 0.yml 1.yml --scenario scenario.json \
+  --trace-lineage object_0:entry.txt --trace-write-scope contents --output traced.smv
+~~~
+
+`lineage.states` は現在の影響，`snapshots` は保存時点，`reads` は明示読取り履歴，`rights` は権限条件です．`limits` と通常の診断を併読してください．起点は1回につき1つです．判定の方法と未対応範囲は[追加規則](provenance/lineage.md)に記載しました．
+
+Cache関連の3指定はすべて既定で無効です．`--share-cache-guards` は既存の取得候補式を共有します．`--share-cache-save-guards` は保存条件を共有します．`--compact-cache-priority` は取得候補の共有を含み，同順位での最大時刻を共通式にします．式が短くても検査時間が増える例があります．

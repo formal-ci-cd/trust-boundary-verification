@@ -1,0 +1,111 @@
+{
+  "coverage": {
+    "failures": {
+      "not-two-runs": 1
+    },
+    "repeated": {
+      "accepted": 47,
+      "any_named": 4,
+      "any_object_receipt": 47,
+      "any_receipt": 4,
+      "any_retrieval": 47,
+      "artifact": 13,
+      "artifact__no_name": 5,
+      "artifact__no_retrieval": 7,
+      "artifact__represented": 1,
+      "artifact_across": 0,
+      "artifact_members": 1,
+      "artifact_objects": 5,
+      "artifact_objects_across": 0,
+      "artifact_receipts": 1,
+      "artifact_retrieval": 6,
+      "cache": 47,
+      "cache__no_name": 44,
+      "cache__represented": 3,
+      "cache_across": 3,
+      "cache_members": 3,
+      "cache_objects": 47,
+      "cache_objects_across": 47,
+      "cache_receipts": 3,
+      "cache_retrieval": 47,
+      "inputs": 48
+    },
+    "single": {
+      "accepted": 107,
+      "any_named": 8,
+      "any_object_receipt": 37,
+      "any_receipt": 5,
+      "any_retrieval": 62,
+      "artifact": 73,
+      "artifact__no_name": 16,
+      "artifact__no_receipt": 1,
+      "artifact__no_retrieval": 53,
+      "artifact__represented": 3,
+      "artifact_across": 0,
+      "artifact_members": 5,
+      "artifact_objects": 19,
+      "artifact_objects_across": 0,
+      "artifact_receipts": 3,
+      "artifact_retrieval": 20,
+      "cache": 48,
+      "cache__no_name": 45,
+      "cache__no_receipt": 1,
+      "cache__represented": 2,
+      "cache_across": 0,
+      "cache_members": 3,
+      "cache_objects": 21,
+      "cache_objects_across": 0,
+      "cache_receipts": 2,
+      "cache_retrieval": 48,
+      "inputs": 107
+    }
+  },
+  "named": {
+    "archive": "89f3723c216d2f04fe95b9ddb24a507a3bf097b33753b08b644c1b37c8e9a7e6",
+    "count": 5,
+    "exit": {
+      "0": 5
+    },
+    "invariant": {
+      "proved": 5
+    },
+    "joint": {
+      "proved/present": 4,
+      "proved/unknown": 1
+    },
+    "projection": {
+      "alpha": 1,
+      "byte": 106
+    },
+    "sites": 61,
+    "sources": 37,
+    "unexpressed": 102
+  },
+  "whole": {
+    "archive": "28d54e2dd0b38c135cd5b3d648f12e1b450977f155f32421d4a1e072f7bff745",
+    "count": 37,
+    "exit": {
+      "0": 32,
+      "124": 4,
+      "139": 1
+    },
+    "invariant": {
+      "proved": 36,
+      "unknown": 1
+    },
+    "joint": {
+      "proved/absent": 1,
+      "proved/present": 22,
+      "proved/unknown": 13,
+      "unknown/unknown": 1
+    },
+    "largest_input_sites": 9120,
+    "sites": 10615,
+    "sites_per_medium": {
+      "artifact": 91,
+      "cache": 10524
+    },
+    "sources": 309,
+    "unexpressed": 70
+  }
+}

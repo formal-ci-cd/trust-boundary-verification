@@ -1,0 +1,37 @@
+{
+  "activation": {
+    "attempts": [
+      {
+        "code": 124,
+        "seconds": 602,
+        "sha256": "55e58a9753703fe9df44e65a0171e2f49e9ba6bf8e0beb98f6c272ef1c174223",
+        "status": "unknown"
+      },
+      {
+        "code": 0,
+        "seconds": 5,
+        "sha256": "f516f02e76de11ac53c8a1febf7a6092f631e8d6635e1b07464bcba4fbc27cb8",
+        "status": "unconfirmed"
+      }
+    ],
+    "combined": {
+      "proved/absent": 3,
+      "proved/present": 102,
+      "proved/unknown": 2
+    }
+  },
+  "object_joint": {
+    "proved/absent": 1,
+    "proved/present": 22,
+    "proved/unknown": 13,
+    "unknown/unknown": 1
+  },
+  "stack": {
+    "code": 124,
+    "existence": "unknown",
+    "invariant": "unknown",
+    "peak_cgroup_bytes": 22936506368,
+    "seconds": 601,
+    "sha256": "e44fdfed238bb5602643e98aad7c743ed53d98662b3464b6f45a5799971f5bbd"
+  }
+}

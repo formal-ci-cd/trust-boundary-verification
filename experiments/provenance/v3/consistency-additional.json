@@ -1,0 +1,23 @@
+{
+  "activation": {
+    "present": 9,
+    "unknown": 2
+  },
+  "archive": "1bcd9f3635d5fe6118524d209ad6d72444916cf681b6b3a0e2af26ee96fcac32",
+  "comparison": {
+    "proved/absent": 3,
+    "proved/present": 102,
+    "proved/unknown": 2
+  },
+  "exit_codes": {
+    "0": 9,
+    "124": 2
+  },
+  "proof": {
+    "code": 0,
+    "log": "005a960373053b4f751f2c3a342eca4a95e5e1d84a3c50f91a50b5da68c542d0",
+    "peak_cgroup_bytes": 19661410304,
+    "seconds": 242,
+    "status": "proved"
+  }
+}

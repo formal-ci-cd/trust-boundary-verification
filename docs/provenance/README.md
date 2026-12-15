@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+[追加検査　保存元の成功と受信の順序](../../experiments/provenance/v3/transfer-checks.md)
+
 [第3回　操作結果の独立した実装による照合とJob開始の検査](../../experiments/provenance/v3/README.md)
 
 [追加評価　再保存後の由来・操作の引数・同一コミットの関連ファイル](../../experiments/provenance/v2.md)

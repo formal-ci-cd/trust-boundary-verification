@@ -1,0 +1,62 @@
+{
+  "incomplete_union": {
+    "sha256": "f182216a2ef5e24da78faa696d36537c75736a9a898bb2469a22782c8a544356",
+    "truth": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "no_origin": {
+    "sha256": "87d46b0db62c51d0831cd10196735f0bce79426aa9b2141b366f935a6b4a0323",
+    "truth": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "no_success": {
+    "sha256": "cb697052805ef87ab83bb97e9827adbc1aaa6eba925fc38d0ebc767d186478f5",
+    "truth": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "normal": {
+    "sha256": "2de9d94b2f760b688b92e011c7e279809181e6c9791281151a382b3f3f67c93f",
+    "truth": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "wrong_label": {
+    "sha256": "8e601d24679e6110c1c92e6d828e1bc5034171327550aba0df59ffb69d4d381f",
+    "truth": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  }
+}

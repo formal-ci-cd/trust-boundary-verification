@@ -1,0 +1,55 @@
+{
+  "combined": {
+    "proved": 106,
+    "unknown": 1
+  },
+  "combined_joint": {
+    "proved/absent": 3,
+    "proved/present": 93,
+    "proved/unknown": 10,
+    "unknown/unknown": 1
+  },
+  "induction": {
+    "codes": {
+      "0": 106,
+      "124": 1
+    },
+    "commands": "42f3c5003d83f0f3e172bfc52318498f96a88287e13c353b6d729c3a22953d5f",
+    "invariant": {
+      "proved": 106,
+      "unknown": 1
+    },
+    "seconds": 140,
+    "sha256": "7322d47c7e819d3b0be69d57d76e0705416c7f0d0338d26b153dd030bc59813a"
+  },
+  "original": {
+    "codes": {
+      "0": 102,
+      "124": 5
+    },
+    "commands": "fa651c103d4283a88aee822a1ba19d645c026b9d3af90ad11098be23b787d427",
+    "existence": {
+      "absent": 3,
+      "present": 93,
+      "unknown": 11
+    },
+    "invariant": {
+      "proved": 26,
+      "unknown": 81
+    },
+    "joint": {
+      "proved/present": 26,
+      "unknown/absent": 3,
+      "unknown/present": 67,
+      "unknown/unknown": 11
+    },
+    "models": 107,
+    "objects": {
+      "artifact": 455,
+      "cache": 19,
+      "post": 397
+    },
+    "same_smv": 91,
+    "sha256": "241f1b38d76ac39d70c938cbcded1d80dc62ca0f35b488274c61ac110647cdbb"
+  }
+}

@@ -5,7 +5,7 @@ import hashlib
 import json
 import shutil
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 FIELDS = "source save restore retained read write joint".split()
@@ -52,6 +52,7 @@ def prepare(packet, out):
         )
         check(ident not in ids, "duplicate input")
         ids[ident] = dict(case=key[0], version=key[1], files={f.name: digest(f) for f in files})
+    check(sum(len(m["files"]) for m in ids.values()) == len(index), "duplicate source file name")
     for reviewer in ["A", "B"]:
         root = out / reviewer
         root.mkdir()
@@ -100,27 +101,9 @@ def validate(rows, reviewer, keys):
 
 
 def compare(root):
-    keys = json.loads((root / "private-index.json").read_text())
-    check(len(keys) == 20, "invalid index")
-    tables = []
-    for reviewer in ["A", "B"]:
-        for ident, entry in keys.items():
-            for name, h in entry["files"].items():
-                check(digest(root / reviewer / ident / name) == h, "review material changed")
-        with (root / reviewer / "review.csv").open(encoding="utf-8-sig", newline="") as f:
-            tables.append(validate(list(csv.DictReader(f)), reviewer, keys))
-    a, b = tables
-    counts = Counter()
-    for k in set(a) | set(b):
-        if k not in a or k not in b or any(a[k][s] != b[k][s] for s in ("policy", "assumptions")):
-            counts["unmatched"] += 1
-        elif a[k]["joint"] not in ("yes", "no") or b[k]["joint"] not in ("yes", "no"):
-            counts["undetermined"] += 1
-        elif any(a[k][s] != b[k][s] for s in FIELDS):
-            counts["disagree"] += 1
-        else:
-            counts["agree"] += 1
-    return dict(counts)
+    from review_record import record
+
+    return record(root)["counts"]
 
 
 if __name__ == "__main__":

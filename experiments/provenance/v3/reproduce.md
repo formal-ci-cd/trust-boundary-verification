@@ -94,3 +94,20 @@ python3 "$S/adjudication.py" prepare "$W/review" "$W/worksheets"
 ~~~
 
 各自の記入が完了してから `python3 "$S/adjudication.py" compare "$W/worksheets"` を実行する．両者の経路や条件が異なる場合は未対応付けとし，unknownは別集計とする．独立性の確認や根拠の妥当性，意見の相違に対する合議は自動化していない．
+
+### 合議前と合議後を分けて保存する
+
+[集計用スクリプト](review_record.py)のcheckは，回答を読まずに入力版ごとの識別子とファイル集合，両者の判定規則を照合する．recordは独立した2人の記入が完了した時点でのみ実行する．経路の識別子，policy，assumptionsが違う行は未対応．それらが一致しても，jointがunknownまたはnaの行は判定保留とする．agreeは7欄が同じかつjointがyesまたはnoという意味であり，一部の段階にunknownが残り得る．変更点の記述の相違は別に記録する．
+
+~~~bash
+R="$W/worksheets"
+python3 "$S/review_record.py" check "$R"
+# 2人が独立に記入した後
+python3 "$S/review_record.py" record "$R" "$R/votes.json"
+# 合議し，別途作成した consensus.csv についてのみ実行
+python3 "$S/review_record.py" freeze "$R" "$R/votes.json" "$R/consensus.csv" "$R/locked.json"
+~~~
+
+合議表はreview.csvと同じ列でreviewerをconsensusとし，両者の経路の和集合を残す．経路の重複や不一致に対する判断をnotesに明記する．対応付けに根拠が足りない場合はunknownを残す．freezeは元の回答が変化していないことと合議表の形式を確認し，ハッシュを新規ファイルに書く．第三者による署名，後からの書き換え防止，両者の独立性の証明は行わない．出力の件数は行数であり，事例数に変換していない．架空資料による[検査](test_review.py)は未記入・資料差替え・前提差・不一致・合議時の説明漏れを含む．
+
+[保存と受信の追加検査](transfer-checks.md)の引数と検査順序は[別紙](reproduce-transfer.md)を参照．

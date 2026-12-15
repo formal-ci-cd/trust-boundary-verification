@@ -1,0 +1,45 @@
+{
+  "compiled_jobs": {
+    "1": 222,
+    "2-5": 139,
+    "21+": 23,
+    "6-20": 94
+  },
+  "groups": {
+    "all_paths_and_bytes": {
+      "accepted": 476,
+      "largest_group": 2,
+      "mixed_acceptance": 0,
+      "n": 498,
+      "named_receipt": 5,
+      "object_receipt": 36,
+      "repeated_groups": 2,
+      "saves": 106
+    },
+    "primary_bytes": {
+      "accepted": 476,
+      "largest_group": 2,
+      "mixed_acceptance": 0,
+      "n": 498,
+      "named_receipt": 5,
+      "object_receipt": 36,
+      "repeated_groups": 2,
+      "saves": 106
+    },
+    "repository": {
+      "accepted": 478,
+      "largest_group": 1,
+      "mixed_acceptance": 0,
+      "n": 500,
+      "named_receipt": 5,
+      "object_receipt": 37,
+      "repeated_groups": 0,
+      "saves": 107
+    }
+  },
+  "largest_model_group": 3,
+  "models_with_saves": 106,
+  "population": 52955,
+  "source_sha256": "ab36cd700d31fd712bdd8ee0fc0f8b6069d313af731cde42ee0b6005e265cc9f",
+  "unique_emitted_models": 464
+}

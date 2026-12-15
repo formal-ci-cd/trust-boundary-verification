@@ -185,3 +185,165 @@ fn image_is_one_external_value_per_job_unless_overridden() {
         ));
     }
 }
+
+#[test]
+fn unknown_external_call_is_explicit_and_control_only() {
+    for skip in [false, true] {
+        let f = Fixture::new();
+        let input=f.put("in.yml",&format!("on: push\njobs:\n  a:\n    if: {}\n    uses: sample/project/.github/workflows/called.yml@main\n  b:\n    needs: a\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n",!skip));
+        assert!(parser::parse_workflows(&[&input]).is_err());
+        let m = parser::parse_workflows_with_call_policy(
+            &[&input],
+            Some(32),
+            &Default::default(),
+            None,
+            true,
+        )
+        .unwrap();
+        let c = compiler::compile(
+            m,
+            Restrictions {
+                operation_outcome: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(c.manifest.analysis_mode, "external-call-control-only");
+        assert_eq!(c.manifest.verdict, "unknown-coverage");
+        assert_eq!(c.manifest.properties.len(), 3);
+        assert!(
+            c.manifest
+                .properties
+                .contains_key(&c.manifest.primary_property)
+        );
+        assert!(
+            c.manifest
+                .properties
+                .keys()
+                .all(|k| k.starts_with("no_call_") || k == "no_external_call_completion")
+        );
+        assert!(c.manifest.objects.is_empty());
+        assert_eq!(
+            additional_property(&f, &c, "AG !(pc_j0 = done & pc_j1 = done)"),
+            skip
+        );
+        assert_eq!(
+            additional_property(&f, &c, "AG !(pc_j0 = failed & pc_j1 = skipped)"),
+            skip
+        );
+        assert!(additional_property(
+            &f,
+            &c,
+            "AG !(pc_j0 = failed & pc_j1 = done)"
+        ));
+        assert_eq!(
+            additional_property(&f, &c, "AG !(pc_j0 = skipped & pc_j1 = skipped)"),
+            !skip
+        );
+    }
+}
+
+#[test]
+fn control_only_never_supersedes_source_files_or_invalid_calls() {
+    let f = Fixture::new();
+    let real = "sample/repo/.github/workflows/a.yml@v1";
+    let supplied=f.put("a.yml","on: [workflow_call]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n");
+    let policy = |path: &PathBuf, src| {
+        parser::parse_workflows_with_call_policy(&[path], Some(32), &src, None, true)
+    };
+    let p = f.put(
+        "root.yml",
+        &format!("on: push\njobs:\n  a:\n    uses: {real}\n"),
+    );
+    let m = policy(
+        &p,
+        std::collections::BTreeMap::from([(real.into(), supplied)]),
+    )
+    .unwrap();
+    assert_eq!(m.jobs.len(), 3);
+    assert!(m.jobs.iter().all(|j| j.unresolved_call.is_none()));
+    let malformed = f.put("bad.yml", "on: push\n");
+    assert!(
+        policy(
+            &p,
+            std::collections::BTreeMap::from([(real.into(), malformed)])
+        )
+        .is_err()
+    );
+    for (i, key) in [
+        "./.github/workflows/missing.yml",
+        "sample/repo/.github/workflows/a.yml",
+        "sample/repo/.github/workflows/a.yml@${{ inputs.ref }}",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let p = f.put(
+            &format!("case{i}.yml"),
+            &format!("on: push\njobs:\n  a:\n    uses: {key}\n"),
+        );
+        assert!(policy(&p, Default::default()).is_err());
+    }
+}
+
+#[test]
+fn nested_control_does_not_insert_a_missing_steps_property() {
+    for extra in ["", "    steps: []\n", "    runs-on: ubuntu-latest\n"] {
+        let f = Fixture::new();
+        f.put("callee.yml",&format!("on: workflow_call\njobs:\n  nested:\n{extra}    uses: sample/project/.github/workflows/job.yml@ref\n"));
+        let root = f.put(
+            "root.yml",
+            "on: push\njobs:\n  call:\n    uses: ./.github/workflows/callee.yml\n",
+        );
+        let model = parser::parse_workflows_with_call_policy(
+            &[root],
+            Some(32),
+            &Default::default(),
+            None,
+            true,
+        );
+        assert_eq!(model.is_ok(), extra.is_empty());
+        if let Ok(m) = model {
+            assert_eq!(
+                m.jobs
+                    .iter()
+                    .filter(|j| j.unresolved_call.is_some())
+                    .count(),
+                1
+            );
+            let c = compiler::compile(m, Default::default()).unwrap();
+            assert_eq!(c.manifest.analysis_mode, "external-call-control-only");
+            assert_eq!(c.manifest.properties.len(), 3);
+            assert!(
+                c.manifest
+                    .properties
+                    .contains_key(&c.manifest.primary_property)
+            );
+        }
+    }
+}
+
+#[test]
+fn control_only_summary_has_no_duplicate_queries() {
+    let f = Fixture::new();
+    let p=f.put("calls.yml","on: push\njobs:\n  first:\n    uses: sample/repo/.github/workflows/a.yml@main\n  other:\n    uses: sample/repo/.github/workflows/b.yml@main\n");
+    let m =
+        parser::parse_workflows_with_call_policy(&[p], Some(32), &Default::default(), None, true)
+            .unwrap();
+    let c = compiler::compile(m, Default::default()).unwrap();
+    assert_eq!(c.manifest.primary_property, "no_external_call_completion");
+    assert_eq!(c.manifest.properties.len(), 7);
+    assert_eq!(
+        c.manifest
+            .properties
+            .values()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        7
+    );
+    assert!(!additional_property(
+        &f,
+        &c,
+        &c.manifest.properties[&c.manifest.primary_property]
+    ));
+}

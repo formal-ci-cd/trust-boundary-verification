@@ -10,6 +10,8 @@ use std::{
 
 #[derive(Clone, Default)]
 pub(super) struct Context {
+    pub control_only: bool,
+    pub unresolved_call: Option<String>,
     pub source: String,
     pub gates: Vec<String>,
     pub completion: Option<CallCompletion>,
@@ -25,6 +27,7 @@ pub(super) fn expand(
     raw: &mut Value,
     sources: &BTreeMap<String, PathBuf>,
     job_limit: Option<usize>,
+    control_only: bool,
 ) -> Result<BTreeMap<String, Context>, String> {
     let mut contexts = BTreeMap::new();
     let mut stack = vec![fs::canonicalize(source).map_err(|e| e.to_string())?];
@@ -41,6 +44,7 @@ pub(super) fn expand(
             raw,
             Context {
                 job_limit,
+                control_only,
                 ..Default::default()
             },
             sources,
@@ -282,6 +286,36 @@ fn visit(
             summary,
         );
     }
+    // 原本がない外部参照だけに適用．登録済みの参照は必ず実際の入力を検査する．
+    static EXTERNAL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+/\.github/workflows/[a-zA-Z0-9_.-]+\.ya?ml@[a-zA-Z0-9_][a-zA-Z0-9_./-]*$").unwrap()
+    });
+    if context.control_only
+        && !sources.contains_key(&reference)
+        && EXTERNAL.is_match(&reference)
+        && !reference.contains("..")
+        && !reference.contains("//")
+        && !reference.contains("/./")
+        && !reference.ends_with('/')
+        && !reference.ends_with('.')
+    {
+        if job.get("steps").is_some() || job.get("runs-on").is_some() {
+            return Err(format!(
+                "{id}: workflow呼出しにstepsまたはruns-onを混在できません"
+            ));
+        }
+        let mut boundary = context;
+        boundary.unresolved_call = Some(reference.clone());
+        boundary.notes.push((
+            "external-call-control-only".into(),
+            format!(
+                "{reference} の原本なし．呼出しの成否だけを表現し，内部の処理・共有物・出力は未表現"
+            ),
+        ));
+        let summary = json!({"steps":[], "if":job["if"],"needs":job["needs"],
+            "permissions":job["permissions"]});
+        return insert(jobs, contexts, id, summary, boundary);
+    }
     let target = if let Some(name) = reference.strip_prefix("./.github/workflows/") {
         if name.contains('/') || name.contains('\\') || name == ".." {
             return Err("再利用workflowのローカル参照が不正です".into());
@@ -400,7 +434,8 @@ fn visit(
                     *condition = format!("${{{{ {condition} }}}}");
                 }
             }
-            if let Some(steps) = inner["steps"].as_array_mut() {
+            // 借用時に存在しないstepsをnullとして追加すると，入れ子の呼出しを通常jobと誤認する．
+            if let Some(steps) = inner.get_mut("steps").and_then(Value::as_array_mut) {
                 for step in steps {
                     if let Some(Value::String(condition)) = step.get_mut("if") {
                         if !condition.is_empty() && !condition.contains("${{") {
@@ -517,6 +552,8 @@ fn visit(
         let mut gates = context.gates.clone();
         gates.push(gate.clone());
         let inner_context = Context {
+            control_only: context.control_only,
+            unresolved_call: None,
             source: format!("{}:jobs.{name}（caller {id}）", target.display()),
             gates,
             completion: None,

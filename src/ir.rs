@@ -264,6 +264,9 @@ pub struct CallCompletion {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Job {
+    /// 外部再利用workflowの呼出し制御のみを表すための参照．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unresolved_call: Option<String>,
     /// 可視化用の元job位置．通常manifestの互換性を保つため別出力へ渡す．
     #[serde(skip)]
     pub source: String,

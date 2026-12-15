@@ -1492,6 +1492,17 @@ pub fn parse_workflows_with_actions(
     sources: &BTreeMap<String, std::path::PathBuf>,
     actions: Option<&Path>,
 ) -> Result<ModelInput, String> {
+    parse_workflows_with_call_policy(paths, job_limit, sources, actions, false)
+}
+
+/// 明示指定した場合だけ未登録の外部呼出しに成否を持つ待機点を置く．
+pub fn parse_workflows_with_call_policy(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+    actions: Option<&Path>,
+    control_only: bool,
+) -> Result<ModelInput, String> {
     let catalog = composite::load(actions)?;
     if paths.is_empty() {
         return Err("少なくとも1つのworkflow YAMLが必要です".into());
@@ -1516,6 +1527,9 @@ pub fn parse_workflows_with_actions(
         let mut raw: Value = action_yaml(&yaml).map_err(|e| format!("{source}: {e}"))?;
         let call_only = raw["on"] == "workflow_call"
             || raw["on"]
+                .as_array()
+                .is_some_and(|items| items.len() == 1 && items[0] == "workflow_call")
+            || raw["on"]
                 .as_object()
                 .is_some_and(|events| events.len() == 1 && events.contains_key("workflow_call"));
         if paths.len() > 1 && call_only {
@@ -1526,7 +1540,7 @@ pub fn parse_workflows_with_actions(
             );
             continue;
         }
-        let contexts = reusable::expand(path, &mut raw, sources, job_limit)?;
+        let contexts = reusable::expand(path, &mut raw, sources, job_limit, control_only)?;
         let origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
         let jobs = raw["jobs"]
             .as_object()
@@ -1937,6 +1951,22 @@ pub fn parse_workflows_with_actions(
                     operations,
                 });
             }
+            if context.unresolved_call.is_some() {
+                steps.push(Step {
+                    checkout_ref: None,
+                    external_artifact_selector: None,
+                    pr_merge_checkout: false,
+                    id: "external_call".into(),
+                    explicit_id: false,
+                    env: BTreeMap::new(),
+                    env_overrides: BTreeMap::new(),
+                    working_directory: None,
+                    source: format!("{js}.uses"),
+                    condition: String::new(),
+                    continue_on_error: false,
+                    operations: vec![Operation::NoEffect],
+                });
+            }
             for key in job.as_object().ok_or("jobはmappingが必要です")?.keys() {
                 if ![
                     "name",
@@ -1959,6 +1989,7 @@ pub fn parse_workflows_with_actions(
             // 全体job配列に追加する直前の長さが，新しいjobの添字になる．
             workflow.jobs.push(input.jobs.len());
             input.jobs.push(Job {
+                unresolved_call: context.unresolved_call,
                 source: js.clone(),
                 id: id.clone(),
                 original_id,

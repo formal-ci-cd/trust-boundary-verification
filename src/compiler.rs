@@ -742,6 +742,37 @@ fn compile_internal(
         }
     }
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
+    let mut primary = "no_possible_privileged_untrusted_use".to_string();
+    let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
+    if partial {
+        // 欠けている転送のため，通常の安全性の命題を採点できない．
+        c.ts.properties.clear();
+        let mut completed = Vec::new();
+        for (j, job) in c.input.jobs.iter().enumerate() {
+            if job.unresolved_call.is_some() {
+                completed.push(format!("pc_j{j} = done"));
+                for status in ["done", "failed", "skipped"] {
+                    c.ts.properties.insert(
+                        format!("no_call_j{j}_{status}"),
+                        format!("AG !(pc_j{j} = {status})"),
+                    );
+                }
+            }
+        }
+        if completed.len() == 1 {
+            // 1件だけなら集合版は同じ式になるため，既存の命題を主判定とする．
+            primary =
+                c.ts.properties
+                    .keys()
+                    .find(|k| k.ends_with("_done"))
+                    .unwrap()
+                    .clone();
+        } else {
+            primary = "no_external_call_completion".into();
+            c.ts.properties
+                .insert(primary.clone(), format!("AG !{}", or(completed)));
+        }
+    }
     let smv = c.ts.render();
     // 可視化は実際のSMV生成規則を出力する．通常の変換では複製・出力しない．
     let transitions = export.then(|| TransitionExport {
@@ -770,8 +801,8 @@ fn compile_internal(
         repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
         schema_version: 2,
-        analysis_mode: "official-shared-state".into(),
-        primary_property: "no_possible_privileged_untrusted_use".into(),
+        analysis_mode: if partial {"external-call-control-only"} else {"official-shared-state"}.into(),
+        primary_property: primary,
         // 元のIRと記号表を両方残し，反例からYAMLの操作へ戻れるようにする．
         ir: c.input,
         external_conditions: c.conditions,
@@ -4816,11 +4847,15 @@ impl Compiler {
                 // 実行される条件と，さらに成功する条件を分離し，skipを実行失敗と混同しない．
                 let execute = and([selected.clone(), enabled.clone()]);
                 // 明示したoperation_outcomeがあれば固定し，なければ遷移入力operation_successで成否を探索する．
-                let outcome = self
-                    .restrictions
-                    .operation_outcome
-                    .map(b)
-                    .unwrap_or("operation_success".into());
+                let outcome = if job.unresolved_call.is_some() {
+                    // 呼出し元の通常stepの成否を固定しても，原本のない呼出しは未確定．
+                    "operation_success".into()
+                } else {
+                    self.restrictions
+                        .operation_outcome
+                        .map(b)
+                        .unwrap_or("operation_success".into())
+                };
                 // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
                 let mut success_condition = vec![outcome.clone()];
                 // setup Action の restore API 失敗事象（`--setup-restore-failure` のときだけ立つ）。

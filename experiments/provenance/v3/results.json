@@ -1,0 +1,739 @@
+{
+  "comparison": {
+    "bdd_sat_new": 632,
+    "concrete": {
+      "extra": {
+        "inputs": 24,
+        "matches": {
+          "arg": 24,
+          "called": 24,
+          "permitted": 24,
+          "published": 24,
+          "value": 24
+        }
+      },
+      "primary": {
+        "inputs": 168,
+        "matches": {
+          "arg": 168,
+          "called": 168,
+          "permitted": 168,
+          "published": 168,
+          "value": 168
+        }
+      }
+    },
+    "concrete_sha": "27f5c84e862e88c8ca9014491168454cbc836e51dca466e9ac56c7584a0a1c6f",
+    "controls": {
+      "artifact-clear-amber-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "artifact-clear-blue-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "artifact-flat-amber-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "artifact-flat-blue-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "artifact-inverse-amber-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "artifact-inverse-blue-write": {
+        "broad": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "default": [
+          [
+            "actions/missing-workflow-permissions",
+            [
+              [
+                "0.yml",
+                5,
+                13
+              ]
+            ]
+          ]
+        ],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "1.yml",
+                3,
+                3
+              ],
+              [
+                "1.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/excessive-permissions",
+            [
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ],
+              [
+                "0.yml",
+                4,
+                14
+              ]
+            ]
+          ]
+        ]
+      },
+      "cache-clear-amber-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      },
+      "cache-clear-blue-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      },
+      "cache-flat-amber-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      },
+      "cache-flat-blue-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      },
+      "cache-inverse-amber-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      },
+      "cache-inverse-blue-write": {
+        "broad": [],
+        "default": [],
+        "zizmor": []
+      }
+    },
+    "pairs": {
+      "artifact-clear-read": {
+        "amber": {
+          "affected": false,
+          "privileged_use": false,
+          "result": null,
+          "trace": false
+        },
+        "blue": {
+          "affected": false,
+          "privileged_use": false,
+          "result": null,
+          "trace": false
+        }
+      },
+      "artifact-clear-write": {
+        "amber": {
+          "affected": false,
+          "privileged_use": false,
+          "result": "amber",
+          "trace": false
+        },
+        "blue": {
+          "affected": false,
+          "privileged_use": false,
+          "result": "amber",
+          "trace": false
+        }
+      },
+      "artifact-flat-read": {
+        "amber": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        }
+      },
+      "artifact-flat-write": {
+        "amber": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        }
+      },
+      "artifact-inverse-read": {
+        "amber": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        }
+      },
+      "artifact-inverse-write": {
+        "amber": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "blue",
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        }
+      },
+      "cache-clear-read": {
+        "amber": {
+          "affected": false,
+          "privileged_use": false,
+          "result": null,
+          "trace": false
+        },
+        "blue": {
+          "affected": false,
+          "privileged_use": false,
+          "result": null,
+          "trace": false
+        }
+      },
+      "cache-clear-write": {
+        "amber": {
+          "affected": false,
+          "privileged_use": false,
+          "result": "amber",
+          "trace": false
+        },
+        "blue": {
+          "affected": false,
+          "privileged_use": false,
+          "result": "amber",
+          "trace": false
+        }
+      },
+      "cache-flat-read": {
+        "amber": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        }
+      },
+      "cache-flat-write": {
+        "amber": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        }
+      },
+      "cache-inverse-read": {
+        "amber": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": false,
+          "result": null,
+          "trace": true
+        }
+      },
+      "cache-inverse-write": {
+        "amber": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "blue",
+          "trace": true
+        },
+        "blue": {
+          "affected": true,
+          "privileged_use": true,
+          "result": "amber",
+          "trace": true
+        }
+      }
+    },
+    "published_changes": 2,
+    "registry": "a8cc9089640199af87ef85d17dc0ba06d6b2d4665cd28e7d7075ce575bb79998",
+    "unchanged_alert_triplets": 4
+  },
+  "coverage": {
+    "additional_entry": 5,
+    "bounded_remainder": {
+      "cancelled": true,
+      "done": false,
+      "failed": false,
+      "s0": false,
+      "skipped": true,
+      "waiting": true
+    },
+    "changed_operations": 12,
+    "compiler": "9b35f4daf0a4fa9c43e4f65feb8caaf9c0e3465f44e23937df29b68e62adce94",
+    "control_only": {
+      "denominator": 15,
+      "first_step": {
+        "edge-only": 2,
+        "entered": 13
+      },
+      "introduced_calls": 22
+    },
+    "entry_total": 477,
+    "missing_after": {
+      "matrix": 6,
+      "shape": 1
+    },
+    "ordinary": {
+      "changed": 8,
+      "coverage": {
+        "unknown-coverage": 478
+      },
+      "deltas": {
+        "added": 12,
+        "changed": 8,
+        "same": 458,
+        "unresolved": 22
+      },
+      "diagnostic": {
+        "NoModeledSharedObject": 371,
+        "action-contract": 451,
+        "action-input": 27,
+        "artifact-authentication": 1,
+        "artifact-download-all": 12,
+        "artifact-format": 2,
+        "artifact-name-expression-unresolved": 1,
+        "artifact-path-region": 27,
+        "artifact-region-unexpressed": 73,
+        "artifact-run-id": 2,
+        "artifact-upload-selector-domain": 1,
+        "branch-pattern": 5,
+        "cache-key-evaluation": 26,
+        "cache-version": 48,
+        "checkout-ref": 10,
+        "content-abstraction": 30,
+        "dynamic-command-file": 91,
+        "dynamic-selector": 23,
+        "event-semantics": 111,
+        "expression": 129,
+        "hashfiles-key-derived": 1,
+        "hashfiles-key-unknown": 30,
+        "job-key": 98,
+        "opaque-file-candidates": 2,
+        "ref-context": 27,
+        "reusable-concurrency": 1,
+        "reusable-input-context": 2,
+        "reusable-matrix": 1,
+        "reusable-secrets": 4,
+        "root-workflow-run-context": 1,
+        "run-defaults": 20,
+        "runner": 21,
+        "runner-image-value": 1,
+        "scalar-concatenation": 2,
+        "setup-cache-input-unknown": 1,
+        "setup-cache-manager-unsupported": 26,
+        "setup-cache-unresolved": 26,
+        "setup-runtime": 85,
+        "shell-contract": 416,
+        "shell-program-domain": 3,
+        "step-key": 66,
+        "trigger-filter": 105,
+        "working-directory": 10,
+        "workspace-path": 32
+      },
+      "evidence": {
+        "equal-hash": 457,
+        "fresh": 20,
+        "xeon": 1
+      },
+      "modes": {
+        "compact": 1,
+        "extended": 7,
+        "shared": 1,
+        "standard": 469
+      },
+      "n": 500,
+      "objects": 107,
+      "reasons": {
+        "external-workflow": 15,
+        "matrix": 6,
+        "shape": 1
+      },
+      "status": {
+        "converted": 478,
+        "rejected": 22
+      },
+      "witness": {
+        "one-step": 477,
+        "pending": 1
+      }
+    },
+    "secondary_log_differences": 7,
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+    "structural": {
+      "compared": 454,
+      "different": 0,
+      "larger": 0,
+      "n": 478,
+      "original": {
+        "edge-only": 4,
+        "entered": 450
+      },
+      "primary_bytes": 752386463,
+      "slice": {
+        "edge-only": 6,
+        "entered": 472
+      },
+      "specialized_bytes": 378508758
+    }
+  }
+}

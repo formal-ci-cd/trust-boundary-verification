@@ -107,3 +107,15 @@ workflow-smv compile 0.yml 1.yml --scenario scenario.json \
 `lineage.states` は現在の影響，`snapshots` は保存時点，`reads` は明示読取り履歴，`rights` は権限条件です．`limits` と通常の診断を併読してください．起点は1回につき1つです．判定の方法と未対応範囲は[追加規則](provenance/lineage.md)に記載しました．
 
 Cache関連の3指定はすべて既定で無効です．`--share-cache-guards` は既存の取得候補式を共有します．`--share-cache-save-guards` は保存条件を共有します．`--compact-cache-priority` は取得候補の共有を含み，同順位での最大時刻を共通式にします．式が短くても検査時間が増える例があります．
+
+### 原本がない外部再利用workflowの呼出し元だけを調べる
+
+通常は `--workflow-source REF=PATH` で参照先の原本を指定します．原本が手元にない場合に限り，次の追加指定で呼出し元の条件，依存関係と呼出しの成否を確認できます．
+
+~~~sh
+workflow-smv compile caller.yml --external-call-control-only --output caller-control.smv
+~~~
+
+対象となる外部参照があれば，対応表の `analysis_mode` は `external-call-control-only` です．`ir.jobs[].unresolved_call` に参照を記録します．内部処理，生成物，出力値が欠けるので，通常の安全性命題は出力しません．`no_call_jN_done` などの否定命題に反例があれば，その抽象モデル内で該当状態への経路があると解釈します．呼出しの成否は通常のStepに設定する `--operation-outcome` の値から独立させています．
+
+原本が登録済みならその内容を優先します．ローカル参照先の欠損や指定原本の不正をこの指定で補うことはありません．[検査の範囲](../experiments/provenance/v3/control-plan.md)も確認してください．

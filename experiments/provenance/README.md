@@ -1,5 +1,7 @@
 # 生成物の由来と伝搬を三段階で確認した結果
 
+[第3回　実ファイルとの照合と500入力の追加評価](v3/README.md)
+
 [追加評価　再保存後の由来・操作の引数・同一コミットの関連ファイル](v2.md)
 
 2026年12月16日．[研究計画](../../docs/provenance/README.md) ／ [共通の規則](../../docs/provenance/semantics.md) ／ [GitHub Actionsへの対応](../../docs/provenance/github-actions.md) ／ [実験前の期待](plan.md) ／ [再現手順](reproduce.md)

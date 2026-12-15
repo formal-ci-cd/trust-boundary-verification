@@ -1,0 +1,484 @@
+{
+  "comparisons": [
+    {
+      "first": "artifact-branch-read",
+      "mock_changed": false,
+      "second": "artifact-constant-read",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "artifact-branch-read",
+      "mock_changed": false,
+      "second": "artifact-replace-read",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "artifact-branch-write",
+      "mock_changed": true,
+      "second": "artifact-constant-write",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "artifact-branch-write",
+      "mock_changed": true,
+      "second": "artifact-replace-write",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "cache-branch-read",
+      "mock_changed": false,
+      "second": "cache-constant-read",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "cache-branch-read",
+      "mock_changed": false,
+      "second": "cache-replace-read",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "cache-branch-write",
+      "mock_changed": true,
+      "second": "cache-constant-write",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    },
+    {
+      "first": "cache-branch-write",
+      "mock_changed": true,
+      "second": "cache-replace-write",
+      "unchanged": {
+        "broad": true,
+        "default": true,
+        "zizmor": true
+      }
+    }
+  ],
+  "index": {
+    "artifact-branch-read-amber": "artifact-branch-read-amber",
+    "artifact-branch-read-blue": "artifact-branch-read-blue",
+    "artifact-branch-write-amber": "artifact-branch-write-amber",
+    "artifact-branch-write-blue": "artifact-branch-write-blue",
+    "artifact-constant-read-amber": "artifact-constant-read-amber",
+    "artifact-constant-read-blue": "artifact-constant-read-blue",
+    "artifact-constant-write-amber": "artifact-constant-write-amber",
+    "artifact-constant-write-blue": "artifact-constant-write-blue",
+    "artifact-idle-read-amber": "artifact-idle-read-amber",
+    "artifact-idle-read-blue": "artifact-idle-read-blue",
+    "artifact-idle-write-amber": "artifact-idle-write-amber",
+    "artifact-idle-write-blue": "artifact-idle-write-blue",
+    "artifact-opaque-read-amber": "artifact-opaque-read-amber",
+    "artifact-opaque-read-blue": "artifact-opaque-read-blue",
+    "artifact-opaque-write-amber": "artifact-opaque-write-amber",
+    "artifact-opaque-write-blue": "artifact-opaque-write-blue",
+    "artifact-read-read-amber": "artifact-read-read-amber",
+    "artifact-read-read-blue": "artifact-read-read-blue",
+    "artifact-read-write-amber": "artifact-read-write-amber",
+    "artifact-read-write-blue": "artifact-read-write-blue",
+    "artifact-replace-read-amber": "artifact-replace-read-amber",
+    "artifact-replace-read-blue": "artifact-replace-read-blue",
+    "artifact-replace-write-amber": "artifact-replace-write-amber",
+    "artifact-replace-write-blue": "artifact-replace-write-blue",
+    "cache-branch-read-amber": "cache-branch-read-amber",
+    "cache-branch-read-blue": "cache-branch-read-amber",
+    "cache-branch-write-amber": "cache-branch-write-amber",
+    "cache-branch-write-blue": "cache-branch-write-amber",
+    "cache-constant-read-amber": "cache-constant-read-amber",
+    "cache-constant-read-blue": "cache-constant-read-amber",
+    "cache-constant-write-amber": "cache-constant-write-amber",
+    "cache-constant-write-blue": "cache-constant-write-amber",
+    "cache-idle-read-amber": "cache-idle-read-amber",
+    "cache-idle-read-blue": "cache-idle-read-amber",
+    "cache-idle-write-amber": "cache-idle-write-amber",
+    "cache-idle-write-blue": "cache-idle-write-amber",
+    "cache-opaque-read-amber": "cache-opaque-read-amber",
+    "cache-opaque-read-blue": "cache-opaque-read-amber",
+    "cache-opaque-write-amber": "cache-opaque-write-amber",
+    "cache-opaque-write-blue": "cache-opaque-write-amber",
+    "cache-read-read-amber": "cache-read-read-amber",
+    "cache-read-read-blue": "cache-read-read-amber",
+    "cache-read-write-amber": "cache-read-write-amber",
+    "cache-read-write-blue": "cache-read-write-amber",
+    "cache-replace-read-amber": "cache-replace-read-amber",
+    "cache-replace-read-blue": "cache-replace-read-amber",
+    "cache-replace-write-amber": "cache-replace-write-amber",
+    "cache-replace-write-blue": "cache-replace-write-amber"
+  },
+  "observations": {
+    "artifact-branch-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-branch-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-branch-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-branch-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-constant-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-constant-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-constant-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-constant-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-idle-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-idle-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-idle-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-idle-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-opaque-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-opaque-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-opaque-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-opaque-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-read-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-read-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-read-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-read-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-replace-read-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-replace-read-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-replace-write-amber": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "artifact-replace-write-blue": {
+      "broad": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "default": {
+        "actions/missing-workflow-permissions": 1
+      },
+      "zizmor": {
+        "zizmor/dangerous-triggers": 1,
+        "zizmor/excessive-permissions": 1
+      }
+    },
+    "cache-branch-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-branch-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-constant-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-constant-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-idle-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-idle-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-opaque-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-opaque-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-read-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-read-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-replace-read-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    },
+    "cache-replace-write-amber": {
+      "broad": {},
+      "default": {},
+      "zizmor": {}
+    }
+  }
+}

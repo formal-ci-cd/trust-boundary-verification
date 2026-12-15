@@ -1,0 +1,497 @@
+{
+  "mac": {
+    "all": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 360,
+        "action-contract": 429,
+        "action-input": 23,
+        "artifact-authentication": 1,
+        "artifact-download-all": 10,
+        "artifact-format": 2,
+        "artifact-path-region": 23,
+        "artifact-region-unexpressed": 62,
+        "artifact-run-id": 2,
+        "artifact-upload-selector-domain": 1,
+        "branch-pattern": 5,
+        "cache-key-evaluation": 24,
+        "cache-version": 43,
+        "checkout-ref": 9,
+        "content-abstraction": 28,
+        "dynamic-command-file": 84,
+        "dynamic-selector": 21,
+        "event-semantics": 103,
+        "expression": 114,
+        "hashfiles-key-unknown": 28,
+        "job-key": 91,
+        "opaque-file-candidates": 1,
+        "ref-context": 24,
+        "root-workflow-run-context": 1,
+        "run-defaults": 20,
+        "runner": 20,
+        "setup-cache-input-unknown": 1,
+        "setup-cache-manager-unsupported": 23,
+        "setup-cache-unresolved": 24,
+        "setup-runtime": 81,
+        "shell-contract": 394,
+        "shell-program-domain": 2,
+        "step-key": 62,
+        "trigger-filter": 99,
+        "working-directory": 9,
+        "workspace-path": 28
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 32,
+          "median": 2,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 339937099,
+          "median": 25891,
+          "min": 5628
+        },
+        "ms": {
+          "max": 1385.32,
+          "median": 30.25,
+          "min": 8.21
+        },
+        "steps": {
+          "max": 468,
+          "median": 10,
+          "min": 1
+        },
+        "variables": {
+          "max": 1568,
+          "median": 56,
+          "min": 29
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 455
+      },
+      "has_objects": 95,
+      "n": 500,
+      "statuses": {
+        "converted": 455,
+        "rejected": 45
+      }
+    },
+    "compiler": "4c9aaca8dd4cddfb692dc12790fcc504d03883a1aff00194e63031fa7c9447b7",
+    "distinct_contents": 498,
+    "observations_digest": "1ff43d7c8b4f416f6ffadf9cacc82a9649b2c0330d761959f6bf289978f37197",
+    "overlap_with_prior_100": 1,
+    "pilot": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 81,
+        "action-contract": 91,
+        "action-input": 2,
+        "artifact-download-all": 1,
+        "artifact-path-region": 5,
+        "artifact-region-unexpressed": 7,
+        "branch-pattern": 1,
+        "cache-key-evaluation": 7,
+        "cache-version": 9,
+        "checkout-ref": 1,
+        "content-abstraction": 7,
+        "dynamic-command-file": 13,
+        "dynamic-selector": 2,
+        "event-semantics": 25,
+        "expression": 21,
+        "hashfiles-key-unknown": 7,
+        "job-key": 22,
+        "ref-context": 6,
+        "run-defaults": 4,
+        "runner": 2,
+        "setup-cache-manager-unsupported": 7,
+        "setup-cache-unresolved": 7,
+        "setup-runtime": 23,
+        "shell-contract": 86,
+        "shell-program-domain": 1,
+        "step-key": 10,
+        "trigger-filter": 23,
+        "working-directory": 2,
+        "workspace-path": 3
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 24,
+          "median": 1.0,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 85730319,
+          "median": 21619.5,
+          "min": 5628
+        },
+        "ms": {
+          "max": 548.39,
+          "median": 28.775,
+          "min": 8.77
+        },
+        "steps": {
+          "max": 300,
+          "median": 8.5,
+          "min": 1
+        },
+        "variables": {
+          "max": 710,
+          "median": 51.0,
+          "min": 29
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 96
+      },
+      "has_objects": 15,
+      "n": 100,
+      "statuses": {
+        "converted": 96,
+        "rejected": 4
+      }
+    },
+    "remaining": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 279,
+        "action-contract": 338,
+        "action-input": 21,
+        "artifact-authentication": 1,
+        "artifact-download-all": 9,
+        "artifact-format": 2,
+        "artifact-path-region": 18,
+        "artifact-region-unexpressed": 55,
+        "artifact-run-id": 2,
+        "artifact-upload-selector-domain": 1,
+        "branch-pattern": 4,
+        "cache-key-evaluation": 17,
+        "cache-version": 34,
+        "checkout-ref": 8,
+        "content-abstraction": 21,
+        "dynamic-command-file": 71,
+        "dynamic-selector": 19,
+        "event-semantics": 78,
+        "expression": 93,
+        "hashfiles-key-unknown": 21,
+        "job-key": 69,
+        "opaque-file-candidates": 1,
+        "ref-context": 18,
+        "root-workflow-run-context": 1,
+        "run-defaults": 16,
+        "runner": 18,
+        "setup-cache-input-unknown": 1,
+        "setup-cache-manager-unsupported": 16,
+        "setup-cache-unresolved": 17,
+        "setup-runtime": 58,
+        "shell-contract": 308,
+        "shell-program-domain": 1,
+        "step-key": 52,
+        "trigger-filter": 76,
+        "working-directory": 7,
+        "workspace-path": 25
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 32,
+          "median": 2,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 339937099,
+          "median": 26773,
+          "min": 5706
+        },
+        "ms": {
+          "max": 1385.32,
+          "median": 30.79,
+          "min": 8.21
+        },
+        "steps": {
+          "max": 468,
+          "median": 10,
+          "min": 1
+        },
+        "variables": {
+          "max": 1568,
+          "median": 58,
+          "min": 30
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 359
+      },
+      "has_objects": 80,
+      "n": 400,
+      "statuses": {
+        "converted": 359,
+        "rejected": 41
+      }
+    },
+    "selection": "ab36cd700d31fd712bdd8ee0fc0f8b6069d313af731cde42ee0b6005e265cc9f"
+  },
+  "matched_fields": [
+    "status",
+    "coverage",
+    "jobs",
+    "steps",
+    "variables",
+    "has_objects",
+    "diagnostics"
+  ],
+  "xeon": {
+    "all": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 360,
+        "action-contract": 429,
+        "action-input": 23,
+        "artifact-authentication": 1,
+        "artifact-download-all": 10,
+        "artifact-format": 2,
+        "artifact-path-region": 23,
+        "artifact-region-unexpressed": 62,
+        "artifact-run-id": 2,
+        "artifact-upload-selector-domain": 1,
+        "branch-pattern": 5,
+        "cache-key-evaluation": 24,
+        "cache-version": 43,
+        "checkout-ref": 9,
+        "content-abstraction": 28,
+        "dynamic-command-file": 84,
+        "dynamic-selector": 21,
+        "event-semantics": 103,
+        "expression": 114,
+        "hashfiles-key-unknown": 28,
+        "job-key": 91,
+        "opaque-file-candidates": 1,
+        "ref-context": 24,
+        "root-workflow-run-context": 1,
+        "run-defaults": 20,
+        "runner": 20,
+        "setup-cache-input-unknown": 1,
+        "setup-cache-manager-unsupported": 23,
+        "setup-cache-unresolved": 24,
+        "setup-runtime": 81,
+        "shell-contract": 394,
+        "shell-program-domain": 2,
+        "step-key": 62,
+        "trigger-filter": 99,
+        "working-directory": 9,
+        "workspace-path": 28
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 32,
+          "median": 2,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 339937099,
+          "median": 25891,
+          "min": 5628
+        },
+        "ms": {
+          "max": 1902.29,
+          "median": 43.05,
+          "min": 5.7
+        },
+        "steps": {
+          "max": 468,
+          "median": 10,
+          "min": 1
+        },
+        "variables": {
+          "max": 1568,
+          "median": 56,
+          "min": 29
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 455
+      },
+      "has_objects": 95,
+      "loading": {
+        "loaded": 455
+      },
+      "n": 500,
+      "rejection_reasons": {
+        "external-workflow": 15,
+        "local-reference": 11,
+        "matrix": 5,
+        "other": 4,
+        "resource-bound": 9,
+        "shape": 1
+      },
+      "statuses": {
+        "converted": 455,
+        "rejected": 45
+      }
+    },
+    "compiler": "3d7200176715bae4e6eedfa90d2d222b731193c51c93d9b4691574d3cf95cb47",
+    "distinct_contents": 498,
+    "observations_digest": "20cccfd9fec73899310c9151383906bb9c22c0da556358bc7b2cbf02b603ec42",
+    "pilot": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 81,
+        "action-contract": 91,
+        "action-input": 2,
+        "artifact-download-all": 1,
+        "artifact-path-region": 5,
+        "artifact-region-unexpressed": 7,
+        "branch-pattern": 1,
+        "cache-key-evaluation": 7,
+        "cache-version": 9,
+        "checkout-ref": 1,
+        "content-abstraction": 7,
+        "dynamic-command-file": 13,
+        "dynamic-selector": 2,
+        "event-semantics": 25,
+        "expression": 21,
+        "hashfiles-key-unknown": 7,
+        "job-key": 22,
+        "ref-context": 6,
+        "run-defaults": 4,
+        "runner": 2,
+        "setup-cache-manager-unsupported": 7,
+        "setup-cache-unresolved": 7,
+        "setup-runtime": 23,
+        "shell-contract": 86,
+        "shell-program-domain": 1,
+        "step-key": 10,
+        "trigger-filter": 23,
+        "working-directory": 2,
+        "workspace-path": 3
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 24,
+          "median": 1.0,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 85730319,
+          "median": 21619.5,
+          "min": 5628
+        },
+        "ms": {
+          "max": 547.52,
+          "median": 42.2,
+          "min": 5.7
+        },
+        "steps": {
+          "max": 300,
+          "median": 8.5,
+          "min": 1
+        },
+        "variables": {
+          "max": 710,
+          "median": 51.0,
+          "min": 29
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 96
+      },
+      "has_objects": 15,
+      "loading": {
+        "loaded": 96
+      },
+      "n": 100,
+      "rejection_reasons": {
+        "matrix": 1,
+        "other": 2,
+        "resource-bound": 1
+      },
+      "statuses": {
+        "converted": 96,
+        "rejected": 4
+      }
+    },
+    "remaining": {
+      "by_diagnostic": {
+        "NoModeledSharedObject": 279,
+        "action-contract": 338,
+        "action-input": 21,
+        "artifact-authentication": 1,
+        "artifact-download-all": 9,
+        "artifact-format": 2,
+        "artifact-path-region": 18,
+        "artifact-region-unexpressed": 55,
+        "artifact-run-id": 2,
+        "artifact-upload-selector-domain": 1,
+        "branch-pattern": 4,
+        "cache-key-evaluation": 17,
+        "cache-version": 34,
+        "checkout-ref": 8,
+        "content-abstraction": 21,
+        "dynamic-command-file": 71,
+        "dynamic-selector": 19,
+        "event-semantics": 78,
+        "expression": 93,
+        "hashfiles-key-unknown": 21,
+        "job-key": 69,
+        "opaque-file-candidates": 1,
+        "ref-context": 18,
+        "root-workflow-run-context": 1,
+        "run-defaults": 16,
+        "runner": 18,
+        "setup-cache-input-unknown": 1,
+        "setup-cache-manager-unsupported": 16,
+        "setup-cache-unresolved": 17,
+        "setup-runtime": 58,
+        "shell-contract": 308,
+        "shell-program-domain": 1,
+        "step-key": 52,
+        "trigger-filter": 76,
+        "working-directory": 7,
+        "workspace-path": 25
+      },
+      "converted_only": {
+        "jobs": {
+          "max": 32,
+          "median": 2,
+          "min": 1
+        },
+        "model_bytes": {
+          "max": 339937099,
+          "median": 26773,
+          "min": 5706
+        },
+        "ms": {
+          "max": 1902.29,
+          "median": 43.07,
+          "min": 5.89
+        },
+        "steps": {
+          "max": 468,
+          "median": 10,
+          "min": 1
+        },
+        "variables": {
+          "max": 1568,
+          "median": 58,
+          "min": 30
+        }
+      },
+      "coverage": {
+        "unknown-coverage": 359
+      },
+      "has_objects": 80,
+      "loading": {
+        "loaded": 359
+      },
+      "n": 400,
+      "rejection_reasons": {
+        "external-workflow": 15,
+        "local-reference": 11,
+        "matrix": 4,
+        "other": 2,
+        "resource-bound": 8,
+        "shape": 1
+      },
+      "statuses": {
+        "converted": 359,
+        "rejected": 41
+      }
+    },
+    "selection": "ab36cd700d31fd712bdd8ee0fc0f8b6069d313af731cde42ee0b6005e265cc9f",
+    "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  }
+}

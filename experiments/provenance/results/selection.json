@@ -1,0 +1,537 @@
+{
+  "cases": {
+    "exact-A_new-A_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-A_new-A_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-A_new-A_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-A_new-A_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-A_new-B_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-A_new-B_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-A_new-B_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-A_new-B_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-A_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-A_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-A_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-B_new-A_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-B_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-B_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-B_new-B_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-B_new-B_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-A_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-neither_new-A_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": true,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-A_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-A_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": true,
+        "receivedB": false,
+        "sourceA": true,
+        "sourceB": false,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-B_untrusted-A_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-B_untrusted-A_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": false,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    },
+    "exact-neither_new-B_untrusted-B_replace-0": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": true,
+        "value": true
+      }
+    },
+    "exact-neither_new-B_untrusted-B_replace-1": {
+      "actual": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      },
+      "expected": {
+        "l1A": false,
+        "l1B": true,
+        "receivedA": false,
+        "receivedB": true,
+        "sourceA": false,
+        "sourceB": true,
+        "use": false,
+        "value": true
+      }
+    }
+  },
+  "summary": {
+    "match": 24,
+    "mismatch": 0,
+    "unknown": 0
+  }
+}

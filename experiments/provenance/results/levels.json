@@ -1,0 +1,1625 @@
+{
+  "binaries": {
+    "mac": {
+      "NuSMV": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "compiler": "4c9aaca8dd4cddfb692dc12790fcc504d03883a1aff00194e63031fa7c9447b7"
+    },
+    "xeon": {
+      "NuSMV": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+      "compiler": "3d7200176715bae4e6eedfa90d2d222b731193c51c93d9b4691574d3cf95cb47"
+    }
+  },
+  "cases": {
+    "artifact-branch-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "2c53e001db52edbe7636bee31dd88ff8735b8c84d9efc1d720cac0fb536bdb05",
+      "probes": "33aedcbb295f38ba0d6cf130349a9ab7f0fb72d6731cb7c182e5b4969652ece2",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-branch-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "7ef3b291bf099c832d991f7801049707ac32a7bfc276318962f220dfdc0a33cc",
+      "probes": "5030e36f1263e762a4022b0da2bba77de160cd8294c5c529a0d626697937ee84",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-branch-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "9720acc4b2f2a7102b2880886c4e6cb1b2c2c2044ee0df698da854d58a6f7daf",
+      "probes": "ece339749177de90499fb5e43c445b8f99a88c025b2d1c6e1c6403fa54eda961",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "artifact-branch-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "0f508c291a9581e3c2fda3bfc503411f29e59a2ff93d0d0bb3eb739231b13ac1",
+      "probes": "331ba389ec525b13c45776ead7e5ce154de2065e7cb00cf080d53a180804abee",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "artifact-constant-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "9057a25a31d613d75db5bcd7af604f39769c29e6d38aea954559c9c1d5e9504e",
+      "probes": "a5d6bee09eb66c11daa6744643673f23a428439c87aa50fb584951333f7012dc",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-constant-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "42e1677e2e151216e0d64fe2c91fa513acbcaf8feaa40b3364ece9ccc24dfdfd",
+      "probes": "9cfeb539f5fc5b2d267331c400b3f4801a37d257eb94fcaead5bb3390a4cea71",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-constant-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "78d8088855e752db5e8571447445af78654debd94c0740b8a70cebc559ec6cc6",
+      "probes": "50888ebe74a4c93a4ad7bea2e0720989d6df5790cacf5e8a2b18009060cf79dc",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "artifact-constant-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "a0414513ed4249a0ef8ebe10a52e9ff5f979489ea4b5cbdbfd7f92335b03945c",
+      "probes": "64dd77777c2cffed340ece590a250840a8ac3eed8e0331305f681efa15952068",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "artifact-idle-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "8c365b080a062c2b927a2d43f8a781badd36b7f4eb15db59547e619c5fd2dbb9",
+      "probes": "e0446ea492e7ca3d0552603d08005a7bf27b0e91cd4c9c28c136e530d3346f7b",
+      "sat": {
+        "completed": true,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-idle-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "63f60e6b32fde7604acbf2c20f7d030b9f356dc06f0252c7dd547e1edb53a7ae",
+      "probes": "e92e08bcbdaf07e4e62aa1c96b95ad2f4835a03a149ec69c37c2ccedcb9d19d4",
+      "sat": {
+        "completed": true,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-idle-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "4ce9e75e296768bf76c7d5c5c967e6252449da6970beb33178230ad4f69ae5dd",
+      "probes": "8f9fe599902efdd0eb6a4919ac2e101c55948c7697c05f0c2f648f6b0277519f",
+      "sat": {
+        "completed": true,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-idle-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "a66f7e542af825fc3450494589b7ee0df997994a90d33dd6880bc37a2ce9c4d2",
+      "probes": "a9801c98e1e7117a4314a38a67a8f5342b772bcbf0fe4bc9b2b3026ef8c7cfdd",
+      "sat": {
+        "completed": true,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-opaque-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": null,
+        "placed": true,
+        "possible": false,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      },
+      "model": "ee27f92285e93c29b710be96c006f7b17a0ca72d08a71231b142331205a71e46",
+      "probes": "630e022d0b2c23e2424747eeac180ca4de3e1e4c45b0d99e52278749b1d2d9a5",
+      "sat": {
+        "completed": true,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      }
+    },
+    "artifact-opaque-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": null,
+        "placed": true,
+        "possible": false,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      },
+      "model": "5a9acbe5ce401f2c785c62f654794d6cdf9818fb3f0ae07b9ca856b5ea872189",
+      "probes": "50ede55bbe83fb201b7dd8d9a852b35d4e24e290831edf7606bc6ccea8b680df",
+      "sat": {
+        "completed": true,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      }
+    },
+    "artifact-opaque-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": null,
+        "placed": true,
+        "possible": true,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      },
+      "model": "5ca86aca4611eaa4fee0aaf7ad39ef65aeadcf5a51ccebc043d4212ed5002f68",
+      "probes": "e32dcc3c1665c1f9b703407f6d4761bd28861204ce9c8c9fcd8fe9bbf204f0e2",
+      "sat": {
+        "completed": true,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      }
+    },
+    "artifact-opaque-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": null,
+        "placed": true,
+        "possible": true,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      },
+      "model": "67de774c4b26796fcdcb1f0e9c07492d36a67d0562e0806c7bf2e8ba1885fa31",
+      "probes": "4157e6100bf18490adfaadc8019da18781d2ce4a646c6b8f29b2864d612c510e",
+      "sat": {
+        "completed": true,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      }
+    },
+    "artifact-read-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "dcb8606cc75acaffc7d3bc0c29e5d50e07823df3234d7b633606eda5341e89c4",
+      "probes": "5ace216a681cb5571cf8669da5ac94c9927ca8916f51b5bc8f9c88e1d96b268b",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-read-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "69639f51876000eb8b15d51ddc6c84974e5e97353944e1ba0d856eff91d40fba",
+      "probes": "06e32baa9564d6e42149b7ee79073f383cf12bd04497ade5d6e1de84cd0799c2",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "artifact-read-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "58e44ca440304714abc9dbd5525158b35051daabd7cb62b165df64dd026c882d",
+      "probes": "7769ea4054a662683511fe3176fa02ed3f12f352d7a748e92059ae08766f0836",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "artifact-read-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "c9d2a58e1d560f67c4662344d723af4d2c18735ab6de34d05110e0f5cb8baaaa",
+      "probes": "52fd8958d3beaac6537184adb5e5dcb9674b5cad35dc6882ec424ef2149a5ccc",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "artifact-replace-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "a217253055e7e95c2f33aff72cb6a24d10f9832cb3cd26b42686378a535f1ead",
+      "probes": "524008dd370f89947230608d94052d3ec845f1dc6284d44094cf03d3e748de16",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-replace-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "52cf1001e9eeb06cfc0333694ea40a3b369e3150b86715dcbc49df3ef823d573",
+      "probes": "8341d2ca2da00be27ed1a17b13578dd0ba082c8abccc9271f8d07b3adaeed7b9",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-replace-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "b688cf865cf07a11a2e0eb5b0f5ba6383a9652f4263bf7cb12c16791d2f38353",
+      "probes": "5a123b98cb40fa799b98c003d2692fcfa6cad4cfe6c9243f69142bf7e4d76aa1",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "artifact-replace-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "6477e0e58d03acf2228245ad7d35bdf15824bef9b5b9423343b713c9e367abfe",
+      "probes": "453d77135a71288ea6fe4b0813e9beaa4cb78eae09ca4d759ddc404fbd1c5d52",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-branch-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "a8f7d30d17020ed63bde468dcf64424b133b78808f1c0bc54889cf4f3af42050",
+      "probes": "0f71b61ab7799486ee84c9f5c5e8836ae5adaf6ddf4a6d9641458feb08241bc1",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-branch-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "647bc8baa45350ea78eedd604996a1e89de2af460f26f2c94abf0ef89de2ce25",
+      "probes": "98fca0b683a44c54c248255179b093f1260d77caa4d3cc8810320bccb9a0df8b",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-branch-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "e3278406890ddc9f58c5a2c88ec002fc090b023b828a25c5b9febf7a0af33371",
+      "probes": "86357554cd68955f370b6cc8340b596cbb0b8068321b59b8de9be4af74dec6c7",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "cache-branch-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "bb73a5df3ed3bdcc7fda9b2f87581d0d16a7f1974e12b7ba23019bbeb6306df6",
+      "probes": "5f1f29d0ceb4ab1d2aedd790a1a5758868dbe892d0c0d6b86643c859226e76ca",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "cache-constant-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "ff4b2ea2a90865feb0ff56ccdb0cab450db64bfafb237c1418c09f20f42a5438",
+      "probes": "ab186afa5d2c00c42f8c91aa8ee432e9088265d78ad31f102db0c70662b52854",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-constant-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "770dd133b2b94f8ab071e9aff69825279c341cc630fe82b2fcf8e185f6e4c770",
+      "probes": "ea6867951d5577ac28695b6f7086f5c41fdc86c8aae7a062d2f5acd1695ca039",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-constant-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "ce44bf670a31b3fccfcde93da7319f20b978b55a86be9dee987a2cc6ca200b86",
+      "probes": "b19cc861cc3bf94a5e2c61b6a2dc3482463f0572000c90a83d7a918cf450ef5c",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "cache-constant-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": true,
+        "l1": true,
+        "l2": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      },
+      "model": "3ba7160bf46d890bed9bfc4633f5eafb3a42f6fa3b87da65f4f099b83174a645",
+      "probes": "b21ea1b631630b9fc0a0791c2d4c5f933417a5a1742fc43f2eaf8054e09d0c61",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": true,
+        "yes": true
+      }
+    },
+    "cache-idle-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "61da841479154480e9569d467d6395a38e62c6bbd6ef2abdc830f64183e37539",
+      "probes": "4074d908393653d5098a52ec34090f7c7048d4448816725adadd6e7341862fe6",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-idle-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "e998c37b2973403be7bc70e3c20541a5b16ad4dbdaf9ed10e83e00bea3f07597",
+      "probes": "2588ecea4b4e971cdddb5ff6f42aa0dcd2977344560d5e7220f1009744230e22",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-idle-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "01c635f641d4043d801e7d8b0529464f1379e2ced97c47c1416fc1365187e1ac",
+      "probes": "5f7d2109b81566047b2b544edfe2922558d885b9d080f0726e900ba8dfb1c98c",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-idle-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "80c1bc84cc20edf1ffbc8ba4085d88ac60996af7fbdaf788c52ebfe61dd1aa3a",
+      "probes": "9647839b1952a5761ca00466a560d1ca546c3133e7ba8b1cf4411b0d33c1a97c",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-opaque-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": null,
+        "placed": true,
+        "possible": false,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      },
+      "model": "f7ea8d75ad617dcda34eeb7c98658126d21a415e6a37cbc01ea70349a526c264",
+      "probes": "6f93c81f7749cd770c7fd938f7327585cfcf97ad84c5575ed621f1a52b4f1b4f",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      }
+    },
+    "cache-opaque-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": null,
+        "placed": true,
+        "possible": false,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      },
+      "model": "b0d4197011ab77083274be79ff58abdf45324beadd46321eac4982a5c4df7d6b",
+      "probes": "3a378b1c6bffcd855ac47411fec9362dc4ed3aadd434904163144bcbf9a8f1a9",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "placed": true,
+        "possible": false
+      }
+    },
+    "cache-opaque-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": null,
+        "placed": true,
+        "possible": true,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      },
+      "model": "73e8d3f24cacc9e6cf3017ed378a7b67cf105ae199c380a20f582e156b00fa57",
+      "probes": "51c9383b4c0676f8629708bc9014de68c826e4a3de107969120e633606c6d62c",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      }
+    },
+    "cache-opaque-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": null,
+        "placed": true,
+        "possible": true,
+        "record": null
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      },
+      "model": "a77c9fb77ffe1a2a757ebd79e42e80529dcdf031d2796f68533f73bbd4032b84",
+      "probes": "aeb2574dfb5d61e686f003e7729db14010b194ea7e7c763b791d44ca93173849",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "placed": true,
+        "possible": true
+      }
+    },
+    "cache-read-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "8ead11e4a56977264f97e267684518e8b33bc022079eeffeca144eec3000ea22",
+      "probes": "4ec524470b34d54f14775cfd2f166c4e9b13aa4d893caace94d1edd1921385c6",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-read-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      },
+      "model": "f36abafd6d75f161f955c9b7127f32d450233b5997d2407b18a9b3b99c2a69a3",
+      "probes": "92ec433301a0c9975dbfdb4c7f26af7c051e92feb60efc36eb72bafdbe8b111b",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": true,
+        "placed": true,
+        "possible": false,
+        "yes": false
+      }
+    },
+    "cache-read-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "7f95840cef4c99dcf9d1d81ba1f356edfeb29c24cfd6f46a6e75363c91233f5e",
+      "probes": "c3903035be0d64a127e85c615b42ef447288022ba060cfc35346835483444e58",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "cache-read-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": true,
+        "placed": true,
+        "possible": true,
+        "record": false
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      },
+      "model": "85c32a4f747f883bd3f0530183a60ac30f438f7511adce06d8909d28e4d22f2e",
+      "probes": "5b4fef2ed3b539cc8869707143b4dd5c4411a50c5b8459a8d7fe9780401d63b1",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": true,
+        "placed": true,
+        "possible": true,
+        "yes": false
+      }
+    },
+    "cache-replace-read-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "391238bcee97e5622d6654e1a5d5172e77a691cb0da482a945838bc9a426fdaf",
+      "probes": "bec3953a4d6799b5e24715b63ed70fc759ad839e86cba1a4417d198cfff53234",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-replace-read-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": false,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": false,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "d8d5c67c72d9f65a8730c970c47c498d7db36569d08da98582c3b3ed7b17e9e6",
+      "probes": "3a36c7fa4a8006d1b1f5a4e14dd8302ed691f6d43ba8db33716449a3dab531d1",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-replace-write-amber": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "291fe4b0348f1bc2cd16f63443810e1996494ccc5770379fa9abfa53b30d1e6e",
+      "probes": "14582ccb0a95d219e331800df5908e5e03e444b79d1b93c7230715343b2afa23",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    },
+    "cache-replace-write-blue": {
+      "assessed": {
+        "completed": true,
+        "l1": true,
+        "l2": false,
+        "placed": true,
+        "possible": false,
+        "record": true
+      },
+      "bdd": {
+        "completed": true,
+        "disagree": false,
+        "joint": false,
+        "l1": true,
+        "l2": false,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      },
+      "model": "d5977da392f601810d8caeb79a73e874dbd63d7d1809573b58b8add7d07517ef",
+      "probes": "15b374ff11feba0f0968b948adc09f8b8781e7c3d3f1db892f1c395fdec72f2a",
+      "sat": {
+        "completed": true,
+        "disagree": false,
+        "l1": true,
+        "no": false,
+        "placed": true,
+        "possible": false,
+        "yes": true
+      }
+    }
+  },
+  "pairs": {
+    "artifact-branch-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-branch-write": {
+      "actual": true,
+      "expected": true,
+      "status": "match"
+    },
+    "artifact-constant-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-constant-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-idle-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-idle-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-opaque-read": {
+      "actual": null,
+      "expected": null,
+      "status": "unexpressed"
+    },
+    "artifact-opaque-write": {
+      "actual": null,
+      "expected": null,
+      "status": "unexpressed"
+    },
+    "artifact-read-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-read-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-replace-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "artifact-replace-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-branch-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-branch-write": {
+      "actual": true,
+      "expected": true,
+      "status": "match"
+    },
+    "cache-constant-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-constant-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-idle-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-idle-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-opaque-read": {
+      "actual": null,
+      "expected": null,
+      "status": "unexpressed"
+    },
+    "cache-opaque-write": {
+      "actual": null,
+      "expected": null,
+      "status": "unexpressed"
+    },
+    "cache-read-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-read-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-replace-read": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    },
+    "cache-replace-write": {
+      "actual": false,
+      "expected": false,
+      "status": "match"
+    }
+  },
+  "protocol": {
+    "baseline.json": "d4696e84c271407a9105563ddecd285652298794fefe0667a6a4551d54166324",
+    "levels.py": "239d1e2cacac812e7f1c85fcb412d2a27d698758b5b76f999ec866f7e3227cf0",
+    "plan.md": "a0d650d2a918390c9a4335722b01b4660982b4b951a71f6eb2406b5317f83f75"
+  },
+  "summary": {
+    "inputs": 48,
+    "match": 48,
+    "mismatch": 0,
+    "pairs": 24,
+    "pairs_match": 20,
+    "pairs_mismatch": 0,
+    "pairs_unexpressed": 4,
+    "pairs_unknown": 0,
+    "solver_answers": 392,
+    "unknown": 0
+  }
+}

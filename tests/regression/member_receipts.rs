@@ -234,3 +234,68 @@ fn lineage_does_not_require_a_trust_difference() {
         [true, false, false]
     );
 }
+
+#[test]
+fn shared_save_condition_matches_both_epoch_and_member_updates() {
+    let f = Fixture::new();
+    let p = f.put(
+        "cache.yml",
+        r#"on: push
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo item > pkg/a
+      - uses: actions/cache/save@v4
+        with:
+          key: known
+          path: pkg
+      - uses: actions/cache/save@v4
+        with:
+          key: known
+          path: pkg
+      - uses: actions/cache/restore@v4
+        with:
+          key: known
+          path: pkg
+      - run: cat pkg/a
+"#,
+    );
+    let input = parser::parse_workflows(&[p]).unwrap();
+    let mut settings = fixed("push");
+    settings.runs.truncate(1);
+    let base = compiler::compile(input.clone(), settings.clone()).unwrap();
+    let optimized = compiler::compile(
+        input,
+        Restrictions {
+            share_cache_save_guards: true,
+            ..settings
+        },
+    )
+    .unwrap();
+    let mut restored = String::new();
+    let mut defs = Vec::new();
+    for line in optimized.smv.lines() {
+        if line.starts_with("  cache_save_guard_") {
+            let (name, body) = line
+                .trim()
+                .trim_end_matches(';')
+                .split_once(" := ")
+                .unwrap();
+            defs.push((name, body));
+        } else {
+            restored.push_str(line);
+            restored.push('\n');
+        }
+    }
+    assert_eq!(defs.len(), 2);
+    defs.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
+    for (name, expr) in defs {
+        restored = restored.replace(name, expr);
+    }
+    if !base.smv.contains("\nDEFINE\n") {
+        restored = restored.replace("\nDEFINE\n", "\n");
+    }
+    assert_eq!(base.smv, restored);
+    assert_eq!(observe(&optimized, &f, &["transfer"]), [true]);
+}

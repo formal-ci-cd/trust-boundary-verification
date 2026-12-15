@@ -9,6 +9,7 @@ mod lineage;
 pub use lineage::Lineage;
 mod metadata;
 pub use metadata::CheckoutInput;
+mod priority;
 mod programs;
 mod saturation;
 mod snapshots;
@@ -570,6 +571,7 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    restrictions.share_cache_guards |= restrictions.compact_cache_priority;
     if restrictions.trace_lineage.is_some() {
         restrictions.trace_uses = true;
         restrictions.trace_member_receipts = true;
@@ -3279,7 +3281,14 @@ impl Compiler {
             let bound = self.cache_save_count();
             requirements.push(format!("cache_clock < {bound}"));
         }
-        let effect = and(requirements);
+        let mut effect = and(requirements);
+        // 保存ごとの衝突条件を全epoch分コピーしない．候補の順位付けとは独立．
+        if obj.cache && self.restrictions.share_cache_save_guards {
+            let symbol = format!("cache_save_guard_{}", self.ts.defines.len());
+            let previous = self.ts.defines.insert(symbol.clone(), effect);
+            debug_assert!(previous.is_none());
+            effect = symbol;
+        }
         if obj.cache {
             // 保存成功時だけepochを付け，後のprefix候補選択で新旧を比較できるようにする．
             // cache_clock + 1 をそのまま割り当てると，NuSMV 2.6.0のBMCが合成ガード下で
@@ -4393,28 +4402,47 @@ impl Compiler {
             }
         }
         let mut eligible = Vec::new();
-        for (obj, available, scope_rank, key_rank) in &candidates {
-            // 自分より優先される「現在存在する候補」が1つでもあれば，自分を選択肢から外す．
-            let better = or(candidates
+        if self.restrictions.compact_cache_priority {
+            let rows: Vec<_> = candidates
                 .iter()
-                .filter_map(|(other, g, other_scope, other_key)| {
-                    if other_scope < scope_rank
-                        || (other_scope == scope_rank && other_key < key_rank)
-                    {
-                        Some(g.clone())
-                    } else if other_scope == scope_rank
-                        && other_key == key_rank
-                        && other.id != obj.id
-                    {
-                        Some(and([
-                            g.clone(),
-                            format!("{}_epoch > {}_epoch", other.id, obj.id),
-                        ]))
-                    } else {
-                        None
-                    }
-                }));
-            eligible.push((obj.clone(), share(and([available.clone(), not(&better)]))));
+                .map(|(obj, available, scope, key)| priority::Candidate {
+                    id: &obj.id,
+                    available,
+                    rank: (*scope, *key),
+                })
+                .collect();
+            let guards = priority::winners(&rows, share);
+            eligible.extend(
+                candidates
+                    .into_iter()
+                    .zip(guards)
+                    .map(|((obj, ..), guard)| (obj, guard)),
+            );
+        } else {
+            for (obj, available, scope_rank, key_rank) in &candidates {
+                // 自分より優先される「現在存在する候補」が1つでもあれば，自分を選択肢から外す．
+                let better =
+                    or(candidates
+                        .iter()
+                        .filter_map(|(other, g, other_scope, other_key)| {
+                            if other_scope < scope_rank
+                                || (other_scope == scope_rank && other_key < key_rank)
+                            {
+                                Some(g.clone())
+                            } else if other_scope == scope_rank
+                                && other_key == key_rank
+                                && other.id != obj.id
+                            {
+                                Some(and([
+                                    g.clone(),
+                                    format!("{}_epoch > {}_epoch", other.id, obj.id),
+                                ]))
+                            } else {
+                                None
+                            }
+                        }));
+                eligible.push((obj.clone(), share(and([available.clone(), not(&better)]))));
+            }
         }
         // 優先順位を満たす候補が1つ以上あるかを計算し，hit/missとselector制約で共有する．
         let hit = or(eligible.iter().map(|(_, g)| g.clone()));

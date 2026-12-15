@@ -413,6 +413,12 @@ pub struct Restrictions {
     /// 反復するCacheの選択条件をDEFINEで共有する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub share_cache_guards: bool,
+    /// Cacheの優先順位をグループ化し，最大epochの式を共有する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub compact_cache_priority: bool,
+    /// 同じ保存の条件をepochやmemberごとに展開しない．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub share_cache_save_guards: bool,
     #[serde(default)]
     pub files: Vec<FileRestriction>,
     #[serde(default)]

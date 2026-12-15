@@ -24,6 +24,8 @@ mod cache_path_sets_cases;
 mod codex_inventory_probes;
 #[path = "regression/composite.rs"]
 mod composite;
+#[path = "regression/member_receipts.rs"]
+mod member_receipts;
 #[path = "regression/observation_cases.rs"]
 mod observation_cases;
 // レビュー由来の独立7検査（R1R-1・R1R-2 の再現対照を含む）。書式はレビュー原本のままなので fmt 対象外。

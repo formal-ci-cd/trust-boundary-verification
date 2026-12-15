@@ -86,3 +86,11 @@ tar -xOf docs/archive/2026-12-03-documents.tar.gz docs/boundary-pattern-inventor
 1行目は旧資料の一覧，2行目は公式操作の最小YAML集を表示します．展開や上書きはしません．
 他の原本は2行目の末尾を[原本一覧](archive/manifest.json)のpathへ置き換えます．
 旧資料のコマンドは当時の配置です．現在の実行手順はこのページを使います．
+
+## 名前のある保存メンバーの受信を観測する
+
+`compile` に `--trace-member-receipts` を指定すると，復元したファイルを後のShellが読まない場合も，モデル内にある具体メンバーの受渡しを調べられます．scenarioの `trace_member_receipts: true` でも有効になります．既定では出力しません．
+
+`.smv.map.json` の `member_receipts` は受信Job・Step，保存物，メンバー名，配置先ごとの**候補**です．`received` の指す履歴は復元効果とそのメンバーの存在が同じ遷移で成立したとき，`untrusted` はさらに当該メンバーに未信頼の由来があったときに真になります．`--trace-write-scope contents` も指定すると，`scoped_write.contents` に未信頼の受信と受信側の実効contents書込み権限を同時に要求する式名が入ります．名前のない領域やlookup-onlyは含めません．候補がないときはフィールドを省略します．
+
+この履歴は取得した事実だけを保持し，後から値が上書きされても消えません．読取り時の由来の証明に単独で使わないでください．[合成例での検査条件](../experiments/provenance/plan.md)では，供給元と取得地点を一つに絞り，読取り地点まで同じ経路をたどります．

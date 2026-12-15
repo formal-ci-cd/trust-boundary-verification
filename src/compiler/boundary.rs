@@ -234,3 +234,70 @@ impl Compiler {
         }
     }
 }
+
+impl Compiler {
+    /// 受信側のShellが参照しないメンバーも観測する．self.fileを呼ぶと
+    /// 未知処理が扱うファイル集合まで変わるため，作業領域とは独立した履歴にする．
+    /// これは復元時の観測である．後で上書きされたファイルの現在の由来とは区別する．
+    pub(super) fn observe_member_receipts(
+        &mut self,
+        job: usize,
+        layout: &str,
+        object: &SharedObject,
+        effect: &str,
+    ) {
+        use crate::{artifact_path, smv::and};
+        let step = self.evaluating_step.expect("復元処理はstep内で実行する");
+        let source = &self.input.jobs[job].steps[step].source;
+        for member in self.members.iter().filter(|m| m.object == object.id) {
+            // 領域全体の非空性は個別のファイル名の証拠にならない．
+            if member.relative_path.is_empty() {
+                continue;
+            }
+            let destination = artifact_path::join(layout, &member.relative_path);
+            if object.cache
+                && object.patterns.len() > 1
+                && !artifact_path::cache_selects(&object.patterns, &destination).unwrap_or(true)
+            {
+                continue;
+            }
+            let key = super::ReceiptKey {
+                job,
+                step,
+                object: object.id.clone(),
+                relative_path: member.relative_path.clone(),
+                destination,
+            };
+            let event = and([effect.to_owned(), member.presence.clone()]);
+            let affected = and([event.clone(), member.origin.clone()]);
+            if let Some(receipt) = self.member_receipts.get(&key) {
+                self.ts.latch(&receipt.received, event);
+                self.ts.latch(&receipt.untrusted, affected);
+                continue;
+            }
+            let received = format!("member_receipt_{}", self.member_receipts.len());
+            let untrusted = format!("{received}_untrusted");
+            self.ts.boolean(&received, false, source);
+            self.ts.boolean(&untrusted, false, source);
+            self.ts.latch(&received, event);
+            self.ts.latch(&untrusted, affected);
+            let mut scoped_write = std::collections::BTreeMap::new();
+            for scope in &self.restrictions.trace_write_scopes {
+                let symbol = format!("{received}_write_{}", scope.replace('-', "_"));
+                // 権限式が参照するイベント・fork・トークン方針は実行中に固定．
+                let predicate = and([untrusted.clone(), self.privilege(job, scope)]);
+                self.ts.defines.insert(symbol.clone(), predicate);
+                scoped_write.insert(scope.clone(), symbol);
+            }
+            self.member_receipts.insert(
+                key.clone(),
+                super::MemberReceipt {
+                    key,
+                    received,
+                    untrusted,
+                    scoped_write,
+                },
+            );
+        }
+    }
+}

@@ -92,12 +92,34 @@ def compile_model(d, binary):
     inputs = sorted(p.name for p in d.glob('*.yml'))
     cmd = [binary, 'compile', *inputs, '--scenario', 'scenario.json', '--trace-uses',
            '--trace-write-scope', 'contents', '--output', 'model.smv']
-    rc = subprocess.run(cmd, cwd=d, capture_output=True)
+    original = json.loads((HERE/'baseline.json').read_text())['inputs_sha256'][d.name]
+    if set(inputs) != {f for f in original if f.endswith('.yml')}:
+        raise ValueError('input set changed')
+    for filename, digest in original.items():
+        if filename != 'model.smv' and sha(d / filename) != digest:
+            raise ValueError('input drift')
+    old = subprocess.run([*cmd[:-1], 'plain.smv'], cwd=d, capture_output=True)
+    if old.returncode or sha(d/'plain.smv') != original['model.smv']:
+        raise ValueError('baseline model changed')
+    rc = subprocess.run([*cmd, '--trace-member-receipts'], cwd=d, capture_output=True)
     (d / 'compile.out').write_bytes(rc.stdout)
     (d / 'compile.err').write_bytes(rc.stderr)
     if rc.returncode:
         raise ValueError('compiler rejected input')
+    original_model = (d/'plain.smv').read_text()
+    model = (d/'model.smv').read_text()
+    if project(model) != original_model:
+        raise ValueError('observer changed existing model')
     return json.loads((d / 'model.smv.map.json').read_text())
+
+
+def project(text):
+    # Delete only observer declarations/definitions and their own init/next
+    # blocks. A reference from another equation remains and fails comparison.
+    text = re.sub(r'^  next\(member_receipt_\d+(?:_untrusted)?\) := case\n(?:    [^\n]*\n)+  esac;\n',
+                  '', text, flags=re.M)
+    return re.sub(r'^  (?:init\(member_receipt_\d+(?:_untrusted)?\)|member_receipt_\d+\w*) :[^\n]*\n',
+                  '', text, flags=re.M)
 
 
 def queries(m, medium, mode):
@@ -110,13 +132,19 @@ def queries(m, medium, mode):
     file = f'file_j{j}_' + atom(target)
     record = f'file_j{j}_' + atom('/workspace/record.txt')
     success = [f'outcome_j{j}_s{i} = ' + atom('success') for i in range(3)]
-    placed = ' & '.join([f'pc_j{j} = s1', success[0], 'untrusted_transfer',
-                         file, file + '_shared', file + '_untrusted'])
+    obj = 'object_0' if a else 'object_1'
+    receipt, = [r for r in m['member_receipts'] if r['job'] == j and r['step'] == 0
+                and r['object'] == obj and r['destination'] == target]
+    prefix = f'pc_j{j} = s1 & ' + success[0]
+    placed = ' & '.join([prefix, receipt['received'], receipt['untrusted']])
     done = ' & '.join([f'pc_j{j} = done', f'!cancelled_j{j}', *success])
     # This fixture has one supply and only one restore site. These observations
     # are intentionally not a generic classifier for arbitrary workflows.
-    q = dict(placed=placed, l1=placed + ' & privileged_untrusted_download',
+    q = dict(placed=placed, l1=placed + ' & ' + receipt['scoped_write']['contents'],
              completed=done, possible=done + ' & possible_privileged_untrusted_use')
+    if file in m['variables']:
+        prior = f'untrusted_transfer & {file} & {file}_shared & {file}_untrusted'
+        q['disagree'] = f"{prefix} & !(({prior}) <-> {receipt['untrusted']})"
     if mode == 'opaque':
         return q
     if record not in m['variables']:
@@ -156,7 +184,7 @@ def execute(d, q, solver):
             left, right = expr
             definitions.extend([f'  start_{k} := {left};', f'  goal_{k} := {right};'])
             predicate = f'(start_{k} & EF goal_{k})'
-        cmds += ['echo LEFT_' + k, f'check_ctlspec -p "EF {predicate}"', 'echo RIGHT_' + k]
+        cmds += ['echo LEFT_' + k, f'check_ctlspec -p "AG !{predicate}"', 'echo RIGHT_' + k]
     cmds += ['echo COMPLETE', 'quit', '']
     (d / 'probes.smv').write_text(src + '\nDEFINE\n' + '\n'.join(definitions) + '\n')
     (d / 'request.txt').write_text('\n'.join(cmds))
@@ -176,7 +204,7 @@ def execute(d, q, solver):
 
 def decode(stdout, stderr, q):
     text = "\n".join(line.rstrip() for line in stdout.replace("NuSMV > ", "").splitlines())
-    if re.search(r'error|undefined identifier|aborting|not well typed|cannot assign',
+    if re.search(r'error|\bundefined\b|aborting|not well typed|cannot assign',
                  text + '\n' + stderr, re.I):
         raise ValueError('solver diagnostic')
     marks = ['FSM', 'SEED', 'PICKED']
@@ -193,19 +221,23 @@ def decode(stdout, stderr, q):
     result = {}
     for k, expr in q.items():
         block = text.split('LEFT_' + k + '\n')[1].split('RIGHT_' + k + '\n')[0]
-        formula = f'EF (start_{k} & EF goal_{k})' if isinstance(expr, tuple) else 'EF probe_' + k
+        formula = f'AG !(start_{k} & EF goal_{k})' if isinstance(expr, tuple) else 'AG !probe_' + k
         answers = re.findall(r'^-- specification (.*?)  *is (true|false) *$', block, re.M)
         if len(answers) != 1 or answers[0][0].strip() != formula:
             raise ValueError('answer identity ' + k + ': ' + str(answers)[:100])
-        result[k] = answers[0][1] == 'true'
+        result[k] = answers[0][1] == 'false'
     return result
 
 
 def classify(answers):
+    if answers.get('disagree'):
+        raise ValueError('receipt disagrees with file state')
     if not answers['placed'] or not answers['completed']:
         raise ValueError('missing positive control')
     observed = {k: answers.get(k) for k in ('placed', 'completed', 'l1', 'l2', 'possible')}
     observed['record'] = None
+    if answers.get('l2') and not (answers['l1'] and answers['possible']):
+        raise ValueError('missing prerequisite for a read')
     if 'yes' in answers:
         if answers['yes'] == answers['no']:
             raise ValueError('missing or ambiguous effect')
@@ -225,7 +257,7 @@ def pair(a, b):
 def evaluate(binary, solver, out):
     out.mkdir()
     cases, pairs = {}, {}
-    digest = {str(p.relative_to(HERE)): sha(p) for p in [HERE/'plan.md', HERE/'levels.py']}
+    digest = {p: sha(HERE/p) for p in ('plan.md', 'levels.py', 'baseline.json')}
     for medium, mode, right in product(MEDIA, REFERENCE, RIGHTS):
         key = '-'.join((medium, mode, right))
         valid = []
@@ -274,7 +306,8 @@ def evaluate(binary, solver, out):
     save(out/'results.json', dict(summary=summary, cases=cases, pairs=pairs, protocol=digest,
                                    binaries={'NuSMV': sha(Path(solver)), 'compiler': sha(binary)}))
     print(summary)
-    return summary['match'] == 48 and summary['pairs_match'] == 20 and summary['pairs_unexpressed'] == 4
+    return (summary['match'] == 48 and summary['pairs_match'] == 20
+            and summary['pairs_unexpressed'] == 4 and summary['solver_answers'] == 392)
 
 
 if __name__ == '__main__':

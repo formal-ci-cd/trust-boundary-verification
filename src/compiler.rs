@@ -290,6 +290,25 @@ pub struct MemberSnapshot {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub contents: Vec<String>,
 }
+/// 同じ取得箇所で，同じ保存メンバーを同じ配置先へ復元する分岐は合流させる．
+#[derive(Debug, Clone, Ord, PartialOrd, Eq, PartialEq, Serialize)]
+pub struct ReceiptKey {
+    pub job: usize,
+    pub step: usize,
+    pub object: String,
+    pub relative_path: String,
+    pub destination: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MemberReceipt {
+    #[serde(flatten)]
+    pub key: ReceiptKey,
+    pub received: String,
+    pub untrusted: String,
+    pub scoped_write: BTreeMap<String, String>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct UseSite {
     pub symbol: String,
@@ -351,6 +370,8 @@ pub struct Manifest {
     pub setup_cache_bindings: Vec<crate::setup_cache::Binding>,
     pub members: Vec<MemberSnapshot>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub member_receipts: Vec<MemberReceipt>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub use_sites: Vec<UseSite>,
     pub schema_version: u32,
     pub analysis_mode: String,
@@ -393,6 +414,7 @@ struct Compiler {
     conditions: Vec<ExternalCondition>,
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
+    member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     use_sites: Vec<UseSite>,
     artifact_writes: BTreeMap<String, BTreeMap<usize, String>>,
     // ファイル名と更新順ごとに，Shell内で実際に変更命令へ到達する条件を記録する．
@@ -639,6 +661,7 @@ fn compile_internal(
         objects: vec![],
         members: vec![],
         use_sites: vec![],
+        member_receipts: BTreeMap::new(),
         artifact_writes: BTreeMap::new(),
         shell_writes: BTreeMap::new(),
         files: BTreeMap::new(),
@@ -741,6 +764,7 @@ fn compile_internal(
         external_conditions: c.conditions,
         objects: c.objects,
         members:c.members,
+        member_receipts:c.member_receipts.into_values().collect(),
         use_sites:c.use_sites,
         variables: c.ts.variables,
         properties: c.ts.properties,
@@ -3334,6 +3358,9 @@ impl Compiler {
         // 展開するので（dist L94241・L94078-94081）、archive に入らない workspace file を
         // 復元の副作用で消してはならない。単一 path 指定では下の規則は常に通過し、挙動は不変。
         let cache_multi = obj.cache && obj.patterns.len() > 1;
+        if self.restrictions.trace_member_receipts {
+            self.observe_member_receipts(j, layout, obj, &effect);
+        }
         // 復元領域に属する追跡fileごとに，member存在とobject由来を同じguardで更新する．
         for (p, n) in self.files_under(j, layout) {
             if !region && p == layout {

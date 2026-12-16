@@ -57,7 +57,7 @@ def pack(d, files):
     with tarfile.open(d / "input.tar.gz", "x:gz") as out:
         for f in [*files, pin]:
             out.add(f, arcname=f.name)
-    print(d, len(files) - 2, sha(pin))
+    print(d, len((d / "order").read_text().splitlines()), sha(pin))
 
 
 def main(v5, d, mode):

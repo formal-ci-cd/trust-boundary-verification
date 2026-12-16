@@ -25,7 +25,9 @@ rc=0
 left=$(($END - $(date +%s)))
 test "$left" -gt 0 || left=1
 test "$left" -le "$LIMIT" || left=$LIMIT
-timeout -k 3 "$left" stdbuf -oL -eL /opt/nusmv/bin/NuSMV -int < /input/commands > solver.log 2>&1 &
+request=/input/commands
+if test -f "/input/$id.in"; then request="/input/$id.in"; fi
+timeout -k 3 "$left" stdbuf -oL -eL /opt/nusmv/bin/NuSMV -int < "$request" > solver.log 2>&1 &
 target=$!
 (
  while kill -0 "$target" 2>/dev/null; do

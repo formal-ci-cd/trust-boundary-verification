@@ -1,0 +1,190 @@
+{
+  "cost": {
+    "bdd-1-elapsed_ms": {
+      "max": 309.37,
+      "median": 192.265,
+      "min": 121.67,
+      "n": 24,
+      "p95": 281.78
+    },
+    "bdd-1-rss_bytes": {
+      "max": 51183616,
+      "median": 43737088.0,
+      "min": 34897920,
+      "n": 24,
+      "p95": 50954240
+    },
+    "bdd-2-elapsed_ms": {
+      "max": 1620.75,
+      "median": 807.225,
+      "min": 196.35,
+      "n": 72,
+      "p95": 1381.23
+    },
+    "bdd-2-rss_bytes": {
+      "max": 79429632,
+      "median": 68968448.0,
+      "min": 53788672,
+      "n": 72,
+      "p95": 78020608
+    },
+    "bdd-3-elapsed_ms": {
+      "max": 4519.72,
+      "median": 2276.4750000000004,
+      "min": 542.59,
+      "n": 192,
+      "p95": 3867.56
+    },
+    "bdd-3-rss_bytes": {
+      "max": 109887488,
+      "median": 83730432.0,
+      "min": 68812800,
+      "n": 192,
+      "p95": 101482496
+    },
+    "sat-1-elapsed_ms": {
+      "max": 882.7,
+      "median": 508.07,
+      "min": 272.19,
+      "n": 24,
+      "p95": 851.57
+    },
+    "sat-1-rss_bytes": {
+      "max": 54280192,
+      "median": 45096960.0,
+      "min": 36651008,
+      "n": 24,
+      "p95": 53952512
+    },
+    "sat-2-elapsed_ms": {
+      "max": 5596.71,
+      "median": 2252.83,
+      "min": 1334.59,
+      "n": 72,
+      "p95": 4454.56
+    },
+    "sat-2-rss_bytes": {
+      "max": 113541120,
+      "median": 77922304.0,
+      "min": 57360384,
+      "n": 72,
+      "p95": 106479616
+    },
+    "sat-3-elapsed_ms": {
+      "max": 55507.79,
+      "median": 15442.220000000001,
+      "min": 6366.77,
+      "n": 192,
+      "p95": 42995.67
+    },
+    "sat-3-rss_bytes": {
+      "max": 379748352,
+      "median": 186228736.0,
+      "min": 127729664,
+      "n": 192,
+      "p95": 278904832
+    }
+  },
+  "design": "dc9334e9d6954e85d19e037c18ae7d945cae5cabe9fb4a97b7aa99dea3071542",
+  "initial": {
+    "changed": 72,
+    "complete": 216,
+    "granted": 108,
+    "linked": 144,
+    "match": 216,
+    "outside": 0,
+    "same": 144,
+    "unlinked": 72,
+    "vacuous": 72,
+    "write_change": 36,
+    "write_link": 72
+  },
+  "pairs": 288,
+  "posthoc_prefix_runs": 288,
+  "side_queries": {
+    "lineage_bypass": 0,
+    "lineage_split": 0,
+    "rights_split": 0,
+    "unused": 72
+  },
+  "words": {
+    "A": {
+      "cross": 6,
+      "match": 12,
+      "single": 6
+    },
+    "AA": {
+      "cross": 12,
+      "match": 18,
+      "single": 6
+    },
+    "AAA": {
+      "cross": 18,
+      "match": 24,
+      "single": 6
+    },
+    "AAC": {
+      "cross": 18,
+      "match": 12,
+      "single": 6,
+      "vacuous": 12
+    },
+    "AC": {
+      "cross": 12,
+      "match": 12,
+      "single": 6,
+      "vacuous": 6
+    },
+    "ACA": {
+      "cross": 18,
+      "match": 18,
+      "single": 6,
+      "vacuous": 6
+    },
+    "ACC": {
+      "cross": 18,
+      "match": 12,
+      "single": 6,
+      "vacuous": 12
+    },
+    "C": {
+      "cross": 6,
+      "match": 12,
+      "single": 6
+    },
+    "CA": {
+      "cross": 12,
+      "match": 18,
+      "single": 6
+    },
+    "CAA": {
+      "cross": 18,
+      "match": 24,
+      "single": 6
+    },
+    "CAC": {
+      "cross": 18,
+      "match": 12,
+      "single": 6,
+      "vacuous": 12
+    },
+    "CC": {
+      "cross": 12,
+      "match": 12,
+      "single": 6,
+      "vacuous": 6
+    },
+    "CCA": {
+      "cross": 18,
+      "match": 18,
+      "single": 6,
+      "vacuous": 6
+    },
+    "CCC": {
+      "cross": 18,
+      "match": 12,
+      "single": 6,
+      "vacuous": 12
+    }
+  }
+}

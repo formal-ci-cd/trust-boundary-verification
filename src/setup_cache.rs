@@ -173,6 +173,7 @@ fn legacy_contract(entry: &Value) -> Value {
 
 /// reference に対する契約．新規 catalog を先に見，無ければ v3-v6 を上の形へ写して使う．
 fn contract(reference: &str) -> Option<Value> {
+    let reference = crate::parser::contract_ref(reference);
     let catalog = catalog();
     if let Some(entry) = catalog["references"].get(reference) {
         return Some(entry.clone());

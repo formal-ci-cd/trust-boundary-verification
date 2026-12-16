@@ -133,12 +133,97 @@ fn permissions(value: &Value) -> Result<Option<BTreeMap<String, String>>, String
     }
 }
 
+/// 公式Actionの本体ソースと入出力を照合済みの参照だけを同じ規則に結び付ける．
+/// 名前，subaction，版のいずれも部分一致や範囲指定では照合しない．
+pub(crate) fn contract_ref(reference: &str) -> &str {
+    static ALIASES: std::sync::LazyLock<BTreeMap<String, String>> =
+        std::sync::LazyLock::new(|| {
+            #[derive(serde::Deserialize)]
+            struct Entry {
+                add_revision: bool,
+                reference: String,
+                revision: String,
+                basis: String,
+            }
+            let rows: Vec<Entry> =
+                serde_json::from_str(include_str!("../assets/official-compatibility.json"))
+                    .unwrap();
+            let mut aliases = BTreeMap::new();
+            for row in rows {
+                let (name, _) = row.reference.split_once('@').unwrap();
+                assert_eq!(Some(name), row.basis.split_once('@').map(|(n, _)| n));
+                // 既存のSHA契約を上書きしない．
+                if row.add_revision {
+                    aliases.insert(format!("{name}@{}", row.revision), row.basis.clone());
+                }
+                aliases.insert(row.reference, row.basis);
+            }
+            aliases
+        });
+    ALIASES.get(reference).map_or(reference, String::as_str)
+}
+
+/// YAMLの既知contextだけをモデル上のルートへ置換．未束縛の式は後段で拒否する．
+fn root_pattern() -> &'static regex::Regex {
+    static ROOT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i-u)\$\{\{[ \t]*(runner\.temp|github\.workspace)[ \t]*\}\}").unwrap()
+    });
+    &ROOT
+}
+
+pub(crate) fn path_context(path: &str) -> std::borrow::Cow<'_, str> {
+    root_pattern().replace_all(official_trim(path), |m: &regex::Captures<'_>| {
+        if m[1].eq_ignore_ascii_case("runner.temp") {
+            "/tmp/runner"
+        } else {
+            "/workspace"
+        }
+    })
+}
+
+// Cache versionはfilesystem正規化前の入力を区別する．既知contextの式内の
+// 空白や大文字小文字だけは同じ値に評価されるので，標準表記にそろえる．
+fn cache_context(entry: String) -> String {
+    root_pattern()
+        .replace_all(&entry, |m: &regex::Captures<'_>| {
+            if m[1].eq_ignore_ascii_case("runner.temp") {
+                "${{ runner.temp }}"
+            } else {
+                "${{ github.workspace }}"
+            }
+        })
+        .into_owned()
+}
+
+fn resolve_cache_entry(entry: &str) -> Option<String> {
+    if let Some(rest) = artifact_path::body(entry).strip_prefix("~/") {
+        let sign = if artifact_path::is_excluded(entry) {
+            "!"
+        } else {
+            ""
+        };
+        artifact_path::resolve(&format!("{sign}/runner-home/{rest}"))
+    } else {
+        artifact_path::resolve(entry)
+    }
+}
+
+/// 正規化済みの絶対パスに限定．/tmp 直下の名前が未確定の場合は全域とみなさない．
+pub(crate) fn tracked_path(s: &str) -> bool {
+    s == "/workspace"
+        || s.starts_with("/workspace/")
+        || s == "/runner-home"
+        || s.starts_with("/runner-home/")
+        || s.strip_prefix("/tmp/").is_some_and(|rest| {
+            let first = rest.split('/').next().unwrap_or_default();
+            !first.is_empty() && !first.contains(['*', '?', '[', ']'])
+        })
+}
+
 /// 相対workspaceと既知contextを正規化し，親directoryへの脱出・動的pathを拒否する．
 pub fn workspace_path(path: &str) -> Option<String> {
     // 実hostを調べず，既知contextだけをモデル内の固定rootへ変換する．
-    let s = official_trim(path)
-        .replace("${{ runner.temp }}", "/tmp/runner")
-        .replace("${{ github.workspace }}", "/workspace");
+    let s = path_context(path);
     // Shellの構文記号を静的file名として誤認せず，対応外のpathはNoneで診断へ渡す．
     if s.is_empty()
         || s.contains([
@@ -162,13 +247,7 @@ pub fn workspace_path(path: &str) -> Option<String> {
     } else {
         format!("/workspace/{}", parts.join("/"))
     };
-    if s == "/workspace"
-        || s.starts_with("/workspace/")
-        || s == "/tmp/runner"
-        || s.starts_with("/tmp/runner/")
-        || s == "/runner-home"
-        || s.starts_with("/runner-home/")
-    {
+    if tracked_path(&s) {
         Some(s.trim_end_matches('/').into())
     } else {
         None
@@ -478,9 +557,10 @@ fn operation(
     // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
     let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
         .expect("同梱catalogのJSONが不正です");
-    let supported = catalog["references"].get(&reference).is_some();
+    let contract = contract_ref(&reference);
+    let supported = catalog["references"].get(contract).is_some();
     let has_feature = |feature: &str| {
-        catalog["references"][&reference]["features"]
+        catalog["references"][contract]["features"]
             .as_array()
             .is_some_and(|features| features.iter().any(|item| item == feature))
     };
@@ -691,19 +771,16 @@ fn operation(
     // 解決できない指定は空列にして root 決定を失敗させ，診断だけを残す（推測で補わない）。
     let cache_entries = if name.starts_with("actions/cache") {
         artifact_path::cache_entries(&with["path"])
+            .into_iter()
+            .map(cache_context)
+            .collect()
     } else {
         Vec::new()
     };
     let cache_paths: Vec<String> = if name.starts_with("actions/cache") {
         cache_entries
             .iter()
-            .map(|entry| {
-                // `~/` は行ごとに runner home へ写像する（単一 path 指定時代の規則を各行へ適用する）。
-                match entry.strip_prefix("~/") {
-                    Some(rest) => artifact_path::resolve(&format!("/runner-home/{rest}")),
-                    None => artifact_path::resolve(entry),
-                }
-            })
+            .map(|entry| resolve_cache_entry(entry))
             .collect::<Option<Vec<String>>>()
             .unwrap_or_default()
     } else {
@@ -758,7 +835,7 @@ fn operation(
             let detail = if cache_entries.len() > 1 {
                 match cache_entries
                     .iter()
-                    .find(|entry| artifact_path::resolve(entry).is_none())
+                    .find(|entry| resolve_cache_entry(entry).is_none())
                 {
                     Some(entry) => Some(format!(
                         "解決できない指定 {entry}（動的 path・対応未確認の glob syntax・root 外）"

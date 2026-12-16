@@ -1,0 +1,139 @@
+[
+  {
+    "add_revision": false,
+    "reference": "actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "basis": "actions/cache/restore@v4",
+    "basis_revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+    "metadata_sha256": "bb552a94cec165255080b7e13fe3d2051c6c79e321e99435b5859dc7de5e9057",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": [
+      "@actions/cache",
+      "@actions/core",
+      "@actions/exec",
+      "@actions/io"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "basis": "actions/cache/save@v4",
+    "basis_revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+    "metadata_sha256": "5da400e1a7551cee617339fd1a5281483d71e6c56d86dd117fbd354f047308ec",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": [
+      "@actions/cache",
+      "@actions/core",
+      "@actions/exec",
+      "@actions/io"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb",
+    "revision": "9255dc7a253b0ccc959486e2bca901246202afeb",
+    "basis": "actions/cache@v5.0.4",
+    "basis_revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "metadata_sha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": [
+      "@actions/cache",
+      "@actions/core"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306",
+    "revision": "cdf6c1fa76f9f475f3d7449005a359c84ca0f306",
+    "basis": "actions/cache@v5.0.4",
+    "basis_revision": "668228422ae6a00e4ad889ee87cd7109ec5666a7",
+    "metadata_sha256": "c04edf35104c16c8944076df01561748bac9cd10941417e467a236e508e52dda",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": true,
+    "reference": "actions/cache@v4.2.0",
+    "revision": "1bd1e32a3bdc45362d1e726936510720a7c30a57",
+    "basis": "actions/cache@v4",
+    "basis_revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+    "metadata_sha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": [
+      "@actions/cache"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/cache@v4.2.3",
+    "revision": "5a3ec84eff668545956fd18022155c47e93e2684",
+    "basis": "actions/cache@v4",
+    "basis_revision": "0057852bfaa89a56745cba8c7296529d2fc39830",
+    "metadata_sha256": "5ba9b2391f2acf467bc0604a496001d79550de5af6b2b4e2a70a42599022aacc",
+    "ts_digest": "f21069febd35d45eda9d1d654db3977de34751065095b6758e09cebabfbcfb7f",
+    "dependency_changes": [
+      "@actions/cache"
+    ]
+  },
+  {
+    "add_revision": true,
+    "reference": "actions/download-artifact@v4.1.8",
+    "revision": "fa0a91b85d4f404e444e00e005971372dc801d16",
+    "basis": "actions/download-artifact@v4.1.7",
+    "basis_revision": "65a9edc5881444af0b9093a5e628f2fe47ea3b2e",
+    "metadata_sha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440",
+    "ts_digest": "77bec6b925dcd9ef0c5a6b872d43d4ed6d25ceab978ae53c7bbe60f651354176",
+    "dependency_changes": [
+      "@actions/artifact"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v7",
+    "revision": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+    "basis": "actions/download-artifact@v6",
+    "basis_revision": "018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+    "metadata_sha256": "834f2e0884ebc4b61150ecb61b3538786ee2f9e9910740a74463246268db3bd2",
+    "ts_digest": "9591b667f96242d44760963035f9fb8f4e32b05ae92c8ac59930c36135ff9e03",
+    "dependency_changes": [
+      "@actions/artifact",
+      "@actions/core",
+      "@actions/github"
+    ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/setup-node@v4.4.0",
+    "revision": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "basis": "actions/setup-node@v4",
+    "basis_revision": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "metadata_sha256": "8aee59063ebc272d850507febb30930de2684be1b1240cf5f3dff13179fcff0b",
+    "ts_digest": "b6ee660ecfca2a2b733ad1a2b950d60afe244f623c8b276b50f353e4af09d01e",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": true,
+    "reference": "actions/upload-artifact@v4.5.0",
+    "revision": "6f51ac03b9356f520e9adb1b1b7802705f340c2b",
+    "basis": "actions/upload-artifact@v4",
+    "basis_revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "metadata_sha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+    "ts_digest": "724e03b0be8303b21a0945f9300fd19458cfb94af6de439971f08c4bcd3b1f3b",
+    "dependency_changes": [
+      "@actions/artifact"
+    ]
+  },
+  {
+    "add_revision": true,
+    "reference": "actions/upload-artifact@v4.6.0",
+    "revision": "65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08",
+    "basis": "actions/upload-artifact@v4",
+    "basis_revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "metadata_sha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+    "ts_digest": "724e03b0be8303b21a0945f9300fd19458cfb94af6de439971f08c4bcd3b1f3b",
+    "dependency_changes": [
+      "@actions/artifact"
+    ]
+  }
+]

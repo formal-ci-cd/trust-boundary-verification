@@ -131,9 +131,7 @@ pub fn body(pattern: &str) -> &str {
 /// 推測で補わず診断へ渡す。末尾 `/` は「directory 限定」の意味を持つので落とさない
 /// （internal-pattern.js L42-46 は trailingSeparator を別 field に保存してから trim する）。
 pub fn pattern_path(path: &str) -> Option<String> {
-    let s = official_trim(path)
-        .replace("${{ runner.temp }}", "/tmp/runner")
-        .replace("${{ github.workspace }}", "/workspace");
+    let s = crate::parser::path_context(path);
     if s.is_empty()
         || s.contains('$')
         || s.contains('~')
@@ -158,13 +156,7 @@ pub fn pattern_path(path: &str) -> Option<String> {
     } else {
         format!("/workspace/{}", parts.join("/"))
     };
-    let allowed = normalized == "/workspace"
-        || normalized.starts_with("/workspace/")
-        || normalized == "/tmp/runner"
-        || normalized.starts_with("/tmp/runner/")
-        || normalized == "/runner-home"
-        || normalized.starts_with("/runner-home/");
-    if !allowed {
+    if !crate::parser::tracked_path(&normalized) {
         return None;
     }
     // 成分を詰め直したので directory 限定の印だけ戻す。`/` 単体は許可 root でないため届かない。

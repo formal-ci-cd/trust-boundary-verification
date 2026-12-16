@@ -326,3 +326,71 @@ fn relay_demand_changes_root_by_path_components() {
             .any(|m| m.object == start.id && m.relative_path == "sub/item.txt")
     );
 }
+
+#[test]
+fn a_restored_file_reuploaded_by_name_has_no_invented_child() {
+    let template = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p store
+          echo amber > store/item.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: store
+          key: source
+  pass:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: store
+          key: source
+      - uses: actions/upload-artifact@v4
+        with:
+          path: store/item.txt
+          name: piece
+  end:
+    needs: pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: target
+          name: piece
+      - run: cat target/item.txt
+"#;
+    for nested in [false, true] {
+        let text = if nested {
+            template.replace(
+                "mkdir -p store\n          echo amber > store/item.txt",
+                "mkdir -p store/item.txt\n          echo amber > store/item.txt/item.txt",
+            )
+        } else {
+            template.to_owned()
+        };
+        let f = Fixture::new();
+        let c = late_name_model(&f, &text, false);
+        let m = &c.manifest;
+        let object = m.objects.iter().find(|x| x.name == "piece").unwrap();
+        let child = format!(
+            "file_j{}_{}",
+            object.job.unwrap(),
+            atom("/workspace/store/item.txt/item.txt")
+        );
+        assert_eq!(m.variables.contains_key(&child), nested);
+        let flag = m
+            .member_receipts
+            .iter()
+            .find(|t| t.key.object == object.id && t.key.relative_path == "item.txt")
+            .unwrap();
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !{}", flag.received)
+        ));
+    }
+}

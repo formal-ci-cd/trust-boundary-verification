@@ -1,0 +1,135 @@
+{
+  "after": {
+    "extra_paths": {},
+    "summary": {
+      "extra_variables": 0,
+      "member_changes": 0,
+      "removed_variables": 0
+    }
+  },
+  "baseline": {
+    "binary": "02ea155b37c1a028a29a42fca3b8c4fb5a034196f0ece71dda987c6f781dc0da",
+    "confirm": {
+      "converted": 466,
+      "inputs": 500,
+      "load": 466,
+      "object": 46,
+      "rejected": 34,
+      "save": 135
+    },
+    "dev": {
+      "converted": 468,
+      "inputs": 500,
+      "load": 468,
+      "object": 46,
+      "rejected": 32,
+      "save": 111
+    },
+    "paired": {
+      "map_changes": 0,
+      "match": 216,
+      "model_changes": 0,
+      "one_side_changes": 0,
+      "vacuous": 72,
+      "verdict_changes": 0
+    },
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+  },
+  "batches": {
+    "layout": {
+      "changed": 0,
+      "n": 278,
+      "new": 0,
+      "removed": 0
+    },
+    "permissions": {
+      "bdd_identical": false,
+      "changed": 360,
+      "n": 6080,
+      "new": 0,
+      "removed": 0,
+      "sat_identical": false
+    },
+    "simple": {
+      "changed": 0,
+      "n": 537,
+      "new": 0,
+      "removed": 0
+    },
+    "two-files": {
+      "bdd_identical": true,
+      "changed": 0,
+      "n": 1040,
+      "new": 0,
+      "removed": 0,
+      "sat_identical": true
+    },
+    "unexpressed": {
+      "changed": 0,
+      "n": 14,
+      "new": 0,
+      "removed": 0
+    }
+  },
+  "before": {
+    "extra_paths": {
+      "/workspace/store/item.txt/item.txt": 138,
+      "/workspace/store/item.txt/item.txt/item.txt": 24
+    },
+    "summary": {
+      "extra_variables": 138,
+      "member_changes": 24,
+      "removed_variables": 0
+    }
+  },
+  "current140": {
+    "counts": {
+      "match": 126,
+      "unexpressed": 14
+    },
+    "incomplete": {
+      "different": 14
+    }
+  },
+  "current80": {
+    "origin": {
+      "match": 59,
+      "unexpressed": 21
+    },
+    "origin_among_expected_placements": {
+      "match": 39
+    },
+    "placement": {
+      "match": 80
+    }
+  },
+  "intermediate": {
+    "binary": "c729a5079ba36b71f7bfa1b1a64d400be1dff1f48ecb1306efb49da2a9b43410",
+    "confirm": {
+      "converted": 466,
+      "inputs": 500,
+      "load": 466,
+      "object": 46,
+      "rejected": 34,
+      "save": 135
+    },
+    "dev": {
+      "converted": 468,
+      "inputs": 500,
+      "load": 468,
+      "object": 46,
+      "rejected": 32,
+      "save": 111
+    },
+    "paired": {
+      "map_changes": 276,
+      "match": 216,
+      "model_changes": 138,
+      "one_side_changes": 276,
+      "vacuous": 72,
+      "verdict_changes": 0
+    },
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+  },
+  "member_identical": true
+}

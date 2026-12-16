@@ -1,0 +1,69 @@
+{
+  "confirm": {
+    "bindings": {
+      "cache": 456
+    },
+    "elapsed_ms": {
+      "max": 10955575,
+      "median": 10955575,
+      "min": 10955575,
+      "n": 1,
+      "p95": 10955575
+    },
+    "existence": {
+      "present": 1
+    },
+    "exit": {
+      "0": 1
+    },
+    "first": {
+      "cache": 1
+    },
+    "invariant": {
+      "proved": 1
+    },
+    "member": 1,
+    "object": 46,
+    "projection": {
+      "alpha": 1,
+      "byte": 134
+    },
+    "save": 135
+  },
+  "dev": {
+    "bindings": {
+      "artifact": 19,
+      "cache": 42
+    },
+    "elapsed_ms": {
+      "max": 125158,
+      "median": 5063,
+      "min": 2079,
+      "n": 5,
+      "p95": 125158
+    },
+    "existence": {
+      "present": 4,
+      "unknown": 1
+    },
+    "exit": {
+      "0": 5
+    },
+    "first": {
+      "artifact": 2,
+      "cache": 2
+    },
+    "invariant": {
+      "proved": 5
+    },
+    "member": 5,
+    "object": 46,
+    "projection": {
+      "alpha": 1,
+      "byte": 110
+    },
+    "save": 111
+  },
+  "logs": "f5a839323c0a591f5576e2b620464ac5fe965d2d44fa7766f578ba81c84e9b90",
+  "pin": "829b9eb362d20560d212fd447ebd662a8e74c430c063653f5761d53cf5c11b41"
+}

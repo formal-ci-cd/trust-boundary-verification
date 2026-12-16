@@ -215,6 +215,7 @@ impl Compiler {
         &self,
         regular: &BTreeSet<(usize, String)>,
         edges: &BTreeMap<String, BTreeSet<(usize, String)>>,
+        forwarded: &[BTreeSet<String>],
     ) -> BTreeSet<(usize, String)> {
         let indices: BTreeMap<_, _> = self
             .objects
@@ -227,7 +228,11 @@ impl Compiler {
             let from = indices[name.as_str()];
             for (to, layout) in targets {
                 let dst = &self.objects[*to];
-                if !regular.contains(&(dst.job.unwrap(), dst.path.clone())) {
+                // 既に復元した通常ファイルを単独で再保存するなら，検索ルートは
+                // ディレクトリではない．末端の basename をさらに連結しない．
+                if !forwarded[*to].contains(&dst.path)
+                    && !regular.contains(&(dst.job.unwrap(), dst.path.clone()))
+                {
                     incoming.entry(*to).or_default().insert((from, layout));
                 }
             }
@@ -281,6 +286,7 @@ impl Compiler {
                 let src = &self.objects[parent];
                 let Some(owner) = src.job else { continue };
                 if src.merge.is_some()
+                    || forwarded[parent].contains(&src.path)
                     || regular.contains(&(owner, src.path.clone()))
                     || !Self::selects_file(src, &artifact_path::join(&src.path, &earlier))
                 {
@@ -333,16 +339,35 @@ impl Compiler {
                 }
             }
         }
-        let mut added = vec![BTreeSet::new(); self.objects.len()];
         if edges.is_empty() {
-            return added;
+            return vec![BTreeSet::new(); self.objects.len()];
         }
-        for (owner, path) in self.relay_demands(regular, &edges) {
-            self.file(owner, &path);
-            // 先の復元側から要求された中継名も上流の保存元で照合する．
-            observed.insert((owner, path.clone()));
-            regular.insert((owner, path));
+        // まず，既に名前の分かっているファイルだけで配置を求める．
+        // 読取り側から追加の名前が必要になった場合だけ，再度伝搬する．
+        let mut added = self.forward_relays(regular, &edges);
+        let demands = self.relay_demands(regular, &edges, &added);
+        if !demands.is_empty() {
+            for (owner, path) in demands {
+                self.file(owner, &path);
+                observed.insert((owner, path.clone()));
+                regular.insert((owner, path));
+            }
+            added = self.forward_relays(regular, &edges);
         }
+        for (i, paths) in added.iter().enumerate() {
+            for path in paths {
+                self.file(self.objects[i].job.unwrap(), path);
+            }
+        }
+        added
+    }
+
+    fn forward_relays(
+        &self,
+        regular: &BTreeSet<(usize, String)>,
+        edges: &BTreeMap<String, BTreeSet<(usize, String)>>,
+    ) -> Vec<BTreeSet<String>> {
+        let mut added = vec![BTreeSet::new(); self.objects.len()];
         let mut pending = BTreeSet::new();
         for member in &self.members {
             if member.initial {
@@ -382,11 +407,6 @@ impl Compiler {
                     }
                     pending.insert((dst.id.clone(), Self::member_name(dst, &path)));
                 }
-            }
-        }
-        for (i, paths) in added.iter().enumerate() {
-            for path in paths {
-                self.file(self.objects[i].job.unwrap(), path);
             }
         }
         added

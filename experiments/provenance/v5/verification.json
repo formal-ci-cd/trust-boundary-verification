@@ -1,0 +1,278 @@
+{
+  "decomposition": {
+    "guards": 27360,
+    "induction_rows": 72,
+    "objects": 96,
+    "receipts": 9120
+  },
+  "extension_manifests": {
+    "focus/object": "3e1c31124bffb7848037721d9a67a51c92d9b2359133ae1ccb5cfb6479ada80b",
+    "focus/save": "3285ca399ff8fc09e0a9749cabda9afcf832aaec09a37485ebfe1506437261a6",
+    "fold/object": "02cc1bf29693ba4f5da5e32c964e5b629047508840e76a0a7c059d1d1bdc3486",
+    "fold/save": "a456adcecf2ea13cdb26ddc50e4aa8ebfcbc393ed765602d8490e9f69525cae8",
+    "fold/small": "17c50f99c59545fc5ed431905b11a63862b08cc74ffb2a8fa6ac1cb2f048292e",
+    "long/member": "4ddc0a4c6b54b8f1696877fdd0f9244a5faaa9f74c3535f636401b60ba1e87ef",
+    "long/save": "4070a414bcddabe930f7c61199b1b0f86d1931d03fe3d0404221983f8cc45c1a",
+    "narrow/object": "d2852f3904a035a1914fc861aa2df56356e3aa8de2a86d627c86f033c309d630",
+    "narrow/small": "f7b24877c816edd30b6d292e885a1fa2e479f1ae68456eb61a9fe8cf546b0102",
+    "retry/member": "44bfd2391273a5e491ce8b187d6eaa97ed99001026e206e445972a79c9065d41",
+    "retry/save": "f7de37d82f87d3f9410bcdf0896c330266461aaad2d3c45ff3bafcfb20d74876",
+    "schedule2/member": "50de217384b12b38de3d3d37084a095e13d9d94d55d7f7e74424d331767a5554",
+    "schedule2/save": "d5ed9150640ac82a049d643c2854e9b7c9e330e8626bfba21cc5d1b89bccf253"
+  },
+  "folded": {
+    "object": {
+      "after": 15344561,
+      "before": 90345235,
+      "exit": 0,
+      "first": 25,
+      "input": "943acc053b539febf6692848e0845568593143e3abdcc9073d0482b25b5efec7",
+      "result": "30f8a95ee6a1c162648fa944bed06fc519c9ff0833ed0e477f1949ca1bf94cb5",
+      "stats": {
+        "defs": 53580,
+        "dropped": 279729,
+        "excluded": 205
+      },
+      "status": "present"
+    },
+    "save": {
+      "after": 10090332,
+      "before": 76650393,
+      "exit": 0,
+      "first": 10,
+      "input": "98e83b9b644cc26520f767df508cda572d7c47c4e4f7542bb9dcee10524c5a2c",
+      "result": "a7ba073a43f627d44f127e91be2b05df1702d565cd27b85fba4110529b1f314b",
+      "stats": {
+        "defs": 54720,
+        "dropped": 230718,
+        "excluded": 208
+      },
+      "status": "present"
+    },
+    "small": {
+      "after": 2790167,
+      "before": 7269738,
+      "exit": 0,
+      "first": 24,
+      "input": "73c56e2fac91c12fc7551c5452dc51c5e2d7a15ba5897f35e95ed2e5b3989f4c",
+      "result": "41a2332ae9897d78df328d504bba6b644c16411aaf6d6e1ffa47228b86027ca1",
+      "stats": {
+        "defs": 3060,
+        "dropped": 19046,
+        "excluded": 30
+      },
+      "status": "present"
+    }
+  },
+  "member": {
+    "additional_checks": {
+      "proved_absent": 1
+    },
+    "changes": {
+      "present to present": 4,
+      "unknown to absent": 1,
+      "unknown to present": 1
+    },
+    "combined": {
+      "absent": 1,
+      "present": 5
+    },
+    "extension_exit_pairs": {
+      "0 / 0": 1,
+      "124 / 0": 1
+    },
+    "extensions": {
+      "unconfirmed / unconfirmed": 1,
+      "unknown / present": 1
+    },
+    "initial": {
+      "present": 4,
+      "unknown": 2
+    },
+    "initial_exits": {
+      "0": 5,
+      "124": 1
+    },
+    "invariant": {
+      "proved": 6
+    },
+    "joint": {
+      "proved / absent": 1,
+      "proved / present": 5
+    },
+    "longer": {
+      "unconfirmed": 1
+    },
+    "longer_receipt_depths": [],
+    "n": 6,
+    "previous": {
+      "present": 4,
+      "unknown": 2
+    },
+    "reuse": {
+      "current": 3,
+      "prior": 3
+    },
+    "unresolved": {}
+  },
+  "object": {
+    "additional_checks": {
+      "folded_present": 2,
+      "narrow_present": 2,
+      "proved_absent": 1,
+      "specialized_present": 1,
+      "specialized_unknown": 1
+    },
+    "changes": {
+      "absent to absent": 1,
+      "new to present": 1,
+      "present to present": 35,
+      "unknown to absent": 1,
+      "unknown to present": 13
+    },
+    "combined": {
+      "absent": 2,
+      "present": 49
+    },
+    "extension_exit_pairs": {
+      "0 / 0": 4,
+      "124 / 0": 8,
+      "124 / 124": 1
+    },
+    "extensions": {
+      "present / present": 2,
+      "present / unconfirmed": 1,
+      "unconfirmed / unconfirmed": 1,
+      "unknown / present": 2,
+      "unknown / unconfirmed": 6,
+      "unknown / unknown": 1
+    },
+    "initial": {
+      "absent": 1,
+      "present": 36,
+      "unknown": 14
+    },
+    "initial_exits": {
+      "0": 41,
+      "124": 10
+    },
+    "invariant": {
+      "proved": 50,
+      "unknown": 1
+    },
+    "joint": {
+      "proved / absent": 2,
+      "proved / present": 48,
+      "unknown / present": 1
+    },
+    "longer": {
+      "present": 6
+    },
+    "longer_receipt_depths": [
+      67,
+      70,
+      73,
+      110,
+      114,
+      139
+    ],
+    "n": 51,
+    "previous": {
+      "absent": 1,
+      "new": 1,
+      "present": 35,
+      "unknown": 14
+    },
+    "reuse": {
+      "current": 26,
+      "prior": 25
+    },
+    "unresolved": {}
+  },
+  "observers": {
+    "object": {
+      "after": 2,
+      "base": "30f8a95ee6a1c162648fa944bed06fc519c9ff0833ed0e477f1949ca1bf94cb5",
+      "before": 9120,
+      "exit": 0,
+      "first": 25,
+      "machine": "10fe55fbe545f7d8e809cfc6a2758680bd4013a5ff68556b4cf0a3cc87eff6fe",
+      "sha": "97c10b10fa0da61f2a476636b84e9c52509cba072a022e457a590d1fa38a0640",
+      "status": "present"
+    },
+    "small": {
+      "after": 2,
+      "base": "41a2332ae9897d78df328d504bba6b644c16411aaf6d6e1ffa47228b86027ca1",
+      "before": 552,
+      "exit": 0,
+      "first": 24,
+      "machine": "48edf7de2be3b7afae523cbcdc0760a94d8ef08acd9f25bb9859dd8333746ad2",
+      "sha": "5add0516a269fb26ea5c37c2e44da49ec094239628690ea56c33ba0a0aa66b71",
+      "status": "present"
+    }
+  },
+  "save": {
+    "additional_checks": {
+      "folded_present": 1,
+      "specialized_unknown": 1
+    },
+    "changes": {
+      "absent to present": 2,
+      "present to present": 113,
+      "unknown to present": 2
+    },
+    "combined": {
+      "present": 117
+    },
+    "extension_exit_pairs": {
+      "0 / 0": 6,
+      "124 / 0": 1,
+      "124 / 124": 1
+    },
+    "extensions": {
+      "present / present": 6,
+      "unknown / unconfirmed": 1,
+      "unknown / unknown": 1
+    },
+    "initial": {
+      "present": 109,
+      "unknown": 8
+    },
+    "initial_exits": {
+      "0": 115,
+      "124": 2
+    },
+    "invariant": {
+      "proved": 117
+    },
+    "joint": {
+      "proved / present": 117
+    },
+    "longer": {
+      "present": 1
+    },
+    "longer_receipt_depths": [],
+    "n": 117,
+    "previous": {
+      "absent": 2,
+      "present": 113,
+      "unknown": 2
+    },
+    "reuse": {
+      "current": 55,
+      "prior": 62
+    },
+    "unresolved": {}
+  },
+  "save_flips": [
+    {
+      "active_remainders": 1,
+      "transitions": 6
+    },
+    {
+      "active_remainders": 1,
+      "transitions": 7
+    }
+  ],
+  "unchanged_final_round": 500
+}

@@ -453,6 +453,8 @@ struct Compiler {
     files: BTreeMap<(usize, String), String>,
     // 列挙外の子の有無．同一 job・同一の選択規則では再保存しても同じ状態を読む．
     residuals: BTreeMap<(usize, Vec<String>, bool), String>,
+    // Cache の複数指定等で未列挙のファイルが一致する可能性．workspace内外を分けて保持．
+    cache_residuals: BTreeMap<(usize, Vec<String>, bool), String>,
     up: Vec<Option<usize>>,
     up_candidates: Vec<Vec<usize>>,
     /// envやsteps contextを解決する際に，現在処理中のstepを示す．job ifではNoneとする．
@@ -708,6 +710,7 @@ fn compile_internal(
         shell_writes: BTreeMap::new(),
         files: BTreeMap::new(),
         residuals: BTreeMap::new(),
+        cache_residuals: BTreeMap::new(),
         evaluating_step: None,
         setup_restore: None,
         post_save_failures: std::collections::BTreeMap::new(),
@@ -3198,12 +3201,7 @@ impl Compiler {
     /// 検索 root 以下のパスについて，追跡候補と実際の保存に同じ選択規則を使う．
     fn selects_file(obj: &SharedObject, path: &str) -> bool {
         // 複数 Cache path は tar の再帰保存．未対応構文の診断は parser 側に任せる．
-        let selected = if obj.cache
-            && path == obj.path
-            && obj.patterns.iter().any(|p| artifact_path::has_wildcard(p))
-        {
-            true
-        } else if obj.cache && obj.patterns.len() > 1 {
+        let selected = if obj.cache {
             artifact_path::cache_selects(&obj.patterns, path).unwrap_or(true)
         } else {
             artifact_path::selects(&obj.patterns, path).unwrap_or(true)
@@ -3218,75 +3216,17 @@ impl Compiler {
         };
         !relative.split('/').any(|part| part.starts_with('.'))
     }
-    /// 未知生成機会: 保存 step より前に Checkout・解析不能処理を含む step が「実行された」ことを
-    /// outcome 式で返す（success または failure。失敗でも失敗前の書込みがあり得るので成功だけに
-    /// 限定しない）。対象 step が無ければ FALSE。構文上の出現だけでは許可しない（レビュー P1-1:
-    /// 唯一の生成元が if: false で skipped の実行に未知 member の自由選択を立てない）。
-    fn unknown_generation_guard(&self, owner: usize, obj: &SharedObject) -> String {
-        let limit = if obj.post {
-            usize::MAX
-        } else {
-            obj.step.expect("宣言 object は step を持つ")
-        };
-        or(self.input.jobs[owner]
-            .steps
-            .iter()
-            .enumerate()
-            .take(limit)
-            .filter_map(|(k, step)| {
-                // 操作別に分ける（第3回レビュー P1）。Checkout は追跡 file を成功時にだけ更新する
-                // 既存の file 更新抽象と同じ条件にそろえ、continue-on-error で failure の実行に
-                // 未知 member を立てない。Opaque は失敗前の書込みを表すため success・failure 両方を
-                // 残す。実 Checkout の失敗時の書込み有無は未確認なので成功側だけ許す方にそろえる。
-                let atoms = step
-                    .operations
-                    .iter()
-                    .filter_map(|op| match op {
-                        Operation::Checkout => {
-                            Some(format!("outcome_j{owner}_s{k} = {}", atom("success")))
-                        }
-                        Operation::Opaque { .. } => Some(or([
-                            format!("outcome_j{owner}_s{k} = {}", atom("success")),
-                            format!("outcome_j{owner}_s{k} = {}", atom("failure")),
-                        ])),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>();
-                (!atoms.is_empty()).then(|| or(atoms))
-            }))
-    }
-    /// Cache の空相対名等で具体的な workspace ファイルを持たない場合．
-    pub(super) fn cache_unknown_member_present(
-        &self,
-        owner: usize,
-        obj: &SharedObject,
-        m: &MemberSnapshot,
-    ) -> String {
-        // Cache 未知 member の保存時存在式（fix5・レビュー §3/第5版 D5）。第4版まで選択 IVAR
-        // 単体だったため、生成元を `if: false` でスキップしても catch-all member が自由選択で
-        // 立ち、生成元のみをスキップする対照実験が成立していなかった。未知 member の具体 file は
-        // registry に無い（Opaque の生成物）ため「配下の追跡 file 実行時存在」では gen と skip を
-        // 区別できない（論理和が空で恒真化し、複数 path では同一 job の symbol が引けず過小になる）。
-        // そこで Artifact と同じ「未知生成機会の実行」ゲート（当該 step がこの実行で success／
-        // Opaque は失敗前の書込みを許し failure 到達も可。if:false で skipped の step は立たない）
-        // と選択の積に結ぶ。CPS-3（既知追跡 file が無くても未知処理が領域を満たし得る保存可能性）は
-        // ゲートが実行式なので保つ。
-        let guard = self.unknown_generation_guard(owner, obj);
-        if guard == "FALSE" {
-            return guard;
-        }
-        and([format!("{}_save_choice", m.presence), guard])
-    }
     // 保存，削除，ID発行，空集合判定が同じ式を使う．具体名は workspace に登録済み．
     fn save_present(&self, owner: usize, obj: &SharedObject) -> String {
         let mut present: Vec<_> = self.object_files(obj).into_iter().map(|(_, n)| n).collect();
-        if obj.cache && self.unresolved_update_before(owner, obj) {
-            for m in self
-                .members
-                .iter()
-                .filter(|m| m.object == obj.id && m.source_file.is_none() && m.ws_file.is_none())
-            {
-                present.push(self.cache_unknown_member_present(owner, obj, m));
+        if obj.cache {
+            for workspace in [true, false] {
+                if let Some(other) =
+                    self.cache_residuals
+                        .get(&(owner, obj.patterns.clone(), workspace))
+                {
+                    present.push(other.clone());
+                }
             }
         }
         if !obj.cache

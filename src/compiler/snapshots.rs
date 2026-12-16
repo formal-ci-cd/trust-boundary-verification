@@ -65,7 +65,77 @@ impl Compiler {
         }
     }
 
+    /// Cacheの非空性の抽象化．単一の固定pathは既存fileの状態を使う．
+    /// 検索rootが選ばれない場合，未追跡の一致例を構成できた領域にだけ状態を足す．
+    /// Artifactとは除外・再帰・隠しファイルの扱いが違うため同じ照合器で代用しない．
+    fn prepare_cache_residual(
+        &mut self,
+        owner: usize,
+        obj: &SharedObject,
+        regular: &BTreeSet<(usize, String)>,
+    ) {
+        if obj.patterns.as_slice() == std::slice::from_ref(&obj.path) {
+            return;
+        }
+        let fresh = (0..)
+            .map(|i| format!("__cache_other_{i}"))
+            .find(|s| {
+                !obj.patterns.iter().any(|p| p.contains(s))
+                    && !self.files.keys().any(|(j, p)| *j == owner && p.contains(s))
+            })
+            .unwrap();
+        for pattern in obj
+            .patterns
+            .iter()
+            .filter(|p| !artifact_path::is_excluded(p))
+        {
+            let mut witness = pattern
+                .replace("**", &fresh)
+                .replace('*', &fresh)
+                .replace('?', "x");
+            if !artifact_path::has_wildcard(pattern) || witness.ends_with('/') {
+                witness = artifact_path::join(witness.trim_end_matches('/'), &fresh);
+            }
+            if artifact_path::has_wildcard(&witness)
+                || self.files.contains_key(&(owner, witness.clone()))
+                || regular
+                    .iter()
+                    .any(|(j, p)| *j == owner && artifact_path::is_within(&witness, p))
+                || artifact_path::cache_selects(&obj.patterns, &witness) != Some(true)
+            {
+                continue;
+            }
+            let workspace = artifact_path::is_within(&witness, "/workspace");
+            let key = (owner, obj.patterns.clone(), workspace);
+            if !self.cache_residuals.contains_key(&key) {
+                let flag = format!("cache_other_j{owner}_{}", self.cache_residuals.len());
+                self.ts.boolean(&flag, false, &obj.path);
+                self.cache_residuals.insert(key, flag);
+            }
+        }
+    }
+
     pub(super) fn update_residuals(&mut self, j: usize, guard: &str, checkout: bool) {
+        for ((owner, _, workspace), flag) in &self.cache_residuals {
+            if *owner != j || (checkout && !workspace) {
+                continue;
+            }
+            let input = format!("choose_{flag}");
+            if checkout {
+                self.ts.frozen(&input, "boolean", "checkout cache region");
+            } else {
+                self.ts.input(&format!("write_{flag}"), "boolean");
+            }
+            self.ts.update(
+                flag,
+                guard.into(),
+                if checkout {
+                    input
+                } else {
+                    format!("write_{flag}")
+                },
+            );
+        }
         for ((owner, patterns, _), flag) in &self.residuals {
             if *owner != j
                 || (checkout
@@ -306,6 +376,9 @@ impl Compiler {
                 }
             }
             let unresolved = self.unresolved_update_before(owner, &obj);
+            if obj.cache && unresolved {
+                self.prepare_cache_residual(owner, &obj, &regular);
+            }
             let unknown_region = !known(&obj.path) && unresolved;
             if members.is_empty() || unknown_region {
                 // 未知プログラムが作るregionについて，観測する各memberを復元先から列挙する．
@@ -377,7 +450,7 @@ impl Compiler {
                     }
                     // 未知領域の candidate 名も pattern で絞り，除外指定を無視しない．
                     let candidate = artifact_path::join(&obj.path, &name);
-                    let chosen = if obj.cache && obj.patterns.len() > 1 {
+                    let chosen = if obj.cache {
                         artifact_path::cache_selects(&obj.patterns, &candidate)
                     } else {
                         artifact_path::selects(&obj.patterns, &candidate)
@@ -692,10 +765,11 @@ impl Compiler {
                         or([format!("{file}_untrusted"), self.influence(owner)]),
                     )
                 } else if owner_obj.cache {
-                    let present = self.cache_unknown_member_present(owner, owner_obj, member);
-                    self.ts
-                        .input(&format!("{}_save_choice", member.presence), "boolean");
-                    (present, region_origin.into())
+                    // 空相対名は領域の集約値．保存に成功した時点で非空であり，
+                    // 取得時の具体名の証拠にはしない．保存時の再抽選も行わない．
+                    // 具体名で生成機会があるものは上の ws_file 分岐で扱う．
+                    let aggregate = member.relative_path.is_empty();
+                    (super::b(aggregate), region_origin.into())
                 } else if self.is_fork_member(owner_obj, &member.relative_path) {
                     // 正規の保存が成立した時だけ，保存時に一度選択し，すべての取得で共有する．
                     let run = self.input.jobs[owner].run;

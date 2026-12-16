@@ -118,35 +118,37 @@ fn outcome(step: usize, value: &str) -> String {
 ///   /Users/bob/stage3-fix5-run/fix6/g1/rst-*-bound.diff（g1-digest-audit.json）。
 #[test]
 fn setup_restore_failure_default_off_is_byte_identical() {
+    // v5: 空相対名のCache領域を保存時に再抽選しない．旧pinと新pinの差分は
+    // experiments/provenance/v5/pin_audit.py で更新式と不要IVARの除去だけと確認．
     let pinned = [
         (
             "node-v4.yml",
-            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
-            "7c80f7bccba3a83a43238d13c56885321b961725b410946856fbf4a7d1a0793b",
+            "08552fe5c3c7e7affd3b948991e4add3f5a47684c88814c8e4902d02244a327b",
+            "259b115a732deb29465e0f623a05b35d7059cb8b451c19da3279c957900395fd",
         ),
         (
             "python-pip.yml",
-            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
+            "08552fe5c3c7e7affd3b948991e4add3f5a47684c88814c8e4902d02244a327b",
             // SC-1 訂正後（公式 restoreKey 接頭辞・末尾ハイフなし）の map 実測値。
-            "744c0358ad16195574f689f3b65822a6db4c645dd11486d37f3c12b3edbb53f7",
+            "969c2abd3d52ff1832e6a081526226c9b3216b4434aae1fdc648f0122f57df9d",
         ),
         (
             "go.yml",
-            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
-            "88b91ca01097152a2332088cbf0768cc13c07437b168fd044b312f9f752dfcc9",
+            "08552fe5c3c7e7affd3b948991e4add3f5a47684c88814c8e4902d02244a327b",
+            "e1cd048a456ca492443b070d1867bc5115066bedfd3bbe54c9813a6314ab9c24",
         ),
         (
             "dotnet.yml",
-            "ecad24b3e381251130d23db1b0fa01f41b3c5a902d714bdf3b25cb4ca93b9666",
-            "5ad43971dc92336e9e7f34c043f69b2d239272f32c6a32ffca3a01ca050f66c4",
+            "08552fe5c3c7e7affd3b948991e4add3f5a47684c88814c8e4902d02244a327b",
+            "9668dafb91b20251d08aedb621fd06d8df7c0060a06d2e5396b2f9bfee166f6f",
         ),
         (
             "java-maven.yml",
-            "eaedba65130cc80699c1a07087137db6ddde6cca74d709dd9265e18d2ccde3fd",
+            "0af41e868e363126e726771493369fc55ad72a07ed8bdd937bb1f5e8486cc8a7",
             // 2026-12-10 追加Cache接続（群3）: binding.additional の観測値が無い系統の
             // setup-cache-additional-unsupported 診断文が「操作を作らない（供給手順つき）」へ
             // 更新されたための map 差分。SMV は不変（この fixture は追加 Cache 操作を持たない）。
-            "b6e418f245429e6967e65243c875ce5071cdb8f563e9ad6f3225cd9807105dfa",
+            "6a8adeac3abedcb2c4b15fb541a6d9b79545d0653a8680a30d5df6cee69eba8f",
         ),
     ];
     for (rel, smv, map) in pinned {

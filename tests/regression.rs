@@ -3518,6 +3518,8 @@ mod saturation {
     }
     #[test]
     fn saturation_default_off_is_byte_identical_to_pre_saturation_head() {
+        // v5: 空相対名のCache領域を保存時に再抽選しない．旧pinと新pinの差分は
+        // experiments/provenance/v5/pin_audit.py で更新式と不要IVARの除去だけと確認．
         // digestは HEAD 1db682a（--saturation 導入前）のコンパイラ実測出力から採った。
         // 現状のデフォルト（saturation=false）出力が SMV・map.json 双方で同一であること。
         // 2026-12-04: upload の path を順序付き pattern 列へ変えたので、map.json の digest だけ
@@ -3555,18 +3557,18 @@ mod saturation {
                     fixture_yaml("a16-w-pr.yml"),
                     fixture_yaml("a16-w-consume.yml"),
                 ],
-                "81988cee52e03e6b17ba99baa80536e2d7c6c9c7edbb5ea1703b961e2ace4fbc",
-                "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
+                "aee8359824fe1b777fa7410751a756380445952d9abea668f45d2412af304dc0",
+                "b260e00dd50435b81d380c4ff380160d2ac7d6be033af422b33610f8de0342e4",
             ),
             (
                 vec![fixture_yaml("a20-combined.yml")],
-                "977fe9bbf8c45fe17a1d2b0366d4c851d63576621d8af1afd2fee04b8ea3acbd",
-                "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
+                "5dde57fed903d74103338087aabf84677ff8a82f95035daa92436b2e1a7ecfa7",
+                "18b801e025be69e49e2668c709c2616fa2990d8b55a871726c886e2357722cf5",
             ),
             (
                 vec![corpus],
-                "622d7448e9d8c723d7373d52a045fb959a63e770141e336f98ec85fed3b13641",
-                "51c6f6aeef877cfffc20023eae95085b52417b43f1cdda0bf06b30f9acb7e510",
+                "d4c48443b6a3c2ffe7aa5456c646c9491806f8a1ff02664b56212ebdde361bcb",
+                "a6d8d07fd68007d421ed1e431f829cec65a5632decf40ba21afe9ea63857086a",
             ),
         ];
         for (inputs, smv_digest, map_digest) in cases {

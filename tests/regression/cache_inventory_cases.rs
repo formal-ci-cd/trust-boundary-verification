@@ -1318,6 +1318,8 @@ fn open_inventory_keeps_diagnostic_and_closed_inventory_states_the_premise() {
 /// 書かない scenario JSON をそのまま読む。saturation を明示した組合せも同じ byte のまま。
 #[test]
 fn omitted_inventory_keeps_pre_inventory_model_bytes() {
+    // v5: 空相対名のCache領域を保存時に再抽選しない．旧pinと新pinの差分は
+    // experiments/provenance/v5/pin_audit.py で更新式と不要IVARの除去だけと確認．
     // saturation は scenario JSON では受け取らず CLI flag で立てる運用なので、ここで同じ形にする。
     // 2026-12-09（CPS-3R）: Cache 保存存在条件が「既知追跡file集合が空か」で未知 member 候補を
     // 落としていた規則を直し、未知 member の保存時選択（`object_N_member_v_present_save_choice`）を
@@ -1339,32 +1341,32 @@ fn omitted_inventory_keeps_pre_inventory_model_bytes() {
             ],
             "{}",
             false,
-            "81988cee52e03e6b17ba99baa80536e2d7c6c9c7edbb5ea1703b961e2ace4fbc",
-            "14dc7443e61646eb653b81c7005e4e756773a99be13c4fbf6e3a457ef97ae477",
+            "aee8359824fe1b777fa7410751a756380445952d9abea668f45d2412af304dc0",
+            "b260e00dd50435b81d380c4ff380160d2ac7d6be033af422b33610f8de0342e4",
         ),
         (
             "a20 combined・runs 指定",
             vec![baseline_yaml("a20-combined.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "pull_request", "fork": false, "base_branch": "main", "default_branch": "main"}]}"#,
             false,
-            "55d7ff2405b6e138581ebb70a28831fb213b07dec88df136bfa71c4178398608",
-            "a57016a6a5ae4f53cd995c745cfb8060ecc1b5f2659491b579bd1c6ffa20b900",
+            "386e29b58d54600af960096f575cd9d4f4c19e21482aafc9f4c0a00a26e3ab36",
+            "18b801e025be69e49e2668c709c2616fa2990d8b55a871726c886e2357722cf5",
         ),
         (
             "a20 combined・saturation ON（在庫空）",
             vec![baseline_yaml("a20-combined.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "pull_request", "fork": false, "base_branch": "main", "default_branch": "main"}]}"#,
             true,
-            "56b5d149724785cdd9c6c8417d2a8b44fc8bff0d6a31f1baf8d446f47634eddf",
-            "3a80226cc381ee391c16b63da77e8bd833b130d3d61149fdabf985d50b138838",
+            "7f74a21aa5b30e1fd8d80e0c05c54a91ced2fc54ce81333a667902eac9f317fb",
+            "c0a113eff1321be07ff42238bfe646bfa3d2de7acfffa95e097fe45ead431b15",
         ),
         (
             "placement-edge・runs 指定",
             vec![baseline_yaml("placement-edge.yml")],
             r#"{"operation_outcome": true, "runs": [{"run": "run0", "event": "push", "fork": false}]}"#,
             false,
-            "e9dc6b6bafd27c64a331dfe5c08c92a13482c929ecf643cc49dd03dd6e92e6d9",
-            "c80d6856358b0d8156f923058f4b98a9882dbae5ddbe61d534304331d6560ad4",
+            "479317730dcdb0af337a8dde4c22cc77e94ef41431d4b6557c65725567785ec0",
+            "f286bc722fa120c8fd754867da9cfc4adcc5bb2709ecc59a3d1fa620abbb60f7",
         ),
     ] {
         let mut restrictions: Restrictions = serde_json::from_str(scenario)

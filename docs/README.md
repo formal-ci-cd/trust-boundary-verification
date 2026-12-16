@@ -1,5 +1,7 @@
 # 研究の現状
 
+**[12月17日の評価と5例のデモ](provenance/current.md)**　合成例での出力差と，単体YAMLの開発用500件・確認用500件での適用範囲を分けて整理した．
+
 [第3回の結果と適用範囲](../experiments/provenance/v3/README.md) ｜ [再現手順](../experiments/provenance/v3/reproduce.md)
 
 [生成物の由来と再保存の再検証](../experiments/provenance/v2.md) ｜ [形式化の追加規則](provenance/lineage.md) ｜ [再計算](../experiments/provenance/reproduce-v2.md)

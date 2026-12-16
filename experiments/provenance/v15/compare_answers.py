@@ -9,7 +9,7 @@ from long_order import check, read, sha
 
 
 def compare(old, new):
-    a, b = map(lambda p: read(p / "answers.json"), (old, new))
+    a, b = (read(p / "answers.json") for p in (old, new))
     result = {}
     check(len(a) == len(b) == 1466, "cases")
     for label, ids in [("grid", range(1250)), ("pairs", range(1250, 1466))]:

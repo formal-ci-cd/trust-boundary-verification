@@ -63,9 +63,66 @@ pub(super) fn named_download(with: &Value) -> Option<Operation> {
     })
 }
 
+/// 未知スクリプトでも，最初のコマンドが明示した通常ファイルだけを候補にする．
+/// 2行目以降にはstep開始時の状態を当てはめない（途中でcdや上書きがあり得る）．
+/// クォート内の空白・変数・glob・行の継続や任意のオプションは未対応のまま．
+fn first_operand(script: &str, dir: &str) -> Option<String> {
+    fn word(token: &str) -> Option<&str> {
+        let raw = token
+            .strip_prefix('"')
+            .and_then(|s| s.strip_suffix('"'))
+            .or_else(|| token.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')))
+            .unwrap_or(token);
+        if raw.is_empty()
+            || raw.starts_with('-')
+            || raw.ends_with('/')
+            || !raw
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"._-/".contains(&c))
+            || raw.split('/').any(|part| part == "..")
+            || matches!(raw.rsplit('/').next(), Some("." | ".."))
+        {
+            return None;
+        }
+        Some(raw)
+    }
+    let first = script
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with('#'))?;
+    let resolve = |path: &str| {
+        if path.starts_with('/') {
+            workspace_path(path)
+        } else {
+            workspace_path(&format!("{dir}/{path}"))
+        }
+    };
+    let tokens = first.split_ascii_whitespace().collect::<Vec<_>>();
+    let src = match tokens.as_slice() {
+        ["cat" | "sha256sum", p] | ["cat" | "sha256sum", "--", p] => word(p)?,
+        ["cat", p, ">", dest] | ["cp", p, dest] | ["cp", "-f" | "--", p, dest] => {
+            let from = word(p)?;
+            let to = word(dest)?;
+            if resolve(to)? == resolve(from)? {
+                return None;
+            }
+            from
+        }
+        ["tar", "-xf" | "-xzf" | "-xJf" | "-xjf", p] => word(p)?,
+        ["tar", "-xf" | "-xzf" | "-xJf" | "-xjf", p, "-C", target] => {
+            word(target)?;
+            word(p)?
+        }
+        _ => return None,
+    };
+    let path = resolve(src)?;
+    (!matches!(path.as_str(), "/workspace" | "/runner-home" | "/tmp/runner")).then_some(path)
+}
+
 pub(super) fn observe(
     step: &Value,
     directory: Option<&str>,
+    simple_shell: bool,
     ops: &mut Vec<Operation>,
     input: &mut ModelInput,
     source: &str,
@@ -132,7 +189,9 @@ pub(super) fn observe(
             }
         }
     } else if let (Some(script), Some(dir)) = (step["run"].as_str(), directory) {
-        if !script.contains("zstd") && !script.contains("head -n1") {
+        if simple_shell && let Some(p) = first_operand(script, dir) {
+            add("operand", p);
+        } else if !script.contains("zstd") && !script.contains("head -n1") {
             return;
         }
         let binding =
@@ -214,4 +273,40 @@ pub(super) fn external_selector(step: &Value) -> Option<BTreeMap<String, String>
         }
     }
     Some(summary)
+}
+
+#[cfg(test)]
+mod operand_tests {
+    use super::first_operand;
+
+    #[test]
+    fn candidate_is_an_input_at_the_start_of_an_unparsed_step() {
+        for line in [
+            "cat a > ./a",
+            "cp a /workspace/out/a",
+            "cat -",
+            "cp -r dir x",
+            "ls a",
+            "cd other\ncat a",
+            "cat <<EOF\ncat item\nEOF",
+            "tar -xf $DYNAMIC",
+            "cat ../x",
+            "cat .",
+            "cat -- --",
+        ] {
+            assert_eq!(first_operand(line, "/workspace/out"), None, "{line}");
+        }
+        for line in [
+            "# comment\ncat ./a\nmake all",
+            "cp a dest",
+            "tar -xf a -C dir",
+            "sha256sum -- a",
+        ] {
+            assert_eq!(
+                first_operand(line, "/workspace/out").as_deref(),
+                Some("/workspace/out/a"),
+                "{line}"
+            );
+        }
+    }
 }

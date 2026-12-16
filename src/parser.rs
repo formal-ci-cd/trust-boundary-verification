@@ -2052,13 +2052,14 @@ pub fn parse_workflows_with_call_policy(
                 } else {
                     workflow_sha256.clone()
                 };
+                let fail_fast = run_fail_fast(raw_step, Some(&job), workflow_defaults, os);
                 let mut operations = operation(
                     &step,
                     &step_hash,
                     &RunContract {
                         directory_resolved: run_directory_resolved,
                         // 本文の受理条件はstep指定・defaults・runner OSから決める（RC2-A）．
-                        fail_fast: run_fail_fast(raw_step, Some(&job), workflow_defaults, os),
+                        fail_fast,
                         // 受理・不受理の根拠を実行環境込みで診断へ残す（R1-IMP-3）．
                         shell: run_shell_source(raw_step, Some(&job), workflow_defaults, os),
                     },
@@ -2079,7 +2080,16 @@ pub fn parse_workflows_with_call_policy(
                 } else {
                     working_directory.as_deref().or(sibling.as_deref())
                 };
-                observations::observe(&step, observed_dir, &mut operations, &mut input, &ss);
+                let simple_shell =
+                    run_directory_resolved && matches!(fail_fast, structured::FailFast::Enabled);
+                observations::observe(
+                    &step,
+                    observed_dir,
+                    simple_shell,
+                    &mut operations,
+                    &mut input,
+                    &ss,
+                );
                 // continue-on-errorの省略はfalseとし，未対応の動的指定を成功扱いへ固定しない．
                 let coe = match &step["continue-on-error"] {
                     Value::Null => false,

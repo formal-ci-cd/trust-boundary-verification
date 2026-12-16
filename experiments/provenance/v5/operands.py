@@ -93,16 +93,20 @@ jobs:
     return text, expect
 
 
-def prepare(root):
+def prepare(root, aligned=False):
     root.mkdir()
     index = {}
     for medium in ["artifact", "cache"]:
+        if aligned and medium != "cache":
+            continue
         for case, cmd in (
             POSITIVE
             | NEGATIVE
             | dict.fromkeys(["other", "skip", "overwrite", "no-producer", "unknown-producer"], "")
         ).items():
             body, expect = build(medium, case, cmd)
+            if aligned:
+                body = body.replace("path: dist\n", "path: dist/\n")
             name = medium + "-" + case
             f = root / (name + ".yml")
             f.write_text(body)
@@ -166,6 +170,7 @@ def one(binary, src, out, k, c, method):
         queries = {
             "admitted": "pc_j1 = done & object_0 & " + received + " & " + event,
             "silent": "pc_j1 = done & !" + event,
+            "detached": event + " & !" + received,
             "early": "pc_j1 = s" + str(site["step"]) + " & " + event,
         }
         if k.endswith("-no-producer"):
@@ -205,6 +210,7 @@ def one(binary, src, out, k, c, method):
         require(p.returncode == 0, "process")
         results = decode(p.stdout, list(queries))
         require(not results.pop("early"), "early event")
+        require(not results.pop("detached"), "candidate without preceding receipt")
         ans.update(results)
         record.update(log=digest(d / "answer.log"), test=digest(d / "test.smv"))
     record["ok"] = ans == c["expect"]
@@ -214,8 +220,11 @@ def one(binary, src, out, k, c, method):
 PIN = "a374e78f15614d1ff412743f19beeb069e434a093f45cac81e617dc4fe017e82"
 
 
+ALIGNED = "aad3de321f5c529a8cba1a116db28c308909e64b7790c79f98ff183849cd8d83"
+
+
 def run(binary, src, out, method):
-    require(digest(src / "index.json") == PIN and method in ["bdd", "sat"], "inputs")
+    require(digest(src / "index.json") in (PIN, ALIGNED) and method in ["bdd", "sat"], "inputs")
     data = load(src / "index.json")
     out.mkdir()
     with ThreadPoolExecutor(4) as pool:
@@ -234,7 +243,7 @@ def run(binary, src, out, method):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2:
-        prepare(Path(sys.argv[1]))
+    if len(sys.argv) in (2, 3):
+        prepare(Path(sys.argv[1]), sys.argv[2:] == ["aligned"])
     else:
         run(*(Path(x).resolve() for x in sys.argv[1:4]), sys.argv[4])

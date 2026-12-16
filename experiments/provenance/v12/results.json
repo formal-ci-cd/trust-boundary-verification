@@ -1,0 +1,93 @@
+{
+  "attempts": 98,
+  "batch": {
+    "delta": {
+      "archive": "5f38ced77ae7480ec7bfe83bf22bf93da9c4e3d48c58bebd0862cf8b28bfa691",
+      "input": "d313ea57f4b92721e7fa77cc9ded525ade57028ce45d09e6f6cecaea89f15987"
+    },
+    "delta-replay": {
+      "archive": "1b00c88816218ecfe8c610576aeac2190ad33d1626879744e40d65d5c39c45a0",
+      "input": "21620bf93b929a95d6ac788596cd8e16403fe80c010320699f3348bf021da798"
+    },
+    "replay": {
+      "archive": "0b6065e6d6157bc5b0e388f72356b839021ca595f503e27f213184492bf592fc",
+      "input": "f993a4e366de6c64602bedaf06c9cd9da14b3252fd8714fd282019f4d7a231cc"
+    },
+    "search": {
+      "archive": "0931b7157c691eea7da27195daf2a15b7cf0993bba6df54848c4dcbef9acffb8",
+      "input": "3f961382b63550dcfa2d217d4b829ab6ddb31fca03aadf151a9df45d964abbbc"
+    }
+  },
+  "delta": {
+    "depths": [
+      619,
+      619,
+      619,
+      619
+    ],
+    "status": {
+      "replayed": 4
+    }
+  },
+  "proofs": {
+    "confirm": {
+      "auxiliary_terms": 5,
+      "base": "0045c4386b0ec2c09b7ac03ceddb41cc9235e152eff447b11617043fd2cd2b34",
+      "formula": "5c430e412ba057a37d215c9379df354aa343e4f1614d0c5d375e85b8fa918a51",
+      "log": "e748b32eddf6e1d05c23b89f5a3d1222db102455cfa28ee9987fb60f6a0d0f4e",
+      "result": "true"
+    },
+    "dev": {
+      "auxiliary_terms": 6,
+      "base": "7f8bd2a6cd66ebb306f0bfdba31af2cff1cc021a037e4b5c0ffe7d1dbbcb8fd2",
+      "formula": "61567b16fc56244e9dc4d2222c6c4ed6cc83fa464bf06227f6014f3be75b2b0b",
+      "log": "dcfbe4732277a51bee9c52341fc382af4ed4846dc34089ffcbd1ac38aa6e1719",
+      "result": "true"
+    },
+    "normal": {
+      "auxiliary_terms": 2,
+      "base": "aa454584a772e9e25e9255f7479d150ec716853c8cf628f6220fa3d83f5ccc52",
+      "formula": "c9f895c9989a239033eb4f12ddfad7351aab37460f00b392c05efe04fe3e836b",
+      "log": "029944b2374cd2fe3a8e7a7ed10a8244cfa1dace2ec1fab2c7f40598fd4e8eb6",
+      "result": "false"
+    },
+    "skip_receiver": {
+      "auxiliary_terms": 2,
+      "base": "cf96b3315bb36bb7c86690d482a4a605ffe9775cfbd9fc55ed65dced6ecb4283",
+      "formula": "3902fb1c803f5202710095fe7bcb7f171fb298642782ca5503a75c17798ee391",
+      "log": "029944b2374cd2fe3a8e7a7ed10a8244cfa1dace2ec1fab2c7f40598fd4e8eb6",
+      "result": "false"
+    },
+    "skip_source": {
+      "auxiliary_terms": 1,
+      "base": "631f0bc8b4db8a8e060be499301d601d482cb011462a8d752c34f5716f8148f8",
+      "formula": "8c77a50ee195168184f03fd10a83a70eba6c027165d1f6038bec624545a8da9e",
+      "log": "41fe0122b9301c661f583f2c19d634c948c71ca3860e6743d310cdd3e536b9ed",
+      "result": "true"
+    }
+  },
+  "results": {
+    "direct": {
+      "count": {
+        "replayed": 2,
+        "unconfirmed": 2
+      },
+      "models": 2
+    },
+    "free": {
+      "count": {
+        "replayed": 6,
+        "unconfirmed": 49
+      },
+      "models": 2
+    },
+    "success": {
+      "count": {
+        "replayed": 6,
+        "unconfirmed": 33
+      },
+      "models": 2
+    }
+  },
+  "subjects": 4
+}

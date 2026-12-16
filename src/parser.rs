@@ -195,7 +195,7 @@ fn cache_context(entry: String) -> String {
         .into_owned()
 }
 
-fn resolve_cache_entry(entry: &str) -> Option<String> {
+fn resolve_glob_entry(entry: &str) -> Option<String> {
     if let Some(rest) = artifact_path::body(entry).strip_prefix("~/") {
         let sign = if artifact_path::is_excluded(entry) {
             "!"
@@ -401,33 +401,54 @@ fn unverifiable_action_expression(step: &Value) -> Option<(String, &'static str)
     None
 }
 
-/// 直前の単一の GITHUB_ENV 代入を，保存・復元の path に限って畳み込む．
-/// 両 step が既定の成功条件で隣接するとき，後者の実行には前者の実行成功が必要．
-/// step 自体の実行条件，実際の env 更新，保存・復元の成否は遷移側に残す．
-fn adjacent_env_path<'a>(raw: &Value, prior: &'a [Step]) -> Option<&'a str> {
-    let action = raw["uses"].as_str()?.split_once('@')?.0;
-    if !matches!(
-        action,
-        "actions/upload-artifact"
-            | "actions/download-artifact"
-            | "actions/cache/save"
-            | "actions/cache/restore"
-    ) || !raw["if"].is_null()
-    {
-        return None;
+/// 公式Actionで参照するpathに限り，env値の既知ルートをそのまま引き渡す．
+/// 一般の入れ子展開は許さず，元の式の境界を単位として1回だけ置換する．
+fn rooted_env_path(
+    path: &str,
+    bindings: &expansion::Bindings,
+    local: &Value,
+    mutable: bool,
+) -> Option<String> {
+    let mut rest = path;
+    let mut result = String::new();
+    let mut changed = false;
+    while let Some(i) = rest.find("${{") {
+        let end = expansion::expression_end(rest, i + 3)?;
+        result.push_str(&rest[..i]);
+        let key = rest[i + 3..end].trim();
+        let span = &rest[i..end + 2];
+        rest = &rest[end + 2..];
+        let Some(var) = key.strip_prefix("env.") else {
+            result.push_str(span);
+            continue;
+        };
+        let local_value = local.get(var).is_some();
+        if !expression::is_legal_keyword(var) || (!local_value && mutable) {
+            return None;
+        }
+        let text = &bindings.get(key)?.text;
+        // runner.tempはstepのenvでだけ使える．ルート以降の別の式は再評価しない．
+        let root = root_pattern().captures(text)?;
+        let prefix = root.get(0)?;
+        let suffix = &text[prefix.end()..];
+        if prefix.start() != 0
+            || (root[1].eq_ignore_ascii_case("runner.temp") && !local_value)
+            || !(suffix.is_empty() || suffix.starts_with('/'))
+            || suffix.contains(['$', '\n', '\r', '{', '}'])
+        {
+            return None;
+        }
+        result.push_str(text);
+        changed = true;
     }
-    let key = raw["with"]["path"]
-        .as_str()?
-        .trim()
-        .strip_prefix("${{")?
-        .strip_suffix("}}")?
-        .trim()
-        .strip_prefix("env.")?;
-    if raw["env"].get(key).is_some()
-        || key.starts_with("GITHUB_")
-        || key.starts_with("RUNNER_")
-        || matches!(key, "NODE_OPTIONS" | "CI")
-    {
+    result.push_str(rest);
+    changed.then_some(result)
+}
+
+/// 直前の単一の GITHUB_ENV / GITHUB_OUTPUT 代入を，保存・復元の path に限って畳み込む．
+/// 後者の実行に前者の成功が必要な場合に限定する．条件と実際の更新はSMVに残す．
+fn adjacent_path<'a>(raw: &Value, prior: &'a [Step]) -> Option<&'a str> {
+    if !raw["if"].is_null() {
         return None;
     }
     let previous = prior.last()?;
@@ -437,25 +458,55 @@ fn adjacent_env_path<'a>(raw: &Value, prior: &'a [Step]) -> Option<&'a str> {
     let [Operation::Program { program }] = previous.operations.as_slice() else {
         return None;
     };
-    let [
-        structured::Instruction::Environment {
-            key: assigned,
-            value,
-        },
-    ] = program.instructions.as_slice()
-    else {
-        return None;
+    let expr = raw["with"]["path"].as_str()?;
+    let value = match program.instructions.as_slice() {
+        [
+            structured::Instruction::Environment {
+                key: assigned,
+                value,
+            },
+        ] => {
+            let key = official_trim(expr)
+                .strip_prefix("${{")?
+                .strip_suffix("}}")?
+                .trim()
+                .strip_prefix("env.")?;
+            if assigned != key
+                || raw["env"].get(key).is_some()
+                || key.starts_with("GITHUB_")
+                || key.starts_with("RUNNER_")
+                || matches!(key, "NODE_OPTIONS" | "CI")
+            {
+                return None;
+            }
+            value
+        }
+        [structured::Instruction::Output { key, value }] => {
+            let (id, output) = closed_step_reference(expr)?;
+            if !previous.explicit_id
+                || !previous.id.eq_ignore_ascii_case(id)
+                || key != output
+                || prior
+                    .iter()
+                    .filter(|s| s.explicit_id && s.id.eq_ignore_ascii_case(id))
+                    .count()
+                    != 1
+            {
+                return None;
+            }
+            value
+        }
+        _ => return None,
     };
     let (structured::Value::Literal(path) | structured::Value::Template(path)) = value;
-    // 展開・glob・複数行・上位への移動を含まない単純な相対パスだけを認める．
-    (assigned == key
-        && path.split('/').all(|part| {
+    path.split('/')
+        .all(|part| {
             !matches!(part, "" | "." | "..")
                 && part
                     .bytes()
                     .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-        }))
-    .then_some(path)
+        })
+        .then_some(path)
 }
 
 // 実行Shellの契約・selector展開・step解決・閉じた IDs 参照の対照・展開前原文の式検査を
@@ -753,15 +804,15 @@ fn operation(
     let upload_paths: Vec<String> = if name == "actions/upload-artifact" {
         upload_entries
             .iter()
-            .map(|entry| artifact_path::resolve(entry))
+            .map(|entry| resolve_glob_entry(entry))
             .collect::<Option<Vec<String>>>()
             .unwrap_or_default()
     } else {
         Vec::new()
     };
     let mut raw_path = text(&with["path"]);
-    // Cache Actionの~/はrunnerのhomeを表し，checkout先へは重ねない．
-    if name.starts_with("actions/cache") {
+    // download-artifactの単一配置先．uploadとCacheは行ごとに処理する．
+    if name == "actions/download-artifact" {
         if let Some(rest) = official_trim(&raw_path).strip_prefix("~/") {
             raw_path = format!("/runner-home/{rest}");
         }
@@ -784,7 +835,7 @@ fn operation(
     let cache_paths: Vec<String> = if name.starts_with("actions/cache") {
         cache_entries
             .iter()
-            .map(|entry| resolve_cache_entry(entry))
+            .map(|entry| resolve_glob_entry(entry))
             .collect::<Option<Vec<String>>>()
             .unwrap_or_default()
     } else {
@@ -812,7 +863,7 @@ fn operation(
             // どの指定を解決できなかったか を残し，単一 path 規則の診断と混同しない．
             let unresolved = upload_entries
                 .iter()
-                .find(|entry| artifact_path::resolve(entry).is_none());
+                .find(|entry| resolve_glob_entry(entry).is_none());
             let detail = match unresolved {
                 Some(entry) => format!(
                     "解決できない指定 {entry}（動的 path・~・対応未確認の glob syntax・root 外）"
@@ -839,7 +890,7 @@ fn operation(
             let detail = if cache_entries.len() > 1 {
                 match cache_entries
                     .iter()
-                    .find(|entry| resolve_cache_entry(entry).is_none())
+                    .find(|entry| resolve_glob_entry(entry).is_none())
                 {
                     Some(entry) => Some(format!(
                         "解決できない指定 {entry}（動的 path・対応未確認の glob syntax・root 外）"
@@ -1904,10 +1955,34 @@ pub fn parse_workflows_with_call_policy(
                     .map(|(k, v)| (format!("env.{k}"), v.clone()))
                     .collect();
                 let mut step = expansion::value(raw_step, &bindings);
-                if let Some(path) = adjacent_env_path(raw_step, &steps)
-                    && step["with"]["path"] == raw_step["with"]["path"]
+                // 後段で別の式が再評価されないようにwith.pathだけを対象にする．
+                if let Some((name, _)) = step["uses"].as_str().and_then(|s| s.split_once('@'))
+                    && matches!(
+                        name,
+                        "actions/upload-artifact"
+                            | "actions/download-artifact"
+                            | "actions/cache"
+                            | "actions/cache/save"
+                            | "actions/cache/restore"
+                    )
+                    && let Some(current) = step["with"]["path"].as_str()
+                    && current.contains("${{")
                 {
-                    step["with"]["path"] = Value::String(path.into());
+                    // combinedでは終了時に入力を読み直しても同じ値になる場合だけ畳む．
+                    let updates =
+                        |s: &Value| s["run"].as_str().is_some_and(|r| r.contains("GITHUB_ENV"));
+                    let later = name == "actions/cache" && raw_steps[si + 1..].iter().any(updates);
+                    let changed = later || raw_steps[..si].iter().any(updates);
+                    if let Some(path) =
+                        rooted_env_path(current, &bindings, &raw_step["env"], changed)
+                    {
+                        step["with"]["path"] = Value::String(path);
+                    } else if !later
+                        && step["with"]["path"] == raw_step["with"]["path"]
+                        && let Some(path) = adjacent_path(raw_step, &steps)
+                    {
+                        step["with"]["path"] = Value::String(path.into());
+                    }
                 }
                 // ifのenv/outputは実行時の状態を参照するため，静的envで先に置換しない．
                 if !raw_step["if"].is_null() {

@@ -30,6 +30,8 @@ mod composite;
 mod member_receipts;
 #[path = "regression/observation_cases.rs"]
 mod observation_cases;
+#[path = "regression/official_paths.rs"]
+mod official_paths;
 #[path = "regression/provenance_v3.rs"]
 mod provenance_v3;
 #[path = "regression/provenance_v4.rs"]
@@ -4737,7 +4739,7 @@ fn unsupported_upload_path_specifications_keep_diagnostics() {
     for path in [
         "dist/{a,b}/**",
         "${{ env.DIST }}/**",
-        "~/new/**",
+        "~other/new/**",
         "!dist/**",
     ] {
         let f = Fixture::new();

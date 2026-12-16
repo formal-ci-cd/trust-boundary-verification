@@ -23,3 +23,4 @@ for method in bdd sat;do
     done
 done
 python3 "$S/audit.py" "$R"
+python3 "$S/crosscheck.py" "$R"

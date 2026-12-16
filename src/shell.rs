@@ -555,11 +555,29 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
     if script.len() > 65536 {
         return Err("Shell契約の本文上限65536 byteを超えました".into());
     }
-    let lines: Vec<_> = script
+    let mut lines = Vec::new();
+    for line in script
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .collect();
+    {
+        // 単一行でも両側が固定値のファイル出力だけなら，複数行の同じ分岐規則を使う．
+        // セミコロンでの一般分割はしない（引用内，command substitution，後続処理）．
+        if fail_fast == FailFast::Enabled
+            && line.starts_with("if [ ")
+            && let Some(c) = re(concat!(
+                r#"^(if \[ "\$[A-Za-z_][A-Za-z_0-9]*" !?= [A-Za-z0-9_]+ \]; then) "#,
+                r"(echo [A-Za-z0-9_]+ > (?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_][A-Za-z0-9_.-]*); else ",
+                r"(echo [A-Za-z0-9_]+ > (?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_][A-Za-z0-9_.-]*); fi$"
+            ))
+            .captures(line)
+        {
+            let [test, yes, no] = c.extract().1;
+            lines.extend([test, yes, "else", no, "fi"]);
+        } else {
+            lines.push(line);
+        }
+    }
     fn sequence(
         lines: &[&str],
         index: &mut usize,
@@ -1081,5 +1099,33 @@ impl Program {
         let mut set = BTreeSet::new();
         walk(&self.instructions, &mut set);
         set
+    }
+}
+
+#[cfg(test)]
+mod inline_tests {
+    use super::*;
+
+    #[test]
+    fn inline_file_branch_matches_the_multiline_ir() {
+        for op in ["=", "!="] {
+            let test = format!(r#"if [ "$v" {op} amber ]; then"#);
+            let compact = format!("{test} echo red > out/x.txt; else echo blue > out/x.txt; fi");
+            let multiline =
+                format!("{test}\n  echo red > out/x.txt\nelse\n  echo blue > out/x.txt\nfi");
+            let parse_json =
+                |s: &str| serde_json::to_value(parse_with(s, FailFast::Enabled).unwrap()).unwrap();
+            assert_eq!(parse_json(&compact), parse_json(&multiline));
+            assert!(parse_with(&compact, FailFast::Unknown).is_err());
+            for x in [
+                compact.replace("red", "'a;b'"),
+                compact.replace("red", "$INPUT"),
+                compact.replace("out/", "../"),
+                compact.replace("red", "-n"),
+                compact.clone() + "; echo end",
+            ] {
+                assert!(parse_with(&x, FailFast::Enabled).is_err(), "{x}");
+            }
+        }
     }
 }

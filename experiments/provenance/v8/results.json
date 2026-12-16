@@ -1,0 +1,92 @@
+{
+  "after": {
+    "counts": {
+      "match": 126,
+      "unexpressed": 14
+    },
+    "incomplete": {
+      "different": 14
+    },
+    "separate_non_transfer": 14
+  },
+  "after_to_final": 0,
+  "before": {
+    "counts": {
+      "match": 48,
+      "mismatch": 8,
+      "unexpressed": 84
+    },
+    "incomplete": {
+      "closed": 10,
+      "deleted": 12,
+      "different": 14,
+      "late": 10,
+      "nested": 12,
+      "opaque": 12,
+      "replaced": 12,
+      "skipped": 10
+    }
+  },
+  "before-after": {
+    "changed_available": {
+      "False -> False": 56,
+      "False -> True": 48,
+      "True -> True": 36
+    },
+    "transitions": {
+      "match -> match": 48,
+      "mismatch -> match": 8,
+      "unexpressed -> match": 70,
+      "unexpressed -> unexpressed": 14
+    }
+  },
+  "before-final": {
+    "changed_available": {
+      "False -> False": 56,
+      "False -> True": 48,
+      "True -> True": 36
+    },
+    "transitions": {
+      "match -> match": 48,
+      "mismatch -> match": 8,
+      "unexpressed -> match": 70,
+      "unexpressed -> unexpressed": 14
+    }
+  },
+  "final": {
+    "counts": {
+      "match": 126,
+      "unexpressed": 14
+    },
+    "incomplete": {
+      "different": 14
+    },
+    "separate_non_transfer": 14
+  },
+  "layout0": {
+    "origin": {
+      "match": 33,
+      "unexpressed": 47
+    },
+    "origin_among_expected_placements": {
+      "match": 21,
+      "unexpressed": 18
+    },
+    "placement": {
+      "match": 62,
+      "mismatch": 18
+    }
+  },
+  "layout1": {
+    "origin": {
+      "match": 59,
+      "unexpressed": 21
+    },
+    "origin_among_expected_placements": {
+      "match": 39
+    },
+    "placement": {
+      "match": 80
+    }
+  }
+}

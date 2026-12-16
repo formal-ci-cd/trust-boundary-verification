@@ -1,0 +1,60 @@
+{
+  "confirm": {
+    "changed": {},
+    "transitions": {
+      "category": {
+        "- -> -": 34,
+        "A -> A": 27,
+        "AC -> AC": 4,
+        "C -> C": 15,
+        "no-object -> no-object": 331,
+        "save-only -> save-only": 89
+      },
+      "restore": {
+        "all -> all": 214,
+        "none -> none": 31,
+        "partial -> partial": 1,
+        "rejected -> rejected": 24
+      },
+      "save": {
+        "all -> all": 292,
+        "none -> none": 69,
+        "partial -> partial": 1,
+        "rejected -> rejected": 37
+      },
+      "status": {
+        "converted -> converted": 466,
+        "rejected -> rejected": 34
+      }
+    }
+  },
+  "dev": {
+    "changed": {},
+    "transitions": {
+      "category": {
+        "- -> -": 32,
+        "A -> A": 25,
+        "AC -> AC": 4,
+        "C -> C": 17,
+        "no-object -> no-object": 357,
+        "save-only -> save-only": 65
+      },
+      "restore": {
+        "all -> all": 178,
+        "none -> none": 27,
+        "partial -> partial": 1,
+        "rejected -> rejected": 33
+      },
+      "save": {
+        "all -> all": 266,
+        "none -> none": 62,
+        "partial -> partial": 1,
+        "rejected -> rejected": 34
+      },
+      "status": {
+        "converted -> converted": 468,
+        "rejected -> rejected": 32
+      }
+    }
+  }
+}

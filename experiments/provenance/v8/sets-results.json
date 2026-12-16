@@ -1,0 +1,28 @@
+{
+  "cases": {
+    "inconsistent": 0,
+    "match": 260
+  },
+  "design": "c121701d4f8ebed13f5345532c1c2a4271c02b3179cd9d63c279926f91ded276",
+  "elapsed_ms": {
+    "bdd": {
+      "max": 3710,
+      "median": 556.5,
+      "min": 49,
+      "n": 260,
+      "p95": 2160
+    },
+    "sat": {
+      "max": 161785,
+      "median": 44968.0,
+      "min": 174,
+      "n": 260,
+      "p95": 121023
+    }
+  },
+  "families": {
+    "equal": 52,
+    "extra": 0,
+    "missing": 0
+  }
+}

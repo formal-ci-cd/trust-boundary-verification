@@ -1,0 +1,337 @@
+{
+  "confirm": {
+    "acceptance_rate": {
+      "estimate": 0.932,
+      "high": 0.954,
+      "low": 0.908
+    },
+    "accepted": {
+      "accepted": 466
+    },
+    "alias": 3,
+    "categories": {
+      "A": 28,
+      "AC": 3,
+      "C": 15,
+      "no-object": 332,
+      "save-only": 88,
+      "unavailable": 34
+    },
+    "classified": {
+      "A.ancestor": 3,
+      "A.needs": 30,
+      "A.unordered": 2,
+      "C.needs": 5,
+      "C.reverse": 3,
+      "C.unordered": 16
+    },
+    "coverage": {
+      "unknown-coverage": 466
+    },
+    "distinct": 500,
+    "inputs": {
+      "converted": 466,
+      "rejected": 34
+    },
+    "multiple_sources": 24,
+    "multiple_targets": 19,
+    "possible_relay": 17,
+    "rejections": {
+      "external-workflow": 15,
+      "local-reference": 6,
+      "matrix": 11,
+      "other": 1,
+      "shape": 1
+    },
+    "relay_candidates": {
+      "AA": 1,
+      "AC": 1,
+      "CA": 2,
+      "CC": 16
+    },
+    "restore": {
+      "bootstrap": {
+        "repo": {
+          "estimate": 0.761713,
+          "high": 0.835892,
+          "low": 0.684354
+        },
+        "step": {
+          "estimate": 0.785185,
+          "high": 0.86901,
+          "low": 0.681818
+        }
+      },
+      "by_shape": {
+        "empty": 18,
+        "expr": 6,
+        "literal": 153,
+        "multi": 27,
+        "multi-exclude": 4,
+        "multi-expr": 1,
+        "multi-glob": 3
+      },
+      "n": 270,
+      "repo_shape_counts": {
+        "empty": 12,
+        "expr": 20,
+        "literal": 75,
+        "multi": 16,
+        "multi-exclude": 1,
+        "multi-expr": 3,
+        "multi-glob": 4
+      },
+      "repositories": 112,
+      "shapes": {
+        "empty": 19,
+        "expr": 26,
+        "literal": 184,
+        "multi": 28,
+        "multi-exclude": 4,
+        "multi-expr": 3,
+        "multi-glob": 6
+      },
+      "sites": {
+        "all": 212,
+        "none": 33,
+        "partial": 1,
+        "rejected": 24
+      },
+      "types": 7,
+      "unseen": {
+        "multi-exclude": 4,
+        "multi-expr": 3
+      }
+    },
+    "save": {
+      "bootstrap": {
+        "repo": {
+          "estimate": 0.742907,
+          "high": 0.804203,
+          "low": 0.680403
+        },
+        "step": {
+          "estimate": 0.726817,
+          "high": 0.807309,
+          "low": 0.636066
+        }
+      },
+      "by_shape": {
+        "expr": 19,
+        "expr-glob": 12,
+        "glob": 44,
+        "literal": 164,
+        "multi": 31,
+        "multi-exclude": 4,
+        "multi-expr": 6,
+        "multi-glob": 10
+      },
+      "n": 399,
+      "repo_shape_counts": {
+        "expr": 39,
+        "expr-glob": 9,
+        "glob": 29,
+        "literal": 100,
+        "multi": 20,
+        "multi-exclude": 1,
+        "multi-expr": 8,
+        "multi-glob": 13
+      },
+      "repositories": 166,
+      "shapes": {
+        "expr": 62,
+        "expr-glob": 18,
+        "glob": 60,
+        "literal": 194,
+        "multi": 33,
+        "multi-exclude": 4,
+        "multi-expr": 12,
+        "multi-glob": 16
+      },
+      "sites": {
+        "all": 290,
+        "none": 71,
+        "partial": 1,
+        "rejected": 37
+      },
+      "types": 8,
+      "unseen": {
+        "multi-exclude": 4
+      }
+    },
+    "state_bits": {
+      "max": 6969,
+      "median": 61.0,
+      "min": 16,
+      "n": 466,
+      "p95": 821
+    },
+    "syntax_errors": 1,
+    "with_receipts": 46
+  },
+  "dev": {
+    "acceptance_rate": {
+      "estimate": 0.936,
+      "high": 0.956,
+      "low": 0.914
+    },
+    "accepted": {
+      "accepted": 468
+    },
+    "alias": 1,
+    "categories": {
+      "A": 25,
+      "AC": 4,
+      "C": 17,
+      "no-object": 357,
+      "save-only": 65,
+      "unavailable": 32
+    },
+    "classified": {
+      "A.ancestor": 4,
+      "A.needs": 28,
+      "A.same-not-before": 2,
+      "A.unordered": 2,
+      "C.needs": 2,
+      "C.reverse": 2,
+      "C.unordered": 20
+    },
+    "coverage": {
+      "unknown-coverage": 468
+    },
+    "distinct": 498,
+    "inputs": {
+      "converted": 468,
+      "rejected": 32
+    },
+    "multiple_sources": 26,
+    "multiple_targets": 24,
+    "possible_relay": 24,
+    "rejections": {
+      "external-workflow": 15,
+      "local-reference": 11,
+      "matrix": 5,
+      "shape": 1
+    },
+    "relay_candidates": {
+      "AA": 4,
+      "AC": 1,
+      "CA": 3,
+      "CC": 21
+    },
+    "restore": {
+      "bootstrap": {
+        "repo": {
+          "estimate": 0.765756,
+          "high": 0.843344,
+          "low": 0.683333
+        },
+        "step": {
+          "estimate": 0.74477,
+          "high": 0.845794,
+          "low": 0.632231
+        }
+      },
+      "by_shape": {
+        "empty": 23,
+        "expr": 17,
+        "glob": 7,
+        "literal": 108,
+        "multi": 18,
+        "multi-glob": 5
+      },
+      "n": 239,
+      "repo_shape_counts": {
+        "empty": 17,
+        "expr": 20,
+        "glob": 4,
+        "literal": 74,
+        "multi": 11,
+        "multi-glob": 2
+      },
+      "repositories": 102,
+      "shapes": {
+        "empty": 30,
+        "expr": 37,
+        "glob": 7,
+        "literal": 138,
+        "multi": 22,
+        "multi-glob": 5
+      },
+      "sites": {
+        "all": 178,
+        "none": 27,
+        "partial": 1,
+        "rejected": 33
+      },
+      "types": 6,
+      "unseen": {}
+    },
+    "save": {
+      "bootstrap": {
+        "repo": {
+          "estimate": 0.747096,
+          "high": 0.813578,
+          "low": 0.678475
+        },
+        "step": {
+          "estimate": 0.732782,
+          "high": 0.820755,
+          "low": 0.636119
+        }
+      },
+      "by_shape": {
+        "expr": 28,
+        "expr-glob": 4,
+        "glob": 30,
+        "literal": 150,
+        "multi": 25,
+        "multi-expr": 1,
+        "multi-expr-glob": 1,
+        "multi-glob": 23,
+        "multi-glob-exclude": 4
+      },
+      "n": 363,
+      "repo_shape_counts": {
+        "expr": 37,
+        "expr-glob": 3,
+        "glob": 27,
+        "literal": 102,
+        "multi": 15,
+        "multi-expr": 3,
+        "multi-expr-glob": 2,
+        "multi-glob": 12,
+        "multi-glob-exclude": 2
+      },
+      "repositories": 141,
+      "shapes": {
+        "expr": 69,
+        "expr-glob": 4,
+        "glob": 40,
+        "literal": 180,
+        "multi": 32,
+        "multi-expr": 3,
+        "multi-expr-glob": 4,
+        "multi-glob": 27,
+        "multi-glob-exclude": 4
+      },
+      "sites": {
+        "all": 266,
+        "none": 62,
+        "partial": 1,
+        "rejected": 34
+      },
+      "types": 9,
+      "unseen": {}
+    },
+    "state_bits": {
+      "max": 10359,
+      "median": 64.0,
+      "min": 16,
+      "n": 468,
+      "p95": 761
+    },
+    "syntax_errors": 0,
+    "with_receipts": 46
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "compiler": "e12f0a37d2cfa158ca547eea665fd62828afc7e2bd193b3df8a109d0a058e538",
+  "query": "5b33e83375dd9322d559898c25f8e428632dd28f5796aa0c44249b6e8e605625",
+  "trials": {
+    "compact": {
+      "cgroup_peak_bytes": 34391048192,
+      "elapsed_seconds": 43202,
+      "exit": 124,
+      "log_sha256": "a5f9d9aa12656f34e2b28b7b0692e792280db930648cc7f58d045d1becc08dcf",
+      "model": "967ce5e837aaa111322d94e686517c53616e06a322e11ffb439eedcc8047ec32",
+      "oom": "false",
+      "size": 80268446,
+      "status": "timeout"
+    },
+    "constrain": {
+      "cgroup_peak_bytes": 18520711168,
+      "elapsed_seconds": 186,
+      "exit": 0,
+      "log_sha256": "6215a8d16d8aa07078d3c3299f6c65a85a304e39b5061217afe7525151562c4a",
+      "model": "9ccdb9e93e977098acb6be68129d26d4e4d61dcf4af22cdb0a300814386aac02",
+      "oom": "false",
+      "size": 77964233,
+      "status": "one-step"
+    }
+  }
+}

@@ -26,6 +26,25 @@ m = 0 ∨ ある i で g(i) ∧ t(i) = m
 
 時間はコンテナ内でのNuSMV起動から終了までの秒単位の差．メモリはcgroupの `memory.peak` であり，RSSやホスト全体の使用量とは異なる．観測用DEFINEを足した後の入力をハッシュで照合した．前回の別方式とは照会数，計算機やメモリ条件が一部異なる．この計測だけで速度比や全体の安全性検査時間を推定しない．
 
+## 同じ1照会での比較
+
+121 Jobの入力について，[追加計画](matched-plan.md)に従い，元のSMVに観測用の式を付け足さず，初期状態から1遷移できるか調べた．深さ1の `FALSE` への反例があり，2状態の実行列を確認できた場合だけ成立とした．[計測記録](matched-results.json)は前節の2照会と別の試行である．
+
+|Cacheの最新候補の選び方|SMV本体|経過時間|コンテナのメモリピーク|結果|
+|---|---:|---:|---:|---|
+|整数式の平衡木（compact）|80,268,446 B|43,202秒|32.03 GiB|12時間で打切り，未決|
+|最大値を補助入力と遷移制約で指定（constrain）|77,964,233 B|186秒|17.25 GiB|2状態の実行列あり|
+
+両試行で入力YAML，保存条件の共有，Job数上限解除をそろえた．実験に使った各SMVは，同一の最終版実行物で再生成したSMVとそれぞれSHA-256が一致した．XEON上で実際にマウントした入力のハッシュ，NuSMV実行物，コンテナイメージ，CPU上限2，メモリ上限96 GiBを照合した．検査スクリプトと照会ファイルは両試行でバイト一致した．
+
+旧方式の終了コードは124で，Dockerのメモリ不足による強制終了は両方とも記録されなかった．打切りは43,200秒，表の経過時間は終了処理を含む．旧方式の実行列は得られず，どの内部処理に時間を費やしたかは確定できない．この照会では到達状態の総数を数えていない．各方式1回で，開始時刻や同時負荷も異なる．この例で新方式だけが時間内に回答したといえる．完了時間の倍率や信頼境界の検査全体の速度は算出しない．
+
+### 再計算と再測定
+
+保存した測定の照合はリポジトリ直下で `python3 -B experiments/provenance/v3/matched.py audit outputs/provenance-v3` を実行する．[集計器](matched.py)が両方の入力，照会，ログのハッシュ，終了コードを確認する．
+
+新規に測定するときは[再現手順](reproduce-transfer.md)で作った別の作業先で `python3 "$S/matched.py" prepare "$V" "$W"` を実行する．実験機上の[実行手順](xeon.sh)は元の実験環境のNuSMVと，`provenance-resolve.RLUSyNju` にある固定済みの旧モデルと照会を使用する．旧方式は `TRIAL=original sh xeon.sh`，新方式は `gzip -nc matched/constrain.smv | TRIAL=constraint sh xeon.sh` とし，実行時に表示された2つのディレクトリの `stats.txt`，`request.txt`，`cgroup-peak-bytes`，`solver.log`，`docker-state` をそれぞれtar.gzにまとめる．ファイル名は旧方式が `long-trace.tgz`，新方式が `matched-trace.tgz` である．両方をW直下に置き，`python3 "$S/matched.py" audit "$W" "$W/new-measurement.json"` で別の計測として保存する．
+
 ## 過去の比較結果を使える範囲
 
 [固定済みの入力](../../public-cases/registry/README.md)を旧実装と今回の実装で再変換し，SMVのSHA-256を確認した．本実験では新たな脆弱性調査や公開入力への安全性照会を行っていない．

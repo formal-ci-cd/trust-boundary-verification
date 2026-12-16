@@ -61,6 +61,7 @@ def pack(d, files):
 
 
 def main(v5, d, mode):
+    check(mode in {"prepare", "finish", "finish-ms"}, "explicit elapsed-time units")
     prev = v5 / "c5/object"
     req = (prev / "commands").read_bytes().split(b"echo LIVE\n")[0] + b"echo COMPLETE\nquit\n"
     check(req.count(b"check_invar_bmc_inc") == 2 and b"!v3_wrong_order" in req, "requests")
@@ -113,7 +114,7 @@ def main(v5, d, mode):
             "commands": sha(d / "commands"),
             "status": decode(log, int(code)),
             "exit": int(code),
-            "seconds": int(sec),
+            "seconds": int(sec) if mode == "finish" else int(sec) / 1000,
             "samples": len(samples),
             "hwm_kib": max(samples, default=None),
             "log": h,

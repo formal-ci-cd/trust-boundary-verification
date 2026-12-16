@@ -1,0 +1,129 @@
+{
+  "confirm": {
+    "object": {
+      "added_models": 1,
+      "additional": {
+        "present": 4,
+        "unconfirmed": 7
+      },
+      "depth": {
+        "max": 221,
+        "median": 18.5,
+        "min": 8,
+        "n": 46,
+        "p95": 221
+      },
+      "first": {
+        "present": 42,
+        "unconfirmed": 4
+      },
+      "from_first": 42,
+      "measurements": {
+        "input_values": 316276,
+        "prefix": 46,
+        "state_values": 1250502,
+        "transitions": 1970
+      },
+      "n": 46,
+      "open": 3,
+      "replays": {
+        "replayed": 46
+      },
+      "witnesses": 43
+    },
+    "save": {
+      "added_models": 2,
+      "additional": {
+        "present": 2,
+        "unconfirmed": 5
+      },
+      "depth": {
+        "max": 53,
+        "median": 9,
+        "min": 4,
+        "n": 127,
+        "p95": 19
+      },
+      "first": {
+        "present": 125,
+        "unconfirmed": 9
+      },
+      "from_first": 125,
+      "measurements": {
+        "input_values": 107497,
+        "prefix": 127,
+        "state_values": 386462,
+        "transitions": 1248
+      },
+      "n": 134,
+      "open": 7,
+      "replays": {
+        "replayed": 127
+      },
+      "witnesses": 127
+    }
+  },
+  "dev": {
+    "object": {
+      "added_models": 0,
+      "additional": {
+        "unconfirmed": 8
+      },
+      "depth": {
+        "max": 139,
+        "median": 17,
+        "min": 8,
+        "n": 43,
+        "p95": 110
+      },
+      "first": {
+        "present": 43,
+        "unconfirmed": 3
+      },
+      "from_first": 43,
+      "measurements": {
+        "input_values": 112790,
+        "prefix": 43,
+        "state_values": 1157659,
+        "transitions": 1235
+      },
+      "n": 46,
+      "open": 3,
+      "replays": {
+        "replayed": 43
+      },
+      "witnesses": 43
+    },
+    "save": {
+      "added_models": 4,
+      "additional": {
+        "present": 4,
+        "unconfirmed": 11
+      },
+      "depth": {
+        "max": 40,
+        "median": 9.0,
+        "min": 4,
+        "n": 106,
+        "p95": 20
+      },
+      "first": {
+        "present": 102,
+        "unconfirmed": 9
+      },
+      "from_first": 102,
+      "measurements": {
+        "input_values": 67114,
+        "prefix": 106,
+        "state_values": 425714,
+        "transitions": 1108
+      },
+      "n": 111,
+      "open": 5,
+      "replays": {
+        "replayed": 106
+      },
+      "witnesses": 106
+    }
+  }
+}

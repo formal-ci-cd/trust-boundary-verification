@@ -1,0 +1,20 @@
+{
+  "normal": {
+    "status": "counterexample",
+    "base": "ce5ed75fc9a4607b292e7a16978b945d14cc299bbea7cc43a0001583b1c8b083",
+    "augmented": "c6f5c472b3a567234414c4473de64e2c0859f9870919c25e8a99fb1e540cd3da",
+    "log": "aff40d1de6581d6f3796e60594d0db133550a03957a5863c9f1cb9aac54d7c68"
+  },
+  "skip": {
+    "status": "proved",
+    "base": "631f0bc8b4db8a8e060be499301d601d482cb011462a8d752c34f5716f8148f8",
+    "augmented": "7521ae2b5d4641aa50f12c902030304749ddfe7d4f5090a64467640047a76ccc",
+    "log": "fc263ecb1e496227068e53418f0dde29491678c053fb530553514d04cc46fdf4"
+  },
+  "reverse": {
+    "status": "proved",
+    "base": "8c492f72dd0db10da6431891548770cd639200f43135a9041af4f1a459a230e5",
+    "augmented": "ef8f9f5e36fa6e185574f33de2eb66079a24fb8db014c7c6b2b39a3add6bfff7",
+    "log": "27502dbda8297c14aecdfe9ea33e298161a249a7b8d91e64f07c0f9f05d14e32"
+  }
+}

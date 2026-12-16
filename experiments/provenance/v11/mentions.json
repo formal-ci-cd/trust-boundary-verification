@@ -1,0 +1,91 @@
+{
+  "confirm-observed": {
+    "material": {
+      "named": 1
+    },
+    "media": {
+      "C": 1
+    },
+    "multi": {
+      "external": 1
+    },
+    "primary": {
+      "external": 1
+    }
+  },
+  "confirm-unexpressed": {
+    "material": {
+      "none": 32,
+      "region": 13
+    },
+    "media": {
+      "A": 27,
+      "AC": 4,
+      "C": 14
+    },
+    "multi": {
+      "descendant": 3,
+      "external": 15,
+      "no-match": 23,
+      "same": 5,
+      "unmapped": 1,
+      "workspace-root": 7
+    },
+    "primary": {
+      "descendant": 3,
+      "external": 13,
+      "no-match": 18,
+      "same": 5,
+      "unmapped": 1,
+      "workspace-root": 5
+    }
+  },
+  "dev-observed": {
+    "material": {
+      "named": 5
+    },
+    "media": {
+      "A": 3,
+      "AC": 1,
+      "C": 1
+    },
+    "multi": {
+      "descendant": 1,
+      "external": 1,
+      "no-match": 3,
+      "same": 1,
+      "workspace-root": 2
+    },
+    "primary": {
+      "descendant": 1,
+      "external": 1,
+      "same": 1,
+      "workspace-root": 2
+    }
+  },
+  "dev-unexpressed": {
+    "material": {
+      "none": 26,
+      "region": 15
+    },
+    "media": {
+      "A": 22,
+      "AC": 3,
+      "C": 16
+    },
+    "multi": {
+      "descendant": 3,
+      "external": 16,
+      "no-match": 16,
+      "same": 3,
+      "workspace-root": 11
+    },
+    "primary": {
+      "descendant": 3,
+      "external": 15,
+      "no-match": 10,
+      "same": 3,
+      "workspace-root": 10
+    }
+  }
+}

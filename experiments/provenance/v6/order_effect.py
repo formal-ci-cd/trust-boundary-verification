@@ -245,7 +245,24 @@ def finish(d):
             "changed input",
         )
         results[i] = dict(**meta, **answer(p.read_text(), row["info"], raw, meta["exit"]))
-    print(Counter(x["status"] for x in results.values()))
+    active = [v for v in results.values() if v["status"] == "present"]
+
+    def unpack(label):
+        check(label.startswith("v"), "cache_hit")
+        return bytes.fromhex(label[1:]).decode()
+
+    hits = Counter((unpack(v["early"]), unpack(v["late"])) for v in active)
+    report = {
+        "n": len(results),
+        "states": sum(v["shared_states"] for v in active),
+        "state_equalities": sum(v["shared_states"] * v["variables"] for v in active),
+        "status": Counter(x["status"] for x in results.values()),
+        "cache_hit": [{"before": a, "after": b, "n": n} for (a, b), n in sorted(hits.items())],
+        "inputs": sha(d / "SHA256SUMS"),
+        "logs": sha(d / "traces.tgz"),
+    }
+    (d / "summary.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+    print(report)
     (d / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
 

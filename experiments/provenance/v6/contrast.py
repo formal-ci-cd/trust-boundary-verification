@@ -18,7 +18,10 @@ def inspect(d, trial, paths, suite):
         positions = sorted(
             tuple(x) for x in locations(result.get("locations", []), report.get("artifacts", []))
         )
-        check(all(x[0] in {p.name for p in paths} for x in positions), "unknown file")
+        check(
+            positions and all(x[0] in {p.name for p in paths} for x in positions),
+            "missing or unknown file",
+        )
         alerts.append((result["ruleId"], tuple(positions)))
     return tuple(sorted(alerts))
 
@@ -60,6 +63,14 @@ def assess(root, out, smoke=False):
             if smoke and suite != "zizmor" and not (src / "codeql" / id_ / "broad.ok").exists():
                 continue
             obs[suite] = inspect(src, id_, args, suite)
+        if not smoke:
+            result = read(root / "first" / key / "result.json")
+            expected = "vacuous" if meta["blocked"] else "match"
+            check(result["status"] == expected, "predicate differs from observation")
+            check(
+                all(sha(root / "first" / key / side / p.name) == sha(p) for p in args),
+                "compiler input differs",
+            )
         data[tag] = obs
     if smoke:
         print(Counter(k for obs in data.values() for k in obs))

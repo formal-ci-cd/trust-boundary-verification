@@ -1,0 +1,80 @@
+{
+  "broad": {
+    "contrast": {
+      "blocked": {
+        "all_silent": 48,
+        "pairs": 72,
+        "same_on_both_inputs": 72,
+        "same_rules_counts": 48,
+        "same_rules_locations": 48,
+        "triples": 48
+      },
+      "complete": {
+        "all_silent": 144,
+        "pairs": 216,
+        "same_on_both_inputs": 216,
+        "same_rules_counts": 144,
+        "same_rules_locations": 144,
+        "triples": 144
+      }
+    },
+    "counts": {
+      "scans": 576,
+      "with_warning": 0
+    },
+    "rules": {}
+  },
+  "default": {
+    "contrast": {
+      "blocked": {
+        "all_silent": 48,
+        "pairs": 72,
+        "same_on_both_inputs": 72,
+        "same_rules_counts": 48,
+        "same_rules_locations": 48,
+        "triples": 48
+      },
+      "complete": {
+        "all_silent": 144,
+        "pairs": 216,
+        "same_on_both_inputs": 216,
+        "same_rules_counts": 144,
+        "same_rules_locations": 144,
+        "triples": 144
+      }
+    },
+    "counts": {
+      "scans": 576,
+      "with_warning": 0
+    },
+    "rules": {}
+  },
+  "zizmor": {
+    "contrast": {
+      "blocked": {
+        "all_silent": 0,
+        "pairs": 72,
+        "same_on_both_inputs": 72,
+        "same_rules_counts": 48,
+        "same_rules_locations": 48,
+        "triples": 48
+      },
+      "complete": {
+        "all_silent": 0,
+        "pairs": 216,
+        "same_on_both_inputs": 216,
+        "same_rules_counts": 144,
+        "same_rules_locations": 144,
+        "triples": 144
+      }
+    },
+    "counts": {
+      "scans": 576,
+      "with_warning": 576
+    },
+    "rules": {
+      "zizmor/dangerous-triggers": 408,
+      "zizmor/unpinned-uses": 2976
+    }
+  }
+}

@@ -5,8 +5,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from records import distribution
 from witnesses import check, lines, read, sha
+
+# isort: split
+from records import distribution
 
 
 def collect(base, d, group, direct):

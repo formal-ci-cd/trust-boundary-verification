@@ -1,0 +1,76 @@
+{
+  "grid": {
+    "0-0": {
+      "match": 300
+    },
+    "0-1": {
+      "match": 155
+    },
+    "0-2": {
+      "match": 75
+    },
+    "0-3": {
+      "match": 43
+    },
+    "0-4": {
+      "match": 52
+    },
+    "1-0": {
+      "match": 300
+    },
+    "1-1": {
+      "match": 155
+    },
+    "1-2": {
+      "match": 90
+    },
+    "1-3": {
+      "match": 37
+    },
+    "1-4": {
+      "match": 43
+    }
+  },
+  "pairs": {
+    "base": {
+      "changed": 0,
+      "complete": 0,
+      "granted": 0,
+      "linked": 0,
+      "match": 72,
+      "outside": 0,
+      "same": 0,
+      "unlinked": 0,
+      "write_change": 0,
+      "write_link": 0
+    },
+    "jobs": {
+      "changed": 24,
+      "complete": 72,
+      "granted": 36,
+      "linked": 48,
+      "match": 72,
+      "outside": 0,
+      "same": 48,
+      "unlinked": 24,
+      "write_change": 12,
+      "write_link": 24
+    },
+    "workflow": {
+      "changed": 24,
+      "complete": 72,
+      "granted": 36,
+      "linked": 48,
+      "match": 72,
+      "outside": 0,
+      "same": 48,
+      "unlinked": 24,
+      "write_change": 12,
+      "write_link": 24
+    }
+  },
+  "pins": {
+    "grid": "88ecfebd4e14e67842dae43bf24d4c06d2b43321c1a144de7f224c44d8487682",
+    "pairs": "c6f9bd63d64c0d9c9ab45ac9d8d075f52dd76bdd5c4ce004700ed01970aa35c1"
+  }
+}

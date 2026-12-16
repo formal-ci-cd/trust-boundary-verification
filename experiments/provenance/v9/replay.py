@@ -42,7 +42,12 @@ def prefix(model, log, depth, kind, mutate=""):
     flags = {
         v
         for v in names["state"]
-        if re.fullmatch(r"object_\d+" if kind == "save" else r"object_receipt_\d+", v)
+        if re.fullmatch(
+            r"object_\d+"
+            if kind == "save"
+            else {"object": r"object_receipt_\d+", "member": r"member_receipt_\d+"}[kind],
+            v,
+        )
     }
     check(flags, "observer")
     out = [

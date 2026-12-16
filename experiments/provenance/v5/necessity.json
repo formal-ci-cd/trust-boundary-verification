@@ -1,0 +1,52 @@
+{
+  "example-16": {
+    "flag_mentions": 32,
+    "objects": 16,
+    "proof": {
+      "auxiliary_terms": 0,
+      "base": "c6ae44ccf098b6fce2086cf69284ec962ac2da8a3593ee059c885fd952f2afea",
+      "formula": "da93560f1167c653efb0cac4741a0d9801a25e2af878ab62b8d1e151a4b911cf",
+      "result": "true"
+    },
+    "source": "0a1ea7a2ab540f5a04d3cb52fa343f3d785d96ad92189ae4c3ab0f1653a85a87"
+  },
+  "example-4": {
+    "flag_mentions": 8,
+    "objects": 4,
+    "proof": {
+      "auxiliary_terms": 0,
+      "base": "4160316e0a70c1bdaf90fb33e20dfcbdb4c31eb0e96b8df906afdb43a55b6fe6",
+      "formula": "354f12c9aea995d6b06bb3b4a0a81efeec34f9e483d75de60b1856c98e41c774",
+      "result": "true"
+    },
+    "source": "09ac6fa0a35e2105c25a2791e1ff90250146a245aed247192a3b73dfe4ff1ad3"
+  },
+  "known": {
+    "live": {
+      "auxiliary_terms": 0,
+      "base": "e1e1b40bf37385abbf1401098130d33fe38aebeff147f710e82694e25b3c4dab",
+      "formula": "83b14e0e830dfb8fc2fc30f973947e4704635e147c2f8e286e8b4cf1bfce24a5",
+      "result": "false"
+    },
+    "proof": {
+      "auxiliary_terms": 0,
+      "base": "978a71f445f64dfc35957608215205bcc4a0827b8100f0ea260e90962d61f781",
+      "formula": "5361a2300c3444d38887c95143937e44a44502606aa4ff6c74b47ebf449c4dd1",
+      "result": "false"
+    }
+  },
+  "opaque": {
+    "live": {
+      "auxiliary_terms": 0,
+      "base": "02f0a688dd1af12d76378c8441dbce40bf64813c1a173c26ee35c0303301a0be",
+      "formula": "1288698790f376cfbfc7227a106121adf718ddb79f8aca84a3042d9c9a1549d0",
+      "result": "false"
+    },
+    "proof": {
+      "auxiliary_terms": 0,
+      "base": "1f159ef0b953f76f76c93829d4f42d72b2cb29e1dccd67f07523c2064bdf1c12",
+      "formula": "5649ffd27dc7c0ebc03a926de193385c4be648d224a4449109c990a1579f78b5",
+      "result": "true"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "with": {
+    "inputs": 6,
+    "inventory": {
+      "relative": 6
+    },
+    "ir": {
+      "copy": 1,
+      "emit": 1,
+      "opaque": 6
+    },
+    "lexical": {
+      "action": 5,
+      "archive": 2,
+      "existence": 1,
+      "interpreter": 2,
+      "manager": 2,
+      "other": 5,
+      "relocate": 3,
+      "resave": 5
+    }
+  },
+  "without": {
+    "inputs": 45,
+    "inventory": {
+      "none": 30,
+      "region": 15
+    },
+    "ir": {
+      "emit": 1,
+      "opaque": 45,
+      "read": 1
+    },
+    "lexical": {
+      "action": 33,
+      "archive": 5,
+      "existence": 11,
+      "interpreter": 7,
+      "manager": 14,
+      "other": 28,
+      "read": 2,
+      "relocate": 15,
+      "resave": 12
+    }
+  }
+}

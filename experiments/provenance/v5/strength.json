@@ -1,0 +1,55 @@
+{
+  "controls": {
+    "member0": {
+      "base": "65a2a9dd70ee5b8b86d60ef859a8ecb9eeda2f0d8c5dfa85337366509f86b7e3",
+      "formula": "28e6b721d388f9a7e5e0ab723d55e2159f606d772c57cc8c24f5ef29c91a0ce7",
+      "result": "true",
+      "auxiliary_terms": 1
+    },
+    "object0": {
+      "base": "7b610c7235db8108a58a3aea6aeedee06ff1ec176cc5eb4179e25ce22db42091",
+      "formula": "964f49f3914f88aafcf9eccf72682ae74a81130b0a436cdd577a3475fa93ff70",
+      "result": "true",
+      "auxiliary_terms": 2
+    },
+    "member1": {
+      "base": "09edf63d03f076eb3a6c2fed7969bc8904ded64adc504e5759ddc5fc90819b16",
+      "formula": "09fab2dc81d2a4982c1a6c089da6bae3d7ad13343548094e456b0be248f5eebd",
+      "result": "false",
+      "auxiliary_terms": 1
+    },
+    "member1-direct": {
+      "base": "09edf63d03f076eb3a6c2fed7969bc8904ded64adc504e5759ddc5fc90819b16",
+      "formula": "369f971630d15c05b40f99a12b7e8d2807997b9c427c016fd0344cdee1b5c5b0",
+      "result": "false",
+      "auxiliary_terms": 0
+    },
+    "object1": {
+      "base": "59ec5b8b3ae1b4f348be05fdd7e1afe5fafb403d0c382d43de33c74c3d755bf4",
+      "formula": "1c12f049a393811dfd9122430b954c4f49f8c9767df4e0d7a583d8657c0d2b72",
+      "result": "false",
+      "auxiliary_terms": 2
+    },
+    "object1-direct": {
+      "base": "59ec5b8b3ae1b4f348be05fdd7e1afe5fafb403d0c382d43de33c74c3d755bf4",
+      "formula": "7a74f1409ee65a15210e85260ca9d5583cb2a595bbad4e920a57ca4d0e122f52",
+      "result": "false",
+      "auxiliary_terms": 0
+    }
+  },
+  "claims": {
+    "object": {
+      "base": "7f8bd2a6cd66ebb306f0bfdba31af2cff1cc021a037e4b5c0ffe7d1dbbcb8fd2",
+      "formula": "61567b16fc56244e9dc4d2222c6c4ed6cc83fa464bf06227f6014f3be75b2b0b",
+      "result": "true",
+      "auxiliary_terms": 6
+    },
+    "member": {
+      "base": "acc38272ccd50c0aef7fc6a90ec1cf2afb504e15b3629679a89f5d11647347de",
+      "formula": "2c861e821be100465cff704d25659a78f6316ab8b570bb0c2bb1075109802700",
+      "result": "true",
+      "auxiliary_terms": 1
+    }
+  },
+  "command": "35dcde0ad248f4d0b4ad4104ffb263497279b6e43216422575daa2414a66f79b"
+}

@@ -773,7 +773,7 @@
       "major": 6,
       "runtime": "node20",
       "features": [
-
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -797,7 +797,7 @@
       "major": 7,
       "runtime": "node24",
       "features": [
-
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -845,10 +845,10 @@
     },
     "actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0": {
       "revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
-      "major": 4,
+      "major": 5,
       "runtime": "node20",
       "features": [
-
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -872,7 +872,7 @@
       "major": 4,
       "runtime": "node20",
       "features": [
-
+        "collection-nested"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -924,7 +924,7 @@
       "major": 4,
       "runtime": "node20",
       "features": [
-
+        "collection-nested"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -945,7 +945,7 @@
       "major": 4,
       "runtime": "node20",
       "features": [
-
+        "collection-nested"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -966,7 +966,7 @@
       "major": 4,
       "runtime": "node20",
       "features": [
-
+        "collection-nested"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -987,10 +987,10 @@
     },
     "actions/download-artifact@v5": {
       "revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
-      "major": 4,
+      "major": 5,
       "runtime": "node20",
       "features": [
-
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",
@@ -1014,7 +1014,7 @@
       "major": 6,
       "runtime": "node20",
       "features": [
-
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",

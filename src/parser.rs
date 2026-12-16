@@ -641,13 +641,17 @@ fn operation(
         ],
         _ => &["key", "path", "restore-keys", "lookup-only", "version"],
     };
+    // v4は結果1件でも名前別．v5以降は1件なら直下．IDsは従来のv8の契約に限定する．
+    let collections = has_feature("artifact-collection")
+        || has_feature("collection-nested")
+        || has_feature("collection-flat-single");
     if let Some(map) = with.as_object() {
         for key in map.keys() {
             let versioned = match (key.as_str(), name) {
                 ("archive", _) => Some("archive-input"),
                 ("skip-decompress", _) => Some("skip-decompress-input"),
                 ("digest-mismatch", _) => Some("digest-mismatch-input"),
-                // 候補集合の選択（pattern・name 省略・閉じた artifact-ids）は原本確認済みの v8 だけ。
+                ("pattern", "actions/download-artifact") if collections => None,
                 // merge サブAction の pattern は `merge-artifacts.ts` L26-29 の Minimatch で、
                 // download-artifact の一覧取得とは別実装なのでこの旗対象にしない。
                 ("pattern" | "artifact-ids", "actions/download-artifact") => {
@@ -1406,7 +1410,7 @@ fn operation(
             } else if with["name"].is_null() || official_trim(&artifact_name).is_empty() {
                 // core.getInputは既定で前後の空白を除く．
                 let pattern = official_trim(&text(&with["pattern"])).to_owned();
-                if has_feature("artifact-collection") && !pattern.is_empty() {
+                if collections && !pattern.is_empty() {
                     if pattern.contains("${{") {
                         input.diagnostic(
                             "artifact-collection-selector",
@@ -1424,7 +1428,7 @@ fn operation(
                         return vec![Operation::Unsupported { action: reference }];
                     }
                     collection = Some(ArtifactCollection::Pattern { pattern });
-                } else if has_feature("artifact-collection") {
+                } else if collections {
                     collection = Some(ArtifactCollection::All);
                 } else {
                     input.diagnostic(
@@ -1482,6 +1486,9 @@ fn operation(
                 },
                 authenticated,
                 digest_mismatch,
+                nested_single: collection.is_some()
+                    && !merge_multiple
+                    && has_feature("collection-nested"),
                 collection,
                 merge_multiple,
             }]

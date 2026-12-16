@@ -3996,6 +3996,7 @@ impl Compiler {
                 digest_mismatch,
                 collection,
                 merge_multiple,
+                nested_single,
             } => {
                 let r = self.input.jobs[j].run;
                 // run-id省略は同じrunの取得とし，便宜的に上流runの保存物へ接続しない．
@@ -4095,6 +4096,12 @@ impl Compiler {
                                     self.restore_at(j, path, obj, guard.clone(), false);
                                 }
                                 self.restore_merged_region(j, path, &items);
+                            }
+                        } else if *nested_single {
+                            // v4 の集合取得は件数によらず名前別（d3f86a, download-artifact.ts:177）．
+                            for ((_, obj, _), guard) in candidates.iter().zip(guards) {
+                                let destination = artifact_path::join(path, &obj.name);
+                                self.restore_at(j, &destination, obj, guard, true);
                             }
                         } else {
                             // 配置を決める個数は object の存在・取得元 run・selector guard から導く

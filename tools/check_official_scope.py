@@ -66,9 +66,26 @@ def validate(document, root):
     revision, tag = primary[0]['revision'], primary[0]['tag']
     added = {f'{merge}@{ref}': (merge, revision) for ref in (revision, tag, tag.split('.')[0])}
     require(registered == aliases | added, '登録済みの参照と仕様表のAction・版が一致しません')
+    # 旧仕様表を固定したまま，追加した版と，入出力規則の参照先を個別に照合する．
+    extra = {}
+    for row in json.loads((root / 'assets/official-compatibility.json').read_text()):
+        alias, revision = row['reference'], row['revision']
+        name, ref = alias.split('@')
+        require(re.fullmatch(r'[0-9a-f]{40}', revision), f'{name}: SHAが不正です')
+        require(ref == revision or re.fullmatch(r'v[0-9]+(?:[.][0-9]+)*', ref), f'{name}: 版が不正です')
+        require(registered.get(row['basis']) == (name, row['basis_revision']), f'{name}: 参照先が違います')
+        if name.startswith('actions/setup-'):
+            require(revision == row['basis_revision'], f'{name}: setupは同一版に限定します')
+        require(all(re.fullmatch(r'[0-9a-f]{64}', row[k]) for k in ('metadata_sha256', 'ts_digest')),
+                f'{name}: 原本のdigestが不正です')
+        full = f'{name}@{revision}'
+        require(row['add_revision'] == (alias != full and full not in registered), f'{name}: SHA登録が不正です')
+        for key in [alias] + ([full] if row['add_revision'] else []):
+            require(key not in registered and key not in extra, f'{key}: 互換参照が重複しています')
+            extra[key] = (name, revision)
     require(len(document['scope_decisions']) == 5, '対象範囲の決定が欠けています')
     return {'primary_declarations': len(pairs), 'primary_inputs': input_count,
-            'compatibility_profiles': len(document['compatibility_profiles']), 'registered_references': len(registered)}
+            'compatibility_profiles': len(document['compatibility_profiles']), 'registered_references': len(registered), 'additional_references': len(extra)}
 
 
 def main():

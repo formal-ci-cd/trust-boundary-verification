@@ -94,6 +94,7 @@ impl Compiler {
                 source_run,
                 collection,
                 merge_multiple,
+                nested_single,
                 ..
             } => {
                 let runs = self.download_source(
@@ -106,12 +107,15 @@ impl Compiler {
                     Some(selector) => self.collection_candidates(j, s, selector, &runs),
                     None => self.artifact_candidates(j, s, name, &runs),
                 };
-                let nested = collection.is_some() && !merge_multiple && candidates.len() > 1;
+                let nested = *nested_single
+                    || (collection.is_some() && !merge_multiple && candidates.len() > 1);
                 for (_, obj, _) in candidates {
                     if nested {
                         sources.insert((obj.id.clone(), artifact_path::join(path, &obj.name)));
                     }
-                    sources.insert((obj.id, path.clone()));
+                    if !nested_single {
+                        sources.insert((obj.id, path.clone()));
+                    }
                 }
             }
             Operation::Cache {
@@ -305,7 +309,7 @@ impl Compiler {
                 for (j, job) in self.input.jobs.iter().enumerate() {
                     for (si, step) in job.steps.iter().enumerate() {
                         for op in &step.operations {
-                            // 候補集合の取得（既定 merge-multiple: false）は、2件以上のときだけ
+                            // v4の集合取得は常に，v5以降（既定 merge-multiple: false）は2件以上のときだけ
                             // destination/<artifact名>/ へ展開する。member 名は両配置から導き、
                             // 効果側だけ変えて snapshot の配置を置き去りにしない。
                             // merge-multiple: true は常に destination 直下（download-artifact.ts
@@ -318,9 +322,15 @@ impl Compiler {
                                     path,
                                     collection: Some(_),
                                     merge_multiple: false,
+                                    nested_single,
                                     ..
                                 } if !obj.cache && self.download_may_select(j, si, op, &obj) => {
-                                    vec![path.clone(), artifact_path::join(path, &obj.name)]
+                                    let nested = artifact_path::join(path, &obj.name);
+                                    if *nested_single {
+                                        vec![nested]
+                                    } else {
+                                        vec![path.clone(), nested]
+                                    }
                                 }
                                 Operation::Download { path, .. }
                                     if !obj.cache && self.download_may_select(j, si, op, &obj) =>

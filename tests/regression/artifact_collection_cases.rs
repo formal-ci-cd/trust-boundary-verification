@@ -37,7 +37,7 @@ use workflow_smv::{compiler, ir::Restrictions, parser, smv::atom, verification};
 const UPLOAD: &str = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9";
 /// 対象: v8.0.2 の固定 SHA。`artifact-collection` 機能はこの参照と、同じ SHA を指す登録参照だけが持つ。
 const DOWNLOAD: &str = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333";
-/// 旧版の対照: 登録済みv4.3.0の固定SHA。機能指定を持たないので候補集合を受理しない。
+/// 旧版の対照: 登録済みv4.3.0の固定SHA。一覧は名前別に展開する．IDs は未対応．
 const V4_PINNED: &str = "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093";
 const A_BODY: &str = "a-pr\n";
 const B_BODY: &str = "b-pr\n";
@@ -754,18 +754,17 @@ fn unsupported_collection_inputs_keep_diagnostics() {
         // merge-multiple: true は配置が変わるだけの公式機能として受理する（既定 false との差は
         // `merge_multiple_places_every_candidate_directly_under_path`。衝突する候補組だけを
         // `merge_multiple_refuses_candidates_that_share_a_relative_path` で明示的に未対応にする）。
-        // 旧版の name 省略・pattern は版ごとの公式差を確認するまで未対応のままとする。
+        // v4 でも閉じていないパターンは未対応のまま．
         (
             "old-version",
-            "          pattern: part-*\n          path: out\n".to_owned(),
-            "artifact-download-all",
+            pattern("part-{a,b}"),
+            "artifact-collection-selector",
         ),
     ];
     for (label, with, code) in cases {
         let f = Fixture::new();
         let yaml = workflow(&with, READ_A_B);
         let yaml = if label == "old-version" {
-            // v8 以外の参照では機能指定が効かない（固定 SHA の根拠に結びつけた）。
             yaml.replace(DOWNLOAD, V4_PINNED)
         } else {
             yaml
@@ -3489,5 +3488,44 @@ fn a_name_expression_that_reaches_steps_by_other_syntax_keeps_the_call_unsupport
             "{label}: 対照の呼出しが未対応になっている: {:?}",
             unsupported(&c)
         );
+    }
+}
+
+#[test]
+fn v4_collection_keeps_the_artifact_directory_even_for_one_match() {
+    let f = Fixture::new();
+    let both = workflow("          pattern: part-*\n          path: out\n", READ_A_B)
+        .replace(DOWNLOAD, V4_PINNED);
+    let compiled = compile(&f, &both);
+    assert_eq!(downloads(&compiled)[0]["nested_single"], true);
+    let one = workflow_with(
+        "push",
+        &[put("part-a", "src/a.js", A_BODY)],
+        &pattern("part-*"),
+        "          cat out/a.js out/part-a/a.js 2>/dev/null || true\n",
+    );
+    for (reference, nested) in [
+        (V4_PINNED, true),
+        ("actions/download-artifact@v4.1.8", true),
+        ("actions/download-artifact@v5", false),
+        ("actions/download-artifact@v7", false),
+    ] {
+        let f = Fixture::new();
+        let c = compile(&f, &one.replace(DOWNLOAD, reference));
+        for (label, path, want) in [
+            ("named.smv", OUT_A, nested),
+            ("direct.smv", DIRECT_A, !nested),
+        ] {
+            assert_eq!(
+                reachable(
+                    &c.smv,
+                    &f,
+                    label,
+                    &format!("{} & {}", after(1, 2), file(0, path))
+                ),
+                want,
+                "{reference}: {path}"
+            );
+        }
     }
 }

@@ -2131,16 +2131,17 @@ fn empty_download_name_does_not_select_an_artifact_named_artifact() {
             .replace("          name: x\n", name);
         fs::write(&paths[1], consumer).unwrap();
         let (compiled, result) = fixture.check(&paths, auto_success());
-        assert_eq!(compiled.manifest.verdict, "unknown-coverage");
+        // v4 の空名は既定名への単一取得でなく全件取得．受信はするが got/x.txt 直下には置かない．
         assert!(
-            compiled
+            !compiled
                 .manifest
                 .ir
                 .diagnostics
                 .iter()
                 .any(|d| d.code == "artifact-download-all")
         );
-        assert!(property(&result, "transfer"));
+        assert!(!property(&result, "transfer"));
+        assert!(property(&result, "possible_privileged_untrusted_use"));
     }
 }
 #[test]

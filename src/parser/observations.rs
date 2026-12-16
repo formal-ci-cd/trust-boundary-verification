@@ -59,6 +59,7 @@ pub(super) fn named_download(with: &Value) -> Option<Operation> {
         digest_mismatch: None,
         collection: None,
         merge_multiple: false,
+        nested_single: false,
     })
 }
 

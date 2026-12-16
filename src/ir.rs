@@ -133,12 +133,16 @@ pub enum Operation {
         #[serde(skip_serializing_if = "Option::is_none")]
         collection: Option<ArtifactCollection>,
         /// `merge-multiple: true`。公式は候補をすべて `path` 直下へ展開する
-        /// （`download-artifact.ts` L189-195 の path 式）。false は 2件以上のときだけ
+        /// （`download-artifact.ts` L189-195 の path 式）。v5以降のfalse は 2件以上のときだけ
         /// `path/<artifact名>/` を作る。既定 false なので map には出さない（既存 map を変えない）。
         /// 単一 name 取得（`collection: None`）は公式も true/false 共通で `path` 直下なので、
         /// この旗は候補集合取得の意味を持つ `Some` のときだけ効く。
         #[serde(skip_serializing_if = "is_false")]
         merge_multiple: bool,
+        /// download-artifact v4 の集合取得は1件でも名前別ディレクトリ．
+        /// 明示名と merge-multiple は版に関係なく直下に置く．
+        #[serde(skip_serializing_if = "is_false")]
+        nested_single: bool,
     },
     Cache {
         /// setup-nodeはprefix hitでもcache-hit=trueを返す．保存抑止のexact判定とは別にする．

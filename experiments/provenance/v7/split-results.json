@@ -1,0 +1,38 @@
+{
+  "control": {
+    "after": {
+      "equal_smv": 48,
+      "match": 48
+    },
+    "before": {
+      "equal_smv": 0,
+      "unsupported": 48
+    }
+  },
+  "load": {
+    "counts": {
+      "accepted": 2
+    },
+    "pin": "420355f401f007e97d8ceebc153afd52c83de3aaf11eb24e419e4920b990fa51",
+    "subjects": 2
+  },
+  "object": {
+    "counts": {
+      "C.needs": 1,
+      "present": 1,
+      "proved": 1,
+      "witness_rechecked": 1
+    },
+    "pin": "961d648419919ba12f52cdc9b85a0e6934dd06d47970e615f4e6619c527ec0aa",
+    "subjects": 1
+  },
+  "save": {
+    "counts": {
+      "present": 1,
+      "proved": 2,
+      "unknown": 1
+    },
+    "pin": "6d30a6fa7eec40f0767589a44a32a7ac507e77619a7760afa7514806d00608e8",
+    "subjects": 2
+  }
+}

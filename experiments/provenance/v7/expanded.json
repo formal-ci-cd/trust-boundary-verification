@@ -1,0 +1,46 @@
+{
+  "confirm": {
+    "count": {
+      "references": 114,
+      "step-references": 83,
+      "unresolved-step": 0
+    },
+    "restore": {
+      "all": 240,
+      "none": 31,
+      "partial": 1,
+      "rejected": 24
+    },
+    "save": {
+      "all": 292,
+      "none": 69,
+      "partial": 1,
+      "rejected": 37
+    },
+    "sites": {
+      "cache/restore / all": 18,
+      "download-artifact / all": 8,
+      "setup-python / version": 18
+    }
+  },
+  "dev": {
+    "count": {
+      "references": 1,
+      "step-references": 0,
+      "unresolved-step": 0
+    },
+    "restore": {
+      "all": 178,
+      "none": 27,
+      "partial": 1,
+      "rejected": 33
+    },
+    "save": {
+      "all": 266,
+      "none": 62,
+      "partial": 1,
+      "rejected": 34
+    },
+    "sites": {}
+  }
+}

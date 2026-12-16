@@ -84,3 +84,37 @@ fn compatible_refs_do_not_authorize_similar_names() {
         );
     }
 }
+
+#[test]
+fn audited_cache_subactions_preserve_the_direction_of_transfer() {
+    for revision in [
+        "1bd1e32a3bdc45362d1e726936510720a7c30a57",
+        "5a3ec84eff668545956fd18022155c47e93e2684",
+        "9255dc7a253b0ccc959486e2bca901246202afeb",
+        "cdf6c1fa76f9f475f3d7449005a359c84ca0f306",
+    ] {
+        for action in ["save", "restore"] {
+            let reference = format!("actions/cache/{action}@{revision}");
+            let model = parse(&reference, "out");
+            let [Operation::Cache { save, restore, .. }] =
+                model.jobs[0].steps[0].operations.as_slice()
+            else {
+                panic!("unrecognized {reference}")
+            };
+            assert_eq!((*save, *restore), (action == "save", action == "restore"));
+            for other in [
+                format!("actions/cache/{action}@{}", &revision[..12]),
+                format!("actions/cache/{action}@{revision}0"),
+                format!("actions/cache/{action}-copy@{revision}"),
+            ] {
+                assert!(
+                    parse(&other, "out")
+                        .diagnostics
+                        .iter()
+                        .any(|d| d.code == "action-contract"),
+                    "{other}"
+                );
+            }
+        }
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "candidates": {
+    "A.ancestor": 8,
+    "A.needs": 29,
+    "A.reverse": 1,
+    "A.same-not-before": 3,
+    "A.unordered": 3,
+    "C.needs": 2,
+    "C.reverse": 2,
+    "C.unordered": 22
+  },
+  "categories": {
+    "A": 28,
+    "AC": 6,
+    "C": 17
+  },
+  "missed": {
+    "A.needs": 1,
+    "C.unordered": 1
+  },
+  "receipt": {
+    "A.ancestor": 4,
+    "A.needs": 25,
+    "C.needs": 1,
+    "C.unordered": 19
+  },
+  "relay_candidates": {
+    "AA": 5,
+    "AC": 2,
+    "CA": 4,
+    "CC": 23
+  }
+}

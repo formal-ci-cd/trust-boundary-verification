@@ -102,6 +102,10 @@ def main(v5, d, mode):
         check((d / "commands").read_bytes() == req and sha(d / "238.smv") == case["model"], "drift")
         with tarfile.open(d / "traces.tgz") as arc:
             log = arc.extractfile("./238/solver.log").read()
+            samples = [
+                int(line.split()[1])
+                for line in arc.extractfile("./238/rss-kib").read().splitlines()
+            ]
             code, sec, h, name = arc.extractfile("./238/status").read().decode().split()
             check(name == "solver.log" and h == hashlib.sha256(log).hexdigest(), "log")
         out = {
@@ -110,6 +114,8 @@ def main(v5, d, mode):
             "status": decode(log, int(code)),
             "exit": int(code),
             "seconds": int(sec),
+            "samples": len(samples),
+            "hwm_kib": max(samples, default=None),
             "log": h,
         }
         print(out)

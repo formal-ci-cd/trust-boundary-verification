@@ -20,7 +20,7 @@ case "$id" in ''|*[!0-9]*) exit 42;; esac
 mkdir "/results/$id"
 cd "/results/$id"
 ln -s "/input/$id.smv" model.smv
-start=$(date +%s)
+start=$(date +%s%N)
 rc=0
 left=$(($END - $(date +%s)))
 test "$left" -gt 0 || left=1
@@ -32,14 +32,14 @@ target=$!
    for pid in $(cat /proc/"$target"/task/"$target"/children 2>/dev/null);do
      awk -v t="$(date +%s)" '/^VmHWM:/{print t, $2}' /proc/"$pid"/status 2>/dev/null || :
    done
-   sleep 5
+   if test $(($(date +%s%N)-start)) -lt 1200000000; then sleep .05; else sleep 2; fi
  done
 ) > rss-kib &
 monitor=$!
 wait "$target" || rc=$?
-finish=$(date +%s)
+finish=$(date +%s%N)
 wait "$monitor" || :
-printf '%s %s\n' "$rc" "$((finish-start))" > status
+printf '%s %s\n' "$rc" "$(((finish-start)/1000000))" > status
 sha256sum solver.log >>status
 printf '%s %s\n' "$id" "$rc"
 CONTAINER

@@ -51,7 +51,11 @@ impl Compiler {
         let tag = self
             .members
             .iter()
-            .find(|m| m.object == object && !relative.is_empty() && m.relative_path == relative)
+            .find(|m| {
+                m.object == object
+                    && (!relative.is_empty() || self.cache_file_roots.contains(object))
+                    && m.relative_path == relative
+            })
             .map(|m| format!("lineage_{}", m.presence))
             .unwrap_or_else(|| {
                 // directory 自体の非空性は具体メンバーのタグの根拠としない．
@@ -78,13 +82,20 @@ impl Compiler {
         let (object, member) = source
             .split_once(':')
             .ok_or("trace-lineage: object_N:relative/path が必要です")?;
-        if member.is_empty()
-            || self
-                .members
-                .iter()
-                .filter(|m| m.object == object && m.relative_path == member)
-                .count()
-                != 1
+        // 空文字は指定漏れ．単一Cacheファイルは明示的に「.」で指定する．
+        let member = match member {
+            "." if self.cache_file_roots.contains(object) => "",
+            "." | "" => {
+                return Err("trace-lineage: 単一Cacheファイルの書込みを確認できません".into());
+            }
+            other => other,
+        };
+        if self
+            .members
+            .iter()
+            .filter(|m| m.object == object && m.relative_path == member)
+            .count()
+            != 1
         {
             return Err("trace-lineage: 指定した具体メンバーを一意に特定できません".into());
         }

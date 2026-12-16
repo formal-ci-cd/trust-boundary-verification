@@ -190,7 +190,17 @@ def one(binary, src, d, k, c, method):
     if not tag:
         require(compile_model(name, None), "compile")
     m = load(wd / (name + ".smv.map.json"))
-    require(m["objects"][0]["cache"], "no cache")
+    jobs = {job["id"]: i for i, job in enumerate(m["ir"]["jobs"])}
+    producer = jobs["producer"]
+    reader = jobs["reader"]
+    require(m["objects"][0]["cache"] and m["objects"][0]["job"] == producer, "no cache")
+    require(
+        any(
+            op["kind"] == "Cache" and op["restore"]
+            for op in m["ir"]["jobs"][reader]["steps"][0]["operations"]
+        ),
+        "restore missing",
+    )
 
     def union(values):
         return "(" + " | ".join(values or ["FALSE"]) + ")"
@@ -199,12 +209,16 @@ def one(binary, src, d, k, c, method):
         [
             x["received"]
             for x in m.get("object_receipts", [])
-            if x["job"] == 1 and x["object"] == "object_0"
+            if x["job"] == reader and x["object"] == "object_0"
         ]
     )
-    q = {"save": "object_0", "receive": received}
+    q = {
+        "premise": f"pc_j{producer} = done & (pc_j{reader} = s1 | pc_j{reader} = done)",
+        "save": "object_0",
+        "receive": received,
+    }
     members = [
-        x for x in m.get("member_receipts", []) if x["object"] == "object_0" and x["job"] == 1
+        x for x in m.get("member_receipts", []) if x["object"] == "object_0" and x["job"] == reader
     ]
     record = union([x["received"] for x in members])
     if tag and c["source"]:
@@ -214,7 +228,7 @@ def one(binary, src, d, k, c, method):
             for s in m["use_sites"]
             if s["kind"] == "file-read"
             and s["file"] == c["destination"]
-            and s["job"] == (2 if c["case"] == "resave" else 1)
+            and s["job"] == jobs.get("final", reader)
         ]
         if len(reads) == 1:
             r = reads[0]
@@ -266,7 +280,7 @@ def one(binary, src, d, k, c, method):
         "answers": result,
         "ok": (
             tag == bool(c["source"])
-            and result == c["expect"]
+            and result == dict(premise=True, **c["expect"])
             and (bool(c["source"]) or not members)
         ),
         "model": digest(wd / "test.smv"),

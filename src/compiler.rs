@@ -317,6 +317,9 @@ pub struct ReceiptKey {
     pub step: usize,
     pub object: String,
     pub relative_path: String,
+    /// 空の相対名のうち，閉じた生成側で単一ファイルへの書込みを確認したものだけ．
+    #[serde(skip_serializing_if = "is_false")]
+    pub root_file: bool,
     pub destination: String,
 }
 
@@ -438,6 +441,7 @@ struct Compiler {
     conditions: Vec<ExternalCondition>,
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
+    cache_file_roots: BTreeSet<String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     object_events: BTreeMap<ObjectReceiptKey, Vec<usize>>,
     lineage_inputs: lineage::Inputs,
@@ -696,6 +700,7 @@ fn compile_internal(
         objects: vec![],
         members: vec![],
         use_sites: vec![],
+        cache_file_roots: BTreeSet::new(),
         member_receipts: BTreeMap::new(),
         object_events: BTreeMap::new(),
         lineage_inputs: lineage::Inputs::default(),

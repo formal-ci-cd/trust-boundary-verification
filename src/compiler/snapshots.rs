@@ -290,6 +290,10 @@ impl Compiler {
             let known =
                 |path: &String| regular.contains(&(owner, path.clone())) || relayed.contains(path);
             if selects_root && known(&obj.path) {
+                if self.restrictions.trace_member_receipts && self.explicit_cache_file(owner, &obj)
+                {
+                    self.cache_file_roots.insert(obj.id.clone());
+                }
                 members.push((
                     Self::member_name(&obj, &obj.path),
                     Some(self.files[&(owner, obj.path.clone())].clone()),

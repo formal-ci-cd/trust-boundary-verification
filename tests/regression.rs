@@ -14,6 +14,8 @@ use workflow_smv::{
 mod artifact_collection_cases;
 #[path = "regression/artifact_unknown_directory_cases.rs"]
 mod artifact_unknown_directory_cases;
+#[path = "regression/cache_file_roots.rs"]
+mod cache_file_roots;
 #[path = "regression/cache_inventory_cases.rs"]
 mod cache_inventory_cases;
 #[path = "regression/cache_key_cases.rs"]

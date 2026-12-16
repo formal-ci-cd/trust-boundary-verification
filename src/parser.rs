@@ -871,12 +871,11 @@ fn operation(
         return vec![Operation::Unsupported { action: reference }];
     }
     let path = path.unwrap_or_default();
-    // 単一静的 path（glob でない・除外を含まない）は従来の「path 1件」と同じ意味なので，
-    // pattern 列は空のままとし，IR・map・SMV を基準版と byte 同一に保つ。
+    // 末尾 / は directory 限定．検索rootは共通でも通常fileの一致条件が違うため保持する．
     let cache_paths = if name.starts_with("actions/cache")
         && !(cache_paths.len() == 1
             && !artifact_path::has_wildcard(&cache_paths[0])
-            && cache_paths[0].trim_end_matches('/') == path)
+            && cache_paths[0] == path)
     {
         cache_paths
     } else {

@@ -251,7 +251,8 @@ impl Compiler {
         let source = &self.input.jobs[job].steps[step].source;
         for member in self.members.iter().filter(|m| m.object == object.id) {
             // 領域全体の非空性は個別のファイル名の証拠にならない．
-            if member.relative_path.is_empty() {
+            let root_file = member.relative_path.is_empty();
+            if root_file && !self.cache_file_roots.contains(&object.id) {
                 continue;
             }
             let destination = artifact_path::join(layout, &member.relative_path);
@@ -266,6 +267,7 @@ impl Compiler {
                 step,
                 object: object.id.clone(),
                 relative_path: member.relative_path.clone(),
+                root_file,
                 destination,
             };
             let event = and([effect.to_owned(), member.presence.clone()]);

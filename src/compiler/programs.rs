@@ -348,6 +348,60 @@ impl Compiler {
         }
         Ok(())
     }
+    /// 空相対名を「このファイル自身」と呼べる保存元だけを選ぶ．read, rm, 未知処理，
+    /// 保存後の書込みは根拠にしない．観測器の作成条件であり，実際の存在判定には使わない．
+    pub(super) fn explicit_cache_file(&self, job: usize, obj: &super::SharedObject) -> bool {
+        let Some(at) = obj.step else { return false };
+        if !obj.cache
+            || obj.patterns.as_slice() != std::slice::from_ref(&obj.path)
+            || self.files.keys().any(|(j, path)| {
+                *j == job && path != &obj.path && artifact_path::is_within(path, &obj.path)
+            })
+        {
+            return false;
+        }
+        let mut writer = false;
+        let end = if obj.post { usize::MAX } else { at };
+        for (s, step) in self.input.jobs[job].steps.iter().enumerate().take(end) {
+            for op in &step.operations {
+                match op {
+                    Operation::Opaque { .. }
+                    | Operation::Unsupported { .. }
+                    | Operation::Checkout
+                    | Operation::Download { .. } => return false,
+                    Operation::Cache {
+                        restore: true,
+                        lookup: false,
+                        ..
+                    } if s != at || self.objects.iter().any(|o| o.cache && o.id != obj.id) => {
+                        return false;
+                    }
+                    Operation::Write { path } | Operation::Copy { to: path, .. } => {
+                        writer |= *path == obj.path
+                    }
+                    Operation::Program { program } => {
+                        // 代入の順序，分岐に依存しない最上位の固定pathのみ採用．
+                        for x in &program.instructions {
+                            if let I::Write {
+                                path: Value::Literal(p),
+                                ..
+                            }
+                            | I::Copy {
+                                to: Value::Literal(p),
+                                ..
+                            } = x
+                            {
+                                writer |=
+                                    run_path(p, step.working_directory.as_deref()) == obj.path;
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        writer
+    }
     /// 単一fileとして使うpathを抽出し，Artifactのbasenameとdirectory memberを区別する．
     pub(super) fn program_regular_files(&self) -> BTreeSet<(usize, String)> {
         let mut all = BTreeSet::new();

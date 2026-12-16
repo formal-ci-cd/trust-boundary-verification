@@ -273,3 +273,56 @@ fn missing_or_excluded_routes_do_not_seed_upstream_files() {
         );
     }
 }
+
+#[test]
+fn relay_demand_changes_root_by_path_components() {
+    for (layout, archive, read, relative) in [
+        ("box", "box/sub/", "box/sub/item.txt", "item.txt"),
+        (
+            "box/sub",
+            "box/",
+            "box/sub/sub/item.txt",
+            "sub/sub/item.txt",
+        ),
+    ] {
+        let text = LATE_NAME
+            .replace("path: box/", &format!("path: {archive}"))
+            .replace("path: box\n", &format!("path: {layout}\n"))
+            .replace("cat box/sub/item.txt", &format!("cat {read}"));
+        let f = Fixture::new();
+        let c = late_name_model(&f, &text, true);
+        let m = &c.manifest;
+        let middle = m.objects.iter().find(|o| o.name == "parcel").unwrap();
+        let record = m
+            .member_receipts
+            .iter()
+            .find(|r| r.key.object == middle.id && r.key.relative_path == relative)
+            .unwrap();
+        assert_eq!(record.key.destination, format!("/workspace/{read}"));
+        let site = m.use_sites.iter().find(|s| s.kind == "file-read").unwrap();
+        let origin = &m.lineage.as_ref().unwrap().reads[&site.symbol];
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !({} & {origin})", record.received)
+        ));
+    }
+    let f = Fixture::new();
+    let c = late_name_model(
+        &f,
+        &LATE_NAME.replacen("path: box\n", "path: boxes\n", 1),
+        false,
+    );
+    let start = c
+        .manifest
+        .objects
+        .iter()
+        .find(|o| o.name == "input")
+        .unwrap();
+    assert!(
+        !c.manifest
+            .members
+            .iter()
+            .any(|m| m.object == start.id && m.relative_path == "sub/item.txt")
+    );
+}

@@ -208,9 +208,9 @@ impl Compiler {
         sources
     }
 
-    /// 取得先と同じ領域を再保存する時，末端で初めて現れた相対名を上流まで戻す．
+    /// 取得先と重なる領域を再保存する時，末端で初めて現れた相対名を上流まで戻す．
     /// ファイルの状態変数を宣言するだけで，存在や受信の成立は仮定しない．
-    /// 根が変わらないので，循環があっても (保存物, 相対名) の有限集合で停止する．
+    /// 一回の実行で各宣言を通るのは高々一度．根がずれる循環でも保存物数までで停止する．
     fn relay_demands(
         &self,
         regular: &BTreeSet<(usize, String)>,
@@ -222,13 +222,13 @@ impl Compiler {
             .enumerate()
             .map(|(i, o)| (o.id.as_str(), i))
             .collect();
-        let mut incoming: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+        let mut incoming: BTreeMap<usize, BTreeSet<(usize, &str)>> = BTreeMap::new();
         for (name, targets) in edges {
             let from = indices[name.as_str()];
             for (to, layout) in targets {
                 let dst = &self.objects[*to];
-                if layout == &dst.path && !regular.contains(&(dst.job.unwrap(), dst.path.clone())) {
-                    incoming.entry(*to).or_default().insert(from);
+                if !regular.contains(&(dst.job.unwrap(), dst.path.clone())) {
+                    incoming.entry(*to).or_default().insert((from, layout));
                 }
             }
         }
@@ -251,7 +251,7 @@ impl Compiler {
                         }
                         for (_, p) in &paths {
                             if p != &layout && artifact_path::is_within(p, &layout) {
-                                queue.insert((id, artifact_path::relative_to(p, &layout)));
+                                queue.insert((1usize, id, artifact_path::relative_to(p, &layout)));
                             }
                         }
                     }
@@ -259,8 +259,9 @@ impl Compiler {
             }
         }
         let mut seen = BTreeSet::new();
-        while let Some((id, relative)) = queue.pop_first() {
-            if !seen.insert((id, relative.clone())) {
+        // 短い経路から処理する．同じ保存物・相対名の長い経路は探索済みになる．
+        while let Some((depth, id, relative)) = queue.pop_first() {
+            if depth >= self.objects.len() || !seen.insert((id, relative.clone())) {
                 continue;
             }
             let Some(parents) = incoming.get(&id) else {
@@ -271,17 +272,22 @@ impl Compiler {
             if !Self::selects_file(dst, &path) {
                 continue;
             }
-            for &parent in parents {
+            for &(parent, layout) in parents {
+                // 例：box に取得し box/sub を再保存した場合，item は元の sub/item．
+                if path == layout || !artifact_path::is_within(&path, layout) {
+                    continue;
+                }
+                let earlier = artifact_path::relative_to(&path, layout);
                 let src = &self.objects[parent];
                 let Some(owner) = src.job else { continue };
                 if src.merge.is_some()
                     || regular.contains(&(owner, src.path.clone()))
-                    || !Self::selects_file(src, &artifact_path::join(&src.path, &relative))
+                    || !Self::selects_file(src, &artifact_path::join(&src.path, &earlier))
                 {
                     continue;
                 }
                 needed.insert((dst.job.unwrap(), path.clone()));
-                queue.insert((parent, relative.clone()));
+                queue.insert((depth + 1, parent, earlier));
             }
         }
         needed

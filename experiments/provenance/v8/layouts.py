@@ -28,8 +28,10 @@ def prepare(d):
         rel2 = str(middle.relative_to(resave)) if middle.is_relative_to(resave) else entry
         origin = PurePosixPath("build") if first == "A" else receive
         final = PurePosixPath("end") if last == "A" else resave
+
         def visible(medium, kind=mode):
             return kind != "hidden" or medium == "C"
+
         first_ok = mode != "skipped" and visible(first)
         relay_ok = first_ok and visible(last) and middle.is_relative_to(resave)
 

@@ -62,9 +62,11 @@ def main(root, logs):
             ),
             max(r["seconds"] for r in v.values()),
         )
-        report[kind] = dict(
-            rows=v, logs=digest(logs / (kind + ".tgz")), pin=digest(root / kind / "SHA256SUMS")
-        )
+        report[kind] = {
+            "rows": v,
+            "logs": digest(logs / (kind + ".tgz")),
+            "pin": digest(root / kind / "SHA256SUMS"),
+        }
     (logs / "results.json").write_text(json.dumps(report, indent=2, sort_keys=True))
 
 

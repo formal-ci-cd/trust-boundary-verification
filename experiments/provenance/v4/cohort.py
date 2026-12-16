@@ -41,7 +41,7 @@ def annotate(sites, m, name):
         src = name + ":" + s["src"]
         action = s["action"]
 
-        def here(obj):
+        def here(obj, src=src):
             return obj["source"].removeprefix("./") == src
 
         pos = {
@@ -67,7 +67,7 @@ def annotate(sites, m, name):
             )
         }
 
-        def grade(keys):
+        def grade(keys, pos=pos):
             if not pos:
                 return "unlinked"
             return "all" if keys == pos.keys() else "partial" if keys else "none"
@@ -107,7 +107,7 @@ def translate(binary, d, name, old, extra=(), solver=False):
             "--share-cache-save-guards",
             "--share-cache-guards" if old["mode"] == "shared" else "--compact-cache-priority",
         ]
-    p = subprocess.run(cmd, cwd=d, capture_output=True, preexec_fn=bound_file)
+    p = subprocess.run(cmd, check=False, cwd=d, capture_output=True, preexec_fn=bound_file)
     if p.returncode:
         require(
             p.returncode == 1
@@ -122,7 +122,7 @@ def translate(binary, d, name, old, extra=(), solver=False):
 def scan(binary, d, name, old, sites):
     t = time.monotonic()
     m, raw = translate(binary, d, name, old)
-    row = dict(seconds=round(time.monotonic() - t, 4), sites=annotate(sites, m, name))
+    row = {"seconds": round(time.monotonic() - t, 4), "sites": annotate(sites, m, name)}
     if m is None:
         return dict(row, status="rejected", reason=old["reason"])
     return dict(
@@ -132,7 +132,7 @@ def scan(binary, d, name, old, sites):
         objects=len(m["objects"]),
         coverage=m["verdict"],
         jobs=len(m["ir"]["jobs"]),
-        diagnostics=sorted(set(x["code"] for x in m["ir"]["diagnostics"])),
+        diagnostics=sorted({x["code"] for x in m["ir"]["diagnostics"]}),
     )
 
 
@@ -140,7 +140,7 @@ def produce(binary, d, name, old, dest, i):
     m, raw = translate(binary, d, name, old, solver=True)
     q, types = consistency.probes(m, raw)
     models = {"save": induction.augment(q)}
-    info = dict(types=types, solver_input=hashlib.sha256(raw.encode()).hexdigest())
+    info = {"types": types, "solver_input": hashlib.sha256(raw.encode()).hexdigest()}
     for kind in ("object", "member"):
         m, t = translate(binary, d, name, old, ["--trace-" + kind + "-receipts"], solver=True)
         projected = (objects if kind == "object" else levels).project(t)
@@ -191,12 +191,12 @@ def main(base, new, source, dest):
         (dest / kind).mkdir()
     (dest / "pins.json").write_text(
         json.dumps(
-            dict(
-                base=digest(base),
-                new=digest(new),
-                sites=digest(source),
-                previous=digest(v3 / "accepted/rows.jsonl"),
-            )
+            {
+                "base": digest(base),
+                "new": digest(new),
+                "sites": digest(source),
+                "previous": digest(v3 / "accepted/rows.jsonl"),
+            }
         )
     )
     with (dest / "rows.jsonl").open("x") as db:
@@ -219,7 +219,13 @@ def main(base, new, source, dest):
                     ("baseline", i),
                 )
                 after = scan(new, d, name, ref, a["sites"])
-                row = dict(id=i, sha=a["sha"], counts=a["counts"], before=before, after=after)
+                row = {
+                    "id": i,
+                    "sha": a["sha"],
+                    "counts": a["counts"],
+                    "before": before,
+                    "after": after,
+                }
                 if after.get("objects"):
                     row["solver"] = produce(new, d, name, ref, dest, i)
                     require(

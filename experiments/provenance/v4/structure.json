@@ -1,0 +1,527 @@
+{
+  "after": {
+    "coverage": {
+      "unknown-coverage": 478
+    },
+    "inputs": {
+      "converted": 478,
+      "rejected": 22
+    },
+    "objects": 929,
+    "rejected": {
+      "external-workflow": 15,
+      "matrix": 6,
+      "shape": 1
+    },
+    "restore": {
+      "action": {
+        "cache": {
+          "all": 95,
+          "none": 25,
+          "partial": 1,
+          "rejected": 3
+        },
+        "cache/restore": {
+          "all": 4,
+          "none": 7,
+          "rejected": 1
+        },
+        "download-artifact": {
+          "all": 84,
+          "none": 5,
+          "rejected": 14
+        }
+      },
+      "files": 102,
+      "flags": {
+        "expression-key": 144,
+        "job-if": 44,
+        "matrix": 86,
+        "merge-multiple": 13,
+        "needs": 127,
+        "pattern": 10,
+        "restore-keys": 66,
+        "run-id": 2,
+        "step-if": 20
+      },
+      "missing": {
+        "action-contract": 5,
+        "action-input,workspace-path": 1,
+        "workspace-path": 31
+      },
+      "missing_in_mixed": 4,
+      "mixed": 3,
+      "shape": {
+        "empty": {
+          "all": 25,
+          "rejected": 5
+        },
+        "expr": {
+          "all": 7,
+          "none": 26,
+          "partial": 1,
+          "rejected": 3
+        },
+        "glob": {
+          "all": 7
+        },
+        "literal": {
+          "all": 121,
+          "none": 8,
+          "rejected": 9
+        },
+        "multi": {
+          "all": 18,
+          "none": 3,
+          "rejected": 1
+        },
+        "multi-glob": {
+          "all": 5
+        }
+      },
+      "status": {
+        "all": 183,
+        "none": 37,
+        "partial": 1,
+        "rejected": 18
+      },
+      "total": 239
+    },
+    "save": {
+      "action": {
+        "cache": {
+          "all": 95,
+          "none": 25,
+          "partial": 1,
+          "rejected": 3
+        },
+        "cache/save": {
+          "all": 2,
+          "none": 4,
+          "rejected": 1
+        },
+        "upload-artifact": {
+          "all": 171,
+          "none": 41,
+          "rejected": 20
+        }
+      },
+      "files": 141,
+      "flags": {
+        "expression-key": 221,
+        "include-hidden-files": 12,
+        "job-if": 34,
+        "matrix": 154,
+        "needs": 98,
+        "overwrite": 1,
+        "restore-keys": 59,
+        "step-if": 106
+      },
+      "missing": {
+        "action-contract": 12,
+        "artifact-format": 8,
+        "artifact-name-expression-unresolved,dynamic-selector": 3,
+        "artifact-upload-selector-domain": 1,
+        "workspace-path": 46
+      },
+      "missing_in_mixed": 31,
+      "mixed": 14,
+      "shape": {
+        "expr": {
+          "all": 22,
+          "none": 40,
+          "partial": 1,
+          "rejected": 6
+        },
+        "expr-glob": {
+          "all": 4
+        },
+        "glob": {
+          "all": 31,
+          "none": 4,
+          "rejected": 5
+        },
+        "literal": {
+          "all": 158,
+          "none": 15,
+          "rejected": 7
+        },
+        "multi": {
+          "all": 25,
+          "none": 3,
+          "rejected": 4
+        },
+        "multi-expr": {
+          "all": 1,
+          "none": 1,
+          "rejected": 1
+        },
+        "multi-expr-glob": {
+          "none": 4
+        },
+        "multi-glob": {
+          "all": 23,
+          "none": 3,
+          "rejected": 1
+        },
+        "multi-glob-exclude": {
+          "all": 4
+        }
+      },
+      "status": {
+        "all": 268,
+        "none": 70,
+        "partial": 1,
+        "rejected": 24
+      },
+      "total": 363
+    },
+    "with_object": 117
+  },
+  "before": {
+    "coverage": {
+      "unknown-coverage": 478
+    },
+    "inputs": {
+      "converted": 478,
+      "rejected": 22
+    },
+    "objects": 871,
+    "rejected": {
+      "external-workflow": 15,
+      "matrix": 6,
+      "shape": 1
+    },
+    "restore": {
+      "action": {
+        "cache": {
+          "all": 83,
+          "none": 37,
+          "partial": 1,
+          "rejected": 3
+        },
+        "cache/restore": {
+          "all": 4,
+          "none": 7,
+          "rejected": 1
+        },
+        "download-artifact": {
+          "all": 53,
+          "none": 36,
+          "rejected": 14
+        }
+      },
+      "files": 102,
+      "flags": {
+        "expression-key": 144,
+        "job-if": 44,
+        "matrix": 86,
+        "merge-multiple": 13,
+        "needs": 127,
+        "pattern": 10,
+        "restore-keys": 66,
+        "run-id": 2,
+        "step-if": 20
+      },
+      "missing": {
+        "action-contract": 38,
+        "action-input,artifact-download-all": 3,
+        "action-input,workspace-path": 2,
+        "artifact-download-all": 8,
+        "workspace-path": 29
+      },
+      "missing_in_mixed": 10,
+      "mixed": 9,
+      "shape": {
+        "empty": {
+          "all": 19,
+          "none": 6,
+          "rejected": 5
+        },
+        "expr": {
+          "all": 7,
+          "none": 26,
+          "partial": 1,
+          "rejected": 3
+        },
+        "glob": {
+          "all": 3,
+          "none": 4
+        },
+        "literal": {
+          "all": 92,
+          "none": 37,
+          "rejected": 9
+        },
+        "multi": {
+          "all": 18,
+          "none": 3,
+          "rejected": 1
+        },
+        "multi-glob": {
+          "all": 1,
+          "none": 4
+        }
+      },
+      "status": {
+        "all": 140,
+        "none": 80,
+        "partial": 1,
+        "rejected": 18
+      },
+      "total": 239
+    },
+    "save": {
+      "action": {
+        "cache": {
+          "all": 83,
+          "none": 37,
+          "partial": 1,
+          "rejected": 3
+        },
+        "cache/save": {
+          "all": 2,
+          "none": 4,
+          "rejected": 1
+        },
+        "upload-artifact": {
+          "all": 151,
+          "none": 61,
+          "rejected": 20
+        }
+      },
+      "files": 141,
+      "flags": {
+        "expression-key": 221,
+        "include-hidden-files": 12,
+        "job-if": 34,
+        "matrix": 154,
+        "needs": 98,
+        "overwrite": 1,
+        "restore-keys": 59,
+        "step-if": 106
+      },
+      "missing": {
+        "action-contract": 31,
+        "artifact-format": 8,
+        "artifact-name-expression-unresolved,dynamic-selector": 3,
+        "artifact-upload-selector-domain": 1,
+        "workspace-path": 59
+      },
+      "missing_in_mixed": 34,
+      "mixed": 14,
+      "shape": {
+        "expr": {
+          "all": 19,
+          "none": 43,
+          "partial": 1,
+          "rejected": 6
+        },
+        "expr-glob": {
+          "all": 4
+        },
+        "glob": {
+          "all": 23,
+          "none": 12,
+          "rejected": 5
+        },
+        "literal": {
+          "all": 143,
+          "none": 30,
+          "rejected": 7
+        },
+        "multi": {
+          "all": 23,
+          "none": 5,
+          "rejected": 4
+        },
+        "multi-expr": {
+          "all": 1,
+          "none": 1,
+          "rejected": 1
+        },
+        "multi-expr-glob": {
+          "none": 4
+        },
+        "multi-glob": {
+          "all": 19,
+          "none": 7,
+          "rejected": 1
+        },
+        "multi-glob-exclude": {
+          "all": 4
+        }
+      },
+      "status": {
+        "all": 236,
+        "none": 102,
+        "partial": 1,
+        "rejected": 24
+      },
+      "total": 363
+    },
+    "with_object": 107
+  },
+  "changed_smv": 30,
+  "distinct": 498,
+  "files": 500,
+  "manifests": {
+    "member": "019e859ee06eb375c0606389e0088c8d8cea445113d39f6357419d49a9ebd8cc",
+    "object": "7660e675bec6b6e19bf1fdce77b9875bad26759cfcc0f7f67a3d6fb48e60fc16",
+    "save": "7e2b6def4bd5e3bea45c4abbcf890815350dfb8f41d9059af4bb962b95af2911"
+  },
+  "projection": {
+    "member": {
+      "alpha": 1,
+      "byte": 116
+    },
+    "object": {
+      "byte": 117
+    }
+  },
+  "references": 78,
+  "restore_changes": {
+    "all to all": 140,
+    "none to all": 43,
+    "none to none": 37,
+    "partial to partial": 1,
+    "rejected to rejected": 18
+  },
+  "runs": {
+    "all": {
+      "branch": 2,
+      "copy": 6,
+      "emit": 34,
+      "generate": 6,
+      "opaque": 2695,
+      "read": 2,
+      "remove": 2
+    },
+    "any": {
+      "branch": 2,
+      "copy": 6,
+      "emit": 34,
+      "generate": 7,
+      "opaque": 2696,
+      "read": 2,
+      "remove": 2
+    },
+    "status": {
+      "linked": 2774,
+      "rejected": 176
+    },
+    "surface": {
+      "branch": {
+        "abstract": 171,
+        "linked": 2,
+        "rejected": 19
+      },
+      "build": {
+        "abstract": 367,
+        "rejected": 11
+      },
+      "copy": {
+        "abstract": 59,
+        "linked": 6,
+        "rejected": 3
+      },
+      "other": {
+        "abstract": 1956,
+        "linked": 52,
+        "rejected": 124
+      },
+      "read": {
+        "abstract": 54,
+        "linked": 2,
+        "rejected": 1
+      },
+      "redirect": {
+        "abstract": 197,
+        "linked": 17,
+        "rejected": 33
+      }
+    }
+  },
+  "save_changes": {
+    "all to all": 236,
+    "none to all": 32,
+    "none to none": 70,
+    "partial to partial": 1,
+    "rejected to rejected": 24
+  },
+  "setup_contract": {
+    "setup-dotnet": {
+      "version": 28
+    },
+    "setup-go": {
+      "rejected": 1,
+      "version": 56
+    },
+    "setup-java": {
+      "rejected": 3,
+      "version": 85
+    },
+    "setup-node": {
+      "no-cache-op": 48,
+      "other": 33,
+      "rejected": 9,
+      "unbound": 53,
+      "version": 7
+    },
+    "setup-python": {
+      "rejected": 12,
+      "version": 110
+    }
+  },
+  "setup_switch": {
+    "setup-dotnet": {
+      "default-off-or-empty": 24,
+      "explicit": 2,
+      "no-cache-input": 2
+    },
+    "setup-go": {
+      "default-off-or-empty": 2,
+      "default-true": 34,
+      "explicit": 15,
+      "expression": 1,
+      "no-cache-input": 4,
+      "off": 1
+    },
+    "setup-java": {
+      "default-off-or-empty": 67,
+      "explicit": 14,
+      "no-cache-input": 7
+    },
+    "setup-node": {
+      "auto-switch": 31,
+      "default-off-or-empty": 52,
+      "explicit": 65,
+      "expression": 1,
+      "no-cache-input": 1
+    },
+    "setup-python": {
+      "default-off-or-empty": 111,
+      "explicit": 10,
+      "unresolved": 1
+    }
+  },
+  "sites": 923,
+  "solver": {
+    "member": 6,
+    "object": 50,
+    "save": 117
+  },
+  "unresolved_paths": {
+    "env": 11,
+    "github": 3,
+    "github,matrix": 1,
+    "github,steps": 1,
+    "home,parent": 2,
+    "other": 1,
+    "other-absolute": 6,
+    "parent": 1,
+    "steps": 19,
+    "tmp": 1
+  },
+  "with_sites": 312
+}

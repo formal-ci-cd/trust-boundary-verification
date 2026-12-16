@@ -54,16 +54,16 @@ def audit(fixtures, out):
             x["code"] in ("action-contract", "workspace-path") for x in m["ir"]["diagnostics"]
         )
         count.update(
-            dict(
-                inputs=1,
-                solver=len(q),
-                structural=len(facts),
-                missing=len(missing),
-                different=len(mismatch),
-                all_match=int(v["ok"]),
-                eligible_match=int(v["ok"] and not unsupported),
-                unsupported=int(unsupported),
-            )
+            {
+                "inputs": 1,
+                "solver": len(q),
+                "structural": len(facts),
+                "missing": len(missing),
+                "different": len(mismatch),
+                "all_match": int(v["ok"]),
+                "eligible_match": int(v["ok"] and not unsupported),
+                "unsupported": int(unsupported),
+            }
         )
         if not v["ok"] or unsupported:
             rejected.append(k)

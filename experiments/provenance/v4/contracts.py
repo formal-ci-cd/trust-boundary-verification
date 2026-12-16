@@ -50,18 +50,18 @@ def check(root, group):
         return re.sub(rb"(?m)^( *using: *['\"]?)node[0-9]+", rb"\1node", raw)
 
     assert files == src and norm(old) == norm(current), name
-    return dict(
-        add_revision=(name + "@" + rev not in prior and ref != rev),
-        reference=group["reference"],
-        revision=rev,
-        basis=basis,
-        basis_revision=b,
-        metadata_sha256=sha(current),
-        ts_digest=files,
-        dependency_changes=sorted(
+    return {
+        "add_revision": (name + "@" + rev not in prior and ref != rev),
+        "reference": group["reference"],
+        "revision": rev,
+        "basis": basis,
+        "basis_revision": b,
+        "metadata_sha256": sha(current),
+        "ts_digest": files,
+        "dependency_changes": sorted(
             k for k in dep.keys() | olddep.keys() if dep.get(k) != olddep.get(k)
         ),
-    )
+    }
 
 
 prior = {}

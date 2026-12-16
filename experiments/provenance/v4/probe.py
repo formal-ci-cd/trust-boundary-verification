@@ -31,13 +31,18 @@ def decode(data, keys):
     s = data.decode(errors="replace").replace("NuSMV > ", "")
     require(
         not re.search(
-            r"error|undefined|unknown command|aborting|not well typed|cannot assign", s, re.I
+            r"error|undefined|unknown command|aborting|not well typed|cannot assign",
+            s,
+            re.IGNORECASE,
         ),
         "diagnostic",
     )
-    require(re.findall(r"^(BEGINV4|ENDV4) *$", s, re.M) == ["BEGINV4", "ENDV4"], "missing markers")
+    require(
+        re.findall(r"^(BEGINV4|ENDV4) *$", s, re.MULTILINE) == ["BEGINV4", "ENDV4"],
+        "missing markers",
+    )
     s = s.split("BEGINV4")[1].split("ENDV4")[0]
-    parts = re.split(r"^-- invariant (.*?) +is (true|false) *$", s, flags=re.M)
+    parts = re.split(r"^-- invariant (.*?) +is (true|false) *$", s, flags=re.MULTILINE)
     require(
         [p.strip() for p in parts[1::3]] == ["FALSE"] + ["!test_" + k for k in keys],
         "wrong queries",
@@ -49,7 +54,7 @@ def decode(data, keys):
                 "-> State:" in trace
                 and (
                     prop.strip() == "FALSE"
-                    or re.search(r"^\s*" + prop.strip()[1:] + r" = TRUE\s*$", trace, re.M)
+                    or re.search(r"^\s*" + prop.strip()[1:] + r" = TRUE\s*$", trace, re.MULTILINE)
                 ),
                 "missing witness",
             )
@@ -108,10 +113,12 @@ def probes(m, expect, placement):
             ):
                 placed = "restore_placed_j1_file_j1_v" + path.encode().hex()
                 receipts = [
-                    dict(
-                        destination=path,
-                        received=" & ".join([got[0]["received"], members[0]["presence"], placed]),
-                    )
+                    {
+                        "destination": path,
+                        "received": " & ".join(
+                            [got[0]["received"], members[0]["presence"], placed]
+                        ),
+                    }
                 ]
         if len(receipts) == len(readers) == 1 and readers[0]["file"] == receipts[0]["destination"]:
             r = readers[0]
@@ -130,7 +137,7 @@ def check(binary, fixtures, out, label, case, method, placement):
         require(digest(src) == case[name], "fixture drift")
         shutil.copyfile(src, d / f)
     expected = case["expected"]
-    meta = dict(answers={}, probes=[], expected=expected)
+    meta = {"answers": {}, "probes": [], "expected": expected}
     try:
         cmd = [
             binary,
@@ -146,13 +153,15 @@ def check(binary, fixtures, out, label, case, method, placement):
         ]
         if placement:
             cmd.extend(["--observe-restore-placement", "true"])
-        p = subprocess.run(cmd, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        p = subprocess.run(
+            cmd, check=False, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+        )
         (d / "compile.log").write_bytes(p.stdout)
         require(p.returncode == 0, "compile")
         m = load(d / "model.smv.map.json")
         facts, queries = probes(m, expected, placement)
         meta.update(
-            codes=sorted(set(x["code"] for x in m["ir"]["diagnostics"])),
+            codes=sorted({x["code"] for x in m["ir"]["diagnostics"]}),
             model=digest(d / "model.smv"),
             probes=list(queries),
         )
@@ -174,6 +183,7 @@ def check(binary, fixtures, out, label, case, method, placement):
         (d / "request").write_bytes(req)
         p = subprocess.run(
             ["NuSMV", "-int"],
+            check=False,
             cwd=d,
             input=req,
             stdout=subprocess.PIPE,
@@ -201,13 +211,13 @@ def run(binary, fixtures, out, method, placement=False):
         data = dict(
             pool.map(lambda k: check(binary, fixtures, out, k, index[k], method, placement), index)
         )
-    report = dict(
-        placement=placement,
-        binary=digest(binary),
-        nusmv=digest(Path(shutil.which("NuSMV"))),
-        method=method,
-        rows=data,
-    )
+    report = {
+        "placement": placement,
+        "binary": digest(binary),
+        "nusmv": digest(Path(shutil.which("NuSMV"))),
+        "method": method,
+        "rows": data,
+    }
     (out / "result.json").write_text(json.dumps(report, sort_keys=True, indent=2))
     print(
         Counter(

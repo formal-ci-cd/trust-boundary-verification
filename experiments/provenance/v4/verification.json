@@ -1,0 +1,106 @@
+{
+  "decomposition": {
+    "guards": 27360,
+    "induction_rows": 72,
+    "log": "ab6d719742b607f3e2c958def29e1cd6cc62b8e00d4ab973ef62f408b03f205e",
+    "model": "5f45d659dc9c2738969a6de2fb1d7391ae9d2dd97ead6bbf052e792057d6ab5a",
+    "objects": 96,
+    "receipts": 9120,
+    "save": "bd759b90efe275630b78e9eef0818e37c44b74031b0c9a124ac2a66fe2906d0e"
+  },
+  "profiles": {
+    "member": {
+      "combined": {
+        "present": 4,
+        "unknown": 2
+      },
+      "count": 6,
+      "direct_invariant": {
+        "proved": 6
+      },
+      "extension": {
+        "exit-124": 1,
+        "unconfirmed": 1
+      },
+      "extra_witness_depths": [],
+      "initial": {
+        "present": 4,
+        "unknown": 2
+      },
+      "initial_exit": {
+        "0": 5,
+        "124": 1
+      },
+      "reused": 3
+    },
+    "object": {
+      "combined": {
+        "absent": 1,
+        "present": 35,
+        "unknown": 14
+      },
+      "count": 50,
+      "direct_invariant": {
+        "proved": 49,
+        "unknown": 1
+      },
+      "extension": {
+        "exit-124": 10,
+        "present": 4,
+        "unconfirmed": 3
+      },
+      "extra_witness_depths": [
+        56,
+        64,
+        64,
+        64
+      ],
+      "initial": {
+        "absent": 1,
+        "present": 31,
+        "unknown": 18
+      },
+      "initial_exit": {
+        "0": 37,
+        "124": 13
+      },
+      "reused": 36
+    },
+    "save": {
+      "combined": {
+        "absent": 2,
+        "present": 113,
+        "unknown": 2
+      },
+      "count": 117,
+      "direct_invariant": {
+        "proved": 117
+      },
+      "extension": {
+        "exit-124": 2,
+        "present": 6
+      },
+      "extra_witness_depths": [],
+      "initial": {
+        "absent": 2,
+        "present": 107,
+        "unknown": 8
+      },
+      "initial_exit": {
+        "0": 115,
+        "124": 2
+      },
+      "reused": 103
+    }
+  },
+  "sha256": {
+    "extra/member/traces.tgz": "a635c34c7d883f0db9612897ca89f0ec1eb6356389250ec3071bbceb040e439f",
+    "extra/save/traces.tgz": "bc5d091807b23fc1ec5ac03fda2e19098ca5304aa413b200ba6889e58f38467e",
+    "xeon/delta/member.tgz": "c3aa86da3b20c353556454444f6afdf859b3370c52e1dd20b1fdc96770276b20",
+    "xeon/delta/object.tgz": "f1ea80b2324cc43535a2da524f505770899b2d18c32268852a7c388da9b63d1d",
+    "xeon/delta/save.tgz": "c91ffd1ab76ff2de5c66755fa690c3ee5edd638c1b633b8aa9f720fb908cfdac",
+    "xeon/member.tgz": "476da47cbde5d1815d018d5bc45bce68ead4c9218c03d78404bff47d2193b4ef",
+    "xeon/object.tgz": "f1d358237bf80b68499e5d814f84c2722ed1e5c6832c2c013d147a8548354375",
+    "xeon/save.tgz": "a404876ab727eae08abfeda2bd933db017d99716cc0543868e82ed15f90bac2f"
+  }
+}

@@ -104,7 +104,7 @@ def main(binary, root, aux, metadata, target):
                     if row["status"] == "converted"
                     else "rejected",
                 )
-            print(json.dumps(dict(id=i, runs=direct, sites=sites)), file=db, flush=True)
+            print(json.dumps({"id": i, "runs": direct, "sites": sites}), file=db, flush=True)
 
 
 def digest_text(text):

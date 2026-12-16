@@ -1,11 +1,15 @@
 """Exact set of restored files at job completion, with a nonempty model check."""
 
-import subprocess, sys, json, shutil
-from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
+import json
+import shutil
+import subprocess
+import sys
 from collections import Counter
-from probe import digest, require, decode, load
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 from fixtures import sha
+from probe import decode, digest, load, require
 
 REFS = ["v4", "v4.1.7", "v4.1.8", "v5", "v6", "v7", "v8"]
 # Flags: omit right by skipping the producer, selector, merge, expected destination set.
@@ -60,7 +64,7 @@ jobs:
                 src += f"      - if: false\n        run: cat {file}\n"
             label = ref + "-" + key
             (p / (label + ".yml")).write_text(src)
-            rows[label] = dict(sha=sha(src.encode()), files=expected)
+            rows[label] = {"sha": sha(src.encode()), "files": expected}
     (p / "expect.json").write_text(json.dumps(rows, sort_keys=True, indent=2))
     print(digest(p / "expect.json"))
 
@@ -94,9 +98,11 @@ def one(label, row, binary, src, out, method):
     names = {k: "file_j1_v" + ("/workspace/" + path).encode().hex() for k, path in FILES.items()}
     require(set(names.values()) <= m["variables"].keys(), "file missing")
     wanted = " & ".join(("" if k in row["files"] else "!") + v for k, v in names.items())
-    q = dict(
-        done=prefix, exact=prefix + " & (" + wanted + ")", wrong=prefix + " & !(" + wanted + ")"
-    )
+    q = {
+        "done": prefix,
+        "exact": prefix + " & (" + wanted + ")",
+        "wrong": prefix + " & !(" + wanted + ")",
+    }
     (d / "test.smv").write_text(
         (d / "model.smv").read_text()
         + "\nDEFINE\n"
@@ -120,6 +126,7 @@ def one(label, row, binary, src, out, method):
     (d / "commands").write_bytes(req)
     p = subprocess.run(
         ["NuSMV", "-int"],
+        check=False,
         input=req,
         cwd=d,
         stdout=subprocess.PIPE,
@@ -129,13 +136,13 @@ def one(label, row, binary, src, out, method):
     (d / "answer.log").write_bytes(p.stdout)
     require(p.returncode == 0, "process failed")
     answers = decode(p.stdout, list(q))
-    return dict(
-        supported=supported,
-        answers=answers,
-        model=digest(d / "test.smv"),
-        log=sha(p.stdout),
-        ok=supported and answers == {"done": True, "exact": True, "wrong": False},
-    )
+    return {
+        "supported": supported,
+        "answers": answers,
+        "model": digest(d / "test.smv"),
+        "log": sha(p.stdout),
+        "ok": supported and answers == {"done": True, "exact": True, "wrong": False},
+    }
 
 
 def run(binary, src, out, method):
@@ -151,7 +158,7 @@ def run(binary, src, out, method):
             )
         )
     (out / "results.json").write_text(
-        json.dumps(dict(binary=digest(binary), method=method, rows=ans), indent=2)
+        json.dumps({"binary": digest(binary), "method": method, "rows": ans}, indent=2)
     )
     print(Counter((v["supported"], v["ok"]) for v in ans.values()))
 

@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+[第4回　公式Actionの記述箇所と，生成物の保存・受信の検査](../../experiments/provenance/v4/README.md)
+
 [研究結果と主張できる範囲](findings.md)
 
 [追加検査　保存元の成功と受信の順序](../../experiments/provenance/v3/transfer-checks.md)

@@ -49,6 +49,7 @@ def exercise(binary, out):
             (d / (kind + ".smv")).write_text(text)
             p = subprocess.run(
                 ["NuSMV", "-int"],
+                check=False,
                 cwd=d,
                 input=cmd.replace(b"model.smv", (kind + ".smv").encode()),
                 stdout=subprocess.PIPE,
@@ -60,10 +61,10 @@ def exercise(binary, out):
             print(kind, name, actual)
             require(
                 actual
-                == dict(
-                    invariant="counterexample" if name == "initial" else "proved",
-                    existence="absent" if name == "skip" else "present",
-                ),
+                == {
+                    "invariant": "counterexample" if name == "initial" else "proved",
+                    "existence": "absent" if name == "skip" else "present",
+                },
                 "control mismatch",
             )
 

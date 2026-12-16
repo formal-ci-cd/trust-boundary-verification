@@ -122,11 +122,11 @@ jobs:
           path: {fmt(rpath)}
       - run: cat {dest}
 """
-    expected = dict(
-        build=True,
-        save=variant in ("positive", "different", "lookup"),
-        receive=variant == "positive",
-    )
+    expected = {
+        "build": True,
+        "save": variant in ("positive", "different", "lookup"),
+        "receive": variant == "positive",
+    }
     if variant == "positive":
         expected.update(value=True, wrong=False)
     if form in ("exclude", "tmp-exclude"):
@@ -143,18 +143,22 @@ def create(dest):
         d = dest / label
         d.mkdir()
         (d / "main.yml").write_text(yaml)
-        opts = dict(
-            operation_outcome=True,
-            cache_inventory_complete=True,
-            runs=[dict(run="run0", event="push", base_branch="main", default_branch="main")],
-        )
+        opts = {
+            "operation_outcome": True,
+            "cache_inventory_complete": True,
+            "runs": [
+                {"run": "run0", "event": "push", "base_branch": "main", "default_branch": "main"}
+            ],
+        }
         if extra:
             opts.update(extra)
         scenario = json.dumps(opts, sort_keys=True, indent=2)
         (d / "scenario.json").write_text(scenario)
-        data[label] = dict(
-            yaml=sha(yaml.encode()), scenario=sha(scenario.encode()), expected=expect
-        )
+        data[label] = {
+            "yaml": sha(yaml.encode()),
+            "scenario": sha(scenario.encode()),
+            "expected": expect,
+        }
 
     for medium in ["upload", "split"]:
         for form in FORMS:
@@ -190,17 +194,17 @@ jobs:
             env = {}
             if v in ("observed", "skip"):
                 env["setup_cache_bindings"] = [
-                    dict(
-                        run="run0",
-                        job="build",
-                        source="main.yml:jobs.build.steps[0]",
-                        workflow_sha256=sha(body.encode()),
-                        action_revision=metadata[ref]["revision"],
-                        path=path,
-                        primary_key=prefix + "a" * 64,
-                        version="fixture-version",
-                        evidence="Synthetic path, key and version from the test design",
-                    )
+                    {
+                        "run": "run0",
+                        "job": "build",
+                        "source": "main.yml:jobs.build.steps[0]",
+                        "workflow_sha256": sha(body.encode()),
+                        "action_revision": metadata[ref]["revision"],
+                        "path": path,
+                        "primary_key": prefix + "a" * 64,
+                        "version": "fixture-version",
+                        "evidence": "Synthetic path, key and version from the test design",
+                    }
                 ]
             expected = {"build": True}
             if v in ("observed", "skip"):

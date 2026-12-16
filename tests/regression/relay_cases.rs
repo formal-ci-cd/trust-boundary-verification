@@ -136,3 +136,140 @@ fn relay_never_materializes_a_skipped_or_unselected_source() {
         check_relay(&text, false);
     }
 }
+
+// The only concrete filename is used at the end, after the unnamed relay.
+const LATE_NAME: &str = r#"on: push
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: input
+          path: staging/
+  middle:
+    needs: start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: input
+          path: box
+      - uses: actions/cache/save@v4
+        with:
+          key: parcel
+          path: box/
+  end:
+    needs: middle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          key: parcel
+          path: box/
+      - run: cat box/sub/item.txt
+"#;
+
+fn late_name_model(f: &Fixture, text: &str, trace: bool) -> compiler::Compiled {
+    let path = f.put("input.yml", text);
+    let ir = parser::parse_workflows(&[path]).unwrap();
+    let mut opts = scenario();
+    opts.cache_inventory.clear();
+    opts.trace_member_receipts = true;
+    let base = compiler::compile(ir.clone(), opts.clone()).unwrap();
+    if !trace {
+        return base;
+    }
+    let src = base
+        .manifest
+        .objects
+        .iter()
+        .find(|o| o.name == "input")
+        .unwrap();
+    opts.trace_lineage = Some(format!("{}:sub/item.txt", src.id));
+    compiler::compile(ir, opts).unwrap()
+}
+
+#[test]
+fn late_member_is_demanded_across_an_unnamed_relay() {
+    for (text, ok) in [
+        (LATE_NAME.to_string(), true),
+        (
+            LATE_NAME.replace("make all", "make all\n        if: false"),
+            false,
+        ),
+        (LATE_NAME.replace("make all", "echo nothing"), false),
+        (
+            LATE_NAME.replace(
+                "cat box/sub/item.txt",
+                "echo amber > box/sub/item.txt\n      - run: cat box/sub/item.txt",
+            ),
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let c = late_name_model(&f, &text, true);
+        let manifest = &c.manifest;
+        let site = manifest
+            .use_sites
+            .iter()
+            .find(|s| s.kind == "file-read")
+            .unwrap();
+        let tag = &manifest.lineage.as_ref().unwrap().reads[&site.symbol];
+        let receipts = manifest
+            .member_receipts
+            .iter()
+            .filter(|r| r.key.relative_path == "sub/item.txt")
+            .map(|r| r.received.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(receipts.len(), 2);
+        let joint = format!(
+            "({} & {tag} & {})",
+            receipts.join(" & "),
+            site.content_flag.as_ref().unwrap()
+        );
+        // version が一致しない初期状態を含む．EF が全初期状態で成り立つことと，
+        // いずれかの初期状態に成立例があることは異なる．
+        assert_eq!(!additional_property(&f, &c, &format!("AG !{joint}")), ok);
+        if ok {
+            assert!(!additional_property(&f, &c, &format!("EF {joint}")));
+        }
+    }
+}
+
+#[test]
+fn missing_or_excluded_routes_do_not_seed_upstream_files() {
+    for text in [
+        LATE_NAME.replace(
+            "name: input\n          path: box",
+            "name: another\n          path: box",
+        ),
+        LATE_NAME.replace(
+            "path: staging/",
+            "path: |\n            staging/\n            !staging/sub/item.txt",
+        ),
+        LATE_NAME.replace("sub/item.txt", ".hidden/item.txt"),
+        LATE_NAME.replace("cat box/sub/item.txt", "echo unused"),
+        LATE_NAME.replace(
+            "key: parcel\n          path: box/\n      - run:",
+            "key: parcel\n          path: box/\n          lookup-only: true\n      - run:",
+        ),
+    ] {
+        let f = Fixture::new();
+        let c = late_name_model(&f, &text, false);
+        let src = c
+            .manifest
+            .objects
+            .iter()
+            .find(|o| o.name == "input")
+            .unwrap();
+        assert!(
+            !c.manifest
+                .members
+                .iter()
+                .any(|m| m.object == src.id && m.relative_path.ends_with("item.txt")),
+            "{text}"
+        );
+    }
+}

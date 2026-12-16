@@ -208,9 +208,92 @@ impl Compiler {
         sources
     }
 
+    /// 取得先と同じ領域を再保存する時，末端で初めて現れた相対名を上流まで戻す．
+    /// ファイルの状態変数を宣言するだけで，存在や受信の成立は仮定しない．
+    /// 根が変わらないので，循環があっても (保存物, 相対名) の有限集合で停止する．
+    fn relay_demands(
+        &self,
+        regular: &BTreeSet<(usize, String)>,
+        edges: &BTreeMap<String, BTreeSet<(usize, String)>>,
+    ) -> BTreeSet<(usize, String)> {
+        let indices: BTreeMap<_, _> = self
+            .objects
+            .iter()
+            .enumerate()
+            .map(|(i, o)| (o.id.as_str(), i))
+            .collect();
+        let mut incoming: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+        for (name, targets) in edges {
+            let from = indices[name.as_str()];
+            for (to, layout) in targets {
+                let dst = &self.objects[*to];
+                if layout == &dst.path && !regular.contains(&(dst.job.unwrap(), dst.path.clone())) {
+                    incoming.entry(*to).or_default().insert(from);
+                }
+            }
+        }
+        let mut needed = BTreeSet::new();
+        if incoming.is_empty() || regular.is_empty() {
+            return needed;
+        }
+        let mut queue = BTreeSet::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            let paths: Vec<_> = regular.iter().filter(|(owner, _)| *owner == j).collect();
+            if paths.is_empty() {
+                continue;
+            }
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    for (name, layout) in self.relay_sources(j, s, op) {
+                        let id = indices[name.as_str()];
+                        if !incoming.contains_key(&id) {
+                            continue;
+                        }
+                        for (_, p) in &paths {
+                            if p != &layout && artifact_path::is_within(p, &layout) {
+                                queue.insert((id, artifact_path::relative_to(p, &layout)));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut seen = BTreeSet::new();
+        while let Some((id, relative)) = queue.pop_first() {
+            if !seen.insert((id, relative.clone())) {
+                continue;
+            }
+            let Some(parents) = incoming.get(&id) else {
+                continue;
+            };
+            let dst = &self.objects[id];
+            let path = artifact_path::join(&dst.path, &relative);
+            if !Self::selects_file(dst, &path) {
+                continue;
+            }
+            for &parent in parents {
+                let src = &self.objects[parent];
+                let Some(owner) = src.job else { continue };
+                if src.merge.is_some()
+                    || regular.contains(&(owner, src.path.clone()))
+                    || !Self::selects_file(src, &artifact_path::join(&src.path, &relative))
+                {
+                    continue;
+                }
+                needed.insert((dst.job.unwrap(), path.clone()));
+                queue.insert((parent, relative.clone()));
+            }
+        }
+        needed
+    }
+
     /// 復元した後に再保存する file は，Shell からの参照がなくても観測対象になる．
     /// 保存物ごとに具体的な workspace path を集め，job の宣言順に依存せず中継する．
-    fn relay_files(&mut self, regular: &BTreeSet<(usize, String)>) -> Vec<BTreeSet<String>> {
+    fn relay_files(
+        &mut self,
+        regular: &mut BTreeSet<(usize, String)>,
+        observed: &mut BTreeSet<(usize, String)>,
+    ) -> Vec<BTreeSet<String>> {
         let mut edges: BTreeMap<String, BTreeSet<(usize, String)>> = BTreeMap::new();
         for (j, job) in self.input.jobs.iter().enumerate() {
             let saves: Vec<_> = self
@@ -247,6 +330,12 @@ impl Compiler {
         let mut added = vec![BTreeSet::new(); self.objects.len()];
         if edges.is_empty() {
             return added;
+        }
+        for (owner, path) in self.relay_demands(regular, &edges) {
+            self.file(owner, &path);
+            // 先の復元側から要求された中継名も上流の保存元で照合する．
+            observed.insert((owner, path.clone()));
+            regular.insert((owner, path));
         }
         let mut pending = BTreeSet::new();
         for member in &self.members {
@@ -337,8 +426,8 @@ impl Compiler {
         // `hashFiles` が名指しする file も同じ内容状態へ結ぶ（レビュー HK-4）．
         regular.extend(self.key_hashed_files());
         // 観測用に追加する保存元パスを後続の復元要求に再投入しない．
-        let observed: Vec<_> = self.files.keys().cloned().collect();
-        let relays = self.relay_files(&regular);
+        let mut observed: BTreeSet<_> = self.files.keys().cloned().collect();
+        let relays = self.relay_files(&mut regular, &mut observed);
         for (obj, relayed) in self.objects.clone().into_iter().zip(relays) {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。

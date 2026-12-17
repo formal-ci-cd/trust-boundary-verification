@@ -193,3 +193,14 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 後の2方式は各遷移で入力変数を選び直す．未信頼の読取りの影響も同じ選択に従う．Job自体が受ける別の影響は残る．`per-edge` の依存選択はjobの追跡パス数の2乗なので，まず小さい例で使う．生成する値そのものが入力と等しいとは仮定しない．
 
 `--lineage-require-untrusted`（scenario の `lineage_require_untrusted`）を `--trace-lineage` と併用すると，指定した起点に未信頼性がある場合だけ由来の印を付ける．信頼度の異なる複数の入力が合流する例で，結果の未信頼性を各起点へ逆に割り当てないために使う．[検査例](../experiments/provenance/v19/README.md)
+
+### 復元後に次に動く処理を調べる
+
+`--trace-receipt-windows`（scenario の `trace_receipt_windows`）は，`--trace-object-receipts` と `--trace-received-reads` を含む．`receipt_windows` に，受信候補より後にある同一jobの未知処理と，その直前の状態式を記録する．対応する地点がない方式の観測変数は作らない．
+
+|観測記号|成立する条件|
+|---|---|
+|`receipt_window_adjacent_allow`，`receipt_window_adjacent_deny`|直前のstepで受信し，今回の未知処理を実行|
+|`receipt_window_skip_only_allow`，`receipt_window_skip_only_deny`|上記のほか，受信から今回の未知処理までのstepがすべてスキップされた場合も含む|
+
+`allow` は当該遷移でjobの読取り入力が真，`deny` は偽．処理失敗前の機会を含む．パス別に選ぶ方式でもjobの入力だけを見る．この履歴は当該ファイルの存在や利用を要求しない．実ファイルの読取りや信頼境界違反の証拠には使えない．追加変数は観測専用で，既存の読取り履歴や主性質に加算しない．[実験の説明](../experiments/provenance/v24/README.md)．

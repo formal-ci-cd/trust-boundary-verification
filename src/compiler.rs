@@ -11,6 +11,7 @@ mod metadata;
 pub use metadata::CheckoutInput;
 mod opaque;
 pub use opaque::{OpaqueRead, OpaqueReadStudy};
+mod receipt_windows;
 mod received;
 pub use received::{ReceivedRead, ReceivedReads};
 mod priority;
@@ -389,6 +390,8 @@ pub struct Manifest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opaque_reads: Option<OpaqueReadStudy>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub receipt_windows: Option<Vec<receipt_windows::Site>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub received_reads: Option<ReceivedReads>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upload_presence: Vec<UploadPresence>,
@@ -617,6 +620,8 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    restrictions.trace_object_receipts |= restrictions.trace_receipt_windows;
+    restrictions.trace_received_reads |= restrictions.trace_receipt_windows;
     restrictions.trace_received_reads |=
         restrictions.per_path_opaque_reads || restrictions.opaque_flow.is_some();
     if !restrictions.track_received_paths {
@@ -852,6 +857,7 @@ fn compile_pass(
     }
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
     let received_reads = c.attach_received_reads(lineage.as_ref(), added)?;
+    let receipt_windows = c.attach_receipt_windows(&object_receipts);
     let opaque_reads = c.attach_opaque_reads();
     let mut primary = "no_possible_privileged_untrusted_use".to_string();
     let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
@@ -916,6 +922,7 @@ fn compile_pass(
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
         opaque_reads,
+        receipt_windows,
         received_reads,
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),

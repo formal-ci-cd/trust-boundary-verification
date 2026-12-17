@@ -729,3 +729,95 @@ fn untrusted_marker_is_also_checked_at_artifact_save() {
         assert_eq!(possible(&r, "received_explicit_member_read"), expected);
     }
 }
+
+#[test]
+fn receipt_window_follows_the_previous_executed_step_in_the_same_job() {
+    for (prior, direct, through_skips) in [
+        ("", true, true),
+        ("      - run: echo unused\n        if: false\n", false, true),
+        (
+            "      - run: echo unused\n        if: false\n      - run: echo again\n        if: false\n",
+            false,
+            true,
+        ),
+        ("      - run: echo ok\n", false, false),
+        (
+            "      - run: exit 1\n        continue-on-error: true\n",
+            false,
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let mut opt = options(true, false);
+        opt.trace_receipt_windows = true;
+        let (c, r) = build(&f, &format!("{prior}{UNKNOWN}"), "read", opt);
+        let sites = c.manifest.receipt_windows.as_ref().unwrap();
+        assert_eq!(sites.len(), 1, "{prior}");
+        assert_eq!(sites[0].adjacent.is_some(), direct);
+        assert!(possible(
+            &r,
+            &c.manifest.opaque_reads.as_ref().unwrap().sites[0].shared_read
+        ));
+        for side in ["allow", "deny"] {
+            let a = format!("receipt_window_adjacent_{side}");
+            assert_eq!(c.manifest.variables.contains_key(&a), direct);
+            if direct {
+                assert!(possible(&r, &a));
+            }
+            assert_eq!(
+                possible(&r, &format!("receipt_window_skip_only_{side}")),
+                through_skips,
+                "{prior}"
+            );
+        }
+        assert!(!additional_property(
+            &f,
+            &c,
+            "EF (receipt_window_skip_only_allow & receipt_window_skip_only_deny)"
+        ));
+    }
+}
+
+#[test]
+fn receipt_window_does_not_count_miss_or_skipped_use() {
+    for (miss, skip, disabled) in [
+        (true, false, false),
+        (false, true, false),
+        (false, false, true),
+    ] {
+        let f = Fixture::new();
+        let mut opt = options(false, disabled);
+        opt.trace_receipt_windows = true;
+        if miss {
+            opt.cache_inventory.clear();
+        }
+        let suffix = if skip { "\n        if: false" } else { "" };
+        let (c, r) = build(&f, &format!("{UNKNOWN}{suffix}"), "write", opt);
+        for mode in ["adjacent", "skip_only"] {
+            for (side, expected) in [("allow", false), ("deny", disabled)] {
+                let flag = format!("receipt_window_{mode}_{side}");
+                assert_eq!(
+                    c.manifest.variables.contains_key(&flag) && possible(&r, &flag),
+                    expected
+                );
+            }
+        }
+        assert!(!possible(&r, "possible_privileged_untrusted_use"));
+    }
+}
+
+#[test]
+fn receipt_window_never_crosses_jobs() {
+    let f = Fixture::new();
+    let mut opt = options(true, false);
+    opt.trace_receipt_windows = true;
+    let text = consumer(
+        "  other:\n    runs-on: ubuntu-latest\n    needs: reader\n    steps:\n      - run: make install",
+        "read",
+    );
+    let (c, r) = f.check(&[f.put("cross.yml", &text)], opt);
+    assert!(possible(&r, "transfer"));
+    assert_eq!(c.manifest.opaque_reads.as_ref().unwrap().sites.len(), 1);
+    assert!(c.manifest.receipt_windows.as_ref().unwrap().is_empty());
+    assert!(!c.smv.contains("receipt_window_"));
+}

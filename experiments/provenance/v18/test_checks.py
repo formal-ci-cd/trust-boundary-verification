@@ -5,6 +5,7 @@ import unittest
 import assess
 import history
 import prefix
+import recipes
 
 
 class Checks(unittest.TestCase):
@@ -34,6 +35,32 @@ TO_a_18
             log.replace("FALSE", "TRUE"),
         ):
             self.assertIsNone(read(broken))
+
+    def test_wrong_property(self):
+        cmd = """read_model -i q.smv
+go_bmc
+echo BEGIN_initial_V16
+check_invar_bmc_inc -a zigzag -k 32 -p "!v16_initial"
+echo END_initial_V16
+echo BEGIN_choice_V16
+check_invar_bmc_inc -a zigzag -k 32 -p "!v16_choice"
+echo END_choice_V16
+quit
+"""
+        keys = ["initial", "choice"]
+        self.assertEqual(recipes.parse(cmd, keys, 32, False), keys)
+        for altered in (
+            cmd.replace("!v16_choice", "!v16_initial"),
+            cmd.replace("!v16_choice", "v16_choice"),
+            cmd.replace("-k 32", "-k 2"),
+            cmd.replace("END_initial", "END_choice"),
+            cmd.replace("choice", "initial"),
+            cmd.replace("q.smv", "other.smv"),
+            cmd.replace("go_bmc", "go_bmc\nreset"),
+            cmd.replace("quit", "quit -x"),
+        ):
+            with self.assertRaises(ValueError):
+                recipes.parse(altered, keys, 32, False)
 
     def test_conflicts(self):
         record = {"a": {"answer": "unknown", "sources": []}}

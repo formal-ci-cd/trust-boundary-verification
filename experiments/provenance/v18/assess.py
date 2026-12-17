@@ -36,7 +36,7 @@ def verify_direct(d, base, terms, is_named, details=None):
         "direct hash",
     )
     code = base.read_text().split("\nCTLSPEC ")[0]
-    if not is_named:
+    if not is_named and not r.get("single"):
         code += "\n"
     keys = re.findall(
         r"^echo BEGIN_(\w+)_V16$", (d / "commands").read_text(), re.MULTILINE
@@ -50,7 +50,7 @@ def verify_direct(d, base, terms, is_named, details=None):
     require(expected == (d / "q.smv").read_text(), "direct model drift " + str(d))
     text = (d / "result.log").read_text(errors="replace")
     status = r["exit"] or r["timeout"] if is_named else r["status"]
-    if is_named:
+    if is_named or r.get("single"):
         require(digest(d / "commands") == r["commands"], "direct commands")
     answer = named.decode(text, keys, status)
     require(answer == r["answers"], "direct answer")

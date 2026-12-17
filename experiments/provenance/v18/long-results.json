@@ -1,0 +1,161 @@
+{
+  "binary": "a2401eebeb5e8886d4508a5299d87cfa6ea811a158c0957c8ddb3f2038ff0051",
+  "name_free": {
+    "free": {
+      "choice": {
+        "reach": 73,
+        "unreachable": 19
+      },
+      "decline": {
+        "reach": 73,
+        "unreachable": 19
+      },
+      "explicit": {
+        "unexpressed": 90,
+        "unknown": 1,
+        "unreachable": 1
+      },
+      "receipt": {
+        "reach": 88,
+        "unreachable": 4
+      }
+    },
+    "off": {
+      "decline": {
+        "reach": 73,
+        "unreachable": 19
+      },
+      "explicit": {
+        "unexpressed": 90,
+        "unreachable": 2
+      },
+      "receipt": {
+        "reach": 88,
+        "unreachable": 4
+      }
+    }
+  },
+  "named": {
+    "original": {
+      "both_by_input": {
+        "both_same_source": 5,
+        "not_both": 1
+      },
+      "by_input": {
+        "choice": {
+          "reach": 5,
+          "unreachable": 1
+        },
+        "decline": {
+          "reach": 5,
+          "unreachable": 1
+        },
+        "receipt": {
+          "reach": 5,
+          "unreachable": 1
+        }
+      },
+      "by_source": {
+        "choice": {
+          "reach": 114,
+          "unreachable": 6
+        },
+        "decline": {
+          "reach": 114,
+          "unreachable": 6
+        },
+        "receipt": {
+          "reach": 114,
+          "unreachable": 6
+        }
+      },
+      "inputs": 6,
+      "max_sources_per_input": 80,
+      "sources": 120
+    },
+    "typed": {
+      "both_by_input": {
+        "both_same_source": 25,
+        "not_both": 3
+      },
+      "by_input": {
+        "choice": {
+          "reach": 25,
+          "unreachable": 3
+        },
+        "decline": {
+          "reach": 25,
+          "unreachable": 3
+        },
+        "receipt": {
+          "reach": 25,
+          "unreachable": 3
+        }
+      },
+      "by_source": {
+        "choice": {
+          "reach": 45,
+          "unreachable": 12
+        },
+        "decline": {
+          "reach": 45,
+          "unreachable": 12
+        },
+        "receipt": {
+          "reach": 45,
+          "unreachable": 12
+        }
+      },
+      "inputs": 28,
+      "max_sources_per_input": 8,
+      "sources": 57
+    }
+  },
+  "paired_modes": {
+    "decline": {
+      "reach_reach": 73,
+      "unreachable_unreachable": 19
+    },
+    "explicit": {
+      "unknown_unreachable": 1,
+      "unreachable_unreachable": 1
+    },
+    "receipt": {
+      "reach_reach": 88,
+      "unreachable_unreachable": 4
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "structure": {
+    "all": {
+      "n": 92,
+      "neither_when_receipt_reach": 15,
+      "neither_when_receipt_unreachable": 4,
+      "read_no_read_reach_reach": 73,
+      "read_no_read_unreachable_unreachable": 19,
+      "receipt_reach": 88,
+      "receipt_unreachable": 4,
+      "with_explicit_site": 2
+    },
+    "confirm": {
+      "n": 46,
+      "neither_when_receipt_reach": 9,
+      "neither_when_receipt_unreachable": 2,
+      "read_no_read_reach_reach": 35,
+      "read_no_read_unreachable_unreachable": 11,
+      "receipt_reach": 44,
+      "receipt_unreachable": 2,
+      "with_explicit_site": 1
+    },
+    "dev": {
+      "n": 46,
+      "neither_when_receipt_reach": 6,
+      "neither_when_receipt_unreachable": 2,
+      "read_no_read_reach_reach": 38,
+      "read_no_read_unreachable_unreachable": 8,
+      "receipt_reach": 44,
+      "receipt_unreachable": 2,
+      "with_explicit_site": 1
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "free": {
+    "both_shapes": 19,
+    "decline": 73,
+    "executed": 88,
+    "missing": 27,
+    "no_receipt": 4,
+    "observed_success": 77,
+    "only_missing_proven": 15,
+    "opaque_only": 60,
+    "read": 73,
+    "total": 92,
+    "with_unsupported": 47
+  },
+  "off": {
+    "both_shapes": 16,
+    "decline": 73,
+    "executed": 87,
+    "missing": 21,
+    "no_receipt": 4,
+    "observed_success": 64,
+    "only_missing_proven": 14,
+    "opaque_only": 56,
+    "total": 92,
+    "unknown": 1,
+    "with_unsupported": 47
+  }
+}

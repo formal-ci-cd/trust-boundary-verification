@@ -617,7 +617,8 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
-    restrictions.trace_received_reads |= restrictions.per_path_opaque_reads;
+    restrictions.trace_received_reads |=
+        restrictions.per_path_opaque_reads || restrictions.opaque_flow.is_some();
     if !restrictions.track_received_paths {
         return compile_pass(input, restrictions, job_limit, export, &[]);
     }
@@ -656,6 +657,9 @@ fn compile_pass(
     }
     restrictions.share_cache_guards |=
         restrictions.compact_cache_priority || restrictions.constrain_cache_priority;
+    if restrictions.lineage_require_untrusted && restrictions.trace_lineage.is_none() {
+        return Err("lineage-require-untrusted には trace-lineage の指定が必要です".into());
+    }
     if restrictions.trace_lineage.is_some() || restrictions.trace_received_reads {
         restrictions.trace_uses = true;
         restrictions.trace_member_receipts = true;
@@ -3869,8 +3873,12 @@ impl Compiler {
                     "possible_privileged_untrusted_use",
                     and([possible.clone(), self.privilege(j, "any-write")]),
                 );
-                let derived_shared = possible.clone();
-                let origin = or([self.influence(j), possible]);
+                let influence = self.influence(j);
+                let origin = or([influence.clone(), possible.clone()]);
+                let flow = self
+                    .restrictions
+                    .opaque_flow
+                    .map(|rule| self.opaque_flow_inputs(j, s, rule, &files));
                 // 未知プログラムが触り得る有限の追跡fileについて，保持・削除・生成の候補を作る．
                 for n in files {
                     let choice = format!("write_{n}");
@@ -3885,13 +3893,13 @@ impl Compiler {
                         .update(&format!("{n}_untrusted"), remove, "FALSE".into());
                     self.unknown_contents(j, &n, &create);
                     self.ts.update(&n, create.clone(), "TRUE".into());
-                    self.ts.update(
-                        &format!("{n}_shared"),
-                        create.clone(),
-                        derived_shared.clone(),
-                    );
+                    let (shared, untrusted) = match &flow {
+                        Some(plan) => plan.for_output(&mut self.ts, &n, &influence),
+                        None => (possible.clone(), origin.clone()),
+                    };
                     self.ts
-                        .update(&format!("{n}_untrusted"), create, origin.clone());
+                        .update(&format!("{n}_shared"), create.clone(), shared);
+                    self.ts.update(&format!("{n}_untrusted"), create, untrusted);
                 }
             }
             Operation::Upload {

@@ -1,6 +1,7 @@
 //! 未知の処理が復元由来の状態を読む可能性と，明示的な読取りを分ける．
 //! 通常はjobの選択入力を使い，個別選択時は各追跡パスの入力との積を使う．
 use super::{Compiler, and, not, or};
+use crate::{ir::OpaqueFlow, smv::TransitionSystem};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -50,6 +51,8 @@ pub struct OpaqueRead {
 #[derive(Serialize)]
 pub struct OpaqueReadStudy {
     pub disabled: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flow: Option<OpaqueFlow>,
     pub sites: Vec<OpaqueRead>,
     /// 追跡対象の状態変数 → そのパスの読取り選択入力．jobの許可との積で使用する．
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -145,8 +148,91 @@ impl Compiler {
         });
         Some(OpaqueReadStudy {
             disabled,
+            flow: self.restrictions.opaque_flow,
             sites,
             path_choices,
         })
+    }
+}
+
+/// 遷移前の入力しか参照しない．同じ遷移で別の出力へ書いた結果を読み直さない．
+pub(super) struct Flow {
+    rule: OpaqueFlow,
+    // 入力の状態記号，その入力を読んだ条件，そのうち未信頼である条件．
+    sources: Vec<(String, String, String)>,
+}
+
+impl Compiler {
+    pub(super) fn opaque_flow_inputs(
+        &mut self,
+        j: usize,
+        s: usize,
+        rule: OpaqueFlow,
+        files: &[String],
+    ) -> Flow {
+        let mut inputs = vec![];
+        let stem = format!("flow_j{j}_s{s}");
+        for (i, file) in files.iter().enumerate() {
+            let mut guards = vec![
+                format!("may_read_j{j}"),
+                file.clone(),
+                format!("{file}_shared"),
+            ];
+            if self.restrictions.per_path_opaque_reads {
+                guards.push(mask(file));
+            }
+            let chosen = format!("{stem}_input_{i}");
+            let unsafe_source = format!("{stem}_untrusted_{i}");
+            self.ts.defines.insert(chosen.clone(), and(guards));
+            self.ts.defines.insert(
+                unsafe_source.clone(),
+                and([chosen.clone(), format!("{file}_untrusted")]),
+            );
+            inputs.push((file.clone(), chosen, unsafe_source));
+        }
+        if rule != OpaqueFlow::PerEdge {
+            let any = format!("{stem}_any");
+            let tainted = format!("{stem}_untrusted");
+            self.ts
+                .defines
+                .insert(any.clone(), or(inputs.iter().map(|(_, x, _)| x.clone())));
+            self.ts.defines.insert(
+                tainted.clone(),
+                or(inputs.iter().map(|(_, _, x)| x.clone())),
+            );
+            inputs = vec![(String::new(), any, tainted)];
+        }
+        Flow {
+            rule,
+            sources: inputs,
+        }
+    }
+}
+
+impl Flow {
+    pub(super) fn for_output(
+        &self,
+        ts: &mut TransitionSystem,
+        dest: &str,
+        influence: &str,
+    ) -> (String, String) {
+        let mut shared = vec![];
+        let mut untrusted = vec![influence.to_owned()];
+        for (file, source, origin) in &self.sources {
+            let dep = match self.rule {
+                OpaqueFlow::All => None,
+                OpaqueFlow::PerOutput => Some(format!("depends_{dest}")),
+                OpaqueFlow::PerEdge => Some(format!("depends_{file}_to_{dest}")),
+            };
+            if let Some(bit) = dep {
+                ts.input(&bit, "boolean");
+                shared.push(and([bit.clone(), source.clone()]));
+                untrusted.push(and([bit, origin.clone()]));
+            } else {
+                shared.push(source.clone());
+                untrusted.push(origin.clone());
+            }
+        }
+        (or(shared), or(untrusted))
     }
 }

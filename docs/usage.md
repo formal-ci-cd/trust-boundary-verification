@@ -178,3 +178,18 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 パスを加えた場合は未知処理の書込み先も増え得る．もとの遷移に対する観測だけの追加とは区別する．[第18回の設計と検査](../experiments/provenance/v18/README.md)
 
 `--per-path-opaque-reads`（scenario の `per_path_opaque_reads`）は，未知処理が追跡パスの任意の部分集合を選べる方式．`--trace-received-reads` を含む．`--track-received-paths` は独立に指定する．対応表の `opaque_reads.path_choices` はファイル変数から入力変数への対応．読取りには job の `may_read_j` と当該パスの選択の両方を必要とする．領域も1つの追跡対象なので，領域だけを選んでも具体メンバー全体を読んだことにはならない．
+
+## 未知の処理の入力と出力を分ける
+
+`--opaque-flow`（scenario の `opaque_flow`）は未知処理が生成した出力に共有由来を伝える条件を指定する．各方式とも `--trace-received-reads` を含む．入力の選択単位は `--per-path-opaque-reads` で別に設定する．
+
+|指定|読取りがあったときの新規出力|
+|---|---|
+|省略|従来どおり未信頼で共有由来の入力を出力全体に反映する|
+|`all`|信頼度を問わず読み取った共有由来を全出力に伝える|
+|`per-output`|各出力に，読み取った共有由来をまとめて伝えるかどうかを選ぶ|
+|`per-edge`|各入力と出力の組ごとに依存するかを選ぶ|
+
+後の2方式は各遷移で入力変数を選び直す．未信頼の読取りの影響も同じ選択に従う．Job自体が受ける別の影響は残る．`per-edge` の依存選択はjobの追跡パス数の2乗なので，まず小さい例で使う．生成する値そのものが入力と等しいとは仮定しない．
+
+`--lineage-require-untrusted`（scenario の `lineage_require_untrusted`）を `--trace-lineage` と併用すると，指定した起点に未信頼性がある場合だけ由来の印を付ける．信頼度の異なる複数の入力が合流する例で，結果の未信頼性を各起点へ逆に割り当てないために使う．[検査例](../experiments/provenance/v19/README.md)

@@ -11,7 +11,7 @@ use std::{
 };
 use workflow_smv::{
     compiler, conditional,
-    ir::{Restrictions, RunRestriction},
+    ir::{OpaqueFlow, Restrictions, RunRestriction},
     parser, simulation, verification,
 };
 fn boolean(s: &str) -> Result<bool, String> {
@@ -53,7 +53,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-write-scope contents|pull-requests|issues|packages|actions|checks|statuses （複数指定可）\n  --trace-checkout-inputs （checkoutのrefとメタデータ候補を観測）\n  --trace-lineage object_N:relative/path （再保存後も指定したメンバーの由来を追う．単一Cacheファイルは object_N:.）\n  --trace-object-receipts （保存物単位の復元を記録）\n  --trace-member-receipts （取得地点ごとに名前のあるメンバーの復元を記録）\n  --trace-cache-sources （復元したCacheの選択番号を記録）\n  --share-cache-save-guards （Cache保存条件の重複をDEFINEで削減）\n  --constrain-cache-priority （最大epochを遷移制約で共有）\n  --compact-cache-priority （Cache候補の同順位内の最大epochを共有）\n  --share-cache-guards （Cache選択条件の重複をDEFINEで削減）\n  --trace-upload-presence （upload直前の非空性・未解決・実行を観測）\n  --assume-upload-input （名前解決済みuploadの入力が存在すると仮定．除外後の空集合は許す）\n  --assume-upload-present （より強い対照．除外後の非空性を仮定．両方式とも観測を含む）\n  --trace-artifact-origins （読取り候補の直接のArtifact由来を記録．trace-usesを含む）\n  --per-path-opaque-reads （未知処理の読取りを追跡パスごとに選択．trace-received-readsを含む）\n  --track-received-paths （復元候補の具体名も追跡する別モデル．trace-received-readsを含む）\n  --trace-received-reads （共有由来の明示読取りと未知処理の両分岐．trace-lineage併用で由来を限定）\n  --trace-opaque-reads （未知処理による共有由来の読取り／非読取りを観測．trace-usesを含む）\n  --no-opaque-reads （比較用．未知処理による読取りを禁止し，両分岐の観測を有効化）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定の外部Composite Action定義と任意のCache仮定）\n  --external-call-control-only （原本のない外部workflowを成否だけに限定し，安全性照会を無効化）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
+            "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-write-scope contents|pull-requests|issues|packages|actions|checks|statuses （複数指定可）\n  --trace-checkout-inputs （checkoutのrefとメタデータ候補を観測）\n  --lineage-require-untrusted （trace-lineage の起点自体が未信頼のときだけ由来を追う）\n  --trace-lineage object_N:relative/path （再保存後も指定したメンバーの由来を追う．単一Cacheファイルは object_N:.）\n  --trace-object-receipts （保存物単位の復元を記録）\n  --trace-member-receipts （取得地点ごとに名前のあるメンバーの復元を記録）\n  --trace-cache-sources （復元したCacheの選択番号を記録）\n  --share-cache-save-guards （Cache保存条件の重複をDEFINEで削減）\n  --constrain-cache-priority （最大epochを遷移制約で共有）\n  --compact-cache-priority （Cache候補の同順位内の最大epochを共有）\n  --share-cache-guards （Cache選択条件の重複をDEFINEで削減）\n  --trace-upload-presence （upload直前の非空性・未解決・実行を観測）\n  --assume-upload-input （名前解決済みuploadの入力が存在すると仮定．除外後の空集合は許す）\n  --assume-upload-present （より強い対照．除外後の非空性を仮定．両方式とも観測を含む）\n  --trace-artifact-origins （読取り候補の直接のArtifact由来を記録．trace-usesを含む）\n  --opaque-flow all|per-output|per-edge （未知処理の生成先へ伝える共有由来の範囲．trace-received-readsを含む）\n  --per-path-opaque-reads （未知処理の読取りを追跡パスごとに選択．trace-received-readsを含む）\n  --track-received-paths （復元候補の具体名も追跡する別モデル．trace-received-readsを含む）\n  --trace-received-reads （共有由来の明示読取りと未知処理の両分岐．trace-lineage併用で由来を限定）\n  --trace-opaque-reads （未知処理による共有由来の読取り／非読取りを観測．trace-usesを含む）\n  --no-opaque-reads （比較用．未知処理による読取りを禁止し，両分岐の観測を有効化）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定の外部Composite Action定義と任意のCache仮定）\n  --external-call-control-only （原本のない外部workflowを成否だけに限定し，安全性照会を無効化）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
   scenario JSONのcache_keysでhashFiles/runner.osを含むCache keyの評価点（run・展開後job・step・input）を指定する．未指定でも変換器が模型の構造から解決できるものはderivedとして解決し，根拠が足りないものは未決定のまま残す\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
@@ -230,6 +230,11 @@ fn run() -> Result<(), String> {
             i += 1;
             continue;
         }
+        if args[i] == "--lineage-require-untrusted" {
+            restrictions.lineage_require_untrusted = true;
+            i += 1;
+            continue;
+        }
         if args[i] == "--per-path-opaque-reads" {
             restrictions.per_path_opaque_reads = true;
             i += 1;
@@ -291,6 +296,21 @@ fn run() -> Result<(), String> {
             "--output" => output = Some(PathBuf::from(value)),
             // 部分条件JSONのpathを受け取る．この時点ではSMVを書き換えない．
             "--scenario" => scenario = Some(PathBuf::from(value)),
+            "--opaque-flow" => {
+                if restrictions.opaque_flow.is_some() {
+                    return Err("--opaque-flow が重複しています".into());
+                }
+                restrictions.opaque_flow = Some(match value.as_str() {
+                    "all" => OpaqueFlow::All,
+                    "per-output" => OpaqueFlow::PerOutput,
+                    "per-edge" => OpaqueFlow::PerEdge,
+                    _ => {
+                        return Err(
+                            "--opaque-flow は all, per-output, per-edge のいずれかです".into()
+                        );
+                    }
+                });
+            }
             "--trace-lineage" => {
                 if restrictions.trace_lineage.replace(value.clone()).is_some() {
                     return Err("trace-lineageは1回の変換につき1件です".into());
@@ -392,6 +412,10 @@ fn run() -> Result<(), String> {
         restrictions.assume_upload_present |= loaded.assume_upload_present;
         restrictions.assume_upload_input |= loaded.assume_upload_input;
         restrictions.trace_upload_presence |= loaded.trace_upload_presence;
+        if loaded.opaque_flow.is_some() && restrictions.opaque_flow.is_some() {
+            return Err("JSONとCLIのopaque_flowが重複しています".into());
+        }
+        restrictions.opaque_flow = restrictions.opaque_flow.or(loaded.opaque_flow);
         restrictions.per_path_opaque_reads |= loaded.per_path_opaque_reads;
         restrictions.track_received_paths |= loaded.track_received_paths;
         restrictions.trace_received_reads |= loaded.trace_received_reads;
@@ -406,6 +430,7 @@ fn run() -> Result<(), String> {
             return Err("trace-lineageの指定が重複しています".into());
         }
         restrictions.trace_lineage = restrictions.trace_lineage.or(loaded.trace_lineage);
+        restrictions.lineage_require_untrusted |= loaded.lineage_require_untrusted;
         restrictions.trace_checkout_inputs |= loaded.trace_checkout_inputs;
         restrictions
             .trace_write_scopes

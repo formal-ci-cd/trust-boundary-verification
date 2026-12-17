@@ -510,3 +510,222 @@ fn path_choices_do_not_create_a_receipt_or_override_explicit_read() {
         assert!(!possible(&r, "received_opaque_member_not_read"));
     }
 }
+
+fn flow_example(
+    rule: Option<workflow_smv::ir::OpaqueFlow>,
+    disabled: bool,
+    tracked_input: &str,
+) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let mut r = two_input_opts(true, disabled);
+    r.opaque_flow = rule;
+    r.trace_lineage = Some(format!("{tracked_input}:item.txt"));
+    let steps = "      - uses: actions/cache/restore@v4\n        with: {key: other, path: other, version: v1}\n      - run: make\n      - run: cat x.txt\n      - run: cat y.txt";
+    let path = f.put("reader.yml", &consumer(steps, "write"));
+    let mut c = compiler::compile(parser::parse_workflows(&[path]).unwrap(), r).unwrap();
+    let options = c.manifest.opaque_reads.as_ref().unwrap();
+    assert_eq!(options.flow, rule);
+    if !disabled {
+        c.smv += "\nTRANS may_read_j0\n";
+    }
+    for (file, mask) in options.path_choices.as_ref().unwrap() {
+        let is_output = matches!(
+            c.manifest.variables[file].source.as_str(),
+            "/workspace/x.txt" | "/workspace/y.txt"
+        );
+        let is_input = c.manifest.variables[file].source.ends_with("/item.txt");
+        c.smv += &format!(
+            "TRANS {}{mask}\nTRANS write_{file} = {}\n",
+            if is_input { "" } else { "!" },
+            if is_output {
+                "create_file"
+            } else {
+                "keep_file"
+            }
+        );
+    }
+    (f, c)
+}
+
+#[test]
+fn two_read_inputs_can_have_different_destinations() {
+    use workflow_smv::ir::OpaqueFlow::*;
+    for rule in [None, Some(All), Some(PerOutput), Some(PerEdge)] {
+        let (f, c) = flow_example(rule, false, "object_0");
+        let [x, y] = c
+            .manifest
+            .received_reads
+            .as_ref()
+            .unwrap()
+            .explicit
+            .as_slice()
+        else {
+            panic!("two outputs")
+        };
+        let independent = format!(
+            "EF (pc_j0 = done & {} & !{} & !{} & {})",
+            x.member_read.as_ref().unwrap(),
+            y.member_read.as_ref().unwrap(),
+            c.manifest
+                .use_sites
+                .iter()
+                .find(|s| s.symbol == x.site)
+                .unwrap()
+                .privileged_symbol,
+            c.manifest
+                .use_sites
+                .iter()
+                .find(|s| s.symbol == y.site)
+                .unwrap()
+                .privileged_symbol
+        );
+        assert_eq!(
+            additional_property(&f, &c, &independent),
+            rule == Some(PerEdge),
+            "{rule:?}"
+        );
+    }
+}
+
+#[test]
+fn dependency_cannot_recreate_a_disabled_input() {
+    use workflow_smv::ir::OpaqueFlow::*;
+    for rule in [All, PerOutput, PerEdge] {
+        let (f, c) = flow_example(Some(rule), true, "object_1");
+        assert!(additional_property(&f, &c, "EF (pc_j0 = done)"));
+        assert!(!additional_property(
+            &f,
+            &c,
+            "EF (received_explicit_shared_read | received_explicit_member_read | privileged_explicit_file_read)"
+        ));
+    }
+}
+
+#[test]
+fn selecting_a_source_for_output_and_retaining_local_data_are_distinct() {
+    use workflow_smv::ir::OpaqueFlow::*;
+    for rule in [All, PerOutput, PerEdge] {
+        let (f, c) = flow_example(Some(rule), false, "object_1");
+        assert!(additional_property(
+            &f,
+            &c,
+            "EF (pc_j0 = done & received_opaque_member_read & received_explicit_member_privileged_untrusted_read)"
+        ));
+        assert_eq!(
+            additional_property(
+                &f,
+                &c,
+                "EF (pc_j0 = done & received_opaque_member_read & !received_explicit_shared_read)"
+            ),
+            rule != All
+        );
+    }
+}
+
+#[test]
+fn bad_flow_spelling_and_competing_sources_are_rejected() {
+    let f = Fixture::new();
+    let yaml = two_input_yaml(&f);
+    let json = f.put("config.json", r#"{"opaque_flow":"per-edge"}"#);
+    assert!(serde_json::from_str::<Restrictions>(r#"{"opaque_flow":"per_edge"}"#).is_err());
+    for args in [
+        vec!["--opaque-flow", "all", "--opaque-flow", "all"],
+        vec!["--opaque-flow", "bogus"],
+        vec!["--scenario", json.to_str().unwrap(), "--opaque-flow", "all"],
+    ] {
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("compile")
+            .arg(&yaml)
+            .args(args)
+            .arg("--output")
+            .arg(f.root.join("test.smv"))
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("opaque"));
+        assert!(!f.root.join("test.smv").exists());
+    }
+}
+
+#[test]
+fn untrusted_seed_prevents_retroactive_attribution_to_trusted_member() {
+    use workflow_smv::ir::OpaqueFlow;
+    for (seed, required, expected) in [
+        ("object_0", false, true),
+        ("object_0", true, false),
+        ("object_1", true, true),
+    ] {
+        let f = Fixture::new();
+        let mut r = two_input_opts(true, false);
+        r.opaque_flow = Some(OpaqueFlow::All);
+        r.trace_lineage = Some(format!("{seed}:item.txt"));
+        r.lineage_require_untrusted = required;
+        let steps = "      - uses: actions/cache/restore@v4\n        with: {key: other, path: other, version: v1}\n      - run: make\n      - run: cat x.txt";
+        let path = f.put("reader.yml", &consumer(steps, "write"));
+        let mut c = compiler::compile(parser::parse_workflows(&[path]).unwrap(), r).unwrap();
+        assert_eq!(
+            c.manifest.lineage.as_ref().unwrap().require_untrusted,
+            required
+        );
+        c.smv += "\nTRANS may_read_j0\n";
+        for (field, mask) in c
+            .manifest
+            .opaque_reads
+            .as_ref()
+            .unwrap()
+            .path_choices
+            .as_ref()
+            .unwrap()
+        {
+            let p = &c.manifest.variables[field].source;
+            c.smv += &format!(
+                "TRANS {}{mask}\nTRANS write_{field} = {}\n",
+                if p.ends_with("/item.txt") { "" } else { "!" },
+                if p == "/workspace/x.txt" {
+                    "create_file"
+                } else {
+                    "keep_file"
+                }
+            );
+        }
+        // 同じモデルで必ず完了例があり，完了した全経路で同じ印になることを確認する．
+        let sign = if expected { "" } else { "!" };
+        let query = format!(
+            "(EF (pc_j0 = done)) & (AG (pc_j0 = done -> (privileged_explicit_file_read & {sign}received_explicit_member_privileged_untrusted_read & {sign}received_opaque_member_read)))"
+        );
+        assert!(additional_property(&f, &c, &query), "{seed} {required}");
+    }
+}
+
+#[test]
+fn seed_policy_without_source_is_invalid() {
+    let f = Fixture::new();
+    let mut opts = options(true, false);
+    opts.lineage_require_untrusted = true;
+    let path = f.put("reader.yml", &consumer(READ, "write"));
+    let result = compiler::compile(parser::parse_workflows(&[path]).unwrap(), opts);
+    assert!(result.err().unwrap().contains("trace-lineage"));
+}
+
+#[test]
+fn untrusted_marker_is_also_checked_at_artifact_save() {
+    for (event, expected) in [("push", false), ("pull_request", true)] {
+        let f = Fixture::new();
+        let paths = f.pair(event, "cat payload/result.txt", true);
+        let text = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            text.replace("python build.py", "echo item > result.txt"),
+        )
+        .unwrap();
+        let opts = Restrictions {
+            trace_lineage: Some("object_0:result.txt".into()),
+            lineage_require_untrusted: true,
+            track_received_paths: true,
+            ..fixed(event)
+        };
+        let (_, r) = f.check(&paths, opts);
+        assert!(possible(&r, "received_explicit_shared_read"));
+        assert_eq!(possible(&r, "received_explicit_member_read"), expected);
+    }
+}

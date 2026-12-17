@@ -16,6 +16,8 @@ pub(super) struct Inputs {
 #[derive(Debug, Clone, Serialize)]
 pub struct Lineage {
     pub source: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub require_untrusted: bool,
     /// 操作契約の権限条件（job添字 → scope → DEFINE）．
     pub rights: BTreeMap<usize, BTreeMap<String, String>>,
     /// baseのshared変数 → 指定メンバーの現在の影響．
@@ -156,7 +158,13 @@ impl Compiler {
         for m in &self.members {
             let tag = format!("lineage_{}", m.presence);
             if m.object == object && m.relative_path == member {
-                self.ts.defines.insert(tag.clone(), m.presence.clone());
+                let seed = if self.restrictions.lineage_require_untrusted {
+                    // 後の合流で別の入力から得た未信頼性を起点へ遡及させない．
+                    and([m.presence.clone(), m.origin.clone()])
+                } else {
+                    m.presence.clone()
+                };
+                self.ts.defines.insert(tag.clone(), seed);
             } else if let Some(file) = m.source_file.as_ref().or(m.ws_file.as_ref()) {
                 let Some(channel) = states.get(&format!("{file}_shared")) else {
                     return Err("trace-lineage: 保存元の状態がありません".into());
@@ -228,6 +236,7 @@ impl Compiler {
         }
         Ok(Some(Lineage {
             source: source.clone(),
+            require_untrusted: self.restrictions.lineage_require_untrusted,
             rights,
             states,
             snapshots,

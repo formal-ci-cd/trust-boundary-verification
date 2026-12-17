@@ -377,6 +377,15 @@ pub struct UploadFileRoot {
     pub path: String,
 }
 
+/// 未知処理で生成された出力から，直前の共有由来への依存をどう許すか．
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OpaqueFlow {
+    All,
+    PerOutput,
+    PerEdge,
+}
+
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -420,6 +429,9 @@ pub struct Restrictions {
     #[serde(default)]
     /// 利用箇所ごとの履歴と性質を追加し，照合・読取り・未知処理を個別に説明する．
     pub trace_uses: bool,
+    /// None は従来の未信頼の共有読取りを全生成先へ伝搬する条件．
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opaque_flow: Option<OpaqueFlow>,
     /// 未知処理の読取り対象をパスごとに独立に選ぶ．
     #[serde(default, skip_serializing_if = "is_false")]
     pub per_path_opaque_reads: bool,
@@ -450,6 +462,9 @@ pub struct Restrictions {
     /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_lineage: Option<String>,
+    /// 起点のメンバー自体が未信頼のときだけ由来の印を付ける．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub lineage_require_untrusted: bool,
     /// 追跡する利用について，指定スコープのwrite権限を各jobに出力する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub trace_write_scopes: Vec<String>,

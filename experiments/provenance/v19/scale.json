@@ -1,0 +1,938 @@
+[
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 203.05,
+      "elapsed_ms": 209.85,
+      "exit": 0,
+      "rss_bytes": 25772032,
+      "timeout": false
+    },
+    "bits": [
+      157,
+      18,
+      33,
+      106
+    ],
+    "build_peak": 6438912,
+    "bytes": 102938,
+    "compile_ms": 14.11,
+    "dependency_inputs": 0,
+    "inputs": 1,
+    "mode": "legacy",
+    "paths": 4,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 93.84,
+      "elapsed_ms": 100.54,
+      "exit": 0,
+      "rss_bytes": 29048832,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 199.16,
+      "elapsed_ms": 209.51,
+      "exit": 0,
+      "rss_bytes": 23855104,
+      "timeout": false
+    },
+    "bits": [
+      157,
+      18,
+      33,
+      106
+    ],
+    "build_peak": 6373376,
+    "bytes": 93486,
+    "compile_ms": 15.92,
+    "dependency_inputs": 0,
+    "inputs": 1,
+    "mode": "all",
+    "paths": 4,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 84.5,
+      "elapsed_ms": 96.67,
+      "exit": 0,
+      "rss_bytes": 28524544,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 204.47,
+      "elapsed_ms": 210.32,
+      "exit": 0,
+      "rss_bytes": 25772032,
+      "timeout": false
+    },
+    "bits": [
+      161,
+      18,
+      37,
+      106
+    ],
+    "build_peak": 8241152,
+    "bytes": 94530,
+    "compile_ms": 19.01,
+    "dependency_inputs": 4,
+    "inputs": 1,
+    "mode": "per-output",
+    "paths": 4,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 71.89,
+      "elapsed_ms": 79.96,
+      "exit": 0,
+      "rss_bytes": 26771456,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 358.42,
+      "elapsed_ms": 369.82,
+      "exit": 0,
+      "rss_bytes": 27066368,
+      "timeout": false
+    },
+    "bits": [
+      173,
+      18,
+      49,
+      106
+    ],
+    "build_peak": 6914048,
+    "bytes": 101514,
+    "compile_ms": 19.27,
+    "dependency_inputs": 16,
+    "inputs": 1,
+    "mode": "per-edge",
+    "paths": 4,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 68.9,
+      "elapsed_ms": 82.09,
+      "exit": 0,
+      "rss_bytes": 27312128,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 371.95,
+      "elapsed_ms": 382.44,
+      "exit": 0,
+      "rss_bytes": 29736960,
+      "timeout": false
+    },
+    "bits": [
+      180,
+      18,
+      40,
+      122
+    ],
+    "build_peak": 6602752,
+    "bytes": 135961,
+    "compile_ms": 18.6,
+    "dependency_inputs": 0,
+    "inputs": 2,
+    "mode": "legacy",
+    "paths": 5,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 102.83,
+      "elapsed_ms": 108.69,
+      "exit": 0,
+      "rss_bytes": 29736960,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 218.68,
+      "elapsed_ms": 229.66,
+      "exit": 0,
+      "rss_bytes": 26378240,
+      "timeout": false
+    },
+    "bits": [
+      180,
+      18,
+      40,
+      122
+    ],
+    "build_peak": 7094272,
+    "bytes": 119623,
+    "compile_ms": 17.84,
+    "dependency_inputs": 0,
+    "inputs": 2,
+    "mode": "all",
+    "paths": 5,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 104.84,
+      "elapsed_ms": 111.31,
+      "exit": 0,
+      "rss_bytes": 28262400,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 248.64,
+      "elapsed_ms": 253.36,
+      "exit": 0,
+      "rss_bytes": 28459008,
+      "timeout": false
+    },
+    "bits": [
+      185,
+      18,
+      45,
+      122
+    ],
+    "build_peak": 7454720,
+    "bytes": 120988,
+    "compile_ms": 15.44,
+    "dependency_inputs": 5,
+    "inputs": 2,
+    "mode": "per-output",
+    "paths": 5,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 98.1,
+      "elapsed_ms": 102.73,
+      "exit": 0,
+      "rss_bytes": 30556160,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 1071.77,
+      "elapsed_ms": 1428.44,
+      "exit": 0,
+      "rss_bytes": 32718848,
+      "timeout": false
+    },
+    "bits": [
+      205,
+      18,
+      65,
+      122
+    ],
+    "build_peak": 6504448,
+    "bytes": 133046,
+    "compile_ms": 12.01,
+    "dependency_inputs": 25,
+    "inputs": 2,
+    "mode": "per-edge",
+    "paths": 5,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 86.47,
+      "elapsed_ms": 90.47,
+      "exit": 0,
+      "rss_bytes": 28606464,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 802.01,
+      "elapsed_ms": 824.74,
+      "exit": 0,
+      "rss_bytes": 36765696,
+      "timeout": false
+    },
+    "bits": [
+      226,
+      18,
+      54,
+      154
+    ],
+    "build_peak": 7667712,
+    "bytes": 207545,
+    "compile_ms": 19.45,
+    "dependency_inputs": 0,
+    "inputs": 4,
+    "mode": "legacy",
+    "paths": 7,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 140.11,
+      "elapsed_ms": 155.83,
+      "exit": 0,
+      "rss_bytes": 36765696,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 614.24,
+      "elapsed_ms": 650.89,
+      "exit": 0,
+      "rss_bytes": 33275904,
+      "timeout": false
+    },
+    "bits": [
+      226,
+      18,
+      54,
+      154
+    ],
+    "build_peak": 6553600,
+    "bytes": 171897,
+    "compile_ms": 15.51,
+    "dependency_inputs": 0,
+    "inputs": 4,
+    "mode": "all",
+    "paths": 7,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 132.39,
+      "elapsed_ms": 143.35,
+      "exit": 0,
+      "rss_bytes": 35799040,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 692.45,
+      "elapsed_ms": 744.62,
+      "exit": 0,
+      "rss_bytes": 33357824,
+      "timeout": false
+    },
+    "bits": [
+      233,
+      18,
+      61,
+      154
+    ],
+    "build_peak": 6520832,
+    "bytes": 173904,
+    "compile_ms": 17.92,
+    "dependency_inputs": 7,
+    "inputs": 4,
+    "mode": "per-output",
+    "paths": 7,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 120.06,
+      "elapsed_ms": 139.07,
+      "exit": 0,
+      "rss_bytes": 35569664,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 29824.98,
+      "elapsed_ms": 31561.28,
+      "exit": 0,
+      "rss_bytes": 83951616,
+      "timeout": false
+    },
+    "bits": [
+      275,
+      18,
+      103,
+      154
+    ],
+    "build_peak": 8110080,
+    "bytes": 200142,
+    "compile_ms": 20.74,
+    "dependency_inputs": 49,
+    "inputs": 4,
+    "mode": "per-edge",
+    "paths": 7,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 139.59,
+      "elapsed_ms": 163.42,
+      "exit": 0,
+      "rss_bytes": 36749312,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 1723.16,
+      "elapsed_ms": 1830.17,
+      "exit": 0,
+      "rss_bytes": 76021760,
+      "timeout": false
+    },
+    "bits": [
+      318,
+      18,
+      82,
+      218
+    ],
+    "build_peak": 8257536,
+    "bytes": 372902,
+    "compile_ms": 24.54,
+    "dependency_inputs": 0,
+    "inputs": 8,
+    "mode": "legacy",
+    "paths": 11,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 207.52,
+      "elapsed_ms": 219.7,
+      "exit": 0,
+      "rss_bytes": 50593792,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 1588.03,
+      "elapsed_ms": 1656.89,
+      "exit": 0,
+      "rss_bytes": 62210048,
+      "timeout": false
+    },
+    "bits": [
+      318,
+      18,
+      82,
+      218
+    ],
+    "build_peak": 7815168,
+    "bytes": 276492,
+    "compile_ms": 25.33,
+    "dependency_inputs": 0,
+    "inputs": 8,
+    "mode": "all",
+    "paths": 11,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 201.28,
+      "elapsed_ms": 224.73,
+      "exit": 0,
+      "rss_bytes": 46530560,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 2371.67,
+      "elapsed_ms": 2507.06,
+      "exit": 0,
+      "rss_bytes": 64602112,
+      "timeout": false
+    },
+    "bits": [
+      329,
+      18,
+      93,
+      218
+    ],
+    "build_peak": 8486912,
+    "bytes": 279783,
+    "compile_ms": 22.67,
+    "dependency_inputs": 11,
+    "inputs": 8,
+    "mode": "per-output",
+    "paths": 11,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 156.08,
+      "elapsed_ms": 171.67,
+      "exit": 0,
+      "rss_bytes": 45514752,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "cpu_ms": 49073.5,
+      "elapsed_ms": 60005.8,
+      "exit": -9,
+      "rss_bytes": 102825984,
+      "timeout": true
+    },
+    "bits": [
+      439,
+      18,
+      203,
+      218
+    ],
+    "build_peak": 8536064,
+    "bytes": 350538,
+    "compile_ms": 20.27,
+    "dependency_inputs": 121,
+    "inputs": 8,
+    "mode": "per-edge",
+    "paths": 11,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 191.79,
+      "elapsed_ms": 204.92,
+      "exit": 0,
+      "rss_bytes": 47661056,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 8136.88,
+      "elapsed_ms": 8930.95,
+      "exit": 0,
+      "rss_bytes": 91832320,
+      "timeout": false
+    },
+    "bits": [
+      502,
+      18,
+      138,
+      346
+    ],
+    "build_peak": 10305536,
+    "bytes": 796738,
+    "compile_ms": 38.72,
+    "dependency_inputs": 0,
+    "inputs": 16,
+    "mode": "legacy",
+    "paths": 19,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 382.03,
+      "elapsed_ms": 411.26,
+      "exit": 0,
+      "rss_bytes": 79855616,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 5171.66,
+      "elapsed_ms": 5703.23,
+      "exit": 0,
+      "rss_bytes": 63520768,
+      "timeout": false
+    },
+    "bits": [
+      502,
+      18,
+      138,
+      346
+    ],
+    "build_peak": 8978432,
+    "bytes": 487616,
+    "compile_ms": 20.27,
+    "dependency_inputs": 0,
+    "inputs": 16,
+    "mode": "all",
+    "paths": 19,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 363.95,
+      "elapsed_ms": 380.71,
+      "exit": 0,
+      "rss_bytes": 70582272,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 7696.87,
+      "elapsed_ms": 8361.21,
+      "exit": 0,
+      "rss_bytes": 71712768,
+      "timeout": false
+    },
+    "bits": [
+      521,
+      18,
+      157,
+      346
+    ],
+    "build_peak": 8437760,
+    "bytes": 493523,
+    "compile_ms": 20.1,
+    "dependency_inputs": 19,
+    "inputs": 16,
+    "mode": "per-output",
+    "paths": 19,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 303.56,
+      "elapsed_ms": 324.45,
+      "exit": 0,
+      "rss_bytes": 70434816,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "cpu_ms": 57152.37,
+      "elapsed_ms": 60008.27,
+      "exit": -9,
+      "rss_bytes": 95666176,
+      "timeout": true
+    },
+    "bits": [
+      863,
+      18,
+      499,
+      346
+    ],
+    "build_peak": 9977856,
+    "bytes": 719990,
+    "compile_ms": 22.91,
+    "dependency_inputs": 361,
+    "inputs": 16,
+    "mode": "per-edge",
+    "paths": 19,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 338.95,
+      "elapsed_ms": 381.15,
+      "exit": 0,
+      "rss_bytes": 85491712,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "cpu_ms": 59377.96,
+      "elapsed_ms": 60007.35,
+      "exit": -9,
+      "rss_bytes": 187924480,
+      "timeout": true
+    },
+    "bits": [
+      870,
+      18,
+      250,
+      602
+    ],
+    "build_peak": 13991936,
+    "bytes": 2010338,
+    "compile_ms": 26.69,
+    "dependency_inputs": 0,
+    "inputs": 32,
+    "mode": "legacy",
+    "paths": 35,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 913.53,
+      "elapsed_ms": 940.54,
+      "exit": 0,
+      "rss_bytes": 161677312,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 29959.97,
+      "elapsed_ms": 30063.44,
+      "exit": 0,
+      "rss_bytes": 107446272,
+      "timeout": false
+    },
+    "bits": [
+      870,
+      18,
+      250,
+      602
+    ],
+    "build_peak": 10780672,
+    "bytes": 911152,
+    "compile_ms": 13.85,
+    "dependency_inputs": 0,
+    "inputs": 32,
+    "mode": "all",
+    "paths": 35,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "unreachable"
+      },
+      "cpu_ms": 624.45,
+      "elapsed_ms": 631.41,
+      "exit": 0,
+      "rss_bytes": 113573888,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "cpu_ms": 59903.43,
+      "elapsed_ms": 60004.69,
+      "exit": -9,
+      "rss_bytes": 111214592,
+      "timeout": true
+    },
+    "bits": [
+      905,
+      18,
+      285,
+      602
+    ],
+    "build_peak": 9125888,
+    "bytes": 922323,
+    "compile_ms": 13.95,
+    "dependency_inputs": 35,
+    "inputs": 32,
+    "mode": "per-output",
+    "paths": 35,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 445.42,
+      "elapsed_ms": 451.76,
+      "exit": 0,
+      "rss_bytes": 115949568,
+      "timeout": false
+    }
+  },
+  {
+    "backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "cpu_ms": 59921.16,
+      "elapsed_ms": 60004.53,
+      "exit": -9,
+      "rss_bytes": 217874432,
+      "timeout": true
+    },
+    "bits": [
+      2095,
+      18,
+      1475,
+      602
+    ],
+    "build_peak": 12304384,
+    "bytes": 1726230,
+    "compile_ms": 21.21,
+    "dependency_inputs": 1225,
+    "inputs": 32,
+    "mode": "per-edge",
+    "paths": 35,
+    "sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "cpu_ms": 677.81,
+      "elapsed_ms": 688.86,
+      "exit": 0,
+      "rss_bytes": 196231168,
+      "timeout": false
+    }
+  }
+]

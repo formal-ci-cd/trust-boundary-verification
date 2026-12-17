@@ -1,0 +1,51 @@
+{
+  "difference": [],
+  "inputs": 128,
+  "methods": [
+    "sat",
+    "backward"
+  ],
+  "pin": "d6d6887833dc5a012334339dfd9f23b32a95fc1ebf5c7a74bdba62e245bc3f79",
+  "queries_per_solver": 1280,
+  "reached": {
+    "all": {
+      "authorized": 1,
+      "both": 4,
+      "created": 16,
+      "explicit": 4,
+      "initial": 32,
+      "selected": 4
+    },
+    "legacy": {
+      "authorized": 1,
+      "both": 2,
+      "created": 16,
+      "explicit": 2,
+      "initial": 32,
+      "neither": 2,
+      "selected": 4
+    },
+    "per-edge": {
+      "authorized": 1,
+      "both": 4,
+      "created": 16,
+      "explicit": 4,
+      "first": 4,
+      "initial": 32,
+      "neither": 4,
+      "second": 4,
+      "selected": 4
+    },
+    "per-output": {
+      "authorized": 1,
+      "both": 4,
+      "created": 16,
+      "explicit": 4,
+      "first": 4,
+      "initial": 32,
+      "neither": 4,
+      "second": 4,
+      "selected": 4
+    }
+  }
+}

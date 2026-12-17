@@ -1,0 +1,52 @@
+{
+  "counts": {
+    "a0": {
+      "complete": 16,
+      "from_x": 8,
+      "from_y": 8,
+      "initial": 16,
+      "joint_x": 4,
+      "joint_y": 4,
+      "shared_x": 12,
+      "shared_y": 12,
+      "untrusted_x": 8,
+      "untrusted_y": 8
+    },
+    "a1": {
+      "complete": 16,
+      "initial": 16,
+      "shared_x": 12,
+      "shared_y": 12,
+      "untrusted_x": 8,
+      "untrusted_y": 8
+    },
+    "b0": {
+      "complete": 16,
+      "from_x": 8,
+      "from_y": 8,
+      "initial": 16,
+      "joint_x": 8,
+      "joint_y": 8,
+      "shared_x": 12,
+      "shared_y": 12,
+      "untrusted_x": 8,
+      "untrusted_y": 8
+    },
+    "b1": {
+      "complete": 16,
+      "from_x": 8,
+      "from_y": 8,
+      "initial": 16,
+      "joint_x": 8,
+      "joint_y": 8,
+      "shared_x": 12,
+      "shared_y": 12,
+      "untrusted_x": 8,
+      "untrusted_y": 8
+    }
+  },
+  "differences": [],
+  "models": 64,
+  "per_solver": 640,
+  "pin": "7312160d999744e5918857bd2ddaeccb70ab9ec9e80f70e4c4e2c9e2d1f0905e"
+}

@@ -1,0 +1,37 @@
+{
+  "differences": [],
+  "pairs": 64,
+  "per_solver": 1088,
+  "plan": "185a1f767ebcb188088cb68a79501c196e9a66081d624a033a5136b874e8a475",
+  "reach": {
+    "backward": {
+      "direct_both": 4,
+      "direct_equal": 62,
+      "direct_neither": 58,
+      "finished": 64,
+      "initial": 64,
+      "input_before": 24,
+      "left_only": 4,
+      "paired_authorized": 10,
+      "paired_choice": 40,
+      "paired_origin": 20,
+      "ready": 64,
+      "received": 56
+    },
+    "sat": {
+      "direct_both": 4,
+      "direct_equal": 62,
+      "direct_neither": 58,
+      "finished": 64,
+      "initial": 64,
+      "input_before": 24,
+      "left_only": 4,
+      "paired_authorized": 10,
+      "paired_choice": 40,
+      "paired_origin": 20,
+      "ready": 64,
+      "received": 56
+    }
+  },
+  "tied": false
+}

@@ -1,0 +1,395 @@
+{
+  "by_case": {
+    "artifact-0-0-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "artifact-0-0-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-0-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-0-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-0-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-0-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-0-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-0-0-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-0-1-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "artifact-0-1-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-1-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-1-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-1-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-1-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-0-1-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-0-1-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-1-0-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "artifact-1-0-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-0-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-0-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-0-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-0-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-0-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-1-0-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-1-1-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "artifact-1-1-constant": {
+      "authorized": "reach",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-1-direct": {
+      "authorized": "reach",
+      "category": "both",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-1-forward": {
+      "authorized": "reach",
+      "category": "left",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-1-free": {
+      "authorized": "reach",
+      "category": "conditional",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-1-opaque": {
+      "authorized": "reach",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "artifact-1-1-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "artifact-1-1-skip": {
+      "authorized": "unreachable",
+      "category": "both",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-0-0-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "cache-0-0-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-0-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-0-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-0-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-0-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-0-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-0-0-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-0-1-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "cache-0-1-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-1-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-1-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-1-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-1-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-0-1-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-0-1-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-1-0-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "cache-1-0-constant": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-0-direct": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-0-forward": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-0-free": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-0-opaque": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-0-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-1-0-skip": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-1-1-absent": {
+      "authorized": "unreachable",
+      "category": "no_site",
+      "paired_choice": "unreachable",
+      "received": "unreachable"
+    },
+    "cache-1-1-constant": {
+      "authorized": "reach",
+      "category": "neither",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-1-direct": {
+      "authorized": "reach",
+      "category": "both",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-1-forward": {
+      "authorized": "reach",
+      "category": "left",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-1-free": {
+      "authorized": "reach",
+      "category": "conditional",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-1-opaque": {
+      "authorized": "reach",
+      "category": "no_site",
+      "paired_choice": "reach",
+      "received": "reach"
+    },
+    "cache-1-1-replace": {
+      "authorized": "unreachable",
+      "category": "neither",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    },
+    "cache-1-1-skip": {
+      "authorized": "unreachable",
+      "category": "both",
+      "paired_choice": "unreachable",
+      "received": "reach"
+    }
+  },
+  "counts": {
+    "both": 4,
+    "conditional": 2,
+    "left": 2,
+    "neither": 40,
+    "no_site": 16
+  }
+}

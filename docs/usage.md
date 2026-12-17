@@ -132,3 +132,31 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 - `untrusted` はその時点の保存物全体の未信頼性との積です．どのファイルが未信頼かは断定できません．
 - `--trace-member-receipts` は相対名が分かるメンバーに限って実際の配置をモデル内で記録します．`--trace-lineage` は特定した1つのメンバーの後続の内容への影響を追います．
 - 観測記号の存在は候補があることだけを示します．履歴が到達するかはNuSMVで別に調べます．取得後の削除で過去の受信履歴は消えません．
+
+## Artifactの入力が存在すると仮定する検査
+
+対象はモデル化した通常の `actions/upload-artifact` です．既定の変換規則は保持しています．同じ入力を次の3条件で比較できます．
+
+|compile の指定|実行時に要求すること|
+|---|---|
+|`--trace-upload-presence`|観測のみ．元の許可された遷移を変えない|
+|`--assume-upload-input`|正の指定に一致する入力が1つ以上ある．除外後に空でもよい|
+|`--assume-upload-present`|選択後も1つ以上残る．より強い前提での感度試験|
+
+下2つは観測を含み，併用できません．scenarioキーはそれぞれ `trace_upload_presence`，`assume_upload_input`，`assume_upload_present`（真偽値）です．適用した前提は対応表の `upload_presence` と診断に記録します．名前候補を具体化できない場合，その候補に制約は掛かりません．対応しないAction，Cache，merge等に適用されると解釈しないでください．
+
+まず `upload_presence` で元YAMLの位置と `assumed` を確認してください．各行の `available`，`empty`，`unresolved` は実行位置における選択後の非空，空，名前未解決の状態です．入力を仮定した場合の `input_empty` は除外前の空性を表します．いずれも「次にこのjobが選ばれた」ことまでは要求しません．`attempted` は実際にstepを実行した履歴です．各記号を否定した `AG !記号` の反例が成立例です．`attempted` が不達なら，その先の受信が不達でも安全性の根拠にできません．未解決名による失敗も実行に含まれるので，必要に応じて `upload_j0_s1_resolved` のような同じstepの名前解決条件と組み合わせます．
+
+### 単一パスの型だけを外部指定する場合
+
+`path: pkg` が通常ファイルを指すという別の根拠があれば，次のようなscenarioを指定できます．この例は展開後のjob 0，step 1（0始まり）を照合し，そのjobの `/workspace/pkg` を通常ファイルとして扱います．
+
+```json
+{
+  "upload_file_roots": [{"job": 0, "step": 1, "path": "/workspace/pkg"}],
+  "trace_member_receipts": true,
+  "assume_upload_input": true
+}
+```
+
+通常ファイルという宣言だけでは生成されません．末尾のスラッシュ，複数指定，glob，追跡中の子との矛盾等は拒否します．入力の型が分からない場合は仮説を追加した実験だと明示してください．[小規模な再現手順](../experiments/provenance/v16/README.md)．

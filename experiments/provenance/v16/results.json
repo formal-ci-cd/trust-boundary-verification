@@ -1,0 +1,3399 @@
+{
+  "additional_save_search": {
+    "strict": {
+      "reach": 2,
+      "size-limit": 1,
+      "unknown": 4
+    },
+    "watch": {
+      "reach": 3,
+      "size-limit": 1,
+      "unknown": 3
+    }
+  },
+  "before_selection": {
+    "classification": {
+      "members": {
+        "via_stronger": 5,
+        "via_weaker": 1
+      },
+      "objects": {
+        "replayed_directly": 1,
+        "via_stronger": 87,
+        "via_weaker": 4
+      }
+    },
+    "direct_steps": 139,
+    "projection": {
+      "checked_projection": 168,
+      "extra_states": 774,
+      "flattened": 934,
+      "identical": 766,
+      "with_extra_state": 60
+    },
+    "release": {
+      "excluded": 8,
+      "model": "6110e0087cb8b97424a6fb56b59f7bb23de015517697590b4ffced056db8c97e",
+      "released": "replayed",
+      "restricted": "invalid",
+      "steps": 139
+    }
+  },
+  "downstream_schema": {
+    "original-strict": {
+      "base": {
+        "content_any": 3,
+        "file_any": 5,
+        "file_paths": 120,
+        "paths": 130,
+        "receipts": 517
+      },
+      "n": 6,
+      "observe": {
+        "content_any": 3,
+        "file_any": 5,
+        "file_paths": 120,
+        "paths": 130,
+        "receipts": 517
+      }
+    },
+    "original-watch": {
+      "base": {
+        "content_any": 3,
+        "file_any": 5,
+        "file_paths": 120,
+        "paths": 130,
+        "receipts": 517
+      },
+      "n": 6,
+      "observe": {
+        "content_any": 3,
+        "file_any": 5,
+        "file_paths": 120,
+        "paths": 130,
+        "receipts": 517
+      }
+    },
+    "typed-strict": {
+      "base": {
+        "content_any": 0,
+        "file_any": 0,
+        "file_paths": 0,
+        "paths": 101,
+        "receipts": 109
+      },
+      "n": 28,
+      "observe": {
+        "content_any": 0,
+        "file_any": 0,
+        "file_paths": 0,
+        "paths": 101,
+        "receipts": 109
+      }
+    },
+    "typed-watch": {
+      "base": {
+        "content_any": 0,
+        "file_any": 0,
+        "file_paths": 0,
+        "paths": 101,
+        "receipts": 109
+      },
+      "n": 28,
+      "observe": {
+        "content_any": 0,
+        "file_any": 0,
+        "file_paths": 0,
+        "paths": 101,
+        "receipts": 109
+      }
+    }
+  },
+  "filters": {
+    "cases": 24,
+    "design": "ef6656428c12f2b10c37e7a317c1993a668f9cec2d8b8723ba92505ae7b475e8",
+    "matched": {
+      "bdd": 72,
+      "sat": 72
+    }
+  },
+  "members": {
+    "order": [
+      "watch",
+      "strict"
+    ],
+    "pairs": {
+      "reach / reach": 5,
+      "unreachable / unreachable": 1
+    },
+    "rows": [
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "confirm-322",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-198",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-200",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-239",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "unknown",
+          "proof-member": "unreachable"
+        },
+        "key": "dev-352",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-386",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "confirm-322",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-198",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-200",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-239",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "members": "unknown",
+          "proof-member": "unreachable"
+        },
+        "key": "dev-352",
+        "mode": "watch",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "members": "reach"
+        },
+        "key": "dev-386",
+        "mode": "watch",
+        "result": "reach"
+      }
+    ]
+  },
+  "objects": {
+    "order": [
+      "watch",
+      "strict"
+    ],
+    "pairs": {
+      "reach / reach": 87,
+      "reach / unreachable": 1,
+      "unreachable / unreachable": 4
+    },
+    "rows": [
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-001",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-017",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-020",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-030",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-035",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-048",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-050",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-052",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-054",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-070",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown"
+        },
+        "key": "confirm-095",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-102",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-106",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-122",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-125",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct": "reach",
+          "objects": "unknown"
+        },
+        "key": "confirm-131",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-132",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-138",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-151",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown",
+          "proof-object": "unreachable"
+        },
+        "key": "confirm-173",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-180",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-193",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-204",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-243",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-260",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-279",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-296",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-313",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-322",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-333",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-341",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-348",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-362",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-365",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-369",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-370",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-379",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-389",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-406",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-412",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-434",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-454",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-475",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-477",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-489",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-492",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-015",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-019",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-050",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-054",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-055",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-062",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-063",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-080",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-125",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-135",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-146",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-161",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-167",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-173",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-185",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-194",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-198",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-200",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-228",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct": "reach",
+          "objects": "unknown"
+        },
+        "key": "dev-231",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "long-replay": "reach",
+          "more-objects": "unknown",
+          "objects": "unknown"
+        },
+        "key": "dev-238",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-239",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-245",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown"
+        },
+        "key": "dev-252",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-276",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-280",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "reach",
+          "direct": "reach",
+          "objects": "reach"
+        },
+        "key": "dev-285",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-286",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-291",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown",
+          "proof-object": "unknown"
+        },
+        "key": "dev-294",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-300",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-312",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-328",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-335",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-338",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-341",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "join": "unreachable",
+          "objects": "unknown"
+        },
+        "key": "dev-352",
+        "mode": "strict",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-358",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-386",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-394",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-401",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-408",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-415",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-422",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-423",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-498",
+        "mode": "strict",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-001",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-017",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-020",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-030",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-035",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-048",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-050",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-052",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-054",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-070",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown"
+        },
+        "key": "confirm-095",
+        "mode": "watch",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-102",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-106",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-122",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-125",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct": "reach",
+          "objects": "unknown"
+        },
+        "key": "confirm-131",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-132",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-138",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-151",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown",
+          "proof-object": "unreachable"
+        },
+        "key": "confirm-173",
+        "mode": "watch",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-180",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-193",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-204",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-243",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-260",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-279",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-296",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-313",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-322",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-333",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-341",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-348",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-362",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-365",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-369",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-370",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-379",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-389",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-406",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-412",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-434",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-454",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-475",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-477",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-489",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "confirm-492",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-015",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-019",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-050",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-054",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-055",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-062",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-063",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-080",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-125",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-135",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-146",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-161",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-167",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-173",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-185",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-194",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-198",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-200",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-228",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct": "reach",
+          "objects": "unknown"
+        },
+        "key": "dev-231",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "long-replay": "reach",
+          "more-objects": "unknown",
+          "objects": "unknown"
+        },
+        "key": "dev-238",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-239",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-245",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown"
+        },
+        "key": "dev-252",
+        "mode": "watch",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-276",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-280",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "reach",
+          "direct": "reach",
+          "objects": "reach"
+        },
+        "key": "dev-285",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-286",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-291",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "back-object": "unreachable",
+          "objects": "unknown",
+          "proof-object": "unknown"
+        },
+        "key": "dev-294",
+        "mode": "watch",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-300",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-312",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-328",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-335",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-338",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-341",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-352",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-358",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-386",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-394",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-401",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-408",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-415",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-422",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-423",
+        "mode": "watch",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "objects": "reach"
+        },
+        "key": "dev-498",
+        "mode": "watch",
+        "result": "reach"
+      }
+    ]
+  },
+  "paired_output": {
+    "changed_pairs": [],
+    "flips": {
+      "changed": 0,
+      "complete": 0,
+      "granted": 0,
+      "linked": 0,
+      "outside": 0,
+      "same": 0,
+      "unlinked": 0,
+      "write_change": 0,
+      "write_link": 0
+    },
+    "input": {
+      "changed": 72,
+      "complete": 216,
+      "granted": 108,
+      "linked": 144,
+      "original_mismatch_including_vacuous": 72,
+      "outside": 0,
+      "same": 144,
+      "unlinked": 72,
+      "vacuous": 72,
+      "write_change": 36,
+      "write_link": 72
+    },
+    "original_design": "dc9334e9d6954e85d19e037c18ae7d945cae5cabe9fb4a97b7aa99dea3071542",
+    "pairs": 288,
+    "properties": 9,
+    "watch": {
+      "changed": 72,
+      "complete": 216,
+      "granted": 108,
+      "linked": 144,
+      "original_mismatch_including_vacuous": 72,
+      "outside": 0,
+      "same": 144,
+      "unlinked": 72,
+      "vacuous": 72,
+      "write_change": 36,
+      "write_link": 72
+    }
+  },
+  "pairing": {
+    "checks": {
+      "no_resolved_name": 21,
+      "no_upload": 766,
+      "only_constraint_added": 147,
+      "rejected": 66,
+      "same_default": 934,
+      "sites": 736,
+      "unresolved_sites": 169
+    },
+    "receipt_cohort": [
+      {
+        "key": "dev-015",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 6
+      },
+      {
+        "key": "dev-019",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-050",
+        "material": "none",
+        "media": "AC",
+        "paths": [
+          "literal",
+          "pattern"
+        ],
+        "upload_sites": 4
+      },
+      {
+        "key": "dev-054",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "dev-055",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-062",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-063",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-080",
+        "material": "region",
+        "media": "AC",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 5
+      },
+      {
+        "key": "dev-125",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-135",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-146",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 6
+      },
+      {
+        "key": "dev-161",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-167",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 7
+      },
+      {
+        "key": "dev-173",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-185",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "dev-194",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 7
+      },
+      {
+        "key": "dev-198",
+        "material": "named",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 8
+      },
+      {
+        "key": "dev-200",
+        "material": "named",
+        "media": "AC",
+        "paths": [
+          "multiple"
+        ],
+        "upload_sites": 6
+      },
+      {
+        "key": "dev-228",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-231",
+        "material": "region",
+        "media": "AC",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 5
+      },
+      {
+        "key": "dev-238",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 113
+      },
+      {
+        "key": "dev-239",
+        "material": "named",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "dev-245",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-252",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal",
+          "multiple"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "dev-276",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "dev-280",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-285",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "dev-286",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-291",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-294",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 4
+      },
+      {
+        "key": "dev-300",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 19
+      },
+      {
+        "key": "dev-312",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "dev-328",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-335",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "dev-338",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "dev-341",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "multiple"
+        ],
+        "upload_sites": 13
+      },
+      {
+        "key": "dev-352",
+        "material": "named",
+        "media": "A",
+        "paths": [
+          "literal",
+          "multiple",
+          "pattern"
+        ],
+        "upload_sites": 15
+      },
+      {
+        "key": "dev-358",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory",
+          "literal"
+        ],
+        "upload_sites": 4
+      },
+      {
+        "key": "dev-386",
+        "material": "named",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 16
+      },
+      {
+        "key": "dev-394",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "multiple"
+        ],
+        "upload_sites": 4
+      },
+      {
+        "key": "dev-401",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 4
+      },
+      {
+        "key": "dev-408",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-415",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-422",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-423",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "dev-498",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-001",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "multiple"
+        ],
+        "upload_sites": 11
+      },
+      {
+        "key": "confirm-017",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-020",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-030",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-035",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-048",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 9
+      },
+      {
+        "key": "confirm-050",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-052",
+        "material": "region",
+        "media": "AC",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-054",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-070",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "confirm-095",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "confirm-102",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 4
+      },
+      {
+        "key": "confirm-106",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-122",
+        "material": "region",
+        "media": "AC",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 11
+      },
+      {
+        "key": "confirm-125",
+        "material": "none",
+        "media": "AC",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 11
+      },
+      {
+        "key": "confirm-131",
+        "material": "region",
+        "media": "AC",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 5
+      },
+      {
+        "key": "confirm-132",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-138",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-151",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-173",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 15
+      },
+      {
+        "key": "confirm-180",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-193",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 2
+      },
+      {
+        "key": "confirm-204",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 19
+      },
+      {
+        "key": "confirm-243",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-260",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-279",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-296",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 2
+      },
+      {
+        "key": "confirm-313",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-322",
+        "material": "named",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-333",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-341",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory"
+        ],
+        "upload_sites": 13
+      },
+      {
+        "key": "confirm-348",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-362",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "directory",
+          "literal"
+        ],
+        "upload_sites": 6
+      },
+      {
+        "key": "confirm-365",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-369",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal",
+          "pattern"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-370",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 8
+      },
+      {
+        "key": "confirm-379",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-389",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-406",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-412",
+        "material": "none",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 0
+      },
+      {
+        "key": "confirm-434",
+        "material": "region",
+        "media": "C",
+        "paths": [],
+        "upload_sites": 4
+      },
+      {
+        "key": "confirm-454",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-475",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 3
+      },
+      {
+        "key": "confirm-477",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 24
+      },
+      {
+        "key": "confirm-489",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "pattern"
+        ],
+        "upload_sites": 1
+      },
+      {
+        "key": "confirm-492",
+        "material": "none",
+        "media": "A",
+        "paths": [
+          "literal"
+        ],
+        "upload_sites": 1
+      }
+    ],
+    "total": {
+      "compiled": 934,
+      "flat": 934,
+      "material": {
+        "none": 58,
+        "region": 28
+      },
+      "missing": {
+        "A": 49,
+        "AC": 7,
+        "C": 30
+      },
+      "missing_layout": {
+        "directory": 7,
+        "directory+literal": 2,
+        "literal": 25,
+        "literal+multiple": 1,
+        "literal+pattern": 2,
+        "multiple": 3,
+        "no-artifact": 30,
+        "pattern": 16
+      },
+      "n": 1000,
+      "named": 6,
+      "receive": 92,
+      "save": 246,
+      "upload_models": 168
+    }
+  },
+  "shorter_horizons": {
+    "strict": {
+      "reach": 2,
+      "unknown": 3
+    },
+    "watch": {
+      "reach": 1,
+      "unknown": 3
+    }
+  },
+  "small": {
+    "both_orders": 8,
+    "cells_per_method": {
+      "reach": 188,
+      "unreachable": 388
+    },
+    "methods": [
+      "bdd",
+      "sat"
+    ],
+    "pin": "d85a0b836fc22d6121600b6b7630c398be9acc2dd63ad6ad59f98af8f1101f04",
+    "watch_to_strict": {
+      "attempted": {
+        "reach / reach": 8,
+        "reach / unreachable": 8,
+        "unreachable / unreachable": 16
+      },
+      "available": {
+        "reach / reach": 8,
+        "unreachable / unreachable": 24
+      },
+      "early": {
+        "reach / reach": 4,
+        "unreachable / unreachable": 28
+      },
+      "empty": {
+        "reach / reach": 12,
+        "unreachable / unreachable": 20
+      },
+      "initial": {
+        "reach / reach": 32
+      },
+      "linked": {
+        "reach / reach": 4,
+        "unreachable / unreachable": 28
+      },
+      "missed": {
+        "reach / unreachable": 12,
+        "unreachable / unreachable": 20
+      },
+      "received": {
+        "reach / reach": 8,
+        "unreachable / unreachable": 24
+      },
+      "saved": {
+        "reach / reach": 8,
+        "unreachable / unreachable": 24
+      }
+    }
+  },
+  "supplement": {
+    "comparisons": {
+      "empty_before": {
+        "reach / reach": 140,
+        "unknown / unknown": 7
+      },
+      "resolved_attempt": {
+        "reach / reach": 139,
+        "reach / unreachable": 1,
+        "unknown / unknown": 7
+      },
+      "saved": {
+        "reach / reach": 139,
+        "unknown / unknown": 7,
+        "unreachable / unreachable": 1
+      },
+      "unresolved_before": {
+        "reach / reach": 5,
+        "unknown / unknown": 7,
+        "unreachable / unreachable": 135
+      }
+    },
+    "saved_after_additional_search": {
+      "strict": {
+        "after_primary": {
+          "confirm-108": {
+            "result": "reach",
+            "support": [
+              "complement"
+            ]
+          },
+          "confirm-401": {
+            "result": "reach",
+            "support": [
+              "complement"
+            ]
+          },
+          "confirm-406": {
+            "result": "reach",
+            "support": [
+              "restricted-prefix"
+            ]
+          },
+          "confirm-477": {
+            "result": "reach",
+            "support": [
+              "short"
+            ]
+          },
+          "dev-080": {
+            "result": "unreachable",
+            "support": [
+              "bdd"
+            ]
+          },
+          "dev-238": {
+            "result": "reach",
+            "support": [
+              "restricted-prefix"
+            ]
+          },
+          "dev-343": {
+            "result": "reach",
+            "support": [
+              "short"
+            ]
+          }
+        },
+        "outcomes": {
+          "reach": 145,
+          "unreachable": 2
+        }
+      },
+      "watch": {
+        "after_primary": {
+          "confirm-108": {
+            "result": "reach",
+            "support": [
+              "complement"
+            ]
+          },
+          "confirm-401": {
+            "result": "reach",
+            "support": [
+              "complement"
+            ]
+          },
+          "confirm-406": {
+            "result": "reach",
+            "support": [
+              "via-stricter-prefix"
+            ]
+          },
+          "confirm-477": {
+            "result": "reach",
+            "support": [
+              "complement"
+            ]
+          },
+          "dev-080": {
+            "result": "unreachable",
+            "support": [
+              "bdd"
+            ]
+          },
+          "dev-238": {
+            "result": "reach",
+            "support": [
+              "via-stricter-prefix"
+            ]
+          },
+          "dev-343": {
+            "result": "reach",
+            "support": [
+              "short"
+            ]
+          }
+        },
+        "outcomes": {
+          "reach": 145,
+          "unreachable": 2
+        }
+      }
+    },
+    "strict": {
+      "attempts": 168,
+      "repeated": 13,
+      "results": {
+        "empty_before": {
+          "reach": 140,
+          "unknown": 7
+        },
+        "initial": {
+          "reach": 140,
+          "unknown": 7
+        },
+        "resolved_attempt": {
+          "reach": 139,
+          "unknown": 7,
+          "unreachable": 1
+        },
+        "saved": {
+          "reach": 139,
+          "unknown": 7,
+          "unreachable": 1
+        },
+        "unresolved_before": {
+          "reach": 5,
+          "unknown": 7,
+          "unreachable": 135
+        }
+      },
+      "with_resolved_candidates": 147
+    },
+    "watch": {
+      "attempts": 168,
+      "repeated": 13,
+      "results": {
+        "empty_before": {
+          "reach": 140,
+          "unknown": 7
+        },
+        "initial": {
+          "reach": 140,
+          "unknown": 7
+        },
+        "resolved_attempt": {
+          "reach": 140,
+          "unknown": 7
+        },
+        "saved": {
+          "reach": 139,
+          "unknown": 7,
+          "unreachable": 1
+        },
+        "unresolved_before": {
+          "reach": 5,
+          "unknown": 7,
+          "unreachable": 135
+        }
+      },
+      "with_resolved_candidates": 147
+    }
+  },
+  "typed": {
+    "order": [
+      "layout",
+      "both"
+    ],
+    "pairs": {
+      "reach / reach": 25,
+      "rejected / rejected": 1,
+      "unexpressed / unexpressed": 1,
+      "unreachable / unreachable": 3
+    },
+    "rows": [
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-020",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-035",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-050",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-102",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {},
+        "key": "confirm-122",
+        "mode": "both",
+        "result": "rejected"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-132",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unreachable",
+          "replay": "unknown"
+        },
+        "key": "confirm-173",
+        "mode": "both",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-260",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-313",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-333",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-362",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-369",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-370",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-379",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-454",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-492",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-019",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-050",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unknown",
+          "replay": "unknown"
+        },
+        "key": "dev-080",
+        "mode": "both",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-161",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {},
+        "key": "dev-185",
+        "mode": "both",
+        "result": "unexpressed"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-231",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unknown",
+          "replay": "unknown"
+        },
+        "key": "dev-252",
+        "mode": "both",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-276",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-335",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-358",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-401",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-415",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-422",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-423",
+        "mode": "both",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-020",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-035",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-050",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-102",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {},
+        "key": "confirm-122",
+        "mode": "layout",
+        "result": "rejected"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-132",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unreachable",
+          "replay": "unknown"
+        },
+        "key": "confirm-173",
+        "mode": "layout",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-260",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-313",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-333",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-362",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-369",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "confirm-370",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-379",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-454",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "confirm-492",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-019",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-050",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unknown",
+          "replay": "unknown"
+        },
+        "key": "dev-080",
+        "mode": "layout",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-161",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {},
+        "key": "dev-185",
+        "mode": "layout",
+        "result": "unexpressed"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-231",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "backward": "unreachable",
+          "direct-layout": "unknown",
+          "inductive": "unknown",
+          "replay": "unknown"
+        },
+        "key": "dev-252",
+        "mode": "layout",
+        "result": "unreachable"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-276",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-335",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-358",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-401",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "unknown",
+          "replay": "reach"
+        },
+        "key": "dev-415",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-422",
+        "mode": "layout",
+        "result": "reach"
+      },
+      {
+        "evidence": {
+          "direct-layout": "reach",
+          "replay": "reach"
+        },
+        "key": "dev-423",
+        "mode": "layout",
+        "result": "reach"
+      }
+    ]
+  },
+  "typed_input_by_inclusion": {
+    "reach": 25,
+    "rejected": 1,
+    "unexpressed": 1,
+    "unreachable": 3
+  }
+}

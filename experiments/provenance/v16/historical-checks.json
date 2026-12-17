@@ -1,0 +1,41 @@
+{
+  "historical_only": true,
+  "receipt": {
+    "case": "dev-238",
+    "depth": 25,
+    "new_guard_check": "prefix admissible",
+    "new_solve": false,
+    "old_log": "0b5a60d7c6974333521c11ae5722d6aec015861049d45eacd3bc5fa1b3450dab",
+    "old_replayed": true,
+    "old_smv": "0a53455b20be89ecef0f9c83cbacb192055ac28d3fc25f60a4a531a9e3d8affc",
+    "skipped": [
+      [
+        16,
+        25,
+        15
+      ]
+    ],
+    "xml": "5d4ceaa7ff84db42f5d2a7467ac2d53029369108344a0bcbfe0b11057c139652"
+  },
+  "saved": {
+    "case": "dev-238",
+    "fresh_solver_run": false,
+    "log": "8024814969ba540d42d4ed6f8b3a7e3119a62103d35c485c5580b2aeffc6ec03",
+    "old_replayed": true,
+    "old_smv": "fcf6e8e23a8911fff13ff2e7aff5bf160c8bcfd9d3b35179a9b18771f4eb01c7",
+    "passive_flags": 18240,
+    "source": "object_2",
+    "steps": 10,
+    "survives_additional_guard": true,
+    "xml": "e6585afbfbefd142269d75a0d936c720dea19dd9bb003daffa91ee502ed31b0d"
+  },
+  "static_comparison": {
+    "reran_analyzers": false,
+    "triples": {
+      "distinguishable": 72,
+      "not_completed": 24
+    },
+    "warning_summary_sha256": "56585eccea2c461e0377964bb1d04f98417b84b033905f504c2a1b4c9c155cb5",
+    "yaml_inputs": 576
+  }
+}

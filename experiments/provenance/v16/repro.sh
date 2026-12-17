@@ -57,6 +57,7 @@ python3 "$E/relax.py" "$R" "$R/released"
 python3 "$E/recheck.py" "$R" "$R/input-control" --kind object --input-mode --reduced --timeout 200 --schedules 1 --only dev-352
 python3 "$E/save_witness.py" "$R" "$R/complement" --workers 3
 python3 "$E/short_save.py" "$R" "$R/short"
+python3 "$E/ordered_save.py" "$R" "$R/order-last"
 python3 "$E/layout_input.py" "$B" "$R" "$R/type-input"
 python3 "$E/downstream.py" "$B" "$R" "$R/schema"
 python3 "$E/impact.py" "$B" "$R/impact"

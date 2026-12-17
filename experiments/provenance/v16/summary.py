@@ -275,6 +275,43 @@ def combined_saves(root, mode, primary):
         for row in get(root / label / "all.json"):
             if row["mode"] == mode and row["status"] == "reach":
                 add(row["key"], "reach", label)
+    ordered = root / "order-last"
+    for row in get(ordered / "all.json"):
+        k = row["key"]
+        src = root / "strict" / k
+        wd = ordered / k
+        base = (src / "model.smv").read_bytes()
+        query = (wd / "ordered.smv").read_bytes()
+        require(
+            digest(src / "model.smv") == row["model"]
+            and query.startswith(base)
+            and digest(wd / "ordered.smv") == row["query"]
+            and digest(wd / "nu.log") == row["log"],
+            "different order probe",
+        )
+        suffix = query[len(base) :].decode().strip().splitlines()
+        require(
+            len(suffix) == 3 and all(line.startswith("TRANS ") for line in suffix),
+            "only additional constraints permitted",
+        )
+        ids = {
+            x
+            for site in get(src / "model.smv.map.json")["upload_presence"]
+            for x in site["objects"]
+        }
+        require(row["observed"] in ids, "not an upload")
+        if row["result"] == "reach":
+            require(
+                row["status"] == 0 and 0 < row["steps"] <= row["bound"],
+                "incomplete order witness",
+            )
+            # A positive witness for a named object under stricter rules
+            # establishes existence in W as well. Never lift absence backwards.
+            add(
+                k,
+                "reach",
+                "restricted-prefix" if mode == "strict" else "via-stricter-prefix",
+            )
     for label in ["bdd", "bdd2"]:
         d = root / (mode + "-" + label)
         for row in get(d / "all.json"):

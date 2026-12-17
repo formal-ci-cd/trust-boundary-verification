@@ -8,6 +8,7 @@ pub struct UploadPresence {
     pub job: usize,
     pub step: usize,
     pub source: String,
+    /// 名前が具体化できた候補だけを列挙する．空なら制約は課さない．
     pub objects: Vec<String>,
     pub assumed: bool,
     /// 実行位置・ifが成立した時の対象あり，対象なし，名前未解決．
@@ -35,7 +36,14 @@ impl Compiler {
         let at = format!("(pc_j{j} = s{s} & {enabled})");
         let mut selected = vec![];
         let mut found = vec![];
+        // 未解決のテンプレートを複数のjobが共有しても，名前の一致は導けない．
+        // 既定の候補は変更せず，この観測と仮定の対象から外す．
+        let mut objects = Vec::new();
         for (object, selector) in candidates {
+            if object.name.contains("${{") {
+                continue;
+            }
+            objects.push(object.id.clone());
             let guard = selector.as_deref().unwrap_or("TRUE").to_owned();
             selected.push(guard.clone());
             found.push(and([guard, self.save_present(j, object)]));
@@ -66,6 +74,11 @@ impl Compiler {
             ),
         );
         // actor を含めるのは TRANS だけ．空のとき他のjob，idle，cancelを妨げない．
+        let assumed = assumed && !objects.is_empty();
+        if objects.is_empty() {
+            self.input.diagnostic("upload-presence-unresolved", &source,
+                "対象のArtifact名が未解決のため存在を仮定しない．同じ式から同じ実行時の名前になるとは限らない");
+        }
         if assumed {
             self.ts
                 .constraints
@@ -87,7 +100,7 @@ impl Compiler {
             empty,
             unresolved,
             attempted,
-            objects: candidates.iter().map(|(o, _)| o.id.clone()).collect(),
+            objects,
         });
     }
 }

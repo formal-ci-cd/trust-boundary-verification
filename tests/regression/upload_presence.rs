@@ -21,7 +21,7 @@ fn fixture(steps: &str, strict: bool, successful: Option<bool>) -> (Fixture, com
     assert_eq!(result.initial_states_nonempty, Some(true));
     assert_eq!(result.properties.len(), c.manifest.properties.len());
     for row in &c.manifest.upload_presence {
-        assert_eq!(row.assumed, strict);
+        assert_eq!(row.assumed, strict && !row.objects.is_empty());
     }
     (f, c)
 }
@@ -319,5 +319,61 @@ fn contradictory_root_declarations_fail_closed() {
         let input=parser::parse_workflows(&[path_case(&f,&step)]).unwrap();
         let error=compiler::compile(input,typed(idx,true)).err().expect("must reject contradictory type");
         assert!(error.contains("upload_file_roots"),"{error}");
+    }
+}
+
+fn parallel_uploads(left: &str, right: &str, strict: bool) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let mut text = "on: push\njobs:\n".to_owned();
+    for (job, name) in [("a", left), ("b", right)] {
+        text.push_str(&format!("  {job}:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make\n      - uses: actions/upload-artifact@v4\n        with:\n          path: dist/\n          name: {name}\n"));
+    }
+    text.push_str("  c:\n    needs: [a, b]\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with: {path: dst}\n");
+    let (c, _) = f.check(
+        &[f.put("matrix.yml", &text)],
+        Restrictions {
+            assume_upload_present: strict,
+            trace_upload_presence: true,
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert_eq!(c.manifest.upload_presence.len(), 2);
+    (f, c)
+}
+
+#[test]
+fn nonempty_competing_uploads_can_block_their_consumer() {
+    for strict in [false, true] {
+        let (f, c) = parallel_uploads("part", "part", strict);
+        assert_eq!(reach(&f, &c, "pc_j2 = done & transfer"), !strict);
+        assert!(reach(&f, &c, "pc_j0 = failed & pc_j1 = done & object_1"));
+        let (g, d) = parallel_uploads("part-a", "part-b", strict);
+        assert!(reach(
+            &g,
+            &d,
+            "pc_j2 = done & transfer & object_0 & object_1"
+        ));
+    }
+}
+
+#[test]
+fn unresolved_name_template_does_not_gain_a_nonempty_constraint() {
+    let template = "piece-${{ env.RUNTIME }}";
+    for strict in [false, true] {
+        let (f, c) = parallel_uploads(template, template, strict);
+        assert!(
+            c.manifest
+                .upload_presence
+                .iter()
+                .all(|r| !r.assumed && r.objects.is_empty())
+        );
+        assert!(reach(&f, &c, "upload_j0_s1_unresolved"));
+        assert!(!reach(
+            &f,
+            &c,
+            "upload_j0_s1_available | upload_j0_s1_empty"
+        ));
+        assert!(reach(&f, &c, "pc_j2 = done & transfer"));
     }
 }

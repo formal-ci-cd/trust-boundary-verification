@@ -461,6 +461,8 @@ struct Compiler {
     files: BTreeMap<(usize, String), String>,
     // 列挙外の子の有無．同一 job・同一の選択規則では再保存しても同じ状態を読む．
     residuals: BTreeMap<(usize, Vec<String>, bool), String>,
+    // 除外される入力の代表例．保存物には決して混入させない．
+    filtered_inputs: BTreeMap<(usize, String), String>,
     // Cache の複数指定等で未列挙のファイルが一致する可能性．workspace内外を分けて保持．
     cache_residuals: BTreeMap<(usize, Vec<String>, bool), String>,
     up: Vec<Option<usize>>,
@@ -605,6 +607,9 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.assume_upload_present && restrictions.assume_upload_input {
+        return Err("uploadの存在条件は入力又は除外後の一方だけを指定してください".into());
+    }
     if restrictions.compact_cache_priority && restrictions.constrain_cache_priority {
         return Err("Cacheの最大時刻の方式は1つだけ指定してください".into());
     }
@@ -720,6 +725,7 @@ fn compile_internal(
         shell_writes: BTreeMap::new(),
         files: BTreeMap::new(),
         residuals: BTreeMap::new(),
+        filtered_inputs: BTreeMap::new(),
         cache_residuals: BTreeMap::new(),
         evaluating_step: None,
         setup_restore: None,
@@ -819,6 +825,13 @@ fn compile_internal(
     }
     // Cacheの補助式の番号は defines の長さによる．観測式は最後に足す．
     c.ts.defines.append(&mut c.upload_defines);
+    // Cacheの同順位選択用の記号は変数の総数で採番される．補助状態の宣言も後に回す．
+    for ((_, witness), flag) in &c.filtered_inputs {
+        c.ts.boolean(flag, false, witness);
+        if c.ts.updates.contains_key(flag) {
+            c.ts.input(&format!("choose_{flag}"), "boolean");
+        }
+    }
     let smv = c.ts.render();
     // 可視化は実際のSMV生成規則を出力する．通常の変換では複製・出力しない．
     let transitions = export.then(|| TransitionExport {

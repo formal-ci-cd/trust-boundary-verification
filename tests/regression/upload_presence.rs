@@ -377,3 +377,100 @@ fn unresolved_name_template_does_not_gain_a_nonempty_constraint() {
         assert!(reach(&f, &c, "pc_j2 = done & transfer"));
     }
 }
+
+fn before_filters(steps: &str) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let p = path_case(&f, steps);
+    let (c, check) = f.check(
+        &[p],
+        Restrictions {
+            assume_upload_input: true,
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    );
+    assert_eq!(check.initial_states_nonempty, Some(true));
+    assert!(
+        c.manifest
+            .upload_presence
+            .iter()
+            .all(|r| r.input_empty.is_some())
+    );
+    (f, c)
+}
+
+#[test]
+fn before_filter_existence_preserves_warn_and_error() {
+    for mode in ["warn", "ignore", "error"] {
+        let text = format!(
+            "{WRITE}\n      - uses: actions/upload-artifact@v4\n        with:\n          name: test\n          if-no-files-found: {mode}\n          path: |\n            a.txt\n            !a.txt"
+        );
+        let (f, c) = before_filters(&text);
+        let done = if mode == "error" { "failed" } else { "done" };
+        assert!(reach(
+            &f,
+            &c,
+            "upload_j0_s1_empty & !upload_j0_s1_input_empty"
+        ));
+        assert!(reach(
+            &f,
+            &c,
+            &format!("pc_j0 = {done} & upload_j0_s1_attempted & !object_0")
+        ));
+        assert!(!reach(&f, &c, "object_0"));
+    }
+}
+
+#[test]
+fn hidden_glob_requires_an_executed_writer_but_never_implies_save() {
+    let step = SAVE.replace("a.txt", "'pkg/.hidden/sub/*/*.bin'");
+    for skip in [true, false] {
+        let cond = if skip { "\n        if: false" } else { "" };
+        let text = format!("      - run: make{cond}\n{step}");
+        let (f, c) = before_filters(&text);
+        assert_eq!(
+            reach(&f, &c, "upload_j0_s1_attempted & pc_j0 = done"),
+            !skip
+        );
+        assert!(!reach(&f, &c, "object_0"));
+        let (g, d) = fixture(&text, true, Some(true));
+        assert!(!reach(&g, &d, "upload_j0_s1_attempted | object_0"));
+    }
+}
+
+#[test]
+fn ordinary_input_still_needs_to_exist_and_skip_bypasses_assumption() {
+    let (f, c) = before_filters(&format!("{WRITE}\n{SAVE}"));
+    assert!(reach(&f, &c, "object_0 & pc_j0 = done"));
+    let (f, c) = before_filters(SAVE);
+    assert!(!reach(&f, &c, "object_0 | upload_j0_s0_attempted"));
+    let (f, c) = before_filters(&SAVE.replace("        with:", "        if: false\n        with:"));
+    assert!(reach(&f, &c, "pc_j0 = done & !upload_j0_s0_attempted"));
+}
+
+#[test]
+fn input_assumption_does_not_force_the_selected_set_nonempty() {
+    for include in [false, true] {
+        let text = format!(
+            "      - run: echo value > .hidden\n      - uses: actions/upload-artifact@v4\n        with: {{name: test, path: .hidden, include-hidden-files: {include}}}"
+        );
+        let (f, c) = before_filters(&text);
+        assert!(reach(&f, &c, "pc_j0 = done & upload_j0_s1_attempted"));
+        assert_eq!(reach(&f, &c, "object_0"), include);
+    }
+}
+
+#[test]
+fn modes_are_exclusive() {
+    let f = Fixture::new();
+    let m = parser::parse_workflows(&[path_case(&f, SAVE)]).unwrap();
+    let r = compiler::compile(
+        m,
+        Restrictions {
+            assume_upload_input: true,
+            assume_upload_present: true,
+            ..Default::default()
+        },
+    );
+    assert!(r.err().unwrap().contains("一方だけ"));
+}

@@ -11,6 +11,9 @@ pub struct UploadPresence {
     /// 名前が具体化できた候補だけを列挙する．空なら制約は課さない．
     pub objects: Vec<String>,
     pub assumed: bool,
+    /// 入力段階の仮定を用いるときだけ，選択された集合とは別に入力の空性を公開．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input_empty: Option<String>,
     /// 実行位置・ifが成立した時の対象あり，対象なし，名前未解決．
     pub available: String,
     pub empty: String,
@@ -27,7 +30,8 @@ impl Compiler {
         enabled: &str,
         candidates: &[(SharedObject, Option<String>)],
     ) {
-        let assumed = self.restrictions.assume_upload_present;
+        let before = self.restrictions.assume_upload_input;
+        let assumed = before || self.restrictions.assume_upload_present;
         if !assumed && !self.restrictions.trace_upload_presence {
             return;
         }
@@ -36,6 +40,7 @@ impl Compiler {
         let at = format!("(pc_j{j} = s{s} & {enabled})");
         let mut selected = vec![];
         let mut found = vec![];
+        let mut filtered = vec![];
         // 未解決のテンプレートを複数のjobが共有しても，名前の一致は導けない．
         // 既定の候補は変更せず，この観測と仮定の対象から外す．
         let mut objects = Vec::new();
@@ -46,6 +51,9 @@ impl Compiler {
             objects.push(object.id.clone());
             let guard = selector.as_deref().unwrap_or("TRUE").to_owned();
             selected.push(guard.clone());
+            if before {
+                filtered.push(and([guard.clone(), self.filtered_present(j, object)]));
+            }
             found.push(and([guard, self.save_present(j, object)]));
         }
         // 候補は同じ upload の step 出力の排他的なリテラル値．
@@ -74,12 +82,27 @@ impl Compiler {
             ),
         );
         // actor を含めるのは TRANS だけ．空のとき他のjob，idle，cancelを妨げない．
+        let input_empty = before.then(|| {
+            let symbol = format!("{stem}_input_empty");
+            self.upload_defines
+                .insert(symbol.clone(), and([empty.clone(), not(&or(filtered))]));
+            self.ts
+                .properties
+                .insert(format!("no_{symbol}"), format!("AG !{symbol}"));
+            symbol
+        });
         let assumed = assumed && !objects.is_empty();
         if objects.is_empty() {
             self.input.diagnostic("upload-presence-unresolved", &source,
                 "対象のArtifact名が未解決のため存在を仮定しない．同じ式から同じ実行時の名前になるとは限らない");
         }
-        if assumed {
+        if assumed && let Some(symbol) = &input_empty {
+            self.ts
+                .constraints
+                .push(format!("actor = {} -> !{symbol}", j + 1));
+            self.input.diagnostic("assumed-upload-input",&source,
+                "正の指定に一致する入力が実行時に存在すると仮定．隠しファイル等の除外後に空となり得る．内容，保存，取得は保証しない");
+        } else if assumed {
             self.ts
                 .constraints
                 .push(format!("actor = {} -> !{empty}", j + 1));
@@ -96,6 +119,7 @@ impl Compiler {
             step: s,
             source,
             assumed,
+            input_empty,
             available,
             empty,
             unresolved,
@@ -171,5 +195,69 @@ impl Compiler {
             }
         }
         Ok(())
+    }
+}
+
+impl Compiler {
+    // 未列挙の入力をすべて存在扱いにしない．正の指定に一致して選択からは外れる
+    // 具体例を作れた場合だけ，生成操作と同期する存在ビットを宣言する．
+    pub(super) fn prepare_filtered_inputs(&mut self, j: usize, obj: &SharedObject) {
+        use crate::artifact_path as path;
+        if obj.name.contains("${{") {
+            return;
+        }
+        for pattern in obj.patterns.iter().filter(|p| !path::is_excluded(p)) {
+            if !pattern.ends_with('/') && !path::has_wildcard(pattern) {
+                continue;
+            }
+            let stem = (0..)
+                .map(|i| format!("__filtered_{i}"))
+                .find(|token| {
+                    !obj.patterns.iter().any(|p| p.contains(token))
+                        && !self
+                            .files
+                            .keys()
+                            .any(|(owner, p)| *owner == j && p.contains(token))
+                })
+                .unwrap();
+            for fill in [stem.clone(), format!(".{stem}")] {
+                let mut witness = pattern.replace("**", &fill).replace('*', &fill);
+                if witness.ends_with('/') {
+                    witness.push_str(&fill);
+                }
+                if path::has_wildcard(&witness)
+                    || path::matches(pattern, &witness) != Some(true)
+                    || Self::selects_file(obj, &witness)
+                    || self.files.contains_key(&(j, witness.clone()))
+                {
+                    continue;
+                }
+                let key = (j, witness.clone());
+                if !self.filtered_inputs.contains_key(&key) {
+                    let symbol = format!("upload_filtered_j{j}_{}", self.filtered_inputs.len());
+                    self.filtered_inputs.insert(key, symbol);
+                }
+                break;
+            }
+        }
+    }
+
+    // 元の保存候補が空でも，正の指定に一致する入力が隠し・除外規則で落ちた場合がある．
+    fn filtered_present(&self, j: usize, obj: &SharedObject) -> String {
+        use crate::artifact_path as path;
+        let positive: Vec<_> = obj
+            .patterns
+            .iter()
+            .filter(|p| !path::is_excluded(p))
+            .cloned()
+            .collect();
+        let outside =
+            |p: &str| path::selects(&positive, p) == Some(true) && !Self::selects_file(obj, p);
+        or(self
+            .files
+            .iter()
+            .chain(self.filtered_inputs.iter())
+            .filter(|((owner, p), _)| *owner == j && path::is_within(p, &obj.path) && outside(p))
+            .map(|(_, v)| v.clone()))
     }
 }

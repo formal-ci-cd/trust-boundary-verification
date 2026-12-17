@@ -384,6 +384,9 @@ pub struct Restrictions {
     /// uploadの実行時に保存候補集合の非空性を仮定．Cacheには適用しない．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_upload_present: bool,
+    /// 正のパスに一致するファイルがあることだけを要求し，選択後に空となる場合を許す．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub assume_upload_input: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_upload_presence: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

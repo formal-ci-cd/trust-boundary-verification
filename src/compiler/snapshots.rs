@@ -136,6 +136,12 @@ impl Compiler {
                 },
             );
         }
+        for ((owner, witness), flag) in &self.filtered_inputs {
+            if *owner != j || (checkout && !artifact_path::is_within(witness, "/workspace")) {
+                continue;
+            }
+            self.ts.update(flag, guard.into(), format!("choose_{flag}"));
+        }
         for ((owner, patterns, _), flag) in &self.residuals {
             if *owner != j
                 || (checkout
@@ -600,6 +606,13 @@ impl Compiler {
                         "Checkout または解析不能な処理が pattern 配下へ member を書き得るが，具体名を指す member 候補が無い。保存の可能性は unknown で，不達の証明ではない",
                     );
                 }
+            }
+            if self.restrictions.assume_upload_input
+                && !obj.cache
+                && unresolved
+                && !known(&obj.path)
+            {
+                self.prepare_filtered_inputs(owner, &obj);
             }
             if !obj.cache && unresolved && !selects_root {
                 self.prepare_residual(owner, &obj);

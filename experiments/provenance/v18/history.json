@@ -1,0 +1,30 @@
+{
+  "free": {
+    "any_decline": 64,
+    "any_missing": 27,
+    "any_read": 64,
+    "inputs": 92,
+    "observed": 80,
+    "patterns": {
+      "decline+missing+read": 11,
+      "decline+read": 53,
+      "missing": 16,
+      "unseen": 12
+    },
+    "success": 69
+  },
+  "off": {
+    "any_decline": 64,
+    "any_missing": 21,
+    "any_read": 0,
+    "inputs": 92,
+    "observed": 79,
+    "patterns": {
+      "decline": 58,
+      "decline+missing": 6,
+      "missing": 15,
+      "unseen": 13
+    },
+    "success": 57
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "artifact": {
+      "argument": 6,
+      "call": 5,
+      "complete": 48,
+      "detached": 0,
+      "effect": 11,
+      "initial": 48,
+      "linked": 17,
+      "linked_same": 6,
+      "outside": 0,
+      "permit": 24,
+      "same": 37,
+      "scope_mismatch": 0,
+      "unlinked": 31
+    },
+    "cache": {
+      "argument": 6,
+      "call": 5,
+      "complete": 48,
+      "detached": 0,
+      "effect": 11,
+      "initial": 48,
+      "linked": 17,
+      "linked_same": 6,
+      "outside": 0,
+      "permit": 24,
+      "same": 37,
+      "scope_mismatch": 0,
+      "unlinked": 31
+    }
+  },
+  "total": {
+    "argument": 12,
+    "call": 10,
+    "complete": 96,
+    "detached": 0,
+    "effect": 22,
+    "initial": 96,
+    "linked": 34,
+    "linked_same": 12,
+    "outside": 0,
+    "permit": 48,
+    "same": 74,
+    "scope_mismatch": 0,
+    "unlinked": 62
+  }
+}

@@ -28,6 +28,40 @@ impl Compiler {
                 .or_default()
                 .push(r.received.clone());
         }
+        Some(self.window_sites(by_step, ""))
+    }
+
+    pub(super) fn attach_cache_residual_windows(
+        &mut self,
+        receipts: &[ObjectReceipt],
+    ) -> Option<Vec<Site>> {
+        if !self.restrictions.trace_cache_residuals {
+            return None;
+        }
+        // Cacheの補助変数の採番を変えないよう，すべての保存・取得を展開した後に履歴を作る．
+        for (id, event) in std::mem::take(&mut self.pending_cache_residuals) {
+            let stored = format!("cache_residual_saved_{id}");
+            self.ts.boolean(&stored, false, &id);
+            self.ts.latch(&stored, event);
+        }
+        let mut by_step: BTreeMap<_, Vec<String>> = BTreeMap::new();
+        for r in receipts {
+            let stored = format!("cache_residual_saved_{}", r.key.object);
+            if self.ts.variables.contains_key(&stored) {
+                by_step
+                    .entry((r.key.job, r.key.step))
+                    .or_default()
+                    .push(and([r.received.clone(), stored]));
+            }
+        }
+        Some(self.window_sites(by_step, "cache_residual_"))
+    }
+
+    fn window_sites(
+        &mut self,
+        by_step: BTreeMap<(usize, usize), Vec<String>>,
+        prefix: &str,
+    ) -> Vec<Site> {
         // W(s+1) = receipt(s) ∨ (skipped(s) ∧ W(s))．
         // 各stepは一度だけ処理する．同一jobにある他の受信で古い履歴を復活させない．
         let mut windows = BTreeMap::new();
@@ -35,7 +69,7 @@ impl Compiler {
             let mut previous: Option<String> = None;
             for s in 0..job.steps.len() {
                 let direct = by_step.get(&(j, s)).map(|r| {
-                    let symbol = format!("window_received_j{j}_s{s}");
+                    let symbol = format!("{prefix}window_received_j{j}_s{s}");
                     self.ts.defines.insert(symbol.clone(), or(r.clone()));
                     symbol
                 });
@@ -45,7 +79,7 @@ impl Compiler {
                 if direct.is_none() && carried.is_none() {
                     continue;
                 }
-                let key = format!("window_before_j{j}_s{}", s + 1);
+                let key = format!("{prefix}window_before_j{j}_s{}", s + 1);
                 self.ts
                     .defines
                     .insert(key.clone(), or(direct.clone().into_iter().chain(carried)));
@@ -63,7 +97,7 @@ impl Compiler {
             for (mode, condition) in [("adjacent", direct.as_ref()), ("skip_only", Some(carried))] {
                 let Some(condition) = condition else { continue };
                 for (suffix, selected) in [("allow", choice.clone()), ("deny", not(&choice))] {
-                    let flag = format!("receipt_window_{mode}_{suffix}");
+                    let flag = format!("{prefix}receipt_window_{mode}_{suffix}");
                     self.ts.boolean(&flag, false, "receipt order");
                     self.ts.latch(
                         &flag,
@@ -82,6 +116,6 @@ impl Compiler {
                 skip_only: carried.clone(),
             });
         }
-        Some(sites)
+        sites
     }
 }

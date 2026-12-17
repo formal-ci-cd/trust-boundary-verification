@@ -438,6 +438,9 @@ pub struct Restrictions {
     /// 1回目の変換で列挙した受信先を2回目の作業領域の追跡パスに追加する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub track_received_paths: bool,
+    /// 未列挙の一致物を含むCacheを受け取ったときの処理順を観測する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_cache_residuals: bool,
     /// 同一jobの受信直後（途中のスキップを許す場合も別記）の読取り許可だけを観測する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_receipt_windows: bool,

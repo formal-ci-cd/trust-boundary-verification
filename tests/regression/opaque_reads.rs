@@ -821,3 +821,153 @@ fn receipt_window_never_crosses_jobs() {
     assert!(c.manifest.receipt_windows.as_ref().unwrap().is_empty());
     assert!(!c.smv.contains("receipt_window_"));
 }
+
+fn residual_case(
+    f: &Fixture,
+    before: &str,
+    restore: &str,
+    gap: &str,
+    disabled: bool,
+) -> (compiler::Compiled, verification::CheckResult) {
+    let text = format!(
+        r#"on: push
+jobs:
+  producer:
+    runs-on: ubuntu-latest
+    steps:
+{before}
+      - uses: actions/cache/save@v4
+        with:
+          key: pkg
+          path: |
+            dist/a
+            dist/b
+          version: v1
+  reader:
+    needs: producer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          key: {restore}
+          path: |
+            dist/a
+            dist/b
+          version: v1
+{gap}
+      - run: make install
+"#
+    );
+    let mut opt = options(false, disabled);
+    opt.trace_cache_residuals = true;
+    f.check(&[f.put("residual.yml", &text)], opt)
+}
+
+#[test]
+fn anonymous_cache_needs_save_and_matching_restore() {
+    for (before, restore, gap, disabled, allow, deny) in [
+        (UNKNOWN, "pkg", "", false, true, true),
+        (UNKNOWN, "pkg", "", true, false, true),
+        (
+            UNKNOWN,
+            "pkg",
+            "      - run: echo intervening",
+            false,
+            false,
+            false,
+        ),
+        (
+            UNKNOWN,
+            "pkg",
+            "      - run: echo intervening\n        if: false",
+            false,
+            true,
+            true,
+        ),
+        (
+            "      - run: make install\n        if: false",
+            "pkg",
+            "",
+            false,
+            false,
+            false,
+        ),
+        (UNKNOWN, "k", "", false, false, false),
+    ] {
+        let f = Fixture::new();
+        let (c, r) = residual_case(&f, before, restore, gap, disabled);
+        assert_eq!(r.initial_states_nonempty, Some(true));
+        assert!(c.manifest.cache_residual_windows.is_some());
+        let flag = "cache_residual_receipt_window_skip_only_";
+        for (name, expect) in [("allow", allow), ("deny", deny)] {
+            let key = format!("{flag}{name}");
+            assert_eq!(
+                c.manifest.variables.contains_key(&key) && possible(&r, &key),
+                expect,
+                "{before} {restore} {gap} {name}"
+            );
+        }
+        if restore == "k" {
+            assert!(additional_property(
+                &f,
+                &c,
+                "EF (cache_residual_saved_object_0 & transfer)"
+            ));
+        }
+    }
+}
+
+#[test]
+fn saving_a_named_cache_alone_does_not_invent_an_anonymous_member() {
+    let f = Fixture::new();
+    let (c, r) = residual_case(
+        &f,
+        "      - run: make install\n        if: false\n      - run: echo ok > dist/a/result.txt",
+        "pkg",
+        "",
+        false,
+    );
+    assert!(possible(&r, "transfer"));
+    assert!(!possible(
+        &r,
+        "cache_residual_receipt_window_skip_only_allow"
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "EF cache_residual_saved_object_0"
+    ));
+}
+
+#[test]
+fn cache_snapshot_cannot_be_rewritten_by_later_generation() {
+    let f = Fixture::new();
+    let (c, _) = residual_case(&f, UNKNOWN, "pkg", "", false);
+    let anon = c
+        .manifest
+        .variables
+        .keys()
+        .find(|s| s.starts_with("cache_other_j0_"))
+        .unwrap();
+    let raw = std::fs::read_to_string(f.root.join("residual.yml")).unwrap();
+    let text = raw.replace("  reader:\n", "      - run: make again\n  reader:\n");
+    let mut opt = options(false, false);
+    opt.trace_cache_residuals = true;
+    let f = Fixture::new();
+    let (new, _) = f.check(&[f.put("after.yml", &text)], opt);
+    assert!(additional_property(
+        &f,
+        &new,
+        &format!("EF (pc_j0 = done & !{anon} & cache_residual_receipt_window_skip_only_allow)")
+    ));
+    assert!(additional_property(
+        &f,
+        &new,
+        &format!("EF (pc_j0 = done & {anon} & !object_0)")
+    ));
+    assert!(!additional_property(
+        &f,
+        &new,
+        "EF (!object_0 & cache_residual_saved_object_0)"
+    ));
+}

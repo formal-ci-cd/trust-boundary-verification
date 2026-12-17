@@ -390,6 +390,8 @@ pub struct Manifest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opaque_reads: Option<OpaqueReadStudy>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_residual_windows: Option<Vec<receipt_windows::Site>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub receipt_windows: Option<Vec<receipt_windows::Site>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub received_reads: Option<ReceivedReads>,
@@ -453,6 +455,7 @@ pub struct ArtifactObservation {
 
 struct Compiler {
     opaque_inputs: Vec<opaque::Pending>,
+    pending_cache_residuals: Vec<(String, String)>,
     explicit_inputs: BTreeMap<usize, (String, String)>,
     upload_presence: Vec<UploadPresence>,
     upload_defines: BTreeMap<String, String>,
@@ -620,6 +623,7 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    restrictions.trace_receipt_windows |= restrictions.trace_cache_residuals;
     restrictions.trace_object_receipts |= restrictions.trace_receipt_windows;
     restrictions.trace_received_reads |= restrictions.trace_receipt_windows;
     restrictions.trace_received_reads |=
@@ -760,6 +764,7 @@ fn compile_pass(
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         opaque_inputs: vec![],
+        pending_cache_residuals: vec![],
         explicit_inputs: BTreeMap::new(),
         upload_presence: vec![],
         upload_defines: BTreeMap::new(),
@@ -858,6 +863,7 @@ fn compile_pass(
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
     let received_reads = c.attach_received_reads(lineage.as_ref(), added)?;
     let receipt_windows = c.attach_receipt_windows(&object_receipts);
+    let cache_residual_windows = c.attach_cache_residual_windows(&object_receipts);
     let opaque_reads = c.attach_opaque_reads();
     let mut primary = "no_possible_privileged_untrusted_use".to_string();
     let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
@@ -922,6 +928,7 @@ fn compile_pass(
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
         opaque_reads,
+        cache_residual_windows,
         receipt_windows,
         received_reads,
         checkout_inputs,
@@ -3313,18 +3320,21 @@ impl Compiler {
         };
         !relative.split('/').any(|part| part.starts_with('.'))
     }
+    fn cache_others(&self, owner: usize, obj: &SharedObject) -> Vec<String> {
+        [true, false]
+            .into_iter()
+            .filter_map(|workspace| {
+                self.cache_residuals
+                    .get(&(owner, obj.patterns.clone(), workspace))
+                    .cloned()
+            })
+            .collect()
+    }
     // 保存，削除，ID発行，空集合判定が同じ式を使う．具体名は workspace に登録済み．
     fn save_present(&self, owner: usize, obj: &SharedObject) -> String {
         let mut present: Vec<_> = self.object_files(obj).into_iter().map(|(_, n)| n).collect();
         if obj.cache {
-            for workspace in [true, false] {
-                if let Some(other) =
-                    self.cache_residuals
-                        .get(&(owner, obj.patterns.clone(), workspace))
-                {
-                    present.push(other.clone());
-                }
-            }
+            present.extend(self.cache_others(owner, obj));
         }
         if !obj.cache
             && let Some(other) =
@@ -3410,6 +3420,14 @@ impl Compiler {
                     (v + 1 + offset).to_string(),
                 );
                 self.ts.update("cache_clock", arm, (v + 1).to_string());
+            }
+        }
+        if obj.cache && self.restrictions.trace_cache_residuals {
+            let others = self.cache_others(owner, obj);
+            if !others.is_empty() {
+                // 保存済みCacheの再作成は不可．実際の保存時にのみ，その直前の値を記録する．
+                self.pending_cache_residuals
+                    .push((obj.id.clone(), and([effect.clone(), or(others)])));
             }
         }
         self.ts.latch(&obj.id, effect.clone());

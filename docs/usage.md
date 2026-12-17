@@ -204,3 +204,9 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 |`receipt_window_skip_only_allow`，`receipt_window_skip_only_deny`|上記のほか，受信から今回の未知処理までのstepがすべてスキップされた場合も含む|
 
 `allow` は当該遷移でjobの読取り入力が真，`deny` は偽．処理失敗前の機会を含む．パス別に選ぶ方式でもjobの入力だけを見る．この履歴は当該ファイルの存在や利用を要求しない．実ファイルの読取りや信頼境界違反の証拠には使えない．追加変数は観測専用で，既存の読取り履歴や主性質に加算しない．[実験の説明](../experiments/provenance/v24/README.md)．
+
+### 個別名を列挙していないCacheの保存も追う
+
+`--trace-cache-residuals`（scenario の `trace_cache_residuals`）には `--trace-receipt-windows` の観測も含む．複数パス・globの保存で，追跡ファイル以外の一致物を表す `cache_other_*` が真のときに保存した場合，`cache_residual_saved_object_N` に記録する．同じ保存物を選んだ受信に限って，上記の順序と読取り許可を調べる．
+
+例えば `cache_residual_receipt_window_skip_only_allow` は，この保存物を受信した後，途中のstepがすべてスキップされ，次に実行された未知処理が読取りを許した履歴．対象を開いたことや内容への依存，個別のメンバーの存在は要求しない．初期在庫やArtifactはこの追加観測の対象外．[検査例](../experiments/provenance/v26/README.md)．

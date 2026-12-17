@@ -1,0 +1,339 @@
+{
+  "duplicates": {
+    "artifact-recreate-argument-read": "artifact-clear-read",
+    "artifact-recreate-argument-write": "artifact-clear-write",
+    "cache-recreate-argument-read": "cache-clear-read",
+    "cache-recreate-argument-write": "cache-clear-write"
+  },
+  "full": {
+    "all": {
+      "broad": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          1
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 48
+      },
+      "changed_argument": 12,
+      "changed_call": 10,
+      "default": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          1
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 48
+      },
+      "pairs": 96,
+      "policy": {
+        "changed": 22,
+        "linked_same": 12,
+        "no_write": 48,
+        "not_linked": 14
+      },
+      "zizmor": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          2
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 48
+      }
+    },
+    "artifact": {
+      "broad": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          1
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 48
+      },
+      "changed_argument": 6,
+      "changed_call": 5,
+      "default": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          1
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 48
+      },
+      "pairs": 48,
+      "policy": {
+        "changed": 11,
+        "linked_same": 6,
+        "no_write": 24,
+        "not_linked": 7
+      },
+      "zizmor": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 24,
+          "not_linked": 7
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          2
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 48
+      }
+    },
+    "cache": {
+      "broad": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      },
+      "changed_argument": 6,
+      "changed_call": 5,
+      "default": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      },
+      "pairs": 48,
+      "policy": {
+        "changed": 11,
+        "linked_same": 6,
+        "no_write": 24,
+        "not_linked": 7
+      },
+      "zizmor": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      }
+    }
+  },
+  "rules_by_distinct_yaml": {
+    "broad": {
+      "actions/missing-workflow-permissions": 92
+    },
+    "default": {
+      "actions/missing-workflow-permissions": 92
+    },
+    "zizmor": {
+      "zizmor/dangerous-triggers": 92,
+      "zizmor/excessive-permissions": 92
+    }
+  },
+  "unique": {
+    "all": {
+      "broad": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          1
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 46
+      },
+      "changed_argument": 12,
+      "changed_call": 10,
+      "default": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          1
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 46
+      },
+      "pairs": 92,
+      "policy": {
+        "changed": 22,
+        "linked_same": 12,
+        "no_write": 46,
+        "not_linked": 12
+      },
+      "zizmor": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 2,
+        "mixed_labels": 2,
+        "range_of_alert_counts": [
+          0,
+          2
+        ],
+        "signatures_with_medium_scope": 4,
+        "warning_pairs": 46
+      }
+    },
+    "artifact": {
+      "broad": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          1
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 46
+      },
+      "changed_argument": 6,
+      "changed_call": 5,
+      "default": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          1
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 46
+      },
+      "pairs": 46,
+      "policy": {
+        "changed": 11,
+        "linked_same": 6,
+        "no_write": 23,
+        "not_linked": 6
+      },
+      "zizmor": {
+        "by_policy": {
+          "changed": 11,
+          "linked_same": 6,
+          "no_write": 23,
+          "not_linked": 6
+        },
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          2
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 46
+      }
+    },
+    "cache": {
+      "broad": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      },
+      "changed_argument": 6,
+      "changed_call": 5,
+      "default": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      },
+      "pairs": 46,
+      "policy": {
+        "changed": 11,
+        "linked_same": 6,
+        "no_write": 23,
+        "not_linked": 6
+      },
+      "zizmor": {
+        "by_policy": {},
+        "distinct_warning_signatures": 1,
+        "mixed_labels": 1,
+        "range_of_alert_counts": [
+          0
+        ],
+        "signatures_with_medium_scope": 2,
+        "warning_pairs": 0
+      }
+    }
+  },
+  "unique_conditions": 184,
+  "yaml_bundles": 138,
+  "yaml_files": 230
+}

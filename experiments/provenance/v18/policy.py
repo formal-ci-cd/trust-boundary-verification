@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v16"))
 from scan import digest, require, write
 
 
-def side(src, d, binary):
+def side(src, d, binary, strict):
     d.mkdir()
     inputs = sorted(f.name for f in src.glob("*.yml"))
     for name in [*inputs, "scenario.json"]:
@@ -37,9 +37,12 @@ def side(src, d, binary):
         "--output",
         "model.smv",
     ]
+    if strict:
+        cmd.append("--lineage-require-untrusted")
     with (d / "compile.log").open("xb") as log:
         subprocess.run(cmd, cwd=d, stdout=log, stderr=subprocess.STDOUT, check=True)
     m = json.loads((d / "model.smv.map.json").read_bytes())
+    require(m["lineage"].get("require_untrusted", False) == strict, "seed policy")
     q = queries(m)
     write(d / "queries.json", q)
     require(q == queries(old), "reference predicates changed")
@@ -60,8 +63,8 @@ def run(a, case):
     name, src1, src2, expected = case
     d = a.output / name
     d.mkdir()
-    x, y = side(src1, d / "a", a.binary)
-    require(side(src2, d / "b", a.binary) == (x, y), "different observation")
+    x, y = side(src1, d / "a", a.binary, a.strict)
+    require(side(src2, d / "b", a.binary, a.strict) == (x, y), "different observation")
     model = product.compose(d / "a", d / "b", name.split("-")[0])
     # Use the same successful pair in every conjunction; no mixing independent reachability flags.
     model = model.replace(
@@ -186,6 +189,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for field in ("binary", "original", "output"):
         p.add_argument(field, type=Path)
+    p.add_argument("--strict", action="store_true")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--workers", type=int, default=2)
     main(p.parse_args())

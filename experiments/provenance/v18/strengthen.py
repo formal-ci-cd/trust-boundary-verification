@@ -21,6 +21,8 @@ def stronger(m, mode, goal):
         if goal == "receipt"
         else [k for k in ("choice", "decline") if k in terms]
     )
+    if goal == "explicit":
+        target = ["explicit"]
     require(target, "no target")
     bad = either([terms[k] for k in target])
     if goal == "receipt":
@@ -43,7 +45,15 @@ def stronger(m, mode, goal):
             match = re.fullmatch(r"file_j(\d+)_v[0-9a-f]+_shared", field)
             if match:
                 shared[int(match[1])].append(field)
-        if goal == "blocked":
+        if goal == "explicit":
+            paths = {
+                f"file_j{s['job']}_v" + s["file"].encode().hex() + "_shared"
+                for s in m["use_sites"]
+                if s["kind"] == "file-read"
+            }
+            require(paths and paths <= m["variables"].keys(), "unmapped file")
+            aux = either(paths)
+        elif goal == "blocked":
             # 固定標本 dev-352 の追加証明専用．保存できない先行物と，
             # その取得に成功しないまま有効な後続保存へ進む状態も禁止目標に含める．
             require(
@@ -89,7 +99,9 @@ def trial(a, key, index):
     terms, subjects = stronger(target, mode, a.goal)
     dest = a.output / key
     dest.mkdir(parents=True)
-    result = named.check(dest, src / "model.smv", terms, "sat", a.bound, a.timeout)
+    result = named.check(
+        dest, src / "model.smv", terms, "sat", a.bound, a.timeout, a.fast_exit
+    )
     proven = result["answers"]["strengthened"] == "unreachable"
     row = {
         "proven": subjects if proven else [],
@@ -118,8 +130,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("goal", choices=["receipt", "live", "previous", "blocked"])
+    p.add_argument(
+        "goal", choices=["receipt", "live", "previous", "blocked", "explicit"]
+    )
     p.add_argument("keys", nargs="+")
     p.add_argument("--timeout", type=int, default=50)
     p.add_argument("--bound", type=int, default=6)
+    p.add_argument("--fast-exit", action="store_true")
     main(p.parse_args())

@@ -110,7 +110,7 @@ def questions(row, m):
     return queries
 
 
-def check(out, model, terms, method, bound, timeout):
+def check(out, model, terms, method, bound, timeout, fast_exit=False):
     code = model.read_text().split("\nCTLSPEC ")[0]
     p = out / "q.smv"
     p.write_text(
@@ -137,7 +137,7 @@ def check(out, model, terms, method, bound, timeout):
             f"echo END_{name}_V16",
         ]
     cmd = out / "commands"
-    cmd.write_text("\n".join(commands + ["quit", ""]))
+    cmd.write_text("\n".join(commands + ["quit -x" if fast_exit else "quit", ""]))
     log = out / "result.log"
     row = run_process(["NuSMV", "-int"], out, log, cmd, timeout)
     ans = decode(

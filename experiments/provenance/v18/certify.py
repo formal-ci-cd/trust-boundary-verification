@@ -129,14 +129,22 @@ def accepts(text, r, k):
     )
 
 
+def stop(cmd, fast):
+    require(cmd.endswith("quit\n"), "unexpected termination")
+    return cmd[:-5] + "quit -x\n" if fast else cmd
+
+
 def replay(src, d, path, a, k):
     model = d / "model.smv"
     model.symlink_to((src / "model.smv").resolve())
     cmd = d / "replay.in"
     cmd.write_text(
-        "read_model -i model.smv\ngo_bmc\necho BEGIN\nread_trace "
-        + path.name
-        + "\nexecute_traces -v -e sat\necho COMPLETE\nquit\n"
+        stop(
+            "read_model -i model.smv\ngo_bmc\necho BEGIN\nread_trace "
+            + path.name
+            + "\nexecute_traces -v -e sat\necho COMPLETE\nquit\n",
+            a.fast_exit,
+        )
     )
     log = d / "replay.log"
     info = named.run_process(["NuSMV", "-int"], d, log, cmd, a.replay_timeout)
@@ -180,7 +188,7 @@ def one(a, key, d):
             model = q / "prefix.smv"
             model.symlink_to((trial / "prefix.smv").resolve())
             cmd = q / "commands"
-            cmd.write_text(prefix.request([goal], k))
+            cmd.write_text(stop(prefix.request([goal], k), a.fast_exit))
             log = q / "search.log"
             info = named.run_process(["NuSMV", "-int"], q, log, cmd, a.timeout)
             text = log.read_text(errors="replace")
@@ -223,6 +231,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--fast-exit", action="store_true")
     p.add_argument("--named", action="store_true")
     p.add_argument("--only", nargs="+", required=True)
     p.add_argument("--goals", nargs="+", default=["choice", "decline", "receipt"])

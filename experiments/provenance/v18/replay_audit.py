@@ -69,7 +69,13 @@ def evidence(d, base, key, m, case, terms):
             require(digest(q / name) == info[field], "replay hash")
         require(
             (q / "replay.in").read_text()
-            == "read_model -i model.smv\ngo_bmc\necho BEGIN\nread_trace trace.xml\nexecute_traces -v -e sat\necho COMPLETE\nquit\n",
+            in {
+                certify.stop(
+                    "read_model -i model.smv\ngo_bmc\necho BEGIN\nread_trace trace.xml\nexecute_traces -v -e sat\necho COMPLETE\nquit\n",
+                    fast,
+                )
+                for fast in (True, False)
+            },
             "replay commands",
         )
         require(

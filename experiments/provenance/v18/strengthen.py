@@ -43,7 +43,23 @@ def stronger(m, mode, goal):
             match = re.fullmatch(r"file_j(\d+)_v[0-9a-f]+_shared", field)
             if match:
                 shared[int(match[1])].append(field)
-        if goal == "live":
+        if goal == "blocked":
+            # 固定標本 dev-352 の追加証明専用．保存できない先行物と，
+            # その取得に成功しないまま有効な後続保存へ進む状態も禁止目標に含める．
+            require(
+                len(m["ir"]["jobs"]) == 16 and len(m["ir"]["jobs"][15]["steps"]) == 15,
+                "case",
+            )
+            late = "(pc_j15 in {s9, s10, s11, s12, s13, s14} & !had_failure_j15 & !cancelled_j15)"
+            aux = either(
+                [
+                    "object_3",
+                    "object_14",
+                    late,
+                    *[field for fields in shared.values() for field in fields],
+                ]
+            )
+        elif goal == "live":
             aux = either([field for fields in shared.values() for field in fields])
         elif goal == "previous":
             received = defaultdict(list)
@@ -102,7 +118,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("goal", choices=["receipt", "live", "previous"])
+    p.add_argument("goal", choices=["receipt", "live", "previous", "blocked"])
     p.add_argument("keys", nargs="+")
     p.add_argument("--timeout", type=int, default=50)
     p.add_argument("--bound", type=int, default=6)

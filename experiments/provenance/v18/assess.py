@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import availability
 import named
+import order
 import prefix
 import replay_audit
 import strengthen
@@ -157,7 +158,26 @@ def collect(root, is_named, raw, prefixes, partial, replays=(), proofs=()):
             d = folder / key
             if not (d / "record.json").exists():
                 continue
-            require(not is_named, "expected neutral model")
+            if is_named:
+                result = read(d / "record.json")
+                evidence = read(d / "check.json")
+                expr, targets = order.construct(m, case, result["goal"])
+                check = verify_direct(
+                    d, src / "model.smv", expr, True, details="check.json"
+                )
+                require(
+                    result["key"] == key
+                    and result["goal"] in ("self-order", "absent")
+                    and result["base"] == evidence["base"]
+                    and evidence["terms"] == expr,
+                    "order inputs",
+                )
+                expected = (
+                    targets if check["earlier_or_observation"] == "unreachable" else []
+                )
+                require(result["proven"] == expected, "order conclusion")
+                update(info, dict.fromkeys(expected, "unreachable"), folder.name)
+                continue
             result = read(d / "record.json")
             evidence = read(d / "check.json")
             plan = read(folder / "plan.json")

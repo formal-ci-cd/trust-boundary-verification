@@ -1,0 +1,109 @@
+{
+  "early": [
+    {
+      "a": "waiting",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s0",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s1",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s1",
+      "b": "s0",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s1",
+      "b": "s1",
+      "before": true,
+      "download": "failure",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "done",
+      "b": "s1",
+      "before": true,
+      "download": "failure",
+      "received": false,
+      "saved": true
+    }
+  ],
+  "log": "b260dd2ab58c06502f6d39457366a89607ef805abc340ae80cd32058c4823242",
+  "needs": {
+    "early": "unreachable",
+    "received": "reach"
+  },
+  "query_model": "c79102d7da62800c3f8d4bc233ffc8df3f90ed14ba001510f8abe8f1acd39ef1",
+  "received": [
+    {
+      "a": "waiting",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s0",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "s1",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": false
+    },
+    {
+      "a": "done",
+      "b": "waiting",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": true
+    },
+    {
+      "a": "done",
+      "b": "s0",
+      "before": false,
+      "download": "pending",
+      "received": false,
+      "saved": true
+    },
+    {
+      "a": "done",
+      "b": "s1",
+      "before": false,
+      "download": "success",
+      "received": true,
+      "saved": true
+    }
+  ],
+  "yaml": "a30764856114dbcb816b860cdb084c7f564ff0d6413142fd0cc1ef9fe6018e03"
+}

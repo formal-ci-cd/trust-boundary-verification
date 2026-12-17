@@ -11,6 +11,8 @@ mod metadata;
 pub use metadata::CheckoutInput;
 mod opaque;
 pub use opaque::{OpaqueRead, OpaqueReadStudy};
+mod received;
+pub use received::{ReceivedRead, ReceivedReads};
 mod priority;
 mod programs;
 mod saturation;
@@ -386,6 +388,8 @@ pub struct UpstreamDownload {
 pub struct Manifest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opaque_reads: Option<OpaqueReadStudy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub received_reads: Option<ReceivedReads>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upload_presence: Vec<UploadPresence>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -446,6 +450,7 @@ pub struct ArtifactObservation {
 
 struct Compiler {
     opaque_inputs: Vec<opaque::Pending>,
+    explicit_inputs: BTreeMap<usize, (String, String)>,
     upload_presence: Vec<UploadPresence>,
     upload_defines: BTreeMap<String, String>,
     input: ModelInput,
@@ -607,10 +612,40 @@ pub fn compile_with_transitions(
 }
 
 fn compile_internal(
+    input: ModelInput,
+    mut restrictions: Restrictions,
+    job_limit: Option<usize>,
+    export: bool,
+) -> Result<Compiled, String> {
+    if !restrictions.track_received_paths {
+        return compile_pass(input, restrictions, job_limit, export, &[]);
+    }
+    // 受信候補の展開先はパターン，選択方法，初期Cacheの配置等に依存する．
+    // 同じ変換規則で列挙し，保存メンバーの決定後に追跡対象を広げる．
+    restrictions.trace_received_reads = true;
+    let mut base = restrictions.clone();
+    base.track_received_paths = false;
+    let keys = |c: &Compiled| {
+        c.manifest
+            .member_receipts
+            .iter()
+            .map(|r| r.key.clone())
+            .collect::<Vec<_>>()
+    };
+    let candidates = keys(&compile_pass(input.clone(), base, job_limit, false, &[])?);
+    let result = compile_pass(input, restrictions, job_limit, export, &candidates)?;
+    if keys(&result) != candidates {
+        return Err("復元先の追加前後で受信候補が変わりました".into());
+    }
+    Ok(result)
+}
+
+fn compile_pass(
     mut input: ModelInput,
     mut restrictions: Restrictions,
     job_limit: Option<usize>,
     export: bool,
+    destinations: &[ReceiptKey],
 ) -> Result<Compiled, String> {
     if restrictions.assume_upload_present && restrictions.assume_upload_input {
         return Err("uploadの存在条件は入力又は除外後の一方だけを指定してください".into());
@@ -620,7 +655,7 @@ fn compile_internal(
     }
     restrictions.share_cache_guards |=
         restrictions.compact_cache_priority || restrictions.constrain_cache_priority;
-    if restrictions.trace_lineage.is_some() {
+    if restrictions.trace_lineage.is_some() || restrictions.trace_received_reads {
         restrictions.trace_uses = true;
         restrictions.trace_member_receipts = true;
     }
@@ -709,11 +744,13 @@ fn compile_internal(
     }
     restrictions.trace_uses |=
         restrictions.trace_artifact_origins || !restrictions.trace_write_scopes.is_empty();
-    restrictions.trace_opaque_reads |= restrictions.no_opaque_reads;
+    restrictions.trace_opaque_reads |=
+        restrictions.no_opaque_reads || restrictions.trace_received_reads;
     restrictions.trace_uses |= restrictions.trace_opaque_reads;
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         opaque_inputs: vec![],
+        explicit_inputs: BTreeMap::new(),
         upload_presence: vec![],
         upload_defines: BTreeMap::new(),
         up: vec![None; input.workflows.len()],
@@ -768,6 +805,15 @@ fn compile_internal(
     }
     c.prepare_scalars()?;
     c.prepare()?;
+    let mut added = BTreeSet::new();
+    for k in destinations {
+        let key = (k.job, k.destination.clone());
+        if !c.files.contains_key(&key) {
+            c.file(k.job, &k.destination);
+            added.insert(key);
+        }
+    }
+    c.prepare_contents();
     c.check_bounded_concurrency();
     // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
     c.transitions()?;
@@ -800,6 +846,7 @@ fn compile_internal(
         }
     }
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
+    let received_reads = c.attach_received_reads(lineage.as_ref(), added)?;
     let opaque_reads = c.attach_opaque_reads();
     let mut primary = "no_possible_privileged_untrusted_use".to_string();
     let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
@@ -864,6 +911,7 @@ fn compile_internal(
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
         opaque_reads,
+        received_reads,
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
@@ -1789,7 +1837,7 @@ impl Compiler {
         self.diagnose_inventory_layout();
         self.prepare_merge_members();
         self.register_saturation_reps()?;
-        self.prepare_contents();
+
         // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．
         Ok(())
     }
@@ -3748,6 +3796,7 @@ impl Compiler {
                 self.lineage_read(
                     site,
                     and([success.into(), n.clone(), format!("{n}_shared")]),
+                    &read,
                 );
                 self.ts.latch("untrusted_use", read.clone());
                 let privileged = and([read, self.privilege(j, "any-write")]);

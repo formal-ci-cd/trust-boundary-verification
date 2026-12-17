@@ -1,0 +1,41 @@
+{
+  "all": {
+    "both_flat": 92,
+    "compiled": 934,
+    "flattened": 934,
+    "missing": 2,
+    "named": 6,
+    "receivers": 92,
+    "sites": {
+      "-opaque": 90,
+      "explicitopaque": 2
+    },
+    "total": 1000
+  },
+  "confirm": {
+    "both_flat": 46,
+    "compiled": 466,
+    "flattened": 466,
+    "missing": 0,
+    "named": 1,
+    "receivers": 46,
+    "sites": {
+      "-opaque": 45,
+      "explicitopaque": 1
+    },
+    "total": 500
+  },
+  "dev": {
+    "both_flat": 46,
+    "compiled": 468,
+    "flattened": 468,
+    "missing": 2,
+    "named": 5,
+    "receivers": 46,
+    "sites": {
+      "-opaque": 45,
+      "explicitopaque": 1
+    },
+    "total": 500
+  }
+}

@@ -256,3 +256,146 @@ fn trace_alone_does_not_change_the_original_properties() {
         assert_eq!(outcome(&plain), outcome(&r), "{name}");
     }
 }
+
+fn tracked(trust: bool, disabled: bool) -> Restrictions {
+    let mut r = options(!trust, disabled);
+    r.trace_lineage = Some("object_0:item.txt".into());
+    r.track_received_paths = true;
+    r
+}
+
+#[test]
+fn implicit_path_is_not_a_negative_observation() {
+    let f = Fixture::new();
+    let mut opts = tracked(false, false);
+    opts.track_received_paths = false;
+    opts.trace_received_reads = true;
+    let (c, r) = build(&f, UNKNOWN, "write", opts);
+    let study = c.manifest.received_reads.as_ref().unwrap();
+    assert!(
+        study
+            .missing
+            .contains(&(0, "/workspace/store/item.txt".into()))
+    );
+    assert!(!c.smv.contains("received_opaque_member_read"));
+    assert!(possible(&r, "received_opaque_shared_read"));
+}
+
+#[test]
+fn materialized_member_is_present_before_the_choice() {
+    for disabled in [false, true] {
+        let f = Fixture::new();
+        let (c, r) = build(&f, UNKNOWN, "write", tracked(false, disabled));
+        let study = c.manifest.received_reads.as_ref().unwrap();
+        assert!(
+            study
+                .added
+                .contains(&(0, "/workspace/store/item.txt".into()))
+        );
+        assert!(study.missing.is_empty());
+        assert_eq!(possible(&r, "received_opaque_member_read"), !disabled);
+        assert_eq!(
+            possible(&r, "received_opaque_member_privileged_untrusted_read"),
+            !disabled
+        );
+        assert!(possible(&r, "received_opaque_member_not_read"));
+        assert!(!additional_property(
+            &f,
+            &c,
+            "EF (received_opaque_member_not_read & received_opaque_member_read)"
+        ));
+    }
+}
+
+#[test]
+fn region_is_insufficient_after_replacement_even_if_bytes_match() {
+    for action in ["echo example > store/item.txt", "rm store/item.txt"] {
+        let f = Fixture::new();
+        let (_, r) = build(
+            &f,
+            &format!("      - run: {action}\n{UNKNOWN}"),
+            "write",
+            tracked(false, false),
+        );
+        assert!(possible(&r, "received_opaque_shared_read"));
+        assert!(!possible(&r, "received_opaque_member_read"));
+        assert!(!possible(&r, "received_opaque_member_not_read"));
+        assert!(!possible(
+            &r,
+            "received_opaque_member_privileged_untrusted_read"
+        ));
+    }
+}
+
+#[test]
+fn trusted_member_is_not_combined_with_unrelated_untrusted_input() {
+    let f = Fixture::new();
+    let mut value = serde_json::to_value(tracked(true, false)).unwrap();
+    let mut other = value["cache_inventory"][0].clone();
+    other["untrusted"] = true.into();
+    other["id"] = "other".into();
+    other["created_order"] = 2.into();
+    other["path"] = "/workspace/other".into();
+    other["key"] = "other".into();
+    value["cache_inventory"].as_array_mut().unwrap().push(other);
+    let (c, r) = build(
+        &f,
+        &format!(
+            "      - uses: actions/cache/restore@v4\n        with: {{key: other, path: other, version: v1}}\n{UNKNOWN}"
+        ),
+        "write",
+        serde_json::from_value(value).unwrap(),
+    );
+    assert!(possible(&r, "privileged_opaque_may_read"));
+    assert!(possible(&r, "received_opaque_member_read"));
+    assert!(!possible(
+        &r,
+        "received_opaque_member_privileged_untrusted_read"
+    ));
+    assert!(additional_property(
+        &f,
+        &c,
+        "EF (privileged_opaque_may_read & received_opaque_member_read)"
+    ));
+}
+
+#[test]
+fn explicit_shared_read_is_distinct_from_privilege_and_matches_shell_frame() {
+    for (trust, permission, replace) in [
+        (true, "write", false),
+        (false, "read", false),
+        (false, "write", false),
+        (false, "write", true),
+    ] {
+        let f = Fixture::new();
+        let command = if replace {
+            "      - run: |\n          echo example > store/item.txt\n          cat store/item.txt"
+        } else {
+            READ
+        };
+        let (_, r) = build(&f, command, permission, tracked(trust, false));
+        assert_eq!(possible(&r, "received_explicit_shared_read"), !replace);
+        assert_eq!(possible(&r, "received_explicit_member_read"), !replace);
+        assert_eq!(
+            possible(&r, "received_explicit_member_privileged_untrusted_read"),
+            !replace && !trust && permission == "write"
+        );
+    }
+}
+
+#[test]
+fn materialization_never_creates_a_receipt_for_skipped_restore() {
+    let f = Fixture::new();
+    let opts = tracked(false, false);
+    let input=f.put("reader.yml","on: push\njobs:\n  reader:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/cache/restore@v4\n        if: false\n        with: {key: k, path: store, version: v1}\n      - run: make install\n");
+    let (c, r) = f.check(&[input], opts);
+    assert!(!c.manifest.received_reads.as_ref().unwrap().added.is_empty());
+    for name in [
+        "received_opaque_member_read",
+        "received_opaque_member_not_read",
+        "received_opaque_shared_read",
+        "received_opaque_shared_not_read",
+    ] {
+        assert!(!possible(&r, name), "{name}");
+    }
+}

@@ -67,10 +67,13 @@ impl Compiler {
         self.lineage_inputs.restores.insert((name, position), tag);
     }
 
-    pub(super) fn lineage_read(&mut self, index: Option<usize>, expr: String) {
-        if let Some(i) = index
-            && self.restrictions.trace_lineage.is_some()
-        {
+    pub(super) fn lineage_read(&mut self, index: Option<usize>, expr: String, untrusted: &str) {
+        let Some(i) = index else { return };
+        if self.restrictions.trace_received_reads {
+            self.explicit_inputs
+                .insert(i, (expr.clone(), untrusted.to_owned()));
+        }
+        if self.restrictions.trace_lineage.is_some() {
             self.lineage_inputs.reads.insert(i, expr);
         }
     }

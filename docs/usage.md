@@ -166,3 +166,13 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 同じYAMLについて `compile --trace-opaque-reads` と `compile --no-opaque-reads` を比較できます．どちらも `--trace-uses` を含みます．前者では遷移ごとに読む・読まないを選び，後者では未知処理の読取りを全jobで禁止します．scenarioでは `trace_opaque_reads` と `no_opaque_reads`（真偽値）です．両方を有効にすると禁止条件になります．
 
 対応表の `opaque_reads.sites` と `privileged_explicit_file_read`，`privileged_opaque_may_read` を確認してください．既定の主判定は利用可能性のままです．未知処理の選択だけでは個々のファイルの利用や権限操作への影響を示せません．[再現手順と前提](../experiments/provenance/v17/README.md)
+
+## 復元先の追跡範囲
+
+`--trace-received-reads` は通常の追跡範囲で，共有由来の明示的な読取りと未知処理の選択を観測する．`--track-received-paths` は同じ観測を有効にし，保存物の展開先として列挙できる具体名も作業領域に加える．どちらも `--trace-member-receipts` と `--trace-opaque-reads` を含む．scenarioでは `trace_received_reads` と `track_received_paths`（真偽値）を指定できる．
+
+1. 対応表の `received_reads.added` と `missing` は，追加した宛先と未追跡の宛先をそれぞれ job 番号とパスの組で示す．後者が残る場合は個別由来の集約命題を発行しない．
+2. `--trace-lineage object_0:item.txt` 等を併用すると，明示読取りではその命令の直前，未知処理ではその遷移の直前に指定由来が残っていたかを記録する．利用候補がない場合，空の論理和の不成立から実際の非利用を推論しない．
+3. 未知処理には読取りを選ぶ経路と選ばない経路がある．`--no-opaque-reads` を追加すると読取りを禁止する対照になる．禁止条件の不達を通常の検査へ流用しない．
+
+パスを加えた場合は未知処理の書込み先も増え得る．もとの遷移に対する観測だけの追加とは区別する．[第18回の設計と検査](../experiments/provenance/v18/README.md)

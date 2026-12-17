@@ -420,6 +420,12 @@ pub struct Restrictions {
     #[serde(default)]
     /// 利用箇所ごとの履歴と性質を追加し，照合・読取り・未知処理を個別に説明する．
     pub trace_uses: bool,
+    /// 1回目の変換で列挙した受信先を2回目の作業領域の追跡パスに追加する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub track_received_paths: bool,
+    /// 信頼度を問わず共有由来の読取りを観測する．lineage併用で対象別にも記録する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_received_reads: bool,
     /// 復元由来の入力があるときに未知処理が読む場合と読まない場合を観測する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_opaque_reads: bool,

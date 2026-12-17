@@ -899,7 +899,7 @@ impl Compiler {
             content: Self::state(frame, &format!("{n}_content")),
         });
         let site = self.observe_use_site(j, "file-read", path, read.clone(), content);
-        if self.restrictions.trace_lineage.is_some() {
+        if self.restrictions.trace_lineage.is_some() || self.restrictions.trace_received_reads {
             self.lineage_read(
                 site,
                 and([
@@ -907,6 +907,7 @@ impl Compiler {
                     Self::state(frame, n),
                     Self::state(frame, &format!("{n}_shared")),
                 ]),
+                &read,
             );
         }
         self.ts.latch("untrusted_use", read.clone());

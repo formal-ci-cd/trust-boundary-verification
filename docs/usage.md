@@ -160,3 +160,9 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 ```
 
 通常ファイルという宣言だけでは生成されません．末尾のスラッシュ，複数指定，glob，追跡中の子との矛盾等は拒否します．入力の型が分からない場合は仮説を追加した実験だと明示してください．[小規模な再現手順](../experiments/provenance/v16/README.md)．
+
+## 復元後に未知の処理がある場合
+
+同じYAMLについて `compile --trace-opaque-reads` と `compile --no-opaque-reads` を比較できます．どちらも `--trace-uses` を含みます．前者では遷移ごとに読む・読まないを選び，後者では未知処理の読取りを全jobで禁止します．scenarioでは `trace_opaque_reads` と `no_opaque_reads`（真偽値）です．両方を有効にすると禁止条件になります．
+
+対応表の `opaque_reads.sites` と `privileged_explicit_file_read`，`privileged_opaque_may_read` を確認してください．既定の主判定は利用可能性のままです．未知処理の選択だけでは個々のファイルの利用や権限操作への影響を示せません．[再現手順と前提](../experiments/provenance/v17/README.md)

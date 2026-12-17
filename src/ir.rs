@@ -420,6 +420,12 @@ pub struct Restrictions {
     #[serde(default)]
     /// 利用箇所ごとの履歴と性質を追加し，照合・読取り・未知処理を個別に説明する．
     pub trace_uses: bool,
+    /// 復元由来の入力があるときに未知処理が読む場合と読まない場合を観測する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub trace_opaque_reads: bool,
+    /// 比較のため各遷移で未知処理の読取りを禁止する．明示的な読取りは残す．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub no_opaque_reads: bool,
     /// 読取り候補の直前のファイル更新がArtifactの具体的なmember復元かを記録する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_artifact_origins: bool,

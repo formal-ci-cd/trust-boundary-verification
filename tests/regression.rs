@@ -32,6 +32,8 @@ mod member_receipts;
 mod observation_cases;
 #[path = "regression/official_paths.rs"]
 mod official_paths;
+#[path = "regression/opaque_reads.rs"]
+mod opaque_reads;
 #[path = "regression/provenance_v3.rs"]
 mod provenance_v3;
 #[path = "regression/provenance_v4.rs"]

@@ -9,6 +9,8 @@ mod lineage;
 pub use lineage::Lineage;
 mod metadata;
 pub use metadata::CheckoutInput;
+mod opaque;
+pub use opaque::{OpaqueRead, OpaqueReadStudy};
 mod priority;
 mod programs;
 mod saturation;
@@ -382,6 +384,8 @@ pub struct UpstreamDownload {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opaque_reads: Option<OpaqueReadStudy>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upload_presence: Vec<UploadPresence>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -441,6 +445,7 @@ pub struct ArtifactObservation {
 }
 
 struct Compiler {
+    opaque_inputs: Vec<opaque::Pending>,
     upload_presence: Vec<UploadPresence>,
     upload_defines: BTreeMap<String, String>,
     input: ModelInput,
@@ -704,8 +709,11 @@ fn compile_internal(
     }
     restrictions.trace_uses |=
         restrictions.trace_artifact_origins || !restrictions.trace_write_scopes.is_empty();
+    restrictions.trace_opaque_reads |= restrictions.no_opaque_reads;
+    restrictions.trace_uses |= restrictions.trace_opaque_reads;
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
+        opaque_inputs: vec![],
         upload_presence: vec![],
         upload_defines: BTreeMap::new(),
         up: vec![None; input.workflows.len()],
@@ -792,6 +800,7 @@ fn compile_internal(
         }
     }
     // 遷移IRをSMV構文へ出力する．まだNuSMVによる状態探索は行っていない．
+    let opaque_reads = c.attach_opaque_reads();
     let mut primary = "no_possible_privileged_untrusted_use".to_string();
     let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
     if partial {
@@ -854,6 +863,7 @@ fn compile_internal(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        opaque_reads,
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
@@ -3779,8 +3789,19 @@ impl Compiler {
                 let source = or(files
                     .iter()
                     .map(|n| and([n.clone(), format!("{n}_untrusted"), format!("{n}_shared")])));
-                let possible = and([execute.into(), may_read, source]);
-                self.observe_use_site(j, "opaque-may-read", None, possible.clone(), None);
+                let possible = and([execute.into(), may_read, source.clone()]);
+                let site =
+                    self.observe_use_site(j, "opaque-may-read", None, possible.clone(), None);
+                if self.restrictions.trace_opaque_reads {
+                    self.opaque_inputs.push(opaque::Pending {
+                        site: site.expect("trace-opaque-reads includes trace-uses"),
+                        execute: execute.to_owned(),
+                        shared: or(files
+                            .iter()
+                            .map(|n| and([n.clone(), format!("{n}_shared")]))),
+                        untrusted: source,
+                    });
+                }
                 self.ts.latch(
                     "possible_privileged_untrusted_use",
                     and([possible.clone(), self.privilege(j, "any-write")]),

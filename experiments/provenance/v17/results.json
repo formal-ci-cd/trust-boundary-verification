@@ -1,0 +1,47 @@
+{
+  "explicit": {
+    "free": {
+      "declined": false,
+      "explicit": true,
+      "possible": false,
+      "received": true
+    },
+    "off": {
+      "declined": false,
+      "explicit": true,
+      "possible": false,
+      "received": true
+    },
+    "yaml_sha": "29ef7f47d171e275a6510812a1e3ebdd79571fdc52477c9822a12563f752fb24"
+  },
+  "opaque": {
+    "free": {
+      "declined": true,
+      "explicit": false,
+      "possible": true,
+      "received": true
+    },
+    "off": {
+      "declined": true,
+      "explicit": false,
+      "possible": false,
+      "received": true
+    },
+    "yaml_sha": "7f2f860d185b78b913093caf7c64c1da60e7ac55b632f70379fa629ee7b456e5"
+  },
+  "overwrite": {
+    "free": {
+      "declined": false,
+      "explicit": false,
+      "possible": false,
+      "received": true
+    },
+    "off": {
+      "declined": false,
+      "explicit": false,
+      "possible": false,
+      "received": true
+    },
+    "yaml_sha": "a915595b40500861e80fa8004e7cac26b3a91d6ef72224f4328d7c23e9ba5b78"
+  }
+}

@@ -218,3 +218,106 @@ fn unresolved_selector_is_not_a_missing_file() {
     ));
     assert!(reach(&f, &c, "upload_j0_s1_attempted & pc_j0 = failed"));
 }
+
+fn typed(step: usize, strict: bool) -> Restrictions {
+    serde_json::from_value(serde_json::json!({
+        "upload_file_roots":[{"job":0,"step":step,"path":"/workspace/pkg"}],
+        "trace_member_receipts":true,"trace_upload_presence":true,
+        "assume_upload_present":strict,"operation_outcome":true
+    }))
+    .unwrap()
+}
+
+const PACK: &str =
+    "      - uses: actions/upload-artifact@v4\n        with: {name: blob, path: pkg}";
+const UNPACK: &str =
+    "      - uses: actions/download-artifact@v4\n        with: {name: blob, path: dst}";
+fn path_case(f: &Fixture, steps: &str) -> PathBuf {
+    f.put(
+        "typed.yml",
+        &format!("on: push\njobs:\n  sample:\n    runs-on: ubuntu-latest\n    steps:\n{steps}\n"),
+    )
+}
+
+#[test]
+fn declaring_a_regular_file_is_not_an_input_generator() {
+    let f = Fixture::new();
+    let p = path_case(&f, &format!("{PACK}\n{UNPACK}"));
+    let (c, _) = f.check(&[p], typed(0, false));
+    assert_eq!(c.manifest.upload_file_roots.len(), 1);
+    let [r] = c.manifest.member_receipts.as_slice() else {
+        panic!("one explicit member")
+    };
+    assert_eq!(r.key.destination, "/workspace/dst/pkg");
+    assert!(reach(&f, &c, "upload_j0_s0_attempted & !object_0"));
+    assert!(!reach(&f, &c, &format!("object_0 | {}", r.received)));
+}
+
+#[test]
+fn opaque_single_file_preserves_empty_choice_until_presence_is_required() {
+    for strict in [false, true] {
+        let f = Fixture::new();
+        let p = path_case(&f, &format!("      - run: make\n{PACK}\n{UNPACK}"));
+        let (c, _) = f.check(&[p], typed(1, strict));
+        let r = &c.manifest.member_receipts[0];
+        assert_eq!(r.key.relative_path, "pkg");
+        assert!(reach(
+            &f,
+            &c,
+            &format!("pc_j0 = done & object_0 & {}", r.received)
+        ));
+        assert_eq!(reach(&f, &c, "upload_j0_s1_attempted & !object_0"), !strict);
+    }
+}
+
+#[test]
+fn restore_and_local_replacement_have_distinct_lineage() {
+    for replace in [false, true] {
+        let f = Fixture::new();
+        let local = if replace {
+            "      - run: echo fresh > dst/pkg\n"
+        } else {
+            ""
+        };
+        let p = path_case(
+            &f,
+            &format!("      - run: make\n{PACK}\n{UNPACK}\n{local}      - run: cat dst/pkg"),
+        );
+        let mut opts = typed(1, true);
+        opts.trace_lineage = Some("object_0:pkg".into());
+        let (c, _) = f.check(&[p], opts);
+        let receipt = &c.manifest.member_receipts[0].received;
+        let linked = c
+            .manifest
+            .lineage
+            .as_ref()
+            .unwrap()
+            .reads
+            .values()
+            .next()
+            .unwrap();
+        assert!(reach(&f, &c, &format!("pc_j0 = done & {receipt}")));
+        assert_eq!(
+            reach(&f, &c, &format!("pc_j0 = done & {receipt} & {linked}")),
+            !replace
+        );
+    }
+}
+
+#[test]
+fn contradictory_root_declarations_fail_closed() {
+    for (step,idx) in [
+        (PACK.replace("pkg","pkg/"),0),
+        (PACK.replace("pkg","pkg/*.zip"),0),
+        (PACK.replace("{name: blob, path: pkg}","\n          name: blob\n          path: |\n            pkg\n            !pkg/hidden"),0),
+        (format!("      - run: echo x > pkg/child\n{PACK}"),1),
+        (format!("{PACK}\n{}",UNPACK.replace("dst","pkg")),0),
+        ("      - uses: actions/cache/save@v4\n        with: {key: blob, path: pkg}".into(),0),
+        (PACK.into(),1)
+    ] {
+        let f=Fixture::new();
+        let input=parser::parse_workflows(&[path_case(&f,&step)]).unwrap();
+        let error=compiler::compile(input,typed(idx,true)).err().expect("must reject contradictory type");
+        assert!(error.contains("upload_file_roots"),"{error}");
+    }
+}

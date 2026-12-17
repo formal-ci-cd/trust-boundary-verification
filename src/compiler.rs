@@ -385,6 +385,8 @@ pub struct Manifest {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upload_presence: Vec<UploadPresence>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub upload_file_roots: Vec<UploadFileRoot>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub checkout_inputs: Vec<CheckoutInput>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upstream_downloads: Vec<UpstreamDownload>,
@@ -842,6 +844,7 @@ fn compile_internal(
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
+        upload_file_roots: c.restrictions.upload_file_roots,
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
@@ -1758,7 +1761,7 @@ impl Compiler {
                 "モデル内で保存可能な公式Artifact/Cache objectが宣言されていない",
             );
         }
-        self.prepare_members();
+        self.prepare_members()?;
         self.prepare_artifact_assumptions()?;
         self.diagnose_inventory_layout();
         self.prepare_merge_members();

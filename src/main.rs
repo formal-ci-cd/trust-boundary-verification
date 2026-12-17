@@ -358,6 +358,7 @@ fn run() -> Result<(), String> {
             restrictions.send_write_tokens.or(loaded.send_write_tokens);
         restrictions.operation_outcome =
             restrictions.operation_outcome.or(loaded.operation_outcome);
+        restrictions.upload_file_roots = loaded.upload_file_roots;
         restrictions.assume_upload_present |= loaded.assume_upload_present;
         restrictions.trace_upload_presence |= loaded.trace_upload_presence;
         restrictions.trace_uses |= loaded.trace_uses;

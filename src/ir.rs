@@ -367,6 +367,16 @@ pub enum ArtifactAssumption {
     },
 }
 
+/// このjobの当該パスを通常ファイルとする外部の型情報．stepは宣言元の照合用．
+/// 存在・内容・出所はこの指定で変更しない．
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UploadFileRoot {
+    pub job: usize,
+    pub step: usize,
+    pub path: String,
+}
+
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -376,6 +386,8 @@ pub struct Restrictions {
     pub assume_upload_present: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_upload_presence: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub upload_file_roots: Vec<UploadFileRoot>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub artifact_assumptions: Vec<ArtifactAssumption>,
     /// fork の merge checkout 成功後，同一jobでの生成過程にPRが影響し得ると仮定する．

@@ -91,3 +91,72 @@ impl Compiler {
         });
     }
 }
+
+impl Compiler {
+    pub(super) fn declare_file_roots(
+        &mut self,
+        regular: &mut std::collections::BTreeSet<(usize, String)>,
+    ) -> Result<(), String> {
+        use super::artifact_path;
+        let mut seen = std::collections::BTreeSet::new();
+        for item in &self.restrictions.upload_file_roots {
+            let path = &item.path;
+            let literal = self.objects.iter().any(|o| {
+                !o.cache
+                    && o.merge.is_none()
+                    && o.job == Some(item.job)
+                    && o.step == Some(item.step)
+                    && o.patterns.as_slice() == std::slice::from_ref(path)
+                    && o.path == *path
+                    && Self::selects_file(o, path)
+            });
+            if !literal
+                || artifact_path::has_wildcard(path)
+                || matches!(path.as_str(), "/" | "/workspace" | "/runner-home" | "/tmp")
+                || !seen.insert((item.job, path))
+            {
+                return Err(format!(
+                    "upload_file_roots: 単独の有効な固定パスでないか，重複指定 {item:?}"
+                ));
+            }
+            let src = self.input.jobs[item.job].steps[item.step].source.clone();
+            self.input.diagnostic(
+                "assumed-upload-file-root",
+                &src,
+                "このjobで当該パスの型を通常ファイルと外部指定．存在，内容，由来は仮定しない",
+            );
+            regular.insert((item.job, path.clone()));
+        }
+        Ok(())
+    }
+
+    pub(super) fn check_file_roots(&self) -> Result<(), String> {
+        use crate::{artifact_path, ir::Operation};
+        for item in &self.restrictions.upload_file_roots {
+            let p = item.path.as_str();
+            let child = self
+                .files
+                .keys()
+                .any(|(j, q)| *j == item.job && q != p && artifact_path::is_within(q, p));
+            let directory = self.input.jobs[item.job]
+                .steps
+                .iter()
+                .flat_map(|s| &s.operations)
+                .any(|op| match op {
+                    Operation::Download { path, .. } => path == p,
+                    Operation::Upload { paths, .. } => paths.iter().any(|other| {
+                        !artifact_path::is_excluded(other)
+                            && (other.strip_suffix('/') == Some(p)
+                                || (other != p && artifact_path::is_within(other, p)))
+                    }),
+                    _ => false,
+                });
+            if child || directory {
+                return Err(format!(
+                    "upload_file_roots: ディレクトリ又は追跡中の子と矛盾 {item:?}"
+                ));
+            }
+        }
+        Ok(())
+    }
+}

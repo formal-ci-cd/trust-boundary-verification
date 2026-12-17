@@ -424,7 +424,7 @@ impl Compiler {
         }
     }
 
-    pub(super) fn prepare_members(&mut self) {
+    pub(super) fn prepare_members(&mut self) -> Result<(), String> {
         let mut regular = BTreeSet::new();
         // 静的なfile操作で参照するpathはregular fileとして追跡する．
         for (j, job) in self.input.jobs.iter().enumerate() {
@@ -451,6 +451,8 @@ impl Compiler {
         regular.extend(self.program_regular_files());
         // `hashFiles` が名指しする file も同じ内容状態へ結ぶ（レビュー HK-4）．
         regular.extend(self.key_hashed_files());
+        // 外部から明示された通常ファイルだけを順方向の名前伝搬へ加える．
+        self.declare_file_roots(&mut regular)?;
         // 観測用に追加する保存元パスを後続の復元要求に再投入しない．
         let mut observed: BTreeSet<_> = self.files.keys().cloned().collect();
         let relays = self.relay_files(&mut regular, &mut observed);
@@ -630,6 +632,8 @@ impl Compiler {
                 });
             }
         }
+        // 復元先からの逆引きで新たに判明した子との矛盾も見落とさない．
+        self.check_file_roots()
     }
 
     /// `actions/upload-artifact/merge` の合成 object について、候補から member 在庫と配置可否を決める。

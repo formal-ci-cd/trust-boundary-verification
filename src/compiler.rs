@@ -13,6 +13,7 @@ mod priority;
 mod programs;
 mod saturation;
 mod snapshots;
+mod upload;
 use crate::{
     artifact_name, artifact_path, cache,
     expression::{self, Expr},
@@ -23,6 +24,7 @@ use crate::{
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
+pub use upload::UploadPresence;
 
 const PR_DRAFT: &str = "github.event.pull_request.draft";
 /// merge サブAction の合成 object が `SharedObject::path` へ置く目印。公式は合成物を
@@ -381,6 +383,8 @@ pub struct UpstreamDownload {
 #[derive(Serialize)]
 pub struct Manifest {
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub upload_presence: Vec<UploadPresence>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub checkout_inputs: Vec<CheckoutInput>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upstream_downloads: Vec<UpstreamDownload>,
@@ -435,6 +439,8 @@ pub struct ArtifactObservation {
 }
 
 struct Compiler {
+    upload_presence: Vec<UploadPresence>,
+    upload_defines: BTreeMap<String, String>,
     input: ModelInput,
     restrictions: Restrictions,
     ts: TransitionSystem,
@@ -693,6 +699,8 @@ fn compile_internal(
         restrictions.trace_artifact_origins || !restrictions.trace_write_scopes.is_empty();
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
+        upload_presence: vec![],
+        upload_defines: BTreeMap::new(),
         up: vec![None; input.workflows.len()],
         up_candidates: vec![vec![]; input.workflows.len()],
         input,
@@ -807,6 +815,8 @@ fn compile_internal(
                 .insert(primary.clone(), format!("AG !{}", or(completed)));
         }
     }
+    // Cacheの補助式の番号は defines の長さによる．観測式は最後に足す．
+    c.ts.defines.append(&mut c.upload_defines);
     let smv = c.ts.render();
     // 可視化は実際のSMV生成規則を出力する．通常の変換では複製・出力しない．
     let transitions = export.then(|| TransitionExport {
@@ -831,6 +841,7 @@ fn compile_internal(
     let manifest = Manifest {
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
+        upload_presence: c.upload_presence,
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
         setup_cache_bindings: c.restrictions.setup_cache_bindings.clone(),
@@ -4972,8 +4983,9 @@ impl Compiler {
                             overwrite,
                             ..
                         } => {
-                            let choices = self
-                                .artifact_save_candidates(j, s, name)
+                            let candidates = self.artifact_save_candidates(j, s, name);
+                            self.upload_presence(j, s, &enabled, &candidates);
+                            let choices = candidates
                                 .into_iter()
                                 .map(|(object, selection)| {
                                     let present = self.save_present(j, &object);

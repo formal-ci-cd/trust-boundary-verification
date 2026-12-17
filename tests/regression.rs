@@ -66,6 +66,8 @@ mod setup_restore_failure_cases;
 mod upload_availability_cases;
 #[path = "regression/upload_merge_cases.rs"]
 mod upload_merge_cases;
+#[path = "regression/upload_presence.rs"]
+mod upload_presence;
 #[path = "regression/visibility_cases.rs"]
 mod visibility_cases;
 static NEXT: AtomicUsize = AtomicUsize::new(0);

@@ -1,0 +1,220 @@
+//! 保存対象の存在を，step への到達・成否・保存物の存在と区別する対照．
+use super::*;
+use workflow_smv::smv::atom;
+
+fn fixture(steps: &str, strict: bool, successful: Option<bool>) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let p = f.put(
+        "check.yml",
+        &format!("on: push\njobs:\n  sample:\n    runs-on: ubuntu-latest\n    steps:\n{steps}\n"),
+    );
+    let (c, result) = f.check(
+        &[p],
+        Restrictions {
+            assume_upload_present: strict,
+            trace_upload_presence: !strict,
+            trace_member_receipts: true,
+            operation_outcome: successful,
+            ..Default::default()
+        },
+    );
+    assert_eq!(result.initial_states_nonempty, Some(true));
+    assert_eq!(result.properties.len(), c.manifest.properties.len());
+    for row in &c.manifest.upload_presence {
+        assert_eq!(row.assumed, strict);
+    }
+    (f, c)
+}
+
+fn reach(f: &Fixture, c: &compiler::Compiled, target: &str) -> bool {
+    additional_property(f, c, &format!("EF ({target})"))
+}
+
+const SAVE: &str =
+    "      - uses: actions/upload-artifact@v4\n        with: {name: test, path: a.txt}";
+const WRITE: &str = "      - run: echo yes > a.txt";
+
+#[test]
+fn observing_is_inert_and_assumption_only_filters_transitions() {
+    let text = format!("      - run: make\n{SAVE}");
+    let (f, c) = fixture(&text, false, Some(true));
+    let (g, d) = fixture(&text, true, Some(true));
+    let empty = "pc_j0 = done & !object_0";
+    for (f, c) in [(&f, &c), (&g, &d)] {
+        assert!(reach(
+            f,
+            c,
+            "pc_j0 = done & object_0 & upload_j0_s1_attempted"
+        ));
+        assert!(reach(f, c, "upload_j0_s1_empty"));
+        assert!(reach(f, c, "upload_j0_s1_available"));
+    }
+    assert!(reach(&f, &c, empty));
+    assert!(!reach(&g, &d, empty));
+    let pure = d
+        .smv
+        .lines()
+        .filter(|s| !s.starts_with("TRANS actor = 1 -> !upload_"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert_eq!(pure, c.smv.trim_end());
+}
+
+#[test]
+fn no_producer_or_removed_file_is_not_evidence_of_safety() {
+    for (text, s) in [
+        (SAVE.to_string(), 0),
+        (format!("{WRITE}\n      - run: rm a.txt\n{SAVE}"), 2),
+    ] {
+        let (f, c) = fixture(&text, true, Some(true));
+        assert!(reach(&f, &c, &format!("upload_j0_s{s}_empty")));
+        assert!(!reach(
+            &f,
+            &c,
+            &format!("upload_j0_s{s}_attempted | object_0")
+        ));
+        assert!(!reach(&f, &c, "pc_j0 = done"));
+    }
+}
+
+#[test]
+fn skipped_upload_does_not_require_a_file() {
+    let text = SAVE.replace("        with:", "        if: false\n        with:");
+    let (f, c) = fixture(&text, true, Some(true));
+    assert!(reach(
+        &f,
+        &c,
+        "pc_j0 = done & !object_0 & !upload_j0_s0_attempted"
+    ));
+    assert!(!reach(
+        &f,
+        &c,
+        "upload_j0_s0_empty | upload_j0_s0_available"
+    ));
+}
+
+#[test]
+fn existing_file_does_not_force_upload_success_or_remove_collision() {
+    let (f, c) = fixture(&format!("{WRITE}\n{SAVE}"), true, None);
+    assert!(reach(
+        &f,
+        &c,
+        &format!(
+            "upload_j0_s1_attempted & !object_0 & outcome_j0_s1 = {}",
+            atom("failure")
+        )
+    ));
+    assert!(reach(&f, &c, "object_0 & pc_j0 = done"));
+    let (g, d) = fixture(&format!("{WRITE}\n{SAVE}\n{SAVE}"), true, Some(true));
+    assert!(reach(
+        &g,
+        &d,
+        "pc_j0 = failed & object_0 & !object_1 & upload_j0_s2_attempted"
+    ));
+    assert!(!reach(&g, &d, "object_1"));
+}
+
+#[test]
+fn nonempty_directory_does_not_imply_a_given_member() {
+    let save = SAVE.replace("path: a.txt", "path: dist/");
+    let text = format!(
+        "      - run: make\n{save}\n      - uses: actions/download-artifact@v4\n        with: {{name: test, path: out}}\n      - run: cat out/a.txt"
+    );
+    let (f, c) = fixture(&text, true, Some(true));
+    let r = c
+        .manifest
+        .member_receipts
+        .iter()
+        .find(|r| r.key.relative_path == "a.txt")
+        .unwrap();
+    for sign in ["", "!"] {
+        assert!(reach(
+            &f,
+            &c,
+            &format!("pc_j0 = s3 & object_0 & {sign}{}", r.received)
+        ));
+    }
+}
+
+#[test]
+fn hidden_and_excluded_are_not_assumed_present() {
+    for (file, path) in [
+        (".hidden", "'.hidden'"),
+        ("a.txt", "|\n            a.txt\n            !a.txt"),
+    ] {
+        let text = format!(
+            "      - run: echo ok > {file}\n      - uses: actions/upload-artifact@v4\n        with:\n          name: test\n          path: {path}"
+        );
+        let (f, c) = fixture(&text, true, Some(true));
+        assert!(reach(&f, &c, "upload_j0_s1_empty"));
+        assert!(!reach(&f, &c, "upload_j0_s1_attempted | object_0"));
+    }
+}
+
+#[test]
+fn independent_job_can_advance_when_upload_cannot() {
+    let text =
+        format!("{SAVE}\n  peer:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done");
+    let (f, c) = fixture(&text, true, Some(true));
+    let idx = c
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|j| j.id == "peer")
+        .unwrap();
+    let row = &c.manifest.upload_presence[0];
+    assert_ne!(row.job, idx);
+    assert!(reach(&f, &c, &format!("pc_j{idx} = done & {}", row.empty)));
+}
+
+#[test]
+fn cache_only_is_byte_identical() {
+    let step = "      - uses: actions/cache/save@v4\n        with: {key: result, path: dist}";
+    let (f, c) = fixture(step, true, Some(true));
+    let d = compiler::compile(
+        parser::parse_workflows(&[f.root.join("check.yml")]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            trace_member_receipts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(c.manifest.upload_presence.is_empty());
+    assert_eq!(c.smv, d.smv);
+    assert_eq!(
+        serde_json::to_value(&c.manifest).unwrap(),
+        serde_json::to_value(&d.manifest).unwrap()
+    );
+    assert!(reach(&f, &c, "pc_j0 = done & !object_0"));
+}
+
+#[test]
+fn multi_path_is_a_union_and_error_does_not_create_a_file() {
+    let paths = "      - uses: actions/upload-artifact@v4\n        with:\n          name: test\n          if-no-files-found: error\n          path: |\n            a.txt\n            b.txt";
+    let (f, c) = fixture(&format!("{WRITE}\n{paths}"), true, Some(true));
+    assert!(reach(&f, &c, "pc_j0 = done & object_0"));
+    let (g, d) = fixture(paths, true, Some(true));
+    assert!(reach(&g, &d, "upload_j0_s0_empty"));
+    assert!(!reach(&g, &d, "upload_j0_s0_attempted | object_0"));
+}
+
+#[test]
+fn unresolved_selector_is_not_a_missing_file() {
+    let steps = r#"      - id: emit
+        if: false
+        run: echo "label=proof" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.emit.outputs.label }}
+          path: a.txt"#;
+    let (f, c) = fixture(steps, true, Some(true));
+    assert!(reach(&f, &c, "upload_j0_s1_unresolved"));
+    assert!(!reach(
+        &f,
+        &c,
+        "upload_j0_s1_empty | upload_j0_s1_available"
+    ));
+    assert!(reach(&f, &c, "upload_j0_s1_attempted & pc_j0 = failed"));
+}

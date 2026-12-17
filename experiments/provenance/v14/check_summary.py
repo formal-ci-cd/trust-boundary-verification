@@ -128,6 +128,81 @@ def run():
             continue
         exp = sum(x["match"] for x in read(10, "results")[j].values())
         check(exp == v["same_answers"], "permissions")
+    debug_release = read(14, "release-check")
+    check(
+        all(
+            debug_release[k] == design["pairs"]
+            for k in ("one", "two", "product", "items", "bdd", "sat")
+        ),
+        "build differences",
+    )
+    alternatives = read(14, "bdd-comparison")
+    check(alternatives["at_least_one_answer"] == {"present": 5, "absent": 5}, "selected cases")
+    for i, mode in enumerate(alternatives["order"]):
+        m = alternatives["metrics"][mode]
+        count = sum(
+            n for key, n in alternatives["patterns"].items() if key.rsplit("-", 1)[-1][i] == "1"
+        )
+        check(count == m["reasons"]["ok"] and sum(m["reasons"].values()) == 10, "paired BDD")
+    tests = read(14, "paired-bdd")
+    sat = read(14, "paired-sat")
+    check(sat["order"] == ["default", "backward-sift", "sat"], "method order")
+    both = tests["both"]
+    check(
+        both["n"]
+        == sum(v["n"] for g in current["groups"].values() for k, v in g.items() if k != "save")
+        - 10,
+        "remaining population",
+    )
+    first = Counter()
+    pair = Counter()
+    for key, total in sat["patterns"].items():
+        check(len(key) == 3 and set(key) <= {"0", "1"}, "method flags")
+        first["-".join("present" if c == "1" else "unknown" for c in key[:2])] += total
+        pair[key[1:]] += total
+    check(
+        first == both["table"]
+        and first == Counter(tests["dev"]["table"]) + Counter(tests["confirm"]["table"]),
+        "table alignment",
+    )
+    check(
+        pair["01"] + pair["11"] == sat["reasons"]["answer"] and sum(pair.values()) == both["n"],
+        "SAT totals",
+    )
+    for k in ("default", "backward-sift"):
+        print("210秒", k, both[k]["reasons"]["answered"], "/", both["n"])
+    print("210秒 SAT", sat["reasons"]["answer"], "/", both["n"])
+    order_check = read(14, "order-check")
+    divided = []
+    for filename in ("shared-budget", "reverse"):
+        evidence = read(14, filename)
+        check(
+            evidence["seconds_each"] == 105 and evidence["order"] == sat["order"][1:],
+            "split settings",
+        )
+        x, y = Counter(), Counter()
+        for item, count in evidence["comparison"].items():
+            before, after = item.split(" -> ")
+            x[before] += count
+            y[after] += count
+        check(
+            x == pair
+            and y == evidence["patterns"]
+            and sum(evidence["exits"].values()) == 2 * both["n"],
+            "split pairing",
+        )
+        divided.append(y)
+    counts = order_check["transitions"]
+    check(
+        divided[0] == divided[1] and counts == {k + " -> " + k: v for k, v in divided[0].items()},
+        "repeated verdicts",
+    )
+    check(
+        order_check["union_changed"] == 0
+        and both["n"] - divided[0]["00"] == order_check["both_runs_answered"],
+        "answer count",
+    )
+    print("105秒ずつの両測定", order_check["both_runs_answered"], "/", both["n"])
     print("照合完了")
 
 

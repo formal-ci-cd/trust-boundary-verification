@@ -1,0 +1,33 @@
+{
+  "answered_ms": {
+    "max": 136574,
+    "median": 1196.5,
+    "min": 53,
+    "n": 62,
+    "p95": 52241
+  },
+  "exit": {
+    "0": 72,
+    "124": 16
+  },
+  "logs": "39c56383ea8885706a49d68d3778ac6aa655adcec05f02956cd718b889383c6d",
+  "order": [
+    "default",
+    "backward-sift",
+    "sat"
+  ],
+  "patterns": {
+    "000": 13,
+    "001": 12,
+    "010": 12,
+    "011": 15,
+    "110": 1,
+    "111": 35
+  },
+  "pin": "f811cb70c5866167898ec4592e3675e7b3d0cf627beec64aaf436b6393185c9b",
+  "reasons": {
+    "answer": 62,
+    "bound": 10,
+    "timeout": 16
+  }
+}

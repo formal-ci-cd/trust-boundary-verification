@@ -1,0 +1,147 @@
+{
+  "at_least_one_answer": {
+    "absent": 5,
+    "present": 5
+  },
+  "either_sift_direction": {
+    "absent": 5,
+    "present": 5
+  },
+  "metrics": {
+    "backward": {
+      "completed_ms": {
+        "max": 6984986,
+        "median": 143,
+        "min": 82,
+        "n": 7,
+        "p95": 6984986
+      },
+      "exit": {
+        "0": 7,
+        "124": 3
+      },
+      "max_hwm_kib": 2994764,
+      "memory_diagnostics": 0,
+      "reasons": {
+        "ok": 7,
+        "timeout": 3
+      },
+      "within_seconds": {
+        "3600": 6,
+        "60": 6,
+        "600": 6,
+        "8100": 7
+      }
+    },
+    "backward-sift": {
+      "completed_ms": {
+        "max": 125172,
+        "median": 5974,
+        "min": 139,
+        "n": 9,
+        "p95": 125172
+      },
+      "exit": {
+        "0": 9,
+        "124": 1
+      },
+      "max_hwm_kib": 690276,
+      "memory_diagnostics": 0,
+      "reasons": {
+        "ok": 9,
+        "timeout": 1
+      },
+      "within_seconds": {
+        "3600": 9,
+        "60": 7,
+        "600": 9,
+        "8100": 9
+      }
+    },
+    "bdd": {
+      "completed_ms": {
+        "max": 355837,
+        "median": 165,
+        "min": 78,
+        "n": 5,
+        "p95": 355837
+      },
+      "exit": {
+        "0": 5,
+        "1": 4,
+        "124": 1
+      },
+      "max_hwm_kib": 8356952,
+      "memory_diagnostics": 5,
+      "reasons": {
+        "memory": 4,
+        "ok": 5,
+        "timeout": 1
+      },
+      "within_seconds": {
+        "3600": 5,
+        "60": 4,
+        "600": 5,
+        "8100": 5
+      }
+    },
+    "sift": {
+      "completed_ms": {
+        "max": 8101243,
+        "median": 20553,
+        "min": 136,
+        "n": 9,
+        "p95": 8101243
+      },
+      "exit": {
+        "0": 9,
+        "124": 1
+      },
+      "max_hwm_kib": 577448,
+      "memory_diagnostics": 0,
+      "reasons": {
+        "ok": 9,
+        "timeout": 1
+      },
+      "within_seconds": {
+        "3600": 8,
+        "60": 5,
+        "600": 7,
+        "8100": 8
+      }
+    }
+  },
+  "order": [
+    "bdd",
+    "sift",
+    "backward",
+    "backward-sift"
+  ],
+  "patterns": {
+    "absent-0011": 1,
+    "absent-0101": 1,
+    "absent-1111": 3,
+    "present-0100": 1,
+    "present-0101": 1,
+    "present-0111": 1,
+    "present-1111": 2
+  },
+  "pins": {
+    "backward": {
+      "archive": "01f30a57c260b848923b929b7048dea60eeac5587fb94ad8187dd13a52330d49",
+      "inputs": "b01dbef31e22a94d94421ad1b499c06b8f8b893bcd5e8419244729df24865fb1"
+    },
+    "backward-sift": {
+      "archive": "fc8ad917ed3516f177afe4253bec405a5f363a9425a4694ff88d9532de24cad4",
+      "inputs": "88a179d140cb01bd5062b2343c37e2cd4d07e0ec35c761c2a3135be4910156aa"
+    },
+    "bdd": {
+      "archive": "834c7408c6c3cf6f5b19d205558e1d95d13a880f8cd284a6935487fc1037348c",
+      "inputs": "eba968a99a28f9846798cda4bb2778f53ff732db6d7fdc8dfcb8761a953ba4b5"
+    },
+    "sift": {
+      "archive": "94976dbb65e9ae68458c9a9cd5eae40f8eb1db71ff601ccdbdde755230cc7bd7",
+      "inputs": "21370beaae0618a04790aa2e70052a99424151b8f69832fba5055c38c86c3f4c"
+    }
+  }
+}

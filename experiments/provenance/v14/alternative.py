@@ -30,7 +30,10 @@ SIFT = REQUEST.replace(b"go\n", b"go\ndynamic_var_ordering -e sift\ndynamic_var_
 
 def verdict(raw, rc):
     text = raw.decode(errors="replace").replace("NuSMV > ", "")
-    if REQUEST == SIFT and 'Dynamic variable ordering is enabled with method: "sift".' not in text:
+    if (
+        b"dynamic_var_ordering" in REQUEST
+        and 'Dynamic variable ordering is enabled with method: "sift".' not in text
+    ):
         return "unknown"
     if rc or re.search(
         "error|aborting|memory exhausted|out of memory|lack of memory|malloc failed|undefined|not well typed|unknown command|cannot assign",
@@ -149,7 +152,11 @@ def run(source, d, mode):
         check(sha(f) == sha(model), "wrong model")
         paths.append(model)
         info.append(dict(**z, model=sha(f)))
-    ids = [2, 4, 5, 9, 3, 0, 1, 6, 7, 8] if REQUEST == SIFT else list(range(len(rows)))
+    ids = (
+        [2, 4, 5, 9, 3, 0, 1, 6, 7, 8]
+        if b"dynamic_var_ordering" in REQUEST or b"backward" in REQUEST
+        else list(range(len(rows)))
+    )
     order = "".join(str(i) + "\n" for i in ids)
     if mode == "prepare":
         (d / "order").write_text(order)
@@ -183,8 +190,12 @@ def run(source, d, mode):
 
 
 if __name__ == "__main__":
-    if sys.argv[-1] == "sift":
+    if sys.argv[-1] in ("sift", "backward-sift"):
         REQUEST = SIFT
+    if sys.argv[-1] in ("backward", "backward-sift"):
+        REQUEST = REQUEST.replace(
+            b'check_invar -p "!v3_received"', b'check_invar -s backward -p "!v3_received"'
+        )
     if sys.argv[1] == "control":
         control(Path(sys.argv[2]))
     else:

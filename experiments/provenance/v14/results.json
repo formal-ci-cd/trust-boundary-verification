@@ -1,0 +1,158 @@
+{
+  "complete_inputs": true,
+  "groups": {
+    "confirm": {
+      "member": {
+        "changes": {
+          "present -> present": 1
+        },
+        "direct": {
+          "present": 1
+        },
+        "direct_consistency": {
+          "proved": 1
+        },
+        "direct_exits": {
+          "0": 1
+        },
+        "instant": {
+          "proved": 1
+        },
+        "n": 1,
+        "overall": {
+          "present": 1
+        }
+      },
+      "object": {
+        "changes": {
+          "absent -> absent": 1,
+          "present -> present": 32,
+          "unknown -> absent": 1,
+          "unknown -> present": 12
+        },
+        "direct": {
+          "absent": 1,
+          "present": 32,
+          "unknown": 13
+        },
+        "direct_consistency": {
+          "proved": 46
+        },
+        "direct_exits": {
+          "0": 45,
+          "124": 1
+        },
+        "instant": {
+          "proved": 46
+        },
+        "n": 46,
+        "overall": {
+          "absent": 2,
+          "present": 44
+        }
+      },
+      "save": {
+        "changes": {
+          "present -> present": 127,
+          "unknown -> present": 8
+        },
+        "direct": {
+          "present": 127,
+          "unknown": 8
+        },
+        "direct_consistency": {
+          "proved": 135
+        },
+        "direct_exits": {
+          "0": 135
+        },
+        "instant": {},
+        "n": 135,
+        "overall": {
+          "present": 135
+        }
+      }
+    },
+    "dev": {
+      "member": {
+        "changes": {
+          "present -> present": 4,
+          "unknown -> absent": 1
+        },
+        "direct": {
+          "present": 4,
+          "unknown": 1
+        },
+        "direct_consistency": {
+          "proved": 5
+        },
+        "direct_exits": {
+          "0": 5
+        },
+        "instant": {
+          "proved": 5
+        },
+        "n": 5,
+        "overall": {
+          "absent": 1,
+          "present": 4
+        }
+      },
+      "object": {
+        "changes": {
+          "absent -> absent": 1,
+          "present -> present": 33,
+          "unknown -> absent": 1,
+          "unknown -> present": 11
+        },
+        "direct": {
+          "absent": 1,
+          "present": 33,
+          "unknown": 12
+        },
+        "direct_consistency": {
+          "proved": 45,
+          "unknown": 1
+        },
+        "direct_exits": {
+          "0": 40,
+          "124": 5,
+          "137": 1
+        },
+        "instant": {
+          "proved": 46
+        },
+        "n": 46,
+        "overall": {
+          "absent": 2,
+          "present": 44
+        }
+      },
+      "save": {
+        "changes": {
+          "present -> present": 105,
+          "unknown -> present": 6
+        },
+        "direct": {
+          "present": 105,
+          "unknown": 6
+        },
+        "direct_consistency": {
+          "proved": 111
+        },
+        "direct_exits": {
+          "0": 111
+        },
+        "instant": {},
+        "n": 111,
+        "overall": {
+          "present": 111
+        }
+      }
+    }
+  },
+  "loaded": {
+    "confirm": 466,
+    "dev": 468
+  }
+}

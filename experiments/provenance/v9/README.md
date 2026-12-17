@@ -44,3 +44,5 @@ done
 python3 "$P/combine.py" restricted "$V" "$D" "$D/restricted.json"
 python3 "$P/combine.py" combined "$V" "$D" "$D/combined.json"
 ```
+
+[第6回の直接検査と組み合わせた結果](combined.json)では，開発用と確認用の保存候補245件全てで成立例を確認した．受信候補92件は86件で成立，2件で不達，4件が未決となり，[第12回](../v12/README.md)で残り4件を再検査した．ここまでは第6回の模型である．第7回の追加対応後は保存の分母が1件増える．

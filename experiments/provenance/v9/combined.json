@@ -1,0 +1,335 @@
+{
+  "confirm": {
+    "object": {
+      "added_models": 1,
+      "additional": {
+        "present": 4,
+        "unconfirmed": 7
+      },
+      "cross": {
+        "absent only": 1,
+        "present + replay": 32,
+        "unknown + replay": 11,
+        "unknown only": 2
+      },
+      "depth": {
+        "max": 221,
+        "median": 18.5,
+        "min": 8,
+        "n": 46,
+        "p95": 221
+      },
+      "direct": {
+        "archive": "6eea16d226f1c12f403c56c7f46449272b3368250263dac96374c469d39e32a4",
+        "bits": null,
+        "depth": {
+          "max": 30,
+          "median": 14.5,
+          "min": 8,
+          "n": 32,
+          "p95": 30
+        },
+        "elapsed_ms": {
+          "max": 33300286,
+          "median": 60948.0,
+          "min": 613,
+          "n": 46,
+          "p95": 6448839
+        },
+        "existence": {
+          "absent": 1,
+          "present": 32,
+          "unknown": 13
+        },
+        "exits": {
+          "0": 45,
+          "124": 1
+        },
+        "first": {
+          "A.needs": 17,
+          "C.needs": 3,
+          "C.unordered": 12
+        },
+        "invariant": {
+          "proved": 46
+        },
+        "n": 46,
+        "pin": "eb716c462f3e38358bbd26a2350ec734ccbb2250f7ee064e3428fcce865a9f28",
+        "sampled_hwm_kib": {
+          "max": 8820700,
+          "median": 234172.0,
+          "min": 22636,
+          "n": 46,
+          "p95": 4305472
+        },
+        "state": null
+      },
+      "first": {
+        "present": 42,
+        "unconfirmed": 4
+      },
+      "from_first": 42,
+      "measurements": {
+        "input_values": 316276,
+        "prefix": 46,
+        "state_values": 1250502,
+        "transitions": 1970
+      },
+      "merged": {
+        "absent": 1,
+        "present": 43,
+        "unknown": 2
+      },
+      "n": 46,
+      "open": 3,
+      "replays": {
+        "replayed": 46
+      },
+      "witnesses": 43
+    },
+    "save": {
+      "added_models": 2,
+      "additional": {
+        "present": 2,
+        "unconfirmed": 5
+      },
+      "cross": {
+        "present + replay": 119,
+        "present only": 7,
+        "unknown + replay": 8
+      },
+      "depth": {
+        "max": 53,
+        "median": 9,
+        "min": 4,
+        "n": 127,
+        "p95": 19
+      },
+      "direct": {
+        "archive": "8f7de312eb86248d86523539a8dc2dd32aa98e45fd59d07a2214af0be65257d3",
+        "bits": null,
+        "depth": {
+          "max": 16,
+          "median": 8.0,
+          "min": 4,
+          "n": 126,
+          "p95": 14
+        },
+        "elapsed_ms": {
+          "max": 8823405,
+          "median": 1119.5,
+          "min": 55,
+          "n": 134,
+          "p95": 23847
+        },
+        "existence": {
+          "present": 126,
+          "unknown": 8
+        },
+        "exits": {
+          "0": 134
+        },
+        "invariant": {
+          "proved": 134
+        },
+        "n": 134,
+        "pin": "98ac3c9c64216836b5822ae3b7b1f96f0658dc2273377ceec1e4ab6808b8e79b",
+        "sampled_hwm_kib": {
+          "max": 4083264,
+          "median": 32390.0,
+          "min": 9640,
+          "n": 134,
+          "p95": 402428
+        },
+        "state": null
+      },
+      "first": {
+        "present": 125,
+        "unconfirmed": 9
+      },
+      "from_first": 125,
+      "measurements": {
+        "input_values": 107497,
+        "prefix": 127,
+        "state_values": 386462,
+        "transitions": 1248
+      },
+      "merged": {
+        "present": 134
+      },
+      "n": 134,
+      "open": 7,
+      "replays": {
+        "replayed": 127
+      },
+      "witnesses": 127
+    }
+  },
+  "dev": {
+    "object": {
+      "added_models": 0,
+      "additional": {
+        "unconfirmed": 8
+      },
+      "cross": {
+        "absent only": 1,
+        "present + replay": 33,
+        "unknown + replay": 10,
+        "unknown only": 2
+      },
+      "depth": {
+        "max": 139,
+        "median": 17,
+        "min": 8,
+        "n": 43,
+        "p95": 110
+      },
+      "direct": {
+        "archive": "d39550b2ffc1e6271a47d96d91b809dfbcb8e38164dd519b9cd497428ea939ee",
+        "bits": null,
+        "depth": {
+          "max": 32,
+          "median": 14,
+          "min": 8,
+          "n": 33,
+          "p95": 31
+        },
+        "elapsed_ms": {
+          "max": 33301088,
+          "median": 19154.5,
+          "min": 312,
+          "n": 46,
+          "p95": 33300200
+        },
+        "existence": {
+          "absent": 1,
+          "present": 33,
+          "unknown": 12
+        },
+        "exits": {
+          "0": 40,
+          "124": 5,
+          "137": 1
+        },
+        "first": {
+          "A.needs": 17,
+          "C.needs": 1,
+          "C.unordered": 15
+        },
+        "invariant": {
+          "proved": 45,
+          "unknown": 1
+        },
+        "n": 46,
+        "pin": "6a749353e740dec0bcd3dd0498e6d00d97d5294f97993289793acceee1e019c4",
+        "sampled_hwm_kib": {
+          "max": 45034744,
+          "median": 178732.0,
+          "min": 24512,
+          "n": 46,
+          "p95": 12530720
+        },
+        "state": null
+      },
+      "first": {
+        "present": 43,
+        "unconfirmed": 3
+      },
+      "from_first": 43,
+      "measurements": {
+        "input_values": 112790,
+        "prefix": 43,
+        "state_values": 1157659,
+        "transitions": 1235
+      },
+      "merged": {
+        "absent": 1,
+        "present": 43,
+        "unknown": 2
+      },
+      "n": 46,
+      "open": 3,
+      "replays": {
+        "replayed": 43
+      },
+      "witnesses": 43
+    },
+    "save": {
+      "added_models": 4,
+      "additional": {
+        "present": 4,
+        "unconfirmed": 11
+      },
+      "cross": {
+        "present + replay": 100,
+        "present only": 5,
+        "unknown + replay": 6
+      },
+      "depth": {
+        "max": 40,
+        "median": 9.0,
+        "min": 4,
+        "n": 106,
+        "p95": 20
+      },
+      "direct": {
+        "archive": "21bfbc3ed91819a3940f8c40b865d5a8716526aec944d51d36c13ad27997b62e",
+        "bits": null,
+        "depth": {
+          "max": 16,
+          "median": 9,
+          "min": 4,
+          "n": 105,
+          "p95": 14
+        },
+        "elapsed_ms": {
+          "max": 4123320,
+          "median": 1985,
+          "min": 87,
+          "n": 111,
+          "p95": 109925
+        },
+        "existence": {
+          "present": 105,
+          "unknown": 6
+        },
+        "exits": {
+          "0": 111
+        },
+        "invariant": {
+          "proved": 111
+        },
+        "n": 111,
+        "pin": "a53fa1d1ee003ba5ab43572130ea31fc9b2e2c4026504c655211838468682e43",
+        "sampled_hwm_kib": {
+          "max": 27742488,
+          "median": 41208,
+          "min": 5784,
+          "n": 111,
+          "p95": 671272
+        },
+        "state": null
+      },
+      "first": {
+        "present": 102,
+        "unconfirmed": 9
+      },
+      "from_first": 102,
+      "measurements": {
+        "input_values": 67114,
+        "prefix": 106,
+        "state_values": 425714,
+        "transitions": 1108
+      },
+      "merged": {
+        "present": 111
+      },
+      "n": 111,
+      "open": 5,
+      "replays": {
+        "replayed": 106
+      },
+      "witnesses": 106
+    }
+  }
+}

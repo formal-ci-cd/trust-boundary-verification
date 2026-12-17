@@ -1,11 +1,32 @@
 //! 未知の処理が復元由来の状態を読む可能性と，明示的な読取りを分ける．
-//! 既存の選択入力を観測し，追加の選択や作業領域の変更は行わない．
+//! 通常はjobの選択入力を使い，個別選択時は各追跡パスの入力との積を使う．
 use super::{Compiler, and, not, or};
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) fn mask(file: &str) -> String {
+    format!("select_read_{file}")
+}
+
+pub(super) struct Selection {
+    pub shared: String,
+    pub untrusted: String,
+}
+impl Selection {
+    pub(super) fn from_files(files: &[String]) -> Self {
+        let present = |f: &String| and([f.clone(), format!("{f}_shared"), mask(f)]);
+        Self {
+            shared: or(files.iter().map(present)),
+            untrusted: or(files
+                .iter()
+                .map(|f| and([present(f), format!("{f}_untrusted")]))),
+        }
+    }
+}
 
 pub(super) struct Pending {
     pub site: usize,
+    pub masks: Option<Selection>,
     pub execute: String,
     pub shared: String,
     pub untrusted: String,
@@ -30,6 +51,9 @@ pub struct OpaqueRead {
 pub struct OpaqueReadStudy {
     pub disabled: bool,
     pub sites: Vec<OpaqueRead>,
+    /// 追跡対象の状態変数 → そのパスの読取り選択入力．jobの許可との積で使用する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path_choices: Option<BTreeMap<String, String>>,
 }
 
 impl Compiler {
@@ -48,35 +72,43 @@ impl Compiler {
             if disabled && jobs.insert(j) {
                 self.ts.constraints.push(format!("!{choice}"));
             }
-            let mut history = |name: &str, source: &str, selected: bool| {
-                let flag = format!("opaque_{name}_{}", pending.site);
-                self.ts.boolean(&flag, false, &site.source);
-                self.ts.latch(
-                    &flag,
-                    and([
-                        pending.execute.clone(),
-                        source.to_owned(),
-                        if selected {
-                            choice.clone()
-                        } else {
-                            not(&choice)
-                        },
-                    ]),
-                );
-                self.ts
-                    .properties
-                    .insert(format!("no_{flag}"), format!("AG !{flag}"));
-                flag
-            };
+            let mut history =
+                |name: &str, source: &str, selected: bool, path_guard: Option<&String>| {
+                    let decision = match path_guard {
+                        Some(filter) => and([choice.clone(), filter.clone()]),
+                        None => choice.clone(),
+                    };
+                    let flag = format!("opaque_{name}_{}", pending.site);
+                    self.ts.boolean(&flag, false, &site.source);
+                    self.ts.latch(
+                        &flag,
+                        and([
+                            pending.execute.clone(),
+                            source.to_owned(),
+                            if selected { decision } else { not(&decision) },
+                        ]),
+                    );
+                    self.ts
+                        .properties
+                        .insert(format!("no_{flag}"), format!("AG !{flag}"));
+                    flag
+                };
+            let shared = pending.masks.as_ref().map(|m| &m.shared);
+            let untrusted = pending.masks.as_ref().map(|m| &m.untrusted);
             sites.push(OpaqueRead {
                 job: j,
                 step: site.step,
                 source: site.source.clone(),
                 choice: choice.clone(),
-                shared_read: history("shared_read", &pending.shared, true),
-                shared_not_read: history("shared_not_read", &pending.shared, false),
+                shared_read: history("shared_read", &pending.shared, true, shared),
+                shared_not_read: history("shared_not_read", &pending.shared, false, shared),
                 untrusted_read: site.symbol.clone(),
-                untrusted_not_read: history("untrusted_not_read", &pending.untrusted, false),
+                untrusted_not_read: history(
+                    "untrusted_not_read",
+                    &pending.untrusted,
+                    false,
+                    untrusted,
+                ),
                 privileged_untrusted_read: site.privileged_symbol.clone(),
             });
         }
@@ -99,6 +131,22 @@ impl Compiler {
             self.input.diagnostic("opaque-reads-disabled","model",
                 "感度対照として全jobの未知処理の may_read を禁止．この制限下の不達を一般の安全性と解釈しない");
         }
-        Some(OpaqueReadStudy { disabled, sites })
+        let path_choices = self.restrictions.per_path_opaque_reads.then(|| {
+            self.files
+                .values()
+                .filter_map(|file| {
+                    let name = mask(file);
+                    self.ts
+                        .variables
+                        .contains_key(&name)
+                        .then(|| (file.clone(), name))
+                })
+                .collect()
+        });
+        Some(OpaqueReadStudy {
+            disabled,
+            sites,
+            path_choices,
+        })
     }
 }

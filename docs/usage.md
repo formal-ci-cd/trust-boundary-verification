@@ -176,3 +176,5 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 3. 未知処理には読取りを選ぶ経路と選ばない経路がある．`--no-opaque-reads` を追加すると読取りを禁止する対照になる．禁止条件の不達を通常の検査へ流用しない．
 
 パスを加えた場合は未知処理の書込み先も増え得る．もとの遷移に対する観測だけの追加とは区別する．[第18回の設計と検査](../experiments/provenance/v18/README.md)
+
+`--per-path-opaque-reads`（scenario の `per_path_opaque_reads`）は，未知処理が追跡パスの任意の部分集合を選べる方式．`--trace-received-reads` を含む．`--track-received-paths` は独立に指定する．対応表の `opaque_reads.path_choices` はファイル変数から入力変数への対応．読取りには job の `may_read_j` と当該パスの選択の両方を必要とする．領域も1つの追跡対象なので，領域だけを選んでも具体メンバー全体を読んだことにはならない．

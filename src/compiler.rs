@@ -617,6 +617,7 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    restrictions.trace_received_reads |= restrictions.per_path_opaque_reads;
     if !restrictions.track_received_paths {
         return compile_pass(input, restrictions, job_limit, export, &[]);
     }
@@ -3731,6 +3732,11 @@ impl Compiler {
                     let n = self.file(j, path);
                     let selected = format!("candidate_read_j{j}_s{s}_{}", self.use_sites.len());
                     self.ts.input(&selected, "boolean");
+                    let selected = if self.restrictions.per_path_opaque_reads {
+                        and([selected, opaque::mask(&n)])
+                    } else {
+                        selected
+                    };
                     let guard = and([
                         execute.into(),
                         format!("may_read_j{j}"),
@@ -3838,7 +3844,14 @@ impl Compiler {
                 let source = or(files
                     .iter()
                     .map(|n| and([n.clone(), format!("{n}_untrusted"), format!("{n}_shared")])));
-                let possible = and([execute.into(), may_read, source.clone()]);
+                let masks = self.restrictions.per_path_opaque_reads.then(|| {
+                    for file in &files {
+                        self.ts.input(&opaque::mask(file), "boolean");
+                    }
+                    opaque::Selection::from_files(&files)
+                });
+                let selected = masks.as_ref().map_or(&source, |m| &m.untrusted);
+                let possible = and([execute.into(), may_read, selected.clone()]);
                 let site =
                     self.observe_use_site(j, "opaque-may-read", None, possible.clone(), None);
                 if self.restrictions.trace_opaque_reads {
@@ -3849,6 +3862,7 @@ impl Compiler {
                             .iter()
                             .map(|n| and([n.clone(), format!("{n}_shared")]))),
                         untrusted: source,
+                        masks,
                     });
                 }
                 self.ts.latch(

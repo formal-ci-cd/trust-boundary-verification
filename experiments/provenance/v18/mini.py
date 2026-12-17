@@ -195,11 +195,14 @@ def one(args, key, case):
         "--output",
         (work / "model.smv").resolve(),
     ]
+    if args.per_path:
+        cmd.append("--per-path-opaque-reads")
     with (work / "compile.log").open("xb") as log:
         subprocess.run(cmd, cwd=src, stdout=log, stderr=subprocess.STDOUT, check=True)
     m = json.loads((work / "model.smv.map.json").read_bytes())
     [receipt] = m["member_receipts"]
     study = m["received_reads"]
+    require(("path_choices" in m["opaque_reads"]) == args.per_path, key)
     require(
         study["expanded"]
         and not study["missing"]
@@ -272,6 +275,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("--pin")
+    p.add_argument("--per-path", action="store_true")
     p.add_argument("--binary", type=Path)
     p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=int, default=4)

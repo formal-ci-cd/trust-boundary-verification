@@ -14,15 +14,18 @@ fn options(untrusted: bool, disabled: bool) -> Restrictions {
     }))
     .unwrap()
 }
+fn consumer(steps: &str, permission: &str) -> String {
+    format!(
+        "on: push\njobs:\n  reader:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: {permission}\n    steps:\n      - uses: actions/cache/restore@v4\n        with: {{key: k, path: store, version: v1}}\n{steps}\n"
+    )
+}
 fn build(
     f: &Fixture,
     steps: &str,
     permission: &str,
     opts: Restrictions,
 ) -> (compiler::Compiled, verification::CheckResult) {
-    let text = format!(
-        "on: push\njobs:\n  reader:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: {permission}\n    steps:\n      - uses: actions/cache/restore@v4\n        with: {{key: k, path: store, version: v1}}\n{steps}\n"
-    );
+    let text = consumer(steps, permission);
     let (c, r) = f.check(&[f.put("reader.yml", &text)], opts);
     assert_eq!(r.initial_states_nonempty, Some(true));
     assert_eq!(r.properties.len(), c.manifest.properties.len());
@@ -330,22 +333,7 @@ fn region_is_insufficient_after_replacement_even_if_bytes_match() {
 #[test]
 fn trusted_member_is_not_combined_with_unrelated_untrusted_input() {
     let f = Fixture::new();
-    let mut value = serde_json::to_value(tracked(true, false)).unwrap();
-    let mut other = value["cache_inventory"][0].clone();
-    other["untrusted"] = true.into();
-    other["id"] = "other".into();
-    other["created_order"] = 2.into();
-    other["path"] = "/workspace/other".into();
-    other["key"] = "other".into();
-    value["cache_inventory"].as_array_mut().unwrap().push(other);
-    let (c, r) = build(
-        &f,
-        &format!(
-            "      - uses: actions/cache/restore@v4\n        with: {{key: other, path: other, version: v1}}\n{UNKNOWN}"
-        ),
-        "write",
-        serde_json::from_value(value).unwrap(),
-    );
+    let (c, r) = f.check(&[two_input_yaml(&f)], two_input_opts(false, false));
     assert!(possible(&r, "privileged_opaque_may_read"));
     assert!(possible(&r, "received_opaque_member_read"));
     assert!(!possible(
@@ -397,5 +385,128 @@ fn materialization_never_creates_a_receipt_for_skipped_restore() {
         "received_opaque_shared_not_read",
     ] {
         assert!(!possible(&r, name), "{name}");
+    }
+}
+
+fn two_input_opts(by_path: bool, disabled: bool) -> Restrictions {
+    let mut opts = tracked(true, disabled);
+    opts.per_path_opaque_reads = by_path;
+    let mut value = serde_json::to_value(opts).unwrap();
+    let mut other = value["cache_inventory"][0].clone();
+    other["untrusted"] = true.into();
+    other["id"] = "other".into();
+    other["created_order"] = 2.into();
+    other["path"] = "/workspace/other".into();
+    other["key"] = "other".into();
+    value["cache_inventory"].as_array_mut().unwrap().push(other);
+    serde_json::from_value(value).unwrap()
+}
+fn two_input_yaml(f: &Fixture) -> PathBuf {
+    let steps = format!(
+        "      - uses: actions/cache/restore@v4\n        with: {{key: other, path: other, version: v1}}\n{UNKNOWN}"
+    );
+    f.put("reader.yml", &consumer(&steps, "write"))
+}
+
+fn two_inputs(f: &Fixture, by_path: bool, disabled: bool) -> compiler::Compiled {
+    let mut c = compiler::compile(
+        parser::parse_workflows(&[two_input_yaml(f)]).unwrap(),
+        two_input_opts(by_path, disabled),
+    )
+    .unwrap();
+    // 最終stepの読取り直前だけを調べる．そのstepの書込みは保持に固定する．
+    for name in c
+        .manifest
+        .variables
+        .keys()
+        .filter(|k| k.starts_with("write_file_j0_"))
+    {
+        c.smv += &format!("\nTRANS {name} = keep_file\n");
+    }
+    c
+}
+
+#[test]
+fn separate_selection_can_skip_the_member_and_read_another() {
+    for (by_path, disabled) in [(false, false), (true, false), (true, true)] {
+        let f = Fixture::new();
+        let c = two_inputs(&f, by_path, disabled);
+        let obs = c.manifest.opaque_reads.as_ref().unwrap();
+        assert_eq!(obs.path_choices.is_some(), by_path);
+        let s = &obs.sites[0];
+        for q in [
+            "EF (received_opaque_member_not_read & privileged_opaque_may_read)".into(),
+            format!(
+                "EF (received_opaque_member_read & {})",
+                s.untrusted_not_read
+            ),
+        ] {
+            assert_eq!(additional_property(&f, &c, &q), by_path && !disabled, "{q}");
+        }
+        assert!(!additional_property(
+            &f,
+            &c,
+            "EF (received_opaque_member_read & received_opaque_member_not_read)"
+        ));
+    }
+}
+
+#[test]
+fn selected_abstract_paths_use_their_own_trust_bit() {
+    for (a, b) in [(true, false), (false, true), (true, true), (false, false)] {
+        let f = Fixture::new();
+        let mut c = two_inputs(&f, true, false);
+        let s = c.manifest.opaque_reads.as_ref().unwrap();
+        let masks = s.path_choices.as_ref().unwrap();
+        assert_eq!(masks.len(), 4);
+        // 具体名のあるファイル2本だけを選択する．ディレクトリの読取りは選ばない．
+        for (file, mask) in masks {
+            let take = match c.manifest.variables[file].source.as_str() {
+                "/workspace/store/item.txt" => a,
+                "/workspace/other/item.txt" => b,
+                _ => false,
+            };
+            c.smv += &format!("\nTRANS {}{mask}\n", if take { "" } else { "!" });
+        }
+        c.smv += "TRANS may_read_j0\n";
+        let expected = [
+            ("received_opaque_member_read", a),
+            ("received_opaque_member_not_read", !a),
+            ("received_opaque_shared_read", a || b),
+            ("privileged_opaque_may_read", b),
+            ("received_opaque_member_privileged_untrusted_read", false),
+        ];
+        let terms = expected
+            .into_iter()
+            .map(|(s, v)| format!("{}{s}", if v { "" } else { "!" }))
+            .collect::<Vec<_>>()
+            .join(" & ");
+        assert!(additional_property(&f, &c, "EF (pc_j0 = done)"));
+        assert!(
+            additional_property(&f, &c, &format!("AG (pc_j0 = done -> ({terms}))")),
+            "{a} {b}"
+        );
+    }
+}
+
+#[test]
+fn path_choices_do_not_create_a_receipt_or_override_explicit_read() {
+    for disabled in [true, false] {
+        let f = Fixture::new();
+        let mut opts = tracked(false, disabled);
+        opts.per_path_opaque_reads = true;
+        let (_, r) = build(
+            &f,
+            &format!("{READ}\n      - run: echo other > store/item.txt\n{UNKNOWN}"),
+            "write",
+            opts,
+        );
+        assert!(possible(
+            &r,
+            "received_explicit_member_privileged_untrusted_read"
+        ));
+        assert_eq!(possible(&r, "received_opaque_shared_read"), !disabled);
+        assert!(!possible(&r, "received_opaque_member_read"));
+        assert!(!possible(&r, "received_opaque_member_not_read"));
     }
 }

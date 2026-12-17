@@ -96,6 +96,7 @@ impl Compiler {
             if let Some(l) = trace {
                 let mut matching = vec![];
                 let mut untrusted = vec![];
+                let mut selected = vec![];
                 for ((j, _), file) in &self.files {
                     if *j != site.job {
                         continue;
@@ -107,7 +108,13 @@ impl Compiler {
                         .ok_or("共有由来の追跡変数がありません")?;
                     let member = and([file.clone(), shared, tag.clone()]);
                     matching.push(member.clone());
-                    untrusted.push(and([member, format!("{file}_untrusted")]));
+                    let chosen = if pending.masks.is_some() {
+                        and([member, super::opaque::mask(file)])
+                    } else {
+                        member
+                    };
+                    selected.push(chosen.clone());
+                    untrusted.push(and([chosen, format!("{file}_untrusted")]));
                 }
                 let any = or(matching);
                 let select = format!("may_read_j{}", site.job);
@@ -118,8 +125,13 @@ impl Compiler {
                         .latch(&name, and([pending.execute.clone(), and(guards)]));
                     Some(name)
                 };
-                row.member_read = latch("read", vec![any.clone(), select.clone()]);
-                row.member_not_read = latch("declined", vec![any, not(&select)]);
+                let declined = if pending.masks.is_some() {
+                    not(&and([select.clone(), or(selected.clone())]))
+                } else {
+                    not(&select)
+                };
+                row.member_read = latch("read", vec![or(selected), select.clone()]);
+                row.member_not_read = latch("declined", vec![any, declined]);
                 row.member_privileged_untrusted_read = latch(
                     "privileged",
                     vec![or(untrusted), select, site.privilege_guard.clone()],

@@ -1,0 +1,101 @@
+{
+  "alerts": {
+    "broad": {
+      "rules": {},
+      "with_warning": 0
+    },
+    "default": {
+      "rules": {},
+      "with_warning": 0
+    },
+    "zizmor": {
+      "rules": {
+        "zizmor/unpinned-uses": 136
+      },
+      "with_warning": 48
+    }
+  },
+  "answers": {
+    "backward": {
+      "reach": 2478,
+      "unreachable": 3282
+    },
+    "sat": {
+      "reach": 2478,
+      "unreachable": 3282
+    }
+  },
+  "diffs": [],
+  "observations": {
+    "all-free": {
+      "both": 4,
+      "direct_done": 6,
+      "direct_not_opaque": 4,
+      "done": 88,
+      "initial": 96,
+      "l1": 18,
+      "l1_done": 16,
+      "neither": 12,
+      "opaque_done": 8,
+      "opaque_not_direct": 4,
+      "receipt": 80,
+      "received_done": 72,
+      "save": 88,
+      "seed": 96,
+      "source_chain": 36
+    },
+    "all-off": {
+      "direct_done": 4,
+      "direct_not_opaque": 4,
+      "done": 88,
+      "initial": 96,
+      "l1": 18,
+      "l1_done": 16,
+      "neither": 12,
+      "receipt": 80,
+      "received_done": 72,
+      "save": 88,
+      "seed": 96,
+      "source_chain": 36
+    },
+    "per-output-free": {
+      "both": 4,
+      "direct_done": 6,
+      "direct_not_opaque": 4,
+      "done": 88,
+      "initial": 96,
+      "l1": 18,
+      "l1_done": 16,
+      "neither": 12,
+      "opaque_done": 8,
+      "opaque_not_direct": 6,
+      "receipt": 80,
+      "received_done": 72,
+      "save": 88,
+      "seed": 96,
+      "source_chain": 36
+    },
+    "per-output-off": {
+      "direct_done": 4,
+      "direct_not_opaque": 4,
+      "done": 88,
+      "initial": 96,
+      "l1": 18,
+      "l1_done": 16,
+      "neither": 12,
+      "receipt": 80,
+      "received_done": 72,
+      "save": 88,
+      "seed": 96,
+      "source_chain": 36
+    }
+  },
+  "outcomes": {
+    "explicit_depends_on_opaque": 2,
+    "explicit_without_opaque": 4,
+    "no_completion": 8,
+    "no_l2_at_completion": 78,
+    "opaque_candidate": 4
+  },
+  "unique_yaml": 48
+}

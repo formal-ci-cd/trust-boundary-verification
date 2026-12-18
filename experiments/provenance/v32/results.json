@@ -1,0 +1,179 @@
+{
+  "counts": {
+    "free/done": 64,
+    "free/failed": 112,
+    "free/initial": 144,
+    "free/l1": 36,
+    "free/l2": 28,
+    "free/l2_done": 16,
+    "free/l2_failed": 12,
+    "free/l2_in_failed_step": 8,
+    "free/l2_success": 20,
+    "free/origin_read": 56,
+    "free/receipt": 144,
+    "free/save": 144,
+    "free/seed": 144,
+    "free/step_executed": 128,
+    "free/step_failure": 64,
+    "free/step_success": 80,
+    "off/done": 64,
+    "off/failed": 112,
+    "off/initial": 144,
+    "off/l1": 36,
+    "off/l2": 14,
+    "off/l2_done": 8,
+    "off/l2_failed": 6,
+    "off/l2_in_failed_step": 4,
+    "off/l2_success": 10,
+    "off/origin_read": 28,
+    "off/receipt": 144,
+    "off/save": 144,
+    "off/seed": 144,
+    "off/step_executed": 128,
+    "off/step_failure": 64,
+    "off/step_success": 80
+  },
+  "initial_discrepancies": {
+    "artifact/failed/00": 64,
+    "artifact/step_failure/00,01": 8,
+    "artifact/step_failure/00,01,11": 8,
+    "cache/step_failure/01": 8,
+    "cache/step_failure/01,11": 8
+  },
+  "lost_by_done": {
+    "free/after": 4,
+    "free/always": 4,
+    "free/same-after": 4,
+    "off/after": 2,
+    "off/always": 2,
+    "off/same-after": 2
+  },
+  "n": 288,
+  "totals": {
+    "initial_mismatch": 96,
+    "initial_queries": 4608,
+    "restricted_comparisons": 576
+  },
+  "write_untrusted": {
+    "derived/free/after": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "derived/free/always": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "derived/free/base": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "derived/free/before": [],
+    "derived/free/continue-after": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "derived/free/continue-before": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "derived/free/continue-same": [
+      "l2",
+      "l2_done",
+      "l2_in_failed_step"
+    ],
+    "derived/free/same-after": [
+      "l2",
+      "l2_failed",
+      "l2_in_failed_step"
+    ],
+    "derived/free/same-before": [],
+    "derived/off/after": [],
+    "derived/off/always": [],
+    "derived/off/base": [],
+    "derived/off/before": [],
+    "derived/off/continue-after": [],
+    "derived/off/continue-before": [],
+    "derived/off/continue-same": [],
+    "derived/off/same-after": [],
+    "derived/off/same-before": [],
+    "direct/free/after": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "direct/free/always": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "direct/free/base": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/free/before": [],
+    "direct/free/continue-after": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/free/continue-before": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/free/continue-same": [
+      "l2",
+      "l2_done",
+      "l2_in_failed_step"
+    ],
+    "direct/free/same-after": [
+      "l2",
+      "l2_failed",
+      "l2_in_failed_step"
+    ],
+    "direct/free/same-before": [],
+    "direct/off/after": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "direct/off/always": [
+      "l2",
+      "l2_success",
+      "l2_failed"
+    ],
+    "direct/off/base": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/off/before": [],
+    "direct/off/continue-after": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/off/continue-before": [
+      "l2",
+      "l2_success",
+      "l2_done"
+    ],
+    "direct/off/continue-same": [
+      "l2",
+      "l2_done",
+      "l2_in_failed_step"
+    ],
+    "direct/off/same-after": [
+      "l2",
+      "l2_failed",
+      "l2_in_failed_step"
+    ],
+    "direct/off/same-before": []
+  }
+}

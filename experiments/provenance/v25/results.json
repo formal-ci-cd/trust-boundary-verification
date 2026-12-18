@@ -1,0 +1,66 @@
+{
+  "all/free/confirm-106": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "backward",
+    "ms": 2655.33,
+    "rss": 73334784
+  },
+  "all/free/dev-238": {
+    "answer": "reach",
+    "bound": 36,
+    "prefix_depth": 31,
+    "replay_exit": 0,
+    "replay_ms": 2742396.74,
+    "replay_rss": 19991904256,
+    "search_exit": 0,
+    "search_ms": 537277.54,
+    "search_rss": 8848359424
+  },
+  "all/off/confirm-106": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "backward",
+    "ms": 2510.47,
+    "rss": 73875456
+  },
+  "all/off/dev-238": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "sat",
+    "ms": 313657.55,
+    "rss": 12138250240
+  },
+  "per-output/free/confirm-106": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "backward",
+    "ms": 2554.53,
+    "rss": 73269248
+  },
+  "per-output/free/dev-238": {
+    "answer": "reach",
+    "bound": 36,
+    "prefix_depth": 31,
+    "replay_exit": 0,
+    "replay_ms": 2768999.64,
+    "replay_rss": 20269252608,
+    "search_exit": 0,
+    "search_ms": 543141.02,
+    "search_rss": 8836874240
+  },
+  "per-output/off/confirm-106": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "backward",
+    "ms": 2486.2,
+    "rss": 74825728
+  },
+  "per-output/off/dev-238": {
+    "answer": "unreachable",
+    "exit": 0,
+    "method": "sat",
+    "ms": 307397.45,
+    "rss": 11658313728
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "P01-frozen": {
+    "add-to-project.yml": "413b5a67cd6a54c5af02f4f652fd424c0bb60fb2087262247bef88e54376202e",
+    "build-docs.yml": "9cc9e8a17dc1602b4caed4b4b10be5c367c0c459c3384b908d7633fea8775581",
+    "bump-pre-commit-hooks.yml": "01c3d8fbb3c59c6f077b6a10b07952d7e41bf7308adc188c7f48f0866fbbb366",
+    "create-draft-release.yml": "c0d223678a7440dad8e4bdb34fcef9f1878831e9fd92e28084f6528b4185d163",
+    "deploy-docs.yml": "5d592ecb30155e4e8382b4779e34a131491c772b8d08a645871042e74fb25004",
+    "detect-conflicts.yml": "ffe9857531b4c2444aac6b718a83a1e7e0b2b2084e66921df73de2e69ceec2c6",
+    "guard-dependencies.yml": "c76023805a89770370565852b9d5097000d17f8c2e620e4ce1ba53956bf24022",
+    "issue-manager.yml": "732ce660816d48541d309782a9092e08221da4ee945967d7078f3fee415fdd8f",
+    "pre-commit.yml": "48e730197a2fbbf985a46ea288d8d32ff01a1caf0681de4637430ded257e56f6",
+    "prepare-release.yml": "59880a8adb78cd7ac89cc96f4a6198d58891e64c882440d6b628f132578a5c6d",
+    "publish.yml": "9a4e1a3e944cbe3f339992e0e256f0fcb1a6edf1bbb211872a3fc49ed5c0a934",
+    "smokeshow.yml": "e5f746d69063f5de5cbeb751daf8d3d4321720030a3ebb4e7d0b6fadc496aab5",
+    "test-redistribute.yml": "90d298fcf82e6f14f943ecb911a887f576d612633589893d67dc6937be00e290",
+    "test.yml": "3b1d6da718e6e04dd9d0a34808ab403c70e332ae8754dfc42f7ee8a8c5514858",
+    "zizmor.yml": "6e1fb2c5ed62e4390a85ca4168fe4c2520827b6f22d8135f1ef1755657f971e1"
+  },
+  "P02-frozen": {
+    "a-memorix-tests.yml": "b0762e36ff7543ae3d6080617e1c604b6db75f2bb5b84d7acd2afa91870aa8b2",
+    "check-webui.yml": "005c90ead32d5e940312cf92e1e803eee7aea2910b2e60a74f468d9649e8398b",
+    "cnb-mirror.yml": "52b3e08a3e1febb6ea6804547eb9fbc676cd332af54ef9ea02f5d29dfbc5436b",
+    "cnb-releases.yml": "ad008c9d7fd5516c12c2643b5fb91f3a58627cc09462e6fd377480b65e941857",
+    "crowdin-bootstrap.yml": "0db22edb02de36f578f6e23e268eaaca2361379f0704a1c963e843ed0e768d15",
+    "crowdin-sync.yml": "da5f4f8515bd1affa2f4bf160d059d9292b4044f2bb94bcc25b78dd4b4d3d93e",
+    "docker-image-dev.yml": "61bddd3987f667c7a7d3c77fe46cb6fbeaed48e997e9799ec3c6e8273990f860",
+    "docker-image-main.yml": "8fb757dd4bf364dba91fa48d687945e7dd935c0c9aa3b472afd6ae2c9e7b19ab",
+    "i18n-validate.yml": "17bc090f43cf572efb6bc318671b95fd126e7d167ef409399f78a9c853a6987a",
+    "issue-template-guard.yml": "2efea860db8411210f195021b794915d97020d97b6ae6d938d55bb4a84040292",
+    "precheck.yml": "6d268a293a184978f129aa347b77a577ea736cfa7c13e91e9f14a83038afbdf4",
+    "prepare-main-release.yml": "13a36c337d52381f9cea0d70399aae5232a68edecb01b4694efd47994326de7f",
+    "publish-maibot.yml": "6fbebdc75c560523bb5cc8e427616d375fa05d723b7b8cd7d04102dad18a160b",
+    "publish-pet-clients.yml": "6db59a7ecf25c60338be8f279a113850200169ecd34efb1e7822d7a6404fe838",
+    "publish-webui-dist.yml": "a931833a522cd165f9f13cad2bc6aaceed69be4ec1386f4d4614b1e49aa38031",
+    "ruff-pr.yml": "14780b45b6c9bdf7743fca667436aacfdb173fdc3815bf8e0605d168767c6baf",
+    "ruff.yml": "9bedb0fcfe95e03012f9dd95881296dcd1de71bf5a044a187c460a08fa96d3d9",
+    "update-dashboard-dependency.yml": "8d11ab8242629631be52ca028c769978263bf687cd4e247e7e4600f1b92e13ca"
+  },
+  "P03-frozen": {
+    "check-pr-title.yml": "3d181d0f1e3b5e60a9a9f228a7334382da963cc117d246d2d3710330ac36391a",
+    "ci.yml": "6191dee267ac2c5f54c636c69535eb48c6c92bfdf8b6b2a95e3f7322ac2890a5",
+    "weblate-pr.yml": "3ccd7f067b7ce5633e03d9372b028e12867d6b692edd6003ebf7bee9ad831245"
+  },
+  "P04-frozen": {
+    "notify.yml": "5a0b02c7637174b5ad3146492a04b117e934850fabcf9bbe77e400d18f23c035",
+    "release.yml": "ccc63cc52a7a515ccf846ec25de6cb9c6b57e46973c3d8ff42800da535cbe108"
+  },
+  "P05-frozen": {
+    "rssguard.yml": "f18c1bb495cd1d023d6cd1b81231106254487afe6872ac08c1b202f45579e14a"
+  },
+  "P06-frozen": {
+    "lint.yml": "2fc69284119d0459bf4cbbe1fc24f1ec0bf2d7dbe31e36b7c85291c144eb4baf",
+    "osxbinary.yml": "702de6360e3c5283e83f3423e0e1bec054c23ce430f21e79ffcfc87d1dc5d1c4",
+    "python.yml": "8fd8703937ad32df9223b938525900088587c77403f00c3045ae4dfde9b56a27",
+    "release.yml": "8990d3d3668d832cfc0c1758fa72043f6166b574653f30873f29c5ff6f27c054",
+    "sanitizers.yml": "ee8e0e4a5eb0f655a60c46c5256c4d179c429b69a5e6a0a4b83f88ae2c28621a",
+    "tools.yml": "9c80b3360eb276b51cb9d67bd666593baff86a4cb6388b2fa420610cef7db00a",
+    "wheel-smoke.yml": "9f9f7351ec7833c09c78459332f876ea31355c4dfcb1e3ec155cf569dff9a24d",
+    "wheels.yml": "7f6ebc5941758a1b4070a7576c9cd2864e5fe70af5d54ed198342b8fda1449c2"
+  },
+  "P07-frozen": {
+    "docs.yml": "46eb74cac4a38854627909204910ca42e7461dbb15799069568303a756cf7094",
+    "release.yml": "2aa117cffebd61543963257018b75ba05f6bff36c7ec98d6cd4bb17bab8d2eae",
+    "test.yml": "1718d320e8e04090a2e69c9d2ecc9a1cf8f2f6cbfb85620448a38eb28dcddfd1"
+  },
+  "P08-frozen": {
+    "ci.yml": "ba2e532f64076bf5b06da1e6ea558fa5dabccdbbe84751bb49646e5439675f12",
+    "docker.yml": "1eaee1df03bc292dacd32c781e1b4e5a1f9ef95646c0ed6c802658ead3b2cde8"
+  },
+  "P09-frozen": {
+    "maven.yml": "a093fb17cd55efe238f325a743310cd836aca30b377cf8bb93ae6351e15aee4d"
+  },
+  "P10-frozen": {
+    "jekyll.yml": "499970c66ca9be7c0766bd2fa68789645098d0b1bbaa3c7bc9cd4cce30a1130a",
+    "markdown-lint.yml": "e2b240bce42aa0c003a4719e8a4fdeec20cb6c37e5a5924a4264b0488407e63b"
+  },
+  "attest-after": {
+    "commit-dist.yml": "91fc55400089a3ca572e7cd07b005dc1f7f37e9edf45899bb404e25a483b38fe",
+    "rebuild-dist.yml": "b65dd46cd264b06aac520d7f80ec2adb464b016aa4a2ad5c12ac4a24ddd4920b"
+  },
+  "attest-before": {
+    "commit-dist.yml": "42d07de2fd3e4a6f1e2bdb76e6313b4d82f02dcccbd9265fbb89f9473f13e053",
+    "rebuild-dist.yml": "9271429ea031f270bc8fc635d4906fe6eb9b3075c5229a211d804f84ea7159bf"
+  },
+  "cilium-after": {
+    "push-chart-ci.yaml": "9a719297f5368fd6e1175740a845d354617f8a9df5243dad5897873f2c5eef7f"
+  },
+  "cilium-before": {
+    "push-chart-ci.yaml": "868d1618b29bd37d92722e3b8522c45dbe03642a6a9d034a816497e751e99ac3"
+  },
+  "mitigation": {
+    ".github/actions/tanstack-config-setup/action.yml": "f9fa5b4da4d23a7ffaaa3b6284d178a4e5b6c332675821074f969065df13a793",
+    ".github/workflows/bundle-size.yml": "90aa90cfa84c4bb8fe6f3019aab7266038984fba1e623ee95aee522f47f5df6d",
+    ".github/workflows/release.yml": "b888f3853a12223d0163893b7e735daf851e1f164d539f81696612afc95422ae"
+  },
+  "pre-incident": {
+    ".github/actions/tanstack-config-setup/action.yml": "f9fa5b4da4d23a7ffaaa3b6284d178a4e5b6c332675821074f969065df13a793",
+    ".github/workflows/bundle-size.yml": "bf76e0e879713dbfe808a06a43555376466175f29731d1fcaf34f41f5db355f4",
+    ".github/workflows/release.yml": "b888f3853a12223d0163893b7e735daf851e1f164d539f81696612afc95422ae"
+  },
+  "rsshub-after": {
+    "docker-test-cont.yml": "a3081e8336aa23a2b39399082d842a5506a9218c83dbf597d59a43eb34632e0a",
+    "docker-test.yml": "037c3b43e2db41ecb57cb4dc91f76d9b1fa10732351b76ae1ed420d31d6bd0b2"
+  },
+  "rsshub-before": {
+    "docker-test-cont.yml": "b0465e7f024484c88e02e78a7282ba8782a3317b595a296d832c949245b96273",
+    "docker-test.yml": "037c3b43e2db41ecb57cb4dc91f76d9b1fa10732351b76ae1ed420d31d6bd0b2"
+  },
+  "rust-gcc-after": {
+    "ci.yml": "587f125a323c5dfeaf5d40b2bd58c4365fea48006c643d8be2b45d24558c12d7"
+  },
+  "rust-gcc-before": {
+    "ci.yml": "98dc84512d76b92878466b21366628877d172317f829a56492ba49b15c4b4e1a"
+  },
+  "spire-after": {
+    "assign_reviewer_review_apply.yaml": "0449573362a5a9dcaf045c56bd2baf79cd960f57bd10bd085a4cfe0b81bf26e2",
+    "assign_reviewer_review_capture.yaml": "8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac"
+  },
+  "spire-before": {
+    "assign_reviewer_review_apply.yaml": "0f726e15366fa28bf8f6a16762d235c9a5fc6b9389e545c432b672bb138d17de",
+    "assign_reviewer_review_capture.yaml": "8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac"
+  }
+}

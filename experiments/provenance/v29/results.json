@@ -1,0 +1,405 @@
+{
+  "binary": "b1783e750068a1caf4504562d78ec80ea44ba9c33b2f665146816547793845a1",
+  "counts": {
+    "paired": {
+      "coverage": {
+        "unknown-coverage": 10
+      },
+      "flattened": 10,
+      "same": 9,
+      "versions": 10
+    },
+    "pilot": {
+      "coverage": {
+        "unknown-coverage": 10
+      },
+      "flattened": 10,
+      "same": 5,
+      "versions": 10
+    },
+    "reference": {
+      "coverage": {
+        "unknown-coverage": 2
+      },
+      "flattened": 2,
+      "same": 0,
+      "versions": 2
+    }
+  },
+  "models": {
+    "P01-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 31,
+      "l2_ground_truth": "unadjudicated",
+      "model": "ab503282701f2043d879a8de2d8f0e6b22acecb2818140f74816ff3ae96234a0",
+      "objects": 13,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "P02-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 51,
+      "l2_ground_truth": "unadjudicated",
+      "model": "5240232647dbf7089c3536e2cb41f5c105233dd9e996ae83dd9bab5a624b2648",
+      "objects": 8,
+      "same_historical": false,
+      "same_v3": false
+    },
+    "P03-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 13,
+      "l2_ground_truth": "unadjudicated",
+      "model": "db2c868bb93c1e4f284eee96229a0254dbd5e8df48d9a48fbf304cbeed18cf7f",
+      "objects": 2,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "P04-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 6,
+      "l2_ground_truth": "unadjudicated",
+      "model": "c7a9ed076794be08a2259e164740b5d48e51f5b6161ef299b8a85a3d15dd5170",
+      "objects": 1,
+      "same_historical": false,
+      "same_v3": false
+    },
+    "P05-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 18,
+      "l2_ground_truth": "unadjudicated",
+      "model": "ca5f8d6d327fd3e7de5654c43a73ff6cc869ab5fdf410042f114e943af7eac38",
+      "objects": 36,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "P06-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 37,
+      "l2_ground_truth": "unadjudicated",
+      "model": "b5d4dd733baf1e8c1dd543ade83f6e5275415f196fb30bc28077aeb07baccd80",
+      "objects": 20,
+      "same_historical": false,
+      "same_v3": false
+    },
+    "P07-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 3,
+      "l2_ground_truth": "unadjudicated",
+      "model": "5113a8a1bdf3dd37af90c6a50ed56377f19fc279c4e01ba0f0459e3b42ea2c0c",
+      "objects": 1,
+      "same_historical": false,
+      "same_v3": false
+    },
+    "P08-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 6,
+      "l2_ground_truth": "unadjudicated",
+      "model": "01da1e3a855886e250c0bda8ac2b3d2c7655b71d6de5bf4877c769d184ab4a3d",
+      "objects": 5,
+      "same_historical": false,
+      "same_v3": false
+    },
+    "P09-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 44,
+      "l2_ground_truth": "unadjudicated",
+      "model": "a87cfd95368963234295a796503fff3f0f73e93ce46980d9605bd68a763b0608",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "P10-frozen": {
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 3,
+      "l2_ground_truth": "unadjudicated",
+      "model": "63fb30e357eed012288bc55bebd3a520a2d594d3198a6121be2aaa00d5682aa9",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "attest-after": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "4700927844c239b8fe47c2e4ad899569f1d2433a5f6168d3613ea04ee3b81077",
+          "total": 0
+        },
+        "zizmor": {
+          "sha256": "60ce632a380cdc73ad4ccaf663461bcc400e882096f9a9dec0f64726cb10a226",
+          "total": 4
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "af9293506250cc45acda2c43f1fe0caf9a8c25e4ca9d7da9d9734460fdcb63ca",
+      "objects": 1,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "attest-before": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "17cdf06304e794f2744d9c1da6fe61535c5f249804d3978e37ebcbbf8fc6a6e0",
+          "total": 4
+        },
+        "zizmor": {
+          "sha256": "649274dfb908a11a66bd17660763fe6bd0ee6fdfc77efa67775baa83330286ac",
+          "total": 8
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "c37705645c4edefdef4416b843496a002b65ccf069adba756efe1f64acfe4d55",
+      "objects": 1,
+      "same_historical": false,
+      "same_v3": true
+    },
+    "cilium-after": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "1c5bc3bb9d4de8e6919c9c054a534c5f3b39d747b4772392986e9c5bc07dafca",
+          "total": 2
+        },
+        "zizmor": {
+          "sha256": "a3f33bd9c5021943d53186867ce8de6ca83058b4ab4aa3dd3954f951556f91cd",
+          "total": 10
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 3,
+      "l2_ground_truth": "unadjudicated",
+      "model": "b37739b3dd5a6b9bebb480034d4228164d1453267c4406417e9cd517f9fc4715",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "cilium-before": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "7e85a7bd147396981b0f941c73f115c4b3b2958175761dfaffa1c30db2a2e648",
+          "total": 2
+        },
+        "zizmor": {
+          "sha256": "6d6e14c466d92d15c821465472f9a88f7f92280385c7210de6a3468230d61ab5",
+          "total": 12
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 1,
+      "l2_ground_truth": "unadjudicated",
+      "model": "53f89ddb29c5090feceebe7e2960253240dd94cd01c6d73675cda292cfaadfa9",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "mitigation": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "970251c2143377b8cc189c9c0fb911af6e8eb2f44b4fd0c8a6c86fe2e4da18b3",
+          "total": 1
+        },
+        "zizmor": {
+          "sha256": "5e7edbbed15eabc45da0a26f821c4d684ba0eb9a011afdd401d9a1d7dda8a8e0",
+          "total": 15
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 4,
+      "l2_ground_truth": "unadjudicated",
+      "model": "232ab0627b6919aa87c3a2917c1045fab6388ec0677d346c7be70e8e28e8b6d2",
+      "objects": 3,
+      "regression": {
+        "answers": {
+          "explicit": false,
+          "joint": false,
+          "live": true,
+          "materialized": false,
+          "possible_anywhere": false,
+          "restored": false,
+          "saved": true,
+          "untrusted_saved": true
+        },
+        "same_answers": true,
+        "verdict": "blocked-in-model"
+      },
+      "same_historical": false,
+      "same_v3": false
+    },
+    "pre-incident": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "43e19241082ec498bf71adefedb33fa6e6b17443e26d92b67ebb819801fcc9b0",
+          "total": 1
+        },
+        "zizmor": {
+          "sha256": "c26c1fa517f54c74dfc69106d0a43b2307752d96c46fca091ea40714d71b8654",
+          "total": 16
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 4,
+      "l2_ground_truth": "unadjudicated",
+      "model": "94b4c9bcf45f61164ae38c053b1bd204859219d8bc841decb7108a69168b4909",
+      "objects": 3,
+      "regression": {
+        "answers": {
+          "explicit": false,
+          "joint": true,
+          "live": true,
+          "materialized": true,
+          "possible_anywhere": true,
+          "restored": true,
+          "saved": true,
+          "untrusted_saved": true
+        },
+        "same_answers": true,
+        "verdict": "conditional-may-read"
+      },
+      "same_historical": false,
+      "same_v3": false
+    },
+    "rsshub-after": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "85fc3a739f3899607013b8d0636675f078290addc4696197030d0cfd24c819fe",
+          "total": 1
+        },
+        "zizmor": {
+          "sha256": "ee19ad38f9b490e84cd14ca97623046c1241a4e6693fb22ea6ed1c19d4891dbf",
+          "total": 18
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "7bda71f01df8dff882c97bf436e6cb832d75d28216c2627d699a7134a585dc54",
+      "objects": 1,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "rsshub-before": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "4dfd57f939399d68234d838e824445851b315d3ef40c279a4a6dc0a34af73678",
+          "total": 1
+        },
+        "zizmor": {
+          "sha256": "293ed26a0d5db51f51a1a15dfe8109f2cee7f01e1e4bc1bdc9e5a784742f3154",
+          "total": 18
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "22c1086c633c127dac00480ba2623e0f17896cf861e05c9e866896806237d699",
+      "objects": 1,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "rust-gcc-after": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "a6fddc5ca639606172111a78ff006ab1103db74c4c54aad16eb004e77b035b4b",
+          "total": 0
+        },
+        "zizmor": {
+          "sha256": "1b565f2fee52f7fe15980dd91e08759887483718c84d21895a63658b402f8b9d",
+          "total": 15
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 28,
+      "l2_ground_truth": "unadjudicated",
+      "model": "d71cfa946669dade9962fbf9cd640b005499d05a198c9ed4e9c7efd49bc67754",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "rust-gcc-before": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "fe4754fbb4873b977326e64d6a0b727d6e9baa344983ac3d36a88286d26d9209",
+          "total": 2
+        },
+        "zizmor": {
+          "sha256": "4a1d073fa92badbcf75265497061c84a09cf62cfb707fe4e024442d9a5414a83",
+          "total": 18
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 28,
+      "l2_ground_truth": "unadjudicated",
+      "model": "42d66ee612da01b83abf1273ba1c38502619a59e92b194e2b88e9a0f2a30a083",
+      "objects": 0,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "spire-after": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "f72ca344da69d4fe9d133b5ace00592c10b89d38e7e48389ebf0dfb9812b9e9e",
+          "total": 0
+        },
+        "zizmor": {
+          "sha256": "93d498c81f5b9e433e6c11765dfba3a4a632d9ef0e6f3552fd4b7c1464d8962b",
+          "total": 1
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "936618eb74c7414469f90044df6cba2af34b401d3ab654a1e42a891243c4fab5",
+      "objects": 1,
+      "same_historical": true,
+      "same_v3": true
+    },
+    "spire-before": {
+      "archived_reports": {
+        "codeql": {
+          "sha256": "dccedf032fb03c390a0041f6744da1dcd6b5e81934ff7bbfb7d6a21e09979588",
+          "total": 1
+        },
+        "zizmor": {
+          "sha256": "2ec44f2f18ac8bcf4391739abcf314009bc7566ec5e40807281d37cffa7df454",
+          "total": 1
+        }
+      },
+      "coverage": "unknown-coverage",
+      "flat": true,
+      "jobs": 2,
+      "l2_ground_truth": "unadjudicated",
+      "model": "8956f0d7ead2c9292147cdb20e259739faa641b0d96252b4152aa25c841e9c0e",
+      "objects": 1,
+      "same_historical": true,
+      "same_v3": true
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "synthetic_v20": {
+    "paired.json": "7f0b71a2f6c7be3e75b8204867d4dbfe7a768b3afa43cfd59826904f84d65725",
+    "signals.json": "276b564d47180f0289b2a606a452e86d1de260255df10f3a24b0ef8e0a37ea1f",
+    "summary.json": "83b1bcf7a6cca7a608f3eb39b6ea9316712aac3116314e202f0281452b1b9fb5"
+  }
+}

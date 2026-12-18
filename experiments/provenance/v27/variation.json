@@ -1,0 +1,108 @@
+[
+  {
+    "direct-all": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 4,
+      "variable_steps": []
+    },
+    "direct-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 7,
+      "variable_steps": []
+    },
+    "replace-all": {
+      "displayed_histories": 2,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 9,
+      "variable_steps": [
+        3
+      ]
+    },
+    "replace-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 8,
+      "variable_steps": []
+    }
+  },
+  {
+    "direct-all": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 5,
+      "variable_steps": []
+    },
+    "direct-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 7,
+      "variable_steps": []
+    },
+    "replace-all": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 8,
+      "variable_steps": []
+    },
+    "replace-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 7,
+      "variable_steps": []
+    }
+  },
+  {
+    "direct-all": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 3,
+      "variable_steps": []
+    },
+    "direct-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 7,
+      "variable_steps": []
+    },
+    "replace-all": {
+      "displayed_histories": 2,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 8,
+      "variable_steps": [
+        3
+      ]
+    },
+    "replace-per-output": {
+      "displayed_histories": 1,
+      "model_variants": 1,
+      "repeats": 10,
+      "same_final_observations": true,
+      "trace_hashes": 7,
+      "variable_steps": []
+    }
+  }
+]

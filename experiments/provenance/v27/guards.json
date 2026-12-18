@@ -1,0 +1,14 @@
+{
+  "large/all": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  },
+  "large/per-output": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  }
+}

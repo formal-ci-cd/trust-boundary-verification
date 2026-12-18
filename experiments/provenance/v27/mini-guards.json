@@ -1,0 +1,26 @@
+{
+  "direct/all": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  },
+  "direct/per-output": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  },
+  "replace/all": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  },
+  "replace/per-output": {
+    "read_guard_after": true,
+    "read_guard_before": true,
+    "shared_after": false,
+    "shared_before": true
+  }
+}

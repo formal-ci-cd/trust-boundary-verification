@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>復元したCacheの由来を追う｜NuSMV 実行対</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#122c42;font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif}main{max-width:1110px;margin:auto;padding:27px 28px 46px}header{border-top:5px solid #173d57;padding-top:12px}header small{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:1px;color:#266861}
+h1{font-size:clamp(22px,3vw,33px);line-height:1.4;margin:8px 0}p{margin:6px 0}fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:650;margin-bottom:4px}form{display:flex;flex-wrap:wrap;gap:12px 28px;margin:18px 0}button{font:inherit;cursor:pointer}fieldset button{background:#fff;color:#224056;border:1px solid #bac8ce;padding:6px 15px;font-size:14px}button[aria-pressed=true]{background:#163d57;color:white;border-color:#163d57}fieldset button:first-of-type{border-radius:5px 0 0 5px}fieldset button:last-of-type{border-radius:0 5px 5px 0}
+section{background:#fff;border:1px solid #d4dde2;border-radius:8px;overflow:hidden;margin-bottom:16px}.note{padding:15px 20px;border-left:5px solid #138475;background:#e6f3ef}h2{font-size:18px;margin:0 0 3px}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th,td{text-align:center;border-bottom:1px solid #e1e8ec;padding:9px 5px}th{font-weight:600;background:#f5f8fa}thead tr:first-child th{font-size:15px;background:#e8eef2}th.left{width:24%;text-align:left;padding-left:17px}tbody th{font:14px/1.6 ui-monospace,monospace;background:inherit;text-align:left;padding-left:17px}td:nth-child(2),td:nth-child(5),thead tr th:nth-child(2),thead tr:nth-child(1) th:last-child,thead tr:nth-child(2) th:nth-child(4){border-left:1px solid #cfdae0}thead tr:nth-child(2) th:nth-child(2){border:0}.accent{background:#fff4d5}.diff{color:#03645c;font-weight:700;background:#e0f4ed}.no{font-weight:650;color:#914e19;background:#fff0e2}.muted{color:#596f7b}.small{font-size:13px}.num{font:600 13px ui-monospace,monospace;color:#4b616f;margin-right:14px}.explain{padding:12px 18px}.scroll{overflow-x:auto}summary{cursor:pointer;font-weight:600}details{margin:12px 0;padding:10px 15px;background:white;border:1px solid #d4dde2;border-radius:6px}pre{padding:15px;background:#142f45;color:#edfaf8;overflow:auto;border-radius:4px;font:13px/1.65 ui-monospace,monospace}code{font-family:ui-monospace,monospace}#hash{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#focus{font-weight:600}footer{margin-top:18px;color:#435966}.tag{border-radius:4px;background:#fff0bd;color:#5b4310;padding:2px 6px;font-size:12px;font-weight:600}
+@media(max-width:680px){main{padding:15px 12px}body{font-size:14px}table{min-width:680px}fieldset button{padding:6px 9px;font-size:13px}form{margin:12px 0}.note{padding:11px 13px}.explain{padding:12px}}@media print{body{background:white}main{padding:0}details:not([open]){display:none}button[aria-pressed=false]{display:none}}
+</style>
+<main>
+<header><small>GITHUB ACTIONS　/　NuSMV　/　合成例</small>
+<h1>同じファイルを読んでも，その由来は同じか？</h1>
+<p>Cacheを復元し，ビルド後に <code>cat answer.txt</code> で読み取る．受け取り側のYAMLと実行順をそろえ，途中の入力を1つだけ変える．</p></header>
+<form onsubmit="return false">
+<fieldset id="flow"><legend>① 変える入力</legend><button type="button" value="per-output">出力への依存</button><button type="button" value="all">読取りの許可</button></fieldset>
+<fieldset id="group"><legend>② ファイルの作り方</legend><button type="button" value="direct">1回だけ生成</button><button type="button" value="replace">削除して再生成</button></fieldset>
+</form>
+<section aria-live="polite">
+<div class="note"><h2 id="label"></h2><div id="change"></div></div>
+<div class="scroll"><table aria-label="各遷移の直後の状態">
+<thead><tr><th class="left" rowspan="2">遷移と処理</th><th colspan="3">実行 A</th><th colspan="3">実行 B</th></tr>
+<tr><th>存在</th><th>共有由来</th><th>読取り</th><th>存在</th><th>共有由来</th><th>読取り</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="explain"><p id="focus"></p><p class="small muted">「存在」と「共有由来」は各遷移の直後の answer.txt の状態．「読取り」は末端の cat の実行条件と対象の存在を照合した結果．黄色の行で入力を切り替えた．</p></div>
+</section>
+<details><summary>この実行対で共通のYAMLを見る</summary><pre id="yaml"></pre></details>
+<details><summary>検査方法と証拠のSHA-256を見る</summary><p id="method"></p><pre id="hash"></pre></details>
+<footer class="small">モデル内の初期Cacheに信頼済みの1ファイルを設定．外部のコマンドは実行していない．ビルド内部の処理は未知とした．実ファイルの内容，権限操作への影響や侵害の成否は，この表では判定していない．</footer>
+</main>
+<script>
+const data=/*CASES*/;
+const selection={flow:'per-output',group:'direct'};
+const get=s=>document.querySelector(s);
+function draw(){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(selection[b.parentNode.id]===b.value)));
+ const item=data[selection.group+'-'+selection.flow], per=selection.flow==='per-output';
+ get('#label').textContent='遷移 '+item.flip+'　'+(per?'出力が復元物に依存するかを変更':'ビルドで復元物を読めるかを変更');
+ get('#change').textContent=per?'両方で読取りを許す．Aでは生成する answer.txt に入力の由来を伝え，Bでは伝えない．':'Aでは読取りを許し，Bでは許さない．選んだ共有由来を新たに作成する全出力へ伝える設定を使う．';
+ const tbody=get('tbody');tbody.replaceChildren();
+ for(const r of item.rows){
+  const tr=document.createElement('tr');if(r.i===item.flip)tr.className='accent';
+  const th=document.createElement('th');th.scope='row';const n=document.createElement('span');n.className='num';n.textContent='0'+r.i;th.append(n,r.step);tr.append(th);
+  for(const run of [r.a,r.b]){
+   for(const key of ['exists','shared','reader']){
+    const cell=document.createElement('td');
+    if(key==='reader'){cell.textContent=r.i===item.rows.length?'読んだ':'―';if(r.i!==item.rows.length)cell.className='muted'}
+    else {cell.textContent=run[key]?'あり':'なし';if(r.a[key]!==r.b[key])cell.className=run[key]?'diff':'no'}
+    tr.append(cell);
+   }
+  }tbody.append(tr);
+ }
+ get('#focus').textContent='A，Bともに最後の読取りは成立した．共有由来の読取りとして記録されたのはAだけだった．';
+ get('#yaml').textContent=item.yaml;
+ get('#method').textContent='NuSMVで元の状態列を再生し，'+item.flip+'遷移目の'+(per?'依存選択':'読取り許可')+'だけを反転した．全'+item.rows.length+'遷移で，処理位置，stepの結果，対象ファイルの有無が一致する経路を確認した．';
+ get('#hash').textContent='SMV\n'+item.model+'\n\n実行 A のXML\n'+item.before+'\n\n実行 B の検査ログ\n'+item.after;
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{selection[b.parentNode.id]=b.value;draw()});
+draw();
+</script></html>

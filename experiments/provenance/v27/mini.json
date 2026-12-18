@@ -1,0 +1,38 @@
+[
+  {
+    "changed_at": 3,
+    "changed_inputs": 1,
+    "flow": "all",
+    "observed_after": false,
+    "observed_before": true,
+    "same_pc_outcomes_and_presence": true,
+    "transitions": 4
+  },
+  {
+    "changed_at": 3,
+    "changed_inputs": 1,
+    "flow": "per-output",
+    "observed_after": false,
+    "observed_before": true,
+    "same_pc_outcomes_and_presence": true,
+    "transitions": 4
+  },
+  {
+    "changed_at": 5,
+    "changed_inputs": 1,
+    "flow": "all",
+    "observed_after": false,
+    "observed_before": true,
+    "same_pc_outcomes_and_presence": true,
+    "transitions": 6
+  },
+  {
+    "changed_at": 5,
+    "changed_inputs": 1,
+    "flow": "per-output",
+    "observed_after": false,
+    "observed_before": true,
+    "same_pc_outcomes_and_presence": true,
+    "transitions": 6
+  }
+]

@@ -142,6 +142,31 @@ def verify():
                     and not data["timeout"],
                     "fixed result",
                 )
+    long = read("v38/paired.json")
+    check(long["solver"] == a["solver"] and long["limit_seconds"] == 6240, "settings")
+    pending = {
+        k
+        for k in keys
+        if a["records"].get(f"retry/{k}/free/backward", {}).get("status") == "timeout"
+    }
+    check(set(long["records"]) == pending and len(pending) == 3, "104-minute subset")
+    for k, item in long["records"].items():
+        previous = a["records"][f"retry/{k}/free/backward"]
+        check(
+            item["model"] == previous["model"]
+            and item["commands"] == read("v34/model-pins.json")[k]["backward/commands"],
+            "query drift",
+        )
+        check(
+            item["timeout"]
+            and item["exit"] == -9
+            and item["elapsed_ms"] >= 6239990
+            and item["stage"] == "both"
+            and item["answers"]
+            == dict.fromkeys(("initial", "both", "single"), "unknown"),
+            "long-budget timeout",
+        )
+        print(k, "104 min timeout, peak MiB", round(item["rss_bytes"] / 2**20, 1))
     print("initial, added, final", totals)
 
 

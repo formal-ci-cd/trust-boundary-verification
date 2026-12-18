@@ -8,6 +8,7 @@ Rustで有限状態モデルを生成し，NuSMVで探索します．入力workf
 
 | 確認したいこと | 資料 |
 | --- | --- |
+| 生成物の由来と権限付き利用の検査 | [研究の評価と再現手順](docs/provenance/results.md) |
 | 研究目的・進捗・次の作業 | [研究の現状](docs/README.md) |
 | Docker・CLI・Web画面の操作 | [使い方](docs/usage.md) |
 | YAMLをどう解釈し，何を扱えるか | [実装](docs/implementation.md) |

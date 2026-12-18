@@ -110,12 +110,12 @@ def query(a, k, r, dom, flags, site, allow):
                     "intervening execution",
                 )
         if tag == "state":
-            row.update(dict.fromkeys(flags, "FALSE"))
+            row.update(dict.fromkeys(sorted(flags), "FALSE"))
         if i == 2 * h - 1:
             require(row["actor"] == str(j + 1), "actor")
             row[site["choice"]] = str(allow).upper()
         if i == 2 * h:
-            row = dict.fromkeys(flags, "FALSE")
+            row = dict.fromkeys(sorted(flags), "FALSE")
             side = "allow" if allow else "deny"
             row["receipt_window_skip_only_" + side] = "TRUE"
             if r["received"] + 1 == r["use_step"]:

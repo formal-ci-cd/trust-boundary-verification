@@ -62,8 +62,46 @@ def compile_model(a, k):
     return model, dom, m, extra
 
 
-def intervene(old, depth, extra):
+def witness_flags(code, obj):
+    block = code.split("next(" + obj + ") := case")[1].split("esac;")[0]
+    [guard] = re.findall(r"cache_save_guard_\d+", block)
+    term = code.split("  " + guard + " := ")[1].split(";")[0]
+    flags = set(re.findall(r"cache_other_j\d+_\d+", term))
+    require(flags, "no witness input")
+    return flags
+
+
+def intervene(old, depth, extra, fill):
+    # Fill auxiliary latches only in the prefix. NuSMV still validates every update.
+    prior = None
+    snapshot = dict.fromkeys(sorted(extra), "FALSE")
+    by_object = {
+        name.removeprefix("cache_residual_saved_"): name
+        for name in snapshot
+        if name.startswith("cache_residual_saved_")
+    }
+    guards = {obj: witness_flags(fill, obj) for obj in by_object} if fill else {}
+
     for i, (tag, n, v) in enumerate(w.transitions.xml(old / "probe.xml")):
+        if fill and tag == "state" and i < 2 * depth:
+            require(
+                all(
+                    value == "FALSE"
+                    for key, value in v.items()
+                    if key.startswith("receipt_window_")
+                ),
+                "prior window",
+            )
+            if prior is not None:
+                for obj, symbol in by_object.items():
+                    if prior[obj] == "FALSE" and v[obj] == "TRUE":
+                        snapshot[symbol] = str(
+                            any(prior[x] == "TRUE" for x in guards[obj])
+                        ).upper()
+            else:
+                require(all(v[x] == "FALSE" for x in by_object), "initial source")
+            v.update(snapshot)
+            prior = v
         if i == 2 * depth:
             v.update(
                 {
@@ -86,7 +124,11 @@ def trial(a, k, r, info, side):
     if not a.audit:
         d.mkdir()
         (d / "model.smv").symlink_to((src / "model.smv").resolve())
-        w.save_trace(d / "probe.xml", intervene(old, depth, extra), depth)
+        w.save_trace(
+            d / "probe.xml",
+            intervene(old, depth, extra, code if a.complete_prefix else None),
+            depth,
+        )
         (d / "commands").write_text(w.CMD)
         row = w.named.run_process(
             ["NuSMV", "-int"], d, d / "result.log", d / "commands", a.timeout
@@ -108,7 +150,7 @@ def trial(a, k, r, info, side):
     )
     states = []
     for query, submitted, actual in zip_longest(
-        intervene(old, depth, extra),
+        intervene(old, depth, extra, code if a.complete_prefix else None),
         w.transitions.xml(d / "probe.xml"),
         w.full(verified, dom, depth),
     ):
@@ -217,5 +259,6 @@ if __name__ == "__main__":
     for name in ["binary", "root", "prior", "dest"]:
         p.add_argument(name, type=Path)
     p.add_argument("--timeout", type=int, default=420)
+    p.add_argument("--complete-prefix", action="store_true")
     p.add_argument("--audit", action="store_true")
     main(p.parse_args())

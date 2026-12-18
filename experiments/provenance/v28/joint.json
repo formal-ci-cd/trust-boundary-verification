@@ -1,0 +1,211 @@
+{
+  "archived": {
+    "compiled": 934,
+    "detailed": [
+      [
+        "both",
+        "A",
+        "none",
+        "no_candidate",
+        23
+      ],
+      [
+        "both",
+        "A",
+        "original",
+        "both",
+        2
+      ],
+      [
+        "both",
+        "A",
+        "typed",
+        "both",
+        17
+      ],
+      [
+        "both",
+        "AC",
+        "none",
+        "no_candidate",
+        4
+      ],
+      [
+        "both",
+        "AC",
+        "original",
+        "both",
+        1
+      ],
+      [
+        "both",
+        "AC",
+        "typed",
+        "both",
+        2
+      ],
+      [
+        "both",
+        "AC",
+        "typed",
+        "unreachable",
+        1
+      ],
+      [
+        "both",
+        "C",
+        "none",
+        "no_candidate",
+        21
+      ],
+      [
+        "both",
+        "C",
+        "original",
+        "both",
+        2
+      ],
+      [
+        "no_receipt",
+        "A",
+        "none",
+        "no_candidate",
+        1
+      ],
+      [
+        "no_receipt",
+        "A",
+        "typed",
+        "unreachable",
+        2
+      ],
+      [
+        "no_receipt",
+        "C",
+        "none",
+        "no_candidate",
+        1
+      ],
+      [
+        "receipt_only",
+        "A",
+        "original",
+        "unreachable",
+        1
+      ],
+      [
+        "receipt_only",
+        "A",
+        "typed",
+        "both",
+        6
+      ],
+      [
+        "receipt_only",
+        "C",
+        "none",
+        "no_candidate",
+        8
+      ]
+    ],
+    "joined": [
+      [
+        "both",
+        "none",
+        "no_candidate",
+        48
+      ],
+      [
+        "both",
+        "original",
+        "both",
+        5
+      ],
+      [
+        "both",
+        "typed",
+        "both",
+        19
+      ],
+      [
+        "both",
+        "typed",
+        "unreachable",
+        1
+      ],
+      [
+        "no_receipt",
+        "none",
+        "no_candidate",
+        2
+      ],
+      [
+        "no_receipt",
+        "typed",
+        "unreachable",
+        2
+      ],
+      [
+        "receipt_only",
+        "none",
+        "no_candidate",
+        8
+      ],
+      [
+        "receipt_only",
+        "original",
+        "unreachable",
+        1
+      ],
+      [
+        "receipt_only",
+        "typed",
+        "both",
+        6
+      ]
+    ],
+    "reach": {
+      "both": 73,
+      "no_receipt": 4,
+      "receipt_only": 15
+    },
+    "single_yaml": 1000,
+    "with_object": 246,
+    "with_receipt_candidate": 92
+  },
+  "synthetic": {
+    "all": {
+      "L2": 34,
+      "broad": 46,
+      "default": 46,
+      "no_write": 46,
+      "not_linked": 12,
+      "pairs": 92,
+      "read_no_difference": 12,
+      "simulated_difference": 22,
+      "zizmor": 46
+    },
+    "artifact": {
+      "L2": 17,
+      "broad": 46,
+      "default": 46,
+      "no_write": 23,
+      "not_linked": 6,
+      "pairs": 46,
+      "read_no_difference": 6,
+      "simulated_difference": 11,
+      "zizmor": 46
+    },
+    "cache": {
+      "L2": 17,
+      "broad": 0,
+      "default": 0,
+      "no_write": 23,
+      "not_linked": 6,
+      "pairs": 46,
+      "read_no_difference": 6,
+      "simulated_difference": 11,
+      "zizmor": 0
+    }
+  }
+}

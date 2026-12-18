@@ -1,5 +1,7 @@
 # 研究の現状
 
+**[12月18日　復元したファイルを使ったと言えるのはどこまでか](provenance/consumer.md)**　受け取り側を固定した同一実行対，権限付き利用と模擬操作の差，主YAML 1,000入力の観測範囲を整理した．
+
 **[12月17日の評価と5例のデモ](provenance/current.md)**　合成例での出力差と，単体YAMLの開発用500件・確認用500件での適用範囲を分けて整理した．
 
 [第3回の結果と適用範囲](../experiments/provenance/v3/README.md) ｜ [再現手順](../experiments/provenance/v3/reproduce.md)

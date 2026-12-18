@@ -1,0 +1,2203 @@
+{
+  "aggregate": {
+    "baseline_backward": {
+      "completed": 83,
+      "median_budget_used_ms": 1276.735,
+      "peak_process_bytes": 220545024,
+      "timeout": 13
+    },
+    "baseline_sat": {
+      "completed": 96,
+      "median_budget_used_ms": 114.58500000000001,
+      "peak_process_bytes": 202096640,
+      "timeout": 0
+    },
+    "constant_backward": {
+      "completed": 96,
+      "median_budget_used_ms": 334.34000000000003,
+      "peak_process_bytes": 194592768,
+      "timeout": 0
+    },
+    "constant_sat": {
+      "completed": 96,
+      "median_budget_used_ms": 109.86,
+      "peak_process_bytes": 182534144,
+      "timeout": 0
+    }
+  },
+  "evidence": [
+    "4b09876c2218a7bf29a8e6c8a74993f2cefbbe2b81204497cf2ff5dace88cdb4",
+    "f274f9b85642e61ebb06a62a0f72b93ea9ac8110923c67ccc4f8cfa15bab0459",
+    "d065277af5a0c60b9b75bf3056efc20817745d5994fef8cd211a61a29b4e978b",
+    "71d0c6364cf12887bd14421d4db6dd32e6ee0df7d343472165ae6d6020820b94"
+  ],
+  "extensions": [
+    {},
+    {},
+    {},
+    {}
+  ],
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "timings": {
+    "all-1": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 158.77,
+          "rss": 23625728,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 165.64,
+          "rss": 24428544,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 160.71,
+          "rss": 24723456,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 159.58,
+          "rss": 24002560,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 72.3,
+          "rss": 27426816,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.53,
+          "rss": 26247168,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.72,
+          "rss": 28459008,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 66.12,
+          "rss": 27181056,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 71.08,
+          "rss": 22888448,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.22,
+          "rss": 23445504,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 69.36,
+          "rss": 23756800,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 66.18,
+          "rss": 23134208,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 71.71,
+          "rss": 26148864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.36,
+          "rss": 26951680,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.1,
+          "rss": 27131904,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 66.96,
+          "rss": 26787840,
+          "timeout": false
+        }
+      ]
+    },
+    "all-16": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 3903.46,
+          "rss": 62849024,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 3992.23,
+          "rss": 63094784,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 3845.57,
+          "rss": 62373888,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 3914.88,
+          "rss": 63717376,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 288.77,
+          "rss": 67305472,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 287.24,
+          "rss": 69910528,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 279.86,
+          "rss": 69255168,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 290.85,
+          "rss": 67895296,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 1519.86,
+          "rss": 78299136,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1601.11,
+          "rss": 79396864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1559.35,
+          "rss": 79396864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1578.7,
+          "rss": 79937536,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 281.6,
+          "rss": 66699264,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 271.97,
+          "rss": 66912256,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 268.9,
+          "rss": 66945024,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 276.33,
+          "rss": 67682304,
+          "timeout": false
+        }
+      ]
+    },
+    "all-2": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 179.85,
+          "rss": 26165248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 175.27,
+          "rss": 25722880,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 177.75,
+          "rss": 26558464,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 181.26,
+          "rss": 26656768,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 85.28,
+          "rss": 29409280,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 77.38,
+          "rss": 28803072,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 76.08,
+          "rss": 29458432,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.31,
+          "rss": 28082176,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 86.21,
+          "rss": 25165824,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 99.32,
+          "rss": 27344896,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 85.2,
+          "rss": 25919488,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 82.04,
+          "rss": 25739264,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 80.09,
+          "rss": 28409856,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 82.76,
+          "rss": 28672000,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.0,
+          "rss": 29114368,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.3,
+          "rss": 29622272,
+          "timeout": false
+        }
+      ]
+    },
+    "all-32": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 29863.69,
+          "rss": 108675072,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 27752.87,
+          "rss": 108068864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 27623.89,
+          "rss": 108101632,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 27255.37,
+          "rss": 108298240,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 643.08,
+          "rss": 119783424,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 567.43,
+          "rss": 119291904,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 547.8,
+          "rss": 114688000,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 576.55,
+          "rss": 120733696,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 4554.05,
+          "rss": 99287040,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 4449.4,
+          "rss": 99745792,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 4387.89,
+          "rss": 99237888,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 4264.01,
+          "rss": 98664448,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 569.45,
+          "rss": 112738304,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 538.01,
+          "rss": 112230400,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 560.54,
+          "rss": 112115712,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 496.13,
+          "rss": 108281856,
+          "timeout": false
+        }
+      ]
+    },
+    "all-4": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 467.91,
+          "rss": 32112640,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 482.64,
+          "rss": 33210368,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 468.89,
+          "rss": 32620544,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 463.02,
+          "rss": 33062912,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 107.53,
+          "rss": 33095680,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 106.64,
+          "rss": 34865152,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 99.09,
+          "rss": 34095104,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 107.4,
+          "rss": 34324480,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 207.93,
+          "rss": 30408704,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 211.66,
+          "rss": 30605312,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 201.86,
+          "rss": 29933568,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 205.26,
+          "rss": 30195712,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 101.64,
+          "rss": 32079872,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 102.93,
+          "rss": 35504128,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 100.33,
+          "rss": 34095104,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 107.05,
+          "rss": 34947072,
+          "timeout": false
+        }
+      ]
+    },
+    "all-8": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 1222.67,
+          "rss": 60555264,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1306.85,
+          "rss": 61554688,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1228.8,
+          "rss": 61128704,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1246.62,
+          "rss": 60620800,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 144.37,
+          "rss": 42532864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 173.1,
+          "rss": 46743552,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 157.22,
+          "rss": 44220416,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 147.17,
+          "rss": 43548672,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 320.52,
+          "rss": 39436288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 336.73,
+          "rss": 39796736,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 330.86,
+          "rss": 39895040,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 330.54,
+          "rss": 40058880,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 141.87,
+          "rss": 42041344,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 163.0,
+          "rss": 43532288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 153.58,
+          "rss": 43286528,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 142.32,
+          "rss": 41959424,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-1": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 166.67,
+          "rss": 25804800,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 161.84,
+          "rss": 25935872,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 165.54,
+          "rss": 26312704,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 162.22,
+          "rss": 26017792,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 82.03,
+          "rss": 27983872,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.57,
+          "rss": 26443776,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.69,
+          "rss": 27361280,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.8,
+          "rss": 28606464,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 76.8,
+          "rss": 24543232,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 77.44,
+          "rss": 24969216,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 75.68,
+          "rss": 24952832,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 75.75,
+          "rss": 24477696,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 73.11,
+          "rss": 26673152,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 68.29,
+          "rss": 26312704,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.01,
+          "rss": 26001408,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.65,
+          "rss": 27820032,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-16": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 6161.89,
+          "rss": 91275264,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 6155.52,
+          "rss": 90832896,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 6233.08,
+          "rss": 90816512,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 6017.01,
+          "rss": 91045888,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 319.48,
+          "rss": 77955072,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 310.76,
+          "rss": 79380480,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 303.73,
+          "rss": 80035840,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 311.24,
+          "rss": 76906496,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 2722.83,
+          "rss": 79593472,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 2741.34,
+          "rss": 79970304,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 2784.85,
+          "rss": 79872000,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 2727.12,
+          "rss": 80084992,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 282.22,
+          "rss": 72548352,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 292.12,
+          "rss": 74252288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 291.1,
+          "rss": 74317824,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 274.01,
+          "rss": 73039872,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-2": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 291.69,
+          "rss": 28983296,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 290.19,
+          "rss": 29917184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 281.13,
+          "rss": 28950528,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 286.8,
+          "rss": 28344320,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 86.55,
+          "rss": 29687808,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 82.04,
+          "rss": 30736384,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 79.6,
+          "rss": 30621696,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.95,
+          "rss": 28508160,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 151.93,
+          "rss": 27279360,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 147.11,
+          "rss": 27623424,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 147.7,
+          "rss": 27918336,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 146.98,
+          "rss": 27328512,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 83.12,
+          "rss": 28442624,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 78.37,
+          "rss": 29933568,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.48,
+          "rss": 28180480,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 76.96,
+          "rss": 27934720,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-32": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 60006.47,
+          "rss": 184762368,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 59032.57,
+          "rss": 192741376,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 59280.72,
+          "rss": 191774720,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 57073.43,
+          "rss": 193003520,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 557.74,
+          "rss": 159285248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 671.15,
+          "rss": 160645120,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 655.23,
+          "rss": 158859264,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 664.75,
+          "rss": 161562624,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 17674.66,
+          "rss": 166805504,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 18190.39,
+          "rss": 166592512,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 17970.73,
+          "rss": 167395328,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 17545.94,
+          "rss": 166313984,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 625.01,
+          "rss": 141279232,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 615.5,
+          "rss": 144261120,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 581.91,
+          "rss": 145784832,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 598.76,
+          "rss": 143785984,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-4": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 624.48,
+          "rss": 35307520,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 662.48,
+          "rss": 36945920,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 620.04,
+          "rss": 35848192,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 626.75,
+          "rss": 36503552,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 112.92,
+          "rss": 35667968,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 111.58,
+          "rss": 36569088,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 106.2,
+          "rss": 36077568,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 106.75,
+          "rss": 35979264,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 336.47,
+          "rss": 32374784,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 336.94,
+          "rss": 32391168,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 332.21,
+          "rss": 32817152,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 339.31,
+          "rss": 32718848,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 107.88,
+          "rss": 35061760,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 106.85,
+          "rss": 35569664,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 104.11,
+          "rss": 34422784,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 101.13,
+          "rss": 33980416,
+          "timeout": false
+        }
+      ]
+    },
+    "legacy-8": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 1245.3,
+          "rss": 73596928,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1335.54,
+          "rss": 75169792,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1320.68,
+          "rss": 74973184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1321.2,
+          "rss": 74514432,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 146.14,
+          "rss": 45744128,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 162.66,
+          "rss": 48955392,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 153.38,
+          "rss": 45907968,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 167.24,
+          "rss": 47316992,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 555.92,
+          "rss": 62963712,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 590.61,
+          "rss": 64864256,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 588.23,
+          "rss": 64176128,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 577.03,
+          "rss": 63651840,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 136.96,
+          "rss": 43450368,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 171.02,
+          "rss": 47120384,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 155.75,
+          "rss": 45514752,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 155.86,
+          "rss": 46628864,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-1": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 294.08,
+          "rss": 26968064,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 299.17,
+          "rss": 26869760,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 288.12,
+          "rss": 27148288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 286.93,
+          "rss": 26705920,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 62.08,
+          "rss": 25739264,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 62.26,
+          "rss": 26820608,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 61.38,
+          "rss": 28246016,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 56.88,
+          "rss": 26542080,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 87.66,
+          "rss": 24920064,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 82.62,
+          "rss": 25296896,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 84.31,
+          "rss": 25608192,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 80.96,
+          "rss": 23904256,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 63.21,
+          "rss": 26411008,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 62.97,
+          "rss": 27033600,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 60.83,
+          "rss": 25296896,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 55.76,
+          "rss": 25280512,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-16": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 60002.56,
+          "rss": 111116288,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60006.71,
+          "rss": 108363776,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60004.57,
+          "rss": 109281280,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60006.7,
+          "rss": 107249664,
+          "timeout": true
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 257.41,
+          "rss": 83165184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 259.28,
+          "rss": 82083840,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 234.13,
+          "rss": 84901888,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 273.02,
+          "rss": 81362944,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 3058.99,
+          "rss": 87425024,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 3004.83,
+          "rss": 87457792,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 2941.13,
+          "rss": 87916544,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 2958.04,
+          "rss": 89014272,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 243.38,
+          "rss": 77905920,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 247.58,
+          "rss": 78774272,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 229.07,
+          "rss": 78839808,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 226.87,
+          "rss": 79003648,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-2": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 811.64,
+          "rss": 31571968,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 815.81,
+          "rss": 31981568,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 797.71,
+          "rss": 31735808,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 806.26,
+          "rss": 31604736,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 72.87,
+          "rss": 29851648,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 72.16,
+          "rss": 31047680,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 70.94,
+          "rss": 29884416,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.05,
+          "rss": 28966912,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 106.09,
+          "rss": 27443200,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 102.21,
+          "rss": 27885568,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 104.29,
+          "rss": 28049408,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 102.25,
+          "rss": 27279360,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 71.96,
+          "rss": 28033024,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 71.47,
+          "rss": 29442048,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 68.49,
+          "rss": 30425088,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 70.37,
+          "rss": 28098560,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-32": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 60003.45,
+          "rss": 220545024,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60005.57,
+          "rss": 219676672,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60007.99,
+          "rss": 220250112,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60007.63,
+          "rss": 219627520,
+          "timeout": true
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 632.15,
+          "rss": 202096640,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 598.91,
+          "rss": 200130560,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 597.08,
+          "rss": 201555968,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 585.61,
+          "rss": 194822144,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 9409.72,
+          "rss": 192528384,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 9412.66,
+          "rss": 191856640,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 9317.66,
+          "rss": 193855488,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 9130.47,
+          "rss": 194592768,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 589.73,
+          "rss": 181125120,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 538.6,
+          "rss": 178995200,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 500.17,
+          "rss": 175030272,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 553.89,
+          "rss": 182534144,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-4": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 17033.83,
+          "rss": 85721088,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 20447.57,
+          "rss": 82444288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 18909.44,
+          "rss": 81985536,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 18743.09,
+          "rss": 84361216,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 96.0,
+          "rss": 36143104,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 98.18,
+          "rss": 36405248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 94.66,
+          "rss": 35864576,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 92.33,
+          "rss": 36012032,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 270.19,
+          "rss": 33570816,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 270.67,
+          "rss": 33325056,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 262.3,
+          "rss": 32964608,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 264.2,
+          "rss": 32817152,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 90.84,
+          "rss": 33292288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 87.54,
+          "rss": 34635776,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 88.83,
+          "rss": 34357248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 87.19,
+          "rss": 32931840,
+          "timeout": false
+        }
+      ]
+    },
+    "per-edge-8": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 60006.71,
+          "rss": 118456320,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60005.16,
+          "rss": 117178368,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60004.19,
+          "rss": 115982336,
+          "timeout": true
+        },
+        {
+          "elapsed_ms": 60006.43,
+          "rss": 117669888,
+          "timeout": true
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 121.22,
+          "rss": 46170112,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 145.68,
+          "rss": 49741824,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 131.89,
+          "rss": 49217536,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 137.38,
+          "rss": 48300032,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 521.95,
+          "rss": 45662208,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 598.79,
+          "rss": 47939584,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 548.12,
+          "rss": 47087616,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 560.16,
+          "rss": 47366144,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 112.66,
+          "rss": 43696128,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 137.21,
+          "rss": 48300032,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 125.07,
+          "rss": 46006272,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 138.24,
+          "rss": 46759936,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-1": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 175.9,
+          "rss": 25886720,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 165.32,
+          "rss": 25214976,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 168.76,
+          "rss": 25919488,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 161.59,
+          "rss": 24608768,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 62.09,
+          "rss": 26034176,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 62.16,
+          "rss": 25821184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 56.46,
+          "rss": 27426816,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 56.9,
+          "rss": 25264128,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 80.45,
+          "rss": 24543232,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 77.14,
+          "rss": 24870912,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 75.35,
+          "rss": 25051136,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 76.98,
+          "rss": 23986176,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 62.36,
+          "rss": 27148288,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 57.14,
+          "rss": 25870336,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 60.21,
+          "rss": 25804800,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 61.87,
+          "rss": 26312704,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-16": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 5903.76,
+          "rss": 69795840,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 6102.52,
+          "rss": 70385664,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 5872.15,
+          "rss": 70090752,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 5690.21,
+          "rss": 70516736,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 276.58,
+          "rss": 69451776,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 222.54,
+          "rss": 67207168,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 212.87,
+          "rss": 66158592,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 197.66,
+          "rss": 65077248,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 1687.97,
+          "rss": 85213184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1685.39,
+          "rss": 84344832,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1645.4,
+          "rss": 84819968,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1652.76,
+          "rss": 85131264,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 209.03,
+          "rss": 64585728,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 203.86,
+          "rss": 62144512,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 189.36,
+          "rss": 63012864,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 202.06,
+          "rss": 65060864,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-2": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 194.8,
+          "rss": 27443200,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 197.95,
+          "rss": 28344320,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 192.77,
+          "rss": 27017216,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 195.45,
+          "rss": 27705344,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 77.25,
+          "rss": 29622272,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 73.15,
+          "rss": 30490624,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 66.16,
+          "rss": 27590656,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.18,
+          "rss": 30572544,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 96.25,
+          "rss": 27230208,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 110.48,
+          "rss": 27918336,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 90.7,
+          "rss": 27131904,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 96.33,
+          "rss": 27951104,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 68.1,
+          "rss": 28065792,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 81.21,
+          "rss": 30130176,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 64.47,
+          "rss": 29392896,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 67.23,
+          "rss": 28983296,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-32": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 55814.02,
+          "rss": 111525888,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 58413.94,
+          "rss": 111837184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 56838.52,
+          "rss": 112148480,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 57273.28,
+          "rss": 112099328,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 440.46,
+          "rss": 117424128,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 404.66,
+          "rss": 120471552,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 368.75,
+          "rss": 112214016,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 394.55,
+          "rss": 119062528,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 4851.25,
+          "rss": 100663296,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 5122.27,
+          "rss": 101629952,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 4984.09,
+          "rss": 101089280,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 4916.63,
+          "rss": 101072896,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 357.61,
+          "rss": 111656960,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 388.36,
+          "rss": 112623616,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 377.52,
+          "rss": 108838912,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 364.22,
+          "rss": 110886912,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-4": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 511.99,
+          "rss": 32866304,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 517.32,
+          "rss": 32571392,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 505.7,
+          "rss": 32423936,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 506.03,
+          "rss": 33062912,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 91.04,
+          "rss": 33406976,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 87.24,
+          "rss": 33161216,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 87.07,
+          "rss": 33767424,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 90.18,
+          "rss": 34308096,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 221.31,
+          "rss": 31965184,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 228.39,
+          "rss": 32309248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 220.02,
+          "rss": 31817728,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 225.11,
+          "rss": 32735232,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 92.96,
+          "rss": 34177024,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 86.23,
+          "rss": 34275328,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 85.12,
+          "rss": 32768000,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 91.79,
+          "rss": 34111488,
+          "timeout": false
+        }
+      ]
+    },
+    "per-output-8": {
+      "baseline_backward": [
+        {
+          "elapsed_ms": 1728.1,
+          "rss": 61947904,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1882.34,
+          "rss": 64028672,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1813.71,
+          "rss": 63635456,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 1837.04,
+          "rss": 63242240,
+          "timeout": false
+        }
+      ],
+      "baseline_sat": [
+        {
+          "elapsed_ms": 116.25,
+          "rss": 41746432,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 128.18,
+          "rss": 44810240,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 124.59,
+          "rss": 44875776,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 126.94,
+          "rss": 43253760,
+          "timeout": false
+        }
+      ],
+      "constant_backward": [
+        {
+          "elapsed_ms": 347.5,
+          "rss": 40943616,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 377.79,
+          "rss": 42729472,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 377.04,
+          "rss": 42254336,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 366.42,
+          "rss": 40910848,
+          "timeout": false
+        }
+      ],
+      "constant_sat": [
+        {
+          "elapsed_ms": 111.84,
+          "rss": 40501248,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 132.44,
+          "rss": 43204608,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 127.31,
+          "rss": 42893312,
+          "timeout": false
+        },
+        {
+          "elapsed_ms": 122.38,
+          "rss": 41910272,
+          "timeout": false
+        }
+      ]
+    }
+  }
+}

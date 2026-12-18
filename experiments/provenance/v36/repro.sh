@@ -11,3 +11,6 @@ for mode in '' --audit; do
     python3 "$U/order.py" "$O/plan" --binary "$B" --out "$O/current" --previous "$U/previous" $mode
 done
 cmp "$U/results.json" "$O/current/results.json"
+for mode in '' --audit;do
+    python3 "$U/rights.py" "$O" "$O/rights" $mode
+done

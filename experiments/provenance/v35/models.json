@@ -1,0 +1,20 @@
+{
+  "design": "93b80d1d38f9858f7699b9f9815576bca403e362885a6e29daeaa2d8b278f96f",
+  "mismatch": [],
+  "reached": {
+    "initial": 96,
+    "l1": 24,
+    "l2": 12,
+    "l2_done": 12,
+    "origin": 24,
+    "receipt": 96,
+    "receipt_success": 96,
+    "save": 96,
+    "step_success": 96,
+    "untrusted": 48
+  },
+  "status": {
+    "finite-model-only": 64,
+    "unknown-coverage": 32
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "reach/unreachable": 12,
+    "unreachable/unreachable": 36
+  },
+  "tools": {
+    "broad": {
+      "identical_pairs": 48,
+      "rules": {},
+      "same_despite_change": 12,
+      "with_alert": 0
+    },
+    "default": {
+      "identical_pairs": 48,
+      "rules": {},
+      "same_despite_change": 12,
+      "with_alert": 0
+    },
+    "zizmor": {
+      "identical_pairs": 48,
+      "rules": {
+        "zizmor/dangerous-triggers": 32,
+        "zizmor/unpinned-uses": 192
+      },
+      "same_despite_change": 12,
+      "with_alert": 96
+    }
+  }
+}

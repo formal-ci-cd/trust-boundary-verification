@@ -111,6 +111,11 @@ def main(a):
     result, labels = score(a.root)
     print(result["answers"], len(result["diffs"]), result["outcomes"])
     if a.model_only:
+        # Compare the model evidence even when CodeQL and zizmor are absent.
+        frozen = read(Path(__file__).with_name("results.json"))
+        for name in ("unique_yaml", "alerts"):
+            del frozen[name]
+        check(result == frozen, "model-only result differs from frozen summary")
         return
     mapping, static = warnings(a.root)
     check(labels.keys() == mapping.keys(), "missing label")

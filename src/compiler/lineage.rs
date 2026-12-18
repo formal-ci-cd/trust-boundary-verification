@@ -1,6 +1,6 @@
 //! 一つの具体メンバーからのデータ・制御依存を既存遷移に並行して記録する．
 //! 経路探索は行わない．元の変数は新しい変数を参照しない．
-use super::{Compiler, and, artifact_path};
+use super::{Compiler, ReceiptKey, and, artifact_path};
 use regex::Regex;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -9,6 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Inputs {
     // 同じファイルへの複数復元は既存の case の優先順位を使う．
     restores: BTreeMap<(String, usize), String>,
+    // 指定地点に対応する更新の展開先．同じ更新位置に保存したguardをそのまま使う．
+    target_paths: BTreeMap<(String, usize), String>,
     reads: BTreeMap<usize, String>,
     limits: BTreeSet<String>,
 }
@@ -16,6 +18,8 @@ pub(super) struct Inputs {
 #[derive(Debug, Clone, Serialize)]
 pub struct Lineage {
     pub source: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub via_receipt: Option<ReceiptKey>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub require_untrusted: bool,
     /// 操作契約の権限条件（job添字 → scope → DEFINE）．
@@ -43,7 +47,14 @@ impl Compiler {
         }
     }
 
-    pub(super) fn lineage_restore(&mut self, file: &str, object: &str, root: &str, path: &str) {
+    pub(super) fn lineage_restore(
+        &mut self,
+        job: usize,
+        file: &str,
+        object: &str,
+        root: &str,
+        path: &str,
+    ) {
         if self.restrictions.trace_lineage.is_none() {
             return;
         }
@@ -66,6 +77,14 @@ impl Compiler {
                     .insert("region-not-tracked".into());
                 "FALSE".into()
             });
+        if let Some([j, s]) = self.restrictions.lineage_receipt
+            && j == job
+            && self.evaluating_step == Some(s)
+        {
+            self.lineage_inputs
+                .target_paths
+                .insert((name.clone(), position), path.to_owned());
+        }
         self.lineage_inputs.restores.insert((name, position), tag);
     }
 
@@ -95,19 +114,45 @@ impl Compiler {
             }
             other => other,
         };
-        if self
+        let mut candidates = self
             .members
             .iter()
-            .filter(|m| m.object == object && m.relative_path == member)
-            .count()
-            != 1
-        {
+            .filter(|m| m.object == object && m.relative_path == member);
+        let (Some(seed), None) = (candidates.next(), candidates.next()) else {
             return Err("trace-lineage: 指定した具体メンバーを一意に特定できません".into());
-        }
+        };
         let mut input = std::mem::take(&mut self.lineage_inputs);
         if self.restrictions.saturation || !self.merge_plans.is_empty() {
             return Err("trace-lineage: 飽和代表・merge再保存の世代識別は未対応です".into());
         }
+
+        let via_receipt = if let Some([job, step]) = self.restrictions.lineage_receipt {
+            let mut sites = self.member_receipts.keys().filter(|k| {
+                k.job == job && k.step == step && k.object == object && k.relative_path == member
+            });
+            let (Some(key), None) = (sites.next(), sites.next()) else {
+                return Err("lineage-receipt: 起点のメンバーの受信先を一意に特定できません".into());
+            };
+            // 起点から直接復元するときだけ印を選別する．再保存した別のメンバーは
+            // 保存時の印を引き継ぐ．指定外の復元も同じ場所の以前の印を消し得る．
+            let seed_tag = format!("lineage_{}", seed.presence);
+            let mut matched = false;
+            for (position, tag) in &mut input.restores {
+                if *tag == seed_tag {
+                    if input.target_paths.get(position) == Some(&key.destination) {
+                        matched = true;
+                    } else {
+                        *tag = "FALSE".into();
+                    }
+                }
+            }
+            if !matched {
+                return Err("lineage-receipt: 復元先のファイルが追跡されていません".into());
+            }
+            Some(key.clone())
+        } else {
+            None
+        };
 
         // shared は既存のShell値・分岐・出力の伝搬チャネル．その式だけに
         // 同型のチャネルを重ねる．変数名は英数字と下線のみ，リテラルはatom．
@@ -236,6 +281,7 @@ impl Compiler {
         }
         Ok(Some(Lineage {
             source: source.clone(),
+            via_receipt,
             require_untrusted: self.restrictions.lineage_require_untrusted,
             rights,
             states,

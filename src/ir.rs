@@ -468,6 +468,9 @@ pub struct Restrictions {
     /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_lineage: Option<String>,
+    /// 指定メンバーを受け取る一つの地点 [job, step] からだけ由来を伝える．
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lineage_receipt: Option<[usize; 2]>,
     /// 起点のメンバー自体が未信頼のときだけ由来の印を付ける．
     #[serde(default, skip_serializing_if = "is_false")]
     pub lineage_require_untrusted: bool,

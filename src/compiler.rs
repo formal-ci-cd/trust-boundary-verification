@@ -636,6 +636,9 @@ fn compile_internal(
     restrictions.trace_received_reads = true;
     let mut base = restrictions.clone();
     base.track_received_paths = false;
+    // 候補列挙時はまだ宛先のファイル状態がない場合がある．受信地点の
+    // 更新との照合は，宛先を追跡対象に加えた2回目で行う．
+    base.lineage_receipt = None;
     let keys = |c: &Compiled| {
         c.manifest
             .member_receipts
@@ -668,6 +671,9 @@ fn compile_pass(
         restrictions.compact_cache_priority || restrictions.constrain_cache_priority;
     if restrictions.lineage_require_untrusted && restrictions.trace_lineage.is_none() {
         return Err("lineage-require-untrusted には trace-lineage の指定が必要です".into());
+    }
+    if restrictions.lineage_receipt.is_some() && restrictions.trace_lineage.is_none() {
+        return Err("lineage-receipt には trace-lineage の指定が必要です".into());
     }
     if restrictions.trace_lineage.is_some() || restrictions.trace_received_reads {
         restrictions.trace_uses = true;
@@ -3535,7 +3541,7 @@ impl Compiler {
                         .insert(index, m.presence.clone());
                 }
             }
-            self.lineage_restore(&n, &obj.id, layout, &p);
+            self.lineage_restore(j, &n, &obj.id, layout, &p);
             self.ts.update(&n, member_effect.clone(), present.clone());
             self.ts
                 .update(&format!("{n}_shared"), member_effect.clone(), present);

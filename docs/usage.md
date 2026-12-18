@@ -210,3 +210,11 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 `--trace-cache-residuals`（scenario の `trace_cache_residuals`）には `--trace-receipt-windows` の観測も含む．複数パス・globの保存で，追跡ファイル以外の一致物を表す `cache_other_*` が真のときに保存した場合，`cache_residual_saved_object_N` に記録する．同じ保存物を選んだ受信に限って，上記の順序と読取り許可を調べる．
 
 例えば `cache_residual_receipt_window_skip_only_allow` は，この保存物を受信した後，途中のstepがすべてスキップされ，次に実行された未知処理が読取りを許した履歴．対象を開いたことや内容への依存，個別のメンバーの存在は要求しない．初期在庫やArtifactはこの追加観測の対象外．[検査例](../experiments/provenance/v26/README.md)．
+
+### 同じメンバーを受け取る地点を区別する
+
+1. `--trace-member-receipts` を指定して変換し，map.json の `member_receipts` から対象の object，relative_path，job，step，destination を確認する．番号は展開後の0始まり．
+2. 例えば `--trace-lineage object_0:color.txt --lineage-receipt 1:0 --lineage-require-untrusted --track-received-paths --trace-write-scope contents` を追加する．シナリオでは `"lineage_receipt": [1, 0]`．同じ起点から同じ地点への具体的な受信先が1つであることを要求する．
+3. `lineage.via_receipt` が意図した受信先に一致することを確認する．`received_reads.explicit` から指定したsiteの `member_privileged_untrusted_read` と，当該siteの対象権限を同一の実行で検査する．選択した受信地点を通ることを強制するオプションではない．
+
+[合成例と再現手順](../experiments/provenance/v36/README.md)．指定しなければ従来どおり，そのメンバーを起点にするすべての受信を対象にする．

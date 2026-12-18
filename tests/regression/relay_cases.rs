@@ -394,3 +394,34 @@ jobs:
         ));
     }
 }
+
+#[test]
+fn lineage_receipt_preserves_resaved_member_through_both_relays() {
+    let f = Fixture::new();
+    let p = f.put("relay.yml", SOURCE);
+    let ir = parser::parse_workflows(&[p]).unwrap();
+    let mut opts = scenario();
+    opts.trace_member_receipts = true;
+    let plain = compiler::compile(ir.clone(), opts.clone()).unwrap();
+    let source = plain
+        .manifest
+        .member_receipts
+        .iter()
+        .find(|e| e.key.job == 0 && e.key.relative_path == "sub/sample.txt")
+        .unwrap();
+    opts.trace_lineage = Some(format!("{}:sub/sample.txt", source.key.object));
+    opts.lineage_receipt = Some([0, 0]);
+    opts.lineage_require_untrusted = true;
+    opts.track_received_paths = true;
+    let c = compiler::compile(ir, opts).unwrap();
+    let r = &c.manifest.received_reads.as_ref().unwrap().explicit;
+    let [read] = r.as_slice() else {
+        panic!("one read")
+    };
+    let prop = read.member_privileged_untrusted_read.as_deref().unwrap();
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!("EF ({prop} & pc_j2 = done)")
+    ));
+}

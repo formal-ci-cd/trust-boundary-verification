@@ -971,3 +971,82 @@ fn cache_snapshot_cannot_be_rewritten_by_later_generation() {
         "EF (!object_0 & cache_residual_saved_object_0)"
     ));
 }
+
+#[test]
+fn lineage_receipt_observes_only_the_selected_delivery_at_read_time() {
+    let again =
+        "      - uses: actions/cache/restore@v4\n        with: {key: k, path: store, version: v1}";
+    for early in [true, false] {
+        let steps = if early {
+            format!("{READ}\n{again}")
+        } else {
+            format!("{again}\n{READ}")
+        };
+        let last = if early { 2 } else { 1 };
+        for index in [None, Some(0), Some(last)] {
+            let f = Fixture::new();
+            let mut opts = tracked(false, false);
+            opts.lineage_require_untrusted = true;
+            opts.lineage_receipt = index.map(|step| [0, step]);
+            let (c, _) = build(&f, &steps, "write", opts);
+            let via = &c.manifest.lineage.as_ref().unwrap().via_receipt;
+            assert_eq!(via.as_ref().map(|r| r.step), index);
+            let [a, b] = c.manifest.member_receipts.as_slice() else {
+                panic!("two deliveries")
+            };
+            let [read] = c
+                .manifest
+                .received_reads
+                .as_ref()
+                .unwrap()
+                .explicit
+                .as_slice()
+            else {
+                panic!("one read")
+            };
+            let base = format!("{} & {} & pc_j0 = done", a.received, b.received);
+            assert!(additional_property(&f, &c, &format!("EF ({base})")));
+            let prop = read.member_privileged_untrusted_read.as_deref().unwrap();
+            assert_eq!(
+                additional_property(&f, &c, &format!("EF ({base} & {prop})")),
+                index.is_none() || index == Some(if early { 0 } else { last })
+            );
+        }
+    }
+}
+
+#[test]
+fn lineage_receipt_rejects_missing_source_or_wrong_site() {
+    let f = Fixture::new();
+    let file = f.put("source.yml", &consumer(READ, "write"));
+    let ir = parser::parse_workflows(&[file]).unwrap();
+    for (source, site) in [(false, [0, 0]), (true, [0, 1]), (true, [1, 0])] {
+        let mut opts = tracked(false, false);
+        if !source {
+            opts.trace_lineage = None;
+        }
+        opts.lineage_receipt = Some(site);
+        let err = compiler::compile(ir.clone(), opts).err().unwrap();
+        assert!(err.contains("lineage-receipt"), "{err}");
+    }
+}
+
+#[test]
+fn lineage_receipt_defers_the_path_check_until_after_expansion() {
+    let f = Fixture::new();
+    let mut opts = tracked(false, false);
+    opts.lineage_receipt = Some([0, 0]);
+    let (c, r) = build(&f, UNKNOWN, "write", opts.clone());
+    let trace = c.manifest.lineage.as_ref().unwrap();
+    let via = trace.via_receipt.as_ref().unwrap();
+    assert_eq!(via.destination, "/workspace/store/item.txt");
+    assert!(possible(&r, "received_opaque_member_read"));
+
+    opts.track_received_paths = false;
+    opts.trace_received_reads = true;
+    let file = f.put("untracked.yml", &consumer(UNKNOWN, "write"));
+    let err = compiler::compile(parser::parse_workflows(&[file]).unwrap(), opts)
+        .err()
+        .unwrap();
+    assert!(err.contains("lineage-receipt"), "{err}");
+}

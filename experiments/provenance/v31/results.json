@@ -1,0 +1,247 @@
+{
+  "binary": "b1783e750068a1caf4504562d78ec80ea44ba9c33b2f665146816547793845a1",
+  "extended_limit_s": 6240,
+  "records": {
+    "legacy-32": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "unreachable"
+        },
+        "cpu_ms": 54832.89,
+        "elapsed_ms": 54874.06,
+        "exit": 0,
+        "rss_bytes": 193282048,
+        "timeout": false
+      },
+      "bits": [
+        870,
+        18,
+        250,
+        602
+      ],
+      "deps": 0,
+      "extended": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "unreachable"
+        },
+        "cpu_ms": 53845.43,
+        "elapsed_ms": 53879.77,
+        "exit": 0,
+        "rss_bytes": 193396736,
+        "timeout": false
+      },
+      "files": 32,
+      "model": "a05ee715c97aff51046255ad7ddd632057ed8836b2f778a7097160bf80803035",
+      "paths": 35,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "unreachable"
+        },
+        "cpu_ms": 626.68,
+        "elapsed_ms": 634.24,
+        "exit": 0,
+        "rss_bytes": 160546816,
+        "timeout": false
+      }
+    },
+    "per-edge-16": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 59880.79,
+        "elapsed_ms": 60003.37,
+        "exit": -9,
+        "rss_bytes": 109903872,
+        "timeout": true
+      },
+      "bits": [
+        863,
+        18,
+        499,
+        346
+      ],
+      "deps": 361,
+      "extended": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 6222215.27,
+        "elapsed_ms": 6240012.52,
+        "exit": -9,
+        "rss_bytes": 754483200,
+        "timeout": true
+      },
+      "files": 16,
+      "model": "190b728133a94bd10555b467db38e9935d296b9ed06f8fbb0173f3f4bb67b0c5",
+      "paths": 19,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 255.45,
+        "elapsed_ms": 259.58,
+        "exit": 0,
+        "rss_bytes": 85065728,
+        "timeout": false
+      }
+    },
+    "per-edge-32": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 59974.49,
+        "elapsed_ms": 60004.56,
+        "exit": -9,
+        "rss_bytes": 222986240,
+        "timeout": true
+      },
+      "bits": [
+        2095,
+        18,
+        1475,
+        602
+      ],
+      "deps": 1225,
+      "extended": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 6237113.45,
+        "elapsed_ms": 6240012.7,
+        "exit": -9,
+        "rss_bytes": 590807040,
+        "timeout": true
+      },
+      "files": 32,
+      "model": "44276229f5debdb501831e9c602d8f29780c8f8a74071057013b9450ddecb800",
+      "paths": 35,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 607.82,
+        "elapsed_ms": 612.27,
+        "exit": 0,
+        "rss_bytes": 197836800,
+        "timeout": false
+      }
+    },
+    "per-edge-8": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 59937.34,
+        "elapsed_ms": 60005.41,
+        "exit": -9,
+        "rss_bytes": 122601472,
+        "timeout": true
+      },
+      "bits": [
+        439,
+        18,
+        203,
+        218
+      ],
+      "deps": 121,
+      "extended": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "cpu_ms": 6213971.93,
+        "elapsed_ms": 6240017.24,
+        "exit": -9,
+        "rss_bytes": 839499776,
+        "timeout": true
+      },
+      "files": 8,
+      "model": "36516d034033da3ec82b3e7b3871fe70990488f8567acd879ea5f5939b2d02d5",
+      "paths": 11,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 128.58,
+        "elapsed_ms": 134.87,
+        "exit": 0,
+        "rss_bytes": 49512448,
+        "timeout": false
+      }
+    },
+    "per-output-32": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 54581.18,
+        "elapsed_ms": 54614.26,
+        "exit": 0,
+        "rss_bytes": 111771648,
+        "timeout": false
+      },
+      "bits": [
+        905,
+        18,
+        285,
+        602
+      ],
+      "deps": 35,
+      "extended": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 54504.29,
+        "elapsed_ms": 54542.01,
+        "exit": 0,
+        "rss_bytes": 110673920,
+        "timeout": false
+      },
+      "files": 32,
+      "model": "f1fc91c18102765b8293583561921613bac3e2218812ca8ff4b0161300f40454",
+      "paths": 35,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "cpu_ms": 385.81,
+        "elapsed_ms": 394.46,
+        "exit": 0,
+        "rss_bytes": 117981184,
+        "timeout": false
+      }
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

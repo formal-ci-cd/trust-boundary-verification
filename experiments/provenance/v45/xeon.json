@@ -1,0 +1,415 @@
+{
+  "binary": "40cbed7beb1a2fcf58a437d24ab915fc9a841e10bc4d0c3d1f33dfc5ff400f55",
+  "limit": 7200,
+  "rows": {
+    "group-1": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 1328.65,
+        "elapsed_ms": 1331.4,
+        "log": "09f3a636b2a41315414abdf9b9b9dc2a2af829df8d376a74b11af3982f5fc17d",
+        "model": "6b9cb91cdf59d941b55275856d80da989e6e55c43273918baeafd29e40185e9b",
+        "rss_bytes": 31137792,
+        "status": "match"
+      },
+      "build": 12.88,
+      "bytes": 104357,
+      "dependencies": 20,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 121.95,
+        "elapsed_ms": 124.32,
+        "log": "e3f7f150fbcfb1c13f0cebaef2184570de0c8ea7fd3e36dc023e9973b091e6c5",
+        "model": "6b9cb91cdf59d941b55275856d80da989e6e55c43273918baeafd29e40185e9b",
+        "rss_bytes": 31137792,
+        "status": "match"
+      },
+      "sha": "ff2d47bd2be2eb47149d40adf8dc70b1b039087377c7231d9458740d78722ea8"
+    },
+    "group-16": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 7199967.05,
+        "elapsed_ms": 7200035.88,
+        "log": "f5a6c5e2367b1bf1dc7ddc85c1b91373111a9318eed07d3d3764f048ba77cdad",
+        "model": "640c27b833cf45f703d1b85f8caa6e1baf754a0510e57184db44d086b0606b63",
+        "rss_bytes": 378388480,
+        "status": "timeout"
+      },
+      "build": 17.07,
+      "bytes": 555259,
+      "dependencies": 95,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 556.99,
+        "elapsed_ms": 557.83,
+        "log": "1a1a9226fd1ec77b7e43d23eb0d09c5f35e12ba0f37c0e061324966eccc59006",
+        "model": "640c27b833cf45f703d1b85f8caa6e1baf754a0510e57184db44d086b0606b63",
+        "rss_bytes": 73400320,
+        "status": "match"
+      },
+      "sha": "7ddfeeb0b6570672e4b935a2fc2ef2bbd8f6ae5981a00c412cef2442bd9bc2ac"
+    },
+    "group-2": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 3191.21,
+        "elapsed_ms": 3195.26,
+        "log": "6cd69b715d8f8b78c25dae0b5fb408e208768c466dcc1aef909e84dfb1af81ad",
+        "model": "d7d16a30e1a0082221e07fcc1456dab7f863c2181b40ce6c76cddd3cf7ca7073",
+        "rss_bytes": 50958336,
+        "status": "match"
+      },
+      "build": 22.1,
+      "bytes": 134239,
+      "dependencies": 25,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 178.56,
+        "elapsed_ms": 189.38,
+        "log": "65ee072efd86b4e8fe0c09ae217a3c4753dc834dff91ffcd9fb2a26a413cce78",
+        "model": "d7d16a30e1a0082221e07fcc1456dab7f863c2181b40ce6c76cddd3cf7ca7073",
+        "rss_bytes": 30408704,
+        "status": "match"
+      },
+      "sha": "d211874e527b2be7ffd1591ad9373afef2f00e7a9943d011827a2ac491414402"
+    },
+    "group-32": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 7200015.38,
+        "elapsed_ms": 7200032.02,
+        "log": "42dc9a99cf546e109c2a0eb184e93c0c93bb8ab422c6d39a7cfff56c70cff1ad",
+        "model": "cb1c2a6399be35699d5a3b936b871da54119b57653e8f90b4ad185ff0dd80d84",
+        "rss_bytes": 367939584,
+        "status": "timeout"
+      },
+      "build": 35.52,
+      "bytes": 1040139,
+      "dependencies": 175,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 1087.25,
+        "elapsed_ms": 1087.94,
+        "log": "d6b42aec433e569c6817dca6e33c57da2beed4d2d2e118346386c3bf40acdeb2",
+        "model": "cb1c2a6399be35699d5a3b936b871da54119b57653e8f90b4ad185ff0dd80d84",
+        "rss_bytes": 137363456,
+        "status": "match"
+      },
+      "sha": "e63456d64c022819b5d1e7fde37ac9284ed4c311527717ffcbbaa569af0c31ec"
+    },
+    "group-4": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 24481.1,
+        "elapsed_ms": 24483.19,
+        "log": "047035ec0f736c84a11b3924cf436ff1579c6d5dad530e76b433564890467c02",
+        "model": "804889b544f31a26ca2270ab440cdf0e2e49fb2e29663e06d1c9c3c6fe58c5b6",
+        "rss_bytes": 69910528,
+        "status": "match"
+      },
+      "build": 12.86,
+      "bytes": 194003,
+      "dependencies": 35,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 228.89,
+        "elapsed_ms": 232.63,
+        "log": "0afd0c4232de9ea1d4fe62f2e19a3f3e2801ba9099e41cd1678deb6b495b54f2",
+        "model": "804889b544f31a26ca2270ab440cdf0e2e49fb2e29663e06d1c9c3c6fe58c5b6",
+        "rss_bytes": 35651584,
+        "status": "match"
+      },
+      "sha": "7a5aabd47f039c230d6ec68e8d81e762ec042f26f19908b69137c1e155787858"
+    },
+    "group-8": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 349815.41,
+        "elapsed_ms": 349820.56,
+        "log": "7f66a3b16a33620c71c1cb96bdee33ad6bb70d8ab24b08039e735852347c4c7b",
+        "model": "f66129df359aaf44f0c6eb95d98e533410cc19d43329e4d5dd08e61031832ed6",
+        "rss_bytes": 91832320,
+        "status": "match"
+      },
+      "build": 13.09,
+      "bytes": 313599,
+      "dependencies": 55,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 339.01,
+        "elapsed_ms": 341.39,
+        "log": "ed723d7eb7f52b895f96ed33fcee7a173d02bd2dbedc95893477ed5813d14f8c",
+        "model": "f66129df359aaf44f0c6eb95d98e533410cc19d43329e4d5dd08e61031832ed6",
+        "rss_bytes": 47710208,
+        "status": "match"
+      },
+      "sha": "c08a2e2af2ee8af5e0da74740814009a9332bb40a88af97553265b79122224b1"
+    },
+    "original-1": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 613.25,
+        "elapsed_ms": 617.05,
+        "log": "a8a66e5a0196ef48b2cc68605bab9863e5cdba0796a0f2a69cb4b79229e8e530",
+        "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+        "rss_bytes": 30740480,
+        "status": "match"
+      },
+      "build": 17.58,
+      "bytes": 99267,
+      "dependencies": 16,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 115.73,
+        "elapsed_ms": 120.8,
+        "log": "d4a16e66fea7f25f50b4b7c61f157816554b5dc324a6957eaf1a9f0be91c6f18",
+        "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+        "rss_bytes": 26738688,
+        "status": "match"
+      },
+      "sha": "0fa505fab0f3a9bb706e59f64cd138503c7a249b45073c70908a471702167f5e"
+    },
+    "original-16": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 7200060.18,
+        "elapsed_ms": 7200024.71,
+        "log": "f5a6c5e2367b1bf1dc7ddc85c1b91373111a9318eed07d3d3764f048ba77cdad",
+        "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+        "rss_bytes": 288235520,
+        "status": "timeout"
+      },
+      "build": 20.26,
+      "bytes": 717743,
+      "dependencies": 361,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 653.28,
+        "elapsed_ms": 654.25,
+        "log": "acc9924f2c45d55e2e5a6614fd5ffc42292fc883a9ec35e363c8581c51398867",
+        "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+        "rss_bytes": 83886080,
+        "status": "match"
+      },
+      "sha": "f93be3d84e6a8c1c7c07b152ebc5a30d6bc06abbdf6793b2b3a2b61a8a05c670"
+    },
+    "original-2": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 3695.09,
+        "elapsed_ms": 3695.59,
+        "log": "0f17d3673d119ec2174f2bfc977948d75267fe93f64fbc778081074f53ce8307",
+        "model": "19e565a6f40c058b4e615b6ebe8d3a1285c4e2f41c1d3bafb2a0f41fbea8a020",
+        "rss_bytes": 46137344,
+        "status": "match"
+      },
+      "build": 13.0,
+      "bytes": 130799,
+      "dependencies": 25,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 160.79,
+        "elapsed_ms": 161.65,
+        "log": "51b8d9c7cea8ff6bb2202256d60bf19c8fa4898edfa2b0645f7a7f39780060f8",
+        "model": "19e565a6f40c058b4e615b6ebe8d3a1285c4e2f41c1d3bafb2a0f41fbea8a020",
+        "rss_bytes": 31191040,
+        "status": "match"
+      },
+      "sha": "cf504fc46771b37651cabdeaf06fa89b57fcf468ccdf3e3c164ec7fadd068b83"
+    },
+    "original-32": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 7199948.99,
+        "elapsed_ms": 7200058.15,
+        "log": "42dc9a99cf546e109c2a0eb184e93c0c93bb8ab422c6d39a7cfff56c70cff1ad",
+        "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+        "rss_bytes": 633114624,
+        "status": "timeout"
+      },
+      "build": 29.36,
+      "bytes": 1723983,
+      "dependencies": 1225,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 1935.43,
+        "elapsed_ms": 1937.9,
+        "log": "dacf9783cf926bdba7b23716560aebf50f2e2229f334dde575ee2724163dac8d",
+        "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+        "rss_bytes": 197664768,
+        "status": "match"
+      },
+      "sha": "4b678a05deaebabab10d1e8515f219fbc81eff799364993746300f7c511bd5d5"
+    },
+    "original-4": {
+      "backward": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 1247669.46,
+        "elapsed_ms": 1247675.72,
+        "log": "4660f94264ce661f6c40778552e3e2e478155337f74e3dc04fe36f3248ce08ef",
+        "model": "a98dcf68b8008ce7a8cc44242fdaf82fa5abdafc5cd4e72ac09ba7dfd9a9e1d7",
+        "rss_bytes": 131870720,
+        "status": "match"
+      },
+      "build": 13.33,
+      "bytes": 197895,
+      "dependencies": 49,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 176.15,
+        "elapsed_ms": 182.2,
+        "log": "d7dda82954e0974e69a3d5e0c1442265ed2bba49434497c85b222955c0826a5e",
+        "model": "a98dcf68b8008ce7a8cc44242fdaf82fa5abdafc5cd4e72ac09ba7dfd9a9e1d7",
+        "rss_bytes": 35127296,
+        "status": "match"
+      },
+      "sha": "8bcef0ce169c24b7cb9b740df40c5fee69749dbc0c64949f6bd51e2663297cb8"
+    },
+    "original-8": {
+      "backward": {
+        "answers": {
+          "both": "unknown",
+          "initial": "unknown",
+          "single": "unknown"
+        },
+        "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+        "cpu_ms": 7200047.1,
+        "elapsed_ms": 7200033.54,
+        "log": "5d6701f14d29b29bfd34eab8189291d266bec3f40c58e7d11ede4a59dcc94c1e",
+        "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+        "rss_bytes": 400281600,
+        "status": "timeout"
+      },
+      "build": 16.97,
+      "bytes": 348291,
+      "dependencies": 121,
+      "sat": {
+        "answers": {
+          "both": "reach",
+          "initial": "reach",
+          "single": "reach"
+        },
+        "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+        "cpu_ms": 327.95,
+        "elapsed_ms": 330.41,
+        "log": "cff118e8faf0264e906eb26a52a42f32ecf6c3b3e6f8d18a1848683c49c8f150",
+        "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+        "rss_bytes": 48234496,
+        "status": "match"
+      },
+      "sha": "61815b33ddc1b8feb1c24353e2141553e15e8ce667e8e74200d94f5ce5baec5a"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

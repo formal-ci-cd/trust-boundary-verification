@@ -392,3 +392,107 @@ fn relative_path_normalization_preserves_the_cache_version_inputs() {
     assert_eq!(path, "/workspace/blue");
     assert!(reaches(&f, &c, "object_0 & pc_j0 = done"));
 }
+
+const ROOTED: &str = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo blue > "$RUNNER_TEMP/color.txt"
+      - id: mark
+        run: echo "FOLDER=${RUNNER_TEMP}/color.txt" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: {name: example, path: '${{ env.FOLDER }}'}
+"#;
+
+#[test]
+fn rooted_slot_requires_the_producers_success_and_the_matching_runtime_value() {
+    for (name, root) in [
+        ("RUNNER_TEMP", "/tmp/runner"),
+        ("GITHUB_WORKSPACE", "/workspace"),
+        ("RUNNER_TOOL_CACHE", "/runner-tool-cache"),
+    ] {
+        for output in [false, true] {
+            let f = Fixture::new();
+            let mut y = ROOTED.replace("RUNNER_TEMP", name);
+            if output {
+                y = y
+                    .replace("GITHUB_ENV", "GITHUB_OUTPUT")
+                    .replace("env.FOLDER", "steps.mark.outputs.FOLDER")
+                    .replace(&format!("${{{name}}}"), &format!("${name}"));
+            }
+            let c = compile(&f, &y);
+            let slot = &c.manifest.ir.jobs[0].steps[2].path_inputs;
+            assert_eq!(slot.len(), 1, "{y}");
+            assert_eq!(slot[0].value, format!("{root}/color.txt"));
+            assert!(reaches(
+                &f,
+                &c,
+                "pc_j0 = done & object_0 & path_ready_j0_s2"
+            ));
+            assert!(!reaches(
+                &f,
+                &c,
+                &format!("object_0 & outcome_j0_s1 != {}", atom("success"))
+            ));
+        }
+    }
+}
+
+#[test]
+fn rooted_slot_has_no_reinterpretation_or_unknown_defaults() {
+    for y in [
+        ROOTED.replace("${RUNNER_TEMP}", "$HOME"),
+        ROOTED.replace("${RUNNER_TEMP}", "$USERPROFILE"),
+        ROOTED.replace("${RUNNER_TEMP}", "$RUNNER_TEMP_OTHER"),
+        ROOTED.replace("${RUNNER_TEMP}", "$RUNNER_TEMP/.."),
+        ROOTED.replace("${RUNNER_TEMP}", "$RUNNER_TEMP/$UNKNOWN"),
+        ROOTED.replace(
+            "echo \"FOLDER=${RUNNER_TEMP}/color.txt\"",
+            "echo 'FOLDER=$RUNNER_TEMP/color.txt'",
+        ),
+        ROOTED.replace("path: '", "path: 'inner/"),
+        ROOTED.replace("id: mark", "id: mark\n        if: false"),
+        ROOTED.replace(
+            "id: mark",
+            "id: mark\n        env: {RUNNER_TEMP: alternate}",
+        ),
+        ROOTED.replace("id: mark", "id: mark\n        continue-on-error: true"),
+        ROOTED.replace(
+            "run: echo \"FOLDER",
+            "run: |\n          RUNNER_TEMP=local\n          echo \"FOLDER",
+        ),
+        ROOTED.replace("with: {name:", "env: {FOLDER: local}\n        with: {name:"),
+    ] {
+        let f = Fixture::new();
+        let parsed = parser::parse_workflows(&[f.put("counter.yml", &y)]).unwrap();
+        let step = &parsed.jobs[0].steps[2];
+        assert!(
+            step.path_inputs.is_empty() && step.path_cases.is_empty(),
+            "{y}"
+        );
+    }
+}
+
+#[test]
+fn rooted_slot_applies_to_the_five_direct_actions() {
+    for (action, field) in [
+        ("upload-artifact@v4", "name"),
+        ("download-artifact@v4", "name"),
+        ("cache@v4", "key"),
+        ("cache/save@v4", "key"),
+        ("cache/restore@v4", "key"),
+    ] {
+        let f = Fixture::new();
+        let y = ROOTED
+            .replace("upload-artifact@v4", action)
+            .replace("name: example", &format!("{field}: example"));
+        let c = compile(&f, &y);
+        assert_eq!(
+            c.manifest.ir.jobs[0].steps[2].path_inputs.len(),
+            1,
+            "{action}"
+        );
+        assert!(reaches(&f, &c, "path_ready_j0_s2 & pc_j0 = s2"));
+    }
+}

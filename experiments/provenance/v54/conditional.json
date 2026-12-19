@@ -1,0 +1,45 @@
+{
+  "change": {
+    "named -> named": 7,
+    "none -> named": 24,
+    "none -> none": 34,
+    "region -> named": 2,
+    "region -> region": 26
+  },
+  "counts": {
+    "choices": 94,
+    "compiled": 936,
+    "newly_named_only_if_regular": 26,
+    "prior_named": 7,
+    "receivers": 93,
+    "rejected": 64,
+    "unnamed": 60,
+    "with_conditional_names": 27
+  },
+  "groups": {
+    "complete/conditional": 23,
+    "complete/known": 6,
+    "complete/unresolved": 51,
+    "mixed/conditional": 3,
+    "mixed/known": 1,
+    "mixed/unresolved": 9
+  },
+  "media": {
+    "conditional/A": 24,
+    "conditional/AC": 2,
+    "known/A": 4,
+    "known/AC": 1,
+    "known/C": 2,
+    "unresolved/A": 25,
+    "unresolved/AC": 5,
+    "unresolved/C": 30
+  },
+  "sha": "c6766192291ff14368e1a4958c82edebfd053bc2b4e43e9007bdd815d433e59b",
+  "volume": {
+    "additional_receipts": 101,
+    "choices": 273,
+    "direct_receipts": 101,
+    "objects_with_choice": 273,
+    "prior_receipts": 522
+  }
+}

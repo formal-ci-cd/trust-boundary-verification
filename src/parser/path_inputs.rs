@@ -204,6 +204,93 @@ fn source(span: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
     (options.len() == 1).then(|| options.pop().unwrap())
 }
 
+// 直前のstepが既知のrunnerルートを単一の命令で書き出した場合だけ，
+// 同じjobでパス全体として参照する．出力を別のrunnerへ持ち越さない．
+fn rooted_slot(path: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
+    let (last, rest) = prior.split_last()?;
+    if last.continue_on_error || !on_success(&expression::parse(&last.condition)) {
+        return None;
+    }
+    let [Operation::Program { program }] = last.operations.as_slice() else {
+        return None;
+    };
+    let step = rest.len();
+    let (source, template) = match program.instructions.as_slice() {
+        [
+            Instruction::Environment {
+                key,
+                value: Value::Template(s),
+            },
+        ] => {
+            let name = path
+                .strip_prefix("${{")?
+                .strip_suffix("}}")?
+                .trim()
+                .strip_prefix("env.")?;
+            let upper = name.to_ascii_uppercase();
+            if name != key
+                || !expression::is_legal_keyword(name)
+                || local.get(name).is_some()
+                || upper.starts_with("GITHUB_")
+                || upper.starts_with("RUNNER_")
+                || matches!(upper.as_str(), "NODE_OPTIONS" | "CI")
+            {
+                return None;
+            }
+            (
+                PathSource::Environment {
+                    step,
+                    key: key.clone(),
+                },
+                s,
+            )
+        }
+        [
+            Instruction::Output {
+                key,
+                value: Value::Template(s),
+            },
+        ] => {
+            let (id, name) = closed_step_reference(path)?;
+            if !last.explicit_id
+                || !last.id.eq_ignore_ascii_case(id)
+                || name != key
+                || rest
+                    .iter()
+                    .any(|p| p.explicit_id && p.id.eq_ignore_ascii_case(id))
+            {
+                return None;
+            }
+            (
+                PathSource::Output {
+                    step,
+                    key: key.clone(),
+                },
+                s,
+            )
+        }
+        _ => return None,
+    };
+    let (prefix, suffix) = template.split_once('/')?;
+    let var = prefix.strip_prefix('$')?;
+    let var = var
+        .strip_prefix('{')
+        .and_then(|s| s.strip_suffix('}'))
+        .unwrap_or(var);
+    if !matches!(
+        var,
+        "RUNNER_TEMP" | "RUNNER_TOOL_CACHE" | "GITHUB_WORKSPACE"
+    ) {
+        return None;
+    }
+    let root = last.shell_roots.get(var)?;
+    literal(&Value::Literal(suffix.to_owned()))?;
+    Some(PathInput {
+        source,
+        value: format!("{root}/{suffix}"),
+    })
+}
+
 // 失敗後にも実行され得る式では，書込みの成功を使用点の前提にできない．
 fn requires_success(raw: &Json) -> bool {
     // status関数が無い式はSMV上で暗黙のsuccess()と結合される．
@@ -234,6 +321,9 @@ pub(super) fn resolve(
         return None;
     }
     let mut rest = raw["with"]["path"].as_str()?;
+    if let Some(slot) = rooted_slot(rest, &raw["env"], prior) {
+        return Some((slot.value.clone(), vec![slot]));
+    }
     let mut result = String::new();
     let mut inputs = Vec::new();
     while let Some(i) = rest.find("${{") {

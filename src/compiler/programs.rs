@@ -302,6 +302,13 @@ impl Compiler {
                 .extend(job.env.values().filter(|v| !v.contains("${{")).cloned());
             for step in &job.steps {
                 self.scalars.extend(step.shell_roots.values().cloned());
+                // 先行stepでの文字列連結がotherに潰れないよう，照合する絶対パスも保持する．
+                self.scalars.extend(
+                    step.path_inputs
+                        .iter()
+                        .filter(|arg| arg.value.starts_with('/'))
+                        .map(|arg| arg.value.clone()),
+                );
                 self.scalars
                     .extend(step.env.values().filter(|v| !v.contains("${{")).cloned());
                 for op in &step.operations {

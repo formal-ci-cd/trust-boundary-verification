@@ -1,0 +1,82 @@
+{
+  "base": "2f1165ba5f96a8b95be0f16df8cfe66f9c7ff6f2cb92b5f52bf1aaf761b3dce1",
+  "by_partition": {
+    "confirm": 30,
+    "dev": 30
+  },
+  "conditional": "c6766192291ff14368e1a4958c82edebfd053bc2b4e43e9007bdd815d433e59b",
+  "contains_single": {
+    "other_only": 32,
+    "single": 28
+  },
+  "input_overlap": {
+    "A/directory": 7,
+    "A/glob": 19,
+    "A/multiple": 3,
+    "A/single": 4,
+    "C/glob": 2,
+    "C/multiple": 8,
+    "C/single": 25
+  },
+  "inputs": {
+    "A/directory": 6,
+    "A/directory+C/single": 1,
+    "A/glob": 15,
+    "A/glob+A/multiple+A/single": 1,
+    "A/glob+A/single+C/glob": 1,
+    "A/glob+C/multiple": 1,
+    "A/glob+C/single": 1,
+    "A/multiple": 2,
+    "A/single": 1,
+    "A/single+C/single": 1,
+    "C/glob": 1,
+    "C/multiple": 7,
+    "C/single": 22
+  },
+  "members": {
+    "A/directory/absent": 21,
+    "A/glob/absent": 93,
+    "A/multiple/absent": 14,
+    "A/single/absent": 8,
+    "C/glob/absent": 14,
+    "C/multiple/absent": 69,
+    "C/multiple/empty": 9,
+    "C/single/empty": 269
+  },
+  "objects": {
+    "A/directory": 21,
+    "A/glob": 93,
+    "A/multiple": 14,
+    "A/single": 8,
+    "C/glob": 14,
+    "C/multiple": 78,
+    "C/single": 269
+  },
+  "receipts": {
+    "A/directory": 37,
+    "A/glob": 119,
+    "A/multiple": 15,
+    "A/single": 11,
+    "C/glob": 134,
+    "C/multiple": 658,
+    "C/single": 10324
+  },
+  "receivers": {
+    "base": 7,
+    "condition": 26,
+    "unresolved": 60
+  },
+  "single_artifact": {
+    "other": 2,
+    "overlap": 6
+  },
+  "sites_by_shape": {
+    "A/directory": 12,
+    "A/glob": 39,
+    "A/multiple": 6,
+    "A/single": 8,
+    "C/glob": 3,
+    "C/multiple": 17,
+    "C/single": 51
+  }
+}

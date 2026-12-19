@@ -831,3 +831,113 @@ fn sc1_yarn_restore_prefix_requires_berry_condition() {
         "SC-1: yarn berry の keyPrefix（末尾ハイフなし）と違う"
     );
 }
+
+#[test]
+fn node_three_to_six_observed_manager_variants_and_yarn_berry() {
+    use workflow_smv::ir::Operation;
+    let catalog: serde_json::Value =
+        serde_json::from_str(include_str!("../../assets/setup-node-references.json")).unwrap();
+    for v in 3..=6 {
+        let name = format!("actions/setup-node@v{v}");
+        let revision = catalog["references"][&name]["revision"].as_str().unwrap();
+        for selector in [name.clone(), format!("actions/setup-node@{revision}")] {
+            for manager in ["yarn", "pnpm"] {
+                let f = Fixture::new();
+                let p=f.put("node.yml",&format!("on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {selector}\n        with:\n          cache: {manager}\n      - run: echo blue > cache/file.txt\n"));
+                let ir = parser::parse_workflows(std::slice::from_ref(&p)).unwrap();
+                let unbound = compiler::compile(ir.clone(), Restrictions::default()).unwrap();
+                assert!(unbound.manifest.objects.is_empty());
+                assert!(
+                    unbound
+                        .manifest
+                        .ir
+                        .diagnostics
+                        .iter()
+                        .any(|d| d.code == "setup-cache-unresolved"),
+                    "{manager} v{v}"
+                );
+                let prefix = if v == 3 {
+                    format!("node-cache-Linux-{manager}")
+                } else {
+                    format!("node-cache-Linux-x64-{manager}")
+                };
+                for berry in [None, Some(false), Some(true)] {
+                    let mut b = binding(
+                        &p,
+                        "run0",
+                        "test",
+                        0,
+                        format!("{prefix}-{}", "a".repeat(64)),
+                    );
+                    b.action_revision = revision.into();
+                    b.berry_managed = berry;
+                    if manager == "yarn" {
+                        b.path = "/workspace/cache\n/workspace/second".into();
+                    }
+                    let c = compiler::compile(
+                        ir.clone(),
+                        Restrictions {
+                            setup_cache_bindings: vec![b],
+                            ..Default::default()
+                        },
+                    )
+                    .unwrap();
+                    let [o] = c.manifest.objects.as_slice() else {
+                        panic!("missing {manager} v{v}")
+                    };
+                    assert!(o.cache && o.post);
+                    assert_eq!(o.patterns.len(), if manager == "yarn" { 2 } else { 1 });
+                    let restore = c.manifest.ir.jobs[0].steps[0]
+                        .operations
+                        .iter()
+                        .find_map(|op| match op {
+                            Operation::Cache {
+                                restore_keys,
+                                hit_on_any: true,
+                                ..
+                            } => Some(restore_keys.clone()),
+                            _ => None,
+                        })
+                        .unwrap();
+                    let want = if manager == "yarn" && berry == Some(true) {
+                        vec![prefix.clone()]
+                    } else {
+                        vec![]
+                    };
+                    assert_eq!(restore, want);
+                    if berry.is_none() && selector == name {
+                        assert!(
+                            !additional_property(&f, &c, "AG !(pc_j0 = done & object_0)"),
+                            "{selector} {manager}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn npm_does_not_accept_a_pnpm_observation_on_node_three() {
+    let f = Fixture::new();
+    let p=f.put("bad.yml","on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-node@v3\n        with:\n          cache: npm\n");
+    let mut b = binding(
+        &p,
+        "run0",
+        "test",
+        0,
+        format!("node-cache-Linux-pnpm-{}", "a".repeat(64)),
+    );
+    b.action_revision = "3235b876344d2a9aa001b8d1453c930bba69e610".into();
+    let ir = parser::parse_workflows(&[p]).unwrap();
+    let err = compiler::compile(
+        ir,
+        Restrictions {
+            setup_cache_bindings: vec![b],
+            ..Default::default()
+        },
+    )
+    .err()
+    .unwrap();
+    assert!(err.contains("manager"), "{err}");
+}

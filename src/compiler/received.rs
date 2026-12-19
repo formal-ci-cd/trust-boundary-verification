@@ -181,3 +181,79 @@ impl Compiler {
         Ok(Some(study))
     }
 }
+
+/// 明示利用，対象権限，受信を1つの実行上で照合するための情報．
+#[derive(Serialize)]
+pub struct L2Target {
+    pub receipt: super::ReceiptKey,
+    pub site: String,
+    pub read_step: usize,
+    pub scope: String,
+    pub initial_inventory: bool,
+    pub opaque_reads_allowed: bool,
+    pub predicate: String,
+}
+
+impl Compiler {
+    pub(super) fn attach_l2(
+        &mut self,
+        lineage: Option<&Lineage>,
+        reads: Option<&ReceivedReads>,
+    ) -> Result<Option<L2Target>, String> {
+        let Some([j, s]) = self.restrictions.l2_site else {
+            return Ok(None);
+        };
+        let key = lineage
+            .and_then(|l| l.via_receipt.as_ref())
+            .ok_or("l2-site: 受信地点が未選択です")?;
+        if key.job != j || s <= key.step {
+            return Err("l2-site: 受信したjobの受信より後のstepを指定してください".into());
+        }
+        let receipt = self
+            .member_receipts
+            .get(key)
+            .ok_or("l2-site: 対象の受信を観測できません")?;
+        let reads = reads.ok_or("l2-site: 読取りを追跡できません")?;
+        let mut matches = reads.explicit.iter().filter_map(|r| {
+            self.use_sites
+                .iter()
+                .find(|u| u.symbol == r.site && u.job == j && u.step == s)
+                .map(|u| (r, u))
+        });
+        let (Some((read, site)), None) = (matches.next(), matches.next()) else {
+            return Err("l2-site: 指定stepに明示読取りが1か所必要です".into());
+        };
+        let scope = &self.restrictions.trace_write_scopes[0];
+        let observed = read
+            .member_privileged_untrusted_read
+            .as_ref()
+            .ok_or("l2-site: メンバーの利用を観測できません")?;
+        let right = site
+            .scoped_write
+            .get(scope)
+            .ok_or("l2-site: 指定した実効権限がありません")?;
+        // observedは指定した受信を起点とした印の利用直前の値から作る．
+        // 元の保存物の現在の存在やjob成功を後から要求しない．
+        let predicate = and([receipt.untrusted.clone(), observed.clone(), right.clone()]);
+        self.ts
+            .defines
+            .insert("l2_target".into(), predicate.clone());
+        self.ts
+            .properties
+            .insert("no_l2_target".into(), "AG !l2_target".into());
+        let object = self
+            .objects
+            .iter()
+            .find(|o| o.id == key.object)
+            .ok_or("l2-site: 保存物がありません")?;
+        Ok(Some(L2Target {
+            receipt: key.clone(),
+            site: read.site.clone(),
+            read_step: s,
+            scope: scope.clone(),
+            initial_inventory: object.initial,
+            opaque_reads_allowed: !self.restrictions.no_opaque_reads,
+            predicate,
+        }))
+    }
+}

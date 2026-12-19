@@ -1,0 +1,3066 @@
+{
+  "confirm": {
+    "actions": {
+      "cache": {
+        "failures": {
+          "action-contract": 3,
+          "rejected": 9,
+          "workspace-path": 21
+        },
+        "fields": {
+          "enableCrossOsArchive": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "rejected": 4
+            },
+            "steps": 4
+          },
+          "key": {
+            "expression": 140,
+            "files": 76,
+            "grades": {
+              "all": 114,
+              "none": 23,
+              "partial": 1,
+              "rejected": 9
+            },
+            "steps": 147
+          },
+          "path": {
+            "expression": 25,
+            "files": 76,
+            "grades": {
+              "all": 114,
+              "none": 23,
+              "partial": 1,
+              "rejected": 9
+            },
+            "steps": 147
+          },
+          "restore-keys": {
+            "expression": 75,
+            "files": 47,
+            "grades": {
+              "all": 66,
+              "none": 17,
+              "partial": 1
+            },
+            "steps": 84
+          }
+        },
+        "files": 76,
+        "grades": {
+          "all": 114,
+          "none": 23,
+          "partial": 1,
+          "rejected": 9
+        },
+        "steps": 147
+      },
+      "cache/restore": {
+        "failures": {
+          "workspace-path": 2
+        },
+        "fields": {
+          "fail-on-cache-miss": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "all": 4
+            },
+            "steps": 4
+          },
+          "key": {
+            "expression": 31,
+            "files": 6,
+            "grades": {
+              "all": 30,
+              "none": 2
+            },
+            "steps": 32
+          },
+          "path": {
+            "expression": 2,
+            "files": 6,
+            "grades": {
+              "all": 30,
+              "none": 2
+            },
+            "steps": 32
+          },
+          "restore-keys": {
+            "expression": 1,
+            "files": 1,
+            "grades": {
+              "all": 1
+            },
+            "steps": 1
+          }
+        },
+        "files": 6,
+        "grades": {
+          "all": 30,
+          "none": 2
+        },
+        "steps": 32
+      },
+      "cache/save": {
+        "failures": {
+          "workspace-path": 2
+        },
+        "fields": {
+          "key": {
+            "expression": 5,
+            "files": 5,
+            "grades": {
+              "all": 4,
+              "none": 2
+            },
+            "steps": 6
+          },
+          "path": {
+            "expression": 3,
+            "files": 5,
+            "grades": {
+              "all": 4,
+              "none": 2
+            },
+            "steps": 6
+          }
+        },
+        "files": 5,
+        "grades": {
+          "all": 4,
+          "none": 2
+        },
+        "steps": 6
+      },
+      "download-artifact": {
+        "failures": {
+          "action-contract": 1,
+          "artifact-name-expression-unresolved": 3,
+          "rejected": 10
+        },
+        "fields": {
+          "merge-multiple": {
+            "expression": 0,
+            "files": 10,
+            "grades": {
+              "all": 11
+            },
+            "steps": 11
+          },
+          "name": {
+            "expression": 14,
+            "files": 30,
+            "grades": {
+              "all": 87,
+              "none": 4,
+              "rejected": 8
+            },
+            "steps": 99
+          },
+          "path": {
+            "expression": 2,
+            "files": 34,
+            "grades": {
+              "all": 85,
+              "none": 3,
+              "rejected": 10
+            },
+            "steps": 98
+          },
+          "pattern": {
+            "expression": 0,
+            "files": 6,
+            "grades": {
+              "all": 7
+            },
+            "steps": 7
+          }
+        },
+        "files": 43,
+        "grades": {
+          "all": 103,
+          "none": 4,
+          "rejected": 10
+        },
+        "steps": 117
+      },
+      "setup-dotnet": {
+        "failures": {
+          "version": 30
+        },
+        "files": 22,
+        "grades": {
+          "version": 30
+        },
+        "steps": 30
+      },
+      "setup-go": {
+        "failures": {
+          "rejected": 8,
+          "version": 36
+        },
+        "files": 28,
+        "grades": {
+          "rejected": 8,
+          "version": 36
+        },
+        "steps": 44
+      },
+      "setup-java": {
+        "failures": {
+          "rejected": 3,
+          "version": 73
+        },
+        "files": 53,
+        "grades": {
+          "rejected": 3,
+          "version": 73
+        },
+        "steps": 76
+      },
+      "setup-node": {
+        "failures": {
+          "no-cache-op": 39,
+          "rejected": 4,
+          "unbound": 73,
+          "version": 12
+        },
+        "files": 90,
+        "grades": {
+          "no-cache-op": 39,
+          "rejected": 4,
+          "unbound": 73,
+          "version": 12
+        },
+        "steps": 128
+      },
+      "setup-python": {
+        "failures": {
+          "rejected": 4,
+          "version": 137
+        },
+        "files": 71,
+        "grades": {
+          "rejected": 4,
+          "version": 137
+        },
+        "steps": 141
+      },
+      "upload-artifact": {
+        "failures": {
+          "action-contract": 7,
+          "artifact-name-expression-unresolved": 4,
+          "rejected": 23,
+          "workspace-path": 29
+        },
+        "fields": {
+          "compression-level": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          },
+          "if-no-files-found": {
+            "expression": 0,
+            "files": 30,
+            "grades": {
+              "all": 50,
+              "none": 6,
+              "rejected": 1
+            },
+            "steps": 57
+          },
+          "include-hidden-files": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          },
+          "name": {
+            "expression": 110,
+            "files": 116,
+            "grades": {
+              "all": 182,
+              "none": 40,
+              "rejected": 23
+            },
+            "steps": 245
+          },
+          "overwrite": {
+            "expression": 0,
+            "files": 4,
+            "grades": {
+              "all": 9
+            },
+            "steps": 9
+          },
+          "path": {
+            "expression": 64,
+            "files": 116,
+            "grades": {
+              "all": 183,
+              "none": 40,
+              "rejected": 23
+            },
+            "steps": 246
+          },
+          "retention-days": {
+            "expression": 0,
+            "files": 25,
+            "grades": {
+              "all": 32,
+              "none": 4,
+              "rejected": 1
+            },
+            "steps": 37
+          }
+        },
+        "files": 116,
+        "grades": {
+          "all": 183,
+          "none": 40,
+          "rejected": 23
+        },
+        "steps": 246
+      },
+      "upload-artifact/merge": {
+        "failures": {
+          "action-contract": 1,
+          "rejected": 1
+        },
+        "fields": {
+          "include-hidden-files": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "none": 1
+            },
+            "steps": 1
+          },
+          "name": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 2
+          },
+          "pattern": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 2
+          }
+        },
+        "files": 2,
+        "grades": {
+          "none": 1,
+          "rejected": 1
+        },
+        "steps": 2
+      }
+    },
+    "all": {
+      "files": 166,
+      "grades": {
+        "all": 434,
+        "none": 72,
+        "partial": 1,
+        "rejected": 43
+      },
+      "steps": 550
+    },
+    "candidate_files": {
+      "action-contract": 47,
+      "action-input": 6,
+      "artifact-name-expression-unresolved": 1,
+      "artifact-path-region": 13,
+      "artifact-region-unexpressed": 36,
+      "assumed-upload-input": 33,
+      "cache-key-evaluation": 14,
+      "cache-version": 22,
+      "checkout-ref": 2,
+      "content-abstraction": 16,
+      "dynamic-command-file": 21,
+      "dynamic-selector": 12,
+      "event-semantics": 10,
+      "expression": 28,
+      "hashfiles-key-unknown": 16,
+      "job-key": 15,
+      "opaque-file-candidates": 3,
+      "ref-context": 7,
+      "run-defaults": 5,
+      "runner": 6,
+      "scalar-concatenation": 1,
+      "server-url-domain": 1,
+      "setup-cache-unresolved": 6,
+      "setup-runtime": 11,
+      "shell-contract": 46,
+      "shell-program-domain": 3,
+      "step-key": 13,
+      "trigger-filter": 20,
+      "upload-presence-unresolved": 4,
+      "windows-action-path": 2,
+      "working-directory": 1,
+      "workspace-path": 9
+    },
+    "compiled": 467,
+    "compiled_files": {
+      "NoModeledSharedObject": 330,
+      "action-contract": 444,
+      "action-input": 32,
+      "artifact-name-expression-unresolved": 4,
+      "artifact-path-region": 34,
+      "artifact-region-unexpressed": 90,
+      "assumed-upload-input": 76,
+      "branch-pattern": 2,
+      "cache-key-evaluation": 35,
+      "cache-version": 64,
+      "checkout-ref": 15,
+      "content-abstraction": 40,
+      "dynamic-command-file": 104,
+      "dynamic-selector": 39,
+      "event-semantics": 97,
+      "expression": 122,
+      "hashfiles-key-unknown": 40,
+      "job-key": 95,
+      "opaque-file-candidates": 7,
+      "ref-context": 29,
+      "root-workflow-run-context": 3,
+      "run-defaults": 16,
+      "runner": 25,
+      "scalar-concatenation": 3,
+      "server-url-domain": 1,
+      "setup-cache-unresolved": 49,
+      "setup-runtime": 76,
+      "shell-contract": 410,
+      "shell-program-domain": 7,
+      "step-key": 78,
+      "trigger-filter": 91,
+      "upload-presence-unresolved": 16,
+      "windows-action-path": 5,
+      "workflow-key": 1,
+      "working-directory": 6,
+      "workspace-path": 35
+    },
+    "contract_refs": {
+      "cache@other": 2,
+      "cache@v2": 1,
+      "download-artifact@v2": 1,
+      "upload-artifact/merge@v4": 1,
+      "upload-artifact@other": 2,
+      "upload-artifact@v2": 3,
+      "upload-artifact@v3": 1,
+      "upload-artifact@v7.0.0": 1
+    },
+    "cross": {
+      "absent/other": 331,
+      "absent/save": 3,
+      "complete/candidate": 35,
+      "complete/save": 78,
+      "missing/other": 21,
+      "mixed/candidate": 12,
+      "mixed/other": 2,
+      "mixed/save": 9,
+      "rejected/other": 9
+    },
+    "dependencies": {
+      "env-indirect+step-run": 1,
+      "env-literal-workflow": 2,
+      "env-unresolved": 14,
+      "env-unresolved+matrix": 1,
+      "matrix": 5,
+      "matrix+other": 1,
+      "no-expression": 9,
+      "other": 5,
+      "other-job": 6,
+      "step-run": 10
+    },
+    "diagnosed_all": {
+      "artifact-path-region": 66,
+      "artifact-region-unexpressed": 182,
+      "assumed-upload-input": 160,
+      "cache-key-evaluation": 60,
+      "cache-version": 148,
+      "dynamic-selector": 107,
+      "hashfiles-key-unknown": 98,
+      "upload-presence-unresolved": 23,
+      "windows-action-path": 4
+    },
+    "distinct_sha": 500,
+    "failure_reasons": {
+      "action-contract": 12,
+      "artifact-name-expression-unresolved": 7,
+      "workspace-path": 54
+    },
+    "flags": {
+      "archive_off": {
+        "files": 0,
+        "grades": {},
+        "steps": 0
+      },
+      "exclude": {
+        "files": 1,
+        "grades": {
+          "all": 4
+        },
+        "steps": 4
+      },
+      "expr": {
+        "files": 51,
+        "grades": {
+          "all": 42,
+          "none": 45,
+          "partial": 1,
+          "rejected": 8
+        },
+        "steps": 96
+      },
+      "glob": {
+        "files": 44,
+        "grades": {
+          "all": 69,
+          "none": 7,
+          "rejected": 18
+        },
+        "steps": 94
+      },
+      "hashfiles": {
+        "files": 51,
+        "grades": {
+          "all": 98,
+          "none": 16,
+          "partial": 1,
+          "rejected": 2
+        },
+        "steps": 117
+      },
+      "job-if": {
+        "files": 46,
+        "grades": {
+          "all": 154,
+          "none": 15,
+          "rejected": 6
+        },
+        "steps": 175
+      },
+      "key-expression": {
+        "files": 76,
+        "grades": {
+          "all": 142,
+          "none": 27,
+          "partial": 1,
+          "rejected": 6
+        },
+        "steps": 176
+      },
+      "lookup_true": {
+        "files": 0,
+        "grades": {},
+        "steps": 0
+      },
+      "matrix": {
+        "files": 81,
+        "grades": {
+          "all": 150,
+          "none": 31,
+          "partial": 1,
+          "rejected": 28
+        },
+        "steps": 210
+      },
+      "multi": {
+        "files": 38,
+        "grades": {
+          "all": 54,
+          "none": 6,
+          "partial": 1,
+          "rejected": 5
+        },
+        "steps": 66
+      },
+      "name-expression": {
+        "files": 56,
+        "grades": {
+          "all": 81,
+          "none": 26,
+          "rejected": 17
+        },
+        "steps": 124
+      },
+      "path-expression": {
+        "files": 51,
+        "grades": {
+          "all": 42,
+          "none": 45,
+          "partial": 1,
+          "rejected": 8
+        },
+        "steps": 96
+      },
+      "step-if": {
+        "files": 56,
+        "grades": {
+          "all": 83,
+          "none": 18,
+          "rejected": 19
+        },
+        "steps": 120
+      },
+      "via": {
+        "files": 1,
+        "grades": {
+          "all": 26
+        },
+        "steps": 26
+      }
+    },
+    "gap": {
+      "files": 44,
+      "grades": {
+        "none": 72,
+        "partial": 1
+      },
+      "steps": 73
+    },
+    "gap_only_path": 31,
+    "groups": {
+      "absent": 334,
+      "complete": 113,
+      "missing": 21,
+      "mixed": 23,
+      "rejected": 9
+    },
+    "inputs": 500,
+    "matrix_partial": [
+      {
+        "action": "cache",
+        "diag": [
+          "cache-key-evaluation",
+          "cache-version",
+          "hashfiles-key-unknown",
+          "windows-action-path",
+          "workspace-path"
+        ],
+        "n": 19,
+        "restore": 16,
+        "save": 16
+      }
+    ],
+    "named_site_diagnoses": {
+      "artifact-path-region": {
+        "files": 33,
+        "grades": {
+          "all": 66
+        },
+        "steps": 66
+      },
+      "artifact-region-unexpressed": {
+        "files": 88,
+        "grades": {
+          "all": 182
+        },
+        "steps": 182
+      },
+      "cache-key-evaluation": {
+        "files": 33,
+        "grades": {
+          "all": 60
+        },
+        "steps": 60
+      },
+      "cache-version": {
+        "files": 62,
+        "grades": {
+          "all": 148
+        },
+        "steps": 148
+      },
+      "hashfiles-key-unknown": {
+        "files": 38,
+        "grades": {
+          "all": 98
+        },
+        "steps": 98
+      }
+    },
+    "no_alias": {
+      "files": 166,
+      "grades": {
+        "all": 408,
+        "none": 72,
+        "partial": 1,
+        "rejected": 43
+      },
+      "steps": 524
+    },
+    "no_same_site_diagnostic": 92,
+    "path_by_action": {
+      "cache": {
+        "absolute": 2,
+        "absolute+home": 1,
+        "env": 10,
+        "matrix": 2,
+        "other-expression": 2,
+        "output": 4
+      },
+      "cache/restore": {
+        "absolute": 1,
+        "matrix": 1
+      },
+      "cache/save": {
+        "absolute": 1,
+        "matrix": 1
+      },
+      "download-artifact": {},
+      "upload-artifact": {
+        "absolute": 3,
+        "env": 6,
+        "literal": 1,
+        "literal+other-expression": 2,
+        "matrix": 3,
+        "other-expression": 1,
+        "output": 13
+      },
+      "upload-artifact/merge": {}
+    },
+    "path_groups": {
+      "absolute": 7,
+      "absolute+home": 1,
+      "env": 16,
+      "literal": 1,
+      "literal+other-expression": 2,
+      "matrix": 7,
+      "other-expression": 3,
+      "output": 17
+    },
+    "path_refs": {
+      "env-indirect": {
+        "files": 1,
+        "grades": {
+          "none": 1
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 1,
+        "steps": 1
+      },
+      "env-literal-workflow": {
+        "files": 1,
+        "grades": {
+          "none": 2
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 2
+      },
+      "env-unresolved": {
+        "files": 10,
+        "grades": {
+          "none": 15
+        },
+        "prior_env_marker": 11,
+        "source_output_marker": 0,
+        "steps": 15
+      },
+      "matrix": {
+        "files": 4,
+        "grades": {
+          "none": 6,
+          "partial": 1
+        },
+        "prior_env_marker": 4,
+        "source_output_marker": 0,
+        "steps": 7
+      },
+      "other": {
+        "files": 5,
+        "grades": {
+          "none": 6
+        },
+        "prior_env_marker": 2,
+        "source_output_marker": 0,
+        "steps": 6
+      },
+      "other-job": {
+        "files": 1,
+        "grades": {
+          "none": 6
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 6
+      },
+      "root": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "step-action": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "step-run": {
+        "files": 10,
+        "grades": {
+          "none": 11
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 9,
+        "steps": 11
+      }
+    },
+    "path_volume": {
+      "files": 34,
+      "grades": {
+        "none": 53,
+        "partial": 1
+      },
+      "steps": 54
+    },
+    "rejections": {
+      "external": {
+        "core_inputs": 3,
+        "inputs": 15,
+        "setup_only": 2
+      },
+      "jobs": {
+        "core_inputs": 0,
+        "inputs": 1,
+        "setup_only": 0
+      },
+      "local": {
+        "core_inputs": 0,
+        "inputs": 6,
+        "setup_only": 1
+      },
+      "matrix": {
+        "core_inputs": 6,
+        "inputs": 11,
+        "setup_only": 1
+      }
+    },
+    "roles": {
+      "restore": {
+        "alias": {
+          "all": 26
+        },
+        "direct": {
+          "all": 221,
+          "none": 29,
+          "partial": 1,
+          "rejected": 19
+        },
+        "total": {
+          "all": 247,
+          "none": 29,
+          "partial": 1,
+          "rejected": 19
+        }
+      },
+      "save": {
+        "alias": {},
+        "direct": {
+          "all": 301,
+          "none": 65,
+          "partial": 1,
+          "rejected": 32
+        },
+        "total": {
+          "all": 301,
+          "none": 65,
+          "partial": 1,
+          "rejected": 32
+        }
+      }
+    },
+    "setup": {
+      "files": 248,
+      "grades": {
+        "no-cache-op": 39,
+        "rejected": 19,
+        "unbound": 73,
+        "version": 288
+      },
+      "steps": 419
+    },
+    "setup_requested": {
+      "files": 71,
+      "grades": {
+        "rejected": 4,
+        "unbound": 52,
+        "version": 63
+      },
+      "steps": 119
+    },
+    "setup_roles": {
+      "default/no-cache-op": 39,
+      "default/rejected": 12,
+      "default/unbound": 21,
+      "default/version": 220,
+      "explicit/rejected": 4,
+      "explicit/unbound": 52,
+      "explicit/version": 63,
+      "off/rejected": 3,
+      "off/version": 5
+    },
+    "sites_by_group": {
+      "candidate": {
+        "gaps": {
+          "files": 12,
+          "grades": {
+            "none": 16,
+            "partial": 1
+          },
+          "steps": 17
+        },
+        "path_dependencies": {
+          "env-unresolved": 5,
+          "matrix": 1,
+          "no-expression": 3,
+          "other": 2,
+          "step-run": 3
+        },
+        "paths": {
+          "files": 9,
+          "grades": {
+            "none": 13,
+            "partial": 1
+          },
+          "steps": 14
+        },
+        "reasons": {
+          "action-contract": 2,
+          "artifact-name-expression-unresolved": 1,
+          "workspace-path": 14
+        }
+      },
+      "other": {
+        "gaps": {
+          "files": 23,
+          "grades": {
+            "none": 41
+          },
+          "steps": 41
+        },
+        "path_dependencies": {
+          "env-literal-workflow": 2,
+          "env-unresolved": 7,
+          "no-expression": 3,
+          "other": 1,
+          "other-job": 6,
+          "step-run": 7
+        },
+        "paths": {
+          "files": 17,
+          "grades": {
+            "none": 26
+          },
+          "steps": 26
+        },
+        "reasons": {
+          "action-contract": 10,
+          "artifact-name-expression-unresolved": 5,
+          "workspace-path": 26
+        }
+      },
+      "save": {
+        "gaps": {
+          "files": 9,
+          "grades": {
+            "none": 15
+          },
+          "steps": 15
+        },
+        "path_dependencies": {
+          "env-indirect+step-run": 1,
+          "env-unresolved": 2,
+          "env-unresolved+matrix": 1,
+          "matrix": 4,
+          "matrix+other": 1,
+          "no-expression": 3,
+          "other": 2
+        },
+        "paths": {
+          "files": 8,
+          "grades": {
+            "none": 14
+          },
+          "steps": 14
+        },
+        "reasons": {
+          "artifact-name-expression-unresolved": 1,
+          "workspace-path": 14
+        }
+      }
+    }
+  },
+  "dev": {
+    "actions": {
+      "cache": {
+        "failures": {
+          "action-contract": 1,
+          "rejected": 4,
+          "workspace-path": 18
+        },
+        "fields": {
+          "key": {
+            "expression": 115,
+            "files": 60,
+            "grades": {
+              "all": 101,
+              "none": 19,
+              "rejected": 4
+            },
+            "steps": 124
+          },
+          "path": {
+            "expression": 28,
+            "files": 60,
+            "grades": {
+              "all": 101,
+              "none": 19,
+              "rejected": 4
+            },
+            "steps": 124
+          },
+          "restore-keys": {
+            "expression": 56,
+            "files": 31,
+            "grades": {
+              "all": 47,
+              "none": 12
+            },
+            "steps": 59
+          }
+        },
+        "files": 60,
+        "grades": {
+          "all": 101,
+          "none": 19,
+          "rejected": 4
+        },
+        "steps": 124
+      },
+      "cache/restore": {
+        "failures": {
+          "rejected": 1,
+          "workspace-path": 3
+        },
+        "fields": {
+          "key": {
+            "expression": 11,
+            "files": 8,
+            "grades": {
+              "all": 8,
+              "none": 3,
+              "rejected": 1
+            },
+            "steps": 12
+          },
+          "path": {
+            "expression": 6,
+            "files": 8,
+            "grades": {
+              "all": 8,
+              "none": 3,
+              "rejected": 1
+            },
+            "steps": 12
+          },
+          "restore-keys": {
+            "expression": 7,
+            "files": 5,
+            "grades": {
+              "all": 6,
+              "rejected": 1
+            },
+            "steps": 7
+          }
+        },
+        "files": 8,
+        "grades": {
+          "all": 8,
+          "none": 3,
+          "rejected": 1
+        },
+        "steps": 12
+      },
+      "cache/save": {
+        "failures": {
+          "cache-save-selector-domain": 1,
+          "rejected": 1,
+          "workspace-path": 3
+        },
+        "fields": {
+          "key": {
+            "expression": 7,
+            "files": 5,
+            "grades": {
+              "all": 2,
+              "none": 4,
+              "rejected": 1
+            },
+            "steps": 7
+          },
+          "path": {
+            "expression": 3,
+            "files": 5,
+            "grades": {
+              "all": 2,
+              "none": 4,
+              "rejected": 1
+            },
+            "steps": 7
+          }
+        },
+        "files": 5,
+        "grades": {
+          "all": 2,
+          "none": 4,
+          "rejected": 1
+        },
+        "steps": 7
+      },
+      "download-artifact": {
+        "failures": {
+          "action-contract": 4,
+          "rejected": 28,
+          "workspace-path": 1
+        },
+        "fields": {
+          "github-token": {
+            "expression": 2,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          },
+          "merge-multiple": {
+            "expression": 0,
+            "files": 10,
+            "grades": {
+              "all": 11,
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 13
+          },
+          "name": {
+            "expression": 18,
+            "files": 33,
+            "grades": {
+              "all": 52,
+              "none": 4,
+              "rejected": 20
+            },
+            "steps": 76
+          },
+          "path": {
+            "expression": 3,
+            "files": 34,
+            "grades": {
+              "all": 47,
+              "none": 5,
+              "rejected": 21
+            },
+            "steps": 73
+          },
+          "pattern": {
+            "expression": 2,
+            "files": 7,
+            "grades": {
+              "all": 9,
+              "none": 1
+            },
+            "steps": 10
+          },
+          "run-id": {
+            "expression": 1,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          }
+        },
+        "files": 48,
+        "grades": {
+          "all": 70,
+          "none": 5,
+          "rejected": 28
+        },
+        "steps": 103
+      },
+      "setup-dotnet": {
+        "failures": {
+          "version": 28
+        },
+        "files": 22,
+        "grades": {
+          "version": 28
+        },
+        "steps": 28
+      },
+      "setup-go": {
+        "failures": {
+          "rejected": 1,
+          "version": 56
+        },
+        "files": 31,
+        "grades": {
+          "rejected": 1,
+          "version": 56
+        },
+        "steps": 57
+      },
+      "setup-java": {
+        "failures": {
+          "rejected": 4,
+          "version": 84
+        },
+        "files": 48,
+        "grades": {
+          "rejected": 4,
+          "version": 84
+        },
+        "steps": 88
+      },
+      "setup-node": {
+        "failures": {
+          "no-cache-op": 48,
+          "rejected": 10,
+          "unbound": 85,
+          "version": 7
+        },
+        "files": 94,
+        "grades": {
+          "no-cache-op": 48,
+          "rejected": 10,
+          "unbound": 85,
+          "version": 7
+        },
+        "steps": 150
+      },
+      "setup-python": {
+        "failures": {
+          "rejected": 12,
+          "version": 110
+        },
+        "files": 69,
+        "grades": {
+          "rejected": 12,
+          "version": 110
+        },
+        "steps": 122
+      },
+      "upload-artifact": {
+        "failures": {
+          "action-contract": 11,
+          "artifact-format": 8,
+          "artifact-name-expression-unresolved": 3,
+          "artifact-upload-selector-domain": 1,
+          "rejected": 29,
+          "workspace-path": 14
+        },
+        "fields": {
+          "archive": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 8
+            },
+            "steps": 8
+          },
+          "compression-level": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          },
+          "if-no-files-found": {
+            "expression": 0,
+            "files": 21,
+            "grades": {
+              "all": 28,
+              "none": 9,
+              "rejected": 4
+            },
+            "steps": 41
+          },
+          "include-hidden-files": {
+            "expression": 0,
+            "files": 3,
+            "grades": {
+              "all": 2,
+              "rejected": 10
+            },
+            "steps": 12
+          },
+          "name": {
+            "expression": 99,
+            "files": 100,
+            "grades": {
+              "all": 165,
+              "none": 29,
+              "rejected": 29
+            },
+            "steps": 223
+          },
+          "overwrite": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "all": 1
+            },
+            "steps": 1
+          },
+          "path": {
+            "expression": 49,
+            "files": 102,
+            "grades": {
+              "all": 166,
+              "none": 37,
+              "rejected": 29
+            },
+            "steps": 232
+          },
+          "retention-days": {
+            "expression": 3,
+            "files": 20,
+            "grades": {
+              "all": 22,
+              "none": 8,
+              "rejected": 1
+            },
+            "steps": 31
+          }
+        },
+        "files": 102,
+        "grades": {
+          "all": 166,
+          "none": 37,
+          "rejected": 29
+        },
+        "steps": 232
+      }
+    },
+    "all": {
+      "files": 150,
+      "grades": {
+        "all": 347,
+        "none": 68,
+        "rejected": 63
+      },
+      "steps": 478
+    },
+    "candidate_files": {
+      "action-contract": 46,
+      "action-input": 3,
+      "artifact-path-region": 16,
+      "artifact-region-unexpressed": 34,
+      "assumed-upload-input": 33,
+      "cache-key-evaluation": 13,
+      "cache-version": 24,
+      "checkout-ref": 3,
+      "content-abstraction": 15,
+      "dynamic-command-file": 13,
+      "dynamic-selector": 8,
+      "event-semantics": 16,
+      "expression": 23,
+      "hashfiles-key-unknown": 15,
+      "job-key": 13,
+      "ref-context": 6,
+      "run-defaults": 3,
+      "runner": 4,
+      "scalar-concatenation": 2,
+      "setup-cache-unresolved": 5,
+      "setup-runtime": 9,
+      "shell-contract": 44,
+      "shell-program-domain": 1,
+      "step-key": 14,
+      "trigger-filter": 21,
+      "upload-presence-unresolved": 3,
+      "windows-action-path": 1,
+      "working-directory": 1,
+      "workspace-path": 4
+    },
+    "compiled": 468,
+    "compiled_files": {
+      "NoModeledSharedObject": 355,
+      "action-contract": 440,
+      "action-input": 20,
+      "artifact-authentication": 1,
+      "artifact-format": 2,
+      "artifact-name-expression-unresolved": 1,
+      "artifact-path-region": 30,
+      "artifact-region-unexpressed": 79,
+      "artifact-run-id": 2,
+      "artifact-upload-selector-domain": 1,
+      "assumed-upload-input": 74,
+      "branch-pattern": 5,
+      "cache-key-evaluation": 29,
+      "cache-save-selector-domain": 1,
+      "cache-version": 53,
+      "checkout-ref": 9,
+      "content-abstraction": 35,
+      "dynamic-command-file": 88,
+      "dynamic-selector": 24,
+      "event-semantics": 107,
+      "expression": 122,
+      "hashfiles-key-unknown": 35,
+      "job-key": 95,
+      "opaque-file-candidates": 2,
+      "ref-context": 26,
+      "root-workflow-run-context": 1,
+      "run-defaults": 20,
+      "runner": 21,
+      "runner-image-value": 1,
+      "scalar-concatenation": 3,
+      "setup-cache-input-unknown": 1,
+      "setup-cache-unresolved": 48,
+      "setup-runtime": 83,
+      "shell-contract": 407,
+      "shell-program-domain": 1,
+      "step-key": 65,
+      "trigger-filter": 103,
+      "upload-presence-unresolved": 11,
+      "windows-action-path": 4,
+      "working-directory": 8,
+      "workspace-path": 20
+    },
+    "contract_refs": {
+      "cache@v1": 1,
+      "download-artifact@v3": 4,
+      "upload-artifact@other": 5,
+      "upload-artifact@v1": 1,
+      "upload-artifact@v2": 2,
+      "upload-artifact@v3": 2,
+      "upload-artifact@v4.3.5": 1
+    },
+    "cross": {
+      "absent/other": 350,
+      "complete/candidate": 42,
+      "complete/other": 4,
+      "complete/save": 59,
+      "missing/other": 18,
+      "mixed/candidate": 4,
+      "mixed/other": 2,
+      "mixed/save": 8,
+      "rejected/other": 13
+    },
+    "dependencies": {
+      "env-indirect": 1,
+      "env-unresolved": 3,
+      "no-expression": 12,
+      "root": 3,
+      "root+step-run": 1,
+      "step-action": 3,
+      "step-run": 16
+    },
+    "diagnosed_all": {
+      "artifact-authentication": 1,
+      "artifact-path-region": 52,
+      "artifact-region-unexpressed": 160,
+      "artifact-run-id": 2,
+      "assumed-upload-input": 151,
+      "cache-key-evaluation": 63,
+      "cache-version": 111,
+      "dynamic-selector": 41,
+      "hashfiles-key-unknown": 72,
+      "upload-presence-unresolved": 15,
+      "windows-action-path": 3
+    },
+    "distinct_sha": 498,
+    "failure_reasons": {
+      "action-contract": 16,
+      "artifact-format": 8,
+      "artifact-name-expression-unresolved": 3,
+      "artifact-upload-selector-domain": 1,
+      "cache-save-selector-domain": 1,
+      "workspace-path": 39
+    },
+    "flags": {
+      "archive_off": {
+        "files": 2,
+        "grades": {
+          "none": 8
+        },
+        "steps": 8
+      },
+      "exclude": {
+        "files": 2,
+        "grades": {
+          "all": 4
+        },
+        "steps": 4
+      },
+      "expr": {
+        "files": 43,
+        "grades": {
+          "all": 40,
+          "none": 38,
+          "rejected": 11
+        },
+        "steps": 89
+      },
+      "glob": {
+        "files": 42,
+        "grades": {
+          "all": 63,
+          "none": 9,
+          "rejected": 7
+        },
+        "steps": 79
+      },
+      "hashfiles": {
+        "files": 43,
+        "grades": {
+          "all": 72,
+          "none": 13,
+          "rejected": 1
+        },
+        "steps": 86
+      },
+      "job-if": {
+        "files": 34,
+        "grades": {
+          "all": 42,
+          "none": 5,
+          "rejected": 22
+        },
+        "steps": 69
+      },
+      "key-expression": {
+        "files": 63,
+        "grades": {
+          "all": 104,
+          "none": 24,
+          "rejected": 5
+        },
+        "steps": 133
+      },
+      "lookup_true": {
+        "files": 0,
+        "grades": {},
+        "steps": 0
+      },
+      "matrix": {
+        "files": 75,
+        "grades": {
+          "all": 128,
+          "none": 25,
+          "rejected": 31
+        },
+        "steps": 184
+      },
+      "multi": {
+        "files": 30,
+        "grades": {
+          "all": 54,
+          "none": 10,
+          "rejected": 6
+        },
+        "steps": 70
+      },
+      "name-expression": {
+        "files": 54,
+        "grades": {
+          "all": 78,
+          "none": 14,
+          "rejected": 25
+        },
+        "steps": 117
+      },
+      "path-expression": {
+        "files": 43,
+        "grades": {
+          "all": 40,
+          "none": 38,
+          "rejected": 11
+        },
+        "steps": 89
+      },
+      "step-if": {
+        "files": 60,
+        "grades": {
+          "all": 83,
+          "none": 10,
+          "rejected": 21
+        },
+        "steps": 114
+      },
+      "via": {
+        "files": 0,
+        "grades": {},
+        "steps": 0
+      }
+    },
+    "gap": {
+      "files": 32,
+      "grades": {
+        "none": 68
+      },
+      "steps": 68
+    },
+    "gap_only_path": 19,
+    "groups": {
+      "absent": 350,
+      "complete": 105,
+      "missing": 18,
+      "mixed": 14,
+      "rejected": 13
+    },
+    "inputs": 500,
+    "matrix_partial": [],
+    "named_site_diagnoses": {
+      "artifact-path-region": {
+        "files": 30,
+        "grades": {
+          "all": 52
+        },
+        "steps": 52
+      },
+      "artifact-region-unexpressed": {
+        "files": 79,
+        "grades": {
+          "all": 160
+        },
+        "steps": 160
+      },
+      "cache-key-evaluation": {
+        "files": 29,
+        "grades": {
+          "all": 63
+        },
+        "steps": 63
+      },
+      "cache-version": {
+        "files": 53,
+        "grades": {
+          "all": 111
+        },
+        "steps": 111
+      },
+      "hashfiles-key-unknown": {
+        "files": 35,
+        "grades": {
+          "all": 72
+        },
+        "steps": 72
+      }
+    },
+    "no_alias": {
+      "files": 150,
+      "grades": {
+        "all": 347,
+        "none": 68,
+        "rejected": 63
+      },
+      "steps": 478
+    },
+    "no_same_site_diagnostic": 66,
+    "path_by_action": {
+      "cache": {
+        "absolute": 2,
+        "home+parent": 2,
+        "output": 14
+      },
+      "cache/restore": {
+        "absolute": 2,
+        "env": 1
+      },
+      "cache/save": {
+        "absolute": 2,
+        "env": 1
+      },
+      "download-artifact": {
+        "output": 1
+      },
+      "upload-artifact": {
+        "absolute": 3,
+        "env": 2,
+        "output": 4,
+        "parent": 1,
+        "workspace-context": 4
+      },
+      "upload-artifact/merge": {}
+    },
+    "path_groups": {
+      "absolute": 9,
+      "env": 4,
+      "home+parent": 2,
+      "output": 19,
+      "parent": 1,
+      "workspace-context": 4
+    },
+    "path_refs": {
+      "env-indirect": {
+        "files": 1,
+        "grades": {
+          "none": 1
+        },
+        "prior_env_marker": 1,
+        "source_output_marker": 0,
+        "steps": 1
+      },
+      "env-literal-workflow": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "env-unresolved": {
+        "files": 2,
+        "grades": {
+          "none": 3
+        },
+        "prior_env_marker": 3,
+        "source_output_marker": 0,
+        "steps": 3
+      },
+      "matrix": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "other": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "other-job": {
+        "files": 0,
+        "grades": {},
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 0
+      },
+      "root": {
+        "files": 2,
+        "grades": {
+          "none": 4
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 4
+      },
+      "step-action": {
+        "files": 2,
+        "grades": {
+          "none": 3
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 3
+      },
+      "step-run": {
+        "files": 11,
+        "grades": {
+          "none": 17
+        },
+        "prior_env_marker": 1,
+        "source_output_marker": 14,
+        "steps": 17
+      }
+    },
+    "path_volume": {
+      "files": 20,
+      "grades": {
+        "none": 39
+      },
+      "steps": 39
+    },
+    "rejections": {
+      "external": {
+        "core_inputs": 2,
+        "inputs": 15,
+        "setup_only": 3
+      },
+      "jobs": {
+        "core_inputs": 0,
+        "inputs": 1,
+        "setup_only": 0
+      },
+      "local": {
+        "core_inputs": 7,
+        "inputs": 11,
+        "setup_only": 0
+      },
+      "matrix": {
+        "core_inputs": 4,
+        "inputs": 5,
+        "setup_only": 1
+      }
+    },
+    "roles": {
+      "restore": {
+        "alias": {},
+        "direct": {
+          "all": 179,
+          "none": 27,
+          "rejected": 33
+        },
+        "total": {
+          "all": 179,
+          "none": 27,
+          "rejected": 33
+        }
+      },
+      "save": {
+        "alias": {},
+        "direct": {
+          "all": 269,
+          "none": 60,
+          "rejected": 34
+        },
+        "total": {
+          "all": 269,
+          "none": 60,
+          "rejected": 34
+        }
+      }
+    },
+    "setup": {
+      "files": 245,
+      "grades": {
+        "no-cache-op": 48,
+        "rejected": 27,
+        "unbound": 85,
+        "version": 285
+      },
+      "steps": 445
+    },
+    "setup_requested": {
+      "files": 67,
+      "grades": {
+        "rejected": 7,
+        "unbound": 57,
+        "version": 44
+      },
+      "steps": 108
+    },
+    "setup_roles": {
+      "default/no-cache-op": 48,
+      "default/rejected": 20,
+      "default/unbound": 28,
+      "default/version": 240,
+      "explicit/rejected": 7,
+      "explicit/unbound": 56,
+      "explicit/version": 43,
+      "expression/unbound": 1,
+      "expression/version": 1,
+      "off/version": 1
+    },
+    "sites_by_group": {
+      "candidate": {
+        "gaps": {
+          "files": 4,
+          "grades": {
+            "none": 7
+          },
+          "steps": 7
+        },
+        "path_dependencies": {
+          "no-expression": 1,
+          "root": 3,
+          "step-run": 3
+        },
+        "paths": {
+          "files": 4,
+          "grades": {
+            "none": 7
+          },
+          "steps": 7
+        },
+        "reasons": {
+          "workspace-path": 7
+        }
+      },
+      "other": {
+        "gaps": {
+          "files": 20,
+          "grades": {
+            "none": 43
+          },
+          "steps": 43
+        },
+        "path_dependencies": {
+          "env-unresolved": 3,
+          "no-expression": 7,
+          "root+step-run": 1,
+          "step-action": 2,
+          "step-run": 10
+        },
+        "paths": {
+          "files": 9,
+          "grades": {
+            "none": 23
+          },
+          "steps": 23
+        },
+        "reasons": {
+          "action-contract": 16,
+          "artifact-format": 2,
+          "artifact-upload-selector-domain": 1,
+          "cache-save-selector-domain": 1,
+          "workspace-path": 23
+        }
+      },
+      "save": {
+        "gaps": {
+          "files": 8,
+          "grades": {
+            "none": 18
+          },
+          "steps": 18
+        },
+        "path_dependencies": {
+          "env-indirect": 1,
+          "no-expression": 4,
+          "step-action": 1,
+          "step-run": 3
+        },
+        "paths": {
+          "files": 7,
+          "grades": {
+            "none": 9
+          },
+          "steps": 9
+        },
+        "reasons": {
+          "artifact-format": 6,
+          "artifact-name-expression-unresolved": 3,
+          "workspace-path": 9
+        }
+      }
+    }
+  },
+  "records_sha": "c68755f6c5f4dfe2cd41143e5d108c594bf7c51a37308138d256b025513a70fa",
+  "total": {
+    "actions": {
+      "cache": {
+        "failures": {
+          "action-contract": 4,
+          "rejected": 13,
+          "workspace-path": 39
+        },
+        "fields": {
+          "enableCrossOsArchive": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "rejected": 4
+            },
+            "steps": 4
+          },
+          "key": {
+            "expression": 255,
+            "files": 136,
+            "grades": {
+              "all": 215,
+              "none": 42,
+              "partial": 1,
+              "rejected": 13
+            },
+            "steps": 271
+          },
+          "path": {
+            "expression": 53,
+            "files": 136,
+            "grades": {
+              "all": 215,
+              "none": 42,
+              "partial": 1,
+              "rejected": 13
+            },
+            "steps": 271
+          },
+          "restore-keys": {
+            "expression": 131,
+            "files": 78,
+            "grades": {
+              "all": 113,
+              "none": 29,
+              "partial": 1
+            },
+            "steps": 143
+          }
+        },
+        "files": 136,
+        "grades": {
+          "all": 215,
+          "none": 42,
+          "partial": 1,
+          "rejected": 13
+        },
+        "steps": 271
+      },
+      "cache/restore": {
+        "failures": {
+          "rejected": 1,
+          "workspace-path": 5
+        },
+        "fields": {
+          "fail-on-cache-miss": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "all": 4
+            },
+            "steps": 4
+          },
+          "key": {
+            "expression": 42,
+            "files": 14,
+            "grades": {
+              "all": 38,
+              "none": 5,
+              "rejected": 1
+            },
+            "steps": 44
+          },
+          "path": {
+            "expression": 8,
+            "files": 14,
+            "grades": {
+              "all": 38,
+              "none": 5,
+              "rejected": 1
+            },
+            "steps": 44
+          },
+          "restore-keys": {
+            "expression": 8,
+            "files": 6,
+            "grades": {
+              "all": 7,
+              "rejected": 1
+            },
+            "steps": 8
+          }
+        },
+        "files": 14,
+        "grades": {
+          "all": 38,
+          "none": 5,
+          "rejected": 1
+        },
+        "steps": 44
+      },
+      "cache/save": {
+        "failures": {
+          "cache-save-selector-domain": 1,
+          "rejected": 1,
+          "workspace-path": 5
+        },
+        "fields": {
+          "key": {
+            "expression": 12,
+            "files": 10,
+            "grades": {
+              "all": 6,
+              "none": 6,
+              "rejected": 1
+            },
+            "steps": 13
+          },
+          "path": {
+            "expression": 6,
+            "files": 10,
+            "grades": {
+              "all": 6,
+              "none": 6,
+              "rejected": 1
+            },
+            "steps": 13
+          }
+        },
+        "files": 10,
+        "grades": {
+          "all": 6,
+          "none": 6,
+          "rejected": 1
+        },
+        "steps": 13
+      },
+      "download-artifact": {
+        "failures": {
+          "action-contract": 5,
+          "artifact-name-expression-unresolved": 3,
+          "rejected": 38,
+          "workspace-path": 1
+        },
+        "fields": {
+          "github-token": {
+            "expression": 2,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          },
+          "merge-multiple": {
+            "expression": 0,
+            "files": 20,
+            "grades": {
+              "all": 22,
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 24
+          },
+          "name": {
+            "expression": 32,
+            "files": 63,
+            "grades": {
+              "all": 139,
+              "none": 8,
+              "rejected": 28
+            },
+            "steps": 175
+          },
+          "path": {
+            "expression": 5,
+            "files": 68,
+            "grades": {
+              "all": 132,
+              "none": 8,
+              "rejected": 31
+            },
+            "steps": 171
+          },
+          "pattern": {
+            "expression": 2,
+            "files": 13,
+            "grades": {
+              "all": 16,
+              "none": 1
+            },
+            "steps": 17
+          },
+          "run-id": {
+            "expression": 1,
+            "files": 2,
+            "grades": {
+              "all": 2
+            },
+            "steps": 2
+          }
+        },
+        "files": 91,
+        "grades": {
+          "all": 173,
+          "none": 9,
+          "rejected": 38
+        },
+        "steps": 220
+      },
+      "setup-dotnet": {
+        "failures": {
+          "version": 58
+        },
+        "files": 44,
+        "grades": {
+          "version": 58
+        },
+        "steps": 58
+      },
+      "setup-go": {
+        "failures": {
+          "rejected": 9,
+          "version": 92
+        },
+        "files": 59,
+        "grades": {
+          "rejected": 9,
+          "version": 92
+        },
+        "steps": 101
+      },
+      "setup-java": {
+        "failures": {
+          "rejected": 7,
+          "version": 157
+        },
+        "files": 101,
+        "grades": {
+          "rejected": 7,
+          "version": 157
+        },
+        "steps": 164
+      },
+      "setup-node": {
+        "failures": {
+          "no-cache-op": 87,
+          "rejected": 14,
+          "unbound": 158,
+          "version": 19
+        },
+        "files": 184,
+        "grades": {
+          "no-cache-op": 87,
+          "rejected": 14,
+          "unbound": 158,
+          "version": 19
+        },
+        "steps": 278
+      },
+      "setup-python": {
+        "failures": {
+          "rejected": 16,
+          "version": 247
+        },
+        "files": 140,
+        "grades": {
+          "rejected": 16,
+          "version": 247
+        },
+        "steps": 263
+      },
+      "upload-artifact": {
+        "failures": {
+          "action-contract": 18,
+          "artifact-format": 8,
+          "artifact-name-expression-unresolved": 7,
+          "artifact-upload-selector-domain": 1,
+          "rejected": 52,
+          "workspace-path": 43
+        },
+        "fields": {
+          "archive": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 8
+            },
+            "steps": 8
+          },
+          "compression-level": {
+            "expression": 0,
+            "files": 4,
+            "grades": {
+              "all": 4
+            },
+            "steps": 4
+          },
+          "if-no-files-found": {
+            "expression": 0,
+            "files": 51,
+            "grades": {
+              "all": 78,
+              "none": 15,
+              "rejected": 5
+            },
+            "steps": 98
+          },
+          "include-hidden-files": {
+            "expression": 0,
+            "files": 5,
+            "grades": {
+              "all": 4,
+              "rejected": 10
+            },
+            "steps": 14
+          },
+          "name": {
+            "expression": 209,
+            "files": 216,
+            "grades": {
+              "all": 347,
+              "none": 69,
+              "rejected": 52
+            },
+            "steps": 468
+          },
+          "overwrite": {
+            "expression": 0,
+            "files": 5,
+            "grades": {
+              "all": 10
+            },
+            "steps": 10
+          },
+          "path": {
+            "expression": 113,
+            "files": 218,
+            "grades": {
+              "all": 349,
+              "none": 77,
+              "rejected": 52
+            },
+            "steps": 478
+          },
+          "retention-days": {
+            "expression": 3,
+            "files": 45,
+            "grades": {
+              "all": 54,
+              "none": 12,
+              "rejected": 2
+            },
+            "steps": 68
+          }
+        },
+        "files": 218,
+        "grades": {
+          "all": 349,
+          "none": 77,
+          "rejected": 52
+        },
+        "steps": 478
+      },
+      "upload-artifact/merge": {
+        "failures": {
+          "action-contract": 1,
+          "rejected": 1
+        },
+        "fields": {
+          "include-hidden-files": {
+            "expression": 0,
+            "files": 1,
+            "grades": {
+              "none": 1
+            },
+            "steps": 1
+          },
+          "name": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 2
+          },
+          "pattern": {
+            "expression": 0,
+            "files": 2,
+            "grades": {
+              "none": 1,
+              "rejected": 1
+            },
+            "steps": 2
+          }
+        },
+        "files": 2,
+        "grades": {
+          "none": 1,
+          "rejected": 1
+        },
+        "steps": 2
+      }
+    },
+    "all": {
+      "files": 316,
+      "grades": {
+        "all": 781,
+        "none": 140,
+        "partial": 1,
+        "rejected": 106
+      },
+      "steps": 1028
+    },
+    "candidate_files": {
+      "action-contract": 93,
+      "action-input": 9,
+      "artifact-name-expression-unresolved": 1,
+      "artifact-path-region": 29,
+      "artifact-region-unexpressed": 70,
+      "assumed-upload-input": 66,
+      "cache-key-evaluation": 27,
+      "cache-version": 46,
+      "checkout-ref": 5,
+      "content-abstraction": 31,
+      "dynamic-command-file": 34,
+      "dynamic-selector": 20,
+      "event-semantics": 26,
+      "expression": 51,
+      "hashfiles-key-unknown": 31,
+      "job-key": 28,
+      "opaque-file-candidates": 3,
+      "ref-context": 13,
+      "run-defaults": 8,
+      "runner": 10,
+      "scalar-concatenation": 3,
+      "server-url-domain": 1,
+      "setup-cache-unresolved": 11,
+      "setup-runtime": 20,
+      "shell-contract": 90,
+      "shell-program-domain": 4,
+      "step-key": 27,
+      "trigger-filter": 41,
+      "upload-presence-unresolved": 7,
+      "windows-action-path": 3,
+      "working-directory": 2,
+      "workspace-path": 13
+    },
+    "compiled": 935,
+    "compiled_files": {
+      "NoModeledSharedObject": 685,
+      "action-contract": 884,
+      "action-input": 52,
+      "artifact-authentication": 1,
+      "artifact-format": 2,
+      "artifact-name-expression-unresolved": 5,
+      "artifact-path-region": 64,
+      "artifact-region-unexpressed": 169,
+      "artifact-run-id": 2,
+      "artifact-upload-selector-domain": 1,
+      "assumed-upload-input": 150,
+      "branch-pattern": 7,
+      "cache-key-evaluation": 64,
+      "cache-save-selector-domain": 1,
+      "cache-version": 117,
+      "checkout-ref": 24,
+      "content-abstraction": 75,
+      "dynamic-command-file": 192,
+      "dynamic-selector": 63,
+      "event-semantics": 204,
+      "expression": 244,
+      "hashfiles-key-unknown": 75,
+      "job-key": 190,
+      "opaque-file-candidates": 9,
+      "ref-context": 55,
+      "root-workflow-run-context": 4,
+      "run-defaults": 36,
+      "runner": 46,
+      "runner-image-value": 1,
+      "scalar-concatenation": 6,
+      "server-url-domain": 1,
+      "setup-cache-input-unknown": 1,
+      "setup-cache-unresolved": 97,
+      "setup-runtime": 159,
+      "shell-contract": 817,
+      "shell-program-domain": 8,
+      "step-key": 143,
+      "trigger-filter": 194,
+      "upload-presence-unresolved": 27,
+      "windows-action-path": 9,
+      "workflow-key": 1,
+      "working-directory": 14,
+      "workspace-path": 55
+    },
+    "contract_refs": {
+      "cache@other": 2,
+      "cache@v1": 1,
+      "cache@v2": 1,
+      "download-artifact@v2": 1,
+      "download-artifact@v3": 4,
+      "upload-artifact/merge@v4": 1,
+      "upload-artifact@other": 7,
+      "upload-artifact@v1": 1,
+      "upload-artifact@v2": 5,
+      "upload-artifact@v3": 3,
+      "upload-artifact@v4.3.5": 1,
+      "upload-artifact@v7.0.0": 1
+    },
+    "cross": {
+      "absent/other": 681,
+      "absent/save": 3,
+      "complete/candidate": 77,
+      "complete/other": 4,
+      "complete/save": 137,
+      "missing/other": 39,
+      "mixed/candidate": 16,
+      "mixed/other": 4,
+      "mixed/save": 17,
+      "rejected/other": 22
+    },
+    "dependencies": {
+      "env-indirect": 1,
+      "env-indirect+step-run": 1,
+      "env-literal-workflow": 2,
+      "env-unresolved": 17,
+      "env-unresolved+matrix": 1,
+      "matrix": 5,
+      "matrix+other": 1,
+      "no-expression": 21,
+      "other": 5,
+      "other-job": 6,
+      "root": 3,
+      "root+step-run": 1,
+      "step-action": 3,
+      "step-run": 26
+    },
+    "diagnosed_all": {
+      "artifact-authentication": 1,
+      "artifact-path-region": 118,
+      "artifact-region-unexpressed": 342,
+      "artifact-run-id": 2,
+      "assumed-upload-input": 311,
+      "cache-key-evaluation": 123,
+      "cache-version": 259,
+      "dynamic-selector": 148,
+      "hashfiles-key-unknown": 170,
+      "upload-presence-unresolved": 38,
+      "windows-action-path": 7
+    },
+    "distinct_sha": 998,
+    "failure_reasons": {
+      "action-contract": 28,
+      "artifact-format": 8,
+      "artifact-name-expression-unresolved": 10,
+      "artifact-upload-selector-domain": 1,
+      "cache-save-selector-domain": 1,
+      "workspace-path": 93
+    },
+    "flags": {
+      "archive_off": {
+        "files": 2,
+        "grades": {
+          "none": 8
+        },
+        "steps": 8
+      },
+      "exclude": {
+        "files": 3,
+        "grades": {
+          "all": 8
+        },
+        "steps": 8
+      },
+      "expr": {
+        "files": 94,
+        "grades": {
+          "all": 82,
+          "none": 83,
+          "partial": 1,
+          "rejected": 19
+        },
+        "steps": 185
+      },
+      "glob": {
+        "files": 86,
+        "grades": {
+          "all": 132,
+          "none": 16,
+          "rejected": 25
+        },
+        "steps": 173
+      },
+      "hashfiles": {
+        "files": 94,
+        "grades": {
+          "all": 170,
+          "none": 29,
+          "partial": 1,
+          "rejected": 3
+        },
+        "steps": 203
+      },
+      "job-if": {
+        "files": 80,
+        "grades": {
+          "all": 196,
+          "none": 20,
+          "rejected": 28
+        },
+        "steps": 244
+      },
+      "key-expression": {
+        "files": 139,
+        "grades": {
+          "all": 246,
+          "none": 51,
+          "partial": 1,
+          "rejected": 11
+        },
+        "steps": 309
+      },
+      "lookup_true": {
+        "files": 0,
+        "grades": {},
+        "steps": 0
+      },
+      "matrix": {
+        "files": 156,
+        "grades": {
+          "all": 278,
+          "none": 56,
+          "partial": 1,
+          "rejected": 59
+        },
+        "steps": 394
+      },
+      "multi": {
+        "files": 68,
+        "grades": {
+          "all": 108,
+          "none": 16,
+          "partial": 1,
+          "rejected": 11
+        },
+        "steps": 136
+      },
+      "name-expression": {
+        "files": 110,
+        "grades": {
+          "all": 159,
+          "none": 40,
+          "rejected": 42
+        },
+        "steps": 241
+      },
+      "path-expression": {
+        "files": 94,
+        "grades": {
+          "all": 82,
+          "none": 83,
+          "partial": 1,
+          "rejected": 19
+        },
+        "steps": 185
+      },
+      "step-if": {
+        "files": 116,
+        "grades": {
+          "all": 166,
+          "none": 28,
+          "rejected": 40
+        },
+        "steps": 234
+      },
+      "via": {
+        "files": 1,
+        "grades": {
+          "all": 26
+        },
+        "steps": 26
+      }
+    },
+    "gap": {
+      "files": 76,
+      "grades": {
+        "none": 140,
+        "partial": 1
+      },
+      "steps": 141
+    },
+    "gap_only_path": 50,
+    "groups": {
+      "absent": 684,
+      "complete": 218,
+      "missing": 39,
+      "mixed": 37,
+      "rejected": 22
+    },
+    "inputs": 1000,
+    "matrix_partial": [
+      {
+        "action": "cache",
+        "diag": [
+          "cache-key-evaluation",
+          "cache-version",
+          "hashfiles-key-unknown",
+          "windows-action-path",
+          "workspace-path"
+        ],
+        "n": 19,
+        "restore": 16,
+        "save": 16
+      }
+    ],
+    "named_site_diagnoses": {
+      "artifact-path-region": {
+        "files": 63,
+        "grades": {
+          "all": 118
+        },
+        "steps": 118
+      },
+      "artifact-region-unexpressed": {
+        "files": 167,
+        "grades": {
+          "all": 342
+        },
+        "steps": 342
+      },
+      "cache-key-evaluation": {
+        "files": 62,
+        "grades": {
+          "all": 123
+        },
+        "steps": 123
+      },
+      "cache-version": {
+        "files": 115,
+        "grades": {
+          "all": 259
+        },
+        "steps": 259
+      },
+      "hashfiles-key-unknown": {
+        "files": 73,
+        "grades": {
+          "all": 170
+        },
+        "steps": 170
+      }
+    },
+    "no_alias": {
+      "files": 316,
+      "grades": {
+        "all": 755,
+        "none": 140,
+        "partial": 1,
+        "rejected": 106
+      },
+      "steps": 1002
+    },
+    "no_same_site_diagnostic": 158,
+    "path_by_action": {
+      "cache": {
+        "absolute": 4,
+        "absolute+home": 1,
+        "env": 10,
+        "home+parent": 2,
+        "matrix": 2,
+        "other-expression": 2,
+        "output": 18
+      },
+      "cache/restore": {
+        "absolute": 3,
+        "env": 1,
+        "matrix": 1
+      },
+      "cache/save": {
+        "absolute": 3,
+        "env": 1,
+        "matrix": 1
+      },
+      "download-artifact": {
+        "output": 1
+      },
+      "upload-artifact": {
+        "absolute": 6,
+        "env": 8,
+        "literal": 1,
+        "literal+other-expression": 2,
+        "matrix": 3,
+        "other-expression": 1,
+        "output": 17,
+        "parent": 1,
+        "workspace-context": 4
+      },
+      "upload-artifact/merge": {}
+    },
+    "path_groups": {
+      "absolute": 16,
+      "absolute+home": 1,
+      "env": 20,
+      "home+parent": 2,
+      "literal": 1,
+      "literal+other-expression": 2,
+      "matrix": 7,
+      "other-expression": 3,
+      "output": 36,
+      "parent": 1,
+      "workspace-context": 4
+    },
+    "path_refs": {
+      "env-indirect": {
+        "files": 2,
+        "grades": {
+          "none": 2
+        },
+        "prior_env_marker": 1,
+        "source_output_marker": 1,
+        "steps": 2
+      },
+      "env-literal-workflow": {
+        "files": 1,
+        "grades": {
+          "none": 2
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 2
+      },
+      "env-unresolved": {
+        "files": 12,
+        "grades": {
+          "none": 18
+        },
+        "prior_env_marker": 14,
+        "source_output_marker": 0,
+        "steps": 18
+      },
+      "matrix": {
+        "files": 4,
+        "grades": {
+          "none": 6,
+          "partial": 1
+        },
+        "prior_env_marker": 4,
+        "source_output_marker": 0,
+        "steps": 7
+      },
+      "other": {
+        "files": 5,
+        "grades": {
+          "none": 6
+        },
+        "prior_env_marker": 2,
+        "source_output_marker": 0,
+        "steps": 6
+      },
+      "other-job": {
+        "files": 1,
+        "grades": {
+          "none": 6
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 6
+      },
+      "root": {
+        "files": 2,
+        "grades": {
+          "none": 4
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 4
+      },
+      "step-action": {
+        "files": 2,
+        "grades": {
+          "none": 3
+        },
+        "prior_env_marker": 0,
+        "source_output_marker": 0,
+        "steps": 3
+      },
+      "step-run": {
+        "files": 21,
+        "grades": {
+          "none": 28
+        },
+        "prior_env_marker": 1,
+        "source_output_marker": 23,
+        "steps": 28
+      }
+    },
+    "path_volume": {
+      "files": 54,
+      "grades": {
+        "none": 92,
+        "partial": 1
+      },
+      "steps": 93
+    },
+    "rejections": {
+      "external": {
+        "core_inputs": 5,
+        "inputs": 30,
+        "setup_only": 5
+      },
+      "jobs": {
+        "core_inputs": 0,
+        "inputs": 2,
+        "setup_only": 0
+      },
+      "local": {
+        "core_inputs": 7,
+        "inputs": 17,
+        "setup_only": 1
+      },
+      "matrix": {
+        "core_inputs": 10,
+        "inputs": 16,
+        "setup_only": 2
+      }
+    },
+    "roles": {
+      "restore": {
+        "alias": {
+          "all": 26
+        },
+        "direct": {
+          "all": 400,
+          "none": 56,
+          "partial": 1,
+          "rejected": 52
+        },
+        "total": {
+          "all": 426,
+          "none": 56,
+          "partial": 1,
+          "rejected": 52
+        }
+      },
+      "save": {
+        "alias": {},
+        "direct": {
+          "all": 570,
+          "none": 125,
+          "partial": 1,
+          "rejected": 66
+        },
+        "total": {
+          "all": 570,
+          "none": 125,
+          "partial": 1,
+          "rejected": 66
+        }
+      }
+    },
+    "setup": {
+      "files": 493,
+      "grades": {
+        "no-cache-op": 87,
+        "rejected": 46,
+        "unbound": 158,
+        "version": 573
+      },
+      "steps": 864
+    },
+    "setup_requested": {
+      "files": 138,
+      "grades": {
+        "rejected": 11,
+        "unbound": 109,
+        "version": 107
+      },
+      "steps": 227
+    },
+    "setup_roles": {
+      "default/no-cache-op": 87,
+      "default/rejected": 32,
+      "default/unbound": 49,
+      "default/version": 460,
+      "explicit/rejected": 11,
+      "explicit/unbound": 108,
+      "explicit/version": 106,
+      "expression/unbound": 1,
+      "expression/version": 1,
+      "off/rejected": 3,
+      "off/version": 6
+    },
+    "sites_by_group": {
+      "candidate": {
+        "gaps": {
+          "files": 16,
+          "grades": {
+            "none": 23,
+            "partial": 1
+          },
+          "steps": 24
+        },
+        "path_dependencies": {
+          "env-unresolved": 5,
+          "matrix": 1,
+          "no-expression": 4,
+          "other": 2,
+          "root": 3,
+          "step-run": 6
+        },
+        "paths": {
+          "files": 13,
+          "grades": {
+            "none": 20,
+            "partial": 1
+          },
+          "steps": 21
+        },
+        "reasons": {
+          "action-contract": 2,
+          "artifact-name-expression-unresolved": 1,
+          "workspace-path": 21
+        }
+      },
+      "other": {
+        "gaps": {
+          "files": 43,
+          "grades": {
+            "none": 84
+          },
+          "steps": 84
+        },
+        "path_dependencies": {
+          "env-literal-workflow": 2,
+          "env-unresolved": 10,
+          "no-expression": 10,
+          "other": 1,
+          "other-job": 6,
+          "root+step-run": 1,
+          "step-action": 2,
+          "step-run": 17
+        },
+        "paths": {
+          "files": 26,
+          "grades": {
+            "none": 49
+          },
+          "steps": 49
+        },
+        "reasons": {
+          "action-contract": 26,
+          "artifact-format": 2,
+          "artifact-name-expression-unresolved": 5,
+          "artifact-upload-selector-domain": 1,
+          "cache-save-selector-domain": 1,
+          "workspace-path": 49
+        }
+      },
+      "save": {
+        "gaps": {
+          "files": 17,
+          "grades": {
+            "none": 33
+          },
+          "steps": 33
+        },
+        "path_dependencies": {
+          "env-indirect": 1,
+          "env-indirect+step-run": 1,
+          "env-unresolved": 2,
+          "env-unresolved+matrix": 1,
+          "matrix": 4,
+          "matrix+other": 1,
+          "no-expression": 7,
+          "other": 2,
+          "step-action": 1,
+          "step-run": 3
+        },
+        "paths": {
+          "files": 15,
+          "grades": {
+            "none": 23
+          },
+          "steps": 23
+        },
+        "reasons": {
+          "artifact-format": 6,
+          "artifact-name-expression-unresolved": 4,
+          "workspace-path": 23
+        }
+      }
+    }
+  }
+}

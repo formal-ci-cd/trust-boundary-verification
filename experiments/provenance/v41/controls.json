@@ -1,0 +1,398 @@
+{
+  "all": {
+    "job-env": 5,
+    "literal": 5,
+    "matrix": 5,
+    "output": 5,
+    "runtime-env": 5,
+    "step-env": 5,
+    "workflow-env": 5,
+    "workspace": 5
+  },
+  "cases": {
+    "cache-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-output": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "1b58d280eae9a82c58493738b8cddf4d135f9e2fb2559499953ea77983e02933",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-output": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "88388a711a4bd7c32e39711f650150fad515d28b6419a382efa514afefe864e6",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-runtime-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "e8930cf8e057f17e0face94beaa12d2efb65f8c3e585cfe55bae37425145f529",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-runtime-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "adcc90997e6ce6f5e7d1b61a5ea07ce53de19ec020e61a9e4841071da05c1c52",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-output": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "6c0bf751fd4bb2481a4d0b49e06b9d38f61219723ac2ceebba4e5c0bcc7fbc0c",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-runtime-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "79da3fd0a5b4258575c0ae781d0af5c26ee5aa7d6bae89ff37f32278b8007ab3",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-job-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-literal": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-matrix": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-output": {
+      "diagnostics": [],
+      "model": "9b71e0c5d36d180470a83cd1cc425efb8c67d14387bc5bccd3c981271cf521b7",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-runtime-env": {
+      "diagnostics": [],
+      "model": "37c3a85724731036d479be467f6ff1467daedaacb62fb61b4a73ee2dd079c242",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-step-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-workflow-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-workspace": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-job-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-literal": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-matrix": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-output": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "fc341a2db761623a5db318f3fb17c255cbd2c44a715d33392b8d7266557a0a0c",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-runtime-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "7258277862ccce8bede306143b84819675b2b6f452bcca4adca5fe9ac8d710a5",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-step-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-workflow-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-workspace": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    }
+  }
+}

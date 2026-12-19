@@ -203,7 +203,8 @@ impl Compiler {
                 ..
             } => {
                 for (key, _) in self.save_selectors(j, s, key) {
-                    for (obj, _, _, _) in self.cache_candidates(j, s, &key, restore_keys, "") {
+                    for (obj, _, _, _) in self.cache_candidates(j, s, path, &key, restore_keys, "")
+                    {
                         let layout = if obj.initial { obj.path } else { path.clone() };
                         sources.insert((obj.id, layout));
                     }

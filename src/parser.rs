@@ -1963,7 +1963,6 @@ pub fn parse_workflows_with_call_policy(
                         step["with"]["path"] = Value::String(path);
                         path_inputs = inputs;
                     } else if !later
-                        && current.contains("needs.")
                         && offender.is_none()
                         && step["with"]["path"] == raw_step["with"]["path"]
                     {
@@ -2121,6 +2120,7 @@ pub fn parse_workflows_with_call_policy(
                 steps.push(Step {
                     shell_roots,
                     path_inputs,
+                    path_cases: Vec::new(),
                     checkout_ref: step["uses"]
                         .as_str()
                         .filter(|r| r.starts_with("actions/checkout@"))
@@ -2147,6 +2147,7 @@ pub fn parse_workflows_with_call_policy(
                 steps.push(Step {
                     shell_roots: BTreeMap::new(),
                     path_inputs: Vec::new(),
+                    path_cases: Vec::new(),
                     checkout_ref: None,
                     external_artifact_selector: None,
                     pr_merge_checkout: false,

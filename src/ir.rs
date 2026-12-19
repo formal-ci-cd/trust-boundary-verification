@@ -249,6 +249,9 @@ pub struct Step {
     /// with.path に使った先行stepの出力・環境．呼出し時に実際の値を照合する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub path_inputs: Vec<PathInput>,
+    /// 空でないとき i 番目の操作は i 番目の候補を選んだ場合だけ実行する．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub path_cases: Vec<PathInput>,
     /// checkoutのrefに指定した式の照合用．値やtokenをmanifestへ複写しない．
     #[serde(skip)]
     pub checkout_ref: Option<String>,
@@ -492,6 +495,12 @@ pub struct Restrictions {
     /// 指定メンバーを受け取る一つの地点 [job, step] からだけ由来を伝える．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lineage_receipt: Option<[usize; 2]>,
+    /// 同じ受信地点に複数の配置先があるとき，対応表の絶対パスで対象を指定する．
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lineage_destination: Option<String>,
+    /// L2の確認対象となる展開後の明示読取り [job, step]．
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub l2_site: Option<[usize; 2]>,
     /// 起点のメンバー自体が未信頼のときだけ由来の印を付ける．
     #[serde(default, skip_serializing_if = "is_false")]
     pub lineage_require_untrusted: bool,

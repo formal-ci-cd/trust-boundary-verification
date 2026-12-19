@@ -1,0 +1,83 @@
+{
+  "added_diagnostics": {
+    "action-contract": 1,
+    "artifact-path-region": 2,
+    "artifact-region-unexpressed": 3,
+    "assumed-upload-input": 3,
+    "cache-version": 1,
+    "dynamic-command-file": 1,
+    "event-semantics": 1,
+    "expression": 2,
+    "job-key": 1,
+    "scalar-concatenation": 2,
+    "server-url-domain": 1,
+    "setup-cache-unresolved": 45,
+    "shell-contract": 1,
+    "step-key": 1,
+    "windows-action-path": 9
+  },
+  "changed_sites": {
+    "cache / workspace-path / none -> all": 2,
+    "cache / workspace-path / partial -> all": 1,
+    "download-artifact / rejected / rejected -> all": 5,
+    "upload-artifact / rejected / rejected -> all": 5,
+    "upload-artifact / workspace-path / none -> all": 4
+  },
+  "first_error": {
+    "accepted -> accepted": 934,
+    "external -> external": 30,
+    "jobs -> jobs": 2,
+    "local -> local": 17,
+    "matrix -> matrix": 16,
+    "temp -> accepted": 1
+  },
+  "groups": {
+    "absent -> absent": 684,
+    "complete -> complete": 213,
+    "missing -> complete": 3,
+    "missing -> missing": 39,
+    "mixed -> complete": 1,
+    "mixed -> mixed": 37,
+    "rejected -> complete": 1,
+    "rejected -> rejected": 22
+  },
+  "input_rows": {
+    "acceptance": 1,
+    "mapping": 48,
+    "model": 9,
+    "unchanged": 942
+  },
+  "mini": {
+    "all -> all": 30,
+    "none -> all": 10
+  },
+  "named": {
+    "0 -> 5": 1
+  },
+  "roles": {
+    "all -> all": 764,
+    "none -> all": 6,
+    "none -> none": 140,
+    "partial -> all": 1,
+    "partial -> partial": 1,
+    "rejected -> all": 10,
+    "rejected -> rejected": 106
+  },
+  "scope": {
+    "candidate -> candidate": 92,
+    "other -> candidate": 1,
+    "other -> other": 750,
+    "other -> save": 3,
+    "save -> save": 154
+  },
+  "setup": {
+    "other -> unbound": 67,
+    "rejected -> rejected": 11,
+    "unbound -> unbound": 42,
+    "version -> version": 107
+  },
+  "supported_unbound": {
+    "pnpm": 43,
+    "yarn": 24
+  }
+}

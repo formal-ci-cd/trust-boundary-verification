@@ -1,0 +1,86 @@
+{
+  "actions/setup-node@v3": {
+    "checked": 8,
+    "lines": {
+      "cache-restore.ts": [
+        41,
+        56,
+        58,
+        61
+      ],
+      "cache-save.ts": [
+        46,
+        53
+      ],
+      "cache-utils.ts": [
+        31,
+        40,
+        281
+      ]
+    },
+    "revision": "3235b876344d2a9aa001b8d1453c930bba69e610"
+  },
+  "actions/setup-node@v4": {
+    "checked": 8,
+    "lines": {
+      "cache-restore.ts": [
+        43,
+        58,
+        60,
+        63
+      ],
+      "cache-save.ts": [
+        56,
+        63
+      ],
+      "cache-utils.ts": [
+        31,
+        40,
+        281
+      ]
+    },
+    "revision": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+  },
+  "actions/setup-node@v5": {
+    "checked": 8,
+    "lines": {
+      "cache-restore.ts": [
+        43,
+        58,
+        60,
+        63
+      ],
+      "cache-save.ts": [
+        57,
+        64
+      ],
+      "cache-utils.ts": [
+        31,
+        40,
+        281
+      ]
+    },
+    "revision": "a0853c24544627f65ddf259abe73b1d18a591444"
+  },
+  "actions/setup-node@v6": {
+    "checked": 8,
+    "lines": {
+      "cache-restore.ts": [
+        43,
+        58,
+        60,
+        63
+      ],
+      "cache-save.ts": [
+        57,
+        64
+      ],
+      "cache-utils.ts": [
+        31,
+        40,
+        279
+      ]
+    },
+    "revision": "249970729cb0ef3589644e2896645e5dc5ba9c38"
+  }
+}

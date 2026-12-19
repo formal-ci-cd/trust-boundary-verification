@@ -1,11 +1,12 @@
 //! with.path の式のうち，先行stepが成功したときの文字列を有限に置けるもの．
-//! ファイルが存在するかや転送の成否は決めない．印字した候補は実行時のslotでも照合する．
+//! ファイルが存在するかや転送の成否は決めない．列挙した候補は実行時のslotでも照合する．
 use super::{Operation, Step, closed_step_reference, expansion, expression, root_pattern};
 use crate::{
     ir::{ModelInput, PathInput, PathSource},
     shell::{Instruction, Value},
 };
 use serde_json::Value as Json;
+use std::collections::BTreeSet;
 
 fn literal(value: &Value) -> Option<&str> {
     let (Value::Literal(s) | Value::Template(s)) = value;
@@ -21,32 +22,32 @@ fn literal(value: &Value) -> Option<&str> {
 }
 
 // 成功しても末尾まで実行しないexitを含むプログラムは別扱い．
-// 代入が両分岐で同じ値に収束したときだけ次の命令へその値を渡す．
+// 未設定をNoneとして残す．分岐の後に必ず実行する再代入は両分岐の値を上書きする．
 fn final_value<'a>(
     ops: &'a [Instruction],
     key: &str,
     env: bool,
-    mut current: Option<&'a str>,
-) -> Result<Option<&'a str>, ()> {
+    mut current: BTreeSet<Option<&'a str>>,
+) -> Result<BTreeSet<Option<&'a str>>, ()> {
     for ins in ops {
         match ins {
             Instruction::Exit { .. } => return Err(()),
             Instruction::Branch { yes, no, .. } => {
-                let left = final_value(yes, key, env, current)?;
-                let right = final_value(no, key, env, current)?;
-                current = if left == right { left } else { None };
+                let left = final_value(yes, key, env, current.clone())?;
+                current = final_value(no, key, env, current)?;
+                current.extend(left);
             }
             Instruction::Output { key: k, value } if !env && k.eq_ignore_ascii_case(key) => {
                 if k != key {
                     return Err(());
                 }
-                current = literal(value);
+                current = BTreeSet::from([literal(value)]);
             }
             Instruction::Environment { key: k, value } if env && k.eq_ignore_ascii_case(key) => {
                 if k != key {
                     return Err(());
                 }
-                current = literal(value);
+                current = BTreeSet::from([literal(value)]);
             }
             _ => {}
         }
@@ -54,7 +55,7 @@ fn final_value<'a>(
     Ok(current)
 }
 
-fn source(span: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
+fn candidates(span: &str, local: &Json, prior: &[Step]) -> Option<Vec<PathInput>> {
     let (owner, key, env) = if let Some((id, key)) = closed_step_reference(span) {
         let mut matching = prior
             .iter()
@@ -89,21 +90,32 @@ fn source(span: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
     let [Operation::Program { program }] = step.operations.as_slice() else {
         return None;
     };
-    let value = final_value(&program.instructions, key, env, None).ok()??;
-    Some(PathInput {
-        source: if env {
-            PathSource::Environment {
-                step: owner,
-                key: key.to_owned(),
-            }
-        } else {
-            PathSource::Output {
-                step: owner,
-                key: key.to_owned(),
-            }
-        },
-        value: value.to_owned(),
-    })
+    let domain = final_value(&program.instructions, key, env, BTreeSet::from([None])).ok()?;
+    let source = if env {
+        PathSource::Environment {
+            step: owner,
+            key: key.to_owned(),
+        }
+    } else {
+        PathSource::Output {
+            step: owner,
+            key: key.to_owned(),
+        }
+    };
+    domain
+        .into_iter()
+        .map(|value| {
+            Some(PathInput {
+                source: source.clone(),
+                value: value?.to_owned(),
+            })
+        })
+        .collect()
+}
+
+fn source(span: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
+    let mut options = candidates(span, local, prior)?;
+    (options.len() == 1).then(|| options.pop().unwrap())
 }
 
 pub(super) fn resolve(
@@ -192,42 +204,109 @@ pub(super) struct Pending {
 }
 
 impl Pending {
+    /// 1つの参照が複数の値を取り得るとき，パスの候補を有限個に分ける．
+    /// コマンド中の異なる代入を同時に実行されたと仮定しない．
+    fn alternatives(&self, prior: &[Step]) -> Option<Vec<(String, PathInput)>> {
+        if !self.raw["if"].is_null() {
+            return None;
+        }
+        let with = &self.raw["with"];
+        let expr = with["path"].as_str()?;
+        if expr.contains(['\n', '\r'])
+            || ["name", "key", "restore-keys", "artifact-ids", "pattern"]
+                .iter()
+                .any(|k| with[*k].as_str().is_some_and(|s| s.contains("${{")))
+        {
+            return None;
+        }
+        let i = expr.find("${{")?;
+        let end = expansion::expression_end(expr, i + 3)? + 2;
+        if expr[end..].contains("${{") {
+            return None;
+        }
+        let options = candidates(&expr[i..end], &self.raw["env"], prior)?;
+        if options.len() < 2 {
+            return None;
+        }
+        Some(
+            options
+                .into_iter()
+                .map(|arg| (format!("{}{}{}", &expr[..i], arg.value, &expr[end..]), arg))
+                .collect(),
+        )
+    }
+
     pub(super) fn finish(mut self, model: &mut ModelInput) {
         let job = &model.jobs[self.job];
         let prior = &job.steps[..self.step];
-        let Some((path, inputs)) = resolve(&self.raw, prior, Some((model, self.job))) else {
+        let mut fixed = Vec::new();
+        let mut cases = Vec::new();
+        let paths = if let Some((path, inputs)) = resolve(&self.raw, prior, Some((model, self.job)))
+        {
+            fixed = inputs;
+            vec![path]
+        } else if let Some(variants) = self.alternatives(prior) {
+            let (paths, bindings) = variants.into_iter().unzip();
+            cases = bindings;
+            paths
+        } else {
             return;
         };
-        self.raw["with"]["path"] = Json::String(path);
         let pos = job.steps[self.step].source.clone();
-        // 再解決するのは版と入力構文の検査を通過した公式Actionだけ．
         let mut fresh = ModelInput {
             jobs: vec![],
             workflows: vec![],
             diagnostics: vec![],
         };
-        let ops = super::operation(
-            &self.raw,
-            "",
-            &super::RunContract {
-                directory_resolved: true,
-                fail_fast: crate::shell::FailFast::Unknown,
-                shell: String::new(),
-            },
-            &self.selectors,
-            self.matrix.as_ref(),
-            &pos,
-            prior,
-            None,
-            &mut fresh,
-        );
-        if !ops.iter().any(transfer) {
-            return;
+        let mut ops = Vec::new();
+        let mut roots = BTreeSet::new();
+        for path in paths {
+            self.raw["with"]["path"] = Json::String(path);
+            let mut row = super::operation(
+                &self.raw,
+                "",
+                &super::RunContract {
+                    directory_resolved: true,
+                    fail_fast: crate::shell::FailFast::Unknown,
+                    shell: String::new(),
+                },
+                &self.selectors,
+                self.matrix.as_ref(),
+                &pos,
+                prior,
+                None,
+                &mut fresh,
+            );
+            if row.len() != 1 || !transfer(&row[0]) {
+                return;
+            }
+            if !cases.is_empty() {
+                let path = match &row[0] {
+                    Operation::Upload { paths, .. } if paths.len() == 1 => &paths[0],
+                    Operation::Cache {
+                        path, cache_paths, ..
+                    } if cache_paths.is_empty() => path,
+                    Operation::Download {
+                        path,
+                        collection: None,
+                        ..
+                    } => path,
+                    _ => return,
+                };
+                if !roots.insert(path.clone()) {
+                    return;
+                }
+            }
+            ops.append(&mut row);
         }
         let step = &mut model.jobs[self.job].steps[self.step];
         step.operations = ops;
-        step.path_inputs = inputs;
-        // pendingは逆順で処理するため，保存した添字はそれ以前の診断を指し続ける．
+        step.path_inputs = fixed;
+        step.path_cases = cases;
+        // pendingは逆順で処理し，元の診断位置を保つ．
+        fresh
+            .diagnostics
+            .dedup_by(|a, b| a.code == b.code && a.message == b.message);
         model
             .diagnostics
             .splice(self.diagnostic..=self.diagnostic, fresh.diagnostics);

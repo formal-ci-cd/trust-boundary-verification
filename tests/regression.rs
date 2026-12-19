@@ -26,6 +26,8 @@ mod cache_path_sets_cases;
 mod codex_inventory_probes;
 #[path = "regression/composite.rs"]
 mod composite;
+#[path = "regression/l2_site.rs"]
+mod l2_site;
 #[path = "regression/member_receipts.rs"]
 mod member_receipts;
 #[path = "regression/observation_cases.rs"]

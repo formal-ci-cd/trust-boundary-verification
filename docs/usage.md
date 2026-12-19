@@ -31,6 +31,26 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 外部再利用workflowは`--workflow-source REF=PATH`で保存済み原本を渡します．自動取得しません．
 `--no-job-limit`はjob数と静的matrix候補数の制限を解除します．探索の完了は保証しません．
 
+### 受信と読取りを指定する
+
+[合成例](../experiments/provenance/v41/synthetic.yml)では，先行stepが出力したパスのファイルを保存し，次のjobで復元して読みます．ローカルにビルド済みのworkflow-smvとNuSMVを使う場合の例です．
+
+```sh
+B=target/release/workflow-smv
+D=$(mktemp -d)
+"$B" compile experiments/provenance/v41/synthetic.yml --output "$D/result.smv" \
+  --trace-lineage object_0:color.txt --lineage-receipt 1:0 \
+  --lineage-destination /workspace/store/color.txt \
+  --l2-site 1:1 --trace-write-scope contents --no-opaque-reads
+"$B" verify "$D/result.smv" --log "$D/result.log" --timeout 60
+```
+
+jobとstepは展開後の0始まりの番号です．同じjobで受信より後の明示読取りを1か所と，権限を1種類指定します．保存物番号，メンバー，配置先は対応表で確認します．配置先が一意の場合は `--lineage-destination` を省略できます．読取りが一意に特定できない場合はエラーです．
+
+`--l2-site` を付けると未信頼の起点と受信後の由来を追跡し，主検査式を `AG !l2_target` にします．`result.smv.map.json` の `l2_target` に検査対象が残ります．この例では式がfalseになり，指定の受信から権限付き読取りに至る実行がモデルにあります．初期在庫を起点にした場合は `initial_inventory` がtrueとなり，今回の実行で新たに保存されたことまでは示しません．
+
+未知処理の影響を調べるには，新規出力先で `--no-opaque-reads` を外した場合も検査します．その場合だけ到達する結果は仮定に依存します．未表現，検査エラー，時間切れは不達に数えません．[99例での照合](../experiments/provenance/v41/README.md)も参照してください．
+
 ### 保存した外部Composite Actionを指定する
 
 `compile --composite-sources FILE` で[参照と原本の対応](../experiments/public-cases/tanstack/composite-contracts.json)を指定できます．JSONのキーは呼出し参照，値の `path` は作業ディレクトリから読む原本，`sha256` はそのダイジェストです．自動のネットワーク取得は行いません．[対応範囲](implementation.md#外部composite-actionの部分展開)を確認してください．

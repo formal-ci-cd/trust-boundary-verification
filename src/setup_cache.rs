@@ -1,7 +1,7 @@
 //! setup Actionの内部Cacheを，原本確認済みの契約と明示した外部観測値で接続する．
 //!
-//! 契約表は2つに分割した．`assets/setup-node-references.json` は v3-v6 の npm 単一 path 契約を
-//! そのまま保ち（既存の検査・map を壊さない），`assets/setup-cache-references.json` が v7 と
+//! `assets/setup-node-references.json` の固定版を v3-v6 の npm，pnpm，Yarn に用い，
+//! `assets/setup-cache-references.json` が v7 と
 //! setup-python / setup-go / setup-dotnet / setup-java を持つ．Actionごとに
 //! 既定有効化・restore-keys の有無・`cache-hit` の意味（復元成否か主key完全一致か）・
 //! 保存 path が静的か実行時発見かが違うため，manager 単位で扱う．
@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-/// v3-v6 の npm 契約（据え置き）．
+/// setup-node v3-v6 の原本ハッシュと既定動作．
 const LEGACY_REFERENCES: &str = include_str!("../assets/setup-node-references.json");
 /// v7 と新規4 Action の契約．
 const REFERENCES: &str = include_str!("../assets/setup-cache-references.json");
@@ -134,40 +134,36 @@ fn catalog() -> Value {
     serde_json::from_str(REFERENCES).expect("setup cache catalog")
 }
 
-/// v3-v6 の npm 単一 path 契約を，新しい manager 契約の形へ写す．
-/// v3 は architecture を含まないため，prefix直後に `npm` が来る（構成要素の個数まで固定する）．
+/// v3 はキーに architecture が無い．Yarn で Berry 管理を観測した場合に限り
+/// restore に追加の接頭辞を渡す．ディレクトリの実測が無ければ復元を仮定しない．
 fn legacy_contract(entry: &Value) -> Value {
-    let (arch, middle, components) = if entry["major"] == 3 {
-        (Value::Null, serde_json::json!(["npm"]), 2)
-    } else {
-        (serde_json::json!(3), serde_json::json!(["-npm-"]), 3)
+    let v3 = entry["major"] == 3;
+    let manager = |name: &str| {
+        let mut spec = serde_json::json!({
+            "key_prefix": "node-cache-{os}-",
+            "arch_component": if v3 { None } else { Some(3) },
+            "key_contains": [if v3 { name.to_owned() } else { format!("-{name}-") }],
+            "components_after_prefix": if v3 { 2 } else { 3 },
+            "hash_hex64": true,
+            "restore_keys_allowed": name=="yarn",
+            "hit_on_any": true,
+            "paths_mode":"binding",
+            "legacy_single_path": name!="yarn",
+            "additional_caches":[]
+        });
+        if name == "yarn" {
+            spec["restore_keys_condition"] = "yarn-berry-managed".into();
+        }
+        spec
     };
     serde_json::json!({
         "action": "actions/setup-node",
         "revision": entry["revision"],
         "major": entry["major"],
         "single_manager_input": "cache",
-        "automatic_manager": if entry["automatic_cache"] == true {
-            Value::from("npm")
-        } else {
-            Value::Null
-        },
+        "automatic_manager": if entry["automatic_cache"] == true { Value::from("npm") } else { Value::Null },
         "read_only_input": Value::Null,
-        "legacy_single_path": true,
-        "restore_keys_allowed": false,
-        "managers": {
-            "npm": {
-                "key_prefix": "node-cache-{os}-",
-                "arch_component": arch,
-                "key_contains": middle,
-                "components_after_prefix": components,
-                "hash_hex64": true,
-                "restore_keys_allowed": false,
-                "hit_on_any": true,
-                "paths_mode": "binding",
-                "additional_caches": []
-            }
-        }
+        "managers": {"npm":manager("npm"),"pnpm":manager("pnpm"),"yarn":manager("yarn")}
     })
 }
 
@@ -515,7 +511,20 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                     // 保存 path・restore-keys は使わない（追加操作側が観測値を持つ）。
                     (String::new(), Vec::new(), Vec::new())
                 } else {
-                    validate_key(&contract, spec, &os, &binding.primary_key, &source)?;
+                    validate_key(
+                        &contract,
+                        spec,
+                        &manager,
+                        &os,
+                        &binding.primary_key,
+                        &source,
+                    )?;
+                    if action == "actions/setup-node"
+                        && manager == "yarn"
+                        && binding.berry_managed.is_none()
+                    {
+                        input.diagnostic("setup-yarn-berry-unobserved",&source,"Yarn Berry管理の観測がないため追加の接頭辞復元は保留．主キーでの検索だけを検査する");
+                    }
                     let restore_keys = derive_restore_keys(&contract, spec, binding, &source)?;
                     if restrictions.runs.iter().any(|r| {
                         (r.run == run || r.run == input.workflows[input.jobs[j].run].name)
@@ -525,7 +534,7 @@ pub(crate) fn lower(input: &mut ModelInput, restrictions: &Restrictions) -> Resu
                             "{source}: setup Cache主キーとrunner OS制約が矛盾しています"
                         ));
                     }
-                    let (path, cache_paths) = resolve_paths(&contract, spec, binding, &source)?;
+                    let (path, cache_paths) = resolve_paths(spec, binding, &source)?;
                     (path, cache_paths, restore_keys)
                 };
                 if binding
@@ -835,6 +844,7 @@ fn additional_operation(
 fn validate_key(
     contract: &Value,
     spec: &Value,
+    manager: &str,
     os: &str,
     key: &str,
     source: &str,
@@ -886,7 +896,15 @@ fn validate_key(
             "{source}: setup Cache主キーのOS・形式・hashが不正です"
         ));
     }
-    let _ = contract;
+    // v3のnpmがpnpmの末尾にも一致するため，部分一致だけでは不十分．
+    if contract["action"] == "actions/setup-node" {
+        // rest は key_contains の処理後なので，主キーの末尾からmanagerを照合する．
+        if key.rsplit('-').nth(1) != Some(manager) {
+            return Err(format!(
+                "{source}: setup-nodeの主キーとmanagerが一致しません"
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -939,7 +957,6 @@ fn derive_restore_keys(
 /// 保存 path 列を作る．公式から静的に決まる manager（setup-java・setup-python の pipenv）は契約表，
 /// 実行時発見の manager は binding の観測値を使う．単一指定は従来の単一 path 契約のまま（map を変えない）．
 fn resolve_paths(
-    contract: &Value,
     spec: &Value,
     binding: &Binding,
     source: &str,
@@ -964,7 +981,7 @@ fn resolve_paths(
     if observed.is_empty() {
         return Err(format!("{source}: setup Cache pathの観測値が必要です"));
     }
-    if contract["legacy_single_path"] == true {
+    if spec["legacy_single_path"] == true {
         // v3-v6 の npm 単一 path 契約は従来の解決規則をそのまま使う（観測値が2件なら契約外）．
         if observed.len() != 1 || artifact_path::is_excluded(&observed[0]) {
             return Err(format!("{source}: setup Cache pathが契約外です"));

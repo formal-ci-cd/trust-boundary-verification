@@ -128,7 +128,15 @@ impl Compiler {
 
         let via_receipt = if let Some([job, step]) = self.restrictions.lineage_receipt {
             let mut sites = self.member_receipts.keys().filter(|k| {
-                k.job == job && k.step == step && k.object == object && k.relative_path == member
+                k.job == job
+                    && k.step == step
+                    && k.object == object
+                    && k.relative_path == member
+                    && self
+                        .restrictions
+                        .lineage_destination
+                        .as_ref()
+                        .is_none_or(|path| path == &k.destination)
             });
             let (Some(key), None) = (sites.next(), sites.next()) else {
                 return Err("lineage-receipt: 起点のメンバーの受信先を一意に特定できません".into());

@@ -80,6 +80,68 @@ fn server_literals(expr: &crate::expression::Expr, domain: &mut BTreeSet<String>
     }
 }
 
+// Shellで比較される分岐名も区別しておく．条件を評価するのは既存のSMV式．
+pub(super) fn branch_literals(step: &crate::ir::Step, names: &mut BTreeSet<String>) {
+    fn context(v: &Value, step: &crate::ir::Step) -> Option<String> {
+        let text = raw(v);
+        if let Some(rest) = text.strip_prefix('$')
+            && !rest.starts_with("{{")
+            && matches!(v, Value::Template(_))
+        {
+            let var = rest
+                .strip_prefix('{')
+                .and_then(|v| v.strip_suffix('}'))
+                .unwrap_or(rest);
+            if !crate::expression::is_legal_keyword(var) {
+                return None;
+            }
+            if let Some(setting) = step.env.get(var) {
+                return context(&Value::Literal(setting.clone()), step);
+            }
+            return match var {
+                "GITHUB_HEAD_REF" => Some("github.head_ref".into()),
+                "GITHUB_BASE_REF" => Some("github.base_ref".into()),
+                _ => None,
+            };
+        }
+        let inner = text.trim().strip_prefix("${{")?.strip_suffix("}}")?.trim();
+        Some(inner.to_owned())
+    }
+    fn walk(step: &crate::ir::Step, items: &[I], names: &mut BTreeSet<String>) {
+        for op in items {
+            if let I::Branch {
+                left,
+                right,
+                yes,
+                no,
+                ..
+            } = op
+            {
+                for (a, b) in [(left, right), (right, left)] {
+                    if let Some(key) = context(a, step)
+                        && !raw(b).contains('$')
+                        && !raw(b).is_empty()
+                    {
+                        use crate::expression::Expr;
+                        names.extend(crate::expression::branch_literals(&Expr::Equal(
+                            Box::new(Expr::Reference(key)),
+                            Box::new(Expr::Text(raw(b).into())),
+                            true,
+                        )));
+                    }
+                }
+                walk(step, yes, names);
+                walk(step, no, names);
+            }
+        }
+    }
+    for op in &step.operations {
+        if let Operation::Program { program } = op {
+            walk(step, &program.instructions, names);
+        }
+    }
+}
+
 fn shell_bindings(step: &crate::ir::Step) -> BTreeMap<String, String> {
     let mut env = step.shell_roots.clone();
     env.extend(step.env.clone());

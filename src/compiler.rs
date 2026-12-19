@@ -13,7 +13,7 @@ mod opaque;
 pub use opaque::{OpaqueRead, OpaqueReadStudy};
 mod receipt_windows;
 mod received;
-pub use received::{ReceivedRead, ReceivedReads};
+pub use received::{L2Target, ReceivedRead, ReceivedReads};
 mod priority;
 mod programs;
 mod saturation;
@@ -395,6 +395,8 @@ pub struct Manifest {
     pub receipt_windows: Option<Vec<receipt_windows::Site>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub received_reads: Option<ReceivedReads>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub l2_target: Option<L2Target>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upload_presence: Vec<UploadPresence>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -527,6 +529,10 @@ struct Compiler {
 fn b(value: bool) -> String {
     if value { "TRUE" } else { "FALSE" }.into()
 }
+fn path_case(j: usize, s: usize, n: usize) -> String {
+    format!("path_case_j{j}_s{s}_{n}")
+}
+
 fn selector_guard(mut choices: Vec<String>) -> String {
     if choices.len() == 1 {
         choices.pop().unwrap()
@@ -623,6 +629,25 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.lineage_destination.is_some() && restrictions.lineage_receipt.is_none() {
+        return Err("lineage-destinationにはlineage-receiptが必要です".into());
+    }
+    if restrictions.l2_site.is_some() {
+        if restrictions.trace_lineage.is_none()
+            || restrictions.lineage_receipt.is_none()
+            || restrictions.trace_write_scopes.len() != 1
+        {
+            return Err(
+                "l2-siteには trace-lineage，lineage-receipt，trace-write-scope 各1件が必要です"
+                    .into(),
+            );
+        }
+        if input.jobs.iter().any(|job| job.unresolved_call.is_some()) {
+            return Err("l2-site: 呼出しの制御のみのモデルでは判定できません".into());
+        }
+        restrictions.lineage_require_untrusted = true;
+        restrictions.track_received_paths = true;
+    }
     restrictions.trace_receipt_windows |= restrictions.trace_cache_residuals;
     restrictions.trace_object_receipts |= restrictions.trace_receipt_windows;
     restrictions.trace_received_reads |= restrictions.trace_receipt_windows;
@@ -639,6 +664,8 @@ fn compile_internal(
     // 候補列挙時はまだ宛先のファイル状態がない場合がある．受信地点の
     // 更新との照合は，宛先を追跡対象に加えた2回目で行う．
     base.lineage_receipt = None;
+    base.lineage_destination = None;
+    base.l2_site = None;
     let keys = |c: &Compiled| {
         c.manifest
             .member_receipts
@@ -871,7 +898,13 @@ fn compile_pass(
     let receipt_windows = c.attach_receipt_windows(&object_receipts);
     let cache_residual_windows = c.attach_cache_residual_windows(&object_receipts);
     let opaque_reads = c.attach_opaque_reads();
-    let mut primary = "no_possible_privileged_untrusted_use".to_string();
+    let l2_target = c.attach_l2(lineage.as_ref(), received_reads.as_ref())?;
+    let mut primary = if l2_target.is_some() {
+        "no_l2_target"
+    } else {
+        "no_possible_privileged_untrusted_use"
+    }
+    .to_string();
     let partial = c.input.jobs.iter().any(|job| job.unresolved_call.is_some());
     if partial {
         // 欠けている転送のため，通常の安全性の命題を採点できない．
@@ -937,6 +970,7 @@ fn compile_pass(
         cache_residual_windows,
         receipt_windows,
         received_reads,
+        l2_target,
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
@@ -1147,6 +1181,7 @@ impl Compiler {
                 &job.condition,
             )));
             for step in &job.steps {
+                programs::branch_literals(step, &mut repository_branches);
                 repository_branches.extend(expression::branch_literals(&expression::parse(
                     &step.condition,
                 )));
@@ -1936,21 +1971,7 @@ impl Compiler {
             path: path.into(),
             patterns: patterns.to_vec(),
             // version 入力列は宣言 step の Cache 操作から取る（解決前のみ比べる。CPS-2）。
-            cache_version_paths: self.input.jobs[j].steps[s]
-                .operations
-                .iter()
-                .find_map(|op| {
-                    if let Operation::Cache {
-                        cache_version_paths,
-                        ..
-                    } = op
-                    {
-                        Some(cache_version_paths.clone())
-                    } else {
-                        None
-                    }
-                })
-                .unwrap_or_default(),
+            cache_version_paths: self.cache_path_list(j, s, path).unwrap_or_default(),
             cache,
             version,
             post,
@@ -3292,6 +3313,31 @@ impl Compiler {
         s: usize,
         name: &str,
     ) -> Vec<(SharedObject, Option<String>)> {
+        let step = &self.input.jobs[j].steps[s];
+        if !step.path_cases.is_empty() {
+            return step
+                .operations
+                .iter()
+                .enumerate()
+                .map(|(i, op)| {
+                    let Operation::Upload { paths, .. } = op else {
+                        unreachable!("upload path alternatives")
+                    };
+                    let obj = self
+                        .objects
+                        .iter()
+                        .find(|o| {
+                            !o.cache
+                                && o.job == Some(j)
+                                && o.step == Some(s)
+                                && o.name == name
+                                && o.patterns == *paths
+                        })
+                        .expect("path候補ごとの保存物");
+                    (obj.clone(), Some(path_case(j, s, i)))
+                })
+                .collect();
+        }
         self.save_selectors(j, s, name)
             .into_iter()
             .map(|(name, selection)| {
@@ -4142,7 +4188,12 @@ impl Compiler {
                 };
                 // v8のdigest errorは展開後に発生するため，失敗しても取得済みfileを残す．
                 let received = if digest_mismatch.as_deref() == Some("error") {
-                    format!("artifact_received_j{j}_s{s}")
+                    let delivered = format!("artifact_received_j{j}_s{s}");
+                    if self.input.jobs[j].steps[s].path_cases.is_empty() {
+                        delivered
+                    } else {
+                        and([delivered, execute.into()])
+                    }
                 } else {
                     success.into()
                 };
@@ -4408,15 +4459,17 @@ impl Compiler {
     }
 
     /// step の Cache 操作が持つ **version 入力列**（解決前の生列。CPS-2）。Cache 操作でなければ None。
-    fn cache_path_list(&self, j: usize, s: usize) -> Option<Vec<String>> {
+    fn cache_path_list(&self, j: usize, s: usize, destination: &str) -> Option<Vec<String>> {
         self.input.jobs[j].steps[s]
             .operations
             .iter()
             .find_map(|op| {
                 if let Operation::Cache {
                     cache_version_paths,
+                    path,
                     ..
                 } = op
+                    && (self.input.jobs[j].steps[s].path_cases.is_empty() || path == destination)
                 {
                     Some(cache_version_paths.clone())
                 } else {
@@ -4431,6 +4484,7 @@ impl Compiler {
         &self,
         j: usize,
         s: usize,
+        path: &str,
         key: &str,
         restore_keys: &[String],
         tag: &str,
@@ -4447,7 +4501,7 @@ impl Compiler {
             .collect();
         let restore_keys = restore_keys.as_slice();
         // 取得操作側の静的 path 列。保存物側の列と静的に違うときは候補から落とす（上記根拠）。
-        let consumer_paths = self.cache_path_list(j, s);
+        let consumer_paths = self.cache_path_list(j, s, path);
         // 1候補は「保存物，存在等のguard，scope順位，key順位」を組にして保持する．
         let mut candidates: Vec<(SharedObject, String, usize, usize)> = Vec::new();
         // 同じjobで既に実行され得る保存は，先行stepの即時保存だけである．
@@ -4515,13 +4569,14 @@ impl Compiler {
         &self,
         j: usize,
         s: usize,
+        path: &str,
         key: &str,
         restore_keys: &[String],
         save: bool,
     ) -> String {
         let candidates = |requested: &str| {
             or(self
-                .cache_candidates(j, s, requested, restore_keys, "")
+                .cache_candidates(j, s, path, requested, restore_keys, "")
                 .into_iter()
                 .map(|(_, available, _, _)| available))
         };
@@ -4571,7 +4626,7 @@ impl Compiler {
         };
         let objects = self.objects.clone();
         let mut candidates = if restore {
-            self.cache_candidates(j, s, key, restore_keys, &tag)
+            self.cache_candidates(j, s, path, key, restore_keys, &tag)
         } else {
             Vec::new()
         };
@@ -4743,6 +4798,7 @@ impl Compiler {
             }
         }
         if save {
+            let path_cases = !self.input.jobs[j].steps[s].path_cases.is_empty();
             for obj in objects
                 .iter()
                 // C4(a): 飽和代表を post hook の object フィルタから除外する．
@@ -4754,6 +4810,7 @@ impl Compiler {
                         && o.job == Some(j)
                         && o.step == Some(s)
                         && o.name == key
+                        && (!path_cases || o.path == path)
                 })
             {
                 // main stepでは保存を実行せず，post-saveしてよい条件だけを記録する．
@@ -4799,6 +4856,42 @@ impl Compiler {
                 }
             }
         }
+    }
+
+    /// 候補を出力元の状態変数と結び付ける．
+    fn path_guard(
+        &mut self,
+        j: usize,
+        arg: &crate::ir::PathInput,
+        source: &str,
+    ) -> Result<String, String> {
+        let r = self.input.jobs[j].run;
+        let mut matches = Vec::new();
+        use crate::ir::PathSource;
+        let selector = match &arg.source {
+            PathSource::Needs { job, key } => {
+                let owner = self
+                    .input
+                    .jobs
+                    .iter()
+                    .position(|n| n.run == r && &n.id == job)
+                    .ok_or("path: needsの生産元がありません")?;
+                matches.push(format!("pc_j{owner} = done"));
+                self.reference(j, &format!("needs.{job}.outputs.{key}"))
+            }
+            PathSource::Environment { step, key } | PathSource::Output { step, key } => {
+                matches.push(format!("outcome_j{j}_s{step} = {}", atom("success")));
+                if matches!(&arg.source, PathSource::Environment { .. }) {
+                    self.dynamic_env.get(&(j, key.clone())).cloned()
+                } else {
+                    self.slots.get(&(j, *step, key.clone())).cloned()
+                }
+            }
+        }
+        .ok_or_else(|| format!("{}: pathの参照先に対応する状態がありません", source))?;
+
+        matches.push(format!("({selector}) = {}", atom(&arg.value)));
+        Ok(and(matches))
     }
 
     /// job開始，step順，失敗後のskip，post-saveをschedulerの選択へ接続する．
@@ -5026,38 +5119,26 @@ impl Compiler {
                 // command fileの反映後の値と実行結果が一致したときだけ認める．
                 let mut effect_execute = execute.clone();
                 let mut path_enabled = enabled.clone();
-                if !step.path_inputs.is_empty() {
-                    let mut matches = Vec::new();
+                if !step.path_inputs.is_empty() || !step.path_cases.is_empty() {
+                    let mut fixed = Vec::new();
                     for arg in &step.path_inputs {
-                        use crate::ir::PathSource;
-                        let selector = match &arg.source {
-                            PathSource::Needs { job, key } => {
-                                let owner = self
-                                    .input
-                                    .jobs
-                                    .iter()
-                                    .position(|n| n.run == r && &n.id == job)
-                                    .ok_or("path: needsの生産元がありません")?;
-                                matches.push(format!("pc_j{owner} = done"));
-                                self.reference(j, &format!("needs.{job}.outputs.{key}"))
-                            }
-                            PathSource::Environment { step, key }
-                            | PathSource::Output { step, key } => {
-                                matches.push(format!("outcome_j{j}_s{step} = {}", atom("success")));
-                                if matches!(&arg.source, PathSource::Environment { .. }) {
-                                    self.dynamic_env.get(&(j, key.clone())).cloned()
-                                } else {
-                                    self.slots.get(&(j, *step, key.clone())).cloned()
-                                }
-                            }
+                        fixed.push(self.path_guard(j, arg, &step.source)?);
+                    }
+                    if !step.path_cases.is_empty() {
+                        if step.operations.len() != step.path_cases.len() {
+                            return Err("pathの候補と操作が対応しません".into());
                         }
-                        .ok_or_else(|| {
-                            format!("{}: pathの参照先に対応する状態がありません", step.source)
-                        })?;
-                        matches.push(format!("({selector}) = {}", atom(&arg.value)));
+                        let mut cases = Vec::new();
+                        for (i, arg) in step.path_cases.iter().enumerate() {
+                            let name = path_case(j, s, i);
+                            let test = self.path_guard(j, arg, &step.source)?;
+                            self.ts.defines.insert(name.clone(), test);
+                            cases.push(name);
+                        }
+                        fixed.push(or(cases));
                     }
                     let guard = format!("path_ready_j{j}_s{s}");
-                    self.ts.defines.insert(guard.clone(), and(matches));
+                    self.ts.defines.insert(guard.clone(), and(fixed));
                     effect_execute = and([execute.clone(), guard.clone()]);
                     path_enabled = and([enabled.clone(), guard.clone()]);
                     success_condition.push(guard);
@@ -5157,9 +5238,18 @@ impl Compiler {
                     }
                 }
                 let mut cache_miss = None;
-                for op in &step.operations {
+                for (index, op) in step.operations.iter().enumerate() {
+                    // 同じstepの異なるパスでは，選択された1件の成否だけを求める．
+                    // Artifactの保存は全候補のguard付きの和，取得は取得先によらない．
+                    if !step.path_cases.is_empty()
+                        && index > 0
+                        && !matches!(op, Operation::Cache { .. })
+                    {
+                        continue;
+                    }
                     if let Operation::Cache {
                         key,
+                        path,
                         restore_keys,
                         save,
                         restore: true,
@@ -5167,9 +5257,18 @@ impl Compiler {
                         ..
                     } = op
                     {
-                        let found = self.cache_restore_found(j, s, key, restore_keys, *save);
-                        cache_miss = Some(and([execute.clone(), outcome.clone(), not(&found)]));
-                        success_condition.push(found);
+                        let found = self.cache_restore_found(j, s, path, key, restore_keys, *save);
+                        let ready = if step.path_cases.is_empty() {
+                            found
+                        } else {
+                            or([not(&path_case(j, s, index)), found])
+                        };
+                        let miss = and([effect_execute.clone(), outcome.clone(), not(&ready)]);
+                        cache_miss = Some(match cache_miss {
+                            Some(previous) => or([previous, miss]),
+                            None => miss,
+                        });
+                        success_condition.push(ready);
                     }
                     match op {
                         Operation::Program { program } => {
@@ -5473,7 +5572,22 @@ impl Compiler {
                         } => Some(*mode),
                         _ => None,
                     };
-                    self.operation(j, s, op, &success, &effect_execute);
+                    if step.path_cases.is_empty() {
+                        self.operation(j, s, op, &success, &effect_execute);
+                    } else if matches!(op, Operation::Upload { .. }) {
+                        if n == 0 {
+                            self.operation(j, s, op, &success, &effect_execute);
+                        }
+                    } else {
+                        let case = path_case(j, s, n);
+                        self.operation(
+                            j,
+                            s,
+                            op,
+                            &and([success.clone(), case.clone()]),
+                            &and([effect_execute.clone(), case]),
+                        );
+                    }
                 }
             }
             self.ts

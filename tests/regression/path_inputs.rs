@@ -398,3 +398,275 @@ jobs:
         &format!("pc_j0 = done & output_j0_s0_{val} != output_j0_s1_{val}")
     ));
 }
+
+const CHOOSE: &str = r#"      - id: choose
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -eu
+          if [ "$BRANCH" = 'topic' ]; then
+            echo 'folder=blue' >> "$GITHUB_OUTPUT"
+          else
+            echo 'folder=red' >> "$GITHUB_OUTPUT"
+          fi
+"#;
+
+fn branch_prefix() -> String {
+    r#"on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p blue
+          mkdir -p red
+          echo blue > blue/file.txt
+          echo red > red/file.txt
+"#
+    .to_owned()
+        + CHOOSE
+}
+
+fn branch_action(action: &str, path: &str) -> String {
+    let selector = if action.starts_with("cache") {
+        "key"
+    } else {
+        "name"
+    };
+    format!(
+        "      - uses: actions/{action}@v4\n        with:\n          {selector}: colour\n          path: {path}\n"
+    )
+}
+
+#[test]
+fn two_paths_select_only_the_file_in_the_taken_branch() {
+    for action in ["upload-artifact", "cache/save", "cache"] {
+        for env in [true, false] {
+            let f = Fixture::new();
+            let mut y =
+                branch_prefix() + &branch_action(action, "${{ steps.choose.outputs.folder }}");
+            if env {
+                y = y
+                    .replace("GITHUB_OUTPUT", "GITHUB_ENV")
+                    .replace("steps.choose.outputs.folder", "env.folder");
+            }
+            let c = build(&f, &y);
+            assert_eq!(
+                c.manifest.ir.jobs[0].steps[2].path_cases.len(),
+                2,
+                "{:?}",
+                c.manifest.ir.diagnostics
+            );
+            let [a, b] = c.manifest.objects.as_slice() else {
+                panic!("one object per path")
+            };
+            assert_eq!(a.path, "/workspace/blue");
+            assert_eq!(b.path, "/workspace/red");
+            for (i, o) in [a, b].iter().enumerate() {
+                let q = format!("path_case_j0_s2_{i}");
+                assert!(
+                    reaches(&f, &c, &format!("pc_j0 = done & {} & {q}", o.id)),
+                    "{action}, {i}"
+                );
+                assert!(!reaches(&f, &c, &format!("{} & !{q}", o.id)));
+            }
+            assert!(!reaches(&f, &c, "object_0 & object_1"));
+        }
+    }
+}
+
+#[test]
+fn path_case_receipt_never_updates_the_other_destination() {
+    for (save, restore) in [
+        ("upload-artifact", "download-artifact"),
+        ("cache/save", "cache/restore"),
+        ("cache", "cache/restore"),
+    ] {
+        let f = Fixture::new();
+        let path = "${{ steps.choose.outputs.folder }}";
+        let text = branch_prefix()
+            + &branch_action(save, path)
+            + "  b:\n    runs-on: ubuntu-latest\n    needs: a\n    steps:\n"
+            + CHOOSE
+            + &branch_action(restore, path)
+            + "      - run: |\n          cat blue/file.txt 2>/dev/null || true\n          cat red/file.txt 2>/dev/null || true\n";
+        let m = parse(&f, &text);
+        let c = compiler::compile(
+            m,
+            Restrictions {
+                track_received_paths: true,
+                trace_cache_sources: true,
+                constrain_cache_priority: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            c.manifest.ir.jobs[1].steps[1].path_cases.len(),
+            2,
+            "{restore}"
+        );
+        for (i, name) in ["blue", "red"].iter().enumerate() {
+            let dest = format!("/workspace/{name}/file.txt");
+            let items: Vec<_> = c
+                .manifest
+                .member_receipts
+                .iter()
+                .filter(|r| r.key.destination == dest)
+                .map(|r| r.received.clone())
+                .collect();
+            assert!(!items.is_empty(), "{save} {name}");
+            let any = items.join(" | ");
+            assert!(
+                reaches(&f, &c, &format!("pc_j1 = done & object_{i} & ({any})")),
+                "{save} {name}"
+            );
+            assert!(
+                !reaches(&f, &c, &format!("({any}) & !path_case_j1_s1_{i}")),
+                "{save} {name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn same_receipt_site_two_destinations_only_the_selected_one_can_reach_l2() {
+    let f = Fixture::new();
+    let y = r#"on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo blue > file.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: colour, path: file.txt}
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+"#
+    .to_owned()
+        + CHOOSE
+        + &branch_action("download-artifact", "${{ steps.choose.outputs.folder }}")
+        + "      - run: cat blue/file.txt\n";
+    let ir = parse(&f, &y);
+    let options = Restrictions {
+        trace_lineage: Some("object_0:file.txt".into()),
+        lineage_receipt: Some([1, 1]),
+        l2_site: Some([1, 2]),
+        trace_write_scopes: vec!["contents".into()],
+        ..Default::default()
+    };
+    assert!(compiler::compile(ir.clone(), options.clone()).is_err());
+    for name in ["blue", "red", "absent"] {
+        let result = compiler::compile(
+            ir.clone(),
+            Restrictions {
+                lineage_destination: Some(format!("/workspace/{name}/file.txt")),
+                ..options.clone()
+            },
+        );
+        if name == "absent" {
+            assert!(result.is_err());
+            continue;
+        }
+        let c = result.unwrap();
+        assert_eq!(c.manifest.member_receipts.len(), 2);
+        let target = c.manifest.l2_target.as_ref().unwrap();
+        assert_eq!(
+            target.receipt.destination,
+            format!("/workspace/{name}/file.txt")
+        );
+        let receipt = c
+            .manifest
+            .member_receipts
+            .iter()
+            .find(|r| r.key == target.receipt)
+            .unwrap();
+        assert!(reaches(&f, &c, &receipt.received));
+        assert_eq!(reaches(&f, &c, "l2_target"), name == "blue");
+    }
+}
+
+#[test]
+fn failed_miss_and_candidate_versions_follow_only_the_chosen_path() {
+    let f = Fixture::new();
+    let text = r#"on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p blue
+          echo blue > blue/file.txt
+      - uses: actions/cache/save@v4
+        with: {key: colour, path: blue}
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    steps:
+"#
+    .to_owned()
+        + CHOOSE
+        + &branch_action("cache/restore", "${{ steps.choose.outputs.folder }}")
+        + "          fail-on-cache-miss: true\n      - run: cat blue/file.txt\n";
+    let c = build(&f, &text);
+    assert_eq!(c.manifest.ir.jobs[1].steps[1].path_cases.len(), 2);
+    let hit = format!("outcome_j1_s1 = {}", atom("success"));
+    assert!(reaches(
+        &f,
+        &c,
+        &format!("pc_j1 = done & object_0 & path_case_j1_s1_0 & {hit}")
+    ));
+    assert!(reaches(
+        &f,
+        &c,
+        &format!(
+            "pc_j1 = failed & object_0 & path_case_j1_s1_1 & outcome_j1_s1 = {}",
+            atom("failure")
+        )
+    ));
+    assert!(!reaches(&f, &c, &format!("path_case_j1_s1_1 & {hit}")));
+}
+
+#[test]
+fn missing_branch_value_does_not_become_the_other_paths_literal() {
+    for assigned in [
+        "echo none",
+        "echo 'folder=' >> \"$GITHUB_OUTPUT\"",
+        "echo 'folder=../unsafe' >> \"$GITHUB_OUTPUT\"",
+    ] {
+        let f = Fixture::new();
+        let y = branch_prefix().replace("echo 'folder=red' >> \"$GITHUB_OUTPUT\"", assigned)
+            + &branch_action("upload-artifact", "${{ steps.choose.outputs.folder }}");
+        let ir = parse(&f, &y);
+        assert!(
+            ir.diagnostics.iter().any(|d| d.code == "workspace-path"),
+            "{assigned}"
+        );
+        let last = &ir.jobs[0].steps[2];
+        assert!(last.path_inputs.is_empty() && last.path_cases.is_empty());
+    }
+}
+
+#[test]
+fn the_selected_upload_alone_controls_file_absence_and_error() {
+    let f = Fixture::new();
+    let text = branch_prefix().replace("          echo red > red/file.txt\n", "")
+        + &branch_action("upload-artifact", "${{ steps.choose.outputs.folder }}")
+        + "          if-no-files-found: error\n";
+    let c = build(&f, &text);
+    assert!(reaches(
+        &f,
+        &c,
+        "path_case_j0_s2_0 & object_0 & pc_j0 = done"
+    ));
+    assert!(reaches(&f, &c, "path_case_j0_s2_1 & pc_j0 = failed"));
+    assert!(!reaches(
+        &f,
+        &c,
+        "path_case_j0_s2_1 & (pc_j0 = done | object_0 | object_1)"
+    ));
+}

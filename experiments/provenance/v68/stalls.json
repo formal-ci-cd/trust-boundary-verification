@@ -1,0 +1,120 @@
+{
+  "accepted": 6096,
+  "partial": 413,
+  "planned": 12540,
+  "summary": "a7fa6ab0459359938451dbeece68046b3e6ef61d19ef73a780bbc7deeb69c9df",
+  "timeouts": {
+    "128-artifact-keep": {
+      "bytes": 91975010,
+      "elapsed_ms": 4803089.21,
+      "mapping": "17379cf66a534305238cf0632465ee86345a742413bcaf98ab0242c2d2e16fcb",
+      "missing_when_partial": {
+        "AG !l2_target": 1
+      },
+      "observed": 413,
+      "peak_rss_bytes": 461168640,
+      "planned": 414,
+      "raw_sha": "0409b504c45b36c262c7e89424d8ce60274e213c6f5c690434d5888329b10ee2",
+      "totality_marker": true
+    },
+    "128-cache-replace": {
+      "bytes": 2787,
+      "elapsed_ms": 4800149.71,
+      "mapping": "c57a089eb0452812bf7ac2203647d8830a55540b7e90b76ef9b6f21475a3b72a",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 428294144,
+      "planned": 414,
+      "raw_sha": "449c47028f4195b0d29cf9edc44025f1dba3e685fe4d76d463895adb4c3a051c",
+      "totality_marker": false
+    },
+    "192-artifact-keep": {
+      "bytes": 2453,
+      "elapsed_ms": 4800181.18,
+      "mapping": "3e15e2a22fc75eeeda73f260c7dc19f4a0c6cd2c6dd26eb012620ea7e408d5c2",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 618684416,
+      "planned": 606,
+      "raw_sha": "8f3ebd818c85153223360079d1b4cc7af0daa1395a56f7048bc7cdd7f96ce1c1",
+      "totality_marker": false
+    },
+    "192-artifact-replace": {
+      "bytes": 2457,
+      "elapsed_ms": 4800099.53,
+      "mapping": "a2725200fb1cee64254ce57f421a0b106217cb55c0c53bb939b44df8d1ec9cd9",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 592769024,
+      "planned": 606,
+      "raw_sha": "8b8e646f6972fddf254fb44597d5463006476c22edce783eeb6812d20b7c1205",
+      "totality_marker": false
+    },
+    "192-cache-keep": {
+      "bytes": 2784,
+      "elapsed_ms": 4800089.29,
+      "mapping": "62559e17b92b17ea5a82bd2b039f401389374a9c67b599e42dbc7c3d43cbae03",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 594583552,
+      "planned": 606,
+      "raw_sha": "fe8580238874c661726a922b87d28f1c9476fd8185a2732983547a2d68e152ec",
+      "totality_marker": false
+    },
+    "192-cache-replace": {
+      "bytes": 2787,
+      "elapsed_ms": 4800101.77,
+      "mapping": "35bd71a76d7932ccc65b614de503612df0a19b2d7727166aef00bb2550ac3590",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 697360384,
+      "planned": 606,
+      "raw_sha": "d09f8f25fb79708741a914b17048eb873145ce775df8e4fd79bcc1b34259f46d",
+      "totality_marker": false
+    },
+    "256-artifact-keep": {
+      "bytes": 2454,
+      "elapsed_ms": 4800122.29,
+      "mapping": "bda3b4ec6aff9b46144826716f41022b0684a67aca99573d35686ff2b1d55e5c",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 780103680,
+      "planned": 798,
+      "raw_sha": "6810f53d9a8b9a5be0e9868c426846d60d4ca2f116f34e7a7e63c516b090b22a",
+      "totality_marker": false
+    },
+    "256-artifact-replace": {
+      "bytes": 2457,
+      "elapsed_ms": 4800149.18,
+      "mapping": "ad6851f3f2a9d9f190ca2e18a87ef992078efeed0bb9cf4b06cd16912c02a7d5",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 906629120,
+      "planned": 798,
+      "raw_sha": "ab16862e933fc2b501f6842a37d0cecb09d7e8dc512008fe170126f2daa24fc9",
+      "totality_marker": false
+    },
+    "256-cache-keep": {
+      "bytes": 2784,
+      "elapsed_ms": 4800106.32,
+      "mapping": "ef6394f0fa710032149d8f63eae178cb09167678d1345bd4582af37e6529b0e5",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 691044352,
+      "planned": 798,
+      "raw_sha": "6ea32c62b6bdeccd78783c9e2874e2882742c968c83ea76a8d79ba7f7a189b79",
+      "totality_marker": false
+    },
+    "256-cache-replace": {
+      "bytes": 2787,
+      "elapsed_ms": 4800116.81,
+      "mapping": "74786f910db61f9d3c4a42e626f298999d16b3748725dddadd62664d52317cfe",
+      "missing_when_partial": null,
+      "observed": 0,
+      "peak_rss_bytes": 675467264,
+      "planned": 798,
+      "raw_sha": "dc6ed275447c165448861257bf49439dbd14fb5e09c17403b436e9fdaa8166f3",
+      "totality_marker": false
+    }
+  }
+}

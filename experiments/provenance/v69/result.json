@@ -1,0 +1,40 @@
+{
+  "binary": "1898e562545d6cd7725568a41d61681aaae5005c28c2a1eadbb6dc882c08bceb",
+  "build_log": "c9afa3686404fa7b42052726aa2f16ec3c6c5c8d57104c5ba2b10ad66668146a",
+  "commit": "73afbd9a538309dc5e9f327fbc3c9745633c6598",
+  "matched": {
+    "v50/summary.json": "ab6e45038ae7d1c44ce9dfb8d23fcd26d80b3a4c472b69f6fbe72c387171d956",
+    "v60/score.json": "bd5c8a419aca5f948dcea4047bc6acb31de623d70a705f392e8f770408fa5225",
+    "v66/after.json": "ae8d1854accf230cf748d397298f65a3dcce8811ac605cad7216a95d0348b00d",
+    "v67/controls.json": "a3092d32bfd025ececd230936a866f73761df027c2fd6f1ef70502d61fee2146",
+    "v67/rebuild.json": "b11c7416c11c9b3d9dd61b1e57dd449cf5e1285601d96f03a4addd699f3d4c04"
+  },
+  "matrix_log": "4902020d45bf9e9151f23928e19de5d60aef7a405e86906f135d6a783873d2db",
+  "records": {
+    "000": "2f1165ba5f96a8b95be0f16df8cfe66f9c7ff6f2cb92b5f52bf1aaf761b3dce1",
+    "001": "181324c1378c81ae86083712360766b17f1e0f9fb7b79543098f1dec887dd113",
+    "010": "c6766192291ff14368e1a4958c82edebfd053bc2b4e43e9007bdd815d433e59b",
+    "011": "77973b73622b270758524703d728d0a60d77ae86a5d0299be5ea4bf3673c99f3",
+    "100": "8ea8537ec5035d6e873578e31594d9a4af6cc2df69fce171e2075922daa33b35",
+    "101": "4b0a1ceeedcd30f79f38b703eb2694573eee6863d20c2a141cb2c6dfdbdcb67b",
+    "110": "e70e729cc491ff306034bf259c3fb9d09f8ef966d4300c662bc3c9d5e37d86d3",
+    "111": "ea5739321d04c24914374a64245c91ce4c7f80e740c9d47e50aeee2b0b790083"
+  },
+  "suites": [
+    {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 47
+    },
+    {
+      "failed": 0,
+      "ignored": 2,
+      "passed": 632
+    },
+    {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1
+    }
+  ]
+}

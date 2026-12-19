@@ -243,6 +243,9 @@ pub enum PathSource {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// 型の感度分析に限り，mkdirの明示されたディレクトリを通常ファイル候補から外す．
+    #[serde(skip)]
+    pub directory_hints: Vec<String>,
     /// runner既定のShell用ルート．Actionsのenv contextへは公開しない．
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub shell_roots: BTreeMap<String, String>,
@@ -414,6 +417,9 @@ pub enum OpaqueFlow {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    /// 型が分からない単一Artifactパスについて，通常ファイルと置く場合を別の初期条件にする．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub branch_upload_kind: bool,
     /// uploadの実行時に保存候補集合の非空性を仮定．Cacheには適用しない．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_upload_present: bool,

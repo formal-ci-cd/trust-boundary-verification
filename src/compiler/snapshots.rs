@@ -306,13 +306,7 @@ impl Compiler {
         needed
     }
 
-    /// 復元した後に再保存する file は，Shell からの参照がなくても観測対象になる．
-    /// 保存物ごとに具体的な workspace path を集め，job の宣言順に依存せず中継する．
-    fn relay_files(
-        &mut self,
-        regular: &mut BTreeSet<(usize, String)>,
-        observed: &mut BTreeSet<(usize, String)>,
-    ) -> Vec<BTreeSet<String>> {
+    fn relay_edges(&self) -> BTreeMap<String, BTreeSet<(usize, String)>> {
         let mut edges: BTreeMap<String, BTreeSet<(usize, String)>> = BTreeMap::new();
         for (j, job) in self.input.jobs.iter().enumerate() {
             let saves: Vec<_> = self
@@ -346,6 +340,17 @@ impl Compiler {
                 }
             }
         }
+        edges
+    }
+
+    /// 復元した後に再保存する file は，Shell からの参照がなくても観測対象になる．
+    /// 保存物ごとに具体的な workspace path を集め，job の宣言順に依存せず中継する．
+    fn relay_files(
+        &mut self,
+        regular: &mut BTreeSet<(usize, String)>,
+        observed: &mut BTreeSet<(usize, String)>,
+    ) -> Vec<BTreeSet<String>> {
+        let edges = self.relay_edges();
         if edges.is_empty() {
             return vec![BTreeSet::new(); self.objects.len()];
         }
@@ -374,7 +379,6 @@ impl Compiler {
         regular: &BTreeSet<(usize, String)>,
         edges: &BTreeMap<String, BTreeSet<(usize, String)>>,
     ) -> Vec<BTreeSet<String>> {
-        let mut added = vec![BTreeSet::new(); self.objects.len()];
         let mut pending = BTreeSet::new();
         for member in &self.members {
             if member.initial {
@@ -391,6 +395,16 @@ impl Compiler {
                 }
             }
         }
+        self.propagate_paths(pending, regular, edges)
+    }
+
+    fn propagate_paths(
+        &self,
+        mut pending: BTreeSet<(String, String)>,
+        regular: &BTreeSet<(usize, String)>,
+        edges: &BTreeMap<String, BTreeSet<(usize, String)>>,
+    ) -> Vec<BTreeSet<String>> {
+        let mut added = vec![BTreeSet::new(); self.objects.len()];
         // 各宣言の保存は高々一度．循環する静的候補でも，同じ保存を繰り返して
         // 無限に深い相対パスを作らない．不透明処理用の自由な存在選択も追加しない．
         for _ in 0..self.objects.len() {
@@ -417,6 +431,56 @@ impl Compiler {
             }
         }
         added
+    }
+
+    /// 追加の型仮説がある場合も，中継するメンバーを宛先の観測オプションに依存させない．
+    /// 候補の名前だけを前向きに伝え，再保存時の存在と由来はその時点のfileから取る．
+    pub(super) fn relay_upload_kinds(&mut self, excluded: &BTreeSet<String>) {
+        if self.upload_kind_conditions.is_empty() {
+            return;
+        }
+        let mut edges = self.relay_edges();
+        for targets in edges.values_mut() {
+            targets.retain(|(i, _)| {
+                let target = &self.objects[*i];
+                !excluded.contains(&target.id)
+                    && !self.upload_kind_conditions.contains_key(&target.id)
+            });
+        }
+        let pending = self
+            .members
+            .iter()
+            .filter(|m| self.upload_kind_conditions.contains_key(&m.object))
+            .map(|m| (m.object.clone(), m.relative_path.clone()))
+            .collect();
+        let forwarded = self.propagate_paths(pending, &BTreeSet::new(), &edges);
+        for (i, paths) in forwarded.into_iter().enumerate() {
+            if paths.is_empty() {
+                continue;
+            }
+            let obj = self.objects[i].clone();
+            let owner = obj.job.unwrap();
+            for path in paths {
+                let relative = Self::member_name(&obj, &path);
+                if self
+                    .members
+                    .iter()
+                    .any(|m| m.object == obj.id && m.relative_path == relative)
+                {
+                    continue;
+                }
+                let file = self.file(owner, &path);
+                self.add_shape_member(&obj.id, &relative, file);
+                let source = &self.input.jobs[owner].steps[obj.step.unwrap()]
+                    .source
+                    .clone();
+                self.input.diagnostic(
+                    "upload-kind-relay",
+                    source,
+                    "型を仮定した受信から再保存先の候補名を追加．同一の由来かは別途検査する",
+                );
+            }
+        }
     }
 
     fn member_name(obj: &SharedObject, path: &str) -> String {
@@ -915,6 +979,12 @@ impl Compiler {
                 } else {
                     ("FALSE".into(), region_origin.into())
                 };
+            // 単独の型仮説で加えたメンバーだけを制限する．保存元の存在をこの条件だけで作らない．
+            let present = if let Some(regular) = self.upload_kind_conditions.get(object) {
+                and([regular.clone(), present])
+            } else {
+                present
+            };
             self.snapshot_contents(member, guard);
             self.ts
                 .update(&member.presence, guard.into(), present.clone());

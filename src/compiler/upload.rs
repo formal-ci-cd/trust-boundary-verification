@@ -191,7 +191,13 @@ impl Compiler {
                     }),
                     _ => false,
                 });
-            if child || directory {
+            let explicit_directory = self.input.jobs[item.job].steps.iter().any(|s| {
+                s.directory_hints
+                    .iter()
+                    .chain(s.working_directory.iter())
+                    .any(|q| artifact_path::is_within(q, p))
+            });
+            if child || directory || explicit_directory {
                 return Err(format!(
                     "upload_file_roots: ディレクトリ又は追跡中の子と矛盾 {item:?}"
                 ));
@@ -262,5 +268,171 @@ impl Compiler {
             .chain(self.filtered_inputs.iter())
             .filter(|((owner, p), _)| *owner == j && path::is_within(p, &obj.path) && outside(p))
             .map(|(_, v)| v.clone()))
+    }
+}
+
+impl Compiler {
+    // 型の仮説が，既存の別候補と同一の展開先を取り得る集合の判定を
+    // 変えないようにする．選択とrunの列挙は本体と共通にする．
+    fn upload_kind_overlap(&self) -> std::collections::BTreeSet<String> {
+        use crate::ir::{ArtifactCollection, Operation};
+        let mut excluded = std::collections::BTreeSet::new();
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    let Operation::Download {
+                        collection: Some(selector),
+                        merge_multiple: true,
+                        upstream,
+                        source_run,
+                        authenticated,
+                        ..
+                    } = op
+                    else {
+                        continue;
+                    };
+                    let runs = self.download_source(
+                        job.run,
+                        *upstream,
+                        source_run.as_deref(),
+                        *authenticated,
+                    );
+                    let candidates = self.collection_candidates(j, s, selector, &runs);
+                    if candidates.len() > 1 {
+                        excluded.extend(candidates.into_iter().map(|(_, obj, _)| obj.id));
+                    }
+                }
+            }
+        }
+        // 再保存時のメンバー構成を型の仮説から決めない．
+        for obj in &self.objects {
+            let (Some(spec), Some(j), Some(s)) = (&obj.merge, obj.job, obj.step) else {
+                continue;
+            };
+            let selector = ArtifactCollection::Pattern {
+                pattern: spec.pattern.clone(),
+            };
+            let candidates =
+                self.collection_candidates(j, s, &selector, &[(self.input.jobs[j].run, None)]);
+            excluded.extend(candidates.into_iter().map(|(_, obj, _)| obj.id));
+        }
+        excluded
+    }
+
+    /// 具体名の手掛かりがない保存にだけ，単一ファイルの条件付き観測を追加する．
+    /// 通常ファイルでない側は従来の領域抽象を保つ．同名の子が無いとは主張しない．
+    pub(super) fn prepare_upload_kinds(&mut self) {
+        use crate::{artifact_path as path, ir::Operation};
+        let mut choices = std::collections::BTreeMap::new();
+        let excluded = self.upload_kind_overlap();
+        let mut additions = Vec::new();
+        for o in &self.objects {
+            let (Some(job), Some(step)) = (o.job, o.step) else {
+                continue;
+            };
+            let p = &o.path;
+            if o.cache
+                || o.merge.is_some()
+                || o.patterns.as_slice() != std::slice::from_ref(p)
+                || path::has_wildcard(p)
+                || matches!(
+                    p.as_str(),
+                    "/" | "/workspace"
+                        | "/runner-home"
+                        | "/runner-tool-cache"
+                        | "/tmp"
+                        | "/tmp/runner"
+                )
+                || !Self::selects_file(o, p)
+                || self.members.iter().any(|m| m.object == o.id)
+                || self
+                    .files
+                    .keys()
+                    .any(|(j, q)| *j == job && p != q && path::is_within(q, p))
+            {
+                continue;
+            }
+            let steps = &self.input.jobs[job].steps;
+            // 既知の展開先，作業ディレクトリ，他のArtifactやCacheが必要とする子を優先する．
+            let directory = steps.iter().any(|s| {
+                s.directory_hints
+                    .iter()
+                    .chain(s.working_directory.iter())
+                    .any(|q| path::is_within(q, p))
+                    || s.operations.iter().any(|op| match op {
+                        Operation::Download { path: q, .. } => {
+                            path::is_within(q, p) || path::is_within(p, q)
+                        }
+                        Operation::Upload { paths, .. } => paths
+                            .iter()
+                            .any(|q| !path::is_excluded(q) && q != p && path::is_within(q, p)),
+                        Operation::Cache {
+                            path: q,
+                            cache_paths,
+                            ..
+                        } => {
+                            path::is_within(q, p)
+                                || cache_paths
+                                    .iter()
+                                    .any(|q| path::is_within(path::body(q), p))
+                        }
+                        _ => false,
+                    })
+            });
+            if directory {
+                continue;
+            }
+            let Some(relative) = p.rsplit('/').next().filter(|s| !s.is_empty()) else {
+                continue;
+            };
+            let Some(file) = self.files.get(&(job, p.clone())).cloned() else {
+                continue;
+            };
+            let source = steps[step].source.clone();
+            if excluded.contains(&o.id) {
+                self.input.diagnostic(
+                    "upload-kind-overlap",
+                    &source,
+                    "結合・同一展開先の複数候補を型の仮説で変えないため，個別名の追加を保留",
+                );
+                continue;
+            }
+            let next = choices.len();
+            let regular = choices
+                .entry((job, p.clone()))
+                .or_insert_with(|| {
+                    let name = format!("upload_regular_j{job}_{next}");
+                    self.ts.frozen(&name, "boolean", &source);
+                    name
+                })
+                .clone();
+            self.upload_kind_conditions
+                .insert(o.id.clone(), regular.clone());
+            additions.push((o.id.clone(), relative.to_owned(), file));
+            self.input.diagnostic("upload-kind-conditional",&source,&format!(
+                "{}: {regular} が真なら単一ファイルと仮定．同一job・パスで型は固定．偽なら領域内の名前は未確定",o.id));
+        }
+        for (id, relative, file) in additions {
+            self.add_shape_member(&id, &relative, file);
+        }
+        self.relay_upload_kinds(&excluded);
+    }
+
+    pub(super) fn add_shape_member(&mut self, id: &str, relative: &str, file: String) {
+        let prefix = format!("{}_member_{}", id, atom(relative));
+        let presence = format!("{prefix}_present");
+        let origin = format!("{prefix}_untrusted");
+        self.ts.boolean(&presence, false, id);
+        self.ts.boolean(&origin, false, id);
+        self.members.push(super::MemberSnapshot {
+            object: id.to_owned(),
+            relative_path: relative.into(),
+            presence,
+            origin,
+            source_file: Some(file),
+            ws_file: None,
+            initial: false,
+            contents: Vec::new(),
+        });
     }
 }

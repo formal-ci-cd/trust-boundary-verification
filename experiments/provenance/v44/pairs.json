@@ -1,0 +1,43 @@
+{
+  "methods": {
+    "backward": {
+      "conditional_l2": {
+        "attempted/reach": 2,
+        "attempted/unreachable": 46,
+        "blocked/unreachable": 16,
+        "skipped/unreachable": 64
+      },
+      "counts": {
+        "reach": 482,
+        "unreachable": 798
+      },
+      "differences": [],
+      "scenarios": {
+        "attempted": 48,
+        "blocked": 16,
+        "skipped": 64
+      }
+    },
+    "sat": {
+      "conditional_l2": {
+        "attempted/reach": 2,
+        "attempted/unreachable": 46,
+        "blocked/unreachable": 16,
+        "skipped/unreachable": 64
+      },
+      "counts": {
+        "reach": 482,
+        "unreachable": 798
+      },
+      "differences": [],
+      "scenarios": {
+        "attempted": 48,
+        "blocked": 16,
+        "skipped": 64
+      }
+    }
+  },
+  "models": 128,
+  "plan": "b6ebc181c6e3f12edd127652b4bd3ec56ae0e52fd82feb04f1bc6e81b2c2ba46",
+  "queries": 1280
+}

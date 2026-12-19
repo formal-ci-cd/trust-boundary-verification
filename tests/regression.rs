@@ -4854,3 +4854,6 @@ fn double_leading_negation_reincludes_an_excluded_subtree() {
         "二重否定で再包含された file が member に無い: {members:?}"
     );
 }
+
+#[path = "regression/upload_kind.rs"]
+mod upload_kind;

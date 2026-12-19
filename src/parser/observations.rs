@@ -275,6 +275,106 @@ pub(super) fn external_selector(step: &Value) -> Option<BTreeMap<String, String>
     Some(summary)
 }
 
+// ディレクトリが作られたことは仮定せず，型の仮説が明示的な入力と衝突するのを避ける．
+// 閉じた単純語だけを扱い，展開やコマンドの実行はしない．
+pub(super) fn directory_hints(step: &Value, dir: Option<&str>) -> Vec<String> {
+    let Some(script) = step["run"].as_str() else {
+        return vec![];
+    };
+    let mut paths = BTreeSet::new();
+    for line in script.lines() {
+        let expanded = super::path_context(line);
+        for words in simple_commands(&expanded) {
+            if words.first().map(String::as_str) != Some("mkdir") {
+                continue;
+            }
+            for token in words
+                .iter()
+                .skip(1)
+                .filter(|s| !s.starts_with('-') && !s.is_empty())
+            {
+                let expanded = [
+                    ("GITHUB_WORKSPACE", "/workspace"),
+                    ("RUNNER_TEMP", "/tmp/runner"),
+                    ("RUNNER_TOOL_CACHE", "/runner-tool-cache"),
+                ]
+                .iter()
+                .find_map(|(var, base)| {
+                    let rest = token
+                        .strip_prefix(&format!("${var}"))
+                        .or_else(|| token.strip_prefix(&format!("${{{var}}}")))?;
+                    (rest.is_empty() || rest.starts_with('/')).then(|| format!("{base}{rest}"))
+                });
+                let path = expanded.as_deref().unwrap_or(token);
+                let value = if path.starts_with('/') {
+                    workspace_path(path)
+                } else {
+                    dir.and_then(|d| workspace_path(&format!("{d}/{path}")))
+                };
+                if let Some(value) = value {
+                    paths.insert(value);
+                }
+            }
+        }
+    }
+    paths.into_iter().collect()
+}
+
+// 保存名の推測には使わない．引用された空白，コマンド境界，コメントだけを見分ける．
+fn simple_commands(line: &str) -> Vec<Vec<String>> {
+    let mut commands = Vec::new();
+    let mut words = Vec::new();
+    let mut word = String::new();
+    let mut quote = None;
+    let mut escaped = false;
+    for c in line.chars() {
+        if escaped {
+            if c == '$' {
+                word.push('\\');
+            }
+            word.push(c);
+            escaped = false;
+            continue;
+        }
+        if c == '\\' && quote != Some('\'') {
+            escaped = true;
+            continue;
+        }
+        if let Some(q) = quote {
+            if c == q {
+                quote = None;
+            } else {
+                if q == '\'' && c == '$' {
+                    word.push('\\');
+                }
+                word.push(c);
+            }
+        } else if matches!(c, '\'' | '"') {
+            quote = Some(c);
+        } else if c == '#' && word.is_empty() {
+            break;
+        } else if c.is_ascii_whitespace() || matches!(c, ';' | '|' | '&') {
+            if !word.is_empty() {
+                words.push(std::mem::take(&mut word));
+            }
+            if !c.is_ascii_whitespace() && !words.is_empty() {
+                commands.push(std::mem::take(&mut words));
+            }
+        } else {
+            word.push(c);
+        }
+    }
+    if quote.is_none() && !escaped {
+        if !word.is_empty() {
+            words.push(word);
+        }
+        if !words.is_empty() {
+            commands.push(words);
+        }
+    }
+    commands
+}
+
 #[cfg(test)]
 mod operand_tests {
     use super::first_operand;

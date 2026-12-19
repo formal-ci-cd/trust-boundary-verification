@@ -1,0 +1,28 @@
+{
+  "answers": [
+    [
+      "FALSE",
+      "false"
+    ],
+    [
+      "AG !(l2_target & !upload_regular_j0_0)",
+      "true"
+    ]
+  ],
+  "commands": "71a8c897130decb0b57373a3364fe99b61ffd208046fe1741544699e0ce274ec",
+  "log": "973ab14e3dafda3171b82e4d5c96ecfb50a924e6f0fa362ebd5f3f01d84ce414",
+  "model": "45acefca673fac040dd09724ccdaf54a6e75b291b613e87506c649f04e5aa157",
+  "safety_ms": {
+    "backward": 278.24,
+    "sat": 376.18
+  },
+  "safety_query_count": 10,
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "stages_ms": {
+    "fsm": 59098.99,
+    "go": 117.11,
+    "initial": 6.22,
+    "property": 0.25,
+    "read": 11.02
+  }
+}

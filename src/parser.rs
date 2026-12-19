@@ -2177,6 +2177,7 @@ pub fn parse_workflows_with_call_policy(
                     }
                 }
                 steps.push(Step {
+                    directory_hints: observations::directory_hints(&step, observed_dir),
                     shell_roots,
                     path_inputs,
                     path_cases: Vec::new(),
@@ -2204,6 +2205,7 @@ pub fn parse_workflows_with_call_policy(
             }
             if context.unresolved_call.is_some() {
                 steps.push(Step {
+                    directory_hints: Vec::new(),
                     shell_roots: BTreeMap::new(),
                     path_inputs: Vec::new(),
                     path_cases: Vec::new(),

@@ -387,6 +387,9 @@ pub struct UpstreamDownload {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    /// 対象のobjectと，保存元を通常ファイルと仮定する条件の対応．未指定時の表は変えない．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upload_kind_conditions: Option<BTreeMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opaque_reads: Option<OpaqueReadStudy>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -467,6 +470,7 @@ struct Compiler {
     conditions: Vec<ExternalCondition>,
     objects: Vec<SharedObject>,
     members: Vec<MemberSnapshot>,
+    upload_kind_conditions: BTreeMap<String, String>,
     cache_file_roots: BTreeSet<String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     object_events: BTreeMap<ObjectReceiptKey, Vec<usize>>,
@@ -702,6 +706,15 @@ fn compile_pass(
     if restrictions.lineage_receipt.is_some() && restrictions.trace_lineage.is_none() {
         return Err("lineage-receipt には trace-lineage の指定が必要です".into());
     }
+    if restrictions.branch_upload_kind {
+        if !restrictions.artifact_assumptions.is_empty() {
+            return Err(
+                "branch-upload-kind と外部のartifact_assumptionsは同時指定できません".into(),
+            );
+        }
+        restrictions.trace_member_receipts = true;
+        restrictions.trace_object_receipts = true;
+    }
     if restrictions.trace_lineage.is_some() || restrictions.trace_received_reads {
         restrictions.trace_uses = true;
         restrictions.trace_member_receipts = true;
@@ -810,6 +823,7 @@ fn compile_pass(
         objects: vec![],
         members: vec![],
         use_sites: vec![],
+        upload_kind_conditions: BTreeMap::new(),
         cache_file_roots: BTreeSet::new(),
         member_receipts: BTreeMap::new(),
         object_events: BTreeMap::new(),
@@ -974,6 +988,7 @@ fn compile_pass(
         checkout_inputs,
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
+        upload_kind_conditions: c.restrictions.branch_upload_kind.then_some(c.upload_kind_conditions),
         upload_file_roots: c.restrictions.upload_file_roots,
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
@@ -1893,6 +1908,9 @@ impl Compiler {
             );
         }
         self.prepare_members()?;
+        if self.restrictions.branch_upload_kind {
+            self.prepare_upload_kinds();
+        }
         self.prepare_artifact_assumptions()?;
         self.diagnose_inventory_layout();
         self.prepare_merge_members();

@@ -271,6 +271,10 @@ SATで `inconclusive` が返った場合，例えば次のように同じモデ�
 "$B" verify "$D/result.smv" --log "$D/sat96.log" --safety-only sat --sat-bound 96 --timeout 300
 ~~~
 
+## 初期集合と全域性
+
+通常の `verify` では，有限の実行における初期状態の有無を `initial_states_nonempty` に，CTLのFALSEに反例が得られたかを `ctl_initial_states_nonempty` に記録します．初期状態があっても先へ進めない場合があります．`empty-initial-domain`，`non-total-model`，`empty-ctl-initial-domain` はいずれも完了した安全判定に含めません．[行き止まりを含む対照](../experiments/provenance/v66/README.md)
+
 ## 全域性と全検査式を残したまま変数順を変更する
 
 通常の検査で長時間かかるとき，`--dynamic-reordering` を付けるとNuSMVの `-dynamic -ctt` で全域性と全CTLを検査できます．主式だけに絞るオプションとの併用はできません．短い入力ではかえって遅くなる場合もあります．[同じ128条件での比較](../experiments/provenance/v48/README.md)

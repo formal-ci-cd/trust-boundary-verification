@@ -20,6 +20,8 @@ pub struct CheckResult {
     pub exit_code: Option<i32>,
     pub seconds: f64,
     pub initial_states_nonempty: Option<bool>,
+    /// CTLプローブに反例があるか．行き止まりや公平性のため初期集合とは区別する．
+    pub ctl_initial_states_nonempty: Option<bool>,
     pub properties: Vec<PropertyResult>,
     pub witnesses: Vec<trace::Witness>,
 }
@@ -111,9 +113,9 @@ pub fn verify_ordered(
     };
     let scratch = Scratch::new()?;
     let checked = scratch.path.join("model.smv");
-    // CTLは全初期状態で評価するため，FALSEがfalseなら初期状態が少なくとも1つある．
-    // このprobeがtrueなら初期集合が空なので，他propertyの空虚なtrueを不達の証拠にしない．
-    let probe = "CTLSPEC NAME compiler_initial_state_probe := FALSE;\n";
+    // CTLのFALSEだけでは，初期状態があっても無限に進めない場合にtrueとなる．
+    // 到達可能な有限接頭辞に対する不変条件は初期集合の有無を別に観測できる．
+    let probe = "CTLSPEC NAME compiler_initial_state_probe := FALSE;\nINVARSPEC NAME compiler_finite_initial_probe := FALSE;\n";
     let position = original.find("CTLSPEC").unwrap_or(original.len());
     let instrumented = format!(
         "{}\n{}{}",
@@ -128,7 +130,7 @@ pub fn verify_ordered(
         .open(log)
         .map_err(|e| format!("{}: {e}", log.display()))?;
     let flag = if dynamic { "-dynamic " } else { "" };
-    writeln!(file,"command: NuSMV {flag}-ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
+    writeln!(file,"command: NuSMV {flag}-ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: INVARSPEC FALSE\nctl_initial_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
     if let Some(m) = &manifest {
         writeln!(
             file,
@@ -169,8 +171,19 @@ pub fn verify_ordered(
     let seconds = started.elapsed().as_secs_f64();
     let output = fs::read_to_string(log).map_err(|e| e.to_string())?;
     let mut initial_states_nonempty = None;
+    let mut ctl_initial_states_nonempty = None;
+    let mut duplicate_initial_probe = false;
     let mut properties = Vec::new();
     for line in output.lines() {
+        if let Some(answer) = line.strip_prefix("-- invariant ") {
+            let value = match answer.split_whitespace().collect::<Vec<_>>().as_slice() {
+                ["FALSE", "is", "true"] => false,
+                ["FALSE", "is", "false"] => true,
+                _ => continue,
+            };
+            duplicate_initial_probe |= initial_states_nonempty.replace(value).is_some();
+            continue;
+        }
         let Some(s) = line.strip_prefix("-- specification ") else {
             continue;
         };
@@ -179,8 +192,8 @@ pub fn verify_ordered(
             .map(|e| (e.trim(), true))
             .or_else(|| s.strip_suffix(" is false").map(|e| (e.trim(), false)));
         if let Some((expression, value)) = parsed {
-            if expression == "FALSE" && initial_states_nonempty.is_none() {
-                initial_states_nonempty = Some(!value);
+            if expression == "FALSE" && ctl_initial_states_nonempty.is_none() {
+                ctl_initial_states_nonempty = Some(!value);
             } else {
                 properties.push(PropertyResult {
                     expression: expression.into(),
@@ -212,16 +225,20 @@ pub fn verify_ordered(
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
     let status = if timed_out {
         "timeout"
-    } else if initial_states_nonempty == Some(false) {
-        "empty-initial-domain"
     } else if !exit.success()
         || properties.is_empty()
         || mismatch
-        || initial_states_nonempty != Some(true)
+        || duplicate_initial_probe
+        || initial_states_nonempty.is_none()
+        || ctl_initial_states_nonempty.is_none()
     {
         "verification-failed"
+    } else if initial_states_nonempty == Some(false) {
+        "empty-initial-domain"
     } else if !output.contains("No deadlock state exists") {
         "non-total-model"
+    } else if ctl_initial_states_nonempty != Some(true) {
+        "empty-ctl-initial-domain"
     } else if incomplete {
         "completed-with-unknown-coverage"
     } else if no_shared_object {
@@ -235,6 +252,7 @@ pub fn verify_ordered(
         exit_code: exit.code(),
         seconds,
         initial_states_nonempty,
+        ctl_initial_states_nonempty,
         properties,
         witnesses,
     };

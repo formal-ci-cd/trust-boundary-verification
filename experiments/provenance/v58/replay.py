@@ -31,7 +31,7 @@ def require(test, msg):
 
 def steps(log):
     [body] = re.findall(
-        r"^-- specification AG !l2_target +is false\s*(.*?)(?=^-- specification |\Z)",
+        r"^-- specification AG !l2_target +is false\s*(.*?)(?=^-- (?:specification|invariant) |\Z)",
         log,
         re.M | re.S,
     )

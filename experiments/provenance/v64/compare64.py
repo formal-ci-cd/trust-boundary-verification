@@ -12,6 +12,8 @@ from pathlib import Path
 
 V = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V / "v59"))
+sys.path.insert(0, str(V / "v60"))
+from cohort60 import check_source
 from distance import MEM, named, read, write, require, sha
 
 
@@ -109,8 +111,7 @@ def main(a):
         a.out.mkdir()
     src = read(a.first / "summary.json")
     require(
-        sha(a.first / "summary.json") == sha(V / "v60/xeon-first.json")
-        and sha(Path(shutil.which("NuSMV"))) == src["solver"],
+        check_source(a) and sha(Path(shutil.which("NuSMV"))) == src["solver"],
         "cohort",
     )
     a.spec = src["records"]
@@ -151,6 +152,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for k in ("first", "out"):
         p.add_argument(k, type=Path)
+    p.add_argument("--new-timings", action="store_true")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--audit", action="store_true")
     main(p.parse_args())

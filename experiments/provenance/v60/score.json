@@ -1,0 +1,150 @@
+{
+  "after": {
+    "bdd": {
+      "counts": {
+        "reachable": 26,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 26
+      },
+      "max_elapsed_s": 2472.15112,
+      "peak_mib": 300.7734375,
+      "with_control": {
+        "reachable": 19,
+        "unreachable": 19
+      }
+    },
+    "control": {
+      "counts": {
+        "reach": 38,
+        "timeout": 14
+      },
+      "extra_transitions": {},
+      "max_elapsed_s": 3600.6252400000003,
+      "peak_mib": 7376.203125,
+      "with_control": {
+        "reach": 38
+      }
+    },
+    "deep": {
+      "counts": {
+        "reachable": 19,
+        "timeout": 7,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 19
+      },
+      "max_elapsed_s": 3600.54971,
+      "peak_mib": 6764.5546875,
+      "with_control": {
+        "reachable": 19,
+        "unreachable": 19
+      }
+    },
+    "sat": {
+      "counts": {
+        "inconclusive": 14,
+        "reachable": 10,
+        "timeout": 2,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 10
+      },
+      "max_elapsed_s": 300.13725,
+      "peak_mib": 1224.33984375,
+      "with_control": {
+        "reachable": 10,
+        "unreachable": 19
+      }
+    }
+  },
+  "before_bdd_control": {
+    "checked/reachable": 21,
+    "checked/unreachable": 19,
+    "pending/reachable": 5,
+    "pending/unreachable": 7
+  },
+  "bounded": {
+    "l2_target/6/no-witness-at-bound": 44,
+    "l2_target/6/timeout": 8,
+    "l2_target/7/no-witness-at-bound": 24,
+    "l2_target/7/timeout": 9,
+    "l2_target/7/witness": 19,
+    "v16_joint/6/no-witness-at-bound": 41,
+    "v16_joint/6/timeout": 11,
+    "v16_joint/7/timeout": 12,
+    "v16_joint/7/witness": 40
+  },
+  "combined": {
+    "checked/reachable": 26,
+    "checked/unreachable": 26
+  },
+  "initial": {
+    "bdd": {
+      "counts": {
+        "reachable": 22,
+        "timeout": 4,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 22
+      },
+      "max_elapsed_s": 300.05345,
+      "peak_mib": 268.7578125,
+      "with_control": {
+        "reachable": 16,
+        "unreachable": 16
+      }
+    },
+    "control": {
+      "counts": {
+        "reach": 32,
+        "timeout": 20
+      },
+      "extra_transitions": {},
+      "max_elapsed_s": 300.14268,
+      "peak_mib": 1536.578125,
+      "with_control": {
+        "reach": 32
+      }
+    },
+    "deep": {
+      "counts": {
+        "reachable": 16,
+        "timeout": 10,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 16
+      },
+      "max_elapsed_s": 300.13903000000005,
+      "peak_mib": 1392.68359375,
+      "with_control": {
+        "reachable": 16,
+        "unreachable": 16
+      }
+    },
+    "sat": {
+      "counts": {
+        "inconclusive": 14,
+        "reachable": 10,
+        "timeout": 2,
+        "unreachable": 26
+      },
+      "extra_transitions": {
+        "0": 10
+      },
+      "max_elapsed_s": 300.13725,
+      "peak_mib": 1224.33984375,
+      "with_control": {
+        "reachable": 10,
+        "unreachable": 16
+      }
+    }
+  },
+  "old_accepted": 32,
+  "retries": 34
+}

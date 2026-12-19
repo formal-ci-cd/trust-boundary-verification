@@ -48,6 +48,13 @@ fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec
     let mut inputs = BTreeMap::new();
     let mut loop_start = false;
     for line in output.lines() {
+        // INVARSPEC FALSE の反例は直前のCTL反例に属さない．
+        if line.starts_with("-- invariant ") {
+            if let Some(w) = current.take() {
+                witnesses.push(w);
+            }
+            continue;
+        }
         if let Some(spec) = line.strip_prefix("-- specification ") {
             in_state = false;
             in_input = false;

@@ -1,0 +1,40 @@
+{
+  "binary": "1898e562545d6cd7725568a41d61681aaae5005c28c2a1eadbb6dc882c08bceb",
+  "matrix": {
+    "bdd/dead/unreachable": 109,
+    "bdd/empty/empty": 96,
+    "bdd/partial-unreached/unreachable": 3,
+    "bdd/total/reach": 33,
+    "bdd/total/unreachable": 15,
+    "dynamic/dead/dead": 109,
+    "dynamic/empty/empty": 96,
+    "dynamic/partial-unreached/dead": 3,
+    "dynamic/total/reach": 33,
+    "dynamic/total/unreachable": 15,
+    "original/dead/dead": 109,
+    "original/empty/empty": 96,
+    "original/partial-unreached/dead": 3,
+    "original/total/reach": 33,
+    "original/total/unreachable": 15,
+    "sat/dead/unreachable": 109,
+    "sat/empty/empty": 96,
+    "sat/partial-unreached/unreachable": 3,
+    "sat/total/reach": 33,
+    "sat/total/unreachable": 15
+  },
+  "sample": "1e72199c8ee588f96cb4e4d437489a67771dc94a48b02b541cd86e147e0557e8",
+  "statuses": {
+    "bdd/completed-safety-only": 160,
+    "bdd/empty-initial-domain": 96,
+    "dynamic/completed-within-finite-model": 48,
+    "dynamic/empty-initial-domain": 96,
+    "dynamic/non-total-model": 112,
+    "original/completed-within-finite-model": 48,
+    "original/empty-initial-domain": 96,
+    "original/non-total-model": 112,
+    "sat/completed-safety-only": 160,
+    "sat/empty-initial-domain": 96
+  },
+  "total": 1024,
+  "unexpected": {}
+}

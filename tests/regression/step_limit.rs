@@ -60,3 +60,32 @@ fn step_limit_cannot_be_injected_by_scenario_or_silently_ignored() {
         assert!(!output.exists());
     }
 }
+
+#[test]
+fn a_deadlocked_initial_state_is_real_but_not_a_valid_ctl_domain() {
+    for dynamic in [false, true] {
+        for (condition, status, nonempty, ctl) in [
+            ("TRANS FALSE", "non-total-model", true, false),
+            ("INIT FALSE", "empty-initial-domain", false, false),
+            ("FAIRNESS FALSE", "empty-ctl-initial-domain", true, false),
+            ("TRANS TRUE", "completed-with-unknown-coverage", true, true),
+        ] {
+            let f = Fixture::new();
+            let model=f.put("dead.smv",&format!("MODULE main\nVAR z : boolean;\nASSIGN init(z) := FALSE; next(z) := !z;\n{condition}\nCTLSPEC AG !z;\n"));
+            let result =
+                verification::verify_ordered(&model, &f.root.join("check.log"), 15, dynamic)
+                    .unwrap();
+            assert_eq!(
+                result.initial_states_nonempty,
+                Some(nonempty),
+                "{condition}"
+            );
+            assert_eq!(result.ctl_initial_states_nonempty, Some(ctl), "{condition}");
+            assert_eq!(result.status, status, "{condition}");
+            if ctl {
+                assert_eq!(result.witnesses.len(), 1);
+                assert_eq!(result.witnesses[0].states.len(), 2);
+            }
+        }
+    }
+}

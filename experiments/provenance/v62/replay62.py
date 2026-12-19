@@ -12,6 +12,8 @@ import sys
 
 V = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V / "v59"))
+sys.path.insert(0, str(V / "v60"))
+from cohort60 import check_source
 from distance import read, write, sha, require, MEM, named
 
 LIMIT = 900
@@ -105,8 +107,7 @@ def main(a):
         a.out.mkdir()
     a.prior = read(a.first / "summary.json")
     require(
-        sha(a.first / "summary.json") == sha(V / "v60/xeon-first.json")
-        and a.prior["solver"] == sha(Path(shutil.which("NuSMV"))),
+        check_source(a) and a.prior["solver"] == sha(Path(shutil.which("NuSMV"))),
         "corpus",
     )
     keys = [
@@ -141,5 +142,6 @@ if __name__ == "__main__":
     for k in ("first", "out"):
         p.add_argument(k, type=Path)
     p.add_argument("--audit", action="store_true")
+    p.add_argument("--new-timings", action="store_true")
     p.add_argument("--pilot", action="store_true")
     main(p.parse_args())

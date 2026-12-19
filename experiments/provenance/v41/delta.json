@@ -16,6 +16,16 @@
     "step-key": 1,
     "windows-action-path": 9
   },
+  "candidate_transitions": {
+    "complete/named -> complete/named": 6,
+    "complete/none -> complete/none": 49,
+    "complete/region -> complete/region": 20,
+    "mixed/none -> mixed/named": 1,
+    "mixed/none -> mixed/none": 8,
+    "mixed/region -> complete/region": 1,
+    "mixed/region -> mixed/region": 7,
+    "outside -> complete/none": 1
+  },
   "changed_sites": {
     "cache / workspace-path / none -> all": 2,
     "cache / workspace-path / partial -> all": 1,

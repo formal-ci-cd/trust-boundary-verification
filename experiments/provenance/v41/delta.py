@@ -32,6 +32,7 @@ def delta(before, after):
     scopes = Counter()
     first = Counter()
     reach_names = Counter()
+    joint = Counter()
     setup = Counter()
     unbound = Counter()
     diagnostics = Counter()
@@ -42,6 +43,20 @@ def delta(before, after):
         )
         groups[change(l["group"], r["group"])] += 1
         scopes[change(l["scope"], r["scope"])] += 1
+        # A model can gain one concrete member without representing every action.
+        if l["scope"] == "candidate" or r["scope"] == "candidate":
+            classes = []
+            for site, row in [(l, a), (r, b)]:
+                candidate = site["scope"] == "candidate"
+                require(candidate == bool(row.get("media")), "media")
+                if not candidate:
+                    classes.append("outside")
+                    continue
+                require(row["objects"] and row["flat"], "candidate model")
+                material = row["material"]
+                require((material == "named") == bool(row["named"]), "named member")
+                classes.append(site["group"] + "/" + material)
+            joint[change(*classes)] += 1
         first[change(l["error"] or "accepted", r["error"] or "accepted")] += 1
         if a.get("named", 0) != b.get("named", 0):
             reach_names[change(a.get("named", 0), b.get("named", 0))] += 1
@@ -112,6 +127,7 @@ def delta(before, after):
         "scope": scopes,
         "first_error": first,
         "named": reach_names,
+        "candidate_transitions": joint,
         "roles": grades,
         "changed_sites": sites,
         "mini": controls,

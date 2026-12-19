@@ -6,6 +6,8 @@ A=experiments/provenance/v41
 B=${1:?workflow-smv}
 mkdir "${2:?new output directory}"
 D=$(cd "$2" && pwd)
+python3 "$A/check.py"
+python3 "$A/demo.py" "$B" "$D/example"
 sh "$A/measure.sh" "$B" "$D/small" --mini
 cmp "$D/small/mini/summary.json" "$A/controls.json"
 for mode in '' --audit; do

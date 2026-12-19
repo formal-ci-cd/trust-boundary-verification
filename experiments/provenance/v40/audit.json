@@ -1,0 +1,23 @@
+{
+  "changed_files": 2,
+  "direct_roles": 1271,
+  "operation_check": {
+    "all": 764,
+    "none": 146,
+    "partial": 2,
+    "rejected": 116
+  },
+  "same_v18_records": 1000,
+  "v6_direct_transitions": {
+    "restore/cache/restore/none/all/action-contract": 2,
+    "save/cache/save/none/all/action-contract": 2
+  },
+  "v6_including_aliases": {
+    "restore": 398,
+    "save": 556
+  },
+  "v6_pins": {
+    "confirm": "765255572895568bf79fe5834bc39d6a8d9dea98ee5e34b4f67fb24c1f9a9939",
+    "dev": "50e700b90e5c66f7d5e912f58156805d7e8706da01996ae312021683ee647eea"
+  }
+}

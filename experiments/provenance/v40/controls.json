@@ -1,0 +1,380 @@
+{
+  "all": {
+    "job-env": 5,
+    "literal": 5,
+    "matrix": 5,
+    "step-env": 5,
+    "workflow-env": 5,
+    "workspace": 5
+  },
+  "cases": {
+    "cache-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-output": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-restore-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-output": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-restore-runtime-env": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-restore-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-restore-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "5fddc3d8f5188ab51c25dfd588daf7a897c40935f38a4c257e4cb37a1cc9d1bd",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-runtime-env": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-save-job-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-literal": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-matrix": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-output": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-save-runtime-env": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "cache-save-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-save-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "2564b78de4911291e562b8cfe74ba58c16dc1d8cdbaa0b095fd8c525fc83b212",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-step-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-workflow-env": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "cache-workspace": {
+      "diagnostics": [
+        "cache-version"
+      ],
+      "model": "3f0c0627c7ff5e02a96dbd9d376c6b8a2b3c952f283c8398ef40c7c56d73a09a",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-job-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-literal": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-matrix": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-output": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "download-artifact-runtime-env": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "download-artifact-step-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-workflow-env": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "download-artifact-workspace": {
+      "diagnostics": [],
+      "model": "350f780a0f6e0bcef3cdee2a7fd7df35796ed5cc902b0efeb275b1966a02e5d4",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-job-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-literal": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-matrix": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-output": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "upload-artifact-runtime-env": {
+      "diagnostics": [
+        "workspace-path"
+      ],
+      "model": "7ffe63c3c474390e5638361109c7cd1f04a5586610268767e0ee8a7cafe2d099",
+      "paths": [],
+      "role": "none"
+    },
+    "upload-artifact-step-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-workflow-env": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    },
+    "upload-artifact-workspace": {
+      "diagnostics": [
+        "assumed-upload-input"
+      ],
+      "model": "6e6c14013ffa19023080d563e89d235c280be6c1b2bf5f4750d7a1b466090cba",
+      "paths": [
+        "/workspace/store"
+      ],
+      "role": "all"
+    }
+  }
+}

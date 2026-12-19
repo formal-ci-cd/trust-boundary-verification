@@ -217,6 +217,7 @@ impl Compiler {
                 } else {
                     m.presence.clone()
                 };
+                let seed = self.cache_kind_observation(&m.object, seed);
                 self.ts.defines.insert(tag.clone(), seed);
             } else if let Some(file) = m.source_file.as_ref().or(m.ws_file.as_ref()) {
                 let Some(channel) = states.get(&format!("{file}_shared")) else {
@@ -230,7 +231,9 @@ impl Compiler {
                     .cloned()
                     .unwrap_or_default()
                 {
-                    self.ts.update(&tag, guard, and([present, channel.clone()]));
+                    let next =
+                        self.cache_kind_observation(&m.object, and([present, channel.clone()]));
+                    self.ts.update(&tag, guard, next);
                 }
             } else {
                 if !m.initial {

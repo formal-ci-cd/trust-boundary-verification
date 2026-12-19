@@ -241,6 +241,7 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 
 ## 型が未確定の保存と依存入力の扱い
 
+- `--branch-cache-kind` は単独Cacheが通常ファイルだと仮定できる場合の観測を追加します．既定は無効です．対応表の `cache_kind_conditions` と受信ごとの `cache_kind_condition` で仮定を識別します．対象を `--trace-lineage object_0:.` のように指定した場合も，受信と起点のタグの両方に同じ仮定が必要です．[対象と限界](../experiments/provenance/v55/README.md)
 - `--branch-upload-kind` は型を決められない単一のArtifactパスに限り，通常ファイルの仮説をSMVの初期条件で選びます．仮説に依存するメンバーと，元から名前を追えたメンバーは別に集計します．[型の検査](../experiments/provenance/v44/README.md)
 - `--opaque-flow per-edge --group-opaque-edges` は未知処理の入力が各出力に伝える共有由来・未信頼性・起点タグについて，同じ寄与をまとめる実験用指定です．元の依存ビットを個別に固定・観測する実験では付けません．[比較条件](../experiments/provenance/v45/plan.md)
 

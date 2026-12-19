@@ -423,6 +423,9 @@ pub struct Restrictions {
     /// 型が分からない単一Artifactパスについて，通常ファイルと置く場合を別の初期条件にする．
     #[serde(default, skip_serializing_if = "is_false")]
     pub branch_upload_kind: bool,
+    /// 単独Cacheの型は明示指定した場合だけ観測に反映し，領域の存在とは分ける．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub branch_cache_kind: bool,
     /// uploadの実行時に保存候補集合の非空性を仮定．Cacheには適用しない．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_upload_present: bool,

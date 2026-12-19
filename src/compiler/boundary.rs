@@ -268,9 +268,13 @@ impl Compiler {
                 object: object.id.clone(),
                 relative_path: member.relative_path.clone(),
                 root_file,
+                cache_kind_condition: self.cache_kind_conditions.get(&object.id).cloned(),
                 destination,
             };
-            let event = and([effect.to_owned(), member.presence.clone()]);
+            let event = self.cache_kind_observation(
+                &object.id,
+                and([effect.to_owned(), member.presence.clone()]),
+            );
             let affected = and([event.clone(), member.origin.clone()]);
             if let Some(receipt) = self.member_receipts.get(&key) {
                 self.ts.latch(&receipt.received, event);

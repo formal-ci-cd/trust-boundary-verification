@@ -1,0 +1,53 @@
+{
+  "binary": "ac8726a670eacadda19a642cc8f70bec9d31f649a379f473da5d356b1aeba682",
+  "groups": {
+    "complete/artifact": 23,
+    "complete/base": 6,
+    "complete/cache": 18,
+    "complete/unresolved": 33,
+    "mixed/artifact": 3,
+    "mixed/base": 1,
+    "mixed/cache": 6,
+    "mixed/unresolved": 3
+  },
+  "inputs": {
+    "artifact": 26,
+    "base": 7,
+    "cache": 24,
+    "flat": 936,
+    "receivers": 93,
+    "rejected": 64,
+    "unresolved": 36,
+    "with_assumption": 83,
+    "with_new_sites": 26
+  },
+  "media": {
+    "artifact/A": 24,
+    "artifact/AC": 2,
+    "base/A": 4,
+    "base/AC": 1,
+    "base/C": 2,
+    "cache/AC": 3,
+    "cache/C": 21,
+    "unresolved/A": 25,
+    "unresolved/AC": 2,
+    "unresolved/C": 9
+  },
+  "partition": {
+    "confirm/artifact": 15,
+    "confirm/base": 2,
+    "confirm/cache": 10,
+    "confirm/unresolved": 20,
+    "dev/artifact": 11,
+    "dev/base": 5,
+    "dev/cache": 14,
+    "dev/unresolved": 16
+  },
+  "sha": "3cd623859a313cbc77a24edca1e7f72292121b0d3fdff481f0689495d712e550",
+  "volume": {
+    "additional_receipts": 10356,
+    "assumed_objects": 469,
+    "previous_receipts": 623,
+    "variables": 469
+  }
+}

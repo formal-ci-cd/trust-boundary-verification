@@ -4,6 +4,7 @@
 //! 条件・状態の宣言→guard付き更新→SMV出力の順に進み，反例解釈用の対応表も残す．
 mod boundary;
 mod cache_key;
+mod cache_kind;
 mod inventory;
 mod lineage;
 pub use lineage::Lineage;
@@ -324,9 +325,11 @@ pub struct ReceiptKey {
     pub step: usize,
     pub object: String,
     pub relative_path: String,
-    /// 空の相対名のうち，閉じた生成側で単一ファイルへの書込みを確認したものだけ．
+    /// 空の相対名をファイルとして追跡．仮説に依存する場合は条件を必ず併記する．
     #[serde(skip_serializing_if = "is_false")]
     pub root_file: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_kind_condition: Option<String>,
     pub destination: String,
 }
 
@@ -392,6 +395,8 @@ pub struct Manifest {
     /// 対象のobjectと，保存元を通常ファイルと仮定する条件の対応．未指定時の表は変えない．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub upload_kind_conditions: Option<BTreeMap<String, String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_kind_conditions: Option<BTreeMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub opaque_reads: Option<OpaqueReadStudy>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -475,6 +480,7 @@ struct Compiler {
     members: Vec<MemberSnapshot>,
     upload_kind_conditions: BTreeMap<String, String>,
     cache_file_roots: BTreeSet<String>,
+    cache_kind_conditions: BTreeMap<String, String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     object_events: BTreeMap<ObjectReceiptKey, Vec<usize>>,
     lineage_inputs: lineage::Inputs,
@@ -712,6 +718,10 @@ fn compile_pass(
     if restrictions.group_opaque_edges && restrictions.opaque_flow != Some(OpaqueFlow::PerEdge) {
         return Err("group-opaque-edgesにはopaque-flow per-edgeを指定してください".into());
     }
+    if restrictions.branch_cache_kind {
+        restrictions.trace_member_receipts = true;
+        restrictions.trace_object_receipts = true;
+    }
     if restrictions.branch_upload_kind {
         if !restrictions.artifact_assumptions.is_empty() {
             return Err(
@@ -832,6 +842,7 @@ fn compile_pass(
         use_sites: vec![],
         upload_kind_conditions: BTreeMap::new(),
         cache_file_roots: BTreeSet::new(),
+        cache_kind_conditions: BTreeMap::new(),
         member_receipts: BTreeMap::new(),
         object_events: BTreeMap::new(),
         lineage_inputs: lineage::Inputs::default(),
@@ -1003,6 +1014,7 @@ fn compile_pass(
         upstream_downloads: c.upstream_downloads(),
         upload_presence: c.upload_presence,
         upload_kind_conditions: c.restrictions.branch_upload_kind.then_some(c.upload_kind_conditions),
+        cache_kind_conditions: c.restrictions.branch_cache_kind.then_some(c.cache_kind_conditions),
         upload_file_roots: c.restrictions.upload_file_roots,
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),
@@ -1929,6 +1941,9 @@ impl Compiler {
         self.prepare_artifact_assumptions()?;
         self.diagnose_inventory_layout();
         self.prepare_merge_members();
+        if self.restrictions.branch_cache_kind {
+            self.prepare_cache_kinds();
+        }
         self.register_saturation_reps()?;
 
         // Checkout/未知コードは有限の追跡pathだけを変更する．全filesystemは列挙しない．

@@ -245,3 +245,24 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 - `--opaque-flow per-edge --group-opaque-edges` は未知処理の入力が各出力に伝える共有由来・未信頼性・起点タグについて，同じ寄与をまとめる実験用指定です．元の依存ビットを個別に固定・観測する実験では付けません．[比較条件](../experiments/provenance/v45/plan.md)
 
 いずれも省略時は無効です．型の仮定に依存するかを確認するときは，同じ入力・同じ観測項目で型の指定なしと比較します．型の指定なしではメンバーを表現できない場合，その側の答えは未表現です．
+
+## 主検査式の安全性だけを検査する
+
+生成済みのSMVとその対応表に対し，`AG !状態名` 形式の主検査式を1件だけ調べるオプションです．既定の `verify` は従来どおり全域性も検査します．合成データで比較するには，上の「受信と読取りを指定する」で作った `$B` と `$D` を使います．
+
+~~~sh
+"$B" verify "$D/result.smv" --log "$D/sat.log" --safety-only sat --timeout 300
+"$B" verify "$D/result.smv" --log "$D/bdd.log" --safety-only bdd --timeout 300
+~~~
+
+`reachability` は有限の遷移列で対象の状態に到達できるかを示します．到達例があるとき `property_value` は false です．反例の原文は各ログに残ります．このモードでは他の検査式と `check_fsm` を実行しません．遷移の全域性や実環境での安全性は結論できません．`diagnostic_codes` と変換時の仮定も確認してください．
+
+SATはzigzagによる帰納検査の上限を32とし，明示的な証明または反例が得られない場合は `unknown` にします．BDDは後向きの不変条件検査です．初期状態が空，時間切れ，照会不一致などでは正常判定を返しません．`--condition` との併用はできません．
+
+## 全域性と全検査式を残したまま変数順を変更する
+
+通常の検査で長時間かかるとき，`--dynamic-reordering` を付けるとNuSMVの `-dynamic -ctt` で全域性と全CTLを検査できます．主式だけに絞るオプションとの併用はできません．短い入力ではかえって遅くなる場合もあります．[同じ128条件での比較](../experiments/provenance/v48/README.md)
+
+~~~sh
+"$B" verify "$D/result.smv" --log "$D/reordered.log" --dynamic-reordering --timeout 300
+~~~

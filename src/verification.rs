@@ -1,5 +1,6 @@
 //! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
+pub mod safety;
 use crate::trace;
 use serde::Serialize;
 use serde_json::Value;
@@ -88,6 +89,16 @@ fn queries_match(original: &str, manifest: &Value, properties: &[PropertyResult]
 }
 
 pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, String> {
+    verify_ordered(model, log, timeout, false)
+}
+
+/// 全域性と全CTLを保持し，必要に応じてBDDの動的変数順変更を許す．
+pub fn verify_ordered(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    dynamic: bool,
+) -> Result<CheckResult, String> {
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
     let map = PathBuf::from(format!("{}.map.json", model.display()));
@@ -116,7 +127,8 @@ pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, Str
         .create_new(true)
         .open(log)
         .map_err(|e| format!("{}: {e}", log.display()))?;
-    writeln!(file,"command: NuSMV -ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
+    let flag = if dynamic { "-dynamic " } else { "" };
+    writeln!(file,"command: NuSMV {flag}-ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
     if let Some(m) = &manifest {
         writeln!(
             file,
@@ -130,7 +142,11 @@ pub fn verify(model: &Path, log: &Path, timeout: u64) -> Result<CheckResult, Str
     let stdout = file.try_clone().map_err(|e| e.to_string())?;
     let stderr = file.try_clone().map_err(|e| e.to_string())?;
     let started = Instant::now();
-    let mut child = Command::new("NuSMV")
+    let mut cmd = Command::new("NuSMV");
+    if dynamic {
+        cmd.arg("-dynamic");
+    }
+    let mut child = cmd
         .arg("-ctt")
         .arg(&checked)
         .stdin(Stdio::null())

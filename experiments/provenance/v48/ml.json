@@ -1,0 +1,41 @@
+{
+  "bdd": {
+    "answers": {
+      "reachable": 2,
+      "unreachable": 126
+    },
+    "completed_max_s": 0.742002062,
+    "completed_median_s": 0.4335180195,
+    "differences": [],
+    "statuses": {
+      "completed-safety-only": 128
+    }
+  },
+  "binary": "ce53ee6b64d949dcfd734813cba6628a09b3f36e55525ff1738f04eef6724738",
+  "limit": 180,
+  "sat": {
+    "answers": {
+      "reachable": 2,
+      "unreachable": 126
+    },
+    "completed_max_s": 0.163180375,
+    "completed_median_s": 0.0523307985,
+    "differences": [],
+    "statuses": {
+      "completed-safety-only": 128
+    }
+  },
+  "standard": {
+    "answers": {
+      "unknown": 8,
+      "unreachable": 120
+    },
+    "completed_max_s": 32.398662598,
+    "completed_median_s": 0.30150485650000003,
+    "differences": [],
+    "statuses": {
+      "completed-with-unknown-coverage": 120,
+      "timeout": 8
+    }
+  }
+}

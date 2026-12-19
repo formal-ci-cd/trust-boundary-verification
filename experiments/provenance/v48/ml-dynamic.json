@@ -1,0 +1,26 @@
+{
+  "binary": "52188959ba405d5a8c8e94e4f6d717fedbb93332f931e2fdae4dbe7cc3d992a4",
+  "limit": 1500,
+  "results": {
+    "1111100": {
+      "answer": "unreachable",
+      "initial": true,
+      "log": "ffffe9f19a9b7139047845fa3ced6ad3fae0f7275faaeafe8c12d94b6b0ee4d1",
+      "model": "9f84dd45ebdc37a7411f7920098c3768e0bb3a71bef8ed281b1ff2e97c6b1e8d",
+      "property_count": 39,
+      "seconds": 1.739382688,
+      "status": "completed-with-unknown-coverage",
+      "totality_confirmed": true
+    },
+    "1111101": {
+      "answer": "unreachable",
+      "initial": true,
+      "log": "135452c2ecd2bc5fd2c8eed69783ea434962e2839035181471722159bfaa3160",
+      "model": "39a07dbce03b8689bf19b8ff065f85ad5925f25d16b60c8be44f984ee98f9771",
+      "property_count": 44,
+      "seconds": 1.834587683,
+      "status": "completed-with-unknown-coverage",
+      "totality_confirmed": true
+    }
+  }
+}

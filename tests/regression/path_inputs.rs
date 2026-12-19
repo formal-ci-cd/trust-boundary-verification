@@ -279,6 +279,11 @@ fn cache_version_disagreement_prevents_receipt_even_with_the_right_path() {
 fn shell_roots_match_official_contexts_without_leaking_into_env() {
     for (name, context, dir) in [
         ("RUNNER_TEMP", "runner.temp", "/tmp/runner"),
+        (
+            "RUNNER_TOOL_CACHE",
+            "runner.tool_cache",
+            "/runner-tool-cache",
+        ),
         ("GITHUB_WORKSPACE", "github.workspace", "/workspace"),
     ] {
         let f = Fixture::new();
@@ -669,4 +674,206 @@ fn the_selected_upload_alone_controls_file_absence_and_error() {
         &c,
         "path_case_j0_s2_1 & (pc_j0 = done | object_0 | object_1)"
     ));
+}
+
+#[test]
+fn literal_external_directories_do_not_alias_workspace_or_each_other() {
+    for root in ["/opt/sdk", "/var/cache/app", "/home/sample/out"] {
+        let yaml = format!(
+            r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo blue > {root}/color.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colour
+          path: {root}/color.txt
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: colour
+          path: {root}/dest
+      - run: cat {root}/dest/color.txt
+"#
+        );
+        let f = Fixture::new();
+        let c = build(&f, &yaml);
+        let [member] = c.manifest.member_receipts.as_slice() else {
+            panic!("{root}")
+        };
+        assert_eq!(member.key.destination, format!("{root}/dest/color.txt"));
+        assert!(reaches(
+            &f,
+            &c,
+            &format!("pc_j1 = done & {}", member.received)
+        ));
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|x| x.code == "runner-absolute-path")
+        );
+        for other in [root[1..].to_owned(), format!("{root}-other")] {
+            let g = Fixture::new();
+            let wrong = yaml.replacen(&format!("> {root}/"), &format!("> {other}/"), 1);
+            let d = build(&g, &wrong);
+            assert!(!reaches(&g, &d, "object_0"), "{root}/{other}");
+        }
+    }
+}
+
+#[test]
+fn system_paths_need_a_specific_static_subdirectory() {
+    for value in [
+        "/home",
+        "/home/user",
+        "/home/*/dir",
+        "/home/./user/../x",
+        "/var/cache",
+        "/var/cache/*",
+        "/var/tmp/foo",
+        "/opt/*/x",
+        "/opt",
+        "/etc/config",
+        "/proc/self",
+        "/opt/a/../b",
+        "/var/cache/${{ env.UNBOUND }}",
+    ] {
+        assert!(
+            workflow_smv::artifact_path::resolve(value).is_none(),
+            "{value}"
+        );
+        assert!(parser::workspace_path(value).is_none(), "{value}");
+    }
+    assert_eq!(
+        workflow_smv::artifact_path::resolve("!/var/cache/app/log/*.txt").as_deref(),
+        Some("!/var/cache/app/log/*.txt")
+    );
+    assert_eq!(
+        parser::workspace_path("opt/a").as_deref(),
+        Some("/workspace/opt/a")
+    );
+}
+
+#[test]
+fn cache_matches_a_literal_absolute_root_without_rewriting_its_version() {
+    for action in ["cache", "cache/save"] {
+        let f = Fixture::new();
+        let yaml = format!(
+            r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo blue > /var/cache/app/color.txt
+      - uses: actions/{action}@v4
+        with:
+          key: colour
+          path: /var/cache/app
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          key: colour
+          path: /var/cache/app
+      - run: cat /var/cache/app/color.txt
+"#
+        );
+        let c = build(&f, &yaml);
+        let [r] = c.manifest.member_receipts.as_slice() else {
+            panic!("{action}")
+        };
+        assert_eq!(r.key.destination, "/var/cache/app/color.txt");
+        assert!(reaches(&f, &c, &format!("pc_j1 = done & {}", r.received)));
+        let g = Fixture::new();
+        let wrong = yaml.replace(
+            "path: /var/cache/app\n      - run:",
+            "path: /var/cache/./app\n      - run:",
+        );
+        let other = build(&g, &wrong);
+        for rec in &other.manifest.member_receipts {
+            assert!(!reaches(&g, &other, &rec.received));
+        }
+    }
+}
+
+#[test]
+fn external_directories_are_not_written_by_checkout() {
+    for (action, arg) in [("upload-artifact", "name"), ("cache/save", "key")] {
+        for root in [
+            "/opt/colour",
+            "/home/demo/result",
+            "/var/cache/demo",
+            "${{ runner.tool_cache }}/store",
+        ] {
+            let f = Fixture::new();
+            let yaml = format!(
+                r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/{action}@v4
+        with:
+          {arg}: colours
+          path: {root}/
+"#
+            );
+            let c = build(&f, &yaml);
+            assert_eq!(c.manifest.objects.len(), 1);
+            assert!(reaches(&f, &c, "pc_j0 = done"), "{action}: {root}");
+            assert!(!reaches(&f, &c, "object_0"), "{action}: {root}");
+        }
+    }
+}
+
+#[test]
+fn runner_cache_context_is_distinct_from_a_machine_specific_default() {
+    let paths = |p: &str| {
+        let f = Fixture::new();
+        let yaml = format!(
+            "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/cache@v4\n        with:\n          key: k\n          path: '{p}'\n"
+        );
+        let m = parse(&f, &yaml);
+        let workflow_smv::ir::Operation::Cache {
+            path,
+            cache_version_paths,
+            ..
+        } = &m.jobs[0].steps[0].operations[0]
+        else {
+            panic!("not a Cache: {p}")
+        };
+        (path.clone(), cache_version_paths.clone())
+    };
+    let canonical = paths("${{ runner.tool_cache }}/bin");
+    assert_eq!(canonical.0, "/runner-tool-cache/bin");
+    assert_eq!(canonical, paths("${{RUNNER.Tool_Cache}}/bin"));
+    assert_ne!(canonical, paths("/opt/hostedtoolcache/bin"));
+    assert_ne!(canonical, paths("runner-tool-cache/bin"));
+    let f = Fixture::new();
+    for (machine, p) in [
+        ("ubuntu-latest", "//opt/app"),
+        ("windows-latest", "/opt/app"),
+        ("windows-latest", "/home/user/foo"),
+    ] {
+        let m = parse(
+            &f,
+            &format!(
+                "on: push\njobs:\n  a:\n    runs-on: {machine}\n    steps:\n      - uses: actions/cache@v4\n        with:\n          key: k\n          path: '{p}'\n"
+            ),
+        );
+        assert!(
+            m.diagnostics.iter().any(|d| d.code == "workspace-path"),
+            "{machine}, {p}"
+        );
+    }
 }

@@ -167,7 +167,10 @@ pub(crate) fn contract_ref(reference: &str) -> &str {
 /// YAMLの既知contextだけをモデル上のルートへ置換．未束縛の式は後段で拒否する．
 fn root_pattern() -> &'static regex::Regex {
     static ROOT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?i-u)\$\{\{[ \t]*(runner\.temp|github\.workspace)[ \t]*\}\}").unwrap()
+        regex::Regex::new(
+            r"(?i-u)\$\{\{[ \t]*(runner\.temp|runner\.tool_cache|github\.workspace)[ \t]*\}\}",
+        )
+        .unwrap()
     });
     &ROOT
 }
@@ -176,6 +179,8 @@ pub(crate) fn path_context(path: &str) -> std::borrow::Cow<'_, str> {
     root_pattern().replace_all(official_trim(path), |m: &regex::Captures<'_>| {
         if m[1].eq_ignore_ascii_case("runner.temp") {
             "/tmp/runner"
+        } else if m[1].eq_ignore_ascii_case("runner.tool_cache") {
+            "/runner-tool-cache"
         } else {
             "/workspace"
         }
@@ -189,6 +194,8 @@ fn cache_context(entry: String) -> String {
         .replace_all(&entry, |m: &regex::Captures<'_>| {
             if m[1].eq_ignore_ascii_case("runner.temp") {
                 "${{ runner.temp }}"
+            } else if m[1].eq_ignore_ascii_case("runner.tool_cache") {
+                "${{ runner.tool_cache }}"
             } else {
                 "${{ github.workspace }}"
             }
@@ -209,12 +216,32 @@ fn resolve_glob_entry(entry: &str) -> Option<String> {
     }
 }
 
+// 未知のマシンのHOME，workspaceやツール置場との同一性は推測しない．
+// /opt 直下などの領域全体を wildcard で追跡せず，静的な名前の下だけを許可する．
+fn external_literal(s: &str) -> bool {
+    let concrete = |part: &str| {
+        !matches!(part, "" | "." | "..") && !part.contains(['*', '?', '[', ']', ':', '\\'])
+    };
+    if let Some(rest) = s.strip_prefix("/home/") {
+        return rest.split_once('/').is_some_and(|(account, tail)| {
+            concrete(account) && concrete(tail.split('/').next().unwrap_or_default())
+        });
+    }
+    ["/opt/", "/var/cache/"].iter().any(|prefix| {
+        s.strip_prefix(prefix)
+            .is_some_and(|tail| concrete(tail.split('/').next().unwrap_or_default()))
+    })
+}
+
 /// 正規化済みの絶対パスに限定．/tmp 直下の名前が未確定の場合は全域とみなさない．
 pub(crate) fn tracked_path(s: &str) -> bool {
     s == "/workspace"
         || s.starts_with("/workspace/")
         || s == "/runner-home"
         || s.starts_with("/runner-home/")
+        || s == "/runner-tool-cache"
+        || s.starts_with("/runner-tool-cache/")
+        || external_literal(s)
         || s.strip_prefix("/tmp/").is_some_and(|rest| {
             let first = rest.split('/').next().unwrap_or_default();
             !first.is_empty() && !first.contains(['*', '?', '[', ']'])
@@ -428,12 +455,12 @@ fn rooted_env_path(
             return None;
         }
         let text = &bindings.get(key)?.text;
-        // runner.tempはstepのenvでだけ使える．ルート以降の別の式は再評価しない．
+        // runnerの値はstepのenvでだけ使える．ルート以降の別の式は再評価しない．
         let root = root_pattern().captures(text)?;
         let prefix = root.get(0)?;
         let suffix = &text[prefix.end()..];
         if prefix.start() != 0
-            || (root[1].eq_ignore_ascii_case("runner.temp") && !local_value)
+            || (!root[1].eq_ignore_ascii_case("github.workspace") && !local_value)
             || !(suffix.is_empty() || suffix.starts_with('/'))
             || suffix.contains(['$', '\n', '\r', '{', '}'])
         {
@@ -898,6 +925,37 @@ fn operation(
         return vec![Operation::Unsupported { action: reference }];
     }
     let path = path.unwrap_or_default();
+    // パスの別名や実機のマウント，権限はYAMLだけでは決まらない．
+    let declared = upload_paths
+        .iter()
+        .chain(&cache_paths)
+        .map(|p| artifact_path::body(p))
+        .chain(std::iter::once(path.as_str()));
+    if declared.clone().any(external_literal) {
+        if windows
+            || raw_path
+                .lines()
+                .any(|line| artifact_path::body(line).starts_with("//"))
+        {
+            input.diagnostic(
+                "workspace-path",
+                source,
+                "Windows・二重スラッシュの絶対パスにPOSIXの領域を仮定しない",
+            );
+            return vec![Operation::Unsupported { action: reference }];
+        }
+        input.diagnostic("runner-absolute-path", source, "POSIXの指定パスを独立に追跡．HOME，workspace，runnerの既定領域との別名関係，実機の権限・マウントは未確認");
+    }
+    if declared
+        .clone()
+        .any(|p| artifact_path::is_within(p, "/runner-tool-cache"))
+    {
+        input.diagnostic(
+            "runner-tool-cache",
+            source,
+            "runner.tool_cache を独立したルートで表現．実パス，初期内容は推測しない",
+        );
+    }
     // 末尾 / は directory 限定．検索rootは共通でも通常fileの一致条件が違うため保持する．
     let cache_paths = if name.starts_with("actions/cache")
         && !(cache_paths.len() == 1
@@ -2106,6 +2164,7 @@ pub fn parse_workflows_with_call_policy(
                 {
                     for (key, root) in [
                         ("RUNNER_TEMP", "/tmp/runner"),
+                        ("RUNNER_TOOL_CACHE", "/runner-tool-cache"),
                         ("GITHUB_WORKSPACE", "/workspace"),
                     ] {
                         if !step_env.contains_key(key)

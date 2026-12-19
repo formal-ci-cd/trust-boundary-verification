@@ -149,7 +149,10 @@ impl Compiler {
             });
             if !literal
                 || artifact_path::has_wildcard(path)
-                || matches!(path.as_str(), "/" | "/workspace" | "/runner-home" | "/tmp")
+                || matches!(
+                    path.as_str(),
+                    "/" | "/workspace" | "/runner-home" | "/runner-tool-cache" | "/tmp"
+                )
                 || !seen.insert((item.job, path))
             {
                 return Err(format!(

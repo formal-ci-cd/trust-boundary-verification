@@ -1,0 +1,155 @@
+{
+  "all": {
+    "files": 316,
+    "grades": {
+      "all": 799,
+      "none": 119,
+      "partial": 4,
+      "rejected": 106
+    },
+    "steps": 1028
+  },
+  "by_input": {
+    "absent": 684,
+    "complete": 227,
+    "missing": 35,
+    "mixed": 32,
+    "rejected": 22
+  },
+  "candidate": {
+    "complete/named -> complete/named": 6,
+    "complete/none -> complete/none": 50,
+    "complete/region -> complete/region": 21,
+    "mixed/named -> mixed/named": 1,
+    "mixed/none -> complete/none": 1,
+    "mixed/none -> mixed/none": 7,
+    "mixed/region -> complete/region": 1,
+    "mixed/region -> mixed/region": 6
+  },
+  "candidate_receipts": {
+    "artifact/concrete": 19,
+    "artifact/no-member": 330,
+    "cache/concrete": 252,
+    "cache/empty-relative": 10380,
+    "cache/no-member": 890
+  },
+  "changed": {
+    "cache / workspace-path / none -> all": 6,
+    "cache/restore / workspace-path / none -> all": 3,
+    "cache/restore / workspace-path / none -> partial": 1,
+    "cache/save / workspace-path / none -> all": 3,
+    "cache/save / workspace-path / none -> partial": 1,
+    "upload-artifact / workspace-path / none -> all": 6,
+    "upload-artifact / workspace-path / none -> partial": 1
+  },
+  "diagnostics_added": {
+    "artifact-region-unexpressed": 2,
+    "assumed-upload-input": 2,
+    "cache-version": 4,
+    "dynamic-selector": 1,
+    "runner-absolute-path": 9,
+    "runner-tool-cache": 2
+  },
+  "diagnostics_removed": {
+    "NoModeledSharedObject": 4,
+    "expression": 2,
+    "shell-program-domain": 1,
+    "working-directory": 1,
+    "workspace-path": 9
+  },
+  "features_sha": "51d69a94b5a1114c5812e19ceb940b6c8b263eb6dda4701a9af4c1876a29762e",
+  "groups": {
+    "absent -> absent": 684,
+    "complete -> complete": 218,
+    "missing -> complete": 3,
+    "missing -> missing": 35,
+    "missing -> mixed": 1,
+    "mixed -> complete": 6,
+    "mixed -> mixed": 31,
+    "rejected -> rejected": 22
+  },
+  "inputs": {
+    "mapping": 1,
+    "model": 12,
+    "unchanged": 987
+  },
+  "location": {
+    "confirm / none -> all": 10,
+    "confirm / none -> partial": 3,
+    "dev / none -> all": 8
+  },
+  "positions": {
+    "all -> all": 781,
+    "none -> all": 18,
+    "none -> none": 119,
+    "none -> partial": 3,
+    "partial -> partial": 1,
+    "rejected -> rejected": 106
+  },
+  "prior_receipts": {
+    "artifact/concrete": 19,
+    "artifact/no-member": 330,
+    "cache/concrete": 252,
+    "cache/empty-relative": 10380,
+    "cache/no-member": 890
+  },
+  "reasons": {
+    "action-contract": 28,
+    "artifact-format": 8,
+    "artifact-name-expression-unresolved": 10,
+    "artifact-upload-selector-domain": 1,
+    "cache-save-selector-domain": 1,
+    "workspace-path": 75
+  },
+  "records_sha": "b523412896b7a5610897028f50a2283dd170d183513e664cb144d582f734e544",
+  "remaining_dependencies": {
+    "env-indirect": 1,
+    "env-indirect+step-run": 1,
+    "env-unresolved": 17,
+    "env-unresolved+matrix": 1,
+    "matrix": 5,
+    "matrix+other": 1,
+    "none": 7,
+    "other": 3,
+    "other-job": 6,
+    "root": 3,
+    "root+step-run": 1,
+    "step-action": 3,
+    "step-run": 26
+  },
+  "remaining_path_kinds": {
+    "absolute": 3,
+    "env": 18,
+    "home+parent": 2,
+    "literal": 1,
+    "literal+other-expression": 2,
+    "matrix": 7,
+    "other-expression": 1,
+    "output": 36,
+    "parent": 1,
+    "workspace-context": 4
+  },
+  "scope": {
+    "candidate -> candidate": 93,
+    "other -> other": 746,
+    "other -> save": 4,
+    "save -> save": 157
+  },
+  "setup": {
+    "rejected -> rejected": 11,
+    "unbound -> unbound": 109,
+    "version -> version": 107
+  },
+  "totals": {
+    "compiled": 935,
+    "flat": 935,
+    "material": {
+      "none": 58,
+      "region": 28
+    },
+    "n": 1000,
+    "named": 7,
+    "receive": 93,
+    "save": 254
+  }
+}

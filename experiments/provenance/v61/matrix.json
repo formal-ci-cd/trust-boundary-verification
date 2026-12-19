@@ -1,0 +1,136 @@
+{
+  "binary": "0fa986c20a7a23a29f7165b6ec41251978448517b4053bcff8ffdb00e1936ee1",
+  "cells": {
+    "00000000": 36,
+    "00110011": 24,
+    "01010101": 24,
+    "01110111": 2,
+    "11110101": 2,
+    "11111111": 5
+  },
+  "counts": {
+    "000": {
+      "complete_named": 6,
+      "flat": 936,
+      "named": 7,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 522
+    },
+    "001": {
+      "complete_named": 26,
+      "flat": 936,
+      "named": 33,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 10878
+    },
+    "010": {
+      "complete_named": 29,
+      "flat": 936,
+      "named": 33,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 623
+    },
+    "011": {
+      "complete_named": 47,
+      "flat": 936,
+      "named": 57,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 10979
+    },
+    "100": {
+      "complete_named": 4,
+      "flat": 936,
+      "named": 5,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 42
+    },
+    "101": {
+      "complete_named": 26,
+      "flat": 936,
+      "named": 33,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 10632
+    },
+    "110": {
+      "complete_named": 27,
+      "flat": 936,
+      "named": 31,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 143
+    },
+    "111": {
+      "complete_named": 47,
+      "flat": 936,
+      "named": 57,
+      "objects_at_receipts": 11872,
+      "receivers": 93,
+      "sites": 10733
+    }
+  },
+  "layout": [
+    "000",
+    "001",
+    "010",
+    "011",
+    "100",
+    "101",
+    "110",
+    "111"
+  ],
+  "match_deltas": {
+    "000": {
+      "added_including_partial": 0,
+      "added_inputs": 0,
+      "added_sites": 0,
+      "lost_including_partial": 2,
+      "lost_inputs": 2,
+      "lost_sites": 480
+    },
+    "001": {
+      "added_including_partial": 2,
+      "added_inputs": 0,
+      "added_sites": 234,
+      "lost_including_partial": 2,
+      "lost_inputs": 0,
+      "lost_sites": 480
+    },
+    "010": {
+      "added_including_partial": 0,
+      "added_inputs": 0,
+      "added_sites": 0,
+      "lost_including_partial": 2,
+      "lost_inputs": 2,
+      "lost_sites": 480
+    },
+    "011": {
+      "added_including_partial": 2,
+      "added_inputs": 0,
+      "added_sites": 234,
+      "lost_including_partial": 2,
+      "lost_inputs": 0,
+      "lost_sites": 480
+    }
+  },
+  "options": [
+    "--match-cache-demands",
+    "--branch-upload-kind",
+    "--branch-cache-kind"
+  ],
+  "records": {
+    "000": "2f1165ba5f96a8b95be0f16df8cfe66f9c7ff6f2cb92b5f52bf1aaf761b3dce1",
+    "001": "181324c1378c81ae86083712360766b17f1e0f9fb7b79543098f1dec887dd113",
+    "010": "c6766192291ff14368e1a4958c82edebfd053bc2b4e43e9007bdd815d433e59b",
+    "011": "77973b73622b270758524703d728d0a60d77ae86a5d0299be5ea4bf3673c99f3",
+    "100": "8ea8537ec5035d6e873578e31594d9a4af6cc2df69fce171e2075922daa33b35",
+    "101": "4b0a1ceeedcd30f79f38b703eb2694573eee6863d20c2a141cb2c6dfdbdcb67b",
+    "110": "e70e729cc491ff306034bf259c3fb9d09f8ef966d4300c662bc3c9d5e37d86d3",
+    "111": "ea5739321d04c24914374a64245c91ce4c7f80e740c9d47e50aeee2b0b790083"
+  }
+}

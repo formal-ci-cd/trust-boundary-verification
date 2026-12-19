@@ -1,0 +1,389 @@
+{
+  "rows": {
+    "1/backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "0fa505fab0f3a9bb706e59f64cd138503c7a249b45073c70908a471702167f5e",
+      "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+      "cpu_ms": 636.77,
+      "elapsed_ms": 649.33,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "a8a66e5a0196ef48b2cc68605bab9863e5cdba0796a0f2a69cb4b79229e8e530",
+      "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+      "rss_bytes": 57671680,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "1/forward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "0fa505fab0f3a9bb706e59f64cd138503c7a249b45073c70908a471702167f5e",
+      "commands": "7f1ea16ae56417600c42be2d7f081d14fe8182d647d959e2da1cae0b548f208c",
+      "cpu_ms": 582.71,
+      "elapsed_ms": 589.76,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "3d86a7b6f084fd58fb76aea8c52008d92e1b992828ecde5c18c8031963803c81",
+      "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+      "rss_bytes": 57671680,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "1/forward-backward": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "0fa505fab0f3a9bb706e59f64cd138503c7a249b45073c70908a471702167f5e",
+      "commands": "f9b9206a4d2b0d7f45775a6950fe9329100829dc05360cb32eeb8a9568f91be7",
+      "cpu_ms": 560.64,
+      "elapsed_ms": 564.87,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "a8a66e5a0196ef48b2cc68605bab9863e5cdba0796a0f2a69cb4b79229e8e530",
+      "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+      "rss_bytes": 57671680,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "1/sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "0fa505fab0f3a9bb706e59f64cd138503c7a249b45073c70908a471702167f5e",
+      "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+      "cpu_ms": 134.26,
+      "elapsed_ms": 138.18,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "58011d74da50726153f09c124ae4145ec22d5b53a1efc6a39ad8e66f702edb11",
+      "model": "d0c54a52426373ad80e38dcf59dc0accd8d0c1c1bf4cab3837198b242ee4ad37",
+      "rss_bytes": 57671680,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "16/backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "f93be3d84e6a8c1c7c07b152ebc5a30d6bc06abbdf6793b2b3a2b61a8a05c670",
+      "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+      "cpu_ms": 16200063.16,
+      "elapsed_ms": 16200053.65,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "f5a6c5e2367b1bf1dc7ddc85c1b91373111a9318eed07d3d3764f048ba77cdad",
+      "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+      "rss_bytes": 465874944,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "16/forward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "f93be3d84e6a8c1c7c07b152ebc5a30d6bc06abbdf6793b2b3a2b61a8a05c670",
+      "commands": "7f1ea16ae56417600c42be2d7f081d14fe8182d647d959e2da1cae0b548f208c",
+      "cpu_ms": 16199915.32,
+      "elapsed_ms": 16200048.7,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "f5a6c5e2367b1bf1dc7ddc85c1b91373111a9318eed07d3d3764f048ba77cdad",
+      "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+      "rss_bytes": 401772544,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "16/forward-backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "f93be3d84e6a8c1c7c07b152ebc5a30d6bc06abbdf6793b2b3a2b61a8a05c670",
+      "commands": "f9b9206a4d2b0d7f45775a6950fe9329100829dc05360cb32eeb8a9568f91be7",
+      "cpu_ms": 16199816.53,
+      "elapsed_ms": 16200043.85,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "f5a6c5e2367b1bf1dc7ddc85c1b91373111a9318eed07d3d3764f048ba77cdad",
+      "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+      "rss_bytes": 392540160,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "16/sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "f93be3d84e6a8c1c7c07b152ebc5a30d6bc06abbdf6793b2b3a2b61a8a05c670",
+      "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+      "cpu_ms": 561.7,
+      "elapsed_ms": 565.42,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "681dbdc8f9ab38cdee423af4f5192c5c6c60c250fb704f67b433f2812e977853",
+      "model": "e393d3b6043462d16ece9d1268ddd704336a913d5bd7e10f08ea56bf5816811c",
+      "rss_bytes": 83886080,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "32/backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "4b678a05deaebabab10d1e8515f219fbc81eff799364993746300f7c511bd5d5",
+      "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+      "cpu_ms": 16200020.18,
+      "elapsed_ms": 16200066.66,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "42dc9a99cf546e109c2a0eb184e93c0c93bb8ab422c6d39a7cfff56c70cff1ad",
+      "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+      "rss_bytes": 632066048,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "32/forward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "4b678a05deaebabab10d1e8515f219fbc81eff799364993746300f7c511bd5d5",
+      "commands": "7f1ea16ae56417600c42be2d7f081d14fe8182d647d959e2da1cae0b548f208c",
+      "cpu_ms": 16200101.43,
+      "elapsed_ms": 16200063.07,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "42dc9a99cf546e109c2a0eb184e93c0c93bb8ab422c6d39a7cfff56c70cff1ad",
+      "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+      "rss_bytes": 634040320,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "32/forward-backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "4b678a05deaebabab10d1e8515f219fbc81eff799364993746300f7c511bd5d5",
+      "commands": "f9b9206a4d2b0d7f45775a6950fe9329100829dc05360cb32eeb8a9568f91be7",
+      "cpu_ms": 16200085.29,
+      "elapsed_ms": 16200061.7,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "42dc9a99cf546e109c2a0eb184e93c0c93bb8ab422c6d39a7cfff56c70cff1ad",
+      "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+      "rss_bytes": 633966592,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "32/sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "4b678a05deaebabab10d1e8515f219fbc81eff799364993746300f7c511bd5d5",
+      "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+      "cpu_ms": 1675.31,
+      "elapsed_ms": 1679.65,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "2702d2d3d378730cfd6c2c620f904800d9a0630bdb1a30f9ce78aad015786177",
+      "model": "71aeca4a704f3a95f9db8012908864a78c8b11e5da5bed183da138be4dd0a7fc",
+      "rss_bytes": 197672960,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    },
+    "8/backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "61815b33ddc1b8feb1c24353e2141553e15e8ce667e8e74200d94f5ce5baec5a",
+      "commands": "cf59260f3501407166596ac293a69e936df38e7db4c397f3bee0a9ff47aa485a",
+      "cpu_ms": 16199684.21,
+      "elapsed_ms": 16200067.43,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "5d6701f14d29b29bfd34eab8189291d266bec3f40c58e7d11ede4a59dcc94c1e",
+      "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+      "rss_bytes": 557793280,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "8/forward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "61815b33ddc1b8feb1c24353e2141553e15e8ce667e8e74200d94f5ce5baec5a",
+      "commands": "7f1ea16ae56417600c42be2d7f081d14fe8182d647d959e2da1cae0b548f208c",
+      "cpu_ms": 16199904.94,
+      "elapsed_ms": 16200086.1,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "5d6701f14d29b29bfd34eab8189291d266bec3f40c58e7d11ede4a59dcc94c1e",
+      "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+      "rss_bytes": 719147008,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "8/forward-backward": {
+      "answers": {
+        "both": "unknown",
+        "initial": "unknown",
+        "single": "unknown"
+      },
+      "base": "61815b33ddc1b8feb1c24353e2141553e15e8ce667e8e74200d94f5ce5baec5a",
+      "commands": "f9b9206a4d2b0d7f45775a6950fe9329100829dc05360cb32eeb8a9568f91be7",
+      "cpu_ms": 16200088.24,
+      "elapsed_ms": 16200072.97,
+      "exit": -9,
+      "limit_seconds": 16200,
+      "log": "5d6701f14d29b29bfd34eab8189291d266bec3f40c58e7d11ede4a59dcc94c1e",
+      "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+      "rss_bytes": 708911104,
+      "stage": "both",
+      "status": "timeout",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": true
+    },
+    "8/sat": {
+      "answers": {
+        "both": "reach",
+        "initial": "reach",
+        "single": "reach"
+      },
+      "base": "61815b33ddc1b8feb1c24353e2141553e15e8ce667e8e74200d94f5ce5baec5a",
+      "commands": "b0e5dc848a5f744ceed9acd2885c7e27078e39bc3926e39b6057b3408610b727",
+      "cpu_ms": 330.1,
+      "elapsed_ms": 332.99,
+      "exit": 0,
+      "limit_seconds": 120,
+      "log": "295f2e314be7a18144c22c12ccab07d85b9e4d182f456044da8b845d9e1f7701",
+      "model": "7909e4563ac309a8dd3658fb8906cd3374f2cbc4a9a6983bdc69250aac129d5e",
+      "rss_bytes": 57671680,
+      "stage": "after_single",
+      "status": "match",
+      "terms": {
+        "both": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & lineage_observed_use_4)",
+        "initial": "TRUE",
+        "single": "(pc_j0 = done & received_opaque_member_read & lineage_observed_use_2 & !lineage_observed_use_4)"
+      },
+      "timeout": false
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

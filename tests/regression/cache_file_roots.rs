@@ -59,8 +59,12 @@ fn directory_suffix_cannot_select_a_regular_cache_file() {
 }
 
 fn with_kind(f: &Fixture, yaml: &str, trace: bool) -> compiler::Compiled {
+    compile_kind(f, yaml, trace, false)
+}
+fn compile_kind(f: &Fixture, yaml: &str, trace: bool, matching: bool) -> compiler::Compiled {
     let input = parser::parse_workflows(&[f.put("cache.yml", yaml)]).unwrap();
     let mut settings = Restrictions {
+        match_cache_demands: matching,
         branch_cache_kind: true,
         ..Default::default()
     };
@@ -162,7 +166,14 @@ fn cache_kind_uses_one_parameter_for_the_same_path_in_one_job() {
         "  read:\n",
         "      - uses: actions/cache/save@v4\n        with: {key: another, path: item}\n  read:\n",
     );
-    let c = with_kind(&f, &twice, false);
+    // もう一方を選べない取得だけでは，2個目のメンバーは列挙されない．
+    let single = compile_kind(&f, &twice, false, true);
+    let one = single.manifest.cache_kind_conditions.as_ref().unwrap();
+    assert_eq!(one.len(), 1);
+    assert!(one.contains_key("object_0"));
+    let both = twice
+        + "      - uses: actions/cache/restore@v4\n        with: {key: another, path: item}\n";
+    let c = compile_kind(&f, &both, false, true);
     let map = c.manifest.cache_kind_conditions.unwrap();
     assert_eq!(map.len(), 2);
     assert_eq!(map["object_0"], map["object_1"]);
@@ -205,5 +216,179 @@ fn cache_kind_rejects_multiple_paths_and_directory_evidence_in_the_saving_job() 
             c.manifest.cache_kind_conditions.unwrap().is_empty(),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn unrelated_cache_lookups_cannot_introduce_unreachable_children() {
+    for extra in [
+        "{key: other, path: other, lookup-only: true}",
+        "{key: other, path: other}",
+        "{key: trial, path: other, lookup-only: true}",
+        "{key: trial, path: other}",
+    ] {
+        let f = Fixture::new();
+        let y = source("make", "item")
+            + &format!(
+                "      - uses: actions/cache/restore@v4\n        with: {extra}\n      - run: cat other/child\n"
+            );
+        let c = compile_kind(&f, &y, false, true);
+        assert!(
+            c.manifest
+                .cache_kind_conditions
+                .as_ref()
+                .unwrap()
+                .contains_key("object_0"),
+            "{extra}: {:?}",
+            c.manifest
+                .members
+                .iter()
+                .map(|m| m.relative_path.clone())
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(c.manifest.member_receipts.len(), 1);
+    }
+}
+
+#[test]
+fn cache_directory_evidence_does_not_gain_a_regular_file_hypothesis() {
+    for (cmd, path) in [
+        ("mkdir -p ~/.cache", "~/.cache"),
+        ("make", "item/."),
+        ("make", "item/./."),
+        ("mkdir -p ~/dir/sub", "~/dir"),
+    ] {
+        let f = Fixture::new();
+        let c = with_kind(&f, &source(cmd, path), false);
+        assert_eq!(c.manifest.objects.len(), 1);
+        assert!(
+            c.manifest.cache_kind_conditions.unwrap().is_empty(),
+            "{cmd} {path}"
+        );
+    }
+}
+
+const CACHE_RELAY: &str = r#"on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+      - uses: actions/cache/save@v4
+        with: {key: first, path: item}
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: {key: first, path: item}
+      - uses: actions/cache/save@v4
+        with: {key: second, path: item}
+  c:
+    needs: b
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: {key: second, path: item}
+      - run: cat item
+"#;
+fn cache_relay(f: &Fixture, y: &str) -> compiler::Compiled {
+    let model = parser::parse_workflows(&[f.put("relay.yml", y)]).unwrap();
+    compiler::compile(
+        model,
+        Restrictions {
+            branch_cache_kind: true,
+            trace_lineage: Some("object_0:.".into()),
+            lineage_receipt: Some([1, 0]),
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+fn check_relay(f: &Fixture, c: &compiler::Compiled, q: &str) -> bool {
+    let body = c.smv.split("\nCTLSPEC ").next().unwrap();
+    let p = f.put(
+        "check.smv",
+        &format!("{body}\nDEFINE relay_check := {q};\nCTLSPEC NAME path := AG !relay_check;\n"),
+    );
+    f.put(
+        "check.smv.map.json",
+        r#"{"primary_property":"path","properties":{"path":"AG !relay_check"}}"#,
+    );
+    let log = f.root.join(format!(
+        "check-{}.log",
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let r = verification::safety::verify(&p, &log, 30, "sat").unwrap();
+    assert_eq!(r["status"], "completed-safety-only", "{r}");
+    r["reachability"] == "reachable"
+}
+
+#[test]
+fn cache_kind_survives_resave_only_under_both_assumptions() {
+    let f = Fixture::new();
+    let c = cache_relay(&f, CACHE_RELAY);
+    let map = &c.manifest;
+    let kind = map.cache_kind_conditions.as_ref().unwrap();
+    let chain = map.lineage.as_ref().unwrap();
+    let a = &kind["object_0"];
+    let b = &kind["object_1"];
+    assert_ne!(a, b);
+    let site = map
+        .use_sites
+        .iter()
+        .find(|s| s.job == 2 && s.file.as_deref() == Some("/workspace/item"))
+        .unwrap();
+    let flag = &chain.reads[&site.symbol];
+    assert!(
+        check_relay(&f, &c, &format!("{flag} & {a} & {b} & pc_j2 = done")),
+        "{:?}",
+        chain.limits
+    );
+    assert!(!check_relay(&f, &c, &format!("{flag} & !({a} & {b})")));
+}
+
+#[test]
+fn cache_kind_overwrite_before_relay_preserves_receipt_but_not_the_original_tag() {
+    let f = Fixture::new();
+    let y=CACHE_RELAY.replace("      - uses: actions/cache/save@v4\n        with: {key: second","      - run: echo local > item\n      - uses: actions/cache/save@v4\n        with: {key: second");
+    let c = cache_relay(&f, &y);
+    let map = &c.manifest;
+    let last = map.member_receipts.iter().find(|r| r.key.job == 2).unwrap();
+    let kind = map.cache_kind_conditions.as_ref().unwrap();
+    let a = &kind["object_0"];
+    let b = &kind["object_1"];
+    let site = map
+        .use_sites
+        .iter()
+        .find(|s| s.job == 2 && s.file.as_deref() == Some("/workspace/item"))
+        .unwrap();
+    let flag = &map.lineage.as_ref().unwrap().reads[&site.symbol];
+    assert!(check_relay(
+        &f,
+        &c,
+        &format!("{a} & {b} & {} & pc_j2 = done", last.received)
+    ));
+    assert!(!check_relay(&f, &c, flag));
+}
+
+#[test]
+fn cache_child_observation_keeps_matching_prefix_and_fallback() {
+    for selector in ["key: tri", "key: other\n          restore-keys: tri"] {
+        let f = Fixture::new();
+        let y = source("make", "item")
+            .replace("      - run: cat item\n", "      - run: cat item/child\n");
+        let (first, _) = y.rsplit_once("key: trial").unwrap();
+        let y = format!("{first}{selector}\n          path: item\n      - run: cat item/child\n");
+        let c = compile_kind(&f, &y, false, true);
+        let child = c
+            .manifest
+            .member_receipts
+            .iter()
+            .find(|r| r.key.relative_path == "child")
+            .unwrap();
+        assert!(check_relay(&f, &c, &child.received));
     }
 }

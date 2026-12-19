@@ -4,6 +4,10 @@ use super::{Compiler, Operation, SharedObject, and};
 use crate::artifact_path as path;
 use std::collections::BTreeMap;
 
+pub(super) fn directory_spelling(raw: &str) -> bool {
+    raw.ends_with(['/', '\\']) || raw.ends_with("/.") || raw.ends_with("\\.")
+}
+
 impl Compiler {
     fn cache_shape_candidate(&self, o: &SharedObject, job: usize) -> bool {
         let p = &o.path;
@@ -15,7 +19,7 @@ impl Compiler {
             || self.cache_file_roots.contains(&o.id)
             || o.patterns.as_slice() != std::slice::from_ref(p)
             || path::has_wildcard(p)
-            || raw.ends_with(['/', '\\'])
+            || directory_spelling(raw)
             || matches!(
                 p.as_str(),
                 "/" | "/workspace" | "/tmp" | "/tmp/runner" | "/runner-home" | "/runner-tool-cache"
@@ -47,8 +51,7 @@ impl Compiler {
                     } => {
                         child(q)
                             || cache_paths.iter().any(|x| child(path::body(x)))
-                            || (q == p
-                                && cache_version_paths.iter().any(|x| x.ends_with(['/', '\\'])))
+                            || (q == p && cache_version_paths.iter().any(|x| directory_spelling(x)))
                     }
                     Operation::Upload { paths, .. } => paths.iter().any(|x| child(path::body(x))),
                     _ => false,

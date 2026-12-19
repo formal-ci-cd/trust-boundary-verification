@@ -157,6 +157,34 @@ impl Compiler {
         }
     }
 
+    // 未知メンバーを復元側から逆引きする場合の候補．共有物の実際の選択は
+    // これまでどおりSMV上で時刻・scope・version・存在を使って判定する．
+    fn cache_demand_layouts(&self) -> BTreeSet<(usize, usize, String, String)> {
+        let mut layouts = BTreeSet::new();
+        if !self.restrictions.match_cache_demands {
+            return layouts;
+        }
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    if matches!(
+                        op,
+                        Operation::Cache {
+                            restore: true,
+                            lookup: false,
+                            ..
+                        }
+                    ) {
+                        for (id, layout) in self.relay_sources(j, s, op) {
+                            layouts.insert((j, s, id, layout));
+                        }
+                    }
+                }
+            }
+        }
+        layouts
+    }
+
     // 静的に分かる復元元と配置先だけを列挙する．実際の存在，選択，権限，
     // 成否はここでは確定しない．値を変更するのは従来の restore_at だけ．
     fn relay_sources(&self, j: usize, s: usize, op: &Operation) -> BTreeSet<(String, String)> {
@@ -527,6 +555,7 @@ impl Compiler {
         // 観測用に追加する保存元パスを後続の復元要求に再投入しない．
         let mut observed: BTreeSet<_> = self.files.keys().cloned().collect();
         let relays = self.relay_files(&mut regular, &mut observed);
+        let cache_layouts = self.cache_demand_layouts();
         for (obj, relayed) in self.objects.clone().into_iter().zip(relays) {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
@@ -605,8 +634,29 @@ impl Compiler {
                                 Operation::Cache {
                                     path,
                                     restore: true,
+                                    lookup,
+                                    key,
+                                    save,
                                     ..
-                                } if obj.cache => vec![path.clone()],
+                                } if obj.cache
+                                    && (!self.restrictions.match_cache_demands
+                                        || (!lookup
+                                            && (
+                                                // 動的取得キーの値域は保存側のliteral列挙より広い．
+                                                // 候補を取りこぼさないよう，この場合は従来の候補を保つ．
+                                                (!save
+                                                    && crate::expression::step_output_template(key)
+                                                        .is_some())
+                                                    || cache_layouts.contains(&(
+                                                        j,
+                                                        si,
+                                                        obj.id.clone(),
+                                                        path.clone(),
+                                                    ))
+                                            ))) =>
+                                {
+                                    vec![path.clone()]
+                                }
                                 _ => Vec::new(),
                             };
                             for destination in &destinations {

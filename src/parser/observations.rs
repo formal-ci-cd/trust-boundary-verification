@@ -306,7 +306,10 @@ pub(super) fn directory_hints(step: &Value, dir: Option<&str>) -> Vec<String> {
                     (rest.is_empty() || rest.starts_with('/')).then(|| format!("{base}{rest}"))
                 });
                 let path = expanded.as_deref().unwrap_or(token);
-                let value = if path.starts_with('/') {
+                // Actionの ~/ と同じ抽象ルートをディレクトリの手掛かりとしてのみ使う．
+                let value = if let Some(rest) = path.strip_prefix("~/") {
+                    workspace_path(&format!("/runner-home/{rest}"))
+                } else if path.starts_with('/') {
                     workspace_path(path)
                 } else {
                     dir.and_then(|d| workspace_path(&format!("{d}/{path}")))

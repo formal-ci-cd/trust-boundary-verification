@@ -241,11 +241,16 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 
 ## 型が未確定の保存と依存入力の扱い
 
+- `--match-cache-demands` は未知のCache内のファイル名を復元先から逆引きするとき，lookup-onlyを除外し，取得の候補となり得る保存物に限定します．取得専用の動的出力キーでは従来の広い候補を残します．このオプションで名前が減っても，不達を証明したことにはなりません．[比較手順](../experiments/provenance/v61/plan.md)
 - `--branch-cache-kind` は単独Cacheが通常ファイルだと仮定できる場合の観測を追加します．既定は無効です．対応表の `cache_kind_conditions` と受信ごとの `cache_kind_condition` で仮定を識別します．対象を `--trace-lineage object_0:.` のように指定した場合も，受信と起点のタグの両方に同じ仮定が必要です．[対象と限界](../experiments/provenance/v55/README.md)
 - `--branch-upload-kind` は型を決められない単一のArtifactパスに限り，通常ファイルの仮説をSMVの初期条件で選びます．仮説に依存するメンバーと，元から名前を追えたメンバーは別に集計します．[型の検査](../experiments/provenance/v44/README.md)
 - `--opaque-flow per-edge --group-opaque-edges` は未知処理の入力が各出力に伝える共有由来・未信頼性・起点タグについて，同じ寄与をまとめる実験用指定です．元の依存ビットを個別に固定・観測する実験では付けません．[比較条件](../experiments/provenance/v45/plan.md)
 
 いずれも省略時は無効です．型の仮定に依存するかを確認するときは，同じ入力・同じ観測項目で型の指定なしと比較します．型の指定なしではメンバーを表現できない場合，その側の答えは未表現です．
+
+## 長いjobの変換
+
+`compile --step-limit 259` のように展開後の1 jobに含められるstep数を明示できます．指定しなければ上限は64です．上限を超えた場合は後続を切り捨てず変換を拒否します．`--no-job-limit` を付けてもstep上限は変わりません．SAT帰納法の上限や実行時間は別に設定します．
 
 ## 主検査式の安全性だけを検査する
 

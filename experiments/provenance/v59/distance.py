@@ -154,6 +154,8 @@ def trial(a, t):
         "--fork",
         "false",
     ]
+    if a.step_limit is not None:
+        args += ["--step-limit", str(a.step_limit)]
     if not a.audit:
         d.mkdir()
         (d / "input.yml").write_text(src)
@@ -238,6 +240,8 @@ def main(a):
         counts={},
         mismatches=[],
     )
+    if a.step_limit is not None:
+        summary["step_limit"] = a.step_limit
     for k, r in rows.items():
         if "model" not in r:
             continue
@@ -263,6 +267,7 @@ if __name__ == "__main__":
     p.add_argument("binary", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--limit", type=int, default=300)
+    p.add_argument("--step-limit", type=int)
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--audit", action="store_true")
     p.add_argument("--workers", type=int, default=6)

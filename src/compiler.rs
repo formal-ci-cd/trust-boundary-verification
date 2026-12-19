@@ -391,6 +391,8 @@ pub struct UpstreamDownload {
 #[derive(Serialize)]
 pub struct Manifest {
     #[serde(skip_serializing_if = "is_false")]
+    pub match_cache_demands: bool,
+    #[serde(skip_serializing_if = "is_false")]
     pub group_opaque_edges: bool,
     /// 対象のobjectと，保存元を通常ファイルと仮定する条件の対応．未指定時の表は変えない．
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -795,8 +797,11 @@ fn compile_pass(
     if let Some(limit) = job_limit.filter(|limit| input.jobs.len() > *limit) {
         return Err(format!("job数{limit}の上限を超えました"));
     }
-    if input.jobs.iter().any(|j| j.steps.len() > 64) {
-        return Err("job当たりstep数64の上限を超えました".into());
+    let step_limit = restrictions
+        .step_limit
+        .map_or(crate::ir::DEFAULT_STEP_LIMIT, |v| v.get());
+    if input.jobs.iter().any(|j| j.steps.len() > step_limit) {
+        return Err(format!("job当たりstep数{step_limit}の上限を超えました"));
     }
     // 入力IRを所有する生成器を作る．&mut selfのメソッドだけが生成途中の状態を更新する．
     // `artifact-ids` に参照される upload step を先に洗う。参照された upload だけが出力設定を
@@ -1015,6 +1020,7 @@ fn compile_pass(
         upload_presence: c.upload_presence,
         upload_kind_conditions: c.restrictions.branch_upload_kind.then_some(c.upload_kind_conditions),
         cache_kind_conditions: c.restrictions.branch_cache_kind.then_some(c.cache_kind_conditions),
+        match_cache_demands: c.restrictions.match_cache_demands,
         upload_file_roots: c.restrictions.upload_file_roots,
         artifact_assumptions: c.restrictions.artifact_assumptions.clone(),
         repository_visibility: c.restrictions.repository_visibility.clone(),

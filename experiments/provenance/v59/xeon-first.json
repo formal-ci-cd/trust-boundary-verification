@@ -1,0 +1,2337 @@
+{
+  "binary": "91d3f2a2c96135a9d6af0fa5939c2ae09b40583ee6069a193cad8b35d088eab2",
+  "counts": {
+    "bdd": {
+      "compile-error": 20,
+      "reachable": 16,
+      "unreachable": 16
+    },
+    "control": {
+      "compile-error": 20,
+      "reach": 32
+    },
+    "deep": {
+      "compile-error": 20,
+      "reachable": 16,
+      "unreachable": 16
+    },
+    "sat": {
+      "compile-error": 20,
+      "reachable": 10,
+      "unknown": 6,
+      "unreachable": 16
+    }
+  },
+  "limit": 300,
+  "memory": 10737418240,
+  "mismatches": [],
+  "records": {
+    "000-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 272.2,
+        "elapsed_ms": 278.38,
+        "exit": 0,
+        "log": "6eb13771fff4857d55e38f051e52606d285723fc2ff3318af1f056c7ff478554",
+        "rss_bytes": 20971520,
+        "seconds": 0.272046861,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 10.4,
+        "elapsed_ms": 13.73,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 79.66,
+        "elapsed_ms": 82.97,
+        "exit": 0,
+        "log": "9d07d299300bfc6939d6b52b7239875275bb6f1b8c24c4b96908797c61a3481f",
+        "rss_bytes": 23592960,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 85.44,
+        "elapsed_ms": 94.19,
+        "exit": 0,
+        "log": "e57ed9012f95649f7dd53a1eab8161e0b5414c4216e2211db6310445abfcd575",
+        "rss_bytes": 23592960,
+        "seconds": 0.09078665,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "expected": "reachable",
+      "input": "80996fc87911b6153b03a1881eaf1608a8b777bb60193eb84f23c45adaa816e9",
+      "mapping": "46fe3b1533889e7e745bc31ea1346a299e2d05dbdb420ccf37bed2f4aa221052",
+      "model": "aba6ef38471247f1215c54a4832d716d144d934bdbbf0cd3496ad19a1f1dcf31",
+      "n": 0,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 84.11,
+        "elapsed_ms": 94.53,
+        "exit": 0,
+        "log": "25805bc91518adc091281263599a632ed3de565f73a9386b3b9c64a60b8ce2ed",
+        "rss_bytes": 23592960,
+        "seconds": 0.090865999,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "size": 43540
+    },
+    "000-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 199.36,
+        "elapsed_ms": 208.46,
+        "exit": 0,
+        "log": "23dae4d5d5256abdea17cc5f7a5d476253e1b522c452a76ee75f270f8e7f02c7",
+        "rss_bytes": 20971520,
+        "seconds": 0.201647093,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 11.26,
+        "elapsed_ms": 14.12,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 79.19,
+        "elapsed_ms": 80.1,
+        "exit": 0,
+        "log": "aa06cc3832d7dfcac032220fafde51c6bb62cd80b29eb861b13c4888efd6b21a",
+        "rss_bytes": 23068672,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 65.18,
+        "elapsed_ms": 78.02,
+        "exit": 0,
+        "log": "f2846e16ef439994657a04d81babb9997877480bb719681a2130b632428a4641",
+        "rss_bytes": 22020096,
+        "seconds": 0.070706173,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "e37b763783f2e9eb1f2bb65489a9ae74496badeedbf94286ab9292706a4c8223",
+      "mapping": "c8d450c7c4e218c705af1b2150b552b6fb64ee1f7ead63bbae6b8c6f40b673ba",
+      "model": "68c391f57733c1892f5987712a12440055c561129772cb2975ec3b772221a048",
+      "n": 0,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 65.9,
+        "elapsed_ms": 73.76,
+        "exit": 0,
+        "log": "d377c927fed39f6f689e15e206c6da4cd32d88450fdb442170e0bf095fbb33de",
+        "rss_bytes": 22020096,
+        "seconds": 0.070691267,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 41745
+    },
+    "000-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 352.95,
+        "elapsed_ms": 357.98,
+        "exit": 0,
+        "log": "a18cc810950d8c5ed6ba25dbd6c858848d2d2e1c24a3022d6e8235e165104455",
+        "rss_bytes": 24641536,
+        "seconds": 0.352558573,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 8.73,
+        "elapsed_ms": 13.91,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 104.27,
+        "elapsed_ms": 107.95,
+        "exit": 0,
+        "log": "84b15bf05c8c3123fb5ec487725936b476f7219f94562144163b2770055cdbcf",
+        "rss_bytes": 26738688,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 102.92,
+        "elapsed_ms": 106.86,
+        "exit": 0,
+        "log": "fd988d3fb51305a6bb9fca9566b256d69b521699af5834d212567688571fe3f1",
+        "rss_bytes": 26738688,
+        "seconds": 0.101093845,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "expected": "reachable",
+      "input": "1e89b9faaa84e1dca964e68f537c290c243fdc5a0cf0233232c9b16e82049df7",
+      "mapping": "7d06d3748b1d8c7398c03147f2b067eea0466fd578f8be60715614e8ca0abdc9",
+      "model": "7722c6984ad696cd07c7b5999125a97a7bb0698e7ba6252dbf90c520bc5f308a",
+      "n": 0,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 100.34,
+        "elapsed_ms": 106.85,
+        "exit": 0,
+        "log": "ddc9dd0e66ebd85a77adf674b1fd9a7591960f694f0937ba354ebdcab7006f38",
+        "rss_bytes": 26738688,
+        "seconds": 0.101035782,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 7
+      },
+      "size": 98821
+    },
+    "000-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 272.35,
+        "elapsed_ms": 278.3,
+        "exit": 0,
+        "log": "04074350f496a529431c0ff11cc500180586656aa576ce6a4766b3f3fe0a4fd7",
+        "rss_bytes": 23068672,
+        "seconds": 0.272083673,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 10.0,
+        "elapsed_ms": 15.52,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 81.35,
+        "elapsed_ms": 84.85,
+        "exit": 0,
+        "log": "991575787e4ba4f030b15d8c142a4fc9b2ce0709cb7ee6d4e898c7a27dad7e34",
+        "rss_bytes": 26214400,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 102.11,
+        "elapsed_ms": 107.02,
+        "exit": 0,
+        "log": "22e96d7aedfa320794dcc844ce01ede5f5b38a152204b8ab904857ff4b54e61a",
+        "rss_bytes": 25165824,
+        "seconds": 0.101030521,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "ce1e1ea46a5aaa4be9039cc62587e9ede4bf91f3281fbbbb8889e952cedf5d39",
+      "mapping": "00ec2301133acd7ee8fc1f410b5d2a11cba78079c92a6a6ebeeb39c2f767871d",
+      "model": "1665b001b4c7a7e729f7ce995546dff4e73a7b0f898a6466652223c1d3d0d835",
+      "n": 0,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 98.78,
+        "elapsed_ms": 107.26,
+        "exit": 0,
+        "log": "2837879e614b04775aa31540aea67f72c8987afb9a03052cbce0c44c400b8535",
+        "rss_bytes": 25165824,
+        "seconds": 0.100863513,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 97026
+    },
+    "008-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 600.83,
+        "elapsed_ms": 611.43,
+        "exit": 0,
+        "log": "df94f9e7e1771d2581cc4c2ae4bdbfe1fdace4ec33b3dc8ee5806e7c25db1b12",
+        "rss_bytes": 30408704,
+        "seconds": 0.604398273,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 31.41,
+        "elapsed_ms": 34.04,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 581.1,
+        "elapsed_ms": 584.13,
+        "exit": 0,
+        "log": "0d8d2a9d66762263f41b122af23e77e27f1b08f7e48e22f3c7e41000e4b09413",
+        "rss_bytes": 45613056,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 623.55,
+        "elapsed_ms": 631.82,
+        "exit": 0,
+        "log": "9c255f420524154f559877b846c052e9a6b2dee1b2dde749e5c85676fb947e2e",
+        "rss_bytes": 46137344,
+        "seconds": 0.625010049,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "expected": "reachable",
+      "input": "27e7f0d0f1b8800fa59d7da2bb8c546896b10b0877dc879b8f15558fe4751e19",
+      "mapping": "113df11cf447ff654f2e9b63a9368248e2b1c121b0387b1cef8ad3e20e0b0081",
+      "model": "845092a0dbb84828aa627b7323031d15bbe92aa7f4018960dd1f30aae3f6c9ce",
+      "n": 8,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 581.04,
+        "elapsed_ms": 591.07,
+        "exit": 0,
+        "log": "108160c6c5df6af74b635ad598340de8ac2e3963c2991b8da44ef957f6052082",
+        "rss_bytes": 46137344,
+        "seconds": 0.585721696,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "size": 82846
+    },
+    "008-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 478.39,
+        "elapsed_ms": 487.89,
+        "exit": 0,
+        "log": "89e77b62d1997dd17a9532857ac8b7ef94ef93c07879c9af4d1164479ab501a6",
+        "rss_bytes": 27262976,
+        "seconds": 0.483534189,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 15.68,
+        "elapsed_ms": 17.25,
+        "exit": 0,
+        "rss_bytes": 20447232,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 500.36,
+        "elapsed_ms": 504.41,
+        "exit": 0,
+        "log": "45a3b556491e677c23f4059c591139239f079f5f370582d320ff76093424552a",
+        "rss_bytes": 44564480,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 119.88,
+        "elapsed_ms": 126.87,
+        "exit": 0,
+        "log": "46bfa303a9d3ebbacddb6b64afd8174b2fa239a8ca5b9c2552c63225600959cf",
+        "rss_bytes": 28311552,
+        "seconds": 0.121045194,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "b53aceb789ce9112473542653d67ac1efe1c113b273b44eb8651f5ff52814884",
+      "mapping": "ccfb78b0316db998f2d54bea6716e152ef21b11d5c11feac845a0cc8827f50f4",
+      "model": "f7342dad5e51e4c22e302e7a8ea128c5aeaf784de4c8cb58410b13b5c949bf59",
+      "n": 8,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 123.12,
+        "elapsed_ms": 128.6,
+        "exit": 0,
+        "log": "6fbdd2963af6a53d96961cc70c0ea561795675961428c4580b47876a696ad87e",
+        "rss_bytes": 28311552,
+        "seconds": 0.121376046,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 81051
+    },
+    "008-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 708.89,
+        "elapsed_ms": 713.55,
+        "exit": 0,
+        "log": "2742f7abb4a7783cf38e2cf54e482348faf759b0a0e4ccfb28bc62054fd1ecec",
+        "rss_bytes": 35127296,
+        "seconds": 0.705704923,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 16.72,
+        "elapsed_ms": 20.87,
+        "exit": 0,
+        "rss_bytes": 21495808,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 599.97,
+        "elapsed_ms": 601.97,
+        "exit": 0,
+        "log": "094248dcdfe2c9704f3204c0d7806e21c3ba220bd3897aeabf4205fb038d6a4c",
+        "rss_bytes": 50331648,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 587.26,
+        "elapsed_ms": 591.43,
+        "exit": 0,
+        "log": "622fb6472c9131456b445f19d13e5125c6d86741859c04528c489d34e69e5ee2",
+        "rss_bytes": 50331648,
+        "seconds": 0.584866503,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "expected": "reachable",
+      "input": "a619e9484c72a51d4b0243a4b6550f97e47d14d01f989eac1c005d17178eb3ee",
+      "mapping": "a36cb89c5dca03ec9a843ec52b7eb89dd4bbf7bd4c641b5ea8291687007f0133",
+      "model": "f274fe5dd490b434b1d53d5ffb8b1afa00f0998d51cb6e27bff398ad69a4d5c6",
+      "n": 8,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 562.03,
+        "elapsed_ms": 571.21,
+        "exit": 0,
+        "log": "4b09633f3fa9640b3fb4db586f3e55e4c635cc7925a13f502756e6bb184e6a7d",
+        "rss_bytes": 49807360,
+        "seconds": 0.564804175,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 15
+      },
+      "size": 138127
+    },
+    "008-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 462.57,
+        "elapsed_ms": 472.2,
+        "exit": 0,
+        "log": "1ee48391f332bd5a9ad0a9f48765e9a54a2b59ec99dab613b56f280bd019a52f",
+        "rss_bytes": 26738688,
+        "seconds": 0.463881973,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 18.42,
+        "elapsed_ms": 20.9,
+        "exit": 0,
+        "rss_bytes": 22020096,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 620.61,
+        "elapsed_ms": 622.78,
+        "exit": 0,
+        "log": "53cf1029b66a9d5d658f07dabce78e257f05b62b54f9f62da12db7a566915d82",
+        "rss_bytes": 48758784,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 137.1,
+        "elapsed_ms": 138.86,
+        "exit": 0,
+        "log": "72c1a6a6536e3471bccac3c5a3c226cb6dd85fd459c513ea9897efc4a9e069b7",
+        "rss_bytes": 31457280,
+        "seconds": 0.131761925,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "c7d198967792cd37bbf5a4cae777c6f72a664b9ee062c1db1a37242d858f16ec",
+      "mapping": "b203e1815551e523301dacab301dfee2a07061036a1c56d698b2c0c75028d75f",
+      "model": "f589ff5717fa2b5ce702671c8fe6fab5cb75ed966a760ff5234e0adf8ccb4c92",
+      "n": 8,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 137.71,
+        "elapsed_ms": 147.07,
+        "exit": 0,
+        "log": "873d2a3b01bf45122352c798b64e71176da6dca52f3ce6e6c9bc7d7e739c3268",
+        "rss_bytes": 31457280,
+        "seconds": 0.141327055,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 136332
+    },
+    "016-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 1149.95,
+        "elapsed_ms": 1154.56,
+        "exit": 0,
+        "log": "d023e3edf7c177b31b2b25f71b0babb062668c09cfb4b499a7912c8a01d0fb35",
+        "rss_bytes": 42467328,
+        "seconds": 1.14833881,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 25.29,
+        "elapsed_ms": 28.97,
+        "exit": 0,
+        "rss_bytes": 22544384,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 2730.67,
+        "elapsed_ms": 2734.02,
+        "exit": 0,
+        "log": "09c02d308f30dd7838550bcfe9f71abf6848397b5b386c9288779c9af6b43251",
+        "rss_bytes": 92274688,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 2934.62,
+        "elapsed_ms": 2938.4,
+        "exit": 0,
+        "log": "6ffdf1d1737210bab7161d3080b33a7df054456469a2f9b4fcadc58750fc6440",
+        "rss_bytes": 92798976,
+        "seconds": 2.931511554,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "expected": "reachable",
+      "input": "8ae61fbe85abc4ee9d7947f384f491aee50ba20aefa7e5b7d66e961778d53175",
+      "mapping": "26f362e4271eb490d2df89506d9fa5a4d370e94e40559a259559bc1dcb501687",
+      "model": "70d6bfbb2ac53221d141687d38f82fc1b34d06dbe11a4da54c5e2bdbfa436e69",
+      "n": 16,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 3812.84,
+        "elapsed_ms": 3806.69,
+        "exit": 0,
+        "log": "e234b4d2c78ecb1c10282e0deb492431646a8d8b5cae12be2c6022dff4f87f50",
+        "rss_bytes": 93847552,
+        "seconds": 3.8006120880000003,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "size": 120718
+    },
+    "016-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 665.98,
+        "elapsed_ms": 672.22,
+        "exit": 0,
+        "log": "fae67391692a482568a600376d427c206b15f5c1b6a7a56397e4573133118518",
+        "rss_bytes": 29884416,
+        "seconds": 0.665058306,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 33.57,
+        "elapsed_ms": 37.23,
+        "exit": 0,
+        "rss_bytes": 22544384,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 2493.92,
+        "elapsed_ms": 2495.57,
+        "exit": 0,
+        "log": "2bada1fdeb0e07e91a254b8a64c55bb749b8af864bc838e37be984addfa9183e",
+        "rss_bytes": 88604672,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 174.44,
+        "elapsed_ms": 179.85,
+        "exit": 0,
+        "log": "85e7a7eb019fce934d71db2649a3ff0bdee78f9df7130b695128be8341cc3fd2",
+        "rss_bytes": 34603008,
+        "seconds": 0.172541369,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "b3c2d76fc09592e5bd10996dccd91d9f8a49aa08f690222686eff0353b8e5408",
+      "mapping": "6c93631f8b2effce640038ad0172fdf0c37e12d6af88721bf535c0add882da59",
+      "model": "de13df3dc1381385ae5bca3e468a1474668437478fac9dfac3d538f105f34618",
+      "n": 16,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 173.08,
+        "elapsed_ms": 179.92,
+        "exit": 0,
+        "log": "6836f260c52151156aec6032f30bb6fbdc6efce07b728eb6aae5d97a3ca057a2",
+        "rss_bytes": 34603008,
+        "seconds": 0.17156542,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 118923
+    },
+    "016-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 1396.03,
+        "elapsed_ms": 1405.93,
+        "exit": 0,
+        "log": "7c0d49ad5b131c677f56ff23cb1ed3541a98e445e6a05d6c785b8e292dcc3a5e",
+        "rss_bytes": 48234496,
+        "seconds": 1.39974481,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 26.74,
+        "elapsed_ms": 29.0,
+        "exit": 0,
+        "rss_bytes": 22544384,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 3944.25,
+        "elapsed_ms": 3946.64,
+        "exit": 0,
+        "log": "b392e7e0e8e0591d387d4bd4d32898f6172e11af659002e9120f17483341ba2b",
+        "rss_bytes": 100663296,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 3820.68,
+        "elapsed_ms": 3814.66,
+        "exit": 0,
+        "log": "502b9a597e0c3860c36e4c48861fbb7c21909e58262fd7a7c529888989fe4b7a",
+        "rss_bytes": 100663296,
+        "seconds": 3.808314298,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "expected": "reachable",
+      "input": "6436484b4e77bf30ee665caef62fb7f54e79815a4dea9fb0a68c40a37f2364e0",
+      "mapping": "ed20d98d176c74d3acf80e17b1d26871ef8f91b2e2dd01b336c08bf29351d570",
+      "model": "eba03919ea5efbeb238739f3de571697480ed77a598f2fbaac1189ce6359cde2",
+      "n": 16,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 3833.79,
+        "elapsed_ms": 3836.12,
+        "exit": 0,
+        "log": "285cfd820efa50a52a5db8ea7ad7af6b6125617ef1dd28b2caf2321e3b5b29d7",
+        "rss_bytes": 100663296,
+        "seconds": 3.827488179,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 23
+      },
+      "size": 175999
+    },
+    "016-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 872.55,
+        "elapsed_ms": 884.13,
+        "exit": 0,
+        "log": "36267623a64486a924c4106e9f401306725d650eece9f2ac659f561831862b3c",
+        "rss_bytes": 33030144,
+        "seconds": 0.876722868,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 24.24,
+        "elapsed_ms": 24.86,
+        "exit": 0,
+        "rss_bytes": 23068672,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 2554.33,
+        "elapsed_ms": 2556.63,
+        "exit": 0,
+        "log": "70e9ecdb8fda0e1fb82e41fd5651df31862f9a6b91682bc8e78a94aa1a4a8c97",
+        "rss_bytes": 95420416,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 195.07,
+        "elapsed_ms": 199.87,
+        "exit": 0,
+        "log": "04808a406cb47fa3ad3c9dea0f3a4a586d3f5de5075fd0abb63d8f10d7356725",
+        "rss_bytes": 37748736,
+        "seconds": 0.192436787,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "df977bc16bf7ef06cd9f3e0c8f835728a62b0c57a1a439c28d8ebccbd7ad78fc",
+      "mapping": "2b8ec7b2f1a0e3edb342c7bbe052a22dfe78147314cc1cf21c1c6e390ec6bf1a",
+      "model": "fab38f68cf5882b139ac3db51e50525e6870d4d1762cf8dd7029ce8478c3dba2",
+      "n": 16,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 191.44,
+        "elapsed_ms": 199.89,
+        "exit": 0,
+        "log": "3e59fb05dca346f6cc7e2401a9d3ad0b168986d1cc9fc35bfca2c4f874ec0fc6",
+        "rss_bytes": 37748736,
+        "seconds": 0.19184641,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 174204
+    },
+    "024-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 3500.32,
+        "elapsed_ms": 3504.01,
+        "exit": 0,
+        "log": "396a1cced95b0127deb94b964ff7aa13270b6eabe28cab5cb363a020224ea191",
+        "rss_bytes": 52428800,
+        "seconds": 3.497192267,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 32.22,
+        "elapsed_ms": 33.11,
+        "exit": 0,
+        "rss_bytes": 23068672,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 10780.15,
+        "elapsed_ms": 10783.99,
+        "exit": 0,
+        "log": "4d6b0ac21c3f824df16fd7f8ee8a84e8ddcfc33c5de49aedcf015c8c1ce76833",
+        "rss_bytes": 174587904,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 9679.24,
+        "elapsed_ms": 9667.72,
+        "exit": 0,
+        "log": "93450972b5a0abb1d40ca69e082195e76e87a7ee1187b30a0b9aee9ee51995d3",
+        "rss_bytes": 176160768,
+        "seconds": 9.660442174,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "expected": "reachable",
+      "input": "0c22885a3cfaa487201c8ed966178f0130b3cf1261e6f296aa5a3e7461232865",
+      "mapping": "fe16c918b9f07c0e0bf37dd258c99408325f7e18b512274336a3d7e13bc7ce28",
+      "model": "991024ab65b576e16c989553795f6aa2a8b570aef3aa4d964855caa23effeca5",
+      "n": 24,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 9547.07,
+        "elapsed_ms": 9540.93,
+        "exit": 0,
+        "log": "791362981d210b1873a132733e08bf1b53096b64343ac2a168e14bcf9cc59701",
+        "rss_bytes": 175112192,
+        "seconds": 9.533188675,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "size": 158618
+    },
+    "024-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 977.09,
+        "elapsed_ms": 982.19,
+        "exit": 0,
+        "log": "df05a681bf148be63c088d9b16c12ee38335ceab146f34571532e783851d7bcc",
+        "rss_bytes": 35651584,
+        "seconds": 0.977345029,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 38.39,
+        "elapsed_ms": 41.33,
+        "exit": 0,
+        "rss_bytes": 23592960,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 8653.35,
+        "elapsed_ms": 8656.37,
+        "exit": 0,
+        "log": "597e867ab5fbab0e29d249f6e1d6158086f208152f2d75e07ef4a92e9c43d099",
+        "rss_bytes": 169345024,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 225.79,
+        "elapsed_ms": 228.6,
+        "exit": 0,
+        "log": "ab208ad26b2b084dce590adb6753111d821e5c9273f081c4c602938891c737dd",
+        "rss_bytes": 40894464,
+        "seconds": 0.222060954,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "6b37053d17f55a92b7f4c5cfdd0d55376fce2d26bd0732f61fb3528bc3c5e9ef",
+      "mapping": "9842183f359aa66d5a7f62e28bd2098e976e3be4f08eff4ca50560336c021157",
+      "model": "e7189cf6bd15649d945871cc3e7221c1947d2b878d9214ec066e5d47487ba32c",
+      "n": 24,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 225.52,
+        "elapsed_ms": 228.5,
+        "exit": 0,
+        "log": "87f38149187f32ffc469d30fba0aa293c5a5acbc0b2513b97bf5a849c58e62b9",
+        "rss_bytes": 40894464,
+        "seconds": 0.221800369,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 156823
+    },
+    "024-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 3064.68,
+        "elapsed_ms": 3068.69,
+        "exit": 0,
+        "log": "d37cbdc8f61be1c68bd30a8a30e4da93404717b8dfafffc41bc94e175f0f5710",
+        "rss_bytes": 56098816,
+        "seconds": 3.062433496,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 32.11,
+        "elapsed_ms": 33.16,
+        "exit": 0,
+        "rss_bytes": 23592960,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 8393.51,
+        "elapsed_ms": 8395.91,
+        "exit": 0,
+        "log": "ae02feae1da791bad41e757714d8d2682125db9959b6ebcb11381f09674e6e73",
+        "rss_bytes": 182452224,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 40,
+        "cpu_ms": 12706.95,
+        "elapsed_ms": 12695.78,
+        "exit": 0,
+        "log": "748ffb1f6ed5a1a0baa5fd4c457c6d1e81988d3d137c3d7a3b358b9754e1686e",
+        "rss_bytes": 187695104,
+        "seconds": 12.686113585,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "expected": "reachable",
+      "input": "8c1386a4474da3d2465dbbfd8ffd6d81c984f0c34efda6b38c97d7e26b309727",
+      "mapping": "7d8593a48ea0546455dc8d74df262942a0cb1168c98de6410ae0fa9e52ff14b2",
+      "model": "7e1c80ab7c15a3d55c2d1ea1185354866fecc093527155d93856b435d49fb54e",
+      "n": 24,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 12426.62,
+        "elapsed_ms": 12410.49,
+        "exit": 0,
+        "log": "f5d64df51208788880787003f7d3f9604bbc678682ce90b9b12dcfd093a3e66d",
+        "rss_bytes": 188743680,
+        "seconds": 12.403475311,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 31
+      },
+      "size": 213899
+    },
+    "024-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 1165.11,
+        "elapsed_ms": 1166.04,
+        "exit": 0,
+        "log": "34cd837928c9307a913ff13d545894bea03d656d8df3c82de2456d8f51071c33",
+        "rss_bytes": 38797312,
+        "seconds": 1.160960201,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 32.77,
+        "elapsed_ms": 33.13,
+        "exit": 0,
+        "rss_bytes": 25165824,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 8738.98,
+        "elapsed_ms": 8742.6,
+        "exit": 0,
+        "log": "ce8511aeda036762fa22eb48a78ee5faef0f70ed38907701c93d01a1fd5d2dc0",
+        "rss_bytes": 178782208,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 40,
+        "cpu_ms": 256.86,
+        "elapsed_ms": 261.11,
+        "exit": 0,
+        "log": "c5ced30819b1803424c76214f12821adf382658701bf59ea5ee71c3dd6de1d4d",
+        "rss_bytes": 44564480,
+        "seconds": 0.252746942,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "b2939d6f92cf2c56e6b58102f0e7870b91742fbcc14fe0ae63d3eefcf3ff86bb",
+      "mapping": "1c0cccb5dbb080dbea12b0d4f78fc760a23c4b6ed06abf2b85656924fb11e47c",
+      "model": "087f51d3e6a73cc22e7df5e336eb528ff859720667ca69f9dcd5fb9a10a129ea",
+      "n": 24,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 253.75,
+        "elapsed_ms": 261.11,
+        "exit": 0,
+        "log": "7d359eabe2d5b4327d9345fd24973391bb90c4e981bacb15f33c4554e3e7b539",
+        "rss_bytes": 44564480,
+        "seconds": 0.252937571,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 212104
+    },
+    "025-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 5378.84,
+        "elapsed_ms": 5375.28,
+        "exit": 0,
+        "log": "a1c3f93b8e47202e724bb1a6d3140287cf8de2bc301cda847322e4eef2ecb66d",
+        "rss_bytes": 58195968,
+        "seconds": 5.368907741,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 32.21,
+        "elapsed_ms": 33.08,
+        "exit": 0,
+        "rss_bytes": 25690112,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 11281.38,
+        "elapsed_ms": 11285.04,
+        "exit": 0,
+        "log": "5872fdd577cd94c206c6067cda4c7e1bc7a413e2e2be513f9271250b13911f60",
+        "rss_bytes": 190316544,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 41,
+        "cpu_ms": 14569.67,
+        "elapsed_ms": 14551.82,
+        "exit": 0,
+        "log": "29992383c71195b07116c21bcfd4815e3f3c96683df4b3627d6fc33b0541ade4",
+        "rss_bytes": 193986560,
+        "seconds": 14.545418803,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "expected": "reachable",
+      "input": "59688d9b46af470495712cd7f579a00baee6829bbddf731368d3289e01e9bcf2",
+      "mapping": "517b66d237eafa019e85e8bac854794daaa23848407ca6bb7c58cefb4501554d",
+      "model": "19e7330d6b970f457ab0a1c79ff020adab6dc729215dcbc3a220df4343dac78c",
+      "n": 25,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 13106.19,
+        "elapsed_ms": 13081.33,
+        "exit": 0,
+        "log": "59307eb2d2934dfc06eb601613cb63627d7a5c2d3522fb7f39d89d8ca3361290",
+        "rss_bytes": 193462272,
+        "seconds": 13.075805179,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "size": 163362
+    },
+    "025-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 1091.48,
+        "elapsed_ms": 1097.32,
+        "exit": 0,
+        "log": "947e9082b056b966c2054543618f2c3b37d94ba4f767a55f4b4e2d4d7d19944f",
+        "rss_bytes": 36175872,
+        "seconds": 1.090962942,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 38.2,
+        "elapsed_ms": 41.32,
+        "exit": 0,
+        "rss_bytes": 26214400,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 16013.69,
+        "elapsed_ms": 16014.5,
+        "exit": 0,
+        "log": "8a0f4ca61e111793c89349d8cea0575b6363cd9a0503cdbc176cd12eb46a5079",
+        "rss_bytes": 192937984,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 41,
+        "cpu_ms": 239.95,
+        "elapsed_ms": 249.2,
+        "exit": 0,
+        "log": "aff272ff3096eb8429a57bb1f3198e384b096e2214a0ace3b145c89857deb394",
+        "rss_bytes": 41943040,
+        "seconds": 0.242001518,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "b4653f3b970f3dc88bbc21aaf7b9427318ca4107fc544e4582da5fbc89a3d508",
+      "mapping": "fbf4a4e0b36065b787cbe44bd2220aa06db55cd5e908d48e9ff88ac2ef41b3be",
+      "model": "94589a6d4aad4216fef94cd83f68f4e8b95d5b3e7a9514e0350190ca1896db7d",
+      "n": 25,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 243.01,
+        "elapsed_ms": 249.0,
+        "exit": 0,
+        "log": "c0d2ee29a70c93069b895458132d9230b974e144966d4301557c9021c9d7e318",
+        "rss_bytes": 41943040,
+        "seconds": 0.24223706,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 161567
+    },
+    "025-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 4518.98,
+        "elapsed_ms": 4518.4,
+        "exit": 0,
+        "log": "1ef0f3523c0262ffe8452b6baf00a9baa0065ec7f710ec02edbb7f44e879c4a5",
+        "rss_bytes": 54001664,
+        "seconds": 4.513146775,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 39.21,
+        "elapsed_ms": 41.38,
+        "exit": 0,
+        "rss_bytes": 26738688,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 17907.15,
+        "elapsed_ms": 17911.63,
+        "exit": 0,
+        "log": "e4b8d558cfffc80d1324695e7f6e0c03ad2e505781f05c9c24a9d68412e46a4a",
+        "rss_bytes": 210239488,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 41,
+        "cpu_ms": 14795.84,
+        "elapsed_ms": 14780.87,
+        "exit": 0,
+        "log": "8cf91a68cb690a6d00efba6520e310c94e9996e2bf69003c9d9fce250f27d7a6",
+        "rss_bytes": 206569472,
+        "seconds": 14.772045772,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "expected": "reachable",
+      "input": "fc3cd7a13c7813551ec361ac8a354a53fbe12e392b0c9ab8ad1414607f14bda2",
+      "mapping": "8b7e6421a917d1e354c0f9b28049d4c6d1e225d2059c74ec18fa1cbe2c789c8c",
+      "model": "c464e98be2c58c3032ff86636e80ca3b16b5ea990c5470daf80e954224675d81",
+      "n": 25,
+      "replace": false,
+      "sat": {
+        "answer": "reachable",
+        "bound": 32,
+        "cpu_ms": 15686.57,
+        "elapsed_ms": 15658.89,
+        "exit": 0,
+        "log": "34bc5bb73b20994e4c335b7594fb8c5e0b3f2becf61f575c6e71bd4b4c7f2b58",
+        "rss_bytes": 205520896,
+        "seconds": 15.651358644,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 32
+      },
+      "size": 218643
+    },
+    "025-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 1346.42,
+        "elapsed_ms": 1350.13,
+        "exit": 0,
+        "log": "57b57b33f76e04f1eb547d95515686229c04b17196be43551980bc7c5bbf73dc",
+        "rss_bytes": 39845888,
+        "seconds": 1.341810561,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 39.48,
+        "elapsed_ms": 41.67,
+        "exit": 0,
+        "rss_bytes": 27787264,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 13842.34,
+        "elapsed_ms": 13843.67,
+        "exit": 0,
+        "log": "c23c4c787e9acdc42aa954b2e03e3c5f043142fbdc2d2221ca1400b71c4a96ef",
+        "rss_bytes": 199229440,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 41,
+        "cpu_ms": 277.7,
+        "elapsed_ms": 279.04,
+        "exit": 0,
+        "log": "70d1908dfbe88f2fedebe05de3beb840679dbe8111de388e929fea4a22beabec",
+        "rss_bytes": 45613056,
+        "seconds": 0.272664984,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "6120bb58187be5ca9e71f4210f3b504c1ac52e424b23a4d911bbbef99bb16570",
+      "mapping": "a305140e7629aa3dd6ba06933859bd90a4ede148428ef9c58d12ed36af327046",
+      "model": "f44e7603f40efa55ca90a95bc65b08c8c6113f7f3f6284247e838afb99a2db8f",
+      "n": 25,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 280.16,
+        "elapsed_ms": 289.92,
+        "exit": 0,
+        "log": "09331b2705576d969714e26df61839b58ef9ba4c37ffa473b5acb698090d05e6",
+        "rss_bytes": 45613056,
+        "seconds": 0.2828805,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 216848
+    },
+    "026-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 4094.91,
+        "elapsed_ms": 4096.35,
+        "exit": 0,
+        "log": "05202ae9baf33b1093e66de98b559240133795e1f1d0f795fc11ed0a56ed5ebd",
+        "rss_bytes": 60817408,
+        "seconds": 4.087821,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 33
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 33.47,
+        "elapsed_ms": 37.16,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 10818.51,
+        "elapsed_ms": 10820.97,
+        "exit": 0,
+        "log": "7bfbe85e19d68bd56517e0317044fa90e337618e407aea9446f8a8797ac8b821",
+        "rss_bytes": 203423744,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 42,
+        "cpu_ms": 13373.92,
+        "elapsed_ms": 13350.12,
+        "exit": 0,
+        "log": "cf1c429d105fc22a8ea545edfb539ad3ecb50d0a6d7506504fa52e3a84343b6d",
+        "rss_bytes": 205520896,
+        "seconds": 13.344198152,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 33
+      },
+      "expected": "reachable",
+      "input": "ae305ceae03546480f89f74b2e8cd0b89fd28f727c853f91a047f5b334b22fc0",
+      "mapping": "6673f550b0025d886e4f5d02a8fe6e8a5778f95a243cfa8caa8684efb73cc19c",
+      "model": "eb6010153fd6c52dc2a40c6c147d2a2b3c25dc81270582ba93a6dd1e72fcf2c7",
+      "n": 26,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 15977.8,
+        "elapsed_ms": 15954.64,
+        "exit": 1,
+        "log": "2fea5bddf0b2145c43b2a15c4ae79e79735d76f85ebf7dc2e15591291f372724",
+        "rss_bytes": 195072000,
+        "seconds": 15.949563051,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 168106
+    },
+    "026-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 1589.12,
+        "elapsed_ms": 1587.68,
+        "exit": 0,
+        "log": "55dc0f7bc87f95848130a63cf1dd1029777b0bbb6b633aa3e8e3e4be2af21be3",
+        "rss_bytes": 37748736,
+        "seconds": 1.581677645,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 39.28,
+        "elapsed_ms": 41.4,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 13288.91,
+        "elapsed_ms": 13292.21,
+        "exit": 0,
+        "log": "fbf9bd48e2304da669f26dd07a2c72ec08ed0824c69f2ec73242830a360ff659",
+        "rss_bytes": 202375168,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 42,
+        "cpu_ms": 400.25,
+        "elapsed_ms": 408.35,
+        "exit": 0,
+        "log": "0a108ed06474fe059993957273867523aeb3271b3bbfc2dbb356b5bc61786107",
+        "rss_bytes": 42991616,
+        "seconds": 0.40338635,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "60bc8bd01288e9e0dd4ac4f859df9ddc3868e7f86933151f2c0e7d5b0e16c721",
+      "mapping": "387613758509833ae33b05c9cb4ec86e31f89d4f9657de33055609dca35d50f0",
+      "model": "372dba278bae7be5702142c276a3c84062a9b15ddcf771a2b23f15691aa79c50",
+      "n": 26,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 400.4,
+        "elapsed_ms": 412.15,
+        "exit": 0,
+        "log": "a4a7d5ccee0b2a2318271f9fdcb2118010c508a51a0a3c96d17fc9a5f8c515c4",
+        "rss_bytes": 42991616,
+        "seconds": 0.402990343,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 166311
+    },
+    "026-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 4851.08,
+        "elapsed_ms": 4850.57,
+        "exit": 0,
+        "log": "44249a36ad720ea449e67bb2be230eb322f06fec0be3c774a0dca074cd900b9d",
+        "rss_bytes": 65011712,
+        "seconds": 4.845187873,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 33
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 33.84,
+        "elapsed_ms": 37.12,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 19347.14,
+        "elapsed_ms": 19350.05,
+        "exit": 0,
+        "log": "10e3019bf3ada3545a099ce875b8f1317ce549f3355989d62de357e7ff643aa8",
+        "rss_bytes": 224395264,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 42,
+        "cpu_ms": 19071.55,
+        "elapsed_ms": 19042.01,
+        "exit": 0,
+        "log": "71408547a12230b7f036120fbb54356ffd305776b81b3918457baabf9e57bb07",
+        "rss_bytes": 222298112,
+        "seconds": 19.034487662,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 33
+      },
+      "expected": "reachable",
+      "input": "5f686491cea6c260a1f374dcdd3cda4120ee6298937c35e5a666d9eb7c709d69",
+      "mapping": "c79bc0f9b86455128f0b2daf068d8bd260f4d18dff3c97ba2da9ad88758dea85",
+      "model": "02f82d5a33df29203ed18188347a37782dc9ea0848de11a75051f755182eb156",
+      "n": 26,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 15433.35,
+        "elapsed_ms": 15407.75,
+        "exit": 1,
+        "log": "02019be5739f786f384dbc7c7ad6933f52821872b14e09159f382acfebd4aa2c",
+        "rss_bytes": 210763776,
+        "seconds": 15.3991297,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 223387
+    },
+    "026-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 1460.38,
+        "elapsed_ms": 1468.7,
+        "exit": 0,
+        "log": "4d0f346e0f095a05e48581a5200d086c05f947fff1f59f8a73043fae36e8f2f2",
+        "rss_bytes": 40370176,
+        "seconds": 1.460470812,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 33.55,
+        "elapsed_ms": 37.42,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 12785.64,
+        "elapsed_ms": 12790.24,
+        "exit": 0,
+        "log": "767b609d5dfd59625438cd5626d03a13e0b198e6d14dff61e2271f63d6c03d6c",
+        "rss_bytes": 209190912,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 42,
+        "cpu_ms": 413.99,
+        "elapsed_ms": 421.88,
+        "exit": 0,
+        "log": "9b54aa0c188d15f3dbe269ee7a95cf6492c81b3a383a7da98fea37177a1c6ff8",
+        "rss_bytes": 46137344,
+        "seconds": 0.413120525,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "ebcf21d823fcab3d1b6a46832b09b14f0d8da5e9681522b92ab3db5288508f2c",
+      "mapping": "c031b9b139594cd49bb5940ee4840ba35020cda902500cd54ebb26cdccb017b5",
+      "model": "e5a9c3e8e22b34aea2691c14d97bf364df5505e6a7e3ed4da34d6a41a1974b1c",
+      "n": 26,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 323.71,
+        "elapsed_ms": 330.83,
+        "exit": 0,
+        "log": "9f4c0509bf162c7acbba4bcab87471f0b3ff0229c55d50eb3de76f6ea9343f91",
+        "rss_bytes": 46137344,
+        "seconds": 0.322361585,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 221592
+    },
+    "032-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 5563.38,
+        "elapsed_ms": 5566.36,
+        "exit": 0,
+        "log": "32db1f10783779dcfad9fc954b5d5c74436a9105b34376cf17873133d396e32a",
+        "rss_bytes": 62390272,
+        "seconds": 5.558367355,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 39
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 55.3,
+        "elapsed_ms": 57.67,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 33276.43,
+        "elapsed_ms": 33278.99,
+        "exit": 0,
+        "log": "cdd1ea78ebb005bc6cfec67fca0a253e434e5d9d021b63965a98cd3229101190",
+        "rss_bytes": 314572800,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 48,
+        "cpu_ms": 46808.06,
+        "elapsed_ms": 46729.68,
+        "exit": 0,
+        "log": "3ba4f2f84f3a8599e519d04505ac23bbe6a2228c88d2a99464eb39e85e2f5e1a",
+        "rss_bytes": 316145664,
+        "seconds": 46.719794157,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 39
+      },
+      "expected": "reachable",
+      "input": "4cb1c55ac72f4ab1c1e40b3de25f4ac778cc6bbcb7e94eccb2b2cf90b1a297b9",
+      "mapping": "bcf2df7c28a67c498114a16f3dc7fccbed03ed6e38608165c2b8eba7e0caf2ab",
+      "model": "331374e1f3165b00e36e753a34e7ee581be4a9b5dd660614016bd70a942d2d80",
+      "n": 32,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 22425.48,
+        "elapsed_ms": 22398.62,
+        "exit": 1,
+        "log": "07caa365433c2fbdbddbb388c7cb1eb65e7105072412d53cd6a3841d2bb3122e",
+        "rss_bytes": 229638144,
+        "seconds": 22.392188703,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 196570
+    },
+    "032-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 2294.75,
+        "elapsed_ms": 2292.05,
+        "exit": 0,
+        "log": "112a5a12413cb648ab7842ce832ff4bb16e83b2a3f08db71d10201d8c2a8ac98",
+        "rss_bytes": 41943040,
+        "seconds": 2.286404557,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 55.9,
+        "elapsed_ms": 57.74,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 46669.48,
+        "elapsed_ms": 46675.34,
+        "exit": 0,
+        "log": "9ed9a0fac0f58e8971e30f6343bdf08878546dd7d8d5080d59f0d0924be282c9",
+        "rss_bytes": 315621376,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 48,
+        "cpu_ms": 496.12,
+        "elapsed_ms": 502.96,
+        "exit": 0,
+        "log": "33ef0ea79acdf97923c879e9d5b39003f5e3208b89050b401d886f21ee291e8b",
+        "rss_bytes": 48234496,
+        "seconds": 0.493798101,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "7b1a801e9e95dd9235cf19c682c932b99d8ab1a762c05090bc6a50c0fb6e4c19",
+      "mapping": "a4776157ce34d5e23dca419bd652c835177f2cbf37295d0dd83327dbab58b2df",
+      "model": "f216429886d630c55d2f007eb40f9952e7085073d3863907872d28a0f59e1a50",
+      "n": 32,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 505.93,
+        "elapsed_ms": 512.24,
+        "exit": 0,
+        "log": "dad2c3372723c3c3b142aed54bc580ddc97b4396cd39c67d89c7145d7ee7d97e",
+        "rss_bytes": 48234496,
+        "seconds": 0.503864646,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 194775
+    },
+    "032-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 7087.77,
+        "elapsed_ms": 7081.07,
+        "exit": 0,
+        "log": "5c1b1f1f3f3c50961725e338f6e76195714a40d1dce7108f7c419dbb18d874d2",
+        "rss_bytes": 68681728,
+        "seconds": 7.074067934,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 39
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 56.22,
+        "elapsed_ms": 57.85,
+        "exit": 0,
+        "rss_bytes": 28835840,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 47742.11,
+        "elapsed_ms": 47748.33,
+        "exit": 0,
+        "log": "a00f560cda741a129e009729195021586c003b99d9f451a02f13d86f631d3616",
+        "rss_bytes": 330301440,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 48,
+        "cpu_ms": 45022.41,
+        "elapsed_ms": 44952.98,
+        "exit": 0,
+        "log": "ba0529ee08d7d6a0a23414fd588b96438cf4f4d59d5978ef45288fb6cd83c005",
+        "rss_bytes": 337641472,
+        "seconds": 44.942113702,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 39
+      },
+      "expected": "reachable",
+      "input": "355bc3dde9233678445297b63b32de2b3b81cd2d788fcdbbeee625437ddf2c57",
+      "mapping": "4f6adeab4299d27b10493933a3337c38f91bf75cd0e29296f86ede304cbe1d2d",
+      "model": "9423c98639ea0f83447cd119e97e08f1e9b7eb52d169679696143fedb2b1ff7d",
+      "n": 32,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 21455.6,
+        "elapsed_ms": 21431.68,
+        "exit": 1,
+        "log": "09cc6f1703a474b79206797c2f9afd17097757cf292402741c4b024f4a21c755",
+        "rss_bytes": 240123904,
+        "seconds": 21.422234746,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 251851
+    },
+    "032-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 2886.14,
+        "elapsed_ms": 2888.86,
+        "exit": 0,
+        "log": "0a1381debb94763a748e5131c97b8d53bc681555cfec94deab87f5a10348c580",
+        "rss_bytes": 45088768,
+        "seconds": 2.880021701,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 53.9,
+        "elapsed_ms": 57.81,
+        "exit": 0,
+        "rss_bytes": 29110272,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 37752.6,
+        "elapsed_ms": 37758.98,
+        "exit": 0,
+        "log": "1c4580769336977b2c08df9bd661e58aa1ab7b15a440e4b0034fb68ece28606a",
+        "rss_bytes": 321388544,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 48,
+        "cpu_ms": 380.46,
+        "elapsed_ms": 389.42,
+        "exit": 0,
+        "log": "9f30a67d48cbad8a7d82000b7bb304fe2735c5217b6ce27e06bd23e4dbcb86ab",
+        "rss_bytes": 51380224,
+        "seconds": 0.382769688,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "99af1d95fac82e6c8b9b61f6d8781029d1f71dddd831a362a0daf02deaf9959d",
+      "mapping": "68dde31707b55f72ec01ab14f454531977d7bbc50b004434968bebb61ef0312e",
+      "model": "29d67533bb6291c79f6c149fa490ccffc0cb025c5e57879238e836b258e680e1",
+      "n": 32,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 348.77,
+        "elapsed_ms": 360.0,
+        "exit": 0,
+        "log": "34b4306aac5fbc3d2d52b7a40af5bb08b4d25d591d45eab81113e572fc8b50b0",
+        "rss_bytes": 51380224,
+        "seconds": 0.352760555,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 250056
+    },
+    "048-artifact-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 11869.09,
+        "elapsed_ms": 11851.18,
+        "exit": 0,
+        "log": "61cb01bc8e6cccdad20f3d943cc77996f6b215e979de43ce7305dacd9607f32e",
+        "rss_bytes": 79167488,
+        "seconds": 11.842730098,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 55
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 79.26,
+        "elapsed_ms": 82.08,
+        "exit": 0,
+        "rss_bytes": 29634560,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 199595.64,
+        "elapsed_ms": 199604.92,
+        "exit": 0,
+        "log": "f840412abc2113cedb15453c1642fa8024210a1f2cafda4db89b0df7b66c9de2",
+        "rss_bytes": 789577728,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 64,
+        "cpu_ms": 211961.84,
+        "elapsed_ms": 211517.89,
+        "exit": 0,
+        "log": "fdac7ea9d9ef3b03c0885225a97a2b8c71ddb7484999fddcc7b60ce52e4c3412",
+        "rss_bytes": 802684928,
+        "seconds": 211.507283994,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 55
+      },
+      "expected": "reachable",
+      "input": "645b7ded7aaf77dc9cdc0cc41ffa21097f12331a5307d55b66d7389a6ff2557b",
+      "mapping": "7cf41c378d13468586bf6f89fb618006454d127020a67a9c79cede289c8f392c",
+      "model": "9953b608e6092b2cb6954e42c9cd6557dd8e3b29d43c1f379a73026a3eeefbef",
+      "n": 48,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 22629.52,
+        "elapsed_ms": 22596.52,
+        "exit": 1,
+        "log": "71ba9937d880cb77712a72c4d11bf3ff30080154bc81cdd2d0257ca4e91e15ab",
+        "rss_bytes": 297271296,
+        "seconds": 22.586786311,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 272474
+    },
+    "048-artifact-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 3046.49,
+        "elapsed_ms": 3040.0,
+        "exit": 0,
+        "log": "37eb2d479b9e1677497175297956d1c021a0988be5673f8c36e5624376ace8e4",
+        "rss_bytes": 55050240,
+        "seconds": 3.032825798,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": false,
+      "compile": {
+        "cpu_ms": 55.47,
+        "elapsed_ms": 57.9,
+        "exit": 0,
+        "rss_bytes": 30130176,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 158809.93,
+        "elapsed_ms": 158813.63,
+        "exit": 0,
+        "log": "2d596706d0676c253448e8a837dfb1d532b349b23546a3c21167008f3f46d121",
+        "rss_bytes": 750256128,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 64,
+        "cpu_ms": 535.57,
+        "elapsed_ms": 543.31,
+        "exit": 0,
+        "log": "7564e6c1fbf13dd8d5ea3781f008a211d0705fb69f58e010a9e8715b864e4074",
+        "rss_bytes": 61865984,
+        "seconds": 0.536297995,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "4b0dd7d3d9dc0de8266f83347bde6467e7da4bee9a405526ae8fc1a31f7fc267",
+      "mapping": "e8ed81fd46e92c2633f7f89ea427ae2788d9cc4ac9251b179cb9ee802d60f187",
+      "model": "ce6c744ecc4a6fa6a67f42d1cc3b99ded87dd63d53b66d3fc269cfd8318fa7a3",
+      "n": 48,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 553.34,
+        "elapsed_ms": 562.97,
+        "exit": 0,
+        "log": "4593c5abeb34e07763541370716c04ef8550fe69fa4b17474c5e9ed78acb39de",
+        "rss_bytes": 61865984,
+        "seconds": 0.554098926,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 270679
+    },
+    "048-cache-keep": {
+      "bdd": {
+        "answer": "reachable",
+        "bound": null,
+        "cpu_ms": 12796.21,
+        "elapsed_ms": 12778.37,
+        "exit": 0,
+        "log": "40ff7c1681dfb1cb9821c1c4ebf25eaccec3f209391000a1a00b976e51c4a423",
+        "rss_bytes": 77594624,
+        "seconds": 12.768551205,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 55
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 76.12,
+        "elapsed_ms": 78.24,
+        "exit": 0,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 201743.88,
+        "elapsed_ms": 201751.72,
+        "exit": 0,
+        "log": "24de68e0a1fa332e8ccb3e3ff4f4eef1a25995c27d45bc2e6ce26cd43781cb76",
+        "rss_bytes": 813170688,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "reachable",
+        "bound": 64,
+        "cpu_ms": 211953.94,
+        "elapsed_ms": 211530.44,
+        "exit": 0,
+        "log": "ebf0f451312b4a907f1dea8cdd6545cb3d59ddc0ac1a82030cc60214daf63c48",
+        "rss_bytes": 829947904,
+        "seconds": 211.522437991,
+        "status": "completed-safety-only",
+        "timeout": false,
+        "transitions": 55
+      },
+      "expected": "reachable",
+      "input": "e939b95410240605bed04e437e250ce926f08196b887e403fa25366f222dedf0",
+      "mapping": "60f9e07521002ae1f4d7b185ba7056db7871fed8aa1b321535a1f59696f4a851",
+      "model": "4bca7b4f343b4e57495a7f505021a8d5a8cc97fa2ca48722dbf9cbd1298a631b",
+      "n": 48,
+      "replace": false,
+      "sat": {
+        "answer": "unknown",
+        "bound": 32,
+        "cpu_ms": 29879.74,
+        "elapsed_ms": 29820.28,
+        "exit": 1,
+        "log": "95a2e3334405c31088f59a3c772e30f87a800cb0e005d304d079ebc629fbb38c",
+        "rss_bytes": 317194240,
+        "seconds": 29.807793611,
+        "status": "inconclusive",
+        "timeout": false
+      },
+      "size": 327755
+    },
+    "048-cache-replace": {
+      "bdd": {
+        "answer": "unreachable",
+        "bound": null,
+        "cpu_ms": 3371.18,
+        "elapsed_ms": 3365.14,
+        "exit": 0,
+        "log": "977c32e7d36a9d2c87554900eadb0eb788e3b7c646f111bd78c0d297eba2ea7e",
+        "rss_bytes": 57671680,
+        "seconds": 3.3559276860000002,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "cache": true,
+      "compile": {
+        "cpu_ms": 82.83,
+        "elapsed_ms": 86.58,
+        "exit": 0,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "control": {
+        "answer": "reach",
+        "cpu_ms": 144299.21,
+        "elapsed_ms": 144303.21,
+        "exit": 0,
+        "log": "29789b410acf3a48d3e6850f333863483184b170db64193a253af3298f468d5b",
+        "rss_bytes": 765460480,
+        "timeout": false
+      },
+      "deep": {
+        "answer": "unreachable",
+        "bound": 64,
+        "cpu_ms": 542.83,
+        "elapsed_ms": 548.25,
+        "exit": 0,
+        "log": "c971712feb71a28a565799362ccc5df361c6d5e71653d8085bed7fa5763172be",
+        "rss_bytes": 65011712,
+        "seconds": 0.536759926,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "8b91e05b3179c0ed0e943babf2b5fccd45299dad06c3bb46c91653b1f86519c2",
+      "mapping": "784853b3e645c70746875b02031ca3fba56dddffa3e187a7a174909e4ab0d24b",
+      "model": "94f73c5845c764af204f91cbc88876afbd1897cb18142d5053f137c015eb4caa",
+      "n": 48,
+      "replace": true,
+      "sat": {
+        "answer": "unreachable",
+        "bound": 32,
+        "cpu_ms": 514.58,
+        "elapsed_ms": 519.94,
+        "exit": 0,
+        "log": "6e325f07e0f673561c5f913cd8fcc7d04e6198ed4b57a46f8e3682eec772a7ab",
+        "rss_bytes": 65011712,
+        "seconds": 0.513774963,
+        "status": "completed-safety-only",
+        "timeout": false
+      },
+      "size": 325960
+    },
+    "064-artifact-keep": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 12.14,
+        "elapsed_ms": 12.86,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "05309c8521033acbd8ba398a9c15db7b9eeb1b288ac7881dc32214fb727af273",
+      "n": 64,
+      "replace": false
+    },
+    "064-artifact-replace": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 11.13,
+        "elapsed_ms": 12.78,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "d61c60802a4dd13d4fd72d4b67b173c795e5f9a5dca134a1ea8411c53bb5641f",
+      "n": 64,
+      "replace": true
+    },
+    "064-cache-keep": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 11.24,
+        "elapsed_ms": 12.73,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "b58dd88d5d25b5e4628d1655e8041a9f043734a977182cc904b0d6aed86dcb8e",
+      "n": 64,
+      "replace": false
+    },
+    "064-cache-replace": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 11.18,
+        "elapsed_ms": 12.69,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "bbe7a53856e3ff8d5b867c27e25732688d0cb38f473d962cc1e5f8cb6e944141",
+      "n": 64,
+      "replace": true
+    },
+    "096-artifact-keep": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 14.51,
+        "elapsed_ms": 16.88,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "448833ea65d8fec70641be32c2e2132cbe778ab922790211f693d833e0918cd6",
+      "n": 96,
+      "replace": false
+    },
+    "096-artifact-replace": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 14.59,
+        "elapsed_ms": 16.79,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "2e5fd930238192111d50070d4f96a520db0a03226367f38c307223f286922619",
+      "n": 96,
+      "replace": true
+    },
+    "096-cache-keep": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 14.53,
+        "elapsed_ms": 16.8,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "4f8a33b14ccc5b661308d51ced45a3d1bd95da27c170b3c5c2d05f6cdf677974",
+      "n": 96,
+      "replace": false
+    },
+    "096-cache-replace": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 14.15,
+        "elapsed_ms": 16.84,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "772f4322e9121ed8cee564de248d8b8c504d6a2f6cfbd9f40acecf04066db008",
+      "n": 96,
+      "replace": true
+    },
+    "128-artifact-keep": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 17.21,
+        "elapsed_ms": 20.86,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "528fe4ab617cbbcdb20779e3acc496c343aa1ae4669fc30dfac06e5c96ed2e23",
+      "n": 128,
+      "replace": false
+    },
+    "128-artifact-replace": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 17.67,
+        "elapsed_ms": 20.9,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "05666cc82bff7543bfa38d10523016df92e598b3a6f2a9d8e1c14a0a931001bc",
+      "n": 128,
+      "replace": true
+    },
+    "128-cache-keep": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 17.37,
+        "elapsed_ms": 20.99,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "4ad19f4e153934bc286b105db8b8f9e23abeb970c09208d8527d4b91d0a8ae1e",
+      "n": 128,
+      "replace": false
+    },
+    "128-cache-replace": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 17.87,
+        "elapsed_ms": 20.88,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "dbc1b5f916482b57ceca41820447ed6aae6dd284d4ff73eea8734c765d8b25df",
+      "n": 128,
+      "replace": true
+    },
+    "192-artifact-keep": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 24.35,
+        "elapsed_ms": 25.11,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "6ecfbdda3238cd1d0580d661d9fac74ff8dbd632e74f643ce39a2b58d994f49b",
+      "n": 192,
+      "replace": false
+    },
+    "192-artifact-replace": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 22.18,
+        "elapsed_ms": 25.03,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "85d07dd845131dc71a54aa272bc74f2008f6822b791dbd267d135af470178714",
+      "n": 192,
+      "replace": true
+    },
+    "192-cache-keep": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 22.04,
+        "elapsed_ms": 24.96,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "3402f733705834b76169b4b36091bffba2f056b2fb0864541782b2c19ac758c5",
+      "n": 192,
+      "replace": false
+    },
+    "192-cache-replace": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 22.61,
+        "elapsed_ms": 25.05,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "d8c11b3ecbae7411d11587ebd5cf8c9ccba8fc9d365ff542225726f9f2fcced7",
+      "n": 192,
+      "replace": true
+    },
+    "256-artifact-keep": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 29.56,
+        "elapsed_ms": 33.09,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "0de71ff963996eee27c2acac47d8a2dadb313351946f162504d07b9996954fd0",
+      "n": 256,
+      "replace": false
+    },
+    "256-artifact-replace": {
+      "cache": false,
+      "compile": {
+        "cpu_ms": 27.19,
+        "elapsed_ms": 29.08,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "e0c6277dca23e46bd3507f65e09230d8979a9194da6f75f1141eee82e9169e28",
+      "n": 256,
+      "replace": true
+    },
+    "256-cache-keep": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 26.86,
+        "elapsed_ms": 29.14,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "reachable",
+      "input": "3f664a235c265e19889dfed585832bcf63f90bd15a791477cad3251da77a0ab1",
+      "n": 256,
+      "replace": false
+    },
+    "256-cache-replace": {
+      "cache": true,
+      "compile": {
+        "cpu_ms": 26.52,
+        "elapsed_ms": 29.01,
+        "exit": 1,
+        "rss_bytes": 31178752,
+        "timeout": false
+      },
+      "expected": "unreachable",
+      "input": "e7d5e52348e903362588245158ca8de5198a419b1374b8d1d2f4c688e8917e1f",
+      "n": 256,
+      "replace": true
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

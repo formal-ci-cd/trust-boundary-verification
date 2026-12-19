@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const DEFAULT_JOB_LIMIT: usize = 32;
+pub const DEFAULT_STEP_LIMIT: usize = 64;
 
 /// 未対応を到達性とは分けて記録し，モデル内の不達を安全保証として表示しない．
 #[derive(Debug, Clone, Serialize)]
@@ -420,12 +421,18 @@ pub enum OpaqueFlow {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    /// 展開後のjobごとの変換上限．シナリオの意味には含めず，呼出し側だけが変更する．
+    #[serde(skip)]
+    pub step_limit: Option<std::num::NonZeroUsize>,
     /// 型が分からない単一Artifactパスについて，通常ファイルと置く場合を別の初期条件にする．
     #[serde(default, skip_serializing_if = "is_false")]
     pub branch_upload_kind: bool,
     /// 単独Cacheの型は明示指定した場合だけ観測に反映し，領域の存在とは分ける．
     #[serde(default, skip_serializing_if = "is_false")]
     pub branch_cache_kind: bool,
+    /// Cacheで取得側から逆引きする未知名を，選択可能な保存物に限定して比較する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub match_cache_demands: bool,
     /// uploadの実行時に保存候補集合の非空性を仮定．Cacheには適用しない．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_upload_present: bool,

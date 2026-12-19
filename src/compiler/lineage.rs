@@ -219,7 +219,13 @@ impl Compiler {
                 };
                 let seed = self.cache_kind_observation(&m.object, seed);
                 self.ts.defines.insert(tag.clone(), seed);
-            } else if let Some(file) = m.source_file.as_ref().or(m.ws_file.as_ref()) {
+            } else if let Some(file) = m.source_file.as_ref().or(m.ws_file.as_ref()).or_else(|| {
+                // 空相対名の集約は通常の保存状態を変更しない．単一ファイルの
+                // 仮定の下でだけ，保存時の同じパスに残る由来を次のタグへ渡す．
+                self.cache_kind_conditions.get(&m.object)?;
+                let owner = self.objects.iter().find(|o| o.id == m.object)?;
+                self.files.get(&(owner.job?, owner.path.clone()))
+            }) {
                 let Some(channel) = states.get(&format!("{file}_shared")) else {
                     return Err("trace-lineage: 保存元の状態がありません".into());
                 };

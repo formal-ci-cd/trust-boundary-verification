@@ -452,6 +452,10 @@ impl Compiler {
     pub(super) fn explicit_cache_file(&self, job: usize, obj: &super::SharedObject) -> bool {
         let Some(at) = obj.step else { return false };
         if !obj.cache
+            || obj
+                .cache_version_paths
+                .iter()
+                .any(|s| super::cache_kind::directory_spelling(s))
             || obj.patterns.as_slice() != std::slice::from_ref(&obj.path)
             || self.files.keys().any(|(j, path)| {
                 *j == job && path != &obj.path && artifact_path::is_within(path, &obj.path)

@@ -4860,3 +4860,6 @@ mod upload_kind;
 
 #[path = "regression/path_more.rs"]
 mod path_more;
+
+#[path = "regression/step_limit.rs"]
+mod step_limit;

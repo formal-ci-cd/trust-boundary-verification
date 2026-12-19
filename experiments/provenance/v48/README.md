@@ -55,3 +55,5 @@ python3 "$V/v48/retry.py" "$B" "$D/cases" "$D/first" "$D/retry"
 python3 "$V/v48/order.py" "$B" "$D/cases" "$D/retry" "$D/order"
 python3 "$V/v48/all_order.py" "$B" "$D/cases" "$D/first" "$D/retry" "$D/order" "$D/all"
 ~~~
+
+さらに，動的変数順変更で得た各条件の式と真偽の組を，重複を残して整列した．128条件・5,120回答のSHA256は両機で `1bf75daa0ce48cdc03af7deff50944112d067845dbde5661871c799227694aa9` に一致した．上の再現後に `python3 "$V/v48/answers.py" "$D/all"` で照合できる．反例の経路や所要時間の一致は要求していない．

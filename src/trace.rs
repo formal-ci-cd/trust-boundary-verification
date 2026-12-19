@@ -139,6 +139,22 @@ fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec
                         witness.observed_conditions.insert(key, decoded);
                     }
                 }
+                // 型はFROZENVAR．領域の存在フラグとは別に，この反例の仮定を残す．
+                for (field, category) in [
+                    ("cache_kind_conditions", "cache"),
+                    ("upload_kind_conditions", "artifact"),
+                ] {
+                    if let Some(choices) = manifest[field].as_object() {
+                        for (id, condition) in choices {
+                            if condition.as_str() == Some(symbol) {
+                                witness.observed_model_assumptions.insert(
+                                    format!("{id}.{category}_regular_file"),
+                                    value.to_ascii_lowercase(),
+                                );
+                            }
+                        }
+                    }
+                }
                 if let Some(members) = manifest["members"].as_array() {
                     for m in members.iter().filter(|m| m["source_file"].is_null()) {
                         if m["presence"].as_str() == Some(symbol) {
@@ -155,15 +171,15 @@ fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec
                 }
                 if value == "TRUE" {
                     if let Some(sites) = manifest["use_sites"].as_array() {
-                        state.use_sites.extend(
-                            sites
-                                .iter()
-                                .filter(|site| {
-                                    site["symbol"].as_str() == Some(symbol)
-                                        || site["privileged_symbol"].as_str() == Some(symbol)
-                                })
-                                .cloned(),
-                        );
+                        // 同じ読取りの通常・権限付きのフラグが同時に立つ場合も一度だけ返す．
+                        for site in sites {
+                            if (site["symbol"].as_str() == Some(symbol)
+                                || site["privileged_symbol"].as_str() == Some(symbol))
+                                && !state.use_sites.contains(site)
+                            {
+                                state.use_sites.push(site.clone());
+                            }
+                        }
                     }
                 }
                 // PCがs2なら元YAMLの3番目のstepへ戻す．終端状態にはstepを割り当てない．
@@ -204,5 +220,32 @@ mod tests {
         assert!(!w[0].states[2].changes.contains_key("saved"));
         assert_eq!(w[0].states[1].inputs["operation_success"], "TRUE");
         assert!(!w[1].states[0].values.contains_key("saved"));
+    }
+    #[test]
+    fn assumptions_and_distinct_sites_are_per_witness_and_per_state() {
+        let manifest = serde_json::json!({
+            "cache_kind_conditions":{"object_0":"k","object_1":"k"},
+            "upload_kind_conditions":{"object_2":"a"},
+            "use_sites":[
+                {"symbol":"read0","privileged_symbol":"priv0"},
+                {"symbol":"read1","privileged_symbol":"priv1"}
+            ]
+        });
+        let data = "-- specification AG !x is false\n-> State: 1.1 <-\n k = TRUE\n a = FALSE\n read0 = TRUE\n priv0 = TRUE\n priv1 = TRUE\n read1 = TRUE\n-> State: 1.2 <-\n read0 = FALSE\n-> State: 1.3 <-\n read0 = TRUE\n-- specification AG !y is false\n-> State: 2.1 <-\n k = FALSE\n";
+        let w = decode(data, Some(&manifest));
+        assert_eq!(w[0].states[0].use_sites.len(), 2);
+        assert_eq!(w[0].states[0].use_sites[1]["symbol"], "read1");
+        assert!(w[0].states[1].use_sites.is_empty());
+        assert_eq!(w[0].states[2].use_sites.len(), 1);
+        for key in ["object_0", "object_1"] {
+            let name = format!("{key}.cache_regular_file");
+            assert_eq!(w[0].observed_model_assumptions[&name], "true");
+            assert_eq!(w[1].observed_model_assumptions[&name], "false");
+        }
+        assert_eq!(
+            w[0].observed_model_assumptions["object_2.artifact_regular_file"],
+            "false"
+        );
+        assert_eq!(w[1].observed_model_assumptions.len(), 2);
     }
 }

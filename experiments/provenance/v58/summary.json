@@ -1,0 +1,39 @@
+{
+  "after_duplicate": 0,
+  "after_missing": 0,
+  "all_diagnostics": {
+    "assumed-upload-input": 1280,
+    "cache-kind-conditional": 1024,
+    "cache-version": 3072,
+    "content-abstraction": 3072,
+    "opaque-reads-disabled": 1280,
+    "shell-contract": 3072
+  },
+  "assumptions": 12,
+  "before_duplicate": 52,
+  "before_missing": 12,
+  "binary": "3039f2a3e2fe2de27084a86f923c994d079d0acb7105ea983ff3571062cde5bf",
+  "count": 52,
+  "positive_diagnostics": {
+    "assumed-upload-input": 16,
+    "cache-kind-conditional": 12,
+    "cache-version": 36,
+    "content-abstraction": 32,
+    "opaque-reads-disabled": 4,
+    "shell-contract": 32
+  },
+  "routes": {
+    "artifact/direct": 8,
+    "artifact/opaque": 8,
+    "cache/direct": 20,
+    "cache/opaque": 16
+  },
+  "shape": {
+    "8": 28,
+    "9": 24
+  },
+  "terminal": {
+    "done": 26,
+    "failed": 26
+  }
+}

@@ -1,0 +1,508 @@
+{
+  "binary": "ac8726a670eacadda19a642cc8f70bec9d31f649a379f473da5d356b1aeba682",
+  "by_term": {
+    "assumed/off/backward": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_done": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "l2_failed": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 512
+      },
+      "origin_use": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "reach": 128,
+        "unreachable": 384
+      }
+    },
+    "assumed/off/sat": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_done": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "l2_failed": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 512
+      },
+      "origin_use": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "reach": 128,
+        "unreachable": 384
+      }
+    },
+    "assumed/on/backward": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "l2_done": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_failed": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 512
+      },
+      "origin_use": {
+        "reach": 16,
+        "unreachable": 496
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "reach": 128,
+        "unreachable": 384
+      }
+    },
+    "assumed/on/sat": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "l2_done": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_failed": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 512
+      },
+      "origin_use": {
+        "reach": 16,
+        "unreachable": 496
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "reach": 128,
+        "unreachable": 384
+      }
+    },
+    "written/off/backward": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_done": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "l2_failed": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "origin_use": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "unreachable": 512
+      }
+    },
+    "written/off/sat": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_done": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "l2_failed": {
+        "reach": 2,
+        "unreachable": 510
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "origin_use": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "unreachable": 512
+      }
+    },
+    "written/on/backward": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "l2_done": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_failed": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "origin_use": {
+        "reach": 16,
+        "unreachable": 496
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "unreachable": 512
+      }
+    },
+    "written/on/sat": {
+      "attempted": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "early": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "initial": {
+        "reach": 512
+      },
+      "l2": {
+        "reach": 8,
+        "unreachable": 504
+      },
+      "l2_done": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "l2_failed": {
+        "reach": 4,
+        "unreachable": 508
+      },
+      "leak": {
+        "unreachable": 512
+      },
+      "miss_after_success": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "origin_use": {
+        "reach": 16,
+        "unreachable": 496
+      },
+      "prepared": {
+        "reach": 512
+      },
+      "privileged_receipt": {
+        "reach": 32,
+        "unreachable": 480
+      },
+      "receipt": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "saved": {
+        "reach": 256,
+        "unreachable": 256
+      },
+      "untrusted": {
+        "reach": 64,
+        "unreachable": 448
+      },
+      "whole": {
+        "reach": 128,
+        "unreachable": 384
+      },
+      "whole_untyped": {
+        "unreachable": 512
+      }
+    }
+  },
+  "expectations": "59ca21db372812b79f400f9b53930e9fee0a33e4abd98078d89b812122c297d9",
+  "mismatch": [],
+  "outcomes": {
+    "inspected": 2048
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "trials": 2048
+}

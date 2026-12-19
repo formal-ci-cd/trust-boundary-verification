@@ -1,0 +1,36 @@
+{
+  "answer_digest": "633a0b1760863913c12e415f9d227a8f293fca2acbe482a3b7954b17bd648dab",
+  "binary": "ac8726a670eacadda19a642cc8f70bec9d31f649a379f473da5d356b1aeba682",
+  "distinct": 4352,
+  "distribution": {
+    "completed-with-unknown-coverage": 4352
+  },
+  "groups": {
+    "grid49": {
+      "answered": 92416,
+      "counts": {
+        "reach": 32,
+        "unreachable": 2528
+      },
+      "distinct": 2560,
+      "planned": 92416
+    },
+    "grid56": {
+      "answered": 62976,
+      "counts": {
+        "reach": 20,
+        "unreachable": 1772
+      },
+      "distinct": 1792,
+      "planned": 62976
+    }
+  },
+  "inconsistent": [],
+  "initial_confirmed": 4352,
+  "inputs": 6144,
+  "max_seconds": 6.794461056,
+  "median_seconds": 0.827778854,
+  "membership": "42ec9c92c42e8920c6e55ec07596f621e4bc45c7654834d46c19bb07657bed48",
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "total_confirmed": 4352
+}

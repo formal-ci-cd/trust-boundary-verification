@@ -5,6 +5,7 @@
 mod composite;
 mod matrix;
 mod observations;
+mod path_inputs;
 mod reusable;
 use crate::{artifact_name, artifact_path, expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
@@ -445,70 +446,6 @@ fn rooted_env_path(
     changed.then_some(result)
 }
 
-/// 直前の単一の GITHUB_ENV / GITHUB_OUTPUT 代入を，保存・復元の path に限って畳み込む．
-/// 後者の実行に前者の成功が必要な場合に限定する．条件と実際の更新はSMVに残す．
-fn adjacent_path<'a>(raw: &Value, prior: &'a [Step]) -> Option<&'a str> {
-    if !raw["if"].is_null() {
-        return None;
-    }
-    let previous = prior.last()?;
-    if !previous.condition.is_empty() || previous.continue_on_error {
-        return None;
-    }
-    let [Operation::Program { program }] = previous.operations.as_slice() else {
-        return None;
-    };
-    let expr = raw["with"]["path"].as_str()?;
-    let value = match program.instructions.as_slice() {
-        [
-            structured::Instruction::Environment {
-                key: assigned,
-                value,
-            },
-        ] => {
-            let key = official_trim(expr)
-                .strip_prefix("${{")?
-                .strip_suffix("}}")?
-                .trim()
-                .strip_prefix("env.")?;
-            if assigned != key
-                || raw["env"].get(key).is_some()
-                || key.starts_with("GITHUB_")
-                || key.starts_with("RUNNER_")
-                || matches!(key, "NODE_OPTIONS" | "CI")
-            {
-                return None;
-            }
-            value
-        }
-        [structured::Instruction::Output { key, value }] => {
-            let (id, output) = closed_step_reference(expr)?;
-            if !previous.explicit_id
-                || !previous.id.eq_ignore_ascii_case(id)
-                || key != output
-                || prior
-                    .iter()
-                    .filter(|s| s.explicit_id && s.id.eq_ignore_ascii_case(id))
-                    .count()
-                    != 1
-            {
-                return None;
-            }
-            value
-        }
-        _ => return None,
-    };
-    let (structured::Value::Literal(path) | structured::Value::Template(path)) = value;
-    path.split('/')
-        .all(|part| {
-            !matches!(part, "" | "." | "..")
-                && part
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-        })
-        .then_some(path)
-}
-
 // 実行Shellの契約・selector展開・step解決・閉じた IDs 参照の対照・展開前原文の式検査を
 // 呼出し箇所で明示するため、引数は束ねない（`#[allow]` の根拠はこの方針）。
 #[allow(clippy::too_many_arguments)]
@@ -800,11 +737,39 @@ fn operation(
     // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path と artifact_path が弾き診断を出す。
     // upload は with.path を pattern 列として扱い，複数 path・glob・除外を通す．
     // 対応できない指定は空列として root 決定を失敗させ，診断だけを残す（推測で補わない）．
+    // Windowsの相対パスでは区切りだけを統一する．ドライブ指定とUNCは
+    // workspaceに付け替えない．Cacheのversionに使う元の入力列は保持する．
+    let windows = selector_bindings
+        .get("runner.os")
+        .is_some_and(|v| v.text == "Windows");
+    let windows_path = |entry: &str| -> Option<String> {
+        let raw = artifact_path::body(entry);
+        if raw.starts_with(['\\', '/']) || raw.contains(':') {
+            return None;
+        }
+        Some(entry.replace('\\', "/"))
+    };
+    let resolve_entry = |entry: &String| {
+        if windows && entry.contains('\\') {
+            resolve_glob_entry(&windows_path(entry)?)
+        } else {
+            resolve_glob_entry(entry)
+        }
+    };
+    if windows
+        && (matches!(
+            name,
+            "actions/upload-artifact" | "actions/download-artifact"
+        ) || name.starts_with("actions/cache"))
+        && text(&with["path"]).contains('\\')
+    {
+        input.diagnostic("windows-action-path",source,"Windows runnerの相対パス区切りを統一．ドライブとUNCは対象外．大文字小文字の同一性は仮定しない");
+    }
     let upload_entries = artifact_path::entries(&with["path"]);
     let upload_paths: Vec<String> = if name == "actions/upload-artifact" {
         upload_entries
             .iter()
-            .map(|entry| resolve_glob_entry(entry))
+            .map(resolve_entry)
             .collect::<Option<Vec<String>>>()
             .unwrap_or_default()
     } else {
@@ -813,6 +778,17 @@ fn operation(
     let mut raw_path = text(&with["path"]);
     // download-artifactの単一配置先．uploadとCacheは行ごとに処理する．
     if name == "actions/download-artifact" {
+        if windows && raw_path.contains('\\') {
+            let Some(resolved) = windows_path(official_trim(&raw_path)) else {
+                input.diagnostic(
+                    "workspace-path",
+                    source,
+                    "Windowsのドライブ・絶対ルートをworkspaceへ展開できない",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            };
+            raw_path = resolved;
+        }
         if let Some(rest) = official_trim(&raw_path).strip_prefix("~/") {
             raw_path = format!("/runner-home/{rest}");
         }
@@ -835,7 +811,7 @@ fn operation(
     let cache_paths: Vec<String> = if name.starts_with("actions/cache") {
         cache_entries
             .iter()
-            .map(|entry| resolve_glob_entry(entry))
+            .map(resolve_entry)
             .collect::<Option<Vec<String>>>()
             .unwrap_or_default()
     } else {
@@ -1638,6 +1614,7 @@ pub fn parse_workflows_with_call_policy(
     control_only: bool,
 ) -> Result<ModelInput, String> {
     let catalog = composite::load(actions)?;
+    let mut pending_paths = Vec::new();
     if paths.is_empty() {
         return Err("少なくとも1つのworkflow YAMLが必要です".into());
     }
@@ -1955,6 +1932,8 @@ pub fn parse_workflows_with_call_policy(
                     .map(|(k, v)| (format!("env.{k}"), v.clone()))
                     .collect();
                 let mut step = expansion::value(raw_step, &bindings);
+                let mut path_inputs = Vec::new();
+                let mut defer_path = false;
                 // 後段で別の式が再評価されないようにwith.pathだけを対象にする．
                 if let Some((name, _)) = step["uses"].as_str().and_then(|s| s.split_once('@'))
                     && matches!(
@@ -1979,9 +1958,16 @@ pub fn parse_workflows_with_call_policy(
                         step["with"]["path"] = Value::String(path);
                     } else if !later
                         && step["with"]["path"] == raw_step["with"]["path"]
-                        && let Some(path) = adjacent_path(raw_step, &steps)
+                        && let Some((path, inputs)) = path_inputs::resolve(raw_step, &steps, None)
                     {
-                        step["with"]["path"] = Value::String(path.into());
+                        step["with"]["path"] = Value::String(path);
+                        path_inputs = inputs;
+                    } else if !later
+                        && current.contains("needs.")
+                        && offender.is_none()
+                        && step["with"]["path"] == raw_step["with"]["path"]
+                    {
+                        defer_path = true;
                     }
                 }
                 // ifのenv/outputは実行時の状態を参照するため，静的envで先に置換しない．
@@ -2053,6 +2039,7 @@ pub fn parse_workflows_with_call_policy(
                     workflow_sha256.clone()
                 };
                 let fail_fast = run_fail_fast(raw_step, Some(&job), workflow_defaults, os);
+                let diag_start = input.diagnostics.len();
                 let mut operations = operation(
                     &step,
                     &step_hash,
@@ -2096,7 +2083,44 @@ pub fn parse_workflows_with_call_policy(
                     Value::Bool(b) => *b,
                     _ => return Err(format!("{ss}: continue-on-errorはBooleanのみ対応")),
                 };
+                if !operations.iter().any(path_inputs::transfer) {
+                    path_inputs.clear();
+                    if defer_path
+                        && input.diagnostics.len() == diag_start + 1
+                        && input.diagnostics[diag_start].code == "workspace-path"
+                    {
+                        pending_paths.push(path_inputs::Pending {
+                            job: input.jobs.len(),
+                            step: si,
+                            raw: step.clone(),
+                            selectors: selector_bindings.clone(),
+                            matrix: has_matrix.then(|| matrix.clone()),
+                            diagnostic: diag_start,
+                        });
+                    }
+                }
+                let mut shell_roots = BTreeMap::new();
+                if operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::Program { .. }))
+                    && let Some(script) = step["run"].as_str()
+                {
+                    for (key, root) in [
+                        ("RUNNER_TEMP", "/tmp/runner"),
+                        ("GITHUB_WORKSPACE", "/workspace"),
+                    ] {
+                        if !step_env.contains_key(key)
+                            && !mutable_env.contains(key)
+                            && (script.contains(&format!("${key}"))
+                                || script.contains(&format!("${{{key}}}")))
+                        {
+                            shell_roots.insert(key.to_owned(), root.to_owned());
+                        }
+                    }
+                }
                 steps.push(Step {
+                    shell_roots,
+                    path_inputs,
                     checkout_ref: step["uses"]
                         .as_str()
                         .filter(|r| r.starts_with("actions/checkout@"))
@@ -2121,6 +2145,8 @@ pub fn parse_workflows_with_call_policy(
             }
             if context.unresolved_call.is_some() {
                 steps.push(Step {
+                    shell_roots: BTreeMap::new(),
+                    path_inputs: Vec::new(),
                     checkout_ref: None,
                     external_artifact_selector: None,
                     pr_merge_checkout: false,
@@ -2201,6 +2227,9 @@ pub fn parse_workflows_with_call_policy(
             expanded.extend(matches);
         }
         job.needs = expanded;
+    }
+    for pending in pending_paths.into_iter().rev() {
+        pending.finish(&mut input);
     }
     // 完了済みjobを再訪しない．matrixで多数のneedsを共有するDAGでも同じ部分を繰返し走査しない．
     fn visit(input: &ModelInput, i: usize, colors: &mut [u8]) -> Result<(), String> {

@@ -63,6 +63,28 @@ fn run_path(raw: &str, directory: Option<&str>) -> String {
     }
 }
 
+// server_url は同じサーバー内で不変．式で直接比較するURLを，
+// step出力と同じ有限値域に入れる．その他はOTHERに残す．
+fn server_literals(expr: &crate::expression::Expr, domain: &mut BTreeSet<String>) {
+    use crate::expression::Expr;
+    match expr {
+        Expr::Text(value) if value.starts_with("https://") || value.starts_with("http://") => {
+            domain.insert(value.clone());
+        }
+        Expr::Equal(x, y, _) | Expr::Or(x, y) | Expr::And(x, y) => {
+            server_literals(x, domain);
+            server_literals(y, domain);
+        }
+        Expr::Not(inner) => server_literals(inner, domain),
+        _ => {}
+    }
+}
+
+fn shell_bindings(step: &crate::ir::Step) -> BTreeMap<String, String> {
+    let mut env = step.shell_roots.clone();
+    env.extend(step.env.clone());
+    env
+}
 // 宣言時点で確定するenvだけをpathへ埋め込み，未定義変数を空文字へ置換しない．
 fn expand_static(v: &Value, env: &BTreeMap<String, String>) -> Option<String> {
     if let Value::Literal(s) = v {
@@ -201,6 +223,13 @@ impl Compiler {
             .map(str::to_string),
         );
         for job in &self.input.jobs {
+            for guard in
+                std::iter::once(&job.condition).chain(job.steps.iter().map(|step| &step.condition))
+            {
+                if guard.contains("http") {
+                    server_literals(&crate::expression::parse(guard), &mut self.scalars);
+                }
+            }
             // needs経由の定数も後続のfileやoutputへ格納できるよう，先に有限domainへ加える．
             self.scalars.extend(
                 job.outputs
@@ -210,6 +239,7 @@ impl Compiler {
             self.scalars
                 .extend(job.env.values().filter(|v| !v.contains("${{")).cloned());
             for step in &job.steps {
+                self.scalars.extend(step.shell_roots.values().cloned());
                 self.scalars
                     .extend(step.env.values().filter(|v| !v.contains("${{")).cloned());
                 for op in &step.operations {
@@ -292,7 +322,7 @@ impl Compiler {
         program: &Program,
     ) -> Result<(), String> {
         let mut files = BTreeSet::new();
-        let mut static_env = self.input.jobs[j].steps[s].env.clone();
+        let mut static_env = shell_bindings(&self.input.jobs[j].steps[s]);
         static_env.retain(|key, _| {
             !self.dynamic_env.contains_key(&(j, key.clone()))
                 || self.input.jobs[j].steps[s].env_overrides.contains_key(key)
@@ -412,7 +442,7 @@ impl Compiler {
                         let mut paths = BTreeSet::new();
                         let _ = visit_paths(
                             &program.instructions,
-                            &mut step.env.clone(),
+                            &mut shell_bindings(step),
                             step.working_directory.as_deref(),
                             &mut paths,
                         );
@@ -697,6 +727,8 @@ impl Compiler {
                 value.clone()
             } else if let Some(value) = self.input.jobs[j].steps[s].env.get(key).cloned() {
                 self.env_value(j, &value)?
+            } else if let Some(root) = self.input.jobs[j].steps[s].shell_roots.get(key) {
+                atom(root)
             } else if matches!(key, "ImageVersion" | "ImageOS") {
                 // 実際のrunner imageはYAMLで確定しない．同じjobでの再読取りは
                 // 同一の値を用い，宣言済みのenv・局所変数を優先する．
@@ -719,6 +751,7 @@ impl Compiler {
                 symbol
             } else {
                 let reference = match key {
+                    "GITHUB_SERVER_URL" => "github.server_url",
                     "GITHUB_REF" => "github.ref",
                     "GITHUB_HEAD_REF" => "github.head_ref",
                     "GITHUB_BASE_REF" => "github.base_ref",
@@ -1562,7 +1595,7 @@ impl Compiler {
             s,
             &program.instructions,
             &mut f,
-            &mut self.input.jobs[j].steps[s].env.clone(),
+            &mut shell_bindings(&self.input.jobs[j].steps[s]),
             &mut ContentChecks::default(),
         )?;
         // prefixの出力は後のexit 1でも残る．最終成功guardだけで全効果を消さない．

@@ -2139,6 +2139,26 @@ impl Compiler {
             }
         }
         match value {
+            "github.server_url" => {
+                // 同じ入力の全jobで共有する外部定数．実際のサーバーへは接続しない．
+                let symbol = "github_server_url";
+                if !self.ts.variables.contains_key(symbol) {
+                    let values = self
+                        .scalars
+                        .iter()
+                        .filter(|v| {
+                            v.as_str() == programs::OTHER
+                                || v.starts_with("https://")
+                                || v.starts_with("http://")
+                        })
+                        .cloned()
+                        .collect();
+                    let source = self.input.jobs[j].id.clone();
+                    self.condition(value, symbol.into(), values, source.clone(), false);
+                    self.input.diagnostic("server-url-domain",&source,"server_url はモデル内のURL候補とその他を表す実行中不変の値．実サービスのURLとの一致は未確認");
+                }
+                Some(symbol.into())
+            }
             "github.event_name" => Some(format!("event_r{r}")),
             "github.event.pull_request.head.repo.fork" => Some(format!("fork_r{r}")),
             "github.event.action" => Some(format!(
@@ -5002,6 +5022,46 @@ impl Compiler {
                 };
                 // 成否入力に加え，upload元の存在やdownloadの認証等，操作固有の前提も要求する．
                 let mut success_condition = vec![outcome.clone()];
+                // パスの候補は解析時に求める．保存・取得の可否は，SMV上で先行する
+                // command fileの反映後の値と実行結果が一致したときだけ認める．
+                let mut effect_execute = execute.clone();
+                let mut path_enabled = enabled.clone();
+                if !step.path_inputs.is_empty() {
+                    let mut matches = Vec::new();
+                    for arg in &step.path_inputs {
+                        use crate::ir::PathSource;
+                        let selector = match &arg.source {
+                            PathSource::Needs { job, key } => {
+                                let owner = self
+                                    .input
+                                    .jobs
+                                    .iter()
+                                    .position(|n| n.run == r && &n.id == job)
+                                    .ok_or("path: needsの生産元がありません")?;
+                                matches.push(format!("pc_j{owner} = done"));
+                                self.reference(j, &format!("needs.{job}.outputs.{key}"))
+                            }
+                            PathSource::Environment { step, key }
+                            | PathSource::Output { step, key } => {
+                                matches.push(format!("outcome_j{j}_s{step} = {}", atom("success")));
+                                if matches!(&arg.source, PathSource::Environment { .. }) {
+                                    self.dynamic_env.get(&(j, key.clone())).cloned()
+                                } else {
+                                    self.slots.get(&(j, *step, key.clone())).cloned()
+                                }
+                            }
+                        }
+                        .ok_or_else(|| {
+                            format!("{}: pathの参照先に対応する状態がありません", step.source)
+                        })?;
+                        matches.push(format!("({selector}) = {}", atom(&arg.value)));
+                    }
+                    let guard = format!("path_ready_j{j}_s{s}");
+                    self.ts.defines.insert(guard.clone(), and(matches));
+                    effect_execute = and([execute.clone(), guard.clone()]);
+                    path_enabled = and([enabled.clone(), guard.clone()]);
+                    success_condition.push(guard);
+                }
                 // setup Action の restore API 失敗事象（`--setup-restore-failure` のときだけ立つ）。
                 // 公式の帰属を分ける: main 失敗系（node/dotnet/java 主 Cache）は成否条件へ織り込んで
                 // step を失敗させ，警告継続系（python/go/JDK）は成否条件を汚さず Cache の効果だけ止める
@@ -5123,7 +5183,7 @@ impl Compiler {
                             ..
                         } => {
                             let candidates = self.artifact_save_candidates(j, s, name);
-                            self.upload_presence(j, s, &enabled, &candidates);
+                            self.upload_presence(j, s, &path_enabled, &candidates);
                             let choices = candidates
                                 .into_iter()
                                 .map(|(object, selection)| {
@@ -5413,7 +5473,7 @@ impl Compiler {
                         } => Some(*mode),
                         _ => None,
                     };
-                    self.operation(j, s, op, &success, &execute);
+                    self.operation(j, s, op, &success, &effect_execute);
                 }
             }
             self.ts

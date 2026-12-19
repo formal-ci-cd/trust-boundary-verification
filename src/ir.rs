@@ -226,8 +226,29 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PathInput {
+    #[serde(flatten)]
+    pub source: PathSource,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind")]
+pub enum PathSource {
+    Output { step: usize, key: String },
+    Environment { step: usize, key: String },
+    Needs { job: String, key: String },
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// runner既定のShell用ルート．Actionsのenv contextへは公開しない．
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub shell_roots: BTreeMap<String, String>,
+    /// with.path に使った先行stepの出力・環境．呼出し時に実際の値を照合する．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub path_inputs: Vec<PathInput>,
     /// checkoutのrefに指定した式の照合用．値やtokenをmanifestへ複写しない．
     #[serde(skip)]
     pub checkout_ref: Option<String>,

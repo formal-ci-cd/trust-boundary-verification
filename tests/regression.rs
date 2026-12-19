@@ -34,6 +34,8 @@ mod observation_cases;
 mod official_paths;
 #[path = "regression/opaque_reads.rs"]
 mod opaque_reads;
+#[path = "regression/path_inputs.rs"]
+mod path_inputs;
 #[path = "regression/provenance_v3.rs"]
 mod provenance_v3;
 #[path = "regression/provenance_v4.rs"]

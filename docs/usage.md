@@ -238,3 +238,10 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 3. `lineage.via_receipt` が意図した受信先に一致することを確認する．`received_reads.explicit` から指定したsiteの `member_privileged_untrusted_read` と，当該siteの対象権限を同一の実行で検査する．選択した受信地点を通ることを強制するオプションではない．
 
 [合成例と再現手順](../experiments/provenance/v36/README.md)．指定しなければ従来どおり，そのメンバーを起点にするすべての受信を対象にする．
+
+## 型が未確定の保存と依存入力の扱い
+
+- `--branch-upload-kind` は型を決められない単一のArtifactパスに限り，通常ファイルの仮説をSMVの初期条件で選びます．仮説に依存するメンバーと，元から名前を追えたメンバーは別に集計します．[型の検査](../experiments/provenance/v44/README.md)
+- `--opaque-flow per-edge --group-opaque-edges` は未知処理の入力が各出力に伝える共有由来・未信頼性・起点タグについて，同じ寄与をまとめる実験用指定です．元の依存ビットを個別に固定・観測する実験では付けません．[比較条件](../experiments/provenance/v45/plan.md)
+
+いずれも省略時は無効です．型の仮定に依存するかを確認するときは，同じ入力・同じ観測項目で型の指定なしと比較します．型の指定なしではメンバーを表現できない場合，その側の答えは未表現です．

@@ -243,5 +243,15 @@
       "@actions/exec",
       "@actions/io"
     ]
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/upload-artifact@v7.0.0",
+    "revision": "bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+    "basis": "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+    "basis_revision": "bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+    "metadata_sha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+    "ts_digest": "541bd8269442d2d523a2ceeda6db046afb151692fcaf73f4bfefa10d3e4c43fd",
+    "dependency_changes": []
   }
 ]

@@ -1,0 +1,19 @@
+[
+  {
+    "reference": "actions/upload-artifact@v4.3.5",
+    "revision": "89ef406dd8d7e03cfd12d9e0a4a378f454709029",
+    "features": [
+      "implicit-hidden-files",
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "a268a12ef879ff03b64aad08321bcbaaf0c752d75c4bee4c5b32899b8cf6019a"
+  },
+  {
+    "reference": "actions/upload-artifact/merge@v4",
+    "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "features": [
+      "merge-subaction"
+    ],
+    "metadata_sha256": "ec3639ea1e09d25db24c36b1bb78cd880d4a0821557cf95aff429fb09faa4e0e"
+  }
+]

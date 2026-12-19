@@ -1,0 +1,28 @@
+{
+  "action-contract": {
+    "actions/cache@main": 2,
+    "actions/cache@v1": 1,
+    "actions/cache@v2": 1,
+    "actions/download-artifact@v2": 1,
+    "actions/download-artifact@v3": 4,
+    "actions/upload-artifact/merge@v4": 1,
+    "actions/upload-artifact@97a0fba1372883ab732affbe8f94b823f91727db": 1,
+    "actions/upload-artifact@main": 6,
+    "actions/upload-artifact@v1": 1,
+    "actions/upload-artifact@v2": 5,
+    "actions/upload-artifact@v3": 3,
+    "actions/upload-artifact@v4.3.5": 1,
+    "actions/upload-artifact@v7.0.0": 1
+  },
+  "artifact-format": {
+    "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f": 2,
+    "actions/upload-artifact@v7": 6
+  },
+  "groups": {
+    "distinct_profile": 2,
+    "moving_main": 8,
+    "nonarchive": 8,
+    "old_generation": 17,
+    "same_revision": 1
+  }
+}

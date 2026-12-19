@@ -1050,3 +1050,54 @@ fn lineage_receipt_defers_the_path_check_until_after_expansion() {
         .unwrap();
     assert!(err.contains("lineage-receipt"), "{err}");
 }
+
+#[test]
+fn grouped_edges_require_per_edge_and_retain_the_observed_properties() {
+    use workflow_smv::ir::OpaqueFlow::PerEdge;
+    let f = Fixture::new();
+    let path = f.put(
+        "member.yml",
+        &consumer(
+            "      - run: make\n      - run: cat x.txt\n      - run: cat y.txt",
+            "write",
+        ),
+    );
+    let input = parser::parse_workflows(&[path]).unwrap();
+    let mut opts = two_input_opts(true, false);
+    opts.group_opaque_edges = true;
+    opts.opaque_flow = None;
+    let err = compiler::compile(input.clone(), opts.clone())
+        .err()
+        .unwrap();
+    assert!(err.contains("group-opaque-edges"));
+    for tagged in [false, true] {
+        opts.trace_lineage = tagged.then(|| "object_0:item.txt".to_string());
+        opts.opaque_flow = Some(PerEdge);
+        opts.group_opaque_edges = false;
+        let before = compiler::compile(input.clone(), opts.clone()).unwrap();
+        opts.group_opaque_edges = true;
+        let after = compiler::compile(input.clone(), opts.clone()).unwrap();
+        assert_eq!(before.manifest.properties, after.manifest.properties);
+        let n = after
+            .manifest
+            .opaque_reads
+            .as_ref()
+            .unwrap()
+            .path_choices
+            .as_ref()
+            .unwrap()
+            .len();
+        let count = |c: &compiler::Compiled| {
+            c.manifest
+                .variables
+                .keys()
+                .filter(|k| k.starts_with("depends_"))
+                .count()
+        };
+        assert!(n >= 3);
+        assert_eq!(count(&before), n * n);
+        assert_eq!(count(&after), n * if tagged { 5 } else { 2 });
+        assert_eq!(after.smv.contains("depends_class1_to_"), tagged);
+        assert!(!after.smv.contains("lineage_flow_j0_s1_in_0_class_"));
+    }
+}

@@ -4857,3 +4857,6 @@ fn double_leading_negation_reincludes_an_excluded_subtree() {
 
 #[path = "regression/upload_kind.rs"]
 mod upload_kind;
+
+#[path = "regression/path_more.rs"]
+mod path_more;

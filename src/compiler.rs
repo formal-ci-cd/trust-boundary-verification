@@ -387,6 +387,8 @@ pub struct UpstreamDownload {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "is_false")]
+    pub group_opaque_edges: bool,
     /// 対象のobjectと，保存元を通常ファイルと仮定する条件の対応．未指定時の表は変えない．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub upload_kind_conditions: Option<BTreeMap<String, String>>,
@@ -460,6 +462,7 @@ pub struct ArtifactObservation {
 
 struct Compiler {
     opaque_inputs: Vec<opaque::Pending>,
+    edge_classes: BTreeMap<String, String>,
     pending_cache_residuals: Vec<(String, String)>,
     explicit_inputs: BTreeMap<usize, (String, String)>,
     upload_presence: Vec<UploadPresence>,
@@ -706,6 +709,9 @@ fn compile_pass(
     if restrictions.lineage_receipt.is_some() && restrictions.trace_lineage.is_none() {
         return Err("lineage-receipt には trace-lineage の指定が必要です".into());
     }
+    if restrictions.group_opaque_edges && restrictions.opaque_flow != Some(OpaqueFlow::PerEdge) {
+        return Err("group-opaque-edgesにはopaque-flow per-edgeを指定してください".into());
+    }
     if restrictions.branch_upload_kind {
         if !restrictions.artifact_assumptions.is_empty() {
             return Err(
@@ -810,6 +816,7 @@ fn compile_pass(
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
         opaque_inputs: vec![],
+        edge_classes: BTreeMap::new(),
         pending_cache_residuals: vec![],
         explicit_inputs: BTreeMap::new(),
         upload_presence: vec![],
@@ -898,6 +905,13 @@ fn compile_pass(
         }
     }
     let lineage = c.attach_lineage()?;
+    // 由来追跡のshadowはファイルのsharedをタグに置換する．分類条件まで置換すると
+    // 同じ出力の共有・未信頼性・タグが別々の依存ビットを使うので，分類式だけを後で登録する．
+    for (name, predicate) in std::mem::take(&mut c.edge_classes) {
+        if c.ts.defines.insert(name, predicate).is_some() {
+            return Err("group-opaque-edges: 分類条件の名前が重複しました".into());
+        }
+    }
     let object_receipts = c.observe_object_receipts();
     let checkout_inputs = c.observe_checkout_inputs();
     if export {
@@ -1000,6 +1014,7 @@ fn compile_pass(
         ir: c.input,
         external_conditions: c.conditions,
         objects: c.objects,
+        group_opaque_edges:c.restrictions.group_opaque_edges,
         members:c.members,
         lineage,
         member_receipts:c.member_receipts.into_values().collect(),

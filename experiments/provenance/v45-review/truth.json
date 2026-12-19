@@ -1,0 +1,82 @@
+{
+  "mutations": {
+    "assume_tag_implies_shared": {
+      "added": [],
+      "lost": [
+        1
+      ]
+    },
+    "merge_origin": {
+      "added": [],
+      "lost": [
+        4
+      ]
+    },
+    "merge_trust": {
+      "added": [],
+      "lost": [
+        4
+      ]
+    },
+    "observe_individual_edges": {
+      "added": [],
+      "lost": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "tie_outputs_or_freeze_across_steps": {
+      "added": [],
+      "lost": [
+        [
+          0,
+          7
+        ],
+        [
+          7,
+          0
+        ]
+      ]
+    },
+    "uncoupled_channels": {
+      "added": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lost": []
+    }
+  },
+  "plain": {
+    "classes": [
+      "100",
+      "110"
+    ],
+    "edge_values": 8192,
+    "raw_inputs": 2048,
+    "support_cases": 8,
+    "write_cases": 73728
+  },
+  "traced": {
+    "classes": [
+      "001",
+      "100",
+      "101",
+      "110",
+      "111"
+    ],
+    "edge_values": 8192,
+    "raw_inputs": 2048,
+    "support_cases": 64,
+    "write_cases": 73728
+  }
+}

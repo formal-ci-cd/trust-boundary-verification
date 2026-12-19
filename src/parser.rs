@@ -570,12 +570,29 @@ fn operation(
         );
     }
     // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
-    let catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
-        .expect("同梱catalogのJSONが不正です");
+    // 既存の固定表と追加検査した契約を分離し，未照合のタグへは広げない．
+    static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLock::new(|| {
+        let mut catalog: Value =
+            serde_json::from_str(include_str!("../assets/action-references.json"))
+                .expect("同梱catalogのJSONが不正です");
+        let mut entries: BTreeMap<String, Value> =
+            serde_json::from_value(catalog["references"].take()).unwrap();
+        let variants: Vec<Value> =
+            serde_json::from_str(include_str!("../assets/artifact-variants.json")).unwrap();
+        for entry in variants {
+            let tag = entry["reference"].as_str().unwrap();
+            let (action, _) = tag.split_once('@').unwrap();
+            let sha = entry["revision"].as_str().unwrap();
+            for key in [tag.to_owned(), format!("{action}@{sha}")] {
+                assert!(entries.insert(key, entry.clone()).is_none());
+            }
+        }
+        entries
+    });
     let contract = contract_ref(&reference);
-    let supported = catalog["references"].get(contract).is_some();
+    let supported = CATALOG.contains_key(contract);
     let has_feature = |feature: &str| {
-        catalog["references"][contract]["features"]
+        CATALOG[contract]["features"]
             .as_array()
             .is_some_and(|features| features.iter().any(|item| item == feature))
     };
@@ -746,10 +763,19 @@ fn operation(
         } else {
             None
         };
+    let implicit_hidden = has_feature("implicit-hidden-files");
+    if implicit_hidden && with.get("include-hidden-files").is_some() {
+        input.diagnostic(
+            "action-input",
+            source,
+            "この版の upload は include-hidden-files 入力を読まず，隠しファイルも対象にする",
+        );
+    }
     if name == "actions/upload-artifact"
-        && ["include-hidden-files", "overwrite"]
-            .iter()
-            .any(|key| artifact_boolean(&with[*key], false).is_none())
+        && ["include-hidden-files", "overwrite"].iter().any(|key| {
+            !(implicit_hidden && *key == "include-hidden-files")
+                && artifact_boolean(&with[*key], false).is_none()
+        })
     {
         input.diagnostic(
             "artifact-boolean-input",
@@ -1241,8 +1267,9 @@ fn operation(
             vec![Operation::Upload {
                 name: artifact_name,
                 paths: upload_paths,
-                include_hidden_files: artifact_boolean(&with["include-hidden-files"], false)
-                    .unwrap(),
+                absent_artifact_digest: has_feature("absent-artifact-digest"),
+                include_hidden_files: implicit_hidden
+                    || artifact_boolean(&with["include-hidden-files"], false).unwrap(),
                 if_no_files_found: mode,
                 overwrite: artifact_boolean(&with["overwrite"], false).unwrap(),
             }]
@@ -1359,7 +1386,22 @@ fn operation(
                     );
                     break;
                 }
-                // 対応済み upload が設定する出力は artifact-id・artifact-digest・artifact-url の3つだけ
+                // v4.3.5 の未定義出力は空tokenになる．URLや他版のdigestには適用しない．
+                if output.eq_ignore_ascii_case("artifact-digest")
+                    && prior_steps[owner].operations.iter().all(|op| {
+                        matches!(
+                            op,
+                            Operation::Upload {
+                                absent_artifact_digest: true,
+                                ..
+                            }
+                        )
+                    })
+                {
+                    empty_tokens += 1;
+                    continue;
+                }
+                // v7.0.2 が設定する出力は artifact-id・artifact-digest・artifact-url の3つだけ
                 // （upload-artifact v7.0.2 dist/upload/index.js L130597-130602）。出力名の照合も steps
                 // context の索引なので大小文字を区別しない（DictionaryContextData.cs L77）。
                 if !output.eq_ignore_ascii_case("artifact-id") {

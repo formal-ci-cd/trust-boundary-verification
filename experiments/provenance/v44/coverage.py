@@ -35,9 +35,8 @@ def receipt(r):
 def summary(a):
     base = read(a.prior / "base/records.json")
     require(
-        digest(a.prior / "base/records.json")
-        == read(V / "v42/comparison.json")["records_sha"],
-        "v42",
+        digest(a.prior / "base/records.json") == read(a.reference)["records_sha"],
+        "baseline records",
     )
     keys = read(a.prior / "table/local.json")
     rows = read(a.out / "records.json")
@@ -170,5 +169,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for key in ("binary", "prior", "out"):
         p.add_argument(key, type=Path)
+    p.add_argument("--reference", type=Path, default=V / "v42/comparison.json")
     p.add_argument("--audit", action="store_true")
     main(p.parse_args())

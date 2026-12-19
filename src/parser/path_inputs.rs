@@ -5,20 +5,50 @@ use crate::{
     ir::{ModelInput, PathInput, PathSource},
     shell::{Instruction, Value},
 };
+use expression::Expr;
 use serde_json::Value as Json;
 use std::collections::BTreeSet;
 
 fn literal(value: &Value) -> Option<&str> {
     let (Value::Literal(s) | Value::Template(s)) = value;
     // 再解釈，親参照，glob，改行による別パスの混入を許さない．
-    s.split('/')
-        .all(|part| {
-            !matches!(part, "" | "." | "..")
+    // ./と終端の/はスロット・Cache版の照合まで元の表記を保つ．
+    (!s.starts_with('/')
+        && s.split('/').any(|p| !matches!(p, "" | "."))
+        && s.split('/').all(|part| {
+            part != ".."
                 && part
                     .bytes()
                     .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-        })
-        .then_some(s)
+        }))
+    .then_some(s)
+}
+
+// 同じ直列区間で直近に固定した単一のShell変数だけを参照する．
+fn assigned<'a>(value: &'a Value, before: &'a [Instruction]) -> Option<&'a str> {
+    let Value::Template(s) = value else {
+        return literal(value);
+    };
+    let Some(tail) = s.strip_prefix('$') else {
+        return literal(value);
+    };
+    let key = tail
+        .strip_prefix('{')
+        .and_then(|v| v.strip_suffix('}'))
+        .unwrap_or(tail);
+    for op in before.iter().rev() {
+        match op {
+            Instruction::Assign { variable, value } if variable == key => return literal(value),
+            Instruction::Read { variable, .. } | Instruction::Digest { variable, .. }
+                if variable == key =>
+            {
+                return None;
+            }
+            Instruction::Branch { .. } => return None,
+            _ => {}
+        }
+    }
+    None
 }
 
 // 成功しても末尾まで実行しないexitを含むプログラムは別扱い．
@@ -29,7 +59,7 @@ fn final_value<'a>(
     env: bool,
     mut current: BTreeSet<Option<&'a str>>,
 ) -> Result<BTreeSet<Option<&'a str>>, ()> {
-    for ins in ops {
+    for (i, ins) in ops.iter().enumerate() {
         match ins {
             Instruction::Exit { .. } => return Err(()),
             Instruction::Branch { yes, no, .. } => {
@@ -41,13 +71,13 @@ fn final_value<'a>(
                 if k != key {
                     return Err(());
                 }
-                current = BTreeSet::from([literal(value)]);
+                current = BTreeSet::from([assigned(value, &ops[..i])]);
             }
             Instruction::Environment { key: k, value } if env && k.eq_ignore_ascii_case(key) => {
                 if k != key {
                     return Err(());
                 }
-                current = BTreeSet::from([literal(value)]);
+                current = BTreeSet::from([assigned(value, &ops[..i])]);
             }
             _ => {}
         }
@@ -55,8 +85,62 @@ fn final_value<'a>(
     Ok(current)
 }
 
+fn on_success(expr: &Expr) -> bool {
+    matches!(expr, Expr::Bool(true)) || matches!(expr, Expr::Function(name) if name == "success")
+}
+
+// 使用点から逆にたどり，全分岐で値を設定する最も近いstepを成功条件の起点にする．
+// 後の条件付き再設定は候補を足すだけで，どれを使うかは実行時のenvスロットが決める．
+fn environment<'a>(prior: &'a [Step], key: &str) -> Option<(usize, BTreeSet<Option<&'a str>>)> {
+    let mut later: Vec<(&[Instruction], bool)> = Vec::new();
+    for (i, step) in prior.iter().enumerate().rev() {
+        let condition = expression::parse(&step.condition);
+        if matches!(condition, Expr::Bool(false)) {
+            continue;
+        }
+        let program = match step.operations.as_slice() {
+            [Operation::Program { program }] => program,
+            [
+                Operation::Checkout
+                | Operation::Upload { .. }
+                | Operation::Download { .. }
+                | Operation::Cache { .. }
+                | Operation::NoEffect,
+            ] => continue,
+            _ => return None,
+        };
+        if !program
+            .slots()
+            .1
+            .iter()
+            .any(|k| k.eq_ignore_ascii_case(key))
+        {
+            continue;
+        }
+        if step.continue_on_error {
+            return None;
+        }
+        let conditional = !on_success(&condition);
+        let mut values =
+            final_value(&program.instructions, key, true, BTreeSet::from([None])).ok()?;
+        if conditional || values.contains(&None) {
+            later.push((&program.instructions, conditional));
+            continue;
+        }
+        for (ops, may_skip) in later.into_iter().rev() {
+            let mut next = final_value(ops, key, true, values.clone()).ok()?;
+            if may_skip {
+                next.extend(values);
+            }
+            values = next;
+        }
+        return Some((i, values));
+    }
+    None
+}
+
 fn candidates(span: &str, local: &Json, prior: &[Step]) -> Option<Vec<PathInput>> {
-    let (owner, key, env) = if let Some((id, key)) = closed_step_reference(span) {
+    let (source, domain) = if let Some((id, key)) = closed_step_reference(span) {
         let mut matching = prior
             .iter()
             .enumerate()
@@ -65,7 +149,21 @@ fn candidates(span: &str, local: &Json, prior: &[Step]) -> Option<Vec<PathInput>
         if matching.next().is_some() {
             return None;
         }
-        (i, key, false)
+        let step = &prior[i];
+        if !on_success(&expression::parse(&step.condition)) || step.continue_on_error {
+            return None;
+        }
+        let [Operation::Program { program }] = step.operations.as_slice() else {
+            return None;
+        };
+        let domain = final_value(&program.instructions, key, false, BTreeSet::from([None])).ok()?;
+        (
+            PathSource::Output {
+                step: i,
+                key: key.to_owned(),
+            },
+            domain,
+        )
     } else {
         let key = span
             .strip_prefix("${{")?
@@ -81,26 +179,14 @@ fn candidates(span: &str, local: &Json, prior: &[Step]) -> Option<Vec<PathInput>
         {
             return None;
         }
-        (prior.len().checked_sub(1)?, key, true)
-    };
-    let step = &prior[owner];
-    if !step.condition.is_empty() || step.continue_on_error {
-        return None;
-    }
-    let [Operation::Program { program }] = step.operations.as_slice() else {
-        return None;
-    };
-    let domain = final_value(&program.instructions, key, env, BTreeSet::from([None])).ok()?;
-    let source = if env {
-        PathSource::Environment {
-            step: owner,
-            key: key.to_owned(),
-        }
-    } else {
-        PathSource::Output {
-            step: owner,
-            key: key.to_owned(),
-        }
+        let (step, domain) = environment(prior, key)?;
+        (
+            PathSource::Environment {
+                step,
+                key: key.to_owned(),
+            },
+            domain,
+        )
     };
     domain
         .into_iter()
@@ -118,12 +204,33 @@ fn source(span: &str, local: &Json, prior: &[Step]) -> Option<PathInput> {
     (options.len() == 1).then(|| options.pop().unwrap())
 }
 
+// 失敗後にも実行され得る式では，書込みの成功を使用点の前提にできない．
+fn requires_success(raw: &Json) -> bool {
+    // status関数が無い式はSMV上で暗黙のsuccess()と結合される．
+    // 明示したsuccess()は必須のAND項だけを受け入れる．
+    fn allowed(e: &Expr, required: bool) -> bool {
+        match e {
+            Expr::And(a, b) => allowed(a, required) && allowed(b, required),
+            Expr::Equal(a, b, _) | Expr::Or(a, b) => allowed(a, false) && allowed(b, false),
+            Expr::Not(a) => allowed(a, false),
+            Expr::Function(name) => required && name == "success",
+            Expr::Unsupported(_) => false,
+            _ => true,
+        }
+    }
+    match &raw["if"] {
+        Json::Null | Json::Bool(_) => true,
+        Json::String(s) if !s.trim().is_empty() => allowed(&expression::parse(s), true),
+        _ => false,
+    }
+}
+
 pub(super) fn resolve(
     raw: &Json,
     prior: &[Step],
     linked: Option<(&ModelInput, usize)>,
 ) -> Option<(String, Vec<PathInput>)> {
-    if !raw["if"].is_null() {
+    if !requires_success(raw) {
         return None;
     }
     let mut rest = raw["with"]["path"].as_str()?;
@@ -207,7 +314,7 @@ impl Pending {
     /// 1つの参照が複数の値を取り得るとき，パスの候補を有限個に分ける．
     /// コマンド中の異なる代入を同時に実行されたと仮定しない．
     fn alternatives(&self, prior: &[Step]) -> Option<Vec<(String, PathInput)>> {
-        if !self.raw["if"].is_null() {
+        if !requires_success(&self.raw) {
             return None;
         }
         let with = &self.raw["with"];
@@ -239,6 +346,10 @@ impl Pending {
     pub(super) fn finish(mut self, model: &mut ModelInput) {
         let job = &model.jobs[self.job];
         let prior = &job.steps[..self.step];
+        // 保留中のenvはjob既定値を含む．実行時の値に優先するのは当該stepの上書きだけ．
+        if let Some(env) = self.raw["env"].as_object_mut() {
+            env.retain(|key, _| job.steps[self.step].env_overrides.contains_key(key));
+        }
         let mut fixed = Vec::new();
         let mut cases = Vec::new();
         let paths = if let Some((path, inputs)) = resolve(&self.raw, prior, Some((model, self.job)))

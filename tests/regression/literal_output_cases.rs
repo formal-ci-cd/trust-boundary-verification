@@ -401,13 +401,31 @@ fn adjacent_environment_path_is_resolved_for_artifacts_and_cache() {
 }
 
 #[test]
+fn intervening_echo_keeps_the_environment_path_and_its_runtime_guard() {
+    // 第47回で，値を上書きしない閉じたstepを越えた参照に対応した．
+    let model = environment_path_model(
+        r#"echo "ITEM=trace.txt" >> "$GITHUB_ENV""#,
+        "      - run: echo gap\n",
+        "upload-artifact",
+        "",
+    );
+    assert_eq!(model.manifest.objects[0].path, "/workspace/trace.txt");
+    let args = &model.manifest.ir.jobs[0].steps[3].path_inputs;
+    assert_eq!(args.len(), 1);
+    assert!(
+        matches!(&args[0].source,workflow_smv::ir::PathSource::Environment{step:1,key} if key=="ITEM")
+    );
+    assert!(model.smv.contains("path_ready_j0_s3"));
+}
+
+#[test]
 fn uncertain_environment_paths_are_not_promoted_to_literals() {
     let literal = r#"echo "ITEM=trace.txt" >> "$GITHUB_ENV""#;
     for (write, flags, overrides) in [
         (literal, "        if: false\n", ""),
         (literal, "        continue-on-error: true\n", ""),
         (literal, "", "        if: always()\n"),
-        (literal, "      - run: echo gap\n", ""),
+        (literal, "      - run: make\n", ""),
         (
             r#"echo "ITEM=$NAME" >> "$GITHUB_ENV""#,
             "        env:\n          NAME: trace.txt\n",

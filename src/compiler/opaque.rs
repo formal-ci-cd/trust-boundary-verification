@@ -190,7 +190,9 @@ impl Compiler {
             );
             inputs.push((file.clone(), chosen, unsafe_source));
         }
-        if rule != OpaqueFlow::PerEdge {
+        if self.restrictions.group_opaque_edges && !inputs.is_empty() {
+            inputs = self.group_inputs(&stem, &inputs);
+        } else if rule != OpaqueFlow::PerEdge {
             let any = format!("{stem}_any");
             let tainted = format!("{stem}_untrusted");
             self.ts
@@ -234,5 +236,47 @@ impl Flow {
             }
         }
         (or(shared), or(untrusted))
+    }
+}
+
+impl Compiler {
+    /// 非零の寄与 (共有, 共有かつ未信頼, 指定した起点のタグ) ごとに，読まれた入力が
+    /// 一つでもあればその寄与を選べる．同じ寄与を何回ORしても結果は同じ．
+    /// 依存ビット自体を外部から観測・固定する実験には使わない．
+    fn group_inputs(
+        &mut self,
+        stem: &str,
+        inputs: &[(String, String, String)],
+    ) -> Vec<(String, String, String)> {
+        let tagged = self.restrictions.trace_lineage.is_some();
+        // UならS．タグはSとは独立に許すため，001も省略しない．
+        let classes: &[u8] = if tagged { &[1, 4, 5, 6, 7] } else { &[4, 6] };
+        let mut result = Vec::new();
+        for class in classes {
+            let mut candidates = vec![];
+            for (i, (file, chosen, _)) in inputs.iter().enumerate() {
+                let name = format!("{stem}_in_{i}_class_{class}");
+                let signed = |bit, expr: String| if class & bit != 0 { expr } else { not(&expr) };
+                let mut conditions = vec![signed(4, format!("{file}_shared"))];
+                if class & 4 != 0 {
+                    conditions.push(signed(2, format!("{file}_untrusted")));
+                }
+                if tagged {
+                    conditions.push(signed(1, format!("lineage_{file}_shared")));
+                }
+                self.edge_classes.insert(name.clone(), and(conditions));
+                candidates.push(and([name, chosen.clone()]));
+            }
+            // shadow側はchosen中の共有だけを起点タグに置き換える．
+            let any = format!("{stem}_class_{class}");
+            self.ts.defines.insert(any.clone(), or(candidates));
+            let tainted = if class & 2 != 0 {
+                any.clone()
+            } else {
+                "FALSE".into()
+            };
+            result.push((format!("class{class}"), any, tainted));
+        }
+        result
     }
 }

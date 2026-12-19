@@ -95,6 +95,9 @@ pub enum Operation {
         /// 1 回の upload は pattern 数にかかわらず 1 つの Artifact とする。
         paths: Vec<String>,
         include_hidden_files: bool,
+        /// v4.3.5 は artifact-id と artifact-url だけを設定する．
+        #[serde(skip_serializing_if = "is_false")]
+        absent_artifact_digest: bool,
         if_no_files_found: String,
         overwrite: bool,
     },
@@ -462,6 +465,9 @@ pub struct Restrictions {
     /// None は従来の未信頼の共有読取りを全生成先へ伝搬する条件．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opaque_flow: Option<OpaqueFlow>,
+    /// per-edgeを，現在の由来の寄与が等しい入力ごとにまとめる．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub group_opaque_edges: bool,
     /// 未知処理の読取り対象をパスごとに独立に選ぶ．
     #[serde(default, skip_serializing_if = "is_false")]
     pub per_path_opaque_reads: bool,

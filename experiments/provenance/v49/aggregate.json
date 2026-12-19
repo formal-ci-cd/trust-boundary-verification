@@ -1,0 +1,79 @@
+{
+  "access": {
+    "absent": 1008,
+    "both": 8,
+    "conditional": 8
+  },
+  "aggregate": "b79389f74c4665bcffc5d0c85cddba96aa0ef986d6021c04303adec40cbcfc1c",
+  "edges": {
+    "cache": {},
+    "fail": {
+      "l2_done/loss": 8,
+      "l2_failed/gain": 8
+    },
+    "indirect": {},
+    "needs": {
+      "early/loss": 256
+    },
+    "pr": {
+      "l2/gain": 16,
+      "l2_done/gain": 8,
+      "l2_failed/gain": 8,
+      "origin_use/gain": 32,
+      "privileged_receipt/gain": 64,
+      "untrusted/gain": 128
+    },
+    "read": {
+      "l2/gain": 16,
+      "l2_done/gain": 8,
+      "l2_failed/gain": 8,
+      "origin_use/gain": 32
+    },
+    "receive": {
+      "attempted/gain": 512,
+      "early/gain": 256,
+      "l2/gain": 16,
+      "l2_done/gain": 8,
+      "l2_failed/gain": 8,
+      "origin_use/gain": 32,
+      "privileged_receipt/gain": 64,
+      "receipt/gain": 256,
+      "untrusted/gain": 128
+    },
+    "replace": {
+      "l2/loss": 16,
+      "l2_done/loss": 8,
+      "l2_failed/loss": 8,
+      "origin_use/loss": 32
+    },
+    "save": {
+      "l2/gain": 16,
+      "l2_done/gain": 8,
+      "l2_failed/gain": 8,
+      "origin_use/gain": 32,
+      "privileged_receipt/gain": 64,
+      "receipt/gain": 256,
+      "saved/gain": 512,
+      "untrusted/gain": 128
+    },
+    "write": {
+      "l2/gain": 16,
+      "l2_done/gain": 8,
+      "l2_failed/gain": 8,
+      "privileged_receipt/gain": 64
+    }
+  },
+  "model_byte_equal_to_base": {
+    "off": 512,
+    "rename": 0,
+    "reverse": 1024
+  },
+  "models": 2560,
+  "plan": "1b73d67d8a0031747397376afa8571828f97bcb13513c3dab4a26361659f3071",
+  "positive": {
+    "artifact/explicit": 4,
+    "artifact/opaque": 4,
+    "cache/explicit": 4,
+    "cache/opaque": 4
+  }
+}

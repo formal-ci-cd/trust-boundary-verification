@@ -1,0 +1,175 @@
+{
+  "all": {
+    "files": 316,
+    "grades": {
+      "all": 802,
+      "none": 118,
+      "partial": 4,
+      "rejected": 104
+    },
+    "steps": 1028
+  },
+  "by_input": {
+    "absent": 684,
+    "complete": 230,
+    "missing": 34,
+    "mixed": 31,
+    "rejected": 21
+  },
+  "candidate": {
+    "complete/named -> complete/named": 6,
+    "complete/none -> complete/none": 50,
+    "complete/region -> complete/region": 21,
+    "mixed/named -> mixed/named": 1,
+    "mixed/none -> complete/none": 2,
+    "mixed/none -> mixed/none": 6,
+    "mixed/region -> complete/region": 1,
+    "mixed/region -> mixed/region": 6
+  },
+  "candidate_receipts": {
+    "artifact/concrete": 19,
+    "artifact/no-member": 331,
+    "cache/concrete": 252,
+    "cache/empty-relative": 10380,
+    "cache/no-member": 890
+  },
+  "changed": {
+    "cache / rejected / rejected -> none": 2,
+    "cache / workspace-path / none -> all": 6,
+    "cache/restore / workspace-path / none -> all": 3,
+    "cache/restore / workspace-path / none -> partial": 1,
+    "cache/save / workspace-path / none -> all": 3,
+    "cache/save / workspace-path / none -> partial": 1,
+    "upload-artifact / action-contract / none -> all": 2,
+    "upload-artifact / workspace-path / none -> all": 6,
+    "upload-artifact / workspace-path / none -> partial": 1,
+    "upload-artifact/merge / action-contract / none -> all": 1
+  },
+  "diagnostics_added": {
+    "NoModeledSharedObject": 1,
+    "action-contract": 1,
+    "artifact-collection-merge-unverifiable": 1,
+    "artifact-path-region": 1,
+    "artifact-region-unexpressed": 5,
+    "assumed-upload-input": 5,
+    "cache-version": 4,
+    "dynamic-selector": 1,
+    "event-semantics": 1,
+    "expression": 1,
+    "job-key": 1,
+    "runner-absolute-path": 9,
+    "runner-home-value": 1,
+    "runner-tool-cache": 2,
+    "scalar-concatenation": 1,
+    "shell-contract": 1,
+    "step-key": 1,
+    "workspace-path": 1
+  },
+  "diagnostics_removed": {
+    "NoModeledSharedObject": 6,
+    "expression": 2,
+    "shell-program-domain": 1,
+    "working-directory": 1,
+    "workspace-path": 9
+  },
+  "features_sha": "51d69a94b5a1114c5812e19ceb940b6c8b263eb6dda4701a9af4c1876a29762e",
+  "groups": {
+    "absent -> absent": 684,
+    "complete -> complete": 218,
+    "missing -> complete": 5,
+    "missing -> missing": 33,
+    "missing -> mixed": 1,
+    "mixed -> complete": 7,
+    "mixed -> mixed": 30,
+    "rejected -> missing": 1,
+    "rejected -> rejected": 21
+  },
+  "inputs": {
+    "acceptance": 1,
+    "mapping": 1,
+    "model": 16,
+    "unchanged": 982
+  },
+  "location": {
+    "confirm / none -> all": 12,
+    "confirm / none -> partial": 3,
+    "confirm / rejected -> none": 2,
+    "dev / none -> all": 9
+  },
+  "positions": {
+    "all -> all": 781,
+    "none -> all": 21,
+    "none -> none": 116,
+    "none -> partial": 3,
+    "partial -> partial": 1,
+    "rejected -> none": 2,
+    "rejected -> rejected": 104
+  },
+  "prior_receipts": {
+    "artifact/concrete": 19,
+    "artifact/no-member": 330,
+    "cache/concrete": 252,
+    "cache/empty-relative": 10380,
+    "cache/no-member": 890
+  },
+  "reasons": {
+    "action-contract": 25,
+    "artifact-format": 8,
+    "artifact-name-expression-unresolved": 10,
+    "artifact-upload-selector-domain": 1,
+    "cache-save-selector-domain": 1,
+    "workspace-path": 77
+  },
+  "records_sha": "2f1165ba5f96a8b95be0f16df8cfe66f9c7ff6f2cb92b5f52bf1aaf761b3dce1",
+  "remaining_dependencies": {
+    "env-indirect": 1,
+    "env-indirect+step-run": 1,
+    "env-unresolved": 19,
+    "env-unresolved+matrix": 1,
+    "matrix": 5,
+    "matrix+other": 1,
+    "none": 7,
+    "other": 3,
+    "other-job": 6,
+    "root": 3,
+    "root+step-run": 1,
+    "step-action": 3,
+    "step-run": 26
+  },
+  "remaining_path_kinds": {
+    "absolute": 3,
+    "env": 20,
+    "home+parent": 2,
+    "literal": 1,
+    "literal+other-expression": 2,
+    "matrix": 7,
+    "other-expression": 1,
+    "output": 36,
+    "parent": 1,
+    "workspace-context": 4
+  },
+  "scope": {
+    "candidate -> candidate": 93,
+    "other -> other": 744,
+    "other -> save": 6,
+    "save -> save": 157
+  },
+  "setup": {
+    "rejected -> rejected": 8,
+    "rejected -> version": 3,
+    "unbound -> unbound": 109,
+    "version -> version": 107
+  },
+  "totals": {
+    "compiled": 936,
+    "flat": 936,
+    "material": {
+      "none": 58,
+      "region": 28
+    },
+    "n": 1000,
+    "named": 7,
+    "receive": 93,
+    "save": 256
+  }
+}

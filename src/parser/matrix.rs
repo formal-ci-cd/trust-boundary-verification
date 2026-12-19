@@ -132,6 +132,17 @@ fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bo
         {
             BTreeSet::from([boolean(false), boolean(true)])
         }
+        // strategy で使える github.event_name と既知の文字列の比較に限る．
+        // 真偽をここで固定しない．job ごとの候補列を用意し，matrix_conditions で
+        // 同じ run の event と結び付けるため，複数軸で独立した抽選にならない．
+        Expr::Equal(a, b, _)
+            if [(&**a, &**b), (&**b, &**a)].iter().any(|(name, value)| {
+                matches!(name,Expr::Reference(key) if key=="github.event_name")
+                    && matches!(value,Expr::Text(lit) if lit.is_ascii())
+            }) =>
+        {
+            BTreeSet::from([boolean(false), boolean(true)])
+        }
         Expr::Not(inner) => selector_values(inner, workflow)?
             .into_iter()
             .map(|(_, falsy)| boolean(falsy))
@@ -156,7 +167,7 @@ fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bo
         }
         _ => {
             return Err(
-                "matrix JSONの選択式はliteral・宣言済みBoolean input・!・&&・||のみ対応します"
+                "matrix JSONの選択式はliteral・宣言済みBoolean input・github.event_nameとASCII文字列の比較・!・&&・||のみ対応します"
                     .into(),
             );
         }

@@ -791,10 +791,17 @@ impl Compiler {
                 self.env_value(j, &value)?
             } else if let Some(root) = self.input.jobs[j].steps[s].shell_roots.get(key) {
                 atom(root)
-            } else if matches!(key, "ImageVersion" | "ImageOS") {
+            } else if matches!(key, "ImageVersion" | "ImageOS" | "HOME" | "USERPROFILE") {
                 // 実際のrunner imageはYAMLで確定しない．同じjobでの再読取りは
                 // 同一の値を用い，宣言済みのenv・局所変数を優先する．
-                let symbol = format!("runner_image_j{j}_{key}");
+                // HOME/USERPROFILEの文字列はマシン依存．OSの判定で選ばれない分岐にも
+                // 式があるため，両変数が同じ値であるとも，空文字であるとも固定しない．
+                let home = matches!(key, "HOME" | "USERPROFILE");
+                let symbol = if home {
+                    format!("runner_home_j{j}_{key}")
+                } else {
+                    format!("runner_image_j{j}_{key}")
+                };
                 if !self.ts.variables.contains_key(&symbol) {
                     let source = self.input.jobs[j].steps[s].source.clone();
                     self.condition(
@@ -805,7 +812,11 @@ impl Compiler {
                         false,
                     );
                     self.input.diagnostic(
-                        "runner-image-value",
+                        if home {
+                            "runner-home-value"
+                        } else {
+                            "runner-image-value"
+                        },
                         &source,
                         &format!("{key}はjobごとに固定した外部値．未設定と有限集合外の値を含む"),
                     );

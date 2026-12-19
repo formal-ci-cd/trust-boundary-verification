@@ -278,3 +278,234 @@ jobs:
         );
     }
 }
+
+fn event_build(source: &str) -> compiler::Compiled {
+    let f = Fixture::new();
+    let p = f.put("event.yml", source);
+    compiler::compile(
+        parser::parse_workflows(&[p]).unwrap(),
+        Restrictions {
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+const EVENT_BUILD: &str = r#"on: [push, schedule]
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        letter: ${{ fromJSON(github.event_name == 'schedule' && '["a"]' || '["b"]') }}
+    steps:
+      - run: echo blue > f.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.letter }}
+          path: f.txt
+"#;
+
+#[test]
+fn event_matrix_conditions_preserve_exclusive_reachability() {
+    use workflow_smv::smv::atom;
+    for (condition, chosen) in [
+        ("github.event_name == 'schedule'", "schedule"),
+        ("github.event_name != 'push'", "schedule"),
+        ("'PUSH' == github.event_name", "push"),
+        ("!(github.event_name == 'push')", "schedule"),
+    ] {
+        let f = Fixture::new();
+        let c = event_build(&EVENT_BUILD.replace("github.event_name == 'schedule'", condition));
+        let objects = &c.manifest.objects;
+        let a = &objects.iter().find(|o| o.name == "package-a").unwrap().id;
+        let b = &objects.iter().find(|o| o.name == "package-b").unwrap().id;
+        let ev = atom(chosen);
+        for (target, expected) in [
+            (format!("{a} & event_r0 = {ev}"), true),
+            (format!("{b} & event_r0 != {ev}"), true),
+            (
+                format!("({a} & {b}) | ({b} & event_r0 = {ev}) | ({a} & event_r0 != {ev})"),
+                false,
+            ),
+        ] {
+            assert_eq!(
+                !additional_property(&f, &c, &format!("AG !({target})")),
+                expected,
+                "{condition} {target}"
+            );
+        }
+    }
+}
+
+#[test]
+fn event_matrix_crosses_only_compatible_axes() {
+    let second =
+        "        digit: ${{ fromJson(github.event_name == 'push' && '[\"1\"]' || '[\"2\"]') }}\n";
+    let c = event_build(
+        &EVENT_BUILD
+            .replace("    steps:", &format!("{second}    steps:"))
+            .replace(
+                "package-${{ matrix.letter }}",
+                "package-${{ matrix.letter }}-${{ matrix.digit }}",
+            ),
+    );
+    let f = Fixture::new();
+    assert_eq!(c.manifest.objects.len(), 4);
+    for label in ["a-1", "a-2", "b-1", "b-2"] {
+        let obj = c
+            .manifest
+            .objects
+            .iter()
+            .find(|o| o.name == format!("package-{label}"))
+            .unwrap();
+        assert_eq!(
+            !additional_property(&f, &c, &format!("AG !{}", obj.id)),
+            matches!(label, "a-2" | "b-1"),
+            "{label}"
+        );
+    }
+}
+
+#[test]
+fn event_matrix_excludes_missing_events_and_unbounded_selectors() {
+    let f = Fixture::new();
+    let c = event_build(&EVENT_BUILD.replace("'schedule'", "'workflow_dispatch'"));
+    let blocked = c
+        .manifest
+        .objects
+        .iter()
+        .find(|o| o.name == "package-a")
+        .unwrap();
+    assert!(additional_property(&f, &c, &format!("AG !{}", blocked.id)));
+    for wrong in [
+        "inputs.raw == 'schedule'",
+        "github.unknown == 'missing'",
+        "github.event_name == inputs.key",
+        "github.event_name == true",
+        "github.event_name == '任意'",
+    ] {
+        let yaml = EVENT_BUILD.replace("github.event_name == 'schedule'", wrong);
+        assert!(
+            parser::parse_workflows(&[f.put("bad.yml", &yaml)]).is_err(),
+            "{wrong}"
+        );
+    }
+}
+
+#[test]
+fn known_runner_os_shell_value_selects_the_same_lane_as_runner_context() {
+    let f = Fixture::new();
+    for (runner, os) in [
+        ("ubuntu-latest", "Linux"),
+        ("macos-14", "macOS"),
+        ("windows-latest", "Windows"),
+    ] {
+        let yaml = format!(
+            r#"on: push
+jobs:
+  a:
+    runs-on: {runner}
+    steps:
+      - id: mark
+        shell: bash
+        run: echo "host=${{RUNNER_OS}}" >> "$GITHUB_OUTPUT"
+      - if: steps.mark.outputs.host == runner.os
+        shell: bash
+        run: echo blue > marker
+      - uses: actions/upload-artifact@v4
+        with: {{name: test, path: marker}}
+"#
+        );
+        let c = event_build(&yaml);
+        let writer = &c.manifest.ir.jobs[0].steps[0];
+        assert_eq!(
+            writer.shell_roots.get("RUNNER_OS").map(String::as_str),
+            Some(os)
+        );
+        assert!(!writer.env.contains_key("RUNNER_OS"));
+        assert!(!additional_property(&f, &c, "AG !object_0"));
+        let wrong = event_build(&yaml.replace("== runner.os", "!= runner.os"));
+        assert!(additional_property(&f, &wrong, "AG !object_0"));
+    }
+}
+
+#[test]
+fn an_unknown_runner_is_not_a_literal_operating_system() {
+    let f = Fixture::new();
+    let path = f.put(
+        "unknown.yml",
+        r#"on: push
+jobs:
+  a:
+    runs-on: self-hosted
+    steps:
+      - id: mark
+        shell: bash
+        run: echo "host=$RUNNER_OS" >> "$GITHUB_OUTPUT"
+"#,
+    );
+    let ir = parser::parse_workflows(&[path]).unwrap();
+    assert!(!ir.jobs[0].steps[0].shell_roots.contains_key("RUNNER_OS"));
+}
+
+#[test]
+fn external_home_values_are_shared_by_job_and_not_across_names() {
+    let f = Fixture::new();
+    let y = r#"on: push
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - id: one
+        run: echo "location=$HOME" >> "$GITHUB_OUTPUT"
+      - id: two
+        run: echo "location=$HOME" >> "$GITHUB_OUTPUT"
+      - id: three
+        run: echo "location=$USERPROFILE" >> "$GITHUB_OUTPUT"
+      - if: steps.one.outputs.location != steps.two.outputs.location
+        run: echo red > unstable
+      - uses: actions/upload-artifact@v4
+        with: {name: mismatch, path: unstable}
+"#;
+    let c = event_build(y);
+    assert_eq!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "runner-home-value")
+            .count(),
+        2
+    );
+    assert!(additional_property(&f, &c, "AG !object_0"));
+    assert!(!additional_property(&f, &c, "AG !(pc_j0 = done)"));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(runner_home_j0_HOME != runner_home_j0_USERPROFILE)"
+    ));
+}
+
+#[test]
+fn home_environment_overrides_are_not_frozen_external_values() {
+    let c = event_build(
+        r#"on: push
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - id: mark
+        env: {HOME: folder}
+        run: echo "location=$HOME" >> "$GITHUB_OUTPUT"
+"#,
+    );
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "runner-home-value")
+    );
+}

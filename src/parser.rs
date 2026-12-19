@@ -2205,10 +2205,14 @@ pub fn parse_workflows_with_call_policy(
                     && let Some(script) = step["run"].as_str()
                 {
                     for (key, root) in [
+                        ("RUNNER_OS", os),
                         ("RUNNER_TEMP", "/tmp/runner"),
                         ("RUNNER_TOOL_CACHE", "/runner-tool-cache"),
                         ("GITHUB_WORKSPACE", "/workspace"),
                     ] {
+                        if key == "RUNNER_OS" && os == "Unknown" {
+                            continue;
+                        }
                         if !step_env.contains_key(key)
                             && !mutable_env.contains(key)
                             && (script.contains(&format!("${key}"))

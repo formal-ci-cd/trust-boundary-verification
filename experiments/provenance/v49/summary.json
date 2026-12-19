@@ -1,0 +1,456 @@
+{
+  "binary": "52188959ba405d5a8c8e94e4f6d717fedbb93332f931e2fdae4dbe7cc3d992a4",
+  "count": 4096,
+  "limit": 120,
+  "plan": "1b73d67d8a0031747397376afa8571828f97bcb13513c3dab4a26361659f3071",
+  "variants": {
+    "base": {
+      "backward": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      },
+      "sat": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      }
+    },
+    "off": {
+      "backward": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_done": {
+            "reach": 4,
+            "unreachable": 1020
+          },
+          "l2_failed": {
+            "reach": 4,
+            "unreachable": 1020
+          },
+          "origin_use": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3808,
+          "unreachable": 8480
+        },
+        "mismatches": []
+      },
+      "sat": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_done": {
+            "reach": 4,
+            "unreachable": 1020
+          },
+          "l2_failed": {
+            "reach": 4,
+            "unreachable": 1020
+          },
+          "origin_use": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3808,
+          "unreachable": 8480
+        },
+        "mismatches": []
+      }
+    },
+    "rename": {
+      "backward": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      },
+      "sat": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      }
+    },
+    "reverse": {
+      "backward": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      },
+      "sat": {
+        "by_term": {
+          "attempted": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "early": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "initial": {
+            "reach": 1024
+          },
+          "l2": {
+            "reach": 16,
+            "unreachable": 1008
+          },
+          "l2_done": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "l2_failed": {
+            "reach": 8,
+            "unreachable": 1016
+          },
+          "origin_use": {
+            "reach": 32,
+            "unreachable": 992
+          },
+          "prepared": {
+            "reach": 1024
+          },
+          "privileged_receipt": {
+            "reach": 64,
+            "unreachable": 960
+          },
+          "receipt": {
+            "reach": 256,
+            "unreachable": 768
+          },
+          "saved": {
+            "reach": 512,
+            "unreachable": 512
+          },
+          "untrusted": {
+            "reach": 128,
+            "unreachable": 896
+          }
+        },
+        "counts": {
+          "reach": 3840,
+          "unreachable": 8448
+        },
+        "mismatches": []
+      }
+    }
+  }
+}

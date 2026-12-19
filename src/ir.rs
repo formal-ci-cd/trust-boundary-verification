@@ -249,7 +249,7 @@ pub struct Step {
     /// 型の感度分析に限り，mkdirの明示されたディレクトリを通常ファイル候補から外す．
     #[serde(skip)]
     pub directory_hints: Vec<String>,
-    /// runner既定のShell用ルート．Actionsのenv contextへは公開しない．
+    /// runner既定のShell用パスと既知のOS名．Actionsのenv contextへは公開しない．
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub shell_roots: BTreeMap<String, String>,
     /// with.path に使った先行stepの出力・環境．呼出し時に実際の値を照合する．

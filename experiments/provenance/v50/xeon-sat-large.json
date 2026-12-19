@@ -1,0 +1,574 @@
+{
+  "binary": "52188959ba405d5a8c8e94e4f6d717fedbb93332f931e2fdae4dbe7cc3d992a4",
+  "cases": {
+    "001-group-keep": {
+      "bits": [
+        222,
+        18,
+        70,
+        134
+      ],
+      "build_ms": 16.75,
+      "config": "b258bf6f75974e9bad15f6e7a34a83a4e796060ed6be2d51837e4e0f7dda28ab",
+      "edges": 25,
+      "mapping": "ed35deec229d7deac1594f9f6b5d35e779d224e09c150af18f9bf57be5176ac4",
+      "model": "492f686f946664bb8c3ac127eba76e0051de204af5b6808894cc038eacfbb705",
+      "paths": 5,
+      "size": 128456,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "001-group-replace": {
+      "bits": [
+        222,
+        18,
+        70,
+        134
+      ],
+      "build_ms": 12.71,
+      "config": "b258bf6f75974e9bad15f6e7a34a83a4e796060ed6be2d51837e4e0f7dda28ab",
+      "edges": 25,
+      "mapping": "2fcbcf1cda2578bc03f9fc9f73b80771f8b542385a5f19f373bd163df99f4d8b",
+      "model": "667afd7da40d5e254f793a9a18023c5b48d75c5c5e783d8e12d2dc73772b5de4",
+      "paths": 5,
+      "size": 128476,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "001-original-keep": {
+      "bits": [
+        222,
+        18,
+        70,
+        134
+      ],
+      "build_ms": 16.97,
+      "config": "b258bf6f75974e9bad15f6e7a34a83a4e796060ed6be2d51837e4e0f7dda28ab",
+      "edges": 25,
+      "mapping": "9e3eb7cfb57434c4fee11528eaa6ada0696f918ad5575cd9564632b34fbdc25f",
+      "model": "a041f2a21d469c0e8d68c4c02a8e0b0a4239cdd92e31be8e2e3096f095783c05",
+      "paths": 5,
+      "size": 124896,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "001-original-replace": {
+      "bits": [
+        222,
+        18,
+        70,
+        134
+      ],
+      "build_ms": 16.64,
+      "config": "b258bf6f75974e9bad15f6e7a34a83a4e796060ed6be2d51837e4e0f7dda28ab",
+      "edges": 25,
+      "mapping": "efe8af68642476dd090a965072350e3d20c7a16a340d2f32fd5378b5e3dab5d9",
+      "model": "e71ef800bbadba28ea8b8c6964d9cb15d163382a4b9bf6ea37157ce77eb7e5b3",
+      "paths": 5,
+      "size": 124916,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "002-group-keep": {
+      "bits": [
+        253,
+        18,
+        83,
+        152
+      ],
+      "build_ms": 16.7,
+      "config": "b7f16fda5fc0a446f7d45f143d16b0bbe032bed1b6ab99b87c08c51cb1a86212",
+      "edges": 30,
+      "mapping": "8df1c955528443776e0af8741c0d0c9908f19cbc4b705bb71f7d11def24dacf0",
+      "model": "a6074c78c7da72f119fcce460fd9d50ec88b574cb6cc52b6e9ced7376a112f24",
+      "paths": 6,
+      "size": 158565,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "002-group-replace": {
+      "bits": [
+        253,
+        18,
+        83,
+        152
+      ],
+      "build_ms": 16.82,
+      "config": "b7f16fda5fc0a446f7d45f143d16b0bbe032bed1b6ab99b87c08c51cb1a86212",
+      "edges": 30,
+      "mapping": "b75a23c860743d966640c24bfccfac76e5f3ae88688019db700a9de4072b6ed6",
+      "model": "4b7bdaebd415599bc2d451bb42a0dfd9071b07e0bb949634c1901482fc6a9e64",
+      "paths": 6,
+      "size": 158585,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "002-original-keep": {
+      "bits": [
+        259,
+        18,
+        89,
+        152
+      ],
+      "build_ms": 16.8,
+      "config": "b7f16fda5fc0a446f7d45f143d16b0bbe032bed1b6ab99b87c08c51cb1a86212",
+      "edges": 36,
+      "mapping": "0be6ef1f0df1d93fc7bd1687b5c87b06db3e8ad16ff4ca0259cb287624ff1f4b",
+      "model": "ef31fae5c7bc079c617a4056e761da1a2eefb75a70a399ea98d2763be8311f1d",
+      "paths": 6,
+      "size": 157839,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "002-original-replace": {
+      "bits": [
+        259,
+        18,
+        89,
+        152
+      ],
+      "build_ms": 16.74,
+      "config": "b7f16fda5fc0a446f7d45f143d16b0bbe032bed1b6ab99b87c08c51cb1a86212",
+      "edges": 36,
+      "mapping": "b72613fa5b37028679118c388f8f09b2c8d00a16360d4b83c78b62f419761b4a",
+      "model": "449898cdb48c2ca720296e0d7096b00c1ba6970ee0823ea3b8b65e62fb337e8e",
+      "paths": 6,
+      "size": 157859,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "004-group-keep": {
+      "bits": [
+        315,
+        18,
+        109,
+        188
+      ],
+      "build_ms": 17.04,
+      "config": "a45eb05c96fb038b82c9ced2fd6d5d2a3eaf1d8716453e11a72321e443f24c1f",
+      "edges": 40,
+      "mapping": "ddf39d9982c8d824f10b8c19ba7b620968eb786b0c3041a7b946db9ccdd3840c",
+      "model": "7d409d90b6c72be4e61235e2d59670b2c7024f8cda4a415dc491ea8f0b45fedf",
+      "paths": 8,
+      "size": 218783,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "004-group-replace": {
+      "bits": [
+        315,
+        18,
+        109,
+        188
+      ],
+      "build_ms": 17.12,
+      "config": "a45eb05c96fb038b82c9ced2fd6d5d2a3eaf1d8716453e11a72321e443f24c1f",
+      "edges": 40,
+      "mapping": "e9e199fd95fbf2e2e6774267ffe1894d5e89d33ce1df925bb195543e934dbe69",
+      "model": "67f799de1d1e5aa3a08bfd07afce1c28ff827852f81fdafbad144b52b18231ee",
+      "paths": 8,
+      "size": 218803,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "004-original-keep": {
+      "bits": [
+        339,
+        18,
+        133,
+        188
+      ],
+      "build_ms": 16.75,
+      "config": "a45eb05c96fb038b82c9ced2fd6d5d2a3eaf1d8716453e11a72321e443f24c1f",
+      "edges": 64,
+      "mapping": "345b5a073f3f07003dee2496f53fdf32a1445d69e577abb41ac237c4ad19cb83",
+      "model": "4bf04fe7b79bc68e82e7d782d433996f19160e32910e914d24b7b252b3c78f1e",
+      "paths": 8,
+      "size": 227757,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "004-original-replace": {
+      "bits": [
+        339,
+        18,
+        133,
+        188
+      ],
+      "build_ms": 17.02,
+      "config": "a45eb05c96fb038b82c9ced2fd6d5d2a3eaf1d8716453e11a72321e443f24c1f",
+      "edges": 64,
+      "mapping": "ed21e2bd0935c24bfe4f504e48c0d33c74b880d20039f7c801728420eb4aadfe",
+      "model": "1c1ef860387f34d530c8d28169ebe7ad407a635f001f1129684240da4f5972b1",
+      "paths": 8,
+      "size": 227777,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "008-group-keep": {
+      "bits": [
+        439,
+        18,
+        161,
+        260
+      ],
+      "build_ms": 16.98,
+      "config": "66a2e8d31c8228a102c2d4ac2a3508fe07c02e10f80cc8c35c435dde0932f9e5",
+      "edges": 60,
+      "mapping": "8aaa3e189337519028b73e4bdb85a6859d3f77b263b71f35245da5f4bd7ea014",
+      "model": "dcbd728d602c5a6dd2b5ac8fafbfe72e01c4c8a9254741a50a3924dae13d7347",
+      "paths": 12,
+      "size": 339281,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "008-group-replace": {
+      "bits": [
+        439,
+        18,
+        161,
+        260
+      ],
+      "build_ms": 21.14,
+      "config": "66a2e8d31c8228a102c2d4ac2a3508fe07c02e10f80cc8c35c435dde0932f9e5",
+      "edges": 60,
+      "mapping": "9528edb87650f9bacfb7cc2bfbc03ca2b4a4ffa7be8715749b80692a1e13c808",
+      "model": "6cb27248c9c542d858b0f694724d6ad8a6ce33f285107bfd4fa58aa4d65604d5",
+      "paths": 12,
+      "size": 339301,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "008-original-keep": {
+      "bits": [
+        523,
+        18,
+        245,
+        260
+      ],
+      "build_ms": 16.98,
+      "config": "66a2e8d31c8228a102c2d4ac2a3508fe07c02e10f80cc8c35c435dde0932f9e5",
+      "edges": 144,
+      "mapping": "deda964ce6ca9af6b9019978fa95f509699fe81c25a94e52a13224d45a3f8809",
+      "model": "57a9e6b2605bdfbadaf38a46d316041bd471a048b0ce3d4f3a54bb8efaa81c0b",
+      "paths": 12,
+      "size": 383805,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "008-original-replace": {
+      "bits": [
+        523,
+        18,
+        245,
+        260
+      ],
+      "build_ms": 16.92,
+      "config": "66a2e8d31c8228a102c2d4ac2a3508fe07c02e10f80cc8c35c435dde0932f9e5",
+      "edges": 144,
+      "mapping": "41efcb1f6b85649204458bfa82d78cd2070ee8774b9fdc8abc29bd42c5e1341b",
+      "model": "e62b854b340b80af6084dc3e922144fda379923473a525946302bcce69f9baf2",
+      "paths": 12,
+      "size": 383825,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "016-group-keep": {
+      "bits": [
+        687,
+        18,
+        265,
+        404
+      ],
+      "build_ms": 21.29,
+      "config": "469e8c33618b1d0201acfb52aa0a7ba017ba8654e13964e1deec9e101134e706",
+      "edges": 100,
+      "mapping": "b2e0b740a8e6c736c695b946fa3cc02d587cd9ea22383dbe81d8ba3d0d4c1ce5",
+      "model": "186825532ad36e65a141676427b0d0feef81e5155aa171e72e030b5ea3d45490",
+      "paths": 20,
+      "size": 582753,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "016-group-replace": {
+      "bits": [
+        687,
+        18,
+        265,
+        404
+      ],
+      "build_ms": 21.04,
+      "config": "469e8c33618b1d0201acfb52aa0a7ba017ba8654e13964e1deec9e101134e706",
+      "edges": 100,
+      "mapping": "b26b27b7cdbc017d969fe5a26ac52aa2e14fbe87cc8b106809f3f47739175d2f",
+      "model": "8531d7c05a5be758f49e2beebe1ba35f7837cd8043cebcfc7ab821eb55ae6507",
+      "paths": 20,
+      "size": 582773,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "016-original-keep": {
+      "bits": [
+        987,
+        18,
+        565,
+        404
+      ],
+      "build_ms": 21.22,
+      "config": "469e8c33618b1d0201acfb52aa0a7ba017ba8654e13964e1deec9e101134e706",
+      "edges": 400,
+      "mapping": "9749744383b613616bdc8f78e2f471a8d642ea705e00b7a569df6bb8361b680b",
+      "model": "84b12583f4b407c2354a99a3106bbcfe2946698273c72f009ea188063e2f41fd",
+      "paths": 20,
+      "size": 764685,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "016-original-replace": {
+      "bits": [
+        987,
+        18,
+        565,
+        404
+      ],
+      "build_ms": 25.3,
+      "config": "469e8c33618b1d0201acfb52aa0a7ba017ba8654e13964e1deec9e101134e706",
+      "edges": 400,
+      "mapping": "05787573c683cce170bcac5c794a06a5a6166ba63f8dbc076b2dc37403341003",
+      "model": "f775f91aba5486047c05a3ebf22bbbc741ca28edb88252123e6f777c3573e997",
+      "paths": 20,
+      "size": 764705,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "032-group-keep": {
+      "bits": [
+        1183,
+        18,
+        473,
+        692
+      ],
+      "build_ms": 25.13,
+      "config": "30cef6fdbe1d87a7f2016f74e6a7ceed4c729dab504c8762a2ddf882261be9e9",
+      "edges": 180,
+      "mapping": "bfba32dc7adf8b8548c6f6f1385437de11880b795e4fc0f16aeae83f4efbd07d",
+      "model": "4741b9107388b97e0fdf5957a036efdc6f3ba3b89c4f198da2824ff44b445547",
+      "paths": 36,
+      "size": 1071265,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "032-group-replace": {
+      "bits": [
+        1183,
+        18,
+        473,
+        692
+      ],
+      "build_ms": 20.94,
+      "config": "30cef6fdbe1d87a7f2016f74e6a7ceed4c729dab504c8762a2ddf882261be9e9",
+      "edges": 180,
+      "mapping": "91be10f538dc1cbfb62764792bcc460a5d7f86f5e017f1906053003e42bcbaf0",
+      "model": "80595f421703daf7514cb669602594f93ecaf07db7f280b8084b458fd489dd28",
+      "paths": 36,
+      "size": 1071285,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "032-original-keep": {
+      "bits": [
+        2299,
+        18,
+        1589,
+        692
+      ],
+      "build_ms": 33.59,
+      "config": "30cef6fdbe1d87a7f2016f74e6a7ceed4c729dab504c8762a2ddf882261be9e9",
+      "edges": 1296,
+      "mapping": "5cc1f08e2e2868f0a35df1ef035b66c20e6bdfbaa0961ddd238650332ff8d70f",
+      "model": "b26519aa0aa5c9765e5f32444f6fd0d9997bc82529dd8162eeaefc8be43843eb",
+      "paths": 36,
+      "size": 1793853,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "032-original-replace": {
+      "bits": [
+        2299,
+        18,
+        1589,
+        692
+      ],
+      "build_ms": 33.4,
+      "config": "30cef6fdbe1d87a7f2016f74e6a7ceed4c729dab504c8762a2ddf882261be9e9",
+      "edges": 1296,
+      "mapping": "1aca4c1c01ecab5c331ddd5d07cb2ceb76b906489b85ca81a34aed66867371ff",
+      "model": "7910cd841734b895734fdeda30634082c2876fbd73e4dabd8d12f0c94c5ac8f9",
+      "paths": 36,
+      "size": 1793873,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "064-group-keep": {
+      "bits": [
+        2175,
+        18,
+        889,
+        1268
+      ],
+      "build_ms": 33.54,
+      "config": "b1ae3bb6c6983106993c345593e5ad2cc9d39889c67c39e346d78f184e6e00ed",
+      "edges": 340,
+      "mapping": "c98df956d6440ae6f60de992d7fc19e74db06fac7b134c21e779355f1f183027",
+      "model": "450a62c68e7c9c445d11467c5a06920b837ce83ab2fe77c54e7574cfa154f448",
+      "paths": 68,
+      "size": 2048289,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "064-group-replace": {
+      "bits": [
+        2175,
+        18,
+        889,
+        1268
+      ],
+      "build_ms": 37.65,
+      "config": "b1ae3bb6c6983106993c345593e5ad2cc9d39889c67c39e346d78f184e6e00ed",
+      "edges": 340,
+      "mapping": "5ae36bfad1d41f873e78fda2787df8d8ca17aa017dbb5b8f6b0fd821d4a9ae58",
+      "model": "2a6bb03352236d86fb13d80b1a2cdfb446a2425aa3640bac860748f316ced297",
+      "paths": 68,
+      "size": 2048309,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "064-original-keep": {
+      "bits": [
+        6459,
+        18,
+        5173,
+        1268
+      ],
+      "build_ms": 49.84,
+      "config": "b1ae3bb6c6983106993c345593e5ad2cc9d39889c67c39e346d78f184e6e00ed",
+      "edges": 4624,
+      "mapping": "5fcb47c3bb24ca1e7c1fca6fdd36663955f020feb697c825a753ad058f5c38ec",
+      "model": "e43a456c6f4f581d2f15459e6bd77db3bbf983f987bdf83c3596cd9abb9eb6f1",
+      "paths": 68,
+      "size": 4913565,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "064-original-replace": {
+      "bits": [
+        6459,
+        18,
+        5173,
+        1268
+      ],
+      "build_ms": 54.28,
+      "config": "b1ae3bb6c6983106993c345593e5ad2cc9d39889c67c39e346d78f184e6e00ed",
+      "edges": 4624,
+      "mapping": "75a9ab6015227f3914148fb7a07ad6b43e8e30d8279e4ee317a64c4247b80d5b",
+      "model": "c9a6cbffe5453d811aabeb705095b65c511d1c3353f2ea98c77e31b5539c6c32",
+      "paths": 68,
+      "size": 4913585,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "128-group-keep": {
+      "bits": [
+        4159,
+        18,
+        1721,
+        2420
+      ],
+      "build_ms": 62.33,
+      "config": "3f0dde67140b42809add991e0d39361f81715d7e45d49b980f378e183557a5e7",
+      "edges": 660,
+      "mapping": "e3a0076adf9a400de2dbe56cce3d0d0d57a48a42082de1c40b648f77f5b82625",
+      "model": "c0aee07d6d9b8bb339600c74e61262ad2ab1dd627b512654b3cdb59602e186bd",
+      "paths": 132,
+      "size": 4014422,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "128-group-replace": {
+      "bits": [
+        4159,
+        18,
+        1721,
+        2420
+      ],
+      "build_ms": 58.5,
+      "config": "3f0dde67140b42809add991e0d39361f81715d7e45d49b980f378e183557a5e7",
+      "edges": 660,
+      "mapping": "98cfb174097aa12614cad99c8bfc9c14eca901f91248ecb51fe414d5b9c7a4dd",
+      "model": "14a285fc416ae51659ea5909ead5567f3482155c5a29b9bcc5775bbbebdf3a3b",
+      "paths": 132,
+      "size": 4014442,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    },
+    "128-original-keep": {
+      "bits": [
+        20923,
+        18,
+        18485,
+        2420
+      ],
+      "build_ms": 161.93,
+      "config": "3f0dde67140b42809add991e0d39361f81715d7e45d49b980f378e183557a5e7",
+      "edges": 17424,
+      "mapping": "69e353783e3ecc8378a6682853136fdddc7186ffef33c97dd5a17dc2f73f8a99",
+      "model": "71a9b3806757858d3d29825cde07bd61d51757e6d5bf4d4c67627555854cec79",
+      "paths": 132,
+      "size": 15479682,
+      "yaml": "8950cae25cd756bfa34789583bcd558bb7cb743ab7ddf1d1099cfa360286e2af"
+    },
+    "128-original-replace": {
+      "bits": [
+        20923,
+        18,
+        18485,
+        2420
+      ],
+      "build_ms": 164.67,
+      "config": "3f0dde67140b42809add991e0d39361f81715d7e45d49b980f378e183557a5e7",
+      "edges": 17424,
+      "mapping": "d64a786c3e163ce0a5b678acb27ce103800d6e74ce7dc4bf924f01fdf4855f31",
+      "model": "2e765dc40b567f99065d328db5de84b6a9edb33c24cbf9a93e3c0987483faa42",
+      "paths": 132,
+      "size": 15479702,
+      "yaml": "2297a927a5c81f8282a618867f5b3b3cccf5c614e550cf91076e69a8d8b07ef0"
+    }
+  },
+  "counts": {
+    "backward": {},
+    "sat": {
+      "match": 4
+    }
+  },
+  "records": {
+    "128-original-keep/sat/control": {
+      "answer": "reach",
+      "commands": "9f17880e697ec408698340d1d5e5575bb8c0be61c10251d3d918391c692bcfae",
+      "cpu_ms": 139418.65,
+      "elapsed_ms": 139425.15,
+      "exit": 0,
+      "expected": "reach",
+      "log": "49ba9f30256b258d8cd8ed1692237985a30b6db7bd3433b5f5f25861eb490ff0",
+      "model": "0368c44306eb32c82f88354087d79c6a4b6cff642c9d18acd5e4b7d89384db24",
+      "rss_bytes": 2671349760,
+      "status": "match"
+    },
+    "128-original-keep/sat/target": {
+      "answer": "reach",
+      "commands": "553d7eea8a02b8ebdc693554ebc82282668f3a202870ecaf651f2738a51d865e",
+      "cpu_ms": 136091.46,
+      "elapsed_ms": 136098.16,
+      "exit": 0,
+      "expected": "reach",
+      "log": "5ec62754db230139e21749b61fbf8fd932d01c79cc70f8bca8a598f028af4da3",
+      "model": "b2985a9000c865ac4f0fe319a6c014bb91ce0d2cb8bdd2db6bef5b1c0de68d70",
+      "rss_bytes": 2591948800,
+      "status": "match"
+    },
+    "128-original-replace/sat/control": {
+      "answer": "reach",
+      "commands": "9f17880e697ec408698340d1d5e5575bb8c0be61c10251d3d918391c692bcfae",
+      "cpu_ms": 146860.25,
+      "elapsed_ms": 146873.68,
+      "exit": 0,
+      "expected": "reach",
+      "log": "c5743ad2dcc3758d5ed8835294b9805a18dec15ba5ec1a34923d6390bbee2326",
+      "model": "6e578d27ca3f85b4a02b0c8d3e09b6012565e51c66b6b1b047055c6cd59d6620",
+      "rss_bytes": 2670088192,
+      "status": "match"
+    },
+    "128-original-replace/sat/target": {
+      "answer": "unreachable",
+      "commands": "553d7eea8a02b8ebdc693554ebc82282668f3a202870ecaf651f2738a51d865e",
+      "cpu_ms": 135806.78,
+      "elapsed_ms": 135813.27,
+      "exit": 0,
+      "expected": "unreachable",
+      "log": "ba1ae60f101433b88ee050f9e6e7d9c6a74a4d1ef5ffd8fdce95eba2a97c75df",
+      "model": "be3d4945161dd1b516ab383a7701587cd41a96b75c40c7a1cdbfc108763c8042",
+      "rss_bytes": 2356928512,
+      "status": "match"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

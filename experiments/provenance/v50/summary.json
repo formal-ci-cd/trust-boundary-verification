@@ -1,0 +1,640 @@
+{
+  "ml": {
+    "groups": {
+      "sat90": {
+        "answered": 60,
+        "attempts": 64,
+        "max_elapsed_s": 90.09824,
+        "median_elapsed_s_including_timeouts": 0.3916,
+        "pairs": {
+          "incomplete/keep": 1,
+          "incomplete/replace": 1,
+          "paired/keep": 15,
+          "paired/replace": 15
+        },
+        "peak_process_mib": 2467.30859375,
+        "terms": {
+          "control": 30,
+          "target": 30
+        },
+        "unresolved": 4
+      },
+      "sat_final": {
+        "answered": 64,
+        "attempts": 64,
+        "max_elapsed_s": 149.70053,
+        "median_elapsed_s_including_timeouts": 0.3916,
+        "pairs": {
+          "paired/keep": 16,
+          "paired/replace": 16
+        },
+        "peak_process_mib": 2548.421875,
+        "terms": {
+          "control": 32,
+          "target": 32
+        },
+        "unresolved": 0
+      },
+      "sift90": {
+        "answered": 23,
+        "attempts": 64,
+        "max_elapsed_s": 90.1511,
+        "median_elapsed_s_including_timeouts": 90.0094,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 12,
+          "paired/keep": 4,
+          "paired/replace": 4
+        },
+        "peak_process_mib": 3207.52734375,
+        "terms": {
+          "control": 9,
+          "target": 14
+        },
+        "unresolved": 41
+      },
+      "sift_final": {
+        "answered": 24,
+        "attempts": 64,
+        "max_elapsed_s": 36000.08248,
+        "median_elapsed_s_including_timeouts": 90.0098,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 12,
+          "paired/keep": 4,
+          "paired/replace": 4
+        },
+        "peak_process_mib": 3207.52734375,
+        "terms": {
+          "control": 9,
+          "target": 15
+        },
+        "unresolved": 40
+      },
+      "startup90": {
+        "answered": 23,
+        "attempts": 64,
+        "max_elapsed_s": 90.08657000000001,
+        "median_elapsed_s_including_timeouts": 90.0074,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 12,
+          "paired/keep": 4,
+          "paired/replace": 4
+        },
+        "peak_process_mib": 1951.84375,
+        "terms": {
+          "control": 9,
+          "target": 14
+        },
+        "unresolved": 41
+      },
+      "startup_final": {
+        "answered": 27,
+        "attempts": 64,
+        "max_elapsed_s": 1800.1890700000001,
+        "median_elapsed_s_including_timeouts": 1800.0164,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 10,
+          "paired/keep": 4,
+          "paired/replace": 6
+        },
+        "peak_process_mib": 3223.5546875,
+        "terms": {
+          "control": 12,
+          "target": 15
+        },
+        "unresolved": 37
+      },
+      "static90": {
+        "answered": 6,
+        "attempts": 64,
+        "max_elapsed_s": 90.12733999999999,
+        "median_elapsed_s_including_timeouts": 90.0374,
+        "pairs": {
+          "incomplete/keep": 16,
+          "incomplete/replace": 16
+        },
+        "peak_process_mib": 1347.22265625,
+        "terms": {
+          "target": 6
+        },
+        "unresolved": 58
+      }
+    },
+    "size": {
+      "1": {
+        "group": {
+          "bits": [
+            222,
+            18,
+            70,
+            134
+          ],
+          "edges": 25,
+          "max_sat_seconds": 0.17598,
+          "size": 128456
+        },
+        "original": {
+          "bits": [
+            222,
+            18,
+            70,
+            134
+          ],
+          "edges": 25,
+          "max_sat_seconds": 0.14936000000000002,
+          "size": 124896
+        }
+      },
+      "2": {
+        "group": {
+          "bits": [
+            253,
+            18,
+            83,
+            152
+          ],
+          "edges": 30,
+          "max_sat_seconds": 0.16612000000000002,
+          "size": 158565
+        },
+        "original": {
+          "bits": [
+            259,
+            18,
+            89,
+            152
+          ],
+          "edges": 36,
+          "max_sat_seconds": 0.1834,
+          "size": 157839
+        }
+      },
+      "4": {
+        "group": {
+          "bits": [
+            315,
+            18,
+            109,
+            188
+          ],
+          "edges": 40,
+          "max_sat_seconds": 0.22425,
+          "size": 218783
+        },
+        "original": {
+          "bits": [
+            339,
+            18,
+            133,
+            188
+          ],
+          "edges": 64,
+          "max_sat_seconds": 0.26280000000000003,
+          "size": 227757
+        }
+      },
+      "8": {
+        "group": {
+          "bits": [
+            439,
+            18,
+            161,
+            260
+          ],
+          "edges": 60,
+          "max_sat_seconds": 0.38368,
+          "size": 339281
+        },
+        "original": {
+          "bits": [
+            523,
+            18,
+            245,
+            260
+          ],
+          "edges": 144,
+          "max_sat_seconds": 0.39948,
+          "size": 383805
+        }
+      },
+      "16": {
+        "group": {
+          "bits": [
+            687,
+            18,
+            265,
+            404
+          ],
+          "edges": 100,
+          "max_sat_seconds": 0.8208200000000001,
+          "size": 582753
+        },
+        "original": {
+          "bits": [
+            987,
+            18,
+            565,
+            404
+          ],
+          "edges": 400,
+          "max_sat_seconds": 0.70896,
+          "size": 764685
+        }
+      },
+      "32": {
+        "group": {
+          "bits": [
+            1183,
+            18,
+            473,
+            692
+          ],
+          "edges": 180,
+          "max_sat_seconds": 1.11349,
+          "size": 1071265
+        },
+        "original": {
+          "bits": [
+            2299,
+            18,
+            1589,
+            692
+          ],
+          "edges": 1296,
+          "max_sat_seconds": 2.17042,
+          "size": 1793853
+        }
+      },
+      "64": {
+        "group": {
+          "bits": [
+            2175,
+            18,
+            889,
+            1268
+          ],
+          "edges": 340,
+          "max_sat_seconds": 2.57062,
+          "size": 2048289
+        },
+        "original": {
+          "bits": [
+            6459,
+            18,
+            5173,
+            1268
+          ],
+          "edges": 4624,
+          "max_sat_seconds": 7.47682,
+          "size": 4913565
+        }
+      },
+      "128": {
+        "group": {
+          "bits": [
+            4159,
+            18,
+            1721,
+            2420
+          ],
+          "edges": 660,
+          "max_sat_seconds": 7.73521,
+          "size": 4014422
+        },
+        "original": {
+          "bits": [
+            20923,
+            18,
+            18485,
+            2420
+          ],
+          "edges": 17424,
+          "max_sat_seconds": 149.70053,
+          "size": 15479682
+        }
+      }
+    }
+  },
+  "xeon": {
+    "groups": {
+      "sat90": {
+        "answered": 60,
+        "attempts": 64,
+        "max_elapsed_s": 90.06118,
+        "median_elapsed_s_including_timeouts": 0.4166,
+        "pairs": {
+          "incomplete/keep": 1,
+          "incomplete/replace": 1,
+          "paired/keep": 15,
+          "paired/replace": 15
+        },
+        "peak_process_mib": 802.984375,
+        "terms": {
+          "control": 30,
+          "target": 30
+        },
+        "unresolved": 4
+      },
+      "sat_final": {
+        "answered": 64,
+        "attempts": 64,
+        "max_elapsed_s": 146.87367999999998,
+        "median_elapsed_s_including_timeouts": 0.4166,
+        "pairs": {
+          "paired/keep": 16,
+          "paired/replace": 16
+        },
+        "peak_process_mib": 2547.59765625,
+        "terms": {
+          "control": 32,
+          "target": 32
+        },
+        "unresolved": 0
+      },
+      "sift90": {
+        "answered": 23,
+        "attempts": 64,
+        "max_elapsed_s": 90.06899,
+        "median_elapsed_s_including_timeouts": 90.0101,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 12,
+          "paired/keep": 4,
+          "paired/replace": 4
+        },
+        "peak_process_mib": 874.65234375,
+        "terms": {
+          "control": 9,
+          "target": 14
+        },
+        "unresolved": 41
+      },
+      "sift_final": {
+        "answered": 26,
+        "attempts": 64,
+        "max_elapsed_s": 36000.19127,
+        "median_elapsed_s_including_timeouts": 90.0464,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 11,
+          "paired/keep": 4,
+          "paired/replace": 5
+        },
+        "peak_process_mib": 1013.8359375,
+        "terms": {
+          "control": 11,
+          "target": 15
+        },
+        "unresolved": 38
+      },
+      "startup90": {
+        "answered": 23,
+        "attempts": 64,
+        "max_elapsed_s": 90.06663999999999,
+        "median_elapsed_s_including_timeouts": 90.0097,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 12,
+          "paired/keep": 4,
+          "paired/replace": 4
+        },
+        "peak_process_mib": 874.6484375,
+        "terms": {
+          "control": 9,
+          "target": 14
+        },
+        "unresolved": 41
+      },
+      "startup_final": {
+        "answered": 27,
+        "attempts": 64,
+        "max_elapsed_s": 1800.30555,
+        "median_elapsed_s_including_timeouts": 1800.0176,
+        "pairs": {
+          "incomplete/keep": 12,
+          "incomplete/replace": 10,
+          "paired/keep": 4,
+          "paired/replace": 6
+        },
+        "peak_process_mib": 3217.75390625,
+        "terms": {
+          "control": 12,
+          "target": 15
+        },
+        "unresolved": 37
+      },
+      "static90": {
+        "answered": 6,
+        "attempts": 64,
+        "max_elapsed_s": 90.15866,
+        "median_elapsed_s_including_timeouts": 90.0605,
+        "pairs": {
+          "incomplete/keep": 16,
+          "incomplete/replace": 16
+        },
+        "peak_process_mib": 1393.65234375,
+        "terms": {
+          "target": 6
+        },
+        "unresolved": 58
+      }
+    },
+    "size": {
+      "1": {
+        "group": {
+          "bits": [
+            222,
+            18,
+            70,
+            134
+          ],
+          "edges": 25,
+          "max_sat_seconds": 0.17181,
+          "size": 128456
+        },
+        "original": {
+          "bits": [
+            222,
+            18,
+            70,
+            134
+          ],
+          "edges": 25,
+          "max_sat_seconds": 0.15184,
+          "size": 124896
+        }
+      },
+      "2": {
+        "group": {
+          "bits": [
+            253,
+            18,
+            83,
+            152
+          ],
+          "edges": 30,
+          "max_sat_seconds": 0.20990999999999999,
+          "size": 158565
+        },
+        "original": {
+          "bits": [
+            259,
+            18,
+            89,
+            152
+          ],
+          "edges": 36,
+          "max_sat_seconds": 0.20784,
+          "size": 157839
+        }
+      },
+      "4": {
+        "group": {
+          "bits": [
+            315,
+            18,
+            109,
+            188
+          ],
+          "edges": 40,
+          "max_sat_seconds": 0.23221,
+          "size": 218783
+        },
+        "original": {
+          "bits": [
+            339,
+            18,
+            133,
+            188
+          ],
+          "edges": 64,
+          "max_sat_seconds": 0.20559,
+          "size": 227757
+        }
+      },
+      "8": {
+        "group": {
+          "bits": [
+            439,
+            18,
+            161,
+            260
+          ],
+          "edges": 60,
+          "max_sat_seconds": 0.42105000000000004,
+          "size": 339281
+        },
+        "original": {
+          "bits": [
+            523,
+            18,
+            245,
+            260
+          ],
+          "edges": 144,
+          "max_sat_seconds": 0.34758,
+          "size": 383805
+        }
+      },
+      "16": {
+        "group": {
+          "bits": [
+            687,
+            18,
+            265,
+            404
+          ],
+          "edges": 100,
+          "max_sat_seconds": 0.70184,
+          "size": 582753
+        },
+        "original": {
+          "bits": [
+            987,
+            18,
+            565,
+            404
+          ],
+          "edges": 400,
+          "max_sat_seconds": 0.7473,
+          "size": 764685
+        }
+      },
+      "32": {
+        "group": {
+          "bits": [
+            1183,
+            18,
+            473,
+            692
+          ],
+          "edges": 180,
+          "max_sat_seconds": 1.4257,
+          "size": 1071265
+        },
+        "original": {
+          "bits": [
+            2299,
+            18,
+            1589,
+            692
+          ],
+          "edges": 1296,
+          "max_sat_seconds": 2.1186700000000003,
+          "size": 1793853
+        }
+      },
+      "64": {
+        "group": {
+          "bits": [
+            2175,
+            18,
+            889,
+            1268
+          ],
+          "edges": 340,
+          "max_sat_seconds": 3.58825,
+          "size": 2048289
+        },
+        "original": {
+          "bits": [
+            6459,
+            18,
+            5173,
+            1268
+          ],
+          "edges": 4624,
+          "max_sat_seconds": 11.126629999999999,
+          "size": 4913565
+        }
+      },
+      "128": {
+        "group": {
+          "bits": [
+            4159,
+            18,
+            1721,
+            2420
+          ],
+          "edges": 660,
+          "max_sat_seconds": 10.70892,
+          "size": 4014422
+        },
+        "original": {
+          "bits": [
+            20923,
+            18,
+            18485,
+            2420
+          ],
+          "edges": 17424,
+          "max_sat_seconds": 146.87367999999998,
+          "size": 15479682
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "answers": "633a0b1760863913c12e415f9d227a8f293fca2acbe482a3b7954b17bd648dab",
+  "binary": "1898e562545d6cd7725568a41d61681aaae5005c28c2a1eadbb6dc882c08bceb",
+  "legacy": {
+    "A1-A5": {
+      "answered": 16,
+      "changed": 0,
+      "planned": 16,
+      "queries": 214,
+      "same_model": 16
+    },
+    "archived_zero_objects": {
+      "answered": 10,
+      "changed": 0,
+      "planned": 10,
+      "queries": 70,
+      "same_model": 10
+    },
+    "synthetic": {
+      "answered": 58,
+      "changed": 0,
+      "planned": 58,
+      "queries": 406,
+      "same_model": 58
+    }
+  },
+  "outcomes": {
+    "done": 26,
+    "failed": 26
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "stats": {
+    "models": 4352,
+    "properties": 155392,
+    "witnesses": 52
+  }
+}

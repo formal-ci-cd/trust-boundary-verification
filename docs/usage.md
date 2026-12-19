@@ -258,7 +258,13 @@ workflow-smv compile caller.yml --external-call-control-only --output caller-con
 
 `reachability` は有限の遷移列で対象の状態に到達できるかを示します．到達例があるとき `property_value` は false です．反例の原文は各ログに残ります．このモードでは他の検査式と `check_fsm` を実行しません．遷移の全域性や実環境での安全性は結論できません．`diagnostic_codes` と変換時の仮定も確認してください．
 
-SATはzigzagによる帰納検査の上限を32とし，明示的な証明または反例が得られない場合は `unknown` にします．BDDは後向きの不変条件検査です．初期状態が空，時間切れ，照会不一致などでは正常判定を返しません．`--condition` との併用はできません．
+SATはzigzagによる帰納検査の上限を既定で32とし，明示的な証明または反例が得られない場合は `unknown` にします．BDDは後向きの不変条件検査です．初期状態が空，時間切れ，照会不一致などでは正常判定を返しません．`--condition` との併用はできません．
+
+SATで `inconclusive` が返った場合，例えば次のように同じモデルの帰納検査上限を増やせます．`--sat-bound` は正の整数で，`--safety-only sat` 専用です．秒数の上限は `--timeout` で別に設定します．結果JSONの `bound` に使用した上限が残ります．照会の途中で時間切れになれば，深さに達していなくても未決です．
+
+~~~sh
+"$B" verify "$D/result.smv" --log "$D/sat96.log" --safety-only sat --sat-bound 96 --timeout 300
+~~~
 
 ## 全域性と全検査式を残したまま変数順を変更する
 

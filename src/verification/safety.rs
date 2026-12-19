@@ -12,7 +12,7 @@ use std::{
 
 const PROBE: &str = "tbv_initial_probe";
 const TARGET: &str = "tbv_primary_target";
-const BOUND: usize = 32;
+pub const DEFAULT_BOUND: u32 = 32;
 
 fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), String> {
     let invalid = || "safety-only: SMVと対応表の検査式が一致しません".to_string();
@@ -93,6 +93,23 @@ fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
 }
 
 pub fn verify(model: &Path, log: &Path, timeout: u64, mode: &str) -> Result<Value, String> {
+    verify_with_bound(model, log, timeout, mode, None)
+}
+
+pub fn verify_with_bound(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    mode: &str,
+    bound: Option<u32>,
+) -> Result<Value, String> {
+    if bound.is_some() && mode != "sat" {
+        return Err("--sat-bound は --safety-only sat 専用です".into());
+    }
+    let bound = bound.unwrap_or(DEFAULT_BOUND);
+    if bound == 0 || bound > i32::MAX as u32 {
+        return Err("--sat-bound は正の32ビット符号付き整数を指定してください".into());
+    }
     let io = |e: std::io::Error| e.to_string();
     let (setup, op) = match mode {
         "bdd" => (
@@ -101,7 +118,7 @@ pub fn verify(model: &Path, log: &Path, timeout: u64, mode: &str) -> Result<Valu
         ),
         "sat" => (
             "go_bmc",
-            format!("check_invar_bmc_inc -a zigzag -k {BOUND}"),
+            format!("check_invar_bmc_inc -a zigzag -k {bound}"),
         ),
         _ => return Err("safety-only には bdd または sat を指定してください".into()),
     };
@@ -171,7 +188,7 @@ pub fn verify(model: &Path, log: &Path, timeout: u64, mode: &str) -> Result<Valu
         "status":status,"mode":mode,"property":name,"expression":map["properties"][name],
         "property_value":value,"reachability":answer,"initial_states_nonempty":live,
         "totality_checked":false,"scope":"finite-prefix-only","seconds":seconds,
-        "exit_code":exit.code(),"bound":(mode=="sat").then_some(BOUND),
+        "exit_code":exit.code(),"bound":(mode=="sat").then_some(bound),
         "coverage":map["coverage"],"diagnostic_codes":map["ir"]["diagnostics"].as_array().map(|ds|ds.iter().map(|d| &d["code"]).collect::<Vec<_>>())
     });
     writeln!(
@@ -252,8 +269,22 @@ mod solver_controls {
         let r = verify(&p, &f.path.join("sat"), 15, "sat").unwrap();
         assert_eq!(r["reachability"], "unknown", "{r}");
         assert_eq!(r["status"], "inconclusive", "{r}");
+        assert_eq!(r["bound"], 32);
+        let r = verify_with_bound(&p, &f.path.join("sat96"), 15, "sat", Some(96)).unwrap();
+        assert_eq!(r["bound"], 96);
+        assert_eq!(r["reachability"], "reachable", "{r}");
         let r = verify(&p, &f.path.join("bdd"), 15, "bdd").unwrap();
         assert_eq!(r["reachability"], "reachable", "{r}");
+    }
+    #[test]
+    fn invalid_sat_limits_do_not_open_a_log() {
+        let f = Scratch::new().unwrap();
+        let p = example(&f, "c = 0", 2);
+        let log = f.path.join("log");
+        for (mode, bound) in [("bdd", 10), ("sat", 0), ("sat", u32::MAX)] {
+            assert!(verify_with_bound(&p, &log, 15, mode, Some(bound)).is_err());
+            assert!(!log.exists());
+        }
     }
     #[test]
     fn cannot_score_a_different_query_or_overwrite_evidence() {

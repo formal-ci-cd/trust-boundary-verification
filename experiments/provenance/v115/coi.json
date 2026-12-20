@@ -1,0 +1,58 @@
+{
+  "216-source-external": {
+    "answer": {
+      "initial": "reach",
+      "origin": "reach",
+      "placed": "reach",
+      "saved": "reach",
+      "write": "reach"
+    },
+    "exit": 0,
+    "log": "cd4d62c0768b90d81419ecb29789bbbf4d4c7c285c77698ac57e22585574f375",
+    "ms": 217088.25,
+    "rss": 161841152,
+    "timeout": false
+  },
+  "252-reader-external": {
+    "answer": {
+      "initial": "reach",
+      "origin": "reach",
+      "placed": "reach",
+      "saved": "reach",
+      "write": "reach"
+    },
+    "exit": 0,
+    "log": "94ad76672fded8373bd8ad62726e176f956a87257ff363858bb7f37398471e3a",
+    "ms": 225028.1,
+    "rss": 189845504,
+    "timeout": false
+  },
+  "252-source-external": {
+    "answer": {
+      "initial": "reach",
+      "origin": "reach",
+      "placed": "reach",
+      "saved": "reach",
+      "write": "reach"
+    },
+    "exit": 0,
+    "log": "b7a02dcf98809846d858c02ca10bfb69225e569e30da4871d7b17c64b3287092",
+    "ms": 293393.82,
+    "rss": 192237568,
+    "timeout": false
+  },
+  "252-source-read": {
+    "answer": {
+      "initial": "reach",
+      "origin": "reach",
+      "placed": "reach",
+      "saved": "reach",
+      "write": "unreachable"
+    },
+    "exit": 0,
+    "log": "a4d1519344066803a0eb841d8db9d87fb99699d4a60a34bc3ef4580ba6d70646",
+    "ms": 216287.67,
+    "rss": 188121088,
+    "timeout": false
+  }
+}

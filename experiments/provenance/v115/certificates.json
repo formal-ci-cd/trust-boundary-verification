@@ -1,0 +1,31 @@
+{
+  "base": "7212aacc6a2a0d3f04e8764cb329dca43f0578f07055127a6c301a50521c2012",
+  "evidence": {
+    "216-source-external": {
+      "placed": 221,
+      "proof": "replay",
+      "saved": 219,
+      "xml": "1ce45eb744cc994bfbe42a3fff5598c0b3e23b830921b87d9b104ed22ac21947"
+    },
+    "252-reader-external": {
+      "placed": 257,
+      "proof": "replay",
+      "saved": 3,
+      "xml": "98e2865f37a0ada89b673385728ebc6664d0d51031030e909487042e504615c6"
+    },
+    "252-source-external": {
+      "placed": 257,
+      "proof": "replay",
+      "saved": 255,
+      "xml": "954a78f9e147b19c58e4af5c398afe5d6d7d60dedd8e5884ef2af5f4b98547b4"
+    },
+    "252-source-read": {
+      "placed": 257,
+      "proof": "replay+sat",
+      "sat_log": "103003f976ea295204d7520434b4aed6087457e9d9747c31afb90a64f2382df2",
+      "saved": 255,
+      "xml": "f203f4fbe2bdcb915868400d0056594ff0ce8e706587507550da6672f3e6dc7c"
+    }
+  },
+  "replay": "e1cc17c42294ce763e5595a57ab4a6d4d351abe789b7981faf0c9c910d47539b"
+}

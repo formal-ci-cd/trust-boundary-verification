@@ -124,6 +124,60 @@ def main():
         and q["long"]["timeout"] == 4,
         "4-stage budget",
     )
+    retry = read(113, "retry-results")
+    check(
+        len(retry) == q["long"]["timeout"]
+        and all(
+            r["answer"] == ["reach"] * 4
+            and r["match"]
+            and r["status"] == "completed-safety-only"
+            for r in retry.values()
+        )
+        and q["long"]["placed"] + len(retry) == a["placed"]
+        and q["long"]["agree"] + len(retry) == a["n"],
+        "extended stage budget",
+    )
+    two = read(115)
+    cert = read(115, "certificates")
+    traces = read(115, "replay")
+    check(
+        cert["base"] == two["rows"]
+        and cert["replay"]
+        == hashlib.sha256((BASE / "v115/replay.json").read_bytes()).hexdigest()
+        and cert["evidence"].keys() == two["undecided"].keys() == traces.keys()
+        and two["stats"]["all"]["agree"] + len(traces) == 36
+        and two["stats"]["all"]["placed"] + len(traces) == 12
+        and two["stats"]["all"]["write"] + sum(t["write"] for t in traces.values())
+        == 6,
+        "long two-job evidence",
+    )
+    reduced = read(115, "coi")
+    check(reduced.keys() == traces.keys(), "COI membership")
+    for key, event in cert["evidence"].items():
+        trace = traces[key]
+        check(
+            reduced[key]["exit"] == 0
+            and not reduced[key]["timeout"]
+            and reduced[key]["answer"]
+            == dict(
+                initial="reach",
+                origin="reach",
+                saved="reach",
+                placed="reach",
+                write="reach" if trace["write"] else "unreachable",
+            ),
+            key + " COI",
+        )
+        check(
+            trace["valid"]
+            and trace["pr"]
+            and event["xml"] == trace["xml"]
+            and 0 < event["saved"] < event["placed"] == trace["depth"]
+            and (
+                trace["write"] or (event["proof"] == "replay+sat" and event["sat_log"])
+            ),
+            key,
+        )
     check(
         read(112)["counts"]["also_ctl"] + read(112)["counts"]["after_ctl_timeout"]
         == 92,

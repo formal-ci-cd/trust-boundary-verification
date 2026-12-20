@@ -1,0 +1,112 @@
+{
+  "plan": "02b134828d7aecf00ab5c14f37954565aa9a3719d123bcf127f560e770dad362",
+  "rows": "7212aacc6a2a0d3f04e8764cb329dca43f0578f07055127a6c301a50521c2012",
+  "seconds": {
+    "180-reader-branch": 43.977,
+    "180-reader-cache": 61.441,
+    "180-reader-disabled": 60.354,
+    "180-reader-external": 1301.931,
+    "180-reader-internal": 89.504,
+    "180-reader-read": 741.895,
+    "180-source-branch": 48.465,
+    "180-source-cache": 693.673,
+    "180-source-disabled": 681.127,
+    "180-source-external": 1754.983,
+    "180-source-internal": 80.54,
+    "180-source-read": 1219.724,
+    "216-reader-branch": 59.232,
+    "216-reader-cache": 76.708,
+    "216-reader-disabled": 69.214,
+    "216-reader-external": 2187.901,
+    "216-reader-internal": 104.15,
+    "216-reader-read": 1219.485,
+    "216-source-branch": 58.003,
+    "216-source-cache": 1335.815,
+    "216-source-disabled": 1332.686,
+    "216-source-external": 3000.059,
+    "216-source-internal": 117.442,
+    "216-source-read": 2385.007,
+    "252-reader-branch": 72.597,
+    "252-reader-cache": 89.042,
+    "252-reader-disabled": 88.855,
+    "252-reader-external": 3000.108,
+    "252-reader-internal": 159.692,
+    "252-reader-read": 2392.532,
+    "252-source-branch": 73.607,
+    "252-source-cache": 2186.092,
+    "252-source-disabled": 2396.201,
+    "252-source-external": 3000.083,
+    "252-source-internal": 173.471,
+    "252-source-read": 3000.074
+  },
+  "stats": {
+    "180": {
+      "agree": 12,
+      "completed-safety-only": 12,
+      "inputs": 12,
+      "origin": 8,
+      "placed": 4,
+      "saved": 8,
+      "write": 2
+    },
+    "216": {
+      "agree": 11,
+      "completed-safety-only": 11,
+      "inputs": 12,
+      "origin": 7,
+      "placed": 3,
+      "saved": 7,
+      "timeout": 1,
+      "undecided": 1,
+      "write": 1
+    },
+    "252": {
+      "agree": 9,
+      "completed-safety-only": 9,
+      "inputs": 12,
+      "origin": 5,
+      "placed": 1,
+      "saved": 5,
+      "timeout": 3,
+      "undecided": 3,
+      "write": 0
+    },
+    "all": {
+      "agree": 32,
+      "completed-safety-only": 32,
+      "inputs": 36,
+      "origin": 20,
+      "placed": 8,
+      "saved": 20,
+      "timeout": 4,
+      "undecided": 4,
+      "write": 3
+    },
+    "assumed": {
+      "agree": 26,
+      "completed-safety-only": 26,
+      "inputs": 30,
+      "origin": 14,
+      "placed": 8,
+      "saved": 14,
+      "timeout": 4,
+      "undecided": 4,
+      "write": 3
+    },
+    "cache": {
+      "agree": 6,
+      "completed-safety-only": 6,
+      "inputs": 6,
+      "origin": 6,
+      "placed": 0,
+      "saved": 6,
+      "write": 0
+    }
+  },
+  "undecided": {
+    "216-source-external": "timeout",
+    "252-reader-external": "timeout",
+    "252-source-external": "timeout",
+    "252-source-read": "timeout"
+  }
+}

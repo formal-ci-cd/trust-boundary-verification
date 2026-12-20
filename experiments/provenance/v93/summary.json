@@ -1,0 +1,126 @@
+{
+  "hashes": {
+    "bdd": "778957e06541040344319851d4fab58270533d1f1a3c81c61b55bc993b0c6ad1",
+    "combined": "67517babd913f4c45335679e1f69350ba509dff920efab761569be71cd617e84",
+    "models": "b6c7d0517893827b37bb25eb2fe076b6736ad037e00aaa7b39ff0af98b548ba6"
+  },
+  "lemma_table": "821bfd390725fee3b3bb01c27d9d3e6c07b93d4c6df227899285aeafef6271fb",
+  "max_bdd_seconds": 2948.103,
+  "max_depth": 257,
+  "totals": {
+    "all": {
+      "agreement": 216,
+      "bdd_reach": 54,
+      "bdd_unreachable": 162,
+      "combined_reach": 54,
+      "combined_unknown": 36,
+      "combined_unreachable": 126,
+      "direct_reach": 6,
+      "direct_unknown": 84,
+      "direct_unreachable": 126,
+      "generic_only": 36,
+      "n": 216,
+      "replayed": 84,
+      "supplement_reach": 54,
+      "supplement_unreachable": 162
+    },
+    "any": {
+      "agreement": 108,
+      "bdd_reach": 36,
+      "bdd_unreachable": 72,
+      "combined_reach": 36,
+      "combined_unknown": 18,
+      "combined_unreachable": 54,
+      "direct_reach": 4,
+      "direct_unknown": 50,
+      "direct_unreachable": 54,
+      "generic_only": 18,
+      "n": 108,
+      "replayed": 50,
+      "supplement_reach": 36,
+      "supplement_unreachable": 72
+    },
+    "branch": {
+      "agreement": 36,
+      "bdd_unreachable": 36,
+      "combined_unreachable": 36,
+      "direct_unreachable": 36,
+      "generic_only": 0,
+      "n": 36,
+      "replayed": 0,
+      "supplement_unreachable": 36
+    },
+    "cache": {
+      "agreement": 36,
+      "bdd_unreachable": 36,
+      "combined_unreachable": 36,
+      "direct_unreachable": 36,
+      "generic_only": 0,
+      "n": 36,
+      "replayed": 0,
+      "supplement_unreachable": 36
+    },
+    "contents-write": {
+      "agreement": 108,
+      "bdd_reach": 18,
+      "bdd_unreachable": 90,
+      "combined_reach": 18,
+      "combined_unknown": 18,
+      "combined_unreachable": 72,
+      "direct_reach": 2,
+      "direct_unknown": 34,
+      "direct_unreachable": 72,
+      "generic_only": 18,
+      "n": 108,
+      "replayed": 34,
+      "supplement_reach": 18,
+      "supplement_unreachable": 90
+    },
+    "disabled": {
+      "agreement": 36,
+      "bdd_unreachable": 36,
+      "combined_unreachable": 36,
+      "direct_unreachable": 36,
+      "generic_only": 0,
+      "n": 36,
+      "replayed": 0,
+      "supplement_unreachable": 36
+    },
+    "external": {
+      "agreement": 36,
+      "bdd_reach": 36,
+      "combined_reach": 36,
+      "direct_reach": 4,
+      "direct_unknown": 32,
+      "generic_only": 0,
+      "n": 36,
+      "replayed": 32,
+      "supplement_reach": 36
+    },
+    "internal": {
+      "agreement": 36,
+      "bdd_unreachable": 36,
+      "combined_unknown": 36,
+      "direct_unknown": 36,
+      "generic_only": 36,
+      "n": 36,
+      "replayed": 36,
+      "supplement_unreachable": 36
+    },
+    "read": {
+      "agreement": 36,
+      "bdd_reach": 18,
+      "bdd_unreachable": 18,
+      "combined_reach": 18,
+      "combined_unreachable": 18,
+      "direct_reach": 2,
+      "direct_unknown": 16,
+      "direct_unreachable": 18,
+      "generic_only": 0,
+      "n": 36,
+      "replayed": 16,
+      "supplement_reach": 18,
+      "supplement_unreachable": 18
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第98回　外部PRからの復元を示す反例](../../experiments/provenance/v98/README.md)**　64入力のCTL反例96本の状態を照合した．[第93・94回](../../experiments/provenance/v93/README.md)では，長い2 jobの216判定を比較した．
+
 **[第95回　復元したjobの権限を識別する](../../experiments/provenance/v95/README.md)**　2つの生成側job，2つの受信側jobを持つ384群を検査．受信側全体の権限で数えた42候補のうち12候補は，復元先とは別のjobにだけ書込み権限があった．
 
 **[第92回　外部PRからの復元を直接検査する](../../experiments/provenance/v92/README.md)**　`--trace-pr-placement` で外部PR由来の配置と受信時の書込み権限を区別．6例のデモと3,744入力での照合結果を掲載した．

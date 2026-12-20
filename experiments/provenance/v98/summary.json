@@ -1,0 +1,87 @@
+{
+  "base": "bd67e85e1e766fdf5a9c8276f053f045dedefc129b50a8f21629b310449b3a48",
+  "conditions": 64,
+  "example": "u0096/pr_placement_contents_write",
+  "outcomes": {
+    "pr_placement/done": 56,
+    "pr_placement/failed": 8,
+    "pr_placement_contents_write/done": 28,
+    "pr_placement_contents_write/failed": 4
+  },
+  "rows": "905b922b32c0b28841497a4f474b8fa071ff886ba824dae7d914fe10da239215",
+  "tamper": 8,
+  "trace": {
+    "log": "42b1c100cb3a07bc47ad47fcdd023e3123d20e5f48617c16b93810ce2eb9a0e8",
+    "map": "3edaf5bcfc60e8df2296ac866bfac317ac5692ecddb23ec594f1a06654168cf2",
+    "placed": 7,
+    "right": true,
+    "saved": 4,
+    "target": {
+      "destination": "/workspace/inbox/sample.txt",
+      "job": 1,
+      "object": "object_0",
+      "relative_path": "sample.txt",
+      "step": 0
+    },
+    "termination": "failed",
+    "timeline": [
+      {
+        "external": "FALSE",
+        "member": "FALSE",
+        "receiver": "waiting",
+        "source": "waiting",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "FALSE",
+        "receiver": "waiting",
+        "source": "s0",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "FALSE",
+        "receiver": "waiting",
+        "source": "s1",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "FALSE",
+        "receiver": "waiting",
+        "source": "s2",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "TRUE",
+        "receiver": "waiting",
+        "source": "s3",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "TRUE",
+        "receiver": "waiting",
+        "source": "failed",
+        "write": "FALSE"
+      },
+      {
+        "external": "FALSE",
+        "member": "TRUE",
+        "receiver": "s0",
+        "source": "failed",
+        "write": "FALSE"
+      },
+      {
+        "external": "TRUE",
+        "member": "TRUE",
+        "receiver": "s1",
+        "source": "failed",
+        "write": "TRUE"
+      }
+    ]
+  },
+  "witnesses": 96
+}

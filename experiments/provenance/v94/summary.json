@@ -1,0 +1,123 @@
+{
+  "groups": {
+    "branch": {
+      "proof": 36,
+      "queries": {
+        "context": {
+          "unreachable": 36
+        },
+        "control": {
+          "reach": 4,
+          "unknown": 32
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    },
+    "cache": {
+      "proof": 0,
+      "queries": {
+        "context": {
+          "reach": 36
+        },
+        "control": {
+          "unreachable": 36
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    },
+    "disabled": {
+      "proof": 0,
+      "queries": {
+        "context": {
+          "reach": 36
+        },
+        "control": {
+          "unreachable": 36
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    },
+    "external": {
+      "proof": 0,
+      "queries": {
+        "context": {
+          "reach": 36
+        },
+        "control": {
+          "unknown": 36
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    },
+    "internal": {
+      "proof": 36,
+      "queries": {
+        "context": {
+          "unreachable": 36
+        },
+        "control": {
+          "reach": 4,
+          "unknown": 32
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    },
+    "read": {
+      "proof": 0,
+      "queries": {
+        "context": {
+          "reach": 36
+        },
+        "control": {
+          "unknown": 36
+        },
+        "initial": {
+          "reach": 36
+        },
+        "outside": {
+          "unreachable": 36
+        }
+      },
+      "total": 36,
+      "wrong": 0
+    }
+  },
+  "models": "b6c7d0517893827b37bb25eb2fe076b6736ad037e00aaa7b39ff0af98b548ba6",
+  "plan": "424c724eb5f45fa9a4787d189c8812b3a9451b14936e585bd10eee67c183d8bf",
+  "results": "821bfd390725fee3b3bb01c27d9d3e6c07b93d4c6df227899285aeafef6271fb"
+}

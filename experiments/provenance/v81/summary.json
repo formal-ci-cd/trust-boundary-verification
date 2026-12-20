@@ -1,0 +1,113 @@
+{
+  "by_type": {
+    "artifact/fork": {
+      "both": 48,
+      "conditions": 1536,
+      "ended": 312,
+      "first": 180,
+      "from_fork": 312,
+      "initial": 1536,
+      "kept": 108,
+      "original_errors": 24,
+      "place": 312,
+      "saved0": 768,
+      "saved1": 768,
+      "second": 180
+    },
+    "artifact/main": {
+      "both": 48,
+      "conditions": 1536,
+      "ended": 312,
+      "first": 180,
+      "initial": 1536,
+      "kept": 108,
+      "original_errors": 24,
+      "place": 312,
+      "saved0": 768,
+      "saved1": 768,
+      "second": 180
+    },
+    "cache/fork": {
+      "conditions": 1536,
+      "initial": 1536,
+      "saved0": 768,
+      "saved1": 768
+    },
+    "cache/main": {
+      "both": 48,
+      "conditions": 1536,
+      "ended": 312,
+      "first": 180,
+      "initial": 1536,
+      "kept": 108,
+      "original_errors": 24,
+      "place": 312,
+      "saved0": 768,
+      "saved1": 768,
+      "second": 180
+    }
+  },
+  "ctl": {
+    "completed-with-unknown-coverage": 6144
+  },
+  "ctl_replies": {
+    "reach": 936,
+    "unreachable": 5208
+  },
+  "diagnostic": "bb0cc1e512a557faad4ee9ba54dff5d8c7ca5b4102a50c57fa817c8575d6ff8a",
+  "diagnostic_terms": {
+    "forced/backward": 360,
+    "forced/sat": 360,
+    "normal/backward": 360,
+    "normal/sat": 360
+  },
+  "evidence": {
+    "delete-trials/results.json": "5d2bd6319a3d0a8e108f6e643b5d602f4795f42636fbc7645ca51afba334fba2",
+    "full-grid/rows.json": "9e5f3cc76d6fe5eca67e51d4a7e9afa87fb102d66a14b5fa90135c6cec0d56b2",
+    "grid/records.json": "0ff7b77e125517ab3c6f05b4198590a6303516c2b78d275944e7e0a7a5ebb7e4"
+  },
+  "fixed_receivers": {
+    "artifact/fork": {
+      "both": 24,
+      "from_fork": 68,
+      "place": 68,
+      "total": 192
+    },
+    "artifact/main": {
+      "both": 24,
+      "from_fork": 0,
+      "place": 68,
+      "total": 192
+    },
+    "cache/fork": {
+      "both": 0,
+      "from_fork": 0,
+      "place": 0,
+      "total": 192
+    },
+    "cache/main": {
+      "both": 24,
+      "from_fork": 0,
+      "place": 68,
+      "total": 192
+    }
+  },
+  "inputs": "9f941d59336819ab1e6120bfa9776ddebbe77d11c00b865c213569791fb2a253",
+  "models": 6144,
+  "original_disagreements": {
+    "ended": 72,
+    "first": 36,
+    "from_fork": 24,
+    "kept": 36,
+    "place": 72,
+    "second": 36
+  },
+  "rows": {
+    "conditions": 6144,
+    "original_errors": 72,
+    "original_place_positive": 1008,
+    "place_positive": 936,
+    "revised_errors": 0,
+    "terms": 67584
+  }
+}

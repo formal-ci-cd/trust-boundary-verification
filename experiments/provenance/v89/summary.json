@@ -1,0 +1,153 @@
+{
+  "differences": {
+    "assume_comparisons": 384,
+    "assume_differences": 0,
+    "comparisons": 2304,
+    "tail_comparisons": 384,
+    "tail_differences": 0,
+    "union_differences": 0
+  },
+  "groups": {
+    "absent": {
+      "both_possible": 0,
+      "initial": 256,
+      "saved": 128,
+      "sibling": 48,
+      "sibling_only": 48,
+      "trials": 256
+    },
+    "absent/artifact/fork": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "trials": 64
+    },
+    "absent/artifact/main": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "trials": 64
+    },
+    "absent/cache/fork": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "trials": 64
+    },
+    "absent/cache/main": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "trials": 64
+    },
+    "opaque": {
+      "both": 24,
+      "both_possible": 24,
+      "initial": 256,
+      "saved": 128,
+      "sibling": 48,
+      "sibling_only": 48,
+      "target": 24,
+      "target_fork": 8,
+      "target_writable": 4,
+      "trials": 256
+    },
+    "opaque/artifact/fork": {
+      "both": 8,
+      "both_possible": 8,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "target": 8,
+      "target_fork": 8,
+      "target_writable": 4,
+      "trials": 64
+    },
+    "opaque/artifact/main": {
+      "both": 8,
+      "both_possible": 8,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "target": 8,
+      "trials": 64
+    },
+    "opaque/cache/fork": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "trials": 64
+    },
+    "opaque/cache/main": {
+      "both": 8,
+      "both_possible": 8,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 16,
+      "target": 8,
+      "trials": 64
+    },
+    "present": {
+      "both": 24,
+      "both_possible": 0,
+      "initial": 256,
+      "saved": 128,
+      "sibling": 48,
+      "sibling_only": 24,
+      "target": 24,
+      "target_fork": 8,
+      "target_writable": 4,
+      "trials": 256
+    },
+    "present/artifact/fork": {
+      "both": 8,
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 8,
+      "target": 8,
+      "target_fork": 8,
+      "target_writable": 4,
+      "trials": 64
+    },
+    "present/artifact/main": {
+      "both": 8,
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 8,
+      "target": 8,
+      "trials": 64
+    },
+    "present/cache/fork": {
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "trials": 64
+    },
+    "present/cache/main": {
+      "both": 8,
+      "both_possible": 0,
+      "initial": 64,
+      "saved": 32,
+      "sibling": 16,
+      "sibling_only": 8,
+      "target": 8,
+      "trials": 64
+    }
+  },
+  "plan": "4fa151a65ced4c4685a8e99a1e470062924a52f425ff017933acb6007d8199d6",
+  "table": "75a4790de6c43152c1df919e079f36652fbe894e436f6569ab2fb147eb3ad8df",
+  "triples": 256
+}

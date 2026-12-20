@@ -1,0 +1,436 @@
+{
+  "buckets": {
+    "artifact/fork": {
+      "after_failure": 8,
+      "any_place": 32,
+      "cancel_place": 16,
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "fork_placement": 32,
+      "initial": 240,
+      "placed": 32,
+      "received": 32,
+      "saved": 96,
+      "scoped": 16
+    },
+    "artifact/main": {
+      "after_failure": 8,
+      "any_place": 32,
+      "cancel_place": 16,
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "initial": 240,
+      "placed": 32,
+      "received": 32,
+      "saved": 96
+    },
+    "post/fork": {
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "initial": 240,
+      "saved": 72
+    },
+    "post/main": {
+      "any_place": 24,
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "initial": 240,
+      "placed": 24,
+      "received": 24,
+      "saved": 72
+    },
+    "save/fork": {
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "initial": 240,
+      "saved": 96
+    },
+    "save/main": {
+      "after_failure": 8,
+      "any_place": 32,
+      "cancel_place": 16,
+      "cases": 240,
+      "done": 144,
+      "failed": 96,
+      "initial": 240,
+      "placed": 32,
+      "received": 32,
+      "saved": 96
+    }
+  },
+  "compare": {
+    "reach/reach": 120,
+    "unreachable/unreachable": 1320
+  },
+  "conditions": 1440,
+  "gate": {
+    "artifact/fork/after/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/after/failure": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/after_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/after_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/before_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/before_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/none/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/fork/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/fork/none/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/after/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/after/failure": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/after_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/after_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/before_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/before_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/none/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "artifact/main/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "artifact/main/none/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/fork/after/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/after/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/after_continue/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/after_continue/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before_continue/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/before_continue/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/none/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/fork/none/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/after/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/after/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/after_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/main/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/after_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/main/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/before_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/main/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/before_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/main/none/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "post/main/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "post/main/none/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/fork/after/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/after/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/after_continue/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/after_continue/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before_continue/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/before_continue/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/none/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/fork/none/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/after/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/after/failure": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/after/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/after_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/after_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/after_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/before/all": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/before/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/before/success": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/before_continue/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/before_continue/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/before_continue/success": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/none/all": {
+      "conditions": 4,
+      "hits": 4
+    },
+    "save/main/none/failure": {
+      "conditions": 4,
+      "hits": 0
+    },
+    "save/main/none/success": {
+      "conditions": 4,
+      "hits": 4
+    }
+  },
+  "plan": "89d4a56744e59242d217ba0ce289ee7defef6bfeffe438fcb0fdca5d759988de",
+  "table": "8db74b88f9ec95d3603f0923a484a32aae862a946a2f7b802f17eee44fdc432f",
+  "terms_per_method": 17280
+}

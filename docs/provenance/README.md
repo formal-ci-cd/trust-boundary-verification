@@ -1,5 +1,9 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第89回　保存領域と対象ファイル](../../experiments/provenance/v89/README.md)**　同じ保存物にある別のファイルだけが配置された96条件を区別した．[第88回](../../experiments/provenance/v88/README.md)では，上流の失敗と保存時点を分けた．
+
+**[第87回　長さを変えた追試](../../experiments/provenance/v87/README.md)**　144条件で短いSAT帰納検査と状態列の再生を組み合わせ，BDDと照合．[第91回](../../experiments/provenance/v91/README.md)では第85回版の再変換で4系列7,998行のSMVと対応表が一致した．
+
 **[第86回　方式Bの有限モデル](../../experiments/provenance/v86/README.md)**　受信側を固定した1,920群で，生成側だけを切り替える4候補を1つのSMVにした．472群で選択により復元の可否が変化．
 
 **[第85回　特定の生成物の復元を指定する](../../experiments/provenance/v85/README.md)**　同じ宛先への復元を保存元別に検査した．12,288照会のうち792件は別の保存物だけが到達した．[既定の合成デモ](../../experiments/provenance/v85/demo.py)で違いを確認できる．

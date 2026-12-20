@@ -1,0 +1,500 @@
+{
+  "calibration": {
+    "plan": "96ad92941c595bf7a207fd1766ac680d2faf0a1790c3c0c704ae220464983a1f",
+    "rows": {
+      "artifact-derived": {
+        "actual": "reach",
+        "expected": "reach",
+        "model": "7d74b36d30081e8d9f76a9eaa1ae8381e0081dbf42ef2f384dfa6f17b8dd9ca5"
+      },
+      "artifact-derived_off": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "9836f787d484e5341bb557b27fda810d1d949c0101865fd0f72c6a0abfea5939"
+      },
+      "artifact-direct": {
+        "actual": "reach",
+        "expected": "reach",
+        "model": "55745d7d3dc1b4ab4f9582e90d8e52b1958f7ee938808d3cccbb4aeada9ab099"
+      },
+      "artifact-elsewhere": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "1269abcc2c24540bbb220c60074c8cffa802e395352f2bc24f167ce1ec9571f7"
+      },
+      "artifact-opaque_only": {
+        "actual": "unexpressible",
+        "expected": "unexpressible",
+        "model": "7bb762b344976b9ae010626ccc11e14d1249f9f35d465ad0d35a8e33888b0a7f"
+      },
+      "artifact-read_only": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "4c76ec5272c552d2b99f4ba30a88a2f14defd00cbb81264883d46ebba0de48a5"
+      },
+      "artifact-replaced": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "ebbdf1e407ebe29dc2963e9bb5d96b12f78d8b73e0fcf2f5b402e577ca85ae6d"
+      },
+      "artifact-skip": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "566f0b2fa4224c876b1b1c4986397e429be38f0f19a9df081ee07ddec6dbd495"
+      },
+      "cache-derived": {
+        "actual": "reach",
+        "expected": "reach",
+        "model": "fcd8e148dd951e90be48e2a74f67e6e6d092c66a795cb4d7055b7a149f5d60fa"
+      },
+      "cache-derived_off": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "c6c4aca5fe79ecb883b65db16f8f5054b6fca728d5de1f97aa7996a1579c1fe3"
+      },
+      "cache-direct": {
+        "actual": "reach",
+        "expected": "reach",
+        "model": "9f05633c09db2cdf75de6c873fd17746606ab46c6a6243f3d77cd7215538587b"
+      },
+      "cache-elsewhere": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "7fa3b642fd79d7f9149279b4c872881ee9d6849b6b9c42a705375e5d5bbee8bb"
+      },
+      "cache-opaque_only": {
+        "actual": "unexpressible",
+        "expected": "unexpressible",
+        "model": "0fa23ee4bccc9fc8bab769132ac1757a35aca082ce03a3dc480183f5ba17a4ba"
+      },
+      "cache-read_only": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "9a3c0245a3d1c6fbf12d57ed118f5cefe8d12afe26ef9f85a0560dc4ea8b9d28"
+      },
+      "cache-replaced": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "d5e005ad74733e510e9bb0486fe5f5103eeb2e218b9bc04eb4609f5c20cc07e9"
+      },
+      "cache-skip": {
+        "actual": "unreachable",
+        "expected": "unreachable",
+        "model": "0b4aa25ca4ddbb3093fd82bfd184ffdd26e6ea163a688197ea85c75394918e8d"
+      }
+    }
+  },
+  "certified": 122,
+  "compiler": "a53bfa0b1061bafb93704f8a551b20b51750530934aa73f91258837b978e1680",
+  "cost": {
+    "backward": {
+      "errors": 0,
+      "max_rss_bytes": 6773448704,
+      "runs": 122,
+      "timeouts": 54,
+      "total_ms": 2656205.8
+    },
+    "free": {
+      "errors": 0,
+      "max_rss_bytes": 8281632768,
+      "runs": 16,
+      "timeouts": 12,
+      "total_ms": 1886729.1
+    },
+    "induction": {
+      "errors": 0,
+      "max_rss_bytes": 6819196928,
+      "runs": 32,
+      "timeouts": 1,
+      "total_ms": 419081.7
+    },
+    "read-backward": {
+      "errors": 0,
+      "max_rss_bytes": 3794063360,
+      "runs": 70,
+      "timeouts": 52,
+      "total_ms": 2214739.4
+    },
+    "read-sat": {
+      "errors": 0,
+      "max_rss_bytes": 4207173632,
+      "runs": 114,
+      "timeouts": 69,
+      "total_ms": 3139491.0
+    },
+    "read-short": {
+      "errors": 1,
+      "max_rss_bytes": 8553869312,
+      "runs": 70,
+      "timeouts": 10,
+      "total_ms": 1261075.2
+    },
+    "retry": {
+      "errors": 0,
+      "max_rss_bytes": 6764138496,
+      "runs": 15,
+      "timeouts": 14,
+      "total_ms": 1728128.6
+    },
+    "sat": {
+      "errors": 0,
+      "max_rss_bytes": 6789771264,
+      "runs": 122,
+      "timeouts": 51,
+      "total_ms": 2605109.3
+    },
+    "short": {
+      "errors": 0,
+      "max_rss_bytes": 7323262976,
+      "runs": 33,
+      "timeouts": 10,
+      "total_ms": 1035436.4
+    }
+  },
+  "evidence": {
+    "backward": "28ec482ae3b2526e255c1439f2f8e27ae406b6999d7fb4c56aa1b516c1f28044",
+    "calibration/results": "4fe3898b0e3d540fea4d3763cf6a2414deb547dca90e93a8f2a0c23b3d3d7556",
+    "cohort": "4ce82b37540dfa6f05dc19d01d122f057340c1b681ed3711267b67defd9e92ee",
+    "free": "7c00f75768f33dee51840bcbe2f4ebb62902ca4b968046f078e57cdbc58abdf8",
+    "guards": "ff68372b295fb353cdb2a46e2154f9835577964331aae6f88a20e0550efefe5c",
+    "induction": "b7717fee0d06e6ca504b316e8f349c933dd6a1d3d54edf35632a9090107c64ea",
+    "marked": "5e60323f442fd71bea35d2c55579c127a5fee746054c95f3a44da4d7d9b998d7",
+    "members": "ffb81b9f878f2f70b81b89edfd648555a3bcade5f5035fb2ea112ea89dd06717",
+    "paths": "3612d79e9470b1531c955295d7ec62fc9ec58233fb4518e614221737d501ff17",
+    "read-backward": "2d35f6efbc7d49dc32a810be61822907cfecfdc73348d3873fc39a5bcf10fd88",
+    "read-sat": "e41ea05389846455d73ec32e87f599f77d99497a36fd02080dba56be0ee855f8",
+    "read-short": "24bc0ac7dca67c6054f49f596ed5e751763494f532c26a910e77c7dee4fc2e2f",
+    "retry": "735075679c5e74e1e64a2440689da111d80a5e1af848e4835e99376f35b2ce04",
+    "sat": "ae83f1a9b1e8dbf440774186988129d89a2df28967c77827dadef028e7c3f9f0",
+    "short": "9fd0fecf34c702ae088d8643b0aac2519b41759ef0b7be3417e54e453646702a",
+    "sites": "f9adef7bac7b6392acf8421732e59232cf1d428019f3cd834b520dbad90300f4"
+  },
+  "explicit": {
+    "unknown": 1,
+    "unreachable": 1
+  },
+  "marked": {
+    "reach/reach/reach": 7,
+    "unknown/unknown/unknown": 3
+  },
+  "modes": {
+    "external": {
+      "by_coverage": {
+        "complete/reach": 83,
+        "complete/unknown": 9,
+        "complete/unreachable": 5,
+        "partial/reach": 14,
+        "partial/unknown": 2,
+        "partial/unreachable": 1
+      },
+      "by_group": {
+        "confirm/reach": 49,
+        "confirm/unknown": 5,
+        "confirm/unreachable": 3,
+        "dev/reach": 48,
+        "dev/unknown": 6,
+        "dev/unreachable": 3
+      },
+      "by_material": {
+        "named/reach": 8,
+        "named/unknown": 2,
+        "none/reach": 66,
+        "none/unknown": 2,
+        "none/unreachable": 4,
+        "region/reach": 23,
+        "region/unknown": 7,
+        "region/unreachable": 2
+      },
+      "by_medium": {
+        "A/reach": 56,
+        "A/unknown": 2,
+        "A/unreachable": 4,
+        "AC/reach": 8,
+        "AC/unknown": 2,
+        "C/reach": 33,
+        "C/unknown": 7,
+        "C/unreachable": 2
+      },
+      "common_external": {
+        "reach/reach": 97,
+        "unknown/unknown": 11,
+        "unreachable/unreachable": 6
+      },
+      "final": {
+        "detached/unreachable": 10,
+        "inconsistent/unknown": 1,
+        "inconsistent/unreachable": 113,
+        "initial/reach": 113,
+        "initial/unknown": 1,
+        "member/reach": 7,
+        "member/unknown": 3,
+        "receipt/reach": 97,
+        "receipt/unknown": 11,
+        "receipt/unreachable": 6
+      },
+      "initial_run": {
+        "detached/unknown": 6,
+        "detached/unreachable": 4,
+        "inconsistent/unknown": 30,
+        "inconsistent/unreachable": 84,
+        "initial/reach": 84,
+        "initial/unknown": 30,
+        "member/reach": 4,
+        "member/unknown": 6,
+        "receipt/reach": 78,
+        "receipt/unknown": 31,
+        "receipt/unreachable": 5
+      },
+      "inputs": 114,
+      "max_per_input": 9120,
+      "members": 892,
+      "named": 10,
+      "objects": 13315
+    },
+    "producer": {
+      "by_coverage": {
+        "complete/reach": 77,
+        "complete/unknown": 5,
+        "complete/unreachable": 5,
+        "partial/reach": 18,
+        "partial/unknown": 2,
+        "partial/unreachable": 1
+      },
+      "by_group": {
+        "confirm/reach": 47,
+        "confirm/unknown": 3,
+        "confirm/unreachable": 3,
+        "dev/reach": 48,
+        "dev/unknown": 4,
+        "dev/unreachable": 3
+      },
+      "by_material": {
+        "named/reach": 8,
+        "named/unknown": 1,
+        "none/reach": 65,
+        "none/unknown": 1,
+        "none/unreachable": 4,
+        "region/reach": 22,
+        "region/unknown": 5,
+        "region/unreachable": 2
+      },
+      "by_medium": {
+        "A/reach": 55,
+        "A/unknown": 1,
+        "A/unreachable": 4,
+        "AC/reach": 9,
+        "AC/unknown": 1,
+        "C/reach": 31,
+        "C/unknown": 5,
+        "C/unreachable": 2
+      },
+      "common_external": {
+        "reach/reach": 94,
+        "reach/unknown": 1,
+        "unknown/unknown": 7,
+        "unreachable/unreachable": 6
+      },
+      "final": {
+        "detached/unreachable": 9,
+        "inconsistent/unknown": 1,
+        "inconsistent/unreachable": 107,
+        "initial/reach": 107,
+        "initial/unknown": 1,
+        "member/reach": 6,
+        "member/unknown": 3,
+        "receipt/reach": 95,
+        "receipt/unknown": 7,
+        "receipt/unreachable": 6
+      },
+      "initial_run": {
+        "detached/unknown": 6,
+        "detached/unreachable": 3,
+        "inconsistent/unknown": 26,
+        "inconsistent/unreachable": 82,
+        "initial/reach": 82,
+        "initial/unknown": 26,
+        "member/reach": 3,
+        "member/unknown": 6,
+        "receipt/reach": 76,
+        "receipt/unknown": 27,
+        "receipt/unreachable": 5
+      },
+      "inputs": 108,
+      "max_per_input": 9120,
+      "members": 694,
+      "named": 9,
+      "objects": 12794
+    },
+    "query": {
+      "by_coverage": {
+        "complete/reach": 76,
+        "complete/unknown": 4,
+        "complete/unreachable": 5,
+        "partial/reach": 18,
+        "partial/unknown": 3
+      },
+      "by_group": {
+        "confirm/reach": 46,
+        "confirm/unknown": 3,
+        "confirm/unreachable": 3,
+        "dev/reach": 48,
+        "dev/unknown": 4,
+        "dev/unreachable": 2
+      },
+      "by_material": {
+        "named/reach": 8,
+        "named/unknown": 1,
+        "none/reach": 64,
+        "none/unknown": 1,
+        "none/unreachable": 4,
+        "region/reach": 22,
+        "region/unknown": 5,
+        "region/unreachable": 1
+      },
+      "by_medium": {
+        "A/reach": 54,
+        "A/unknown": 1,
+        "A/unreachable": 4,
+        "AC/reach": 9,
+        "AC/unknown": 1,
+        "C/reach": 31,
+        "C/unknown": 5,
+        "C/unreachable": 1
+      },
+      "common_external": {
+        "reach/reach": 93,
+        "reach/unknown": 1,
+        "unknown/unknown": 7,
+        "unreachable/unreachable": 5
+      },
+      "final": {
+        "detached/unreachable": 9,
+        "inconsistent/unknown": 1,
+        "inconsistent/unreachable": 105,
+        "initial/reach": 105,
+        "initial/unknown": 1,
+        "member/reach": 6,
+        "member/unknown": 3,
+        "receipt/reach": 94,
+        "receipt/unknown": 7,
+        "receipt/unreachable": 5
+      },
+      "initial_run": {
+        "detached/unknown": 5,
+        "detached/unreachable": 4,
+        "inconsistent/unknown": 25,
+        "inconsistent/unreachable": 81,
+        "initial/reach": 81,
+        "initial/unknown": 25,
+        "member/reach": 4,
+        "member/unknown": 5,
+        "receipt/reach": 76,
+        "receipt/unknown": 26,
+        "receipt/unreachable": 4
+      },
+      "inputs": 106,
+      "max_per_input": 9120,
+      "members": 674,
+      "named": 9,
+      "objects": 12207
+    },
+    "static": {
+      "by_coverage": {
+        "complete/reach": 71,
+        "complete/unknown": 4,
+        "complete/unreachable": 5,
+        "partial/reach": 19,
+        "partial/unknown": 3
+      },
+      "by_group": {
+        "confirm/reach": 44,
+        "confirm/unknown": 3,
+        "confirm/unreachable": 3,
+        "dev/reach": 46,
+        "dev/unknown": 4,
+        "dev/unreachable": 2
+      },
+      "by_material": {
+        "named/reach": 8,
+        "named/unknown": 1,
+        "none/reach": 60,
+        "none/unknown": 1,
+        "none/unreachable": 4,
+        "region/reach": 22,
+        "region/unknown": 5,
+        "region/unreachable": 1
+      },
+      "by_medium": {
+        "A/reach": 54,
+        "A/unknown": 1,
+        "A/unreachable": 4,
+        "AC/reach": 9,
+        "AC/unknown": 1,
+        "C/reach": 27,
+        "C/unknown": 5,
+        "C/unreachable": 1
+      },
+      "common_external": {
+        "reach/reach": 89,
+        "reach/unknown": 1,
+        "unknown/unknown": 7,
+        "unreachable/unreachable": 5
+      },
+      "final": {
+        "detached/unreachable": 9,
+        "inconsistent/unknown": 1,
+        "inconsistent/unreachable": 101,
+        "initial/reach": 101,
+        "initial/unknown": 1,
+        "member/reach": 6,
+        "member/unknown": 3,
+        "receipt/reach": 90,
+        "receipt/unknown": 7,
+        "receipt/unreachable": 5
+      },
+      "initial_run": {
+        "detached/unknown": 5,
+        "detached/unreachable": 4,
+        "inconsistent/unknown": 25,
+        "inconsistent/unreachable": 77,
+        "initial/reach": 77,
+        "initial/unknown": 25,
+        "member/reach": 4,
+        "member/unknown": 5,
+        "receipt/reach": 72,
+        "receipt/unknown": 26,
+        "receipt/unreachable": 4
+      },
+      "inputs": 102,
+      "max_per_input": 9120,
+      "members": 674,
+      "named": 9,
+      "objects": 12145
+    }
+  },
+  "paths": {
+    "comparisons": 9120,
+    "other": 9120
+  },
+  "shared": {
+    "reach/reach": 73,
+    "unknown/unknown": 34,
+    "unreachable/unreachable": 7
+  },
+  "site_inputs": {
+    "members": 10,
+    "members_opaque": 10,
+    "objects": 114,
+    "objects_explicit": 1,
+    "objects_opaque": 114
+  },
+  "site_totals": {
+    "members": 892,
+    "members_opaque": 892,
+    "objects": 13315,
+    "objects_explicit": 9120,
+    "objects_opaque": 13315
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "unique": 122
+}

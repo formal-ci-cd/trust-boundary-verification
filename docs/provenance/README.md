@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第77回　④ OSSでのモデル検査と判定範囲](../../experiments/provenance/v77/README.md)**　受信候補114件で到達97，不達6，未判定11．名前のある受信と後続の明示読取りを同一jobで結び付けられた入力は0件．現行L2の適用範囲と合成対照の結果を分けて記録した．
+
 **[第76回　③ 名前照合と観測対象の修正・再評価](../../experiments/provenance/v76/README.md)**　前回の期待を固定した1,216条件で，L2を照会できた条件が812件から1,208件に増えた．値を個別に指定すると，到達を期待した80件すべてで到達した．残る8件は転送不達・L2未表現．
 
 **[第75回　③ 形式化規則の妥当性評価](../../experiments/provenance/v75/README.md)**　既存の合成6,144条件では参照計算と一致．未知の名前を扱う追加試験でArtifactの受渡しを落とす例，Cacheの余分な受渡し，メンバーを照会できるかどうかが実行されないstepにも依存する例を確認した．[第72回](../../experiments/provenance/v72/README.md)・[第73回](../../experiments/provenance/v73/README.md)・[第74回](../../experiments/provenance/v74/README.md)の変換件数とL2の正しさを区別する．

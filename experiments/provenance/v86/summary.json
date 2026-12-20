@@ -1,0 +1,75 @@
+{
+  "double": {
+    "by_pattern": {
+      "artifact/fork": {
+        "0000": 248,
+        "0011": 48,
+        "0101": 48,
+        "0111": 40
+      },
+      "artifact/main": {
+        "0000": 248,
+        "0011": 48,
+        "0101": 48,
+        "0111": 40
+      },
+      "cache/fork": {
+        "0000": 384
+      },
+      "cache/main": {
+        "0000": 248,
+        "0011": 48,
+        "0101": 48,
+        "0111": 40
+      }
+    },
+    "counts": {
+      "disabled": 0,
+      "every": 0,
+      "models": 1536,
+      "none": 1128,
+      "some": 408,
+      "source_models": 6144,
+      "terms_per_method": 15360
+    },
+    "groups": "3d9bcd7aaa3cd08bb0e79dd093460cb5adf8fda4185c5333bb5b5425a5dc1555",
+    "rows": "e8eae4ce05608f450e31db3c676d81e93b81a38e0e6aa65cd1768dbcf6f483fa"
+  },
+  "single": {
+    "by_pattern": {
+      "artifact/fork": {
+        "0000": 48,
+        "0001": 16
+      },
+      "artifact/internal": {
+        "0000": 48,
+        "0001": 16
+      },
+      "artifact/main": {
+        "0000": 48,
+        "0001": 16
+      },
+      "cache/fork": {
+        "0000": 64
+      },
+      "cache/internal": {
+        "0000": 64
+      },
+      "cache/main": {
+        "0000": 48,
+        "0001": 16
+      }
+    },
+    "counts": {
+      "disabled": 0,
+      "every": 0,
+      "models": 384,
+      "none": 320,
+      "some": 64,
+      "source_models": 1536,
+      "terms_per_method": 3840
+    },
+    "groups": "4ca14e9700b3875b0aea0a552d0dd17386c669747ae2b6d9bd0b25e11f23a8fa",
+    "rows": "59df12870ab03f8414a0843d408fb16d29301d8e23c1fc8282ac68dd8c8fca44"
+  }
+}

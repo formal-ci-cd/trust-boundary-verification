@@ -450,6 +450,8 @@ pub enum OpaqueFlow {
 pub enum PrPlacement {
     Any,
     ContentsWrite,
+    /// 権限不問の配置を主式にし，起点の成立・指定メンバーの保存も観測する．
+    Stages,
 }
 
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．

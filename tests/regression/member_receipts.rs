@@ -841,3 +841,47 @@ fn run_pair_pr_uses_only_the_selected_receipt() {
         assert_eq!(!property(&check, "pr_placement_contents_write"), step == 1);
     }
 }
+
+#[test]
+fn run_pair_stages_separates_origin_storage_placement_and_write() {
+    for (fork, save, enabled, write, expected) in [
+        (false, true, true, true, [false, false, false, false]),
+        (true, false, true, true, [true, false, false, false]),
+        (true, true, false, true, [true, true, false, false]),
+        (true, true, true, false, [true, true, true, false]),
+        (true, true, true, true, [true, true, true, true]),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", write);
+        let producer = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("python build.py", "echo amber > result.txt");
+        fs::write(
+            &paths[0],
+            producer.replace("- uses:", &format!("- if: {save}\n        uses:")),
+        )
+        .unwrap();
+        let mut opt = fixed("pull_request");
+        opt.trace_run_pair = Some([0, 1]);
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Stages);
+        opt.runs[0].fork = Some(fork);
+        opt.runs[1].workflow_present = Some(enabled);
+        let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        assert_eq!(c.manifest.primary_property, "no_pr_placement");
+        let check =
+            verification::verify(&f.put("stages.smv", &c.smv), &f.root.join("stages.log"), 40)
+                .unwrap();
+        assert_eq!(check.exit_code, Some(0));
+        assert_eq!(check.initial_states_nonempty, Some(true));
+        assert_eq!(
+            [
+                "pr_placement_context",
+                "pr_member_available",
+                "pr_placement",
+                "pr_placement_contents_write"
+            ]
+            .map(|s| !property(&check, s)),
+            expected
+        );
+    }
+}

@@ -1,0 +1,127 @@
+{
+  "binary": "22dbb4d2d5f832b81ec4bcd9296950e2b06e18c13a0a8d47903a309022e96962",
+  "groups": {
+    "all": {
+      "any_placement": 976,
+      "n": 7200,
+      "pr_member_available": 1136,
+      "pr_placement": 240,
+      "pr_placement_contents_write": 120,
+      "pr_placement_context": 3024,
+      "stopped_at_0": 4176,
+      "stopped_at_1": 1888,
+      "stopped_at_2": 896,
+      "stopped_at_3": 120,
+      "stopped_at_4": 120
+    },
+    "base": {
+      "any_placement": 328,
+      "n": 3744,
+      "pr_member_available": 456,
+      "pr_placement": 64,
+      "pr_placement_contents_write": 32,
+      "pr_placement_context": 1616,
+      "stopped_at_0": 2128,
+      "stopped_at_1": 1160,
+      "stopped_at_2": 392,
+      "stopped_at_3": 32,
+      "stopped_at_4": 32
+    },
+    "c": {
+      "any_placement": 64,
+      "n": 1536,
+      "pr_member_available": 128,
+      "pr_placement": 16,
+      "pr_placement_contents_write": 8,
+      "pr_placement_context": 512,
+      "stopped_at_0": 1024,
+      "stopped_at_1": 384,
+      "stopped_at_2": 112,
+      "stopped_at_3": 8,
+      "stopped_at_4": 8
+    },
+    "g": {
+      "any_placement": 200,
+      "n": 384,
+      "pr_member_available": 168,
+      "pr_placement": 112,
+      "pr_placement_contents_write": 56,
+      "pr_placement_context": 384,
+      "stopped_at_1": 216,
+      "stopped_at_2": 56,
+      "stopped_at_3": 56,
+      "stopped_at_4": 56
+    },
+    "jobs": {
+      "any_placement": 448,
+      "n": 3072,
+      "pr_member_available": 512,
+      "pr_placement": 64,
+      "pr_placement_contents_write": 32,
+      "pr_placement_context": 1024,
+      "stopped_at_0": 2048,
+      "stopped_at_1": 512,
+      "stopped_at_2": 448,
+      "stopped_at_3": 32,
+      "stopped_at_4": 32
+    },
+    "revision": {
+      "any_placement": 200,
+      "n": 384,
+      "pr_member_available": 168,
+      "pr_placement": 112,
+      "pr_placement_contents_write": 56,
+      "pr_placement_context": 384,
+      "stopped_at_1": 216,
+      "stopped_at_2": 56,
+      "stopped_at_3": 56,
+      "stopped_at_4": 56
+    },
+    "u": {
+      "any_placement": 120,
+      "n": 1440,
+      "pr_member_available": 264,
+      "pr_placement": 32,
+      "pr_placement_contents_write": 16,
+      "pr_placement_context": 720,
+      "stopped_at_0": 720,
+      "stopped_at_1": 456,
+      "stopped_at_2": 232,
+      "stopped_at_3": 16,
+      "stopped_at_4": 16
+    },
+    "w": {
+      "any_placement": 448,
+      "n": 3072,
+      "pr_member_available": 512,
+      "pr_placement": 64,
+      "pr_placement_contents_write": 32,
+      "pr_placement_context": 1024,
+      "stopped_at_0": 2048,
+      "stopped_at_1": 512,
+      "stopped_at_2": 448,
+      "stopped_at_3": 32,
+      "stopped_at_4": 32
+    },
+    "x": {
+      "any_placement": 144,
+      "n": 768,
+      "pr_member_available": 64,
+      "pr_placement": 16,
+      "pr_placement_contents_write": 8,
+      "pr_placement_context": 384,
+      "stopped_at_0": 384,
+      "stopped_at_1": 320,
+      "stopped_at_2": 48,
+      "stopped_at_3": 8,
+      "stopped_at_4": 8
+    }
+  },
+  "hashes": {
+    "base": "c22cd6d8dafcd1ba2ba5101bee82673937db15d97d669b508a309e6901139e78",
+    "jobs": "9fed4d65db3f49c8f743f352b89ed7996c6acdf823c1f64ed5c3bef580acb811",
+    "revision": "87931c646ca1ae46781f604783d4a280a8f5cf5afabb03a8941c356d37b64e55"
+  },
+  "plan": "0a8eb7054b8a74fdc8a4920da38d843f081b19f8f3c769c3e04523d36a5e0e45",
+  "unique_file_sets": 4960
+}

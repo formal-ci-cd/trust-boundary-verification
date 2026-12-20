@@ -1,0 +1,56 @@
+{
+  "empty_attempt": {
+    "False/after/error": {
+      "hidden": false,
+      "opaque": false
+    },
+    "False/after/warn": {
+      "hidden": false,
+      "opaque": false
+    },
+    "False/before/error": {
+      "hidden": true,
+      "opaque": true
+    },
+    "False/before/warn": {
+      "hidden": true,
+      "opaque": true
+    },
+    "False/no/error": {
+      "hidden": true,
+      "opaque": true
+    },
+    "False/no/warn": {
+      "hidden": true,
+      "opaque": true
+    },
+    "True/after/error": {
+      "hidden": false,
+      "opaque": false
+    },
+    "True/after/warn": {
+      "hidden": false,
+      "opaque": false
+    },
+    "True/before/error": {
+      "hidden": false,
+      "opaque": false
+    },
+    "True/before/warn": {
+      "hidden": false,
+      "opaque": false
+    },
+    "True/no/error": {
+      "hidden": false,
+      "opaque": true
+    },
+    "True/no/warn": {
+      "hidden": false,
+      "opaque": true
+    }
+  },
+  "inputs": 60,
+  "rows": "92921486b89c4a9f1677288f628596d36b2e8a815096fdd152cc64d22ab615d2",
+  "terms": 10,
+  "union": 120
+}

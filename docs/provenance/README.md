@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第101回　外部PRの起点から復元までを確認する](../../experiments/provenance/v101/README.md)**　6例のデモ，段階別の式と7,200対象の照合結果．[第103・104回](../../experiments/provenance/v103/README.md)では入力の存在を仮定しても除外後に空になる場合を確認した．
+
 **[第100回　同名Artifactの再保存](../../experiments/provenance/v100/README.md)**　旧版か新版が届く100入力のうち12入力では，どちらが届くかが実行によって変わった．
 
 **[第99回　4 jobでの追試](../../experiments/provenance/v99/README.md)**　96条件で権限不問なら42件，書込み権限付きなら24件で配置に到達．[第96・97回の補助検査](../../experiments/provenance/v97/README.md)を新しい組合せで再検査した．[2 jobでの測定](../../experiments/provenance/v90/README.md)は別実験．

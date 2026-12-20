@@ -1006,7 +1006,7 @@ fn compile_pass(
     let run_pair = c.attach_run_pair(&object_receipts, lineage.as_ref())?;
     let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
         match filter {
-            PrPlacement::Any => "no_pr_placement",
+            PrPlacement::Any | PrPlacement::Stages => "no_pr_placement",
             PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
         }
     } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {

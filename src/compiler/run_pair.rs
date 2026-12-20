@@ -94,6 +94,8 @@ impl Compiler {
         let mut placements = Vec::new();
         let mut covered = BTreeSet::new();
         let trace_pr = self.restrictions.trace_pr_placement.is_some();
+        let stages = self.restrictions.trace_pr_placement == Some(super::PrPlacement::Stages);
+        let mut available = BTreeSet::new();
         if trace_pr {
             self.ts.defines.insert(
                 "pr_placement_context".into(),
@@ -132,6 +134,15 @@ impl Compiler {
             }
             let placed = format!("run_pair_placed_{}", placements.len());
             let pr_placed = trace_pr.then(|| format!("{placed}_pr"));
+            if stages && lineage.is_none_or(|trace| trace.via_receipt.as_ref() == Some(key)) {
+                // object は上書きで消えるが，メンバーの印は残り得る．
+                // 同じ状態で両方が成立することを要求し，保存段階には受信側の権限を課さない．
+                available.insert(and([
+                    key.object.clone(),
+                    member.presence.clone(),
+                    member.origin.clone(),
+                ]));
+            }
             // caseの先行分岐が同じ遷移で選ばれれば，後の候補は配置の証拠にならない．
             // 非該当分岐でも履歴は保持する．更新前のmember存在と型を要求する．
             self.ts.boolean(
@@ -231,6 +242,20 @@ impl Compiler {
         } else {
             None
         };
+        if stages {
+            if available.is_empty() {
+                return Err("trace-pr-placement: 保存したメンバーを特定できません".into());
+            }
+            self.ts.defines.insert(
+                "pr_member_available".into(),
+                and(["pr_placement_context".into(), or(available)]),
+            );
+            for symbol in ["pr_placement_context", "pr_member_available"] {
+                self.ts
+                    .properties
+                    .insert(format!("no_{symbol}"), format!("AG !{symbol}"));
+            }
+        }
         if trace_pr {
             let targets = placements
                 .iter()

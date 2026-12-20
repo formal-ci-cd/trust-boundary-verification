@@ -1,0 +1,79 @@
+{
+  "counts": {
+    "fork/artifact": 16,
+    "internal/artifact": 16,
+    "main/artifact": 16,
+    "main/cache": 16
+  },
+  "detail": {
+    "first": {
+      "generated": 2,
+      "placed": 5,
+      "saved": 3
+    },
+    "log": "c233fad8b36abe13fc6a2abe72439d82c2549ef88dcf861461ffd146d5232e76",
+    "model": "27121204247aeccacb88bea0f3b41d61453e24694cf0238d07b3aae1428e402a",
+    "states": 6,
+    "timeline": [
+      {
+        "file": false,
+        "index": 0,
+        "placed": false,
+        "reader": "waiting",
+        "saved": false,
+        "shared": false,
+        "source": "waiting"
+      },
+      {
+        "file": false,
+        "index": 1,
+        "placed": false,
+        "reader": "waiting",
+        "saved": false,
+        "shared": false,
+        "source": "s0"
+      },
+      {
+        "file": false,
+        "index": 2,
+        "placed": false,
+        "reader": "waiting",
+        "saved": false,
+        "shared": false,
+        "source": "s1"
+      },
+      {
+        "file": false,
+        "index": 3,
+        "placed": false,
+        "reader": "waiting",
+        "saved": true,
+        "shared": false,
+        "source": "done"
+      },
+      {
+        "file": false,
+        "index": 4,
+        "placed": false,
+        "reader": "s0",
+        "saved": true,
+        "shared": false,
+        "source": "done"
+      },
+      {
+        "file": true,
+        "index": 5,
+        "placed": true,
+        "reader": "s1",
+        "saved": true,
+        "shared": true,
+        "source": "done"
+      }
+    ]
+  },
+  "example": "case0008",
+  "full": "050016529aafaa714afe2e54a94d0ba6b9c24ddbe5ca27d982c2eeab45826a9f",
+  "lengths": {
+    "6": 64
+  }
+}

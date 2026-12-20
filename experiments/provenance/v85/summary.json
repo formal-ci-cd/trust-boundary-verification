@@ -1,0 +1,81 @@
+{
+  "binary": "b4c6c998fe5e30906e0be5d3693e9911d6e7f5c6d46a7628f8ac2a8f7beb7d49",
+  "counts": {
+    "grid": {
+      "aggregate": 1872,
+      "aggregate_only": 792,
+      "questions": 12288,
+      "target": 1080,
+      "target_only": 0
+    },
+    "grid/artifact/fork": {
+      "aggregate": 624,
+      "aggregate_only": 264,
+      "questions": 3072,
+      "target": 360,
+      "target_only": 0
+    },
+    "grid/artifact/main": {
+      "aggregate": 624,
+      "aggregate_only": 264,
+      "questions": 3072,
+      "target": 360,
+      "target_only": 0
+    },
+    "grid/cache/fork": {
+      "aggregate": 0,
+      "aggregate_only": 0,
+      "questions": 3072,
+      "target": 0,
+      "target_only": 0
+    },
+    "grid/cache/main": {
+      "aggregate": 624,
+      "aggregate_only": 264,
+      "questions": 3072,
+      "target": 360,
+      "target_only": 0
+    },
+    "pilot": {
+      "aggregate": 36,
+      "aggregate_only": 6,
+      "questions": 128,
+      "target": 30,
+      "target_only": 0
+    },
+    "pilot/artifact/fork": {
+      "aggregate": 12,
+      "aggregate_only": 2,
+      "questions": 32,
+      "target": 10,
+      "target_only": 0
+    },
+    "pilot/artifact/main": {
+      "aggregate": 12,
+      "aggregate_only": 2,
+      "questions": 32,
+      "target": 10,
+      "target_only": 0
+    },
+    "pilot/cache/fork": {
+      "aggregate": 0,
+      "aggregate_only": 0,
+      "questions": 32,
+      "target": 0,
+      "target_only": 0
+    },
+    "pilot/cache/main": {
+      "aggregate": 12,
+      "aggregate_only": 2,
+      "questions": 32,
+      "target": 10,
+      "target_only": 0
+    }
+  },
+  "records": {
+    "grid/plan.json": "bdd01a1419728551d436201fed8f8944624b28a8f2d7017f0f45f12c19f84dc5",
+    "grid/rows.json": "b3b932aeef19414b33349a8d7ed2ccc8cfa17bec7fbcd0b7358f11ac99c1c796",
+    "pilot/plan.json": "a1f8df591d4e3257d68f9e3ee8e3002c3e546ee331d54c4a7992ed1addb79b32",
+    "pilot/rows.json": "f75752d30cf7b8e46546873db78e3189f23514b36162c147843446befc7aedd1"
+  }
+}

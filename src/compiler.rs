@@ -657,8 +657,13 @@ fn compile_internal(
         if from == to || from.max(to) >= input.workflows.len() {
             return Err("trace-run-pair: 入力内の異なる2つのrun番号が必要です".into());
         }
-        if restrictions.l2_site.is_some() || restrictions.trace_lineage.is_some() {
-            return Err("trace-run-pair: 利用・由来の個別照会は別に指定してください".into());
+        if restrictions.l2_site.is_some() || restrictions.lineage_require_untrusted {
+            return Err("trace-run-pair: 配置と利用・未信頼性の照会は別に指定してください".into());
+        }
+        if restrictions.trace_lineage.is_some() != restrictions.lineage_receipt.is_some() {
+            return Err(
+                "trace-run-pair: 個別指定にはtrace-lineageとlineage-receiptの両方が必要です".into(),
+            );
         }
         if input.jobs.iter().any(|job| job.unresolved_call.is_some()) {
             return Err("trace-run-pair: 呼出し制御だけのモデルでは配置を検査できません".into());
@@ -994,8 +999,10 @@ fn compile_pass(
     let cache_residual_windows = c.attach_cache_residual_windows(&object_receipts);
     let opaque_reads = c.attach_opaque_reads();
     let l2_target = c.attach_l2(lineage.as_ref(), received_reads.as_ref())?;
-    let run_pair = c.attach_run_pair(&object_receipts)?;
-    let mut primary = if run_pair.is_some() {
+    let run_pair = c.attach_run_pair(&object_receipts, lineage.as_ref())?;
+    let mut primary = if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
+        "no_run_pair_selected"
+    } else if run_pair.is_some() {
         "no_run_pair_placement"
     } else if l2_target.is_some() {
         "no_l2_target"

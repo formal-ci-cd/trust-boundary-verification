@@ -299,6 +299,67 @@ fn selection_contract_keeps_authorization_existence_and_step_guards() {
 }
 
 #[test]
+fn run_pair_can_select_one_of_two_receipts_of_the_same_member() {
+    for (target, legitimate) in [(0, false), (1, true)] {
+        let f = Fixture::new();
+        let paths = f.pair("push", "echo done", false);
+        let src = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            src.replace("python build.py", "echo item > result.txt"),
+        )
+        .unwrap();
+        let text = fs::read_to_string(&paths[1]).unwrap();
+        let (prefix, body) = text.split_once("    steps:\n").unwrap();
+        let (op, _) = body.split_once("      - run:").unwrap();
+        let skipped = op.replace("      - uses:", "      - if: false\n        uses:");
+        fs::write(&paths[1], format!("{prefix}    steps:\n{skipped}{body}")).unwrap();
+        let mut opt = fixed("push");
+        opt.trace_run_pair = Some([0, 1]);
+        opt.trace_lineage = Some("object_0:result.txt".into());
+        opt.lineage_receipt = Some([1, target]);
+        let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        let pair = c.manifest.run_pair.as_ref().unwrap();
+        assert_eq!(pair.placements.len(), 2);
+        let selected = pair.selected.as_deref().unwrap();
+        assert_eq!(c.manifest.primary_property, "no_run_pair_selected");
+        assert_eq!(
+            c.manifest.properties["no_run_pair_selected"],
+            format!("AG !{selected}")
+        );
+        let result = observe(&c, &f, &["object_0"]);
+        assert_eq!(result, [true]);
+        let check =
+            verification::verify(&f.put("full.smv", &c.smv), &f.root.join("full.log"), 40).unwrap();
+        assert_eq!(check.exit_code, Some(0));
+        assert!(!property(&check, "run_pair_placement"));
+        assert_eq!(!property(&check, selected), legitimate);
+    }
+}
+
+#[test]
+fn run_pair_does_not_fall_back_from_a_missing_target() {
+    let f = Fixture::new();
+    let paths = f.pair("push", "echo done", false);
+    let src = fs::read_to_string(&paths[0]).unwrap();
+    fs::write(
+        &paths[0],
+        src.replace("python build.py", "echo item > result.txt"),
+    )
+    .unwrap();
+    let model = parser::parse_workflows(&paths).unwrap();
+    let mut opt = fixed("push");
+    opt.trace_run_pair = Some([0, 1]);
+    opt.trace_lineage = Some("object_0:result.txt".into());
+    assert!(compiler::compile(model.clone(), opt.clone()).is_err());
+    opt.lineage_receipt = Some([0, 0]);
+    assert!(compiler::compile(model.clone(), opt.clone()).is_err());
+    opt.lineage_receipt = Some([1, 0]);
+    opt.lineage_destination = Some("/workspace/elsewhere".into());
+    assert!(compiler::compile(model, opt).is_err());
+}
+
+#[test]
 fn named_member_without_reader_is_observable_and_scope_specific() {
     for write in [false, true] {
         let f = Fixture::new();

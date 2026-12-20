@@ -12,6 +12,9 @@ pub struct RunPair {
     pub object_receipts: Vec<String>,
     pub without_named_member: Vec<String>,
     pub placements: Vec<RunPlacement>,
+    /// 個別の配置履歴を指定する場合だけ出す．メンバーの受信キー全体で照合済み．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -62,6 +65,7 @@ impl Compiler {
     pub(super) fn attach_run_pair(
         &mut self,
         receipts: &[ObjectReceipt],
+        lineage: Option<&super::Lineage>,
     ) -> Result<Option<RunPair>, String> {
         let Some([from, to]) = self.restrictions.trace_run_pair else {
             return Ok(None);
@@ -173,7 +177,21 @@ impl Compiler {
             "no_run_pair_placement".into(),
             "AG !run_pair_placement".into(),
         );
+        let selected = if let Some(trace) = lineage {
+            let placed = placements
+                .iter()
+                .find(|p| Some(&p.receipt) == trace.via_receipt.as_ref())
+                .ok_or("trace-run-pair: 選択したメンバーの受信が指定run対に属しません")?;
+            self.ts.properties.insert(
+                "no_run_pair_selected".into(),
+                format!("AG !{}", placed.placed),
+            );
+            Some(placed.placed.clone())
+        } else {
+            None
+        };
         Ok(Some(RunPair {
+            selected,
             from,
             to,
             object_receipts: objects.iter().map(|r| r.received.clone()).collect(),

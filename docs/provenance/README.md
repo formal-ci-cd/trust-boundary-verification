@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第85回　特定の生成物の復元を指定する](../../experiments/provenance/v85/README.md)**　同じ宛先への復元を保存元別に検査した．12,288照会のうち792件は別の保存物だけが到達した．[既定の合成デモ](../../experiments/provenance/v85/demo.py)で違いを確認できる．
+
 **[第84回　Artifactの選択条件](../../experiments/provenance/v84/README.md)**　名前と取得元が一致する対象がある場合の未選択を分離した．既定の7,680入力で以前のSMVと対応表を再現した．
 
 **[第80回　長いjobでの配置](../../experiments/provenance/v80/README.md)**　最長258 stepの174条件で，延長後のBDDは到達58件，不達116件．[第82回の有限長探索](../../experiments/provenance/v82/README.md)と[第83回の状態列再生](../../experiments/provenance/v83/README.md)で到達例を点検した．

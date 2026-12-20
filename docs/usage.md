@@ -282,3 +282,12 @@ SATで `inconclusive` が返った場合，例えば次のように同じモデ�
 ~~~sh
 "$B" verify "$D/result.smv" --log "$D/reordered.log" --dynamic-reordering --timeout 300
 ~~~
+
+## 別run間の復元を検査する
+
+リポジトリ直下で `python3 experiments/provenance/v85/demo.py "$PWD/target/release/workflow-smv"` を実行すると，固定した合成入力だけで3例を確認できる．[準備と期待結果](../experiments/provenance/v85/README.md)．入力中の処理は実行しない．
+
+1. `compile` で2本以上の定義を入力し，`--trace-run-pair 0:1` を付ける．番号は入力順のrun番号である．この組から選ばれる具体的なメンバーのいずれかが作業領域に配置されるかを検査する．主式は `no_run_pair_placement`．
+2. 一つの保存物を追う場合は，同じオプションに `--trace-lineage object_N:相対名` と `--lineage-receipt JOB:STEP` を追加する．複数の宛先があれば `--lineage-destination` に展開後の絶対パスも指定する．番号とパスは同じ版の対応表の `run_pair.placements[].receipt` で照合する．番号は展開後の全jobを通した0始まりで，run内の番号とは異なる．
+3. 対応表の `primary_property` が `no_run_pair_selected` で，`run_pair.selected` が指定した配置の記号であることを確認する．`verify --safety-only bdd` 等では主式だけを検査する．個別指定に失敗した場合は集約結果へ戻さない．未表現，時間切れ，空の初期集合は不達に数えない．
+4. この照会は配置の事実を扱う．受信時の権限や外部fork起点，後続の利用，受入れ方針の違反を自動で意味しない．`--l2-site` と `--lineage-require-untrusted` を組み合わせず，目的別に照会する．単一名取得で選択可能な物があるときに未選択を除外する比較だけに `--require-artifact-selection` を用いる．[仮定の範囲](../experiments/provenance/v84/README.md)．

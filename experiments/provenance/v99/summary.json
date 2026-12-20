@@ -1,0 +1,60 @@
+{
+  "groups": {
+    "[169, 12]": {
+      "cases": 32,
+      "direct_unknown": 16,
+      "direct_unreachable": 16,
+      "external": 14,
+      "joint_reach": 8,
+      "joint_unreachable": 24,
+      "matches": 32,
+      "method_direct": 16,
+      "method_lemma": 8,
+      "method_replay": 8
+    },
+    "[37, 8]": {
+      "cases": 32,
+      "direct_unknown": 16,
+      "direct_unreachable": 16,
+      "external": 14,
+      "joint_reach": 8,
+      "joint_unreachable": 24,
+      "matches": 32,
+      "method_direct": 16,
+      "method_lemma": 8,
+      "method_replay": 8
+    },
+    "[8, 85]": {
+      "cases": 32,
+      "direct_unknown": 16,
+      "direct_unreachable": 16,
+      "external": 14,
+      "joint_reach": 8,
+      "joint_unreachable": 24,
+      "matches": 32,
+      "method_direct": 16,
+      "method_lemma": 8,
+      "method_replay": 8
+    },
+    "all": {
+      "cases": 96,
+      "direct_unknown": 48,
+      "direct_unreachable": 48,
+      "external": 42,
+      "joint_reach": 24,
+      "joint_unreachable": 72,
+      "matches": 96,
+      "method_direct": 48,
+      "method_lemma": 24,
+      "method_replay": 24
+    }
+  },
+  "max_bdd_s": 646.1,
+  "rows": {
+    "bdd": "a625da5fbf21cd96b522df420a63c4037d57d95a748868287f40389a4404991e",
+    "coi": "137211d327849df3e5c2faac29c99488eb581f5f6ba652f521e26319f9a48e2b",
+    "combined": "011feb26288d4217eb896539e5df6c1a6bcf5a1e95131f8e57d25827db74b4d7",
+    "models": "d83f3413875ddb1d583dbc2219902280b470134563557ae3639fd58fd6b8cfd6"
+  },
+  "sets": 24
+}

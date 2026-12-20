@@ -1,0 +1,28 @@
+{
+  "counts": {
+    "after_removed": 0,
+    "both": 0,
+    "cancel_new_only": 0,
+    "cancel_old_only": 0,
+    "conflict": 48,
+    "either_generation": 12,
+    "free": 100,
+    "free_new": 48,
+    "free_old": 64,
+    "free_write": 50,
+    "initial": 192,
+    "n": 192,
+    "new": 48,
+    "old": 64,
+    "old_after_error": 32,
+    "overwritten": 24,
+    "pr": 100,
+    "scoped": 50,
+    "stored_new": 72,
+    "stored_old": 96,
+    "wrong_origin": 0
+  },
+  "plan": "13774349c27177998b31d233d81517543a519c491691a1c90fac2b8657c764d9",
+  "questions": 17,
+  "rows": "a052d1df6bce2beafcb7544f92589ad3e2e02fecb87404fe2c33e287f1de462d"
+}

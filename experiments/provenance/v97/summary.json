@@ -1,0 +1,23 @@
+{
+  "prior": "dc4e98567f5a6a5941c5d0a79b56f173a30e10f9eefca9c5eb48ae87d48b1cc7",
+  "rows": "3a28a72de31b01d5778064a29aedb67acf143b61bb5935f027b4e784f3abfd03",
+  "totals": {
+    "after_extension_reach": 48,
+    "after_extension_unreachable": 48,
+    "bdd_reach": 42,
+    "bdd_unknown": 6,
+    "bdd_unreachable": 48,
+    "coi_reach": 48,
+    "coi_unreachable": 48,
+    "n": 96,
+    "replay_hit": 48,
+    "sat_reach": 12,
+    "sat_unknown": 52,
+    "sat_unreachable": 32,
+    "strong_proof": 32,
+    "supplement_agree": 96,
+    "supplement_reach": 48,
+    "supplement_unreachable": 48,
+    "valid_xml": 96
+  }
+}

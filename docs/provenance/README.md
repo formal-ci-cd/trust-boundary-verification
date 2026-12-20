@@ -1,5 +1,9 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第100回　同名Artifactの再保存](../../experiments/provenance/v100/README.md)**　旧版か新版が届く100入力のうち12入力では，どちらが届くかが実行によって変わった．
+
+**[第99回　4 jobでの追試](../../experiments/provenance/v99/README.md)**　96条件で権限不問なら42件，書込み権限付きなら24件で配置に到達．[第96・97回の補助検査](../../experiments/provenance/v97/README.md)を新しい組合せで再検査した．[2 jobでの測定](../../experiments/provenance/v90/README.md)は別実験．
+
 **[第98回　外部PRからの復元を示す反例](../../experiments/provenance/v98/README.md)**　64入力のCTL反例96本の状態を照合した．[第93・94回](../../experiments/provenance/v93/README.md)では，長い2 jobの216判定を比較した．
 
 **[第95回　復元したjobの権限を識別する](../../experiments/provenance/v95/README.md)**　2つの生成側job，2つの受信側jobを持つ384群を検査．受信側全体の権限で数えた42候補のうち12候補は，復元先とは別のjobにだけ書込み権限があった．

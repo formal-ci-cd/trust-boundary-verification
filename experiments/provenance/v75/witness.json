@@ -1,0 +1,46 @@
+{
+  "deltas": [
+    {
+      "l2_target": "FALSE",
+      "member_receipt_0": "FALSE",
+      "member_receipt_0_untrusted": "FALSE",
+      "object_0": "FALSE",
+      "observed_use_2_write_contents": "FALSE",
+      "path_ready_j1_s1": "FALSE",
+      "pc_j0": "waiting",
+      "pc_j1": "waiting",
+      "received_member_explicit_privileged_2": "FALSE"
+    },
+    {
+      "pc_j1": "s0"
+    },
+    {
+      "path_ready_j1_s1": "TRUE",
+      "pc_j1": "s1"
+    },
+    {
+      "object_0": "TRUE",
+      "pc_j1": "done"
+    },
+    {
+      "pc_j0": "s0"
+    },
+    {
+      "member_receipt_0": "TRUE",
+      "member_receipt_0_untrusted": "TRUE",
+      "pc_j0": "s1"
+    },
+    {
+      "pc_j0": "s2"
+    },
+    {
+      "l2_target": "TRUE",
+      "observed_use_2_write_contents": "TRUE",
+      "pc_j0": "done",
+      "received_member_explicit_privileged_2": "TRUE"
+    }
+  ],
+  "key": "cache-step-fixed-pr-contents-keep-direct-ok-blue-red-sym-prefix",
+  "log": "98932ae6a8237df436ac929598a5bda0ca561cc7a4285dc3826cb03a56cc3ad6",
+  "model": "1b1f1b3a0ea1c648a2947ce8b2d924d3c5cc65166b94c2af5577edd2bbca5ae3"
+}

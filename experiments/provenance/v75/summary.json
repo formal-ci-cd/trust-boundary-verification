@@ -1,0 +1,431 @@
+{
+  "base": {
+    "comparison": {
+      "checked_terms": 9332,
+      "different_rows": 8,
+      "different_terms": 20,
+      "existential_transfer_differences": 4,
+      "expected_positive_without_l2": 38,
+      "unexpressible_l2": 404
+    },
+    "conditions": 1216,
+    "differences": [
+      {
+        "key": "artifact-action-fixed-pr-contents-keep-direct-ok-blue-red-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "artifact-action-independent-pr-contents-keep-direct-ok-blue-blue-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "artifact-action-independent-pr-contents-keep-direct-ok-red-red-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "artifact-step-fixed-pr-contents-keep-direct-ok-blue-red-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-blue-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "artifact-step-independent-pr-contents-keep-direct-ok-red-red-sym",
+        "terms": [
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-action-fixed-pr-contents-keep-direct-ok-red-red-sym",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-step-fixed-pr-contents-keep-direct-ok-red-red-sym",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      }
+    ],
+    "distinct_checked_smv": 526,
+    "files": 716,
+    "flagged_inputs": 1052,
+    "groups": {
+      "fixed/concrete": {
+        "coverage": 4,
+        "l2": 4,
+        "rows": 8,
+        "target": 4,
+        "transfer": 4
+      },
+      "fixed/sym": {
+        "coverage": 4,
+        "different_rows": 4,
+        "l2": 4,
+        "rows": 8,
+        "target": 4,
+        "transfer": 4
+      },
+      "full/concrete": {
+        "coverage": 192,
+        "l2": 16,
+        "rows": 576,
+        "target": 384,
+        "transfer": 576
+      },
+      "full/sym": {
+        "coverage": 192,
+        "l2": 16,
+        "rows": 576,
+        "target": 384,
+        "transfer": 576
+      },
+      "independent/concrete": {
+        "coverage": 4,
+        "l2": 4,
+        "rows": 8,
+        "target": 4,
+        "transfer": 4
+      },
+      "independent/sym": {
+        "coverage": 8,
+        "different_rows": 4,
+        "l2": 0,
+        "rows": 8,
+        "transfer": 0
+      },
+      "no-get/concrete": {
+        "l2": 0,
+        "rows": 8,
+        "target": 8,
+        "transfer": 0
+      },
+      "no-get/sym": {
+        "l2": 0,
+        "rows": 8,
+        "target": 8,
+        "transfer": 0
+      },
+      "no-save/concrete": {
+        "l2": 0,
+        "rows": 8,
+        "target": 8,
+        "transfer": 0
+      },
+      "no-save/sym": {
+        "l2": 0,
+        "rows": 8,
+        "target": 8,
+        "transfer": 0
+      }
+    },
+    "invocations": 1052,
+    "solver_answers_per_method": 9236,
+    "table": "b252067f7432d766d9f8fecd37d9511e97f2fc381536efe4fe3217c46c434e45",
+    "terms": {
+      "broken_chain": 704,
+      "dirty": 704,
+      "failed_use": 704,
+      "initial": 1052,
+      "l1": 704,
+      "l2": 704,
+      "normal_use": 704,
+      "received": 704,
+      "saved": 1052,
+      "transfer": 1052,
+      "used": 704,
+      "without_binding": 448
+    }
+  },
+  "binary": "218c80eea07bdc97f6d4ffdff225b00c725642c291baf2e9790f960631dc959f",
+  "disjoint": {
+    "comparison": {
+      "checked_terms": 128,
+      "different_rows": 8,
+      "different_terms": 56,
+      "existential_l2_differences": 4,
+      "existential_transfer_differences": 4,
+      "expected_positive_without_l2": 0,
+      "unexpressible_l2": 16
+    },
+    "conditions": 24,
+    "differences": [
+      {
+        "key": "cache-action-fixed-pr-contents-keep-direct-ok-blue-red-sym-prefix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-action-fixed-pr-contents-keep-direct-ok-blue-red-sym-suffix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-action-fixed-pr-contents-keep-direct-ok-red-red-sym-prefix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-action-fixed-pr-contents-keep-direct-ok-red-red-sym-suffix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-step-fixed-pr-contents-keep-direct-ok-blue-red-sym-prefix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-step-fixed-pr-contents-keep-direct-ok-blue-red-sym-suffix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-step-fixed-pr-contents-keep-direct-ok-red-red-sym-prefix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      },
+      {
+        "key": "cache-step-fixed-pr-contents-keep-direct-ok-red-red-sym-suffix",
+        "terms": [
+          "dirty",
+          "l1",
+          "l2",
+          "normal_use",
+          "received",
+          "used",
+          "transfer"
+        ]
+      }
+    ],
+    "distinct_checked_smv": 9,
+    "files": 18,
+    "flagged_inputs": 18,
+    "groups": {
+      "artifact/prefix/concrete": {
+        "coverage": 4,
+        "l2": 0,
+        "rows": 4,
+        "transfer": 0
+      },
+      "artifact/prefix/sym": {
+        "coverage": 4,
+        "l2": 0,
+        "rows": 4,
+        "transfer": 0
+      },
+      "cache/prefix/concrete": {
+        "coverage": 4,
+        "l2": 0,
+        "rows": 4,
+        "transfer": 0
+      },
+      "cache/prefix/sym": {
+        "different_rows": 4,
+        "l2": 4,
+        "rows": 4,
+        "target": 4,
+        "transfer": 4
+      },
+      "cache/suffix/concrete": {
+        "coverage": 4,
+        "l2": 0,
+        "rows": 4,
+        "transfer": 0
+      },
+      "cache/suffix/sym": {
+        "different_rows": 4,
+        "l2": 4,
+        "rows": 4,
+        "target": 4,
+        "transfer": 4
+      }
+    },
+    "invocations": 24,
+    "solver_answers_per_method": 148,
+    "table": "f1652b866029c5ccd7929cfc0904bf2fe6b12fb5ff9c3c807eb902611122f9aa",
+    "terms": {
+      "broken_chain": 8,
+      "dirty": 8,
+      "failed_use": 8,
+      "initial": 24,
+      "l1": 8,
+      "l2": 8,
+      "normal_use": 8,
+      "received": 8,
+      "saved": 24,
+      "transfer": 24,
+      "used": 8,
+      "without_binding": 12
+    }
+  },
+  "observer": {
+    "comparison": {
+      "checked_terms": 7680,
+      "different_rows": 0,
+      "different_terms": 0,
+      "expected_positive_without_l2": 0,
+      "unexpressible_l2": 0
+    },
+    "conditions": 768,
+    "differences": [],
+    "distinct_checked_smv": 336,
+    "files": 336,
+    "flagged_inputs": 672,
+    "groups": {
+      "full/concrete": {
+        "l2": 16,
+        "rows": 384,
+        "target": 384,
+        "transfer": 384
+      },
+      "full/sym": {
+        "l2": 16,
+        "rows": 384,
+        "target": 384,
+        "transfer": 384
+      }
+    },
+    "invocations": 672,
+    "solver_answers_per_method": 8352,
+    "table": "967b626f2723ece56fa53b6510e35e9acc217a8727bfe4ef1abe2631001b1622",
+    "terms": {
+      "broken_chain": 672,
+      "dirty": 672,
+      "failed_use": 672,
+      "initial": 672,
+      "l1": 672,
+      "l2": 672,
+      "normal_use": 672,
+      "received": 672,
+      "saved": 672,
+      "tail_executed": 672,
+      "transfer": 672,
+      "used": 672,
+      "without_binding": 288
+    }
+  },
+  "observer_delta": {
+    "new_l2_binding": 384,
+    "new_l2_reach": 32,
+    "retained_l2_binding": 384,
+    "shared_queries": 5760
+  },
+  "pair": {
+    "pairs": 96,
+    "positive": {
+      "argument": 12,
+      "call": 10,
+      "complete": 92,
+      "effect": 22,
+      "initial": 92,
+      "linked": 34,
+      "linked_same": 12,
+      "permit": 46,
+      "same": 70,
+      "unlinked": 58
+    },
+    "table": "94719b1adbb9b676848b3b7b417e4c0a94e5a6063fe03b7a97d873e6e01ba5f4",
+    "unique": 92
+  },
+  "prior49": {
+    "distinct_smv": 2560,
+    "inputs": 4096,
+    "l2": {
+      "base": 16,
+      "off": 8,
+      "rename": 16,
+      "reverse": 16
+    },
+    "predicates_per_method": 49152,
+    "summary": "4b065a1c58af5ea4791f1e6247f229e6d5e291a369b79f9960364e58dd11e8e4",
+    "table": "3d91954cc2d87837efd9a2d4b8981718fa93d91d3f45e1987182a8eca7c26d25"
+  },
+  "prior56": {
+    "distinct_smv": 1792,
+    "inputs": 2048,
+    "l2": {
+      "assumed/off": 4,
+      "assumed/on": 8,
+      "written/off": 4,
+      "written/on": 8
+    },
+    "predicates_per_method": 32768,
+    "summary": "705bc4d57ef328af5dc0aa42d9126d4625ad68c574f8655de48fe6c753a8b1ca",
+    "table": "b9910db7afe69834145cb2f5ab929fabfb04b1fe258fa66e5960c50fbe908022"
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

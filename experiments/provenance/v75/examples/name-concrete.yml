@@ -1,0 +1,29 @@
+on: pull_request
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    outputs:
+      x: ${{ steps.make.outputs.x }}
+      y: ${{ steps.make.outputs.y }}
+    steps:
+      - id: make
+        run: |
+          echo "x=$(make_label)" >> "$GITHUB_OUTPUT"
+          echo "y=$(other_label)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-blue
+          path: store/blue/item.txt
+  consume:
+    runs-on: ubuntu-latest
+    needs: produce
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pkg-blue
+          path: result
+      - run: echo blue > other.txt
+      - run: |
+          cat result/item.txt

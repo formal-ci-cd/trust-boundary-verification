@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第75回　③ 形式化規則の妥当性評価](../../experiments/provenance/v75/README.md)**　既存の合成6,144条件では参照計算と一致．未知の名前を扱う追加試験でArtifactの受渡しを落とす例，Cacheの余分な受渡し，メンバーを照会できるかどうかが実行されないstepにも依存する例を確認した．[第72回](../../experiments/provenance/v72/README.md)・[第73回](../../experiments/provenance/v73/README.md)・[第74回](../../experiments/provenance/v74/README.md)の変換件数とL2の正しさを区別する．
+
 **[第71回　主YAMLと参照先をまとめて評価する](../../experiments/provenance/v71/README.md)**　1,000入力のまま，確定できる再利用Workflowを補って952件，取得時点の外部参照も加えて971件を変換した．直接の対象操作を持つ入力数は再集計で316から319に訂正した．
 
 **[12月20日　生成物の由来と実行順の検査](dec20.md)**　受信名を表現できた範囲，4,352モデルと52本の反例，長いjobと大きなCacheでの違いをまとめた．

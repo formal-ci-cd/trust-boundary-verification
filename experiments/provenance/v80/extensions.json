@@ -1,0 +1,70 @@
+{
+  "after": {
+    "bdd/reach": 58,
+    "bdd/unreachable": 116,
+    "ctl/reach": 38,
+    "ctl/unknown": 62,
+    "ctl/unreachable": 74,
+    "deep/reach": 32,
+    "deep/unknown": 26,
+    "deep/unreachable": 116,
+    "sat/reach": 22,
+    "sat/unknown": 36,
+    "sat/unreachable": 116
+  },
+  "first": "39b1acf35b4c101ebf9cb424c32164b7927f845912ea00c1c54afda6c7bab6b5",
+  "phases": {
+    "longbdd": {
+      "reasons": {
+        "bdd/completed-safety-only": 12
+      },
+      "results": {
+        "bdd/reach": 12
+      },
+      "rows": "c9de8ae547dee98353c5a6e0e1ad8e52a9ba766ed00c12341b5c900c2aa44d0c"
+    },
+    "longest": {
+      "reasons": {
+        "bdd/completed-safety-only": 4,
+        "ctl/timeout": 12,
+        "deep/solver-error": 4
+      },
+      "results": {
+        "bdd/reach": 4,
+        "ctl/unknown": 12,
+        "deep/unknown": 4
+      },
+      "rows": "ea47fb60c2e34db20dcf7bd97531b4ad32dd5a58865e449e28a161f6ddea3111"
+    },
+    "memory-receive": {
+      "reasons": {
+        "deep/timeout": 2
+      },
+      "results": {
+        "deep/unknown": 2
+      },
+      "rows": "c7b39b24a3e7198ded0a2d5b6c856d4bedcf3dd6683bffee3a5cdeda6486202c"
+    },
+    "memory-save": {
+      "reasons": {
+        "deep/timeout": 2
+      },
+      "results": {
+        "deep/unknown": 2
+      },
+      "rows": "de992710fb5d2c92ba27045bbe5abd6ea9bf2088f155a414adb515e188772e6d"
+    },
+    "midctl": {
+      "reasons": {
+        "ctl/completed-with-unknown-coverage": 21,
+        "ctl/timeout": 14
+      },
+      "results": {
+        "ctl/reach": 8,
+        "ctl/unknown": 14,
+        "ctl/unreachable": 13
+      },
+      "rows": "6b0059f573d4a34136c251d0e814f23681821beddb02589c3ac516d038640e45"
+    }
+  }
+}

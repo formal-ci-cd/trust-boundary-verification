@@ -22,9 +22,8 @@ def run(binary, d, which, audit):
         old = d / "longest/deep" / k
         r = read(old / "record.json")
         require(digest(old / "verify.log") == r["check"], "old")
-        if "Minisat::OutOfMemoryException" in (old / "verify.log").read_text(
-            errors="replace"
-        ):
+        log = (old / "verify.log").read_text(errors="replace")
+        if "Minisat::OutOfMemoryException" in log or "Out of memory allocating" in log:
             keys.append(k)
     emit(dest / "keys.json", keys)
 

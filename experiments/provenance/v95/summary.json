@@ -1,0 +1,182 @@
+{
+  "buckets": {
+    "all": {
+      "external_groups": 24,
+      "external_variants": 56,
+      "general_groups": 96,
+      "general_variants": 224,
+      "groups": 384,
+      "left_groups": 16,
+      "left_variants": 32,
+      "loose_variants": 42,
+      "right_groups": 16,
+      "right_variants": 32,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 14,
+      "scoped_variants": 30,
+      "variants": 1536,
+      "wrong_job": 12
+    },
+    "artifact/fork": {
+      "external_groups": 24,
+      "external_variants": 56,
+      "general_groups": 24,
+      "general_variants": 56,
+      "groups": 64,
+      "left_groups": 16,
+      "left_variants": 32,
+      "loose_variants": 42,
+      "right_groups": 16,
+      "right_variants": 32,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 14,
+      "scoped_variants": 30,
+      "variants": 256,
+      "wrong_job": 12
+    },
+    "artifact/internal": {
+      "external_groups": 0,
+      "external_variants": 0,
+      "general_groups": 24,
+      "general_variants": 56,
+      "groups": 64,
+      "left_groups": 0,
+      "left_variants": 0,
+      "loose_variants": 0,
+      "right_groups": 0,
+      "right_variants": 0,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 0,
+      "scoped_variants": 0,
+      "variants": 256,
+      "wrong_job": 0
+    },
+    "artifact/main": {
+      "external_groups": 0,
+      "external_variants": 0,
+      "general_groups": 24,
+      "general_variants": 56,
+      "groups": 64,
+      "left_groups": 0,
+      "left_variants": 0,
+      "loose_variants": 0,
+      "right_groups": 0,
+      "right_variants": 0,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 0,
+      "scoped_variants": 0,
+      "variants": 256,
+      "wrong_job": 0
+    },
+    "cache/fork": {
+      "external_groups": 0,
+      "external_variants": 0,
+      "general_groups": 0,
+      "general_variants": 0,
+      "groups": 64,
+      "left_groups": 0,
+      "left_variants": 0,
+      "loose_variants": 0,
+      "right_groups": 0,
+      "right_variants": 0,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 0,
+      "scoped_variants": 0,
+      "variants": 256,
+      "wrong_job": 0
+    },
+    "cache/internal": {
+      "external_groups": 0,
+      "external_variants": 0,
+      "general_groups": 0,
+      "general_variants": 0,
+      "groups": 64,
+      "left_groups": 0,
+      "left_variants": 0,
+      "loose_variants": 0,
+      "right_groups": 0,
+      "right_variants": 0,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 0,
+      "scoped_variants": 0,
+      "variants": 256,
+      "wrong_job": 0
+    },
+    "cache/main": {
+      "external_groups": 0,
+      "external_variants": 0,
+      "general_groups": 24,
+      "general_variants": 56,
+      "groups": 64,
+      "left_groups": 0,
+      "left_variants": 0,
+      "loose_variants": 0,
+      "right_groups": 0,
+      "right_variants": 0,
+      "sat_incomplete": 0,
+      "sat_unknown": 0,
+      "scoped_groups": 0,
+      "scoped_variants": 0,
+      "variants": 256,
+      "wrong_job": 0
+    }
+  },
+  "plan": "42d03093b292c71f34974e4c271e6ebe4c11c182122b6b8db556a4983f7ed6b5",
+  "rows": "8d0452645dd34d709f57086d01f24af2daac3677116d2ce8d4a228602d3ae47c",
+  "wrong_job": [
+    [
+      "w024",
+      "01"
+    ],
+    [
+      "w024",
+      "11"
+    ],
+    [
+      "w026",
+      "01"
+    ],
+    [
+      "w026",
+      "11"
+    ],
+    [
+      "w036",
+      "10"
+    ],
+    [
+      "w036",
+      "11"
+    ],
+    [
+      "w038",
+      "10"
+    ],
+    [
+      "w038",
+      "11"
+    ],
+    [
+      "w052",
+      "10"
+    ],
+    [
+      "w054",
+      "10"
+    ],
+    [
+      "w056",
+      "01"
+    ],
+    [
+      "w058",
+      "01"
+    ]
+  ]
+}

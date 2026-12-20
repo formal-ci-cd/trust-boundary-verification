@@ -477,6 +477,7 @@ impl Pending {
                 prior,
                 None,
                 None,
+                false,
                 &mut fresh,
             );
             if row.len() != 1 || !transfer(&row[0]) {

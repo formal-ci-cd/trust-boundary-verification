@@ -1,0 +1,562 @@
+use super::*;
+use PathModel::{External, Producer};
+use workflow_smv::{
+    ir::Operation,
+    parser::{PathModel, PathOptions},
+    smv::atom,
+};
+
+const INPUT: &str = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pack
+        run: echo "label=$(generate)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ steps.pack.outputs.label }}
+          path: dist/${{ steps.pack.outputs.label }}.zip
+"#;
+fn compile(f: &Fixture, text: &str, mode: Option<PathModel>) -> compiler::Compiled {
+    let ir = parser::parse_with_path_options(
+        &[f.put("source.yml", text)],
+        Some(16),
+        &Default::default(),
+        None,
+        false,
+        None,
+        PathOptions {
+            abstract_cache_dirs: true,
+            path_model: mode,
+        },
+    )
+    .unwrap();
+    compiler::compile(
+        ir,
+        Restrictions {
+            assume_upload_input: true,
+            trace_object_receipts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+fn reaches(f: &Fixture, c: &compiler::Compiled, expr: &str) -> bool {
+    !additional_property(f, c, &format!("AG !({expr})"))
+}
+#[test]
+fn optional_token_is_shared_by_path_and_name() {
+    let f = Fixture::new();
+    assert!(compile(&f, INPUT, None).manifest.objects.is_empty());
+    let c = compile(&f, INPUT, Some(Producer));
+    let step = &c.manifest.ir.jobs[0].steps[1];
+    let [arg] = step.path_inputs.as_slice() else {
+        panic!("{:?}", step.operations)
+    };
+    let [o] = c.manifest.objects.as_slice() else {
+        panic!()
+    };
+    assert_eq!(o.name, format!("package-{}", arg.value));
+    assert!(
+        matches!(&step.operations[0],Operation::Upload{paths,..} if paths==&[format!("/workspace/dist/{}.zip",arg.value)])
+    );
+    assert!(reaches(&f, &c, &o.id));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!(
+            "{} & (!path_available_{} | outcome_j0_s0 != {})",
+            o.id,
+            arg.value,
+            atom("success")
+        )
+    ));
+    assert!(reaches(
+        &f,
+        &c,
+        &format!(
+            "outcome_j0_s0 = {} & !path_available_{}",
+            atom("success"),
+            arg.value
+        )
+    ));
+}
+
+#[test]
+fn skipped_and_failed_generator_are_not_sources() {
+    for (guard, outcome) in [("false", "skipped"), ("true", "failure")] {
+        let f = Fixture::new();
+        let text = INPUT
+            .replace("id: pack", &format!("id: pack\n        if: {guard}"))
+            .replace("        with:", "        if: always()\n        with:");
+        let c = compile(&f, &text, Some(Producer));
+        let state = format!("outcome_j0_s0 = {}", atom(outcome));
+        assert!(reaches(&f, &c, &state));
+        assert!(!reaches(&f, &c, &format!("{state} & object_0")));
+    }
+}
+
+#[test]
+fn repeated_reference_is_stable_and_different_steps_are_distinct() {
+    let f = Fixture::new();
+    let text = format!(
+        "{INPUT}{}",
+        INPUT
+            .split_once("    steps:\n")
+            .unwrap()
+            .1
+            .replace("id: pack", "id: other")
+            .replace("steps.pack", "steps.other")
+    );
+    let c = compile(&f, &text, Some(Producer));
+    assert_ne!(c.manifest.objects[0].name, c.manifest.objects[1].name);
+    let text = format!(
+        "{INPUT}      - uses:{}",
+        INPUT
+            .split_once("      - uses:")
+            .unwrap()
+            .1
+            .replace("package-", "other-")
+    );
+    let c = compile(&f, &text, Some(Producer));
+    assert!(reaches(&f, &c, "path_ready_j0_s1 & path_ready_j0_s2"));
+    assert!(!reaches(&f, &c, "path_ready_j0_s1 != path_ready_j0_s2"));
+}
+
+#[test]
+fn same_origin_through_needs_can_transfer_but_other_key_cannot() {
+    let f = Fixture::new();
+    let text = INPUT.replace(
+        "    steps:",
+        "    outputs:\n      id: ${{ steps.pack.outputs.label }}\n    steps:",
+    ) + r#"  use:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package-${{ needs.build.outputs.id }}
+          path: target/${{ needs.build.outputs.id }}
+"#;
+    let c = compile(&f, &text, Some(Producer));
+    let [r] = c.manifest.object_receipts.as_slice() else {
+        panic!("{:?}", c.manifest.ir.diagnostics)
+    };
+    assert!(reaches(&f, &c, &r.received));
+    assert!(!reaches(&f, &c, &format!("{} & pc_j0 != done", r.received)));
+    for bad in [
+        text.replace(
+            "      name: package-${{ needs.",
+            "      name: other-${{ needs.",
+        ),
+        text.replace("    needs: build", ""),
+        text.replace("needs.build.outputs.id", "needs.build.outputs.wrong"),
+    ] {
+        assert!(
+            compile(&f, &bad, Some(External))
+                .manifest
+                .object_receipts
+                .is_empty()
+        );
+    }
+}
+#[test]
+fn unsupported_source_boundaries_are_not_silently_filled() {
+    let f = Fixture::new();
+    let opaque = INPUT.replace(
+        "run: echo \"label=$(generate)\" >> \"$GITHUB_OUTPUT\"",
+        "uses: lab/opaque@v1",
+    );
+    let env = INPUT.replace("steps.pack.outputs.label", "env.OUTPUT_DIR");
+    for text in [&opaque, &env] {
+        assert!(
+            compile(&f, text, Some(Producer))
+                .manifest
+                .objects
+                .is_empty()
+        );
+        let c = compile(&f, text, Some(External));
+        assert_eq!(c.manifest.objects.len(), 1);
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "external-path-assumption")
+        );
+    }
+    for text in [
+        INPUT.replace("steps.pack.", "steps.other."),
+        INPUT.replace("steps.pack.outputs.label", "secrets.NAME"),
+        INPUT.replace("steps.pack.outputs.label", "steps.pack.outputs.0"),
+        INPUT.replace("dist/", "../../dist/"),
+        INPUT.replace(
+            "run: echo \"label=$(generate)\" >> \"$GITHUB_OUTPUT\"",
+            "run: echo ok",
+        ),
+        INPUT.replace("id: pack", "id: other"),
+    ] {
+        assert!(
+            compile(&f, &text, Some(External))
+                .manifest
+                .objects
+                .is_empty(),
+            "{text}"
+        );
+    }
+}
+#[test]
+fn opaque_env_write_requires_success_and_is_not_a_constant() {
+    let f = Fixture::new();
+    let text = INPUT
+        .replace("GITHUB_OUTPUT", "GITHUB_ENV")
+        .replace("steps.pack.outputs.label", "env.label");
+    let c = compile(&f, &text, Some(Producer));
+    assert!(reaches(&f, &c, "object_0"));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("object_0 & outcome_j0_s0 != {}", atom("success"))
+    ));
+}
+#[test]
+fn temp_glob_requires_a_fixed_prefix() {
+    for (raw, ok) in [
+        ("/tmp/test-*", true),
+        ("/tmp/*", false),
+        ("/tmp/*secret", false),
+        ("/tmp/../escape", false),
+    ] {
+        let f = Fixture::new();
+        let text = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          path: {raw}\n"
+        );
+        let c = compile(&f, &text, None);
+        assert_eq!(c.manifest.objects.len(), usize::from(ok), "{raw}");
+    }
+}
+
+#[test]
+fn repeated_diagnostic_does_not_suppress_matrix_instances() {
+    let f = Fixture::new();
+    let text=INPUT.replace("runs-on: ubuntu-latest","strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest, macos-latest]\n    runs-on: ${{ matrix.os }}");
+    let c = compile(&f, &text, Some(Producer));
+    assert_eq!(c.manifest.objects.len(), 3);
+    assert_eq!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "workspace-path")
+            .count(),
+        1
+    );
+    assert!(
+        c.manifest
+            .ir
+            .jobs
+            .iter()
+            .all(|j| j.steps[1].path_inputs.len() == 1)
+    );
+}
+#[test]
+fn isolated_roots_are_opt_in_and_confined() {
+    let f = Fixture::new();
+    for (raw, root) in [
+        ("../tools/files", "/run-sibling/tools/files"),
+        (
+            "/github/workspace/out/test",
+            "/container-workspace/out/test",
+        ),
+    ] {
+        let text = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/cache/save@v4\n        with:\n          key: demo\n          path: {raw}\n"
+        );
+        assert!(
+            compile(&f, &text, Some(Producer))
+                .manifest
+                .objects
+                .is_empty()
+        );
+        let c = compile(&f, &text, Some(External));
+        assert_eq!(c.manifest.objects[0].path, root);
+        assert_eq!(c.manifest.objects[0].cache_version_paths, &[raw]);
+        assert!(
+            compile(&f, &text.replace(raw, "../dir/../escape"), Some(External))
+                .manifest
+                .objects
+                .is_empty()
+        );
+    }
+}
+#[test]
+fn join_is_only_a_labelled_single_element_hypothesis() {
+    let f = Fixture::new();
+    let text = INPUT
+        .replace("package-${{ steps.pack.outputs.label }}", "package")
+        .replace(
+            "dist/${{ steps.pack.outputs.label }}.zip",
+            r#""${{ join(fromJSON(steps.pack.outputs.label), '\n') }}""#,
+        );
+    assert!(
+        compile(&f, &text, Some(Producer))
+            .manifest
+            .objects
+            .is_empty()
+    );
+    let c = compile(&f, &text, Some(External));
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "external-path-assumption")
+    );
+}
+
+#[test]
+fn paired_name_keeps_a_literal_download_destination() {
+    let f = Fixture::new();
+    let text = INPUT.to_owned()
+        + r#"      - uses: actions/download-artifact@v4
+        with:
+          name: package-${{ steps.pack.outputs.label }}
+          path: out
+"#;
+    let c = compile(&f, &text, Some(Producer));
+    let [r] = c.manifest.object_receipts.as_slice() else {
+        panic!("{:?}", c.manifest.ir.diagnostics)
+    };
+    assert_eq!(r.key.destination, "/workspace/out");
+    assert!(reaches(&f, &c, &r.received));
+    assert!(!reaches(&f, &c, "path_ready_j0_s1 != path_ready_j0_s2"));
+}
+#[test]
+fn post_environment_stability_requires_the_stronger_mode() {
+    let f = Fixture::new();
+    let text = INPUT
+        .replace("upload-artifact", "cache")
+        .replace("name: package-${{ steps.pack.outputs.label }}", "key: key")
+        .replace("GITHUB_OUTPUT", "GITHUB_ENV")
+        .replace("steps.pack.outputs.label", "env.label")
+        + "      - run: echo \"other=$(tool)\" >> $GITHUB_ENV\n";
+    assert!(
+        compile(&f, &text, Some(Producer))
+            .manifest
+            .objects
+            .is_empty()
+    );
+    let c = compile(&f, &text, Some(External));
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "post-env-assumption")
+    );
+    assert!(
+        compile(&f, &text.replace("other=", "label="), Some(External))
+            .manifest
+            .objects
+            .is_empty()
+    );
+}
+#[test]
+fn comments_and_suffixes_are_not_emission_evidence() {
+    let f = Fixture::new();
+    for raw in [
+        "echo \"notlabel=$(generate)\" >> \"$GITHUB_OUTPUT\"",
+        "python build.py\n          # echo \"label=value\" >> \"$GITHUB_OUTPUT\"",
+    ] {
+        let text = INPUT.replace(
+            "run: echo \"label=$(generate)\" >> \"$GITHUB_OUTPUT\"",
+            &format!("run: |\n          {raw}"),
+        );
+        assert!(
+            compile(&f, &text, Some(Producer))
+                .manifest
+                .objects
+                .is_empty()
+        );
+    }
+}
+
+const PIN: &str = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c";
+
+#[test]
+fn pattern_contract_matches_pinned_metadata_and_the_reviewed_source() {
+    let catalog: serde_json::Value =
+        serde_json::from_str(include_str!("../../assets/action-references.json")).unwrap();
+    let pin = &catalog["references"][PIN];
+    let other = &catalog["references"]["actions/download-artifact@v8"];
+    for k in ["metadataSha256", "defaults", "major", "runtime"] {
+        assert!(!pin[k].is_null());
+        assert_eq!(pin[k], other[k]);
+    }
+    for k in ["src/download-artifact.ts", "src/constants.ts"] {
+        assert!(pin["sourceFiles"][k].is_string());
+        assert_eq!(pin["sourceFiles"][k], other["sourceFiles"][k]);
+    }
+    let f = Fixture::new();
+    for reference in [PIN, "actions/download-artifact@v8"] {
+        let yaml = format!(
+            r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo value > item.txt
+      - uses: actions/upload-artifact@v4
+        with: {{name: pkg-first, path: item.txt}}
+      - uses: {reference}
+        with: {{pattern: 'pkg-*', path: out}}
+"#
+        );
+        let c = compile(&f, &yaml, None);
+        let [r] = c.manifest.object_receipts.as_slice() else {
+            panic!("{:?}", c.manifest.ir.diagnostics)
+        };
+        assert!(reaches(&f, &c, &r.received));
+        let miss = compile(&f, &yaml.replace("pkg-*", "different-*"), None);
+        assert!(miss.manifest.object_receipts.is_empty());
+        if reference == PIN {
+            let unsupported = compile(
+                &f,
+                &yaml.replace("pattern: 'pkg-*'", "artifact-ids: '123'"),
+                None,
+            );
+            assert!(unsupported.manifest.object_receipts.is_empty());
+        }
+    }
+}
+
+#[test]
+fn download_uses_independent_output_bindings_for_pattern_and_folder() {
+    let f = Fixture::new();
+    let yaml = format!(
+        r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - id: info
+        uses: lab/metadata@v1
+      - id: folder
+        run: echo "path=$(generate)" >> "$GITHUB_OUTPUT"
+      - uses: {PIN}
+        with:
+          path: ${{{{ steps.folder.outputs.path }}}}
+          pattern: ${{{{ steps.info.outputs.prefix }}}}-*
+          merge-multiple: true
+"#
+    );
+    let c = compile(&f, &yaml, Some(External));
+    let step = &c.manifest.ir.jobs[0].steps[2];
+    assert_eq!(step.path_inputs.len(), 2, "{step:?}");
+    assert!(matches!(
+        step.operations.as_slice(),
+        [Operation::Download { .. }]
+    ));
+    assert!(reaches(&f, &c, "path_ready_j0_s2"));
+    for arg in &step.path_inputs {
+        assert!(!reaches(
+            &f,
+            &c,
+            &format!("path_ready_j0_s2 & !path_available_{}", arg.value)
+        ));
+    }
+}
+
+#[test]
+fn unsupported_spellings_have_separate_reasons() {
+    for (path, reason) in [
+        ("$GITHUB_WORKSPACE/report", "path-shell-token"),
+        ("'${{ github.workspace }}/**/*.log'", "path-quoted-pattern"),
+        ("${{ matrix.absent }}", "path-matrix-empty"),
+        ("${{ env.GITHUB_REF_NAME }}", "path-reserved-env"),
+    ] {
+        let f = Fixture::new();
+        let yaml = format!(
+            "on: push\njobs:\n  build:\n    strategy:\n      matrix:\n        x: [a,b]\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          path: |\n            {path}\n"
+        );
+        let c = compile(&f, &yaml, Some(External));
+        assert!(c.manifest.objects.is_empty(), "{path}");
+        assert!(
+            c.manifest.ir.diagnostics.iter().any(|d| d.code == reason),
+            "{path} {:?}",
+            c.manifest.ir.diagnostics
+        );
+    }
+}
+
+#[test]
+fn output_bound_by_known_program_gets_all_matrix_instances_without_assumptions() {
+    let f = Fixture::new();
+    let text = INPUT
+        .replace(
+            "runs-on: ubuntu-latest",
+            "strategy:\n      matrix:\n        x: [a,b]\n    runs-on: ubuntu-latest",
+        )
+        .replace(
+            "run: echo \"label=$(generate)\" >> \"$GITHUB_OUTPUT\"",
+            "run: echo 'label=file' >> \"$GITHUB_OUTPUT\"",
+        )
+        .replace(
+            "package-${{ steps.pack.outputs.label }}",
+            "package-${{ matrix.x }}",
+        );
+    let c = compile(&f, &text, None);
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(
+        c.manifest
+            .ir
+            .jobs
+            .iter()
+            .all(|j| j.steps[1].path_inputs.len() == 1)
+    );
+}
+
+#[test]
+fn deduplicated_warnings_do_not_drop_deferred_needs_paths() {
+    let f = Fixture::new();
+    let text = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        x: [a,b]
+    needs: prepare
+    steps:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.x }}
+          path: ${{ needs.prepare.outputs.folder }}/payload.txt
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      folder: dist
+    steps:
+      - run: echo ready
+"#;
+    let c = compile(&f, text, None);
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(
+        c.manifest
+            .ir
+            .jobs
+            .iter()
+            .filter(|j| j.original_id == "build")
+            .all(|j| matches!(j.steps[0].path_inputs.as_slice(),[a] if a.value=="dist"))
+    );
+    assert!(
+        !c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "workspace-path")
+    );
+}

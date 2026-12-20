@@ -240,6 +240,14 @@ pub struct PathInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
 pub enum PathSource {
+    /// 同一出力の参照を共有する仮定．valueは実パスではなく記号．
+    Symbolic {
+        origin: String,
+        owner: usize,
+        step: Option<usize>,
+        key: String,
+        external: bool,
+    },
     /// opt-in．問い合わせ結果の具体的な文字列・他のパスとの別名関係は未確定．
     DirectoryQuery {
         step: usize,

@@ -9,6 +9,25 @@ mod matrix_domain;
 mod observations;
 mod path_inputs;
 mod reusable;
+mod symbolic_paths;
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PathModel {
+    Producer,
+    External,
+}
+#[derive(Default)]
+pub struct PathOptions {
+    pub abstract_cache_dirs: bool,
+    pub path_model: Option<PathModel>,
+}
+impl From<bool> for PathOptions {
+    fn from(abstract_cache_dirs: bool) -> Self {
+        Self {
+            abstract_cache_dirs,
+            path_model: None,
+        }
+    }
+}
 use crate::{artifact_name, artifact_path, expansion, expression, ir::*, shell as structured};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -493,6 +512,7 @@ fn operation(
     // 式検査は展開前の原文で行った結果だけをここで使う（[`unverifiable_action_expression`]）。
     offender: Option<(String, &'static str)>,
     directory_query: Option<&PathInput>,
+    isolated_roots: bool,
     input: &mut ModelInput,
 ) -> Vec<Operation> {
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
@@ -809,6 +829,12 @@ fn operation(
         Some(entry.replace('\\', "/"))
     };
     let resolve_entry = |entry: &String| {
+        if isolated_roots
+            && !windows
+            && let Some(p) = symbolic_paths::isolated_root(entry)
+        {
+            return Some(p);
+        }
         if windows && entry.contains(':') {
             path_inputs::windows_absolute(entry)
         } else if windows && entry.contains('\\') {
@@ -1780,8 +1806,14 @@ pub fn parse_with_path_options(
     actions: Option<&Path>,
     control_only: bool,
     domain_path: Option<&Path>,
-    abstract_cache_dirs: bool,
+    options: impl Into<PathOptions>,
 ) -> Result<ModelInput, String> {
+    let PathOptions {
+        abstract_cache_dirs,
+        path_model,
+    } = options.into();
+    let mut symbolic = vec![];
+    let mut selectors = vec![];
     if domain_path.is_some() && paths.len() != 1 {
         return Err("matrix候補は単一workflowに限定".into());
     }
@@ -2277,6 +2309,12 @@ pub fn parse_with_path_options(
                 } else {
                     None
                 };
+                let allow_symbolic = path_model.is_some() && offender.is_none();
+                let mut local = ModelInput {
+                    workflows: vec![],
+                    jobs: vec![],
+                    diagnostics: vec![],
+                };
                 let mut operations = operation(
                     &step,
                     &step_hash,
@@ -2295,8 +2333,19 @@ pub fn parse_with_path_options(
                     // 展開前の原文で求めた式検査の結果（この先で展開された値は見ない）。
                     offender,
                     query.as_ref(),
-                    &mut input,
+                    false,
+                    &mut local,
                 );
+                // 同じYAML位置から作った各matrixインスタンスを独立に再試行する．
+                // 表示用の診断重複除去が後続インスタンスの選択に影響しないようにする．
+                let path_problem = local.diagnostics.iter().any(|d| d.code == "workspace-path");
+                for d in local.diagnostics {
+                    if d.code == "workspace-path" {
+                        input.diagnostics.push(d)
+                    } else {
+                        input.diagnostic(&d.code, &d.source, &d.message)
+                    }
+                }
                 path_inputs.extend(query);
                 let sibling = directory
                     .and_then(Value::as_str)
@@ -2322,8 +2371,49 @@ pub fn parse_with_path_options(
                     Value::Bool(b) => *b,
                     _ => return Err(format!("{ss}: continue-on-errorはBooleanのみ対応")),
                 };
+                // path側で実際に採用した参照だけを，別のArtifact操作のnameにも伝える．
+                if allow_symbolic
+                    && !path_problem
+                    && path_inputs.is_empty()
+                    && matches!(
+                        step["uses"]
+                            .as_str()
+                            .and_then(|s| s.split_once('@'))
+                            .map(|x| x.0),
+                        Some("actions/upload-artifact" | "actions/download-artifact")
+                    )
+                    && step["with"]["name"]
+                        .as_str()
+                        .is_some_and(|v| v.contains("${{"))
+                    && !step["with"]["path"]
+                        .as_str()
+                        .is_some_and(|v| v.contains("${{"))
+                {
+                    selectors.push(path_inputs::Pending {
+                        job: input.jobs.len(),
+                        step: si,
+                        raw: step.clone(),
+                        selectors: selector_bindings.clone(),
+                        matrix: has_matrix.then(|| matrix.clone()),
+                        diagnostic: diag_start,
+                    });
+                }
                 if !operations.iter().any(path_inputs::transfer) {
                     path_inputs.clear();
+                    if allow_symbolic
+                        && path_problem
+                        && step["with"]["path"].is_string()
+                        && !step["with"]["path"].as_str().unwrap().contains("__tbv_")
+                    {
+                        symbolic.push(path_inputs::Pending {
+                            job: input.jobs.len(),
+                            step: si,
+                            raw: step.clone(),
+                            selectors: selector_bindings.clone(),
+                            matrix: has_matrix.then(|| matrix.clone()),
+                            diagnostic: diag_start,
+                        });
+                    }
                     if defer_path
                         && input.diagnostics.len() == diag_start + 1
                         && input.diagnostics[diag_start].code == "workspace-path"
@@ -2484,6 +2574,26 @@ pub fn parse_with_path_options(
     for pending in pending_paths.into_iter().rev() {
         pending.finish(&mut input);
     }
+    if let Some(mode) = path_model {
+        for site in symbolic {
+            symbolic_paths::apply(site, &mut input, mode, None);
+        }
+        let used = input
+            .jobs
+            .iter()
+            .flat_map(|j| &j.steps)
+            .flat_map(|s| &s.path_inputs)
+            .filter(|p| matches!(p.source, PathSource::Symbolic { .. }))
+            .map(|p| p.value.clone())
+            .collect();
+        for site in selectors {
+            symbolic_paths::apply(site, &mut input, mode, Some(&used));
+        }
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    input
+        .diagnostics
+        .retain(|d| seen.insert((d.code.clone(), d.source.clone(), d.message.clone())));
     // 完了済みjobを再訪しない．matrixで多数のneedsを共有するDAGでも同じ部分を繰返し走査しない．
     fn visit(input: &ModelInput, i: usize, colors: &mut [u8]) -> Result<(), String> {
         match colors[i] {

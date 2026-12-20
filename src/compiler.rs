@@ -4935,6 +4935,20 @@ impl Compiler {
         let mut matches = Vec::new();
         use crate::ir::PathSource;
         let selector = match &arg.source {
+            PathSource::Symbolic { owner, step, .. } => {
+                let available = format!("path_available_{}", arg.value);
+                if !self.ts.variables.contains_key(&available) {
+                    self.ts.frozen(&available, "boolean", source);
+                }
+                matches.push(available);
+                if *owner != j {
+                    matches.push(format!("pc_j{owner} = done"));
+                }
+                if let Some(s) = step {
+                    matches.push(format!("outcome_j{owner}_s{s} = {}", atom("success")));
+                }
+                return Ok(and(matches));
+            }
             PathSource::DirectoryQuery { step, .. } => {
                 // 1回の書込みを複数回参照しても同一の結果．失敗・skipでは成立しない．
                 let available = format!("cache_directory_available_j{j}_s{step}");

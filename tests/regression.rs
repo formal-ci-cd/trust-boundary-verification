@@ -4863,3 +4863,6 @@ mod path_more;
 
 #[path = "regression/step_limit.rs"]
 mod step_limit;
+
+#[path = "regression/symbolic_paths.rs"]
+mod symbolic_paths;

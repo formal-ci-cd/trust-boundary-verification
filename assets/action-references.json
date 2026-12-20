@@ -822,7 +822,8 @@
       "runtime": "node24",
       "features": [
         "digest-mismatch-input",
-        "skip-decompress-input"
+        "skip-decompress-input",
+        "collection-flat-single"
       ],
       "defaults": {
         "merge-multiple": "false",

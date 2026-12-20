@@ -156,7 +156,18 @@ pub fn pattern_path(path: &str) -> Option<String> {
     } else {
         format!("/workspace/{}", parts.join("/"))
     };
-    if !crate::parser::tracked_path(&normalized) {
+    // /tmp直下でも固定接頭辞のある単一の末尾 * だけを検索できる．
+    // /tmp 全体や子階層への展開は許可しない．
+    let temp_prefix = normalized
+        .strip_prefix("/tmp/")
+        .and_then(|s| s.strip_suffix('*'))
+        .is_some_and(|prefix| {
+            !prefix.is_empty()
+                && prefix
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+        });
+    if !crate::parser::tracked_path(&normalized) && !temp_prefix {
         return None;
     }
     // 成分を詰め直したので directory 限定の印だけ戻す。`/` 単体は許可 root でないため届かない。

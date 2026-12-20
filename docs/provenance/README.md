@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[今回の研究の全体像と評価の読み方](pr-placement.md)** ｜ [脅威モデル](threat-model.md) ｜ [再現手順と集計の点検](../../experiments/provenance/v116/README.md)
+
 **[第113回　起点，保存，復元，権限の4段階を後向きBDDで検査する](../../experiments/provenance/v113/README.md)**　通常検査が長い入力向けに検査範囲を明示して切り替えられる．[行き止まりの確認](../../experiments/provenance/v111/README.md)と[同じ生成物の保存履歴](../../experiments/provenance/v109/README.md)は別の実験で点検した．
 
 **[第101回　外部PRの起点から復元までを確認する](../../experiments/provenance/v101/README.md)**　6例のデモ，段階別の式と7,200対象の照合結果．[第103・104回](../../experiments/provenance/v103/README.md)では入力の存在を仮定しても除外後に空になる場合を確認した．

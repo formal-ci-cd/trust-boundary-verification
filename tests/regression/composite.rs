@@ -233,3 +233,98 @@ fn unquoted_y_is_a_path_and_true_false_keep_boolean_semantics() {
         assert!(!property(&result, "untrusted_saved"));
     }
 }
+
+const WRAPPER: &str = r#"name: example
+description: synthetic
+inputs:
+  name: {description: label, default: base}
+  path: {description: file, required: true}
+outputs:
+  result:
+    description: saved
+    value: ${{ steps.put.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Windows'
+      shell: bash
+      run: echo win > unused
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: echo data > package.txt
+      env:
+        ITEM: ${{ inputs.path }}
+    - id: put
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+"#;
+fn wrapper(f: &Fixture, src: &str) -> Value {
+    let path = f.put("action.yml", src);
+    json!({"lab/example@v1":{"path":path,"sha256":format!("{:x}",Sha256::digest(src.as_bytes()))}})
+}
+
+#[test]
+fn composite_private_output_and_os_guards_preserve_upload() {
+    let f = Fixture::new();
+    let spec = wrapper(&f, WRAPPER);
+    for (caller, name, enabled) in [
+        ("        with: {path: package.txt}\n", "base", true),
+        (
+            "        with: {path: package.txt, name: selected}\n",
+            "selected",
+            true,
+        ),
+        (
+            "        if: false\n        with: {path: package.txt}\n",
+            "base",
+            false,
+        ),
+    ] {
+        let ir = parse(&f, &spec, caller).unwrap();
+        let steps = &ir.jobs[0].steps;
+        assert_eq!(steps[1].condition, "false");
+        assert_eq!(steps[2].env["ITEM"], "package.txt");
+        assert!(!steps[3].explicit_id);
+        assert!(steps[3].source.ends_with(".runs.steps[2]"));
+        assert!(steps[4].source.ends_with(".steps[2]"));
+        let c = compiler::compile(ir, Restrictions::default()).unwrap();
+        assert_eq!(c.manifest.objects[0].name, name);
+        let id = &c.manifest.objects[0].id;
+        let skipped = workflow_smv::smv::atom("skipped");
+        let success = workflow_smv::smv::atom("success");
+        assert_eq!(
+            !additional_property(
+                &f,
+                &c,
+                &format!("AG !({id} & outcome_j0_s1 = {skipped} & outcome_j0_s2 = {success})")
+            ),
+            enabled
+        );
+        if !enabled {
+            assert!(additional_property(&f, &c, &format!("AG !{id}")))
+        }
+    }
+}
+
+#[test]
+fn composite_refuses_unresolved_inputs_and_visible_ids() {
+    let f = Fixture::new();
+    let spec = wrapper(&f, WRAPPER);
+    for caller in [
+        "",
+        "        with: {unknown: x, path: x}\n",
+        "        with:\n          path: ${{ env.FILE }}\n",
+        "        id: outer\n        with: {path: x}\n",
+    ] {
+        assert!(parse(&f, &spec, caller).is_err());
+    }
+    for raw in [
+        WRAPPER.replace("runner.os == 'Linux'", "always()"),
+        WRAPPER.replace("echo data", "echo ${{ inputs.path }}"),
+        WRAPPER.replace("inputs.name", "steps.put.outputs.artifact-id"),
+    ] {
+        assert!(parse(&f, &wrapper(&f, &raw), "        with: {path: x}\n").is_err());
+    }
+}

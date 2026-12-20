@@ -327,7 +327,7 @@ fn selector_reference<'a>(
 
 /// matrix/envのscalarとliteralだけで決まる式の値を文字列で返す．
 /// ==などの未対応要素や解決不能参照はNoneとし，診断を残す．
-fn selector_expression(
+pub(crate) fn selector_expression(
     key: &str,
     bindings: &Bindings,
     matrix: Option<&Bindings>,

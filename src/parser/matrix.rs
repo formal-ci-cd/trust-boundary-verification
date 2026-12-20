@@ -12,6 +12,8 @@ pub(super) fn variants(
     value: &Value,
     workflow: &Value,
     workflow_defaults: &BTreeMap<String, Option<&Value>>,
+    domain: &mut Option<super::matrix_domain::Domain>,
+    needs: &Value,
 ) -> Result<Vec<Variant>, String> {
     match value {
         Value::String(raw) if raw.trim().starts_with("${{") => {
@@ -60,6 +62,18 @@ pub(super) fn variants(
             }
             let (step, slot) = crate::expression::step_output_template(output)
                 .ok_or("matrix生成outputは直接のstep output参照のみ対応します")?;
+            if let Some(d) = domain
+                && let Some(values) = d.values(owner, step, slot, needs)?
+            {
+                return values
+                    .into_iter()
+                    .map(|json| {
+                        let value =
+                            serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?;
+                        Ok((value, vec![(argument.into(), json)]))
+                    })
+                    .collect();
+            }
             let producer_step = workflow["jobs"][owner]["steps"]
                 .as_array()
                 .and_then(|steps| steps.iter().find(|item| item["id"] == step));
@@ -98,7 +112,7 @@ pub(super) fn variants(
         Value::Object(items) => {
             let mut result = vec![(serde_json::json!({}), vec![])];
             for (name, item) in items {
-                let alternatives = variants(item, workflow, workflow_defaults)?;
+                let alternatives = variants(item, workflow, workflow_defaults, domain, needs)?;
                 let mut next = Vec::new();
                 for (current, guards) in result {
                     for (value, extra) in &alternatives {
@@ -106,6 +120,9 @@ pub(super) fn variants(
                         current[name] = value.clone();
                         let mut guards = guards.clone();
                         guards.extend(extra.clone());
+                        if domain.is_some() && next.len() >= 4096 {
+                            return Err("matrix候補の組合せ上限を超えました".into());
+                        }
                         next.push((current, guards));
                     }
                 }
@@ -210,7 +227,17 @@ pub(super) fn bind_inputs(
                 .trim();
             if expr.to_ascii_lowercase().starts_with("fromjson(") && expr.ends_with(')') {
                 let key = expr[9..expr.len() - 1].trim();
-                if let Some(binding) = bindings.get(key) {
+                // 入力が式のまま残る場合，JSONの構文エラーとは区別する．
+                if let Some(binding) = bindings.get(key).cloned().or_else(|| {
+                    if key.contains("inputs.") && key.contains("||") && !key.contains("matrix.") {
+                        crate::expansion::selector_expression(key, bindings, None)
+                    } else {
+                        None
+                    }
+                }) {
+                    if binding.text.contains("${{") {
+                        return Err("matrixの呼出しinputが実行時の式に依存します".into());
+                    }
                     *value = serde_json::from_str(&binding.text)
                         .map_err(|e| format!("matrix input JSON: {e}"))?;
                 }
@@ -241,6 +268,8 @@ mod tests {
                 &serde_json::json!("${{ fromJSON(') }}"),
                 &serde_json::json!({}),
                 &BTreeMap::new(),
+                &mut None,
+                &Value::Null,
             )
             .is_err()
         );

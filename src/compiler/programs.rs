@@ -301,6 +301,11 @@ impl Compiler {
             self.scalars
                 .extend(job.env.values().filter(|v| !v.contains("${{")).cloned());
             for step in &job.steps {
+                self.scalars.extend(
+                    step.matrix_output_rows
+                        .iter()
+                        .flat_map(|row| row.values().cloned()),
+                );
                 self.scalars.extend(step.shell_roots.values().cloned());
                 // 先行stepでの文字列連結がotherに潰れないよう，照合する絶対パスも保持する．
                 self.scalars.extend(
@@ -383,6 +388,20 @@ impl Compiler {
                 .join(", ")
         )
     }
+    pub(super) fn declare_output_slot(&mut self, j: usize, s: usize, key: String, source: &str) {
+        let symbol = format!("output_j{j}_s{s}_{}", atom(&key));
+        self.ts.declare(
+            &symbol,
+            "VAR",
+            &self.scalar_domain(),
+            Some(&atom("")),
+            source,
+        );
+        for suffix in ["_untrusted", "_shared"] {
+            self.ts.boolean(&format!("{symbol}{suffix}"), false, source);
+        }
+        self.slots.insert((j, s, key), symbol);
+    }
     /// file，step output，job内envの保存先を先に宣言する．ここでは操作を実行しない．
     pub(super) fn prepare_program(
         &mut self,
@@ -411,19 +430,7 @@ impl Compiler {
         let (outputs, env) = program.slots();
         let source = self.input.jobs[j].steps[s].source.clone();
         for key in outputs {
-            let symbol = format!("output_j{j}_s{s}_{}", atom(&key));
-            self.ts.declare(
-                &symbol,
-                "VAR",
-                &self.scalar_domain(),
-                Some(&atom("")),
-                &source,
-            );
-            for suffix in ["_untrusted", "_shared"] {
-                self.ts
-                    .boolean(&format!("{symbol}{suffix}"), false, &source);
-            }
-            self.slots.insert((j, s, key), symbol);
+            self.declare_output_slot(j, s, key, &source);
         }
         for key in env {
             let symbol = format!("env_j{j}_{}", atom(&key));

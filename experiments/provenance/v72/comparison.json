@@ -1,0 +1,28 @@
+{
+  "diagnostic_priority": {
+    "root/missing/action-contract": 25,
+    "root/missing/artifact-format": 8,
+    "root/missing/artifact-name-expression-unresolved": 10,
+    "root/missing/other": 2,
+    "root/missing/workspace-path": 78,
+    "root/partial/workspace-path": 4,
+    "workflow/missing/artifact-name-expression-unresolved": 1,
+    "workflow/missing/workspace-path": 13
+  },
+  "positions": {
+    "action/upload-artifact/missing->all": 17
+  },
+  "table": "7199345eaa61af458d44648b490cb5d7fe3cf7975892b6488576fb0101967184",
+  "transitions": {
+    "absent->absent": 604,
+    "complete->complete": 218,
+    "missing->complete": 11,
+    "missing->missing": 83,
+    "partial->complete": 6,
+    "partial->partial": 58,
+    "rejected->rejected": 20,
+    "trial/flat->flat": 1,
+    "trial/rejected->flat": 17,
+    "trial/rejected->rejected": 62
+  }
+}

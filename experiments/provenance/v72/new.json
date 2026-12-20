@@ -1,0 +1,183 @@
+{
+  "binary": "b8e7ca0d9c17d9c46d548037ff0369002f9421d7de27d7e321279cd31430c43e",
+  "change": {
+    "action/missing->all": 18,
+    "extra_objects": 18,
+    "inputs_with_extra_object": 18,
+    "new_saves": 12
+  },
+  "composite": {
+    "action/flat": 12,
+    "action/rejected": 42,
+    "root/flat": 6,
+    "root/rejected": 16,
+    "workflow/rejected": 4
+  },
+  "first_and_all": {
+    "combined/action": {
+      "complete": 12,
+      "missing": 47,
+      "rejected": 5
+    },
+    "combined/all": {
+      "absent": 604,
+      "complete": 235,
+      "missing": 83,
+      "partial": 58,
+      "rejected": 20
+    },
+    "combined/other": {
+      "absent": 604
+    },
+    "combined/root": {
+      "complete": 238,
+      "missing": 35,
+      "partial": 32,
+      "rejected": 14
+    },
+    "combined/workflow": {
+      "complete": 7,
+      "missing": 2,
+      "partial": 3,
+      "rejected": 1
+    },
+    "plain/action": {
+      "missing": 59,
+      "rejected": 5
+    },
+    "plain/all": {
+      "absent": 604,
+      "complete": 217,
+      "missing": 95,
+      "partial": 64,
+      "rejected": 20
+    },
+    "plain/other": {
+      "absent": 604
+    },
+    "plain/root": {
+      "complete": 238,
+      "missing": 35,
+      "partial": 32,
+      "rejected": 14
+    },
+    "plain/workflow": {
+      "complete": 7,
+      "missing": 2,
+      "partial": 3,
+      "rejected": 1
+    }
+  },
+  "matrix": {
+    "action/producer": 1,
+    "action/run": 3,
+    "other/run": 4,
+    "root/producer": 1,
+    "root/run": 8,
+    "root/selector": 1,
+    "root/trailing_comma": 1,
+    "workflow/runtime_input": 1
+  },
+  "positions": {
+    "combined/action": {
+      "all": 18,
+      "missing": 158,
+      "rejected": 18
+    },
+    "combined/first/action": {
+      "all": 12,
+      "missing": 91,
+      "rejected": 8
+    },
+    "combined/first/root": {
+      "all": 833,
+      "missing": 123,
+      "partial": 4,
+      "rejected": 79
+    },
+    "combined/first/workflow": {
+      "all": 39,
+      "missing": 13,
+      "rejected": 30
+    },
+    "combined/root": {
+      "all": 833,
+      "missing": 123,
+      "partial": 4,
+      "rejected": 79
+    },
+    "combined/workflow": {
+      "all": 52,
+      "missing": 14,
+      "rejected": 35
+    },
+    "plain/action": {
+      "missing": 176,
+      "rejected": 18
+    },
+    "plain/first/action": {
+      "missing": 103,
+      "rejected": 8
+    },
+    "plain/first/root": {
+      "all": 833,
+      "missing": 123,
+      "partial": 4,
+      "rejected": 79
+    },
+    "plain/first/workflow": {
+      "all": 39,
+      "missing": 13,
+      "rejected": 30
+    },
+    "plain/root": {
+      "all": 833,
+      "missing": 123,
+      "partial": 4,
+      "rejected": 79
+    },
+    "plain/workflow": {
+      "all": 52,
+      "missing": 14,
+      "rejected": 35
+    }
+  },
+  "reasons": {
+    "caller": 2,
+    "context": 6,
+    "external": 1,
+    "inner": 12,
+    "inner-id": 38,
+    "inputs": 1,
+    "matrix": 1,
+    "outputs": 1
+  },
+  "sample": {
+    "action": 64,
+    "other": 604,
+    "root": 319,
+    "same_smv": 971,
+    "workflow": 13
+  },
+  "scenario": {
+    "needs": 1
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "summary": {
+    "combined": {
+      "flat": 971,
+      "media": 101,
+      "named": 9,
+      "objects": 284,
+      "rejected": 29
+    },
+    "plain": {
+      "flat": 971,
+      "media": 101,
+      "named": 9,
+      "objects": 272,
+      "rejected": 29
+    }
+  },
+  "trials": "91a3a3dc06e091d0941f2b5f1ef6c25a1f1d7861fcefb06f1478cb496fb9d819"
+}

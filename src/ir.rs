@@ -247,6 +247,9 @@ pub enum PathSource {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    /// 明示した実験でのみ成功時に1行を同時出力する．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub matrix_output_rows: Vec<BTreeMap<String, String>>,
     /// 型の感度分析に限り，mkdirの明示されたディレクトリを通常ファイル候補から外す．
     #[serde(skip)]
     pub directory_hints: Vec<String>,

@@ -4,6 +4,7 @@
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
 mod composite;
 mod matrix;
+mod matrix_domain;
 mod observations;
 mod path_inputs;
 mod reusable;
@@ -1713,6 +1714,21 @@ pub fn parse_workflows_with_call_policy(
     actions: Option<&Path>,
     control_only: bool,
 ) -> Result<ModelInput, String> {
+    parse_with_matrix_domain(paths, job_limit, sources, actions, control_only, None)
+}
+
+/// 単一workflowの生成元をSHAとjob・step IDで固定して条件付き検査を行う．
+pub fn parse_with_matrix_domain(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+    actions: Option<&Path>,
+    control_only: bool,
+    domain_path: Option<&Path>,
+) -> Result<ModelInput, String> {
+    if domain_path.is_some() && paths.len() != 1 {
+        return Err("matrix候補は単一workflowに限定".into());
+    }
     let catalog = composite::load(actions)?;
     let mut pending_paths = Vec::new();
     if paths.is_empty() {
@@ -1736,6 +1752,9 @@ pub fn parse_workflows_with_call_policy(
         let workflow_sha256 = format!("{:x}", Sha256::digest(yaml.as_bytes()));
         // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
         let mut raw: Value = action_yaml(&yaml).map_err(|e| format!("{source}: {e}"))?;
+        let mut domain = domain_path
+            .map(|p| matrix_domain::Domain::load(p, &workflow_sha256, &raw))
+            .transpose()?;
         let call_only = raw["on"] == "workflow_call"
             || raw["on"]
                 .as_array()
@@ -1889,6 +1908,8 @@ pub fn parse_workflows_with_call_policy(
                 &definition["strategy"]["matrix"],
                 &raw,
                 &workflow_defaults_by_job,
+                &mut domain,
+                &definition["needs"],
             )?;
             if alternatives.iter().any(|(_, guards)| {
                 guards
@@ -2223,6 +2244,7 @@ pub fn parse_workflows_with_call_policy(
                     }
                 }
                 steps.push(Step {
+                    matrix_output_rows: vec![],
                     directory_hints: observations::directory_hints(&step, observed_dir),
                     shell_roots,
                     path_inputs,
@@ -2251,6 +2273,7 @@ pub fn parse_workflows_with_call_policy(
             }
             if context.unresolved_call.is_some() {
                 steps.push(Step {
+                    matrix_output_rows: vec![],
                     directory_hints: Vec::new(),
                     shell_roots: BTreeMap::new(),
                     path_inputs: Vec::new(),
@@ -2312,6 +2335,9 @@ pub fn parse_workflows_with_call_policy(
                 call_completion: context.completion,
                 permission_ceilings: context.ceilings,
             });
+        }
+        if let Some(d) = domain {
+            d.attach(&mut input)?;
         }
         input.workflows.push(workflow);
     }

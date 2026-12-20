@@ -1699,6 +1699,18 @@ impl Compiler {
                         &step.source,
                     );
                 }
+                if let Some(row) = step.matrix_output_rows.first() {
+                    if step.matrix_output_rows.len() > 1 {
+                        self.ts.frozen(
+                            &format!("matrix_row_j{j}_s{s}"),
+                            &format!("0..{}", step.matrix_output_rows.len() - 1),
+                            &step.source,
+                        );
+                    }
+                    for key in row.keys() {
+                        self.declare_output_slot(j, s, key.clone(), &step.source);
+                    }
+                }
                 for operation in &step.operations {
                     match operation {
                         Operation::Program { program } => {
@@ -5550,6 +5562,18 @@ impl Compiler {
                 // 実行条件と操作前提・成否が全て成立したときだけ，成功時の効果を適用する．
                 let success = and([execute.clone(), outcome.clone()]);
                 let failure = and([execute.clone(), not(&outcome)]);
+                // 全出力で同じ行を選ぶ．未実行・失敗なら空文字のまま．
+                for (i, row) in step.matrix_output_rows.iter().enumerate() {
+                    let active = if step.matrix_output_rows.len() == 1 {
+                        success.clone()
+                    } else {
+                        and([success.clone(), format!("matrix_row_j{j}_s{s} = {i}")])
+                    };
+                    for (key, value) in row {
+                        let symbol = &self.slots[&(j, s, key.clone())];
+                        self.ts.update(symbol, active.clone(), atom(value));
+                    }
+                }
                 let primary_key = format!("cache_primary_key_j{j}_s{s}");
                 if self.ts.variables.contains_key(&primary_key) {
                     // 主キーは検索前に公開する．失敗時は公開の前後どちらで失敗したかを探索する．

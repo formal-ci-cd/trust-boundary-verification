@@ -509,3 +509,184 @@ jobs:
             .any(|d| d.code == "runner-home-value")
     );
 }
+
+const GENERATED: &str = r#"on: push
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      platforms: ${{ steps.generate.outputs.os }}
+      flavors: ${{ steps.generate.outputs.kind }}
+    steps:
+      - id: generate
+        if: true
+        run: python generate.py
+  consume:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(needs.prepare.outputs.platforms) }}
+        flavor: ${{ fromJSON(needs.prepare.outputs.flavors) }}
+    steps:
+      - run: echo data > result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.flavor }}
+          path: result
+"#;
+
+fn matrix_assumption(text: &str) -> serde_json::Value {
+    use sha2::{Digest, Sha256};
+    serde_json::json!({"workflow_sha256":format!("{:x}",Sha256::digest(text.as_bytes())),"job":"prepare","step":"generate","rows":[
+    {"os":"[\"linux\"]","kind":"[\"small\"]"},{"os":"[\"mac\"]","kind":"[\"large\"]"}]})
+}
+fn assumed_model(
+    f: &Fixture,
+    text: &str,
+    domain: serde_json::Value,
+) -> Result<compiler::Compiled, String> {
+    let path = f.put("matrix.json", &domain.to_string());
+    let ir = parser::parse_with_matrix_domain(
+        &[f.put("generated.yml", text)],
+        Some(16),
+        &Default::default(),
+        None,
+        false,
+        Some(&path),
+    )?;
+    compiler::compile(ir, Restrictions::default())
+}
+#[test]
+fn matrix_domain_pairing_and_execution_are_shared() {
+    let f = Fixture::new();
+    assert!(parser::parse_workflows(&[f.put("no.yml", GENERATED)]).is_err());
+    let c = assumed_model(&f, GENERATED, matrix_assumption(GENERATED)).unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "matrix-output-assumption")
+    );
+    let object = |n: &str| {
+        c.manifest
+            .objects
+            .iter()
+            .find(|o| o.name == n)
+            .unwrap()
+            .id
+            .clone()
+    };
+    let a = object("linux-small");
+    let b = object("mac-large");
+    for p in [&a, &b] {
+        assert!(!additional_property(&f, &c, &format!("AG !({p})")));
+    }
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(({a} & {b}) | {} | {})",
+            object("linux-large"),
+            object("mac-small")
+        )
+    ));
+    let ok = workflow_smv::smv::atom("success");
+    let j = c
+        .manifest
+        .ir
+        .jobs
+        .iter()
+        .position(|job| job.id == "prepare")
+        .unwrap();
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!("AG (({a} | {b}) -> outcome_j{j}_s0 = {ok})")
+    ));
+    let skipped = GENERATED.replace("if: true", "if: false");
+    let c = assumed_model(&f, &skipped, matrix_assumption(&skipped)).unwrap();
+    assert!(additional_property(&f, &c, &format!("AG !({a} | {b})")));
+}
+#[test]
+fn matrix_domain_checks_origin_shape_and_producer() {
+    let f = Fixture::new();
+    let mut d = matrix_assumption(GENERATED);
+    for y in [
+        GENERATED.replace("python generate.py", "echo ok"),
+        GENERATED.replace("needs: prepare", ""),
+        GENERATED.replace("id: generate", "id: other"),
+    ] {
+        assert!(assumed_model(&f, &y, matrix_assumption(&y)).is_err());
+    }
+    assert!(assumed_model(&f, &format!("{GENERATED}\n"), d.clone()).is_err());
+    for bad in ["garbage", "null", "[\"${{ github.ref }}\"]", "[1]\n[2]"] {
+        d["rows"][0]["os"] = serde_json::json!(bad);
+        assert!(assumed_model(&f, GENERATED, d.clone()).is_err());
+    }
+    d = matrix_assumption(GENERATED);
+    d["rows"][0]["unused"] = serde_json::json!("[1]");
+    assert!(assumed_model(&f, GENERATED, d).is_err());
+}
+
+#[test]
+fn matrix_domain_unknown_action_supports_a_single_row_without_guessing() {
+    let f = Fixture::new();
+    let text = GENERATED.replace("run: python generate.py", "uses: lab/generate@v1");
+    assert!(parser::parse_workflows(&[f.put("action.yml", &text)]).is_err());
+    let mut d = matrix_assumption(&text);
+    d["rows"].as_array_mut().unwrap().truncate(1);
+    let c = assumed_model(&f, &text, d).unwrap();
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert_eq!(c.manifest.objects[0].name, "linux-small");
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !{}", c.manifest.objects[0].id)
+    ));
+}
+
+#[test]
+fn reusable_matrix_fallback_uses_only_known_values() {
+    let f = Fixture::new();
+    f.put(
+        "called.yml",
+        r#"on:
+  workflow_call:
+    inputs:
+      platforms: {type: string}
+      fallback: {type: string, default: '["linux","mac"]'}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(inputs.platforms || inputs.fallback) }}
+    steps:
+      - run: echo selected
+"#,
+    );
+    for (value, expected) in [
+        ("''", vec!["linux", "mac"]),
+        ("'[\"win\"]'", vec!["win"]),
+        ("'false'", vec![]),
+        ("${{ needs.setup.outputs.value }}", vec![]),
+    ] {
+        let text = format!(
+            "on: push\njobs:\n  call:\n    uses: ./.github/workflows/called.yml\n    with:\n      platforms: {value}\n"
+        );
+        let ir = parser::parse_workflows(&[f.put("caller.yml", &text)]);
+        if expected.is_empty() {
+            assert!(ir.is_err());
+            continue;
+        }
+        let ir = ir.unwrap();
+        let got: Vec<_> = ir
+            .jobs
+            .iter()
+            .filter_map(|j| j.matrix.get("platform").map(|v| v.as_str()))
+            .collect();
+        assert_eq!(got, expected);
+    }
+}

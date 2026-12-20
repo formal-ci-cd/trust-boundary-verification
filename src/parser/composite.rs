@@ -31,6 +31,7 @@ struct Assumption {
 }
 
 pub(super) struct Definition {
+    defaults: BTreeMap<String, Option<String>>,
     steps: Vec<Value>,
     hash: String,
     notes: BTreeMap<usize, String>,
@@ -116,19 +117,19 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         }
         let raw: Value = super::action_yaml(&data)?;
         if raw["runs"]["using"] != "composite"
-            || raw.get("inputs").is_some()
-            || raw.get("outputs").is_some()
             || raw["runs"]
                 .as_object()
                 .is_none_or(|m| m.keys().any(|k| !matches!(k.as_str(), "using" | "steps")))
         {
-            return Err(format!("{name}: 入出力なしの直列Compositeのみ対応"));
+            return Err(format!("{name}: 直列Compositeのみ対応"));
         }
         let mut steps = raw["runs"]["steps"]
             .as_array()
             .filter(|v| !v.is_empty() && v.len() <= 128)
             .ok_or("Compositeは1〜128 stepのみ対応")?
             .clone();
+        let defaults = inputs(&raw)?;
+        private_ids(&raw, &mut steps)?;
         let mut notes = BTreeMap::new();
         for a in spec.cache_assumptions {
             let step = steps.get_mut(a.step).ok_or("Compositeのstepが範囲外")?;
@@ -141,14 +142,13 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
                 m.keys().any(|k| {
                     !matches!(
                         k.as_str(),
-                        "name" | "uses" | "with" | "run" | "shell" | "env"
+                        "name" | "uses" | "with" | "run" | "shell" | "env" | "if"
                     )
                 })
             }) || step.get("run").is_some() == step.get("uses").is_some()
                 || (step.get("run").is_some() && step["shell"].as_str().is_none())
                 || [
                     "steps.",
-                    "inputs.",
                     "github.action_path",
                     "github.action_ref",
                     "github.action_repository",
@@ -163,6 +163,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         out.insert(
             name,
             Definition {
+                defaults,
                 steps,
                 hash,
                 notes,
@@ -173,7 +174,143 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
     Ok(out)
 }
 
-/// 内部stepは条件も状態関数も持たない．呼出し時と全内部stepで値の変わらない
+/// 呼出し元にidがなく，内部の出力を他のstepが参照しない場合だけ，
+/// 最終的な出力の公開を省略できる．内部のidは呼出し元の名前空間に出さない．
+fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
+    let mut ids = std::collections::BTreeSet::new();
+    for step in steps {
+        if let Some(id) = step.as_object_mut().and_then(|s| s.remove("id")) {
+            let id = id.as_str().ok_or("Compositeのidが不正です")?;
+            if id.is_empty() || !ids.insert(id.to_ascii_lowercase()) {
+                return Err("Compositeのidが不正です".into());
+            }
+        }
+    }
+    let mut used = std::collections::BTreeSet::new();
+    if let Some(outputs) = raw.get("outputs") {
+        for output in outputs
+            .as_object()
+            .ok_or("Compositeのoutputsが不正です")?
+            .values()
+        {
+            let (id, _) = output["value"]
+                .as_str()
+                .and_then(crate::expression::step_output_template)
+                .ok_or("Compositeの出力は内部stepの直接参照のみ対応")?;
+            used.insert(id.to_ascii_lowercase());
+            if !ids.contains(&id.to_ascii_lowercase()) {
+                return Err("Compositeの出力元が不正です".into());
+            }
+        }
+    }
+    if ids != used {
+        return Err("Compositeの内部idは出力専用に限定".into());
+    }
+    Ok(())
+}
+
+fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
+    let mut defaults = BTreeMap::new();
+    if let Some(declared) = raw.get("inputs") {
+        for (name, spec) in declared
+            .as_object()
+            .ok_or("Compositeのinputsはmappingが必要です")?
+        {
+            if !spec.is_object()
+                || !name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+                || name.is_empty()
+            {
+                return Err("Compositeのinputが不正です".into());
+            }
+            let value = match spec.get("default") {
+                Some(v) if v.is_string() || v.is_boolean() || v.is_number() => Some(super::text(v)),
+                None if spec["required"] == true => None,
+                None => Some(String::new()),
+                _ => return Err("Compositeのinput既定値が不正です".into()),
+            };
+            if defaults.insert(name.to_ascii_lowercase(), value).is_some() {
+                return Err("Compositeのinputが重複しています".into());
+            }
+        }
+    }
+    Ok(defaults)
+}
+
+fn arguments(def: &Definition, step: &Value) -> Result<expansion::Bindings, String> {
+    let mut values = def.defaults.clone();
+    if let Some(passed) = step.get("with") {
+        let mut set = std::collections::BTreeSet::new();
+        for (name, value) in passed
+            .as_object()
+            .ok_or("Compositeのwithはmappingが必要です")?
+        {
+            let key = name.to_ascii_lowercase();
+            if !values.contains_key(&key)
+                || !set.insert(key.clone())
+                || !(value.is_string() || value.is_boolean() || value.is_number())
+            {
+                return Err("Compositeのwithは宣言済みの静的なscalarのみ対応".into());
+            }
+            values.insert(key, Some(super::text(value)));
+        }
+    }
+    values
+        .into_iter()
+        .map(|(k, v)| {
+            let value = v.ok_or_else(|| format!("Compositeの必須input不足: {k}"))?;
+            if value.contains("${{") || value.len() > 4096 {
+                return Err("Compositeの動的・長大な入力値は未対応".into());
+            }
+            Ok((format!("inputs.{k}"), expansion::Binding::string(value)))
+        })
+        .collect()
+}
+
+// 入力をshell本文に埋め戻さない．with/envの値全体が直接参照の場合だけ許す．
+fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), String> {
+    for field in ["with", "env"] {
+        if let Some(map) = inner.get_mut(field).and_then(Value::as_object_mut) {
+            for value in map.values_mut() {
+                if let Some(raw) = value.as_str()
+                    && let Some(key) = raw
+                        .trim()
+                        .strip_prefix("${{")
+                        .and_then(|s| s.strip_suffix("}}"))
+                    && let Some(binding) = args.get(&key.trim().to_ascii_lowercase())
+                {
+                    *value = Value::String(binding.text.clone());
+                }
+            }
+        }
+    }
+    static LOCAL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i)\b(inputs|steps)\s*(?:\.|\[|\}\})").unwrap()
+    });
+    if LOCAL.is_match(&inner.to_string()) {
+        return Err("Compositeに未解決のinputs/steps参照があります".into());
+    }
+    Ok(())
+}
+
+fn os_condition(value: &Value) -> Result<&str, String> {
+    static OS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^runner\.os\s*==\s*'(Linux|macOS|Windows)'$").unwrap()
+    });
+    let raw = value.as_str().unwrap_or_default().trim();
+    let expr = raw
+        .strip_prefix("${{")
+        .and_then(|s| s.strip_suffix("}}"))
+        .unwrap_or(raw)
+        .trim();
+    OS.captures(expr)
+        .and_then(|c| c.get(1))
+        .map(|m| m.as_str())
+        .ok_or("Composite内部ifはrunner.osの固定比較のみ対応".into())
+}
+
+/// 呼出し時と全内部stepで値の変わらない
 /// Booleanだけを伝播する．出力やenvのように条件が途中で変わる呼出しは拒否する．
 fn stable_condition(value: &Value) -> bool {
     let raw = super::text(value);
@@ -210,6 +347,10 @@ pub(super) fn expand(
         .as_object_mut()
         .ok_or("jobs mappingが必要です")?
     {
+        let os = job["runs-on"]
+            .as_str()
+            .filter(|s| !s.contains("${{"))
+            .and_then(super::runner_os);
         let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
             continue;
         };
@@ -226,13 +367,14 @@ pub(super) fn expand(
                 .as_object()
                 .unwrap()
                 .keys()
-                .any(|k| !matches!(k.as_str(), "name" | "uses" | "if"))
+                .any(|k| !matches!(k.as_str(), "name" | "uses" | "if" | "with"))
                 || step.get("if").is_some_and(|v| !stable_condition(v))
             {
                 return Err(format!(
-                    "{name}: 呼出し条件は固定Boolean・PR draftのみ．入出力・env等は未対応"
+                    "{name}: 呼出し条件は固定Boolean・PR draftのみ．呼出しid・env等は未対応"
                 ));
             }
+            let args = arguments(def, &step)?;
             budget = budget
                 .checked_sub(def.steps.len())
                 .ok_or("Composite展開数の上限超過")?;
@@ -255,9 +397,26 @@ pub(super) fn expand(
                     );
                 }
                 let mut expanded_step = inner.clone();
-                if let Some(condition) = step.get("if") {
+                bind_inputs(&mut expanded_step, &args)?;
+                if let Some(test) = inner.get("if") {
+                    let enabled =
+                        os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?;
+                    expanded_step["if"] = if enabled {
+                        step.get("if").cloned().unwrap_or(Value::Bool(true))
+                    } else {
+                        Value::Bool(false)
+                    };
+                } else if let Some(condition) = step.get("if") {
                     expanded_step["if"] = condition.clone();
                 }
+                byte_budget = byte_budget
+                    .checked_sub(
+                        expanded_step
+                            .to_string()
+                            .len()
+                            .saturating_sub(inner.to_string().len()),
+                    )
+                    .ok_or("Composite展開量の上限超過")?;
                 expanded.push(expanded_step);
                 names.push(suffix);
             }

@@ -1,0 +1,49 @@
+{
+  "binary": "cd8538269eb299ba6f36e4cc26bf6f30ce420c96a9294fd21514ec647bf01119",
+  "groups": {
+    "base": {
+      "agree": 3744,
+      "completed-safety-only": 3744,
+      "origin": 1616,
+      "placed": 64,
+      "saved": 456,
+      "targets": 3744,
+      "write": 32
+    },
+    "jobs": {
+      "agree": 3072,
+      "completed-safety-only": 3072,
+      "origin": 1024,
+      "placed": 64,
+      "saved": 512,
+      "targets": 3072,
+      "write": 32
+    },
+    "long": {
+      "agree": 92,
+      "completed-safety-only": 92,
+      "origin": 92,
+      "placed": 20,
+      "saved": 44,
+      "targets": 96,
+      "timeout": 4,
+      "unknown": 4,
+      "write": 20
+    },
+    "revision": {
+      "agree": 384,
+      "completed-safety-only": 384,
+      "origin": 384,
+      "placed": 112,
+      "saved": 168,
+      "targets": 384,
+      "write": 56
+    }
+  },
+  "pins": {
+    "base": "e89af131005631f403c76742e6c77f90d5a593b5469e7b6e6b82cc4cdba2abf6",
+    "jobs": "1ef71093f9d5411c85e6dd026054aca749e62ad02c36873ac3a72fb6f05bb10c",
+    "long": "41e9bd0d5df93b4535ba0be2afeceebe14f17db795b9c216e33e8e67eb6a20cc",
+    "revision": "0ca60745780c631667fdb5a81d7b332fae662880977e860454847fec7b3533ef"
+  }
+}

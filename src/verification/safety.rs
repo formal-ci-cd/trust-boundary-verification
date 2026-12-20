@@ -1,4 +1,4 @@
-//! 生成済みモデルの主検査式 AG !p だけを，到達可能な有限接頭辞について調べる．
+//! 生成済みモデルの主検査式または外部PRの4段階を，有限接頭辞について調べる．
 use super::{PropertyResult, Scratch, queries_match};
 use serde_json::{Value, json};
 use std::{
@@ -12,6 +12,14 @@ use std::{
 
 const PROBE: &str = "tbv_initial_probe";
 const TARGET: &str = "tbv_primary_target";
+const SINGLE: &[(&str, &str)] = &[("INITIAL", PROBE), ("TARGET", TARGET)];
+const STAGES: &[(&str, &str)] = &[
+    ("INITIAL", PROBE),
+    ("CONTEXT", "pr_placement_context"),
+    ("SAVED", "pr_member_available"),
+    ("TARGET", "pr_placement"),
+    ("WRITE", "pr_placement_contents_write"),
+];
 pub const DEFAULT_BOUND: u32 = 32;
 
 fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), String> {
@@ -45,9 +53,9 @@ fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), Strin
     Ok((name, state))
 }
 
-fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
+fn windows(output: &str, queries: &[(&str, &str)]) -> Result<Vec<Option<bool>>, ()> {
     // 最初の検査は !TRUE．false のときだけ非空と判断し，次の検査結果を採用する．
-    let mut results = [None; 2];
+    let mut results = vec![None; queries.len()];
     let mut stage = 0;
     for line in output.lines() {
         let line = line.trim().trim_start_matches("NuSMV > ").trim();
@@ -59,17 +67,13 @@ fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
             return Err(());
         }
         if let Some(marker) = line.strip_prefix("TBV_WINDOW_") {
-            if ["INITIAL", "TARGET", "DONE"].get(stage) != Some(&marker) {
+            if stage > queries.len() || queries.get(stage).map_or("DONE", |p| p.0) != marker {
                 return Err(());
             }
             stage += 1;
         } else if let Some(result) = line.strip_prefix("-- invariant ") {
-            let index = match stage {
-                1 => 0,
-                2 => 1,
-                _ => return Err(()),
-            };
-            let state = [PROBE, TARGET][index];
+            let index = stage.checked_sub(1).ok_or(())?;
+            let state = queries.get(index).ok_or(())?.1;
             let tokens: Vec<_> = result.split_whitespace().collect();
             if tokens.len() != 3
                 || tokens[0] != format!("!{state}")
@@ -85,11 +89,48 @@ fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
             });
         }
     }
-    if stage != 3 {
+    if stage != queries.len() + 1 {
         return Err(());
     }
+    Ok(results)
+}
+
+fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
+    let results = windows(output, SINGLE)?;
     let live = !results[0].ok_or(())?;
     Ok((live, if live { results[1] } else { None }))
+}
+
+// 途中終了した検査列や別の記号の回答を，いずれの段階にも流用しない．
+fn decode_stages(output: &str) -> Result<(bool, Option<[bool; 4]>), ()> {
+    let results = windows(output, STAGES)?;
+    let [
+        Some(empty),
+        Some(context),
+        Some(saved),
+        Some(placed),
+        Some(write),
+    ] = results[..]
+    else {
+        return Err(());
+    };
+    let values = [context, saved, placed, write];
+    if empty {
+        return Ok((false, None));
+    }
+    // AG !p が真（不達）なら，同じ対象について後段だけ到達はしない．
+    if !values.is_sorted() {
+        return Err(());
+    }
+    Ok((true, Some(values)))
+}
+
+fn reachability(value: Option<bool>) -> &'static str {
+    match value {
+        Some(false) => "reachable",
+        Some(true) => "unreachable",
+        None => "unknown",
+    }
 }
 
 pub fn verify(model: &Path, log: &Path, timeout: u64, mode: &str) -> Result<Value, String> {
@@ -112,7 +153,7 @@ pub fn verify_with_bound(
     }
     let io = |e: std::io::Error| e.to_string();
     let (setup, op) = match mode {
-        "bdd" => (
+        "bdd" | "bdd-stages" => (
             "go\ndynamic_var_ordering -e sift",
             "check_invar -s backward".to_owned(),
         ),
@@ -120,17 +161,33 @@ pub fn verify_with_bound(
             "go_bmc",
             format!("check_invar_bmc_inc -a zigzag -k {bound}"),
         ),
-        _ => return Err("safety-only には bdd または sat を指定してください".into()),
+        _ => {
+            return Err("safety-only は bdd, bdd-stages, sat のいずれかです".into());
+        }
     };
     let text = fs::read_to_string(model).map_err(io)?;
     let map: Value =
         serde_json::from_slice(&fs::read(format!("{}.map.json", model.display())).map_err(io)?)
             .map_err(|e| e.to_string())?;
     let (name, state) = requested(&text, &map)?;
+    let staged = mode == "bdd-stages";
+    if staged
+        && (name != "no_pr_placement"
+            || state != "pr_placement"
+            || STAGES[1..]
+                .iter()
+                .any(|(_, s)| map["properties"][format!("no_{s}")] != format!("AG !{s}")))
+    {
+        return Err("bdd-stagesには --trace-pr-placement stages で生成した4式が必要です".into());
+    }
     let dir = Scratch::new()?;
-    let script = format!(
-        "read_model -i input.smv\n{setup}\necho TBV_WINDOW_INITIAL\n{op} -p \"!{PROBE}\"\necho TBV_WINDOW_TARGET\n{op} -p \"!{TARGET}\"\necho TBV_WINDOW_DONE\nquit -x\n"
-    );
+    let mut script = format!("read_model -i input.smv\n{setup}\n");
+    for (marker, symbol) in if staged { STAGES } else { SINGLE } {
+        script.push_str(&format!(
+            "echo TBV_WINDOW_{marker}\n{op} -p \"!{symbol}\"\n"
+        ));
+    }
+    script.push_str("echo TBV_WINDOW_DONE\nquit -x\n");
     fs::write(
         dir.path.join("input.smv"),
         format!("{text}\nDEFINE\n  {PROBE} := TRUE;\n  {TARGET} := {state};\n"),
@@ -167,30 +224,42 @@ pub fn verify_with_bound(
     };
     let seconds = start.elapsed().as_secs_f64();
     let raw = fs::read_to_string(log).map_err(io)?;
+    let mut facts = None;
     let (status, live, value) = if timed_out {
         ("timeout", None, None)
     } else if !exit.success() {
         ("solver-error", None, None)
     } else {
-        match decode(&raw) {
+        let decoded = if staged {
+            decode_stages(&raw).map(|(live, answers)| {
+                facts = answers;
+                (live, answers.map(|a| a[2]))
+            })
+        } else {
+            decode(&raw)
+        };
+        match decoded {
             Ok((true, Some(v))) => ("completed-safety-only", Some(true), Some(v)),
             Ok((true, None)) => ("inconclusive", Some(true), None),
             Ok((false, _)) => ("empty-initial-domain", Some(false), None),
             Err(()) => ("invalid-answer", None, None),
         }
     };
-    let answer = match value {
-        Some(false) => "reachable",
-        Some(true) => "unreachable",
-        None => "unknown",
-    };
-    let summary = json!({
+    let answer = reachability(value);
+    let mut summary = json!({
         "status":status,"mode":mode,"property":name,"expression":map["properties"][name],
         "property_value":value,"reachability":answer,"initial_states_nonempty":live,
         "totality_checked":false,"scope":"finite-prefix-only","seconds":seconds,
         "exit_code":exit.code(),"bound":(mode=="sat").then_some(bound),
         "coverage":map["coverage"],"diagnostic_codes":map["ir"]["diagnostics"].as_array().map(|ds|ds.iter().map(|d| &d["code"]).collect::<Vec<_>>())
     });
+    if staged {
+        let mut stages = json!({});
+        for (i, (_, symbol)) in STAGES[1..].iter().enumerate() {
+            stages[*symbol] = json!(reachability(facts.map(|a| a[i])));
+        }
+        summary["pr_stages"] = stages;
+    }
     writeln!(
         file,
         "\n--- safety-only commands ---\n{script}\n--- safety-only result ---\n{summary}"
@@ -202,6 +271,38 @@ pub fn verify_with_bound(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn four_stages_are_checked_as_one_complete_sequence() {
+        let mut raw = String::new();
+        for (tag, state) in STAGES {
+            let value = if *tag == "WRITE" { "true" } else { "false" };
+            raw.push_str(&format!(
+                "NuSMV > TBV_WINDOW_{tag}\nNuSMV > -- invariant !{state} is {value}\n"
+            ));
+        }
+        raw.push_str("NuSMV > TBV_WINDOW_DONE\n");
+        assert_eq!(
+            decode_stages(&raw),
+            Ok((true, Some([false, false, false, true])))
+        );
+        assert_eq!(
+            decode_stages(&raw.replacen("is false", "is true", 1)),
+            Ok((false, None))
+        );
+        for altered in [
+            raw.replace(
+                "!pr_member_available is false",
+                "!pr_member_available is true",
+            ),
+            raw.replace("!pr_member_available", "!pr_placement"),
+            raw.replace("TBV_WINDOW_WRITE", "TBV_WINDOW_TARGET"),
+            raw.replace("-- invariant !pr_placement is false", ""),
+            raw.replace("TBV_WINDOW_DONE", ""),
+            format!("{raw}TYPE ERROR\n"),
+        ] {
+            assert!(decode_stages(&altered).is_err());
+        }
+    }
     #[test]
     fn no_negative_from_malformed_window() {
         let initial =

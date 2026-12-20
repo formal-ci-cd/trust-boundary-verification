@@ -871,6 +871,34 @@ fn run_pair_stages_separates_origin_storage_placement_and_write() {
         let check =
             verification::verify(&f.put("stages.smv", &c.smv), &f.root.join("stages.log"), 40)
                 .unwrap();
+        f.put(
+            "stages.smv.map.json",
+            &serde_json::to_string(&c.manifest).unwrap(),
+        );
+        let fast = verification::safety::verify(
+            &f.root.join("stages.smv"),
+            &f.root.join("staged-bdd.log"),
+            40,
+            "bdd-stages",
+        )
+        .unwrap();
+        assert_eq!(fast["status"], "completed-safety-only");
+        assert_eq!(fast["totality_checked"], false);
+        assert_eq!(fast["reachability"], fast["pr_stages"]["pr_placement"]);
+        for (symbol, hit) in [
+            "pr_placement_context",
+            "pr_member_available",
+            "pr_placement",
+            "pr_placement_contents_write",
+        ]
+        .into_iter()
+        .zip(expected)
+        {
+            assert_eq!(
+                fast["pr_stages"][symbol],
+                if hit { "reachable" } else { "unreachable" }
+            );
+        }
         assert_eq!(check.exit_code, Some(0));
         assert_eq!(check.initial_states_nonempty, Some(true));
         assert_eq!(

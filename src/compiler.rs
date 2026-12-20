@@ -17,6 +17,8 @@ mod received;
 pub use received::{L2Target, ReceivedRead, ReceivedReads};
 mod priority;
 mod programs;
+mod run_pair;
+pub use run_pair::{RunPair, RunPlacement};
 mod saturation;
 mod snapshots;
 mod symbolic;
@@ -431,6 +433,8 @@ pub struct Manifest {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub object_receipts: Vec<ObjectReceipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub run_pair: Option<RunPair>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub lineage: Option<Lineage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub use_sites: Vec<UseSite>,
@@ -486,6 +490,7 @@ struct Compiler {
     cache_file_roots: BTreeSet<String>,
     cache_kind_conditions: BTreeMap<String, String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
+    pair_updates: BTreeMap<ReceiptKey, Vec<usize>>,
     object_events: BTreeMap<ObjectReceiptKey, Vec<usize>>,
     lineage_inputs: lineage::Inputs,
     use_sites: Vec<UseSite>,
@@ -646,6 +651,20 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if let Some([from, to]) = restrictions.trace_run_pair {
+        if from == to || from.max(to) >= input.workflows.len() {
+            return Err("trace-run-pair: 入力内の異なる2つのrun番号が必要です".into());
+        }
+        if restrictions.l2_site.is_some() || restrictions.trace_lineage.is_some() {
+            return Err("trace-run-pair: 利用・由来の個別照会は別に指定してください".into());
+        }
+        if input.jobs.iter().any(|job| job.unresolved_call.is_some()) {
+            return Err("trace-run-pair: 呼出し制御だけのモデルでは配置を検査できません".into());
+        }
+        restrictions.trace_object_receipts = true;
+        restrictions.trace_member_receipts = true;
+        restrictions.track_received_paths = true;
+    }
     if restrictions.lineage_destination.is_some() && restrictions.lineage_receipt.is_none() {
         return Err("lineage-destinationにはlineage-receiptが必要です".into());
     }
@@ -689,6 +708,7 @@ fn compile_internal(
     base.lineage_receipt = None;
     base.lineage_destination = None;
     base.l2_site = None;
+    base.trace_run_pair = None;
     let keys = |c: &Compiled| {
         c.manifest
             .member_receipts
@@ -877,6 +897,7 @@ fn compile_pass(
         cache_file_roots: BTreeSet::new(),
         cache_kind_conditions: BTreeMap::new(),
         member_receipts: BTreeMap::new(),
+        pair_updates: BTreeMap::new(),
         object_events: BTreeMap::new(),
         lineage_inputs: lineage::Inputs::default(),
         artifact_writes: BTreeMap::new(),
@@ -971,7 +992,10 @@ fn compile_pass(
     let cache_residual_windows = c.attach_cache_residual_windows(&object_receipts);
     let opaque_reads = c.attach_opaque_reads();
     let l2_target = c.attach_l2(lineage.as_ref(), received_reads.as_ref())?;
-    let mut primary = if l2_target.is_some() {
+    let run_pair = c.attach_run_pair(&object_receipts)?;
+    let mut primary = if run_pair.is_some() {
+        "no_run_pair_placement"
+    } else if l2_target.is_some() {
         "no_l2_target"
     } else {
         "no_possible_privileged_untrusted_use"
@@ -1040,6 +1064,7 @@ fn compile_pass(
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
+        run_pair,
         opaque_reads,
         cache_residual_windows,
         receipt_windows,
@@ -3719,6 +3744,9 @@ impl Compiler {
                 self.member_value(&obj.id, layout, &p, obj.cache)
             };
             let member_effect = and([effect.clone(), present.clone()]);
+            if self.restrictions.trace_run_pair.is_some() {
+                self.record_pair_update(j, layout, obj, &p, &n);
+            }
             self.restore_contents(&obj.id, layout, &p, &n, &member_effect);
             if self.restrictions.trace_artifact_origins && !obj.cache && p != layout {
                 let relative = artifact_path::relative_to(&p, layout);

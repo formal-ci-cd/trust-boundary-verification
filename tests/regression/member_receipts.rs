@@ -123,6 +123,130 @@ fn threat_model_cache_merge_scope_does_not_flow_back_to_main() {
 }
 
 #[test]
+fn run_pair_primary_checks_a_real_update_and_preserves_its_history() {
+    for (skip, later, reached, retained) in [
+        (false, "echo done", true, true),
+        (false, "echo local > payload/result.txt", true, false),
+        (true, "echo local > payload/result.txt", false, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", later, false);
+        let source = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            source.replace("python build.py", "echo item > result.txt"),
+        )
+        .unwrap();
+        if skip {
+            let text = fs::read_to_string(&paths[1]).unwrap();
+            fs::write(
+                &paths[1],
+                text.replace(
+                    "- uses: actions/download",
+                    "- if: false\n        uses: actions/download",
+                ),
+            )
+            .unwrap();
+        }
+        let mut opt = fixed("pull_request");
+        opt.repository_visibility = Some("public".into());
+        opt.runs[0].fork = Some(true);
+        opt.trace_run_pair = Some([0, 1]);
+        let mut c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        let pair = c.manifest.run_pair.as_ref().unwrap();
+        assert_eq!(c.manifest.primary_property, "no_run_pair_placement");
+        assert_eq!((pair.from, pair.to), (0, 1));
+        assert!(pair.without_named_member.is_empty());
+        let [p] = pair.placements.as_slice() else {
+            panic!("one destination")
+        };
+        assert_eq!(p.receipt.destination, "/workspace/payload/result.txt");
+        c.smv.push_str(&format!(
+            "\nDEFINE\n  pair_done := (pc_j1 = done & {});\n  pair_kept := (pair_done & {} & {}_shared);\n  pair_detached := ({} & !{});\n",
+            p.placed, p.file, p.file, p.placed, p.member_receipt
+        ));
+        assert_eq!(
+            observe(&c, &f, &["pair_done", "pair_kept", "pair_detached"]),
+            [reached, retained, false]
+        );
+    }
+}
+
+#[test]
+fn run_pair_rejects_missing_members_and_ambiguous_requests() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", true);
+    let text = fs::read_to_string(&paths[0]).unwrap();
+    fs::write(
+        &paths[0],
+        text.replace("path: result.txt", "path: unknown-dir/"),
+    )
+    .unwrap();
+    for (pair, error) in [
+        ([0, 0], "異なる2つ"),
+        ([0, 2], "異なる2つ"),
+        ([1, 0], "no-object-candidate"),
+        ([0, 1], "no-named-member"),
+    ] {
+        let mut r = fixed("pull_request");
+        r.trace_run_pair = Some(pair);
+        let outcome = compiler::compile(parser::parse_workflows(&paths).unwrap(), r);
+        assert!(outcome.err().is_some_and(|e| e.contains(error)), "{pair:?}");
+    }
+}
+
+#[test]
+fn run_pair_never_credits_another_origin_with_the_same_name() {
+    let f = Fixture::new();
+    let paths = f.pair("push", "echo done", false);
+    let original = fs::read_to_string(&paths[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt");
+    fs::write(&paths[0], &original).unwrap();
+    let second = f.put(
+        "second.yml",
+        &original.replace(
+            "name: Producer\non: push",
+            "name: Second\non:\n  workflow_run:\n    workflows: [Producer]\n    types: [completed]",
+        ),
+    );
+    let reader = fs::read_to_string(&paths[1])
+        .unwrap()
+        .replace("[Producer]", "[Second]");
+    let inputs = [&paths[0], &second, &paths[1]];
+    for from in [0, 1] {
+        let source = format!("run{from}");
+        fs::write(
+            &paths[1],
+            reader.replace("${{ github.event.workflow_run.id }}", &source),
+        )
+        .unwrap();
+        let mut r = fixed("push");
+        r.runs.push(RunRestriction {
+            run: "run2".into(),
+            workflow_present: Some(true),
+            ..Default::default()
+        });
+        r.trace_run_pair = Some([from, 2]);
+        let model = parser::parse_workflows(&inputs).unwrap();
+        let c = compiler::compile(model.clone(), r.clone()).unwrap();
+        let [p] = c.manifest.run_pair.as_ref().unwrap().placements.as_slice() else {
+            panic!("one source")
+        };
+        assert_eq!(p.receipt.object, format!("object_{from}"));
+        // Each verification writes its own create-new solver log.
+        assert_eq!(observe(&c, &Fixture::new(), &[&p.placed]), [true]);
+        r.trace_run_pair = Some([1 - from, 2]);
+        let outcome = compiler::compile(model, r);
+        assert!(
+            outcome
+                .err()
+                .is_some_and(|e| e.contains("no-object-candidate"))
+        );
+    }
+}
+
+#[test]
 fn named_member_without_reader_is_observable_and_scope_specific() {
     for write in [false, true] {
         let f = Fixture::new();

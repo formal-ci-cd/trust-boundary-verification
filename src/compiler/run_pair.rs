@@ -1,0 +1,184 @@
+//! 指定した別run間の配置を観測する．受信先ファイルの更新優先順位をそのまま使う．
+//! 由来や権限に関する方針は含まない．初期在庫と領域だけの受信は区別する．
+use super::{Compiler, ObjectReceipt, ReceiptKey, SharedObject, and, or};
+use crate::artifact_path;
+use serde::Serialize;
+use std::collections::BTreeSet;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RunPair {
+    pub from: usize,
+    pub to: usize,
+    pub object_receipts: Vec<String>,
+    pub without_named_member: Vec<String>,
+    pub placements: Vec<RunPlacement>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RunPlacement {
+    pub receipt: ReceiptKey,
+    pub member_receipt: String,
+    pub file: String,
+    pub placed: String,
+}
+
+impl Compiler {
+    pub(super) fn record_pair_update(
+        &mut self,
+        job: usize,
+        layout: &str,
+        obj: &SharedObject,
+        path: &str,
+        file: &str,
+    ) {
+        let Some([from, to]) = self.restrictions.trace_run_pair else {
+            return;
+        };
+        if self.input.jobs[job].run != to
+            || self.object_run(obj) != Some(from)
+            || obj.initial
+            || obj.saturation_rep
+        {
+            return;
+        }
+        let relative_path = artifact_path::relative_to(path, layout);
+        let key = ReceiptKey {
+            job,
+            step: self.evaluating_step.expect("restore step"),
+            object: obj.id.clone(),
+            root_file: relative_path.is_empty(),
+            relative_path,
+            destination: path.into(),
+            cache_kind_condition: self.cache_kind_conditions.get(&obj.id).cloned(),
+        };
+        if self.member_receipts.contains_key(&key) {
+            self.pair_updates
+                .entry(key)
+                .or_default()
+                .push(self.ts.updates.get(file).map_or(0, Vec::len));
+        }
+    }
+
+    pub(super) fn attach_run_pair(
+        &mut self,
+        receipts: &[ObjectReceipt],
+    ) -> Result<Option<RunPair>, String> {
+        let Some([from, to]) = self.restrictions.trace_run_pair else {
+            return Ok(None);
+        };
+        let sources: BTreeSet<_> = self
+            .objects
+            .iter()
+            .filter(|o| !o.initial && !o.saturation_rep && self.object_run(o) == Some(from))
+            .map(|o| o.id.as_str())
+            .collect();
+        let selected =
+            |job: usize, object: &str| self.input.jobs[job].run == to && sources.contains(object);
+        let objects: Vec<_> = receipts
+            .iter()
+            .filter(|r| selected(r.key.job, &r.key.object))
+            .collect();
+        if objects.is_empty() {
+            return Err(
+                "trace-run-pair: no-object-candidate 指定run間に保存物の受信候補がありません"
+                    .into(),
+            );
+        }
+        let mut placements = Vec::new();
+        let mut covered = BTreeSet::new();
+        for (key, r) in &self.member_receipts {
+            if !selected(key.job, &key.object) {
+                continue;
+            }
+            let missing = || {
+                "trace-run-pair: placement-unexpressed 配置先の状態更新を照合できません".to_string()
+            };
+            let file = self
+                .files
+                .get(&(key.job, key.destination.clone()))
+                .ok_or_else(missing)?;
+            let slots = self.pair_updates.get(key).ok_or_else(missing)?;
+            let updates = self.ts.updates.get(file).ok_or_else(missing)?;
+            let last = slots
+                .last()
+                .copied()
+                .filter(|&i| i < updates.len())
+                .ok_or_else(missing)?;
+            let updates = updates[..=last].to_vec();
+            let mut members = self
+                .members
+                .iter()
+                .filter(|m| m.object == key.object && m.relative_path == key.relative_path);
+            let member = members.next().ok_or_else(missing)?;
+            if members.next().is_some() {
+                return Err(missing());
+            }
+            let placed = format!("run_pair_placed_{}", placements.len());
+            // caseの先行分岐が同じ遷移で選ばれれば，後の候補は配置の証拠にならない．
+            // 非該当分岐でも履歴は保持する．更新前のmember存在と型を要求する．
+            self.ts.boolean(
+                &placed,
+                false,
+                &self.input.jobs[key.job].steps[key.step].source,
+            );
+            for (i, (guard, value)) in updates.iter().enumerate() {
+                let next = if slots.binary_search(&i).is_ok() {
+                    let mut evidence = vec![value.clone(), member.presence.clone()];
+                    evidence.extend(key.cache_kind_condition.clone());
+                    or([placed.clone(), and(evidence)])
+                } else {
+                    placed.clone()
+                };
+                self.ts.update(&placed, guard.clone(), next);
+            }
+            for r in &objects {
+                if r.key.job == key.job
+                    && r.key.step == key.step
+                    && r.key.object == key.object
+                    && artifact_path::join(&r.key.destination, &key.relative_path)
+                        == key.destination
+                {
+                    covered.insert(r.received.clone());
+                }
+            }
+            placements.push(RunPlacement {
+                receipt: key.clone(),
+                member_receipt: r.received.clone(),
+                file: file.clone(),
+                placed,
+            });
+        }
+        if placements.is_empty() {
+            return Err(
+                "trace-run-pair: no-named-member 具体メンバーを持つ受信候補がありません".into(),
+            );
+        }
+        let without_named_member: Vec<_> = objects
+            .iter()
+            .filter(|r| !covered.contains(&r.received))
+            .map(|r| r.received.clone())
+            .collect();
+        if !without_named_member.is_empty() {
+            self.input.diagnostic(
+                "run-pair-partial",
+                "model",
+                "具体メンバーのない受信候補を含む．配置の不達を全体に拡張できない",
+            );
+        }
+        self.ts.defines.insert(
+            "run_pair_placement".into(),
+            or(placements.iter().map(|p| p.placed.clone())),
+        );
+        self.ts.properties.insert(
+            "no_run_pair_placement".into(),
+            "AG !run_pair_placement".into(),
+        );
+        Ok(Some(RunPair {
+            from,
+            to,
+            object_receipts: objects.iter().map(|r| r.received.clone()).collect(),
+            without_named_member,
+            placements,
+        }))
+    }
+}

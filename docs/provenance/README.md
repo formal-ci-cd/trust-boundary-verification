@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第80回　長いjobでの配置](../../experiments/provenance/v80/README.md)**　最長258 stepの174条件で，延長後のBDDは到達58件，不達116件．[第82回の有限長探索](../../experiments/provenance/v82/README.md)と[第83回の状態列再生](../../experiments/provenance/v83/README.md)で到達例を点検した．
+
 **[第81回　複数の保存物が同じ場所に届く場合](../../experiments/provenance/v81/README.md)**　合成6,144条件で異なるrun間の配置を検査．初回の期待との差72条件を，削除に失敗して後続の取得に進まない対照で確認した．
 
 **[第79回　別runへの配置を検査する](../../experiments/provenance/v79/README.md)**　保存元と受信先を指定し，受信先の具体的なファイル更新を検査できるようにした．合成1,536条件のうち外部forkの印を伴う配置は16条件，そのうち受信時のcontents書込みも成立したものは8条件．

@@ -1,0 +1,102 @@
+{
+  "before": "2f1165ba5f96a8b95be0f16df8cfe66f9c7ff6f2cb92b5f52bf1aaf761b3dce1",
+  "binary": "1898e562545d6cd7725568a41d61681aaae5005c28c2a1eadbb6dc882c08bceb",
+  "inputs": 1000,
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "stages": {
+    "base": {
+      "counts": {
+        "flat": 936,
+        "named": 7,
+        "physical_runs": 1000,
+        "receive": 93,
+        "rejected": 64,
+        "save": 256,
+        "with_dependencies": 0
+      },
+      "old_rejections": {
+        "external -> external": 30,
+        "jobs -> jobs": 2,
+        "local -> local": 17,
+        "matrix -> matrix": 15
+      },
+      "primary_direct": {
+        "flat": 295,
+        "rejected": 21
+      },
+      "prior_flat": {
+        "unchanged": 936
+      },
+      "reasons": {
+        "external": 30,
+        "jobs": 2,
+        "local": 17,
+        "matrix": 15
+      }
+    },
+    "pinned": {
+      "counts": {
+        "flat": 952,
+        "named": 9,
+        "physical_runs": 18,
+        "receive": 100,
+        "rejected": 48,
+        "save": 265,
+        "with_dependencies": 18
+      },
+      "old_rejections": {
+        "external -> external": 30,
+        "jobs -> jobs": 2,
+        "local -> flat": 16,
+        "local -> matrix": 1,
+        "matrix -> matrix": 15
+      },
+      "primary_direct": {
+        "flat": 301,
+        "rejected": 15
+      },
+      "prior_flat": {
+        "unchanged": 936
+      },
+      "reasons": {
+        "external": 30,
+        "jobs": 2,
+        "matrix": 16
+      }
+    },
+    "snapshot": {
+      "counts": {
+        "flat": 971,
+        "named": 9,
+        "physical_runs": 25,
+        "receive": 101,
+        "rejected": 29,
+        "save": 272,
+        "with_dependencies": 42
+      },
+      "old_rejections": {
+        "external -> external": 6,
+        "external -> flat": 19,
+        "external -> matrix": 4,
+        "external -> other": 1,
+        "jobs -> jobs": 2,
+        "local -> flat": 16,
+        "local -> matrix": 1,
+        "matrix -> matrix": 15
+      },
+      "primary_direct": {
+        "flat": 302,
+        "rejected": 14
+      },
+      "prior_flat": {
+        "unchanged": 936
+      },
+      "reasons": {
+        "external": 6,
+        "jobs": 2,
+        "matrix": 20,
+        "other": 1
+      }
+    }
+  }
+}

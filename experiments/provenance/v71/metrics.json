@@ -1,0 +1,172 @@
+{
+  "by_discovery": {
+    "pinned": {
+      "composite": 15,
+      "not_observed": 662,
+      "root": 319,
+      "workflow": 4
+    },
+    "snapshot": {
+      "composite": 64,
+      "not_observed": 604,
+      "root": 319,
+      "workflow": 13
+    }
+  },
+  "counts": {
+    "action": 4165,
+    "primary": 1000,
+    "workflow": 86
+  },
+  "discovery_model_status": {
+    "pinned": {
+      "composite/flat": 14,
+      "composite/rejected": 1,
+      "root/flat": 304,
+      "root/rejected": 15,
+      "workflow/flat": 4
+    },
+    "snapshot": {
+      "composite/flat": 59,
+      "composite/rejected": 5,
+      "root/flat": 305,
+      "root/rejected": 14,
+      "workflow/flat": 12,
+      "workflow/rejected": 1
+    }
+  },
+  "edges": {
+    "action/nested/external/branch/ok": 59,
+    "action/nested/external/commit/ok": 457,
+    "action/nested/external/no-ref/no-ref": 1,
+    "action/nested/external/tag/dockerfile-only": 1,
+    "action/nested/external/tag/ok": 551,
+    "action/nested/self/commit/ok": 4,
+    "action/nested/workspace-candidate/commit/http-404": 27,
+    "action/nested/workspace-candidate/commit/ok": 23,
+    "action/primary/checkout-candidate/branch/ok": 1,
+    "action/primary/external/branch/dockerfile-only": 1,
+    "action/primary/external/branch/http-404": 3,
+    "action/primary/external/branch/ok": 373,
+    "action/primary/external/commit/http-404": 13,
+    "action/primary/external/commit/ok": 678,
+    "action/primary/external/no-ref/no-ref": 2,
+    "action/primary/external/repo-unavailable/repo-unavailable": 5,
+    "action/primary/external/tag/dockerfile-only": 1,
+    "action/primary/external/tag/ok": 5226,
+    "action/primary/other/other/container": 2,
+    "action/primary/submodule-candidate/commit/ok": 2,
+    "action/primary/workspace-candidate/commit/dockerfile-only": 1,
+    "action/primary/workspace-candidate/commit/ok": 161,
+    "action/roots": 991,
+    "action/roots_with_gap": 34,
+    "workflow/nested/external/branch/ok": 2,
+    "workflow/nested/local/commit/ok": 5,
+    "workflow/primary/external/branch/http-404": 4,
+    "workflow/primary/external/branch/ok": 34,
+    "workflow/primary/external/repo-unavailable/repo-unavailable": 2,
+    "workflow/primary/external/tag/ok": 4,
+    "workflow/primary/local/commit/ok": 47,
+    "workflow/roots": 47,
+    "workflow/roots_with_gap": 6
+  },
+  "engines": {
+    "composite": 498,
+    "docker": 76,
+    "node12": 291,
+    "node16": 401,
+    "node20": 1706,
+    "node24": 1173,
+    "plugin": 20
+  },
+  "first_errors": {
+    "external -> external": 6,
+    "external -> flat": 19,
+    "external -> matrix": 4,
+    "external -> other": 1,
+    "jobs -> jobs": 2,
+    "local -> flat": 16,
+    "local -> matrix": 1,
+    "matrix -> matrix": 15
+  },
+  "lexical": {
+    "inputs": 3,
+    "new_direct": 319,
+    "new_positions": 1039,
+    "original_direct": 316,
+    "original_positions": 1028,
+    "positions": 11
+  },
+  "paired_summary": "f728387ceb4b8b4b6c69a7c01ab2815f1426e3755d780a0d6fc496207b5b751e",
+  "primary_positions": {
+    "base/inputs": {
+      "absent": 681,
+      "complete": 232,
+      "missing": 34,
+      "mixed": 32,
+      "rejected": 21
+    },
+    "base/positions": {
+      "all": 809,
+      "none": 122,
+      "partial": 4,
+      "rejected": 104
+    },
+    "pinned/inputs": {
+      "absent": 681,
+      "complete": 237,
+      "missing": 35,
+      "mixed": 32,
+      "rejected": 15
+    },
+    "pinned/positions": {
+      "all": 832,
+      "none": 123,
+      "partial": 4,
+      "rejected": 80
+    },
+    "snapshot/inputs": {
+      "absent": 681,
+      "complete": 238,
+      "missing": 35,
+      "mixed": 32,
+      "rejected": 14
+    },
+    "snapshot/positions": {
+      "all": 833,
+      "none": 123,
+      "partial": 4,
+      "rejected": 79
+    }
+  },
+  "remaining_other": {
+    "input-type": 1
+  },
+  "roots": 1000,
+  "source_files": {
+    "hash-input/http-404": 35,
+    "hash-input/not-static": 119,
+    "hash-input/ok": 82,
+    "script/http-404": 270,
+    "script/not-static": 40,
+    "script/ok": 785,
+    "setup-file/http-404": 5,
+    "setup-file/not-static": 29,
+    "setup-file/ok": 131
+  },
+  "syntax": {
+    "primary/not-mapping": 2
+  },
+  "unique_contents": {
+    "action": 924,
+    "primary": 998,
+    "support": 535,
+    "workflow": 84
+  },
+  "unique_sources": {
+    "action": 1036,
+    "primary": 1000,
+    "support": 549,
+    "workflow": 86
+  }
+}

@@ -394,7 +394,7 @@ fn attempt(
         workflows: vec![],
         diagnostics: vec![],
     };
-    let mut ops = operation(
+    let ops = operation(
         &raw,
         "",
         &RunContract {
@@ -414,16 +414,7 @@ fn attempt(
     if ops.len() != 1 || !transfer(&ops[0]) {
         return None;
     }
-    if let Operation::Cache {
-        cache_version_paths,
-        ..
-    } = &mut ops[0]
-    {
-        // 記号を実際のversion入力として比較しない．
-        if !scope.inputs.is_empty() {
-            cache_version_paths.clear()
-        }
-    }
+    // 版の入力列も保持する．記号はcompiler側で実行ごとの値として照合する．
     if post_write {
         fresh.diagnostic(
             "post-env-assumption",

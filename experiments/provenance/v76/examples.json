@@ -1,0 +1,229 @@
+{
+  "ctl": {
+    "read-base": {
+      "coverage": "completed-with-unknown-coverage",
+      "log": "70ee42a825ab09178bbdeb28e4ac5f75655163937705b83528ab4b762c7e8b3b",
+      "reach": true,
+      "seconds": 6.427926607,
+      "total": true
+    },
+    "two-sym": {
+      "coverage": "completed-with-unknown-coverage",
+      "log": "fd6970a4f265ee67fbda34cb68a858acfed50a25221ba33855aeaab1fab04976",
+      "reach": true,
+      "seconds": 1.054069891,
+      "total": true
+    }
+  },
+  "joint": {
+    "deltas": [
+      {
+        "l2_target": "FALSE",
+        "member_receipt_0": "FALSE",
+        "member_receipt_0_untrusted": "FALSE",
+        "object_0": "FALSE",
+        "observed_use_2_write_contents": "FALSE",
+        "path_class_0": "1",
+        "path_class_1": "1",
+        "pc_j0": "waiting",
+        "pc_j1": "waiting",
+        "received_member_explicit_privileged_2": "FALSE"
+      },
+      {
+        "pc_j1": "s0"
+      },
+      {
+        "pc_j1": "s1"
+      },
+      {
+        "object_0": "TRUE",
+        "pc_j1": "done"
+      },
+      {
+        "pc_j0": "s0"
+      },
+      {
+        "member_receipt_0": "TRUE",
+        "member_receipt_0_untrusted": "TRUE",
+        "pc_j0": "s1"
+      },
+      {
+        "pc_j0": "s2"
+      },
+      {
+        "l2_target": "TRUE",
+        "observed_use_2_write_contents": "TRUE",
+        "pc_j0": "done",
+        "received_member_explicit_privileged_2": "TRUE"
+      }
+    ],
+    "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-blue-sym",
+    "log": "96851e6bf4ef2da9613dd4e48199b407d4d80ccce4ad36ff2499d81b83761e3b",
+    "model": "489b63b6e7e96beb0ed8670be58a273744166eafafb9f4bcef90ee899a3a6253",
+    "replies": {
+      "excluded": "unreachable",
+      "initial": "reach",
+      "joint": "reach",
+      "split": "reach"
+    },
+    "terms": {
+      "excluded": "(transfer & path_class_0 != path_class_1)",
+      "initial": "TRUE",
+      "joint": "(object_0 & member_receipt_0 & member_receipt_0_untrusted & received_member_explicit_privileged_2 & observed_use_2_write_contents & l2_target & path_class_0 = path_class_1)",
+      "split": "(object_0 & path_class_0 != path_class_1)"
+    }
+  },
+  "pairs": {
+    "cache-concrete": {
+      "key": "cache-step-fixed-pr-contents-keep-direct-ok-blue-red-concrete-prefix",
+      "now": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "old": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "selector": [],
+      "source": "2ddfa3be2a9f7a2f45845a4449172a0a000e3e192f259f7fef7baadef1ae2b4c"
+    },
+    "cache-sym": {
+      "key": "cache-step-fixed-pr-contents-keep-direct-ok-blue-red-sym-prefix",
+      "now": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "old": [
+        "reach",
+        "reach"
+      ],
+      "selector": [],
+      "source": "37e4398875bbf4ee39ac92d42bb332ab1db7d9130c326c4444ecf668e8c3cf27"
+    },
+    "name-concrete": {
+      "key": "artifact-step-fixed-pr-contents-keep-direct-ok-blue-red-concrete",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "reach",
+        "reach"
+      ],
+      "selector": [],
+      "source": "3e73c56ce00bdebf21f1a055676c63fdcfff826b45ebb15f066c3c9e7aee8cf8"
+    },
+    "name-sym": {
+      "key": "artifact-step-fixed-pr-contents-keep-direct-ok-blue-red-sym",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "selector": [
+        "path_class_0 = 0"
+      ],
+      "source": "d7a5b7f4bf13a8ee8cb5ca101337de8b291b3d8c7ec00bbcb0e1bfb43ed5f48b"
+    },
+    "read-base": {
+      "key": "artifact-step-full-pr-contents-keep-free-ok-blue-red-sym",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "reach",
+        "unexpressible"
+      ],
+      "selector": [],
+      "source": "de85d638595f4e1409d4fa680d9811c962f3109be11a88a23b2cb3bbaa8bad0b"
+    },
+    "read-extra": {
+      "key": "artifact-step-full-pr-contents-keep-free-ok-blue-red-sym",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "reach",
+        "reach"
+      ],
+      "selector": [],
+      "source": "45a551bf8a6039f493656d970b3af66eae7720171b7ba487b9519e6998ff02b8"
+    },
+    "read-off": {
+      "key": "artifact-step-full-pr-contents-keep-off-ok-blue-red-sym",
+      "now": [
+        "reach",
+        "unreachable"
+      ],
+      "old": [
+        "reach",
+        "unreachable"
+      ],
+      "selector": [],
+      "source": "45a551bf8a6039f493656d970b3af66eae7720171b7ba487b9519e6998ff02b8"
+    },
+    "two-concrete": {
+      "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-blue-concrete",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "reach",
+        "reach"
+      ],
+      "selector": [],
+      "source": "5a510049b1cfa6fcdaad4a8367608743055190635fd093228f884f692de85770"
+    },
+    "two-sym": {
+      "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-blue-sym",
+      "now": [
+        "reach",
+        "reach"
+      ],
+      "old": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "selector": [
+        "path_class_0 = 0",
+        "path_class_1 = 0"
+      ],
+      "source": "49e8bf3a92828ec994d6cfb30c87aad330b2b7e0d500e2111a4d0247dfc527b2"
+    },
+    "two-unequal-concrete": {
+      "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-red-concrete",
+      "now": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "old": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "selector": [],
+      "source": "a4bb45f314b7c0bb42545941f080e64980732a58749a292ca88bb382ce19e650"
+    },
+    "two-unequal-sym": {
+      "key": "artifact-step-independent-pr-contents-keep-direct-ok-blue-red-sym",
+      "now": [
+        "unreachable",
+        "unreachable"
+      ],
+      "old": [
+        "unreachable",
+        "unexpressible"
+      ],
+      "selector": [
+        "path_class_0 = 0",
+        "path_class_1 = 1"
+      ],
+      "source": "49e8bf3a92828ec994d6cfb30c87aad330b2b7e0d500e2111a4d0247dfc527b2"
+    }
+  }
+}

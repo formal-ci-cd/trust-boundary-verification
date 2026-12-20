@@ -1,0 +1,473 @@
+{
+  "compiler": "a53bfa0b1061bafb93704f8a551b20b51750530934aa73f91258837b978e1680",
+  "finite": {
+    "series": {
+      "disjoint": {
+        "counts": {
+          "artifact/prefix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "artifact/prefix/sym": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/prefix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/prefix/sym": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/suffix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/suffix/sym": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          }
+        },
+        "distinct_smv": 9,
+        "existential": {
+          "answered": 54,
+          "unexpressible": 126
+        },
+        "individual": {
+          "checked_terms": 72,
+          "different_rows": 0,
+          "different_terms": 0,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 24
+        },
+        "invocations": 24,
+        "solver_answers_per_method": 84,
+        "status_changes": {
+          "reach->unexpressible": 8
+        },
+        "table": "a3fd9d294c3591b93bf415bf0a93ded89dfb4a00004b20dd8c13a83818d9a4d5"
+      },
+      "extended": {
+        "counts": {
+          "full/concrete": {
+            "l2": 16,
+            "rows": 384,
+            "target": 384,
+            "transfer": 384
+          },
+          "full/sym": {
+            "l2": 16,
+            "rows": 384,
+            "target": 384,
+            "transfer": 384
+          }
+        },
+        "distinct_smv": 336,
+        "existential": {
+          "answered": 6720
+        },
+        "individual": {
+          "checked_terms": 7680,
+          "different_rows": 0,
+          "different_terms": 0,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 0
+        },
+        "invocations": 672,
+        "solver_answers_per_method": 8352,
+        "status_changes": {},
+        "table": "db6ff5c749b6b132ebcfaddb0074f1aea7c918e00a860c69ee002521675a1b30"
+      },
+      "grid75": {
+        "counts": {
+          "fixed/concrete": {
+            "coverage": 4,
+            "l2": 4,
+            "rows": 8,
+            "target": 4,
+            "transfer": 4
+          },
+          "fixed/sym": {
+            "different_rows": 4,
+            "l2": 8,
+            "rows": 8,
+            "target": 8,
+            "transfer": 8
+          },
+          "full/concrete": {
+            "l2": 32,
+            "rows": 576,
+            "target": 576,
+            "transfer": 576
+          },
+          "full/sym": {
+            "l2": 32,
+            "rows": 576,
+            "target": 576,
+            "transfer": 576
+          },
+          "independent/concrete": {
+            "coverage": 4,
+            "l2": 4,
+            "rows": 8,
+            "target": 4,
+            "transfer": 4
+          },
+          "independent/sym": {
+            "different_rows": 4,
+            "l2": 8,
+            "rows": 8,
+            "target": 8,
+            "transfer": 8
+          },
+          "no-get/concrete": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-get/sym": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-save/concrete": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-save/sym": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          }
+        },
+        "distinct_smv": 526,
+        "existential": {
+          "answered": 10464,
+          "unexpressible": 56
+        },
+        "individual": {
+          "checked_terms": 12104,
+          "different_rows": 8,
+          "different_terms": 56,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 8
+        },
+        "invocations": 1052,
+        "solver_answers_per_method": 11956,
+        "status_changes": {
+          "unexpressible->reach": 44,
+          "unexpressible->unreachable": 352
+        },
+        "table": "ef5b39d98219e3a3d14effe1c993c50b7b6bbc0316a90367a3b24c977d0ca98e"
+      }
+    },
+    "tail_comparison": {
+      "answers": 8832,
+      "conditions": 768,
+      "differences": 0,
+      "l2_missing": 0,
+      "l2_reach": 32
+    }
+  },
+  "grid49": {
+    "distinct_smv": 2560,
+    "inputs": 4096,
+    "l2": {
+      "base": 16,
+      "off": 8,
+      "rename": 16,
+      "reverse": 16
+    },
+    "predicates_per_method": 49152,
+    "same_answers": true,
+    "summary": "40a0d48d562b704b471de4ae482386946808957c75ffffbf1261dd9a88426a72",
+    "table": "89b5c7c9b1d101161111727f7309fbe412a59659a608726408d11de0adddef46"
+  },
+  "grid56": {
+    "distinct_smv": 1792,
+    "inputs": 2048,
+    "l2": {
+      "assumed/off": 4,
+      "assumed/on": 8,
+      "written/off": 4,
+      "written/on": 8
+    },
+    "predicates_per_method": 32768,
+    "same_answers": true,
+    "summary": "abdb805419ae61e4961c1039978f67d25ec17b3fcfd5df6b0285429038ee3cd0",
+    "table": "5e0685117b62bca4a22ff0fac232e93957fc7625e9feee206cabbc3f9a47cfbb"
+  },
+  "open": {
+    "series": {
+      "disjoint": {
+        "counts": {
+          "artifact/prefix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "artifact/prefix/sym": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/prefix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/prefix/sym": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/suffix/concrete": {
+            "coverage": 4,
+            "l2": 0,
+            "rows": 4,
+            "transfer": 0
+          },
+          "cache/suffix/sym": {
+            "different_rows": 4,
+            "l2": 4,
+            "rows": 4,
+            "target": 4,
+            "transfer": 4
+          }
+        },
+        "distinct_smv": 9,
+        "existential": {
+          "answered": 68,
+          "different/dirty": 2,
+          "different/l1": 2,
+          "different/l2": 2,
+          "different/normal_use": 2,
+          "different/received": 2,
+          "different/transfer": 2,
+          "different/used": 2,
+          "different_terms": 14,
+          "unexpressible": 112
+        },
+        "individual": {
+          "checked_terms": 100,
+          "different_rows": 4,
+          "different_terms": 28,
+          "existential_l2_differences": 2,
+          "existential_transfer_differences": 2,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 20
+        },
+        "invocations": 24,
+        "solver_answers_per_method": 116,
+        "status_changes": {
+          "reach->unexpressible": 4
+        },
+        "table": "12cc0c7c690dadbcac3a8cfb6b98a9492aee10b2d3af064bee18b382f81f14dc"
+      },
+      "extended": {
+        "counts": {
+          "full/concrete": {
+            "l2": 16,
+            "rows": 384,
+            "target": 384,
+            "transfer": 384
+          },
+          "full/sym": {
+            "l2": 16,
+            "rows": 384,
+            "target": 384,
+            "transfer": 384
+          }
+        },
+        "distinct_smv": 336,
+        "existential": {
+          "answered": 6720
+        },
+        "individual": {
+          "checked_terms": 7680,
+          "different_rows": 0,
+          "different_terms": 0,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 0
+        },
+        "invocations": 672,
+        "solver_answers_per_method": 8352,
+        "status_changes": {},
+        "table": "188f4269e61397b98ce9e9c25921f593e094c61147c32d8d8e9db7bef63cca38"
+      },
+      "grid75": {
+        "counts": {
+          "fixed/concrete": {
+            "coverage": 4,
+            "l2": 4,
+            "rows": 8,
+            "target": 4,
+            "transfer": 4
+          },
+          "fixed/sym": {
+            "different_rows": 4,
+            "l2": 8,
+            "rows": 8,
+            "target": 8,
+            "transfer": 8
+          },
+          "full/concrete": {
+            "l2": 32,
+            "rows": 576,
+            "target": 576,
+            "transfer": 576
+          },
+          "full/sym": {
+            "l2": 32,
+            "rows": 576,
+            "target": 576,
+            "transfer": 576
+          },
+          "independent/concrete": {
+            "coverage": 4,
+            "l2": 4,
+            "rows": 8,
+            "target": 4,
+            "transfer": 4
+          },
+          "independent/sym": {
+            "different_rows": 4,
+            "l2": 8,
+            "rows": 8,
+            "target": 8,
+            "transfer": 8
+          },
+          "no-get/concrete": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-get/sym": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-save/concrete": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          },
+          "no-save/sym": {
+            "l2": 0,
+            "rows": 8,
+            "target": 8,
+            "transfer": 0
+          }
+        },
+        "distinct_smv": 526,
+        "existential": {
+          "answered": 10464,
+          "unexpressible": 56
+        },
+        "individual": {
+          "checked_terms": 12104,
+          "different_rows": 8,
+          "different_terms": 56,
+          "expected_positive_without_l2": 0,
+          "unexpressible_l2": 8
+        },
+        "invocations": 1052,
+        "solver_answers_per_method": 11956,
+        "status_changes": {
+          "unexpressible->reach": 44,
+          "unexpressible->unreachable": 352
+        },
+        "table": "42454a20f26b3b07025d37dfbe3fe23905bee115b5d57e353ed4ffc750d155a8"
+      }
+    },
+    "tail_comparison": {
+      "answers": 8832,
+      "conditions": 768,
+      "differences": 0,
+      "l2_missing": 0,
+      "l2_reach": 32
+    }
+  },
+  "paired": {
+    "pairs": 96,
+    "positive": {
+      "argument": 12,
+      "call": 10,
+      "complete": 92,
+      "effect": 22,
+      "initial": 92,
+      "linked": 34,
+      "linked_same": 12,
+      "permit": 46,
+      "same": 70,
+      "unlinked": 58
+    },
+    "table": "94719b1adbb9b676848b3b7b417e4c0a94e5a6063fe03b7a97d873e6e01ba5f4",
+    "unique": 92
+  },
+  "previous": "218c80eea07bdc97f6d4ffdff225b00c725642c291baf2e9790f960631dc959f",
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "valuation": {
+    "disjoint": {
+      "counts": {
+        "conditioned": 0,
+        "conditions": 24,
+        "l2_reach": 0,
+        "mismatch_rows": 0,
+        "missed_positive": 0,
+        "questions": 84,
+        "target": 0
+      },
+      "digest": "b8a6038c7d8ec4f77e3279692ae42fc636ba8578f622601ab8831c34d5afef5c"
+    },
+    "extended": {
+      "counts": {
+        "conditioned": 192,
+        "conditions": 768,
+        "l2_reach": 32,
+        "mismatch_rows": 0,
+        "missed_positive": 0,
+        "questions": 9792,
+        "target": 768
+      },
+      "digest": "a4cd5d16812ff07c62d7a9daa924d5ff8754d50ed7d40c183469e600af603be1"
+    },
+    "grid75": {
+      "counts": {
+        "conditioned": 312,
+        "conditions": 1216,
+        "l2_reach": 80,
+        "mismatch_rows": 0,
+        "missed_positive": 0,
+        "questions": 14232,
+        "target": 1208
+      },
+      "digest": "924835eac839e45c93fa179d63950309797fdd115d6089638e77b4fb0e1aa438"
+    }
+  }
+}

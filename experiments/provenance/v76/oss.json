@@ -1,0 +1,232 @@
+{
+  "binary": "a53bfa0b1061bafb93704f8a551b20b51750530934aa73f91258837b978e1680",
+  "by_action": {
+    "external": {
+      "cache": 10,
+      "cache/restore": 1,
+      "cache/save": 1,
+      "download-artifact": 3,
+      "upload-artifact": 22
+    },
+    "producer": {
+      "cache": 5,
+      "cache/restore": 1,
+      "cache/save": 1,
+      "upload-artifact": 17
+    },
+    "query": {
+      "upload-artifact": 1
+    },
+    "remaining": {
+      "cache": 1,
+      "upload-artifact": 5
+    }
+  },
+  "by_category": {
+    "directory-pnpm": {
+      "external": 1
+    },
+    "env": {
+      "external": 10,
+      "producer": 7,
+      "remaining": 1
+    },
+    "github": {
+      "external": 2,
+      "remaining": 3
+    },
+    "inputs": {
+      "external": 5
+    },
+    "join": {
+      "external": 2
+    },
+    "matrix": {
+      "remaining": 1
+    },
+    "needs": {
+      "producer": 6
+    },
+    "no-expression": {
+      "query": 1,
+      "remaining": 1
+    },
+    "parent": {
+      "external": 3
+    },
+    "steps": {
+      "external": 14,
+      "producer": 11
+    }
+  },
+  "cohort": 38,
+  "coverage": {
+    "before": {
+      "absent": 604,
+      "complete": 250,
+      "missing": 72,
+      "partial": 54,
+      "rejected": 20
+    },
+    "external": {
+      "absent": 604,
+      "complete": 276,
+      "missing": 63,
+      "partial": 37,
+      "rejected": 20
+    },
+    "producer": {
+      "absent": 604,
+      "complete": 260,
+      "missing": 69,
+      "partial": 47,
+      "rejected": 20
+    },
+    "query": {
+      "absent": 604,
+      "complete": 251,
+      "missing": 72,
+      "partial": 53,
+      "rejected": 20
+    },
+    "static": {
+      "absent": 604,
+      "complete": 239,
+      "missing": 82,
+      "partial": 55,
+      "rejected": 20
+    }
+  },
+  "distinct": {
+    "external": 20,
+    "producer": 15,
+    "query": 1,
+    "remaining": 4
+  },
+  "focus": {
+    "before": {
+      "missing": 67,
+      "partial": 1
+    },
+    "external": {
+      "all": 62,
+      "missing": 5,
+      "partial": 1
+    },
+    "producer": {
+      "all": 25,
+      "missing": 42,
+      "partial": 1
+    },
+    "query": {
+      "all": 1,
+      "missing": 66,
+      "partial": 1
+    },
+    "static": {
+      "all": 1,
+      "missing": 66,
+      "partial": 1
+    }
+  },
+  "inputs": "0064d05708c4f27173dfe1c44c853912872d782d5bde707881fe6a4f9304f409",
+  "movement": {
+    "external": {
+      "focus/missing->all": 62,
+      "media_gain": 8,
+      "named_gain": 1,
+      "objects_gain": 13,
+      "smv": 34
+    },
+    "producer": {
+      "focus/missing->all": 25,
+      "media_gain": 2,
+      "objects_gain": 6,
+      "smv": 16
+    },
+    "query": {
+      "focus/missing->all": 1,
+      "smv": 1
+    }
+  },
+  "remaining": {
+    "path-matrix-empty": 1,
+    "path-quoted-pattern": 3,
+    "path-reserved-env": 1,
+    "path-shell-token": 1
+  },
+  "sibling": {
+    "before": {
+      "sibling_receipts": 0
+    },
+    "external": {
+      "sibling_inputs": 1,
+      "sibling_receipts": 2
+    },
+    "producer": {
+      "sibling_receipts": 0
+    },
+    "query": {
+      "sibling_receipts": 0
+    },
+    "static": {
+      "sibling_receipts": 0
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "table": "0b897ec21a635a42372678b67cf8ff1f6df0d4a41d1e2e2f7fc898c43f41589f",
+  "totals": {
+    "before": {
+      "composite/flat": 18,
+      "composite/rejected": 62,
+      "flat": 971,
+      "media": 106,
+      "named": 9,
+      "objects": 295,
+      "rejected": 29
+    },
+    "external": {
+      "composite/flat": 18,
+      "composite/rejected": 62,
+      "flat": 971,
+      "media": 114,
+      "named": 10,
+      "objects": 308,
+      "rejected": 29
+    },
+    "producer": {
+      "composite/flat": 18,
+      "composite/rejected": 62,
+      "flat": 971,
+      "media": 108,
+      "named": 9,
+      "objects": 301,
+      "rejected": 29
+    },
+    "query": {
+      "composite/flat": 18,
+      "composite/rejected": 62,
+      "flat": 971,
+      "media": 106,
+      "named": 9,
+      "objects": 295,
+      "rejected": 29
+    },
+    "static": {
+      "composite/flat": 18,
+      "composite/rejected": 62,
+      "flat": 971,
+      "media": 102,
+      "named": 9,
+      "objects": 285,
+      "rejected": 29
+    }
+  },
+  "trials": {
+    "before": "87a890621a9a86906d4e0366f7814537df2be1ea74b24ed21edf35de22f1b7e6",
+    "external": "6c40b709ee094aa43673ac320117f028a74c508b5c7230124407a3e37b06143a",
+    "producer": "128f43014479ae8264b7248b57707291b3c72a3e5474e8eb42cb992b6f1b54d1",
+    "query": "c7ca5a0a98e62e89f659ced6376b5ed49ae5b6bf370283154f2ca90ebeaefdfc",
+    "static": "1171d77d22ec7e4f2b81fffaa727d8b5833d459fac72c7de49bb029140d84f84"
+  }
+}

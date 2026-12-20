@@ -307,7 +307,7 @@ fn cache_relay(f: &Fixture, y: &str) -> compiler::Compiled {
     .unwrap()
 }
 
-fn check_relay(f: &Fixture, c: &compiler::Compiled, q: &str) -> bool {
+pub(super) fn check_relay(f: &Fixture, c: &compiler::Compiled, q: &str) -> bool {
     let body = c.smv.split("\nCTLSPEC ").next().unwrap();
     let p = f.put(
         "check.smv",

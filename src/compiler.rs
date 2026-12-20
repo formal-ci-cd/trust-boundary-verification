@@ -19,6 +19,7 @@ mod priority;
 mod programs;
 mod saturation;
 mod snapshots;
+mod symbolic;
 mod upload;
 use crate::{
     artifact_name, artifact_path, cache,
@@ -468,6 +469,7 @@ pub struct ArtifactObservation {
 }
 
 struct Compiler {
+    names: symbolic::Names,
     opaque_inputs: Vec<opaque::Pending>,
     edge_classes: BTreeMap<String, String>,
     pending_cache_residuals: Vec<(String, String)>,
@@ -660,6 +662,12 @@ fn compile_internal(
         if input.jobs.iter().any(|job| job.unresolved_call.is_some()) {
             return Err("l2-site: 呼出しの制御のみのモデルでは判定できません".into());
         }
+        if let Some(target) = &restrictions.trace_lineage
+            && !target.ends_with(":.")
+            && !restrictions.observe_members.contains(target)
+        {
+            restrictions.observe_members.push(target.clone());
+        }
         restrictions.lineage_require_untrusted = true;
         restrictions.track_received_paths = true;
     }
@@ -719,6 +727,25 @@ fn compile_pass(
     }
     if restrictions.group_opaque_edges && restrictions.opaque_flow != Some(OpaqueFlow::PerEdge) {
         return Err("group-opaque-edgesにはopaque-flow per-edgeを指定してください".into());
+    }
+    if !restrictions.observe_members.is_empty() {
+        restrictions.trace_member_receipts = true;
+        for key in &restrictions.observe_members {
+            let Some((obj, rel)) = key.split_once(':') else {
+                return Err("observe-member: object_N:relative/path が必要です".into());
+            };
+            if obj
+                .strip_prefix("object_")
+                .is_none_or(|v| v.parse::<usize>().is_err())
+                || rel.len() > 1024
+                || rel.split('/').any(|p| {
+                    matches!(p, "" | "." | "..")
+                        || p.contains(['\\', ':', '*', '?', '[', ']', '$', '\r', '\n', '\0'])
+                })
+            {
+                return Err("observe-member: 具体的な相対member名が必要です".into());
+            }
+        }
     }
     if restrictions.branch_cache_kind {
         restrictions.trace_member_receipts = true;
@@ -830,6 +857,7 @@ fn compile_pass(
     restrictions.trace_uses |= restrictions.trace_opaque_reads;
     let ids_referenced_uploads = ids_reference_scan(&input);
     let mut c = Compiler {
+        names: symbolic::Names::new(&input, &restrictions.path_values)?,
         opaque_inputs: vec![],
         edge_classes: BTreeMap::new(),
         pending_cache_residuals: vec![],
@@ -988,6 +1016,8 @@ fn compile_pass(
             c.ts.input(&format!("choose_{flag}"), "boolean");
         }
     }
+    let upstream_downloads = c.upstream_downloads();
+    c.names.declare(&mut c.ts, &mut c.input);
     let smv = c.ts.render();
     // 可視化は実際のSMV生成規則を出力する．通常の変換では複製・出力しない．
     let transitions = export.then(|| TransitionExport {
@@ -1016,7 +1046,7 @@ fn compile_pass(
         received_reads,
         l2_target,
         checkout_inputs,
-        upstream_downloads: c.upstream_downloads(),
+        upstream_downloads,
         upload_presence: c.upload_presence,
         upload_kind_conditions: c.restrictions.branch_upload_kind.then_some(c.upload_kind_conditions),
         cache_kind_conditions: c.restrictions.branch_cache_kind.then_some(c.cache_kind_conditions),
@@ -1938,7 +1968,7 @@ impl Compiler {
                 }
             }
         }
-        // version 同値类に path 列の意味を入れる規則は [`Self::path_lists_incompatible`]。
+        // version 同値类に path 列の意味を入れる規則は [`symbolic::Names::paths`]。
         // ここであらかじめ記号同士を禁止すると、禁じられた値を選んだ状態が successor を失って
         // 非 total になり、NuSMV の deadlock 検査が壊れる（INVAR・TRANS どちらも同じ）。
         // よって version 記号の領域は保ち、候補の採用可否（version 一致を評価するかどうか）で表現する。
@@ -1961,6 +1991,23 @@ impl Compiler {
         self.prepare_merge_members();
         if self.restrictions.branch_cache_kind {
             self.prepare_cache_kinds();
+        }
+        for key in &self.restrictions.observe_members {
+            let (obj, rel) = key.split_once(':').unwrap();
+            if !self.objects.iter().any(|o| o.id == obj) {
+                return Err(format!("observe-member: {obj} がありません"));
+            }
+            if !self
+                .members
+                .iter()
+                .any(|m| m.object == obj && m.relative_path == rel)
+            {
+                self.input.diagnostic(
+                    "member-not-observable",
+                    obj,
+                    "観測名が保存候補にない．除外・隠し・保存元の型や生成条件を確認",
+                );
+            }
         }
         self.register_saturation_reps()?;
 
@@ -3117,21 +3164,31 @@ impl Compiler {
                     let guards = self
                         .scalars
                         .iter()
-                        .filter(|value| {
+                        .filter_map(|value| {
                             let requested = crate::parser::official_trim(value.as_str());
-                            value.as_str() != programs::OTHER
-                                && !requested.is_empty()
-                                && requested == obj.name
+                            if value.as_str() == programs::OTHER || requested.is_empty() {
+                                return None;
+                            }
+                            Some(symbolic::guard(
+                                format!("{slot} = {}", atom(value)),
+                                self.names.equal(requested, &obj.name)?,
+                            ))
                         })
-                        .map(|value| format!("{slot} = {}", atom(value)))
                         .collect::<Vec<_>>();
                     if !guards.is_empty() {
                         return Some((index + 1, obj.clone(), combine(Some(or(guards)))));
                     }
                     return None;
                 }
-                (!name.contains("${{") && obj.name == name)
-                    .then(|| (index + 1, obj.clone(), combine(None)))
+                if name.contains("${{") {
+                    return None;
+                }
+                let cond = self.names.equal(name, &obj.name)?;
+                Some((
+                    index + 1,
+                    obj.clone(),
+                    combine((cond != "TRUE").then_some(cond)),
+                ))
             })
             .collect()
     }
@@ -3281,14 +3338,16 @@ impl Compiler {
             // （artifact_candidates の guards と同じ述語）。その値域が空でなければ候補を立てる。
             return self.scalars.iter().any(|value| {
                 let requested = crate::parser::official_trim(value.as_str());
-                value.as_str() != programs::OTHER && !requested.is_empty() && requested == obj.name
+                value.as_str() != programs::OTHER
+                    && !requested.is_empty()
+                    && self.names.equal(requested, &obj.name).is_some()
             });
         }
         if name.contains("${{") {
             // 解決不能な step 出力参照は取得側も一致させない（推測で選ばない）。
             return false;
         }
-        name.is_empty() || name.as_str() == obj.name
+        name.is_empty() || self.names.equal(name, &obj.name).is_some()
     }
     fn cache_primary_key_source(
         &self,
@@ -3506,24 +3565,26 @@ impl Compiler {
                         && !other.saturation_rep
                         && other.id != obj.id
                         && other.name == obj.name
-                        // version 入力列（解決前の生列）が静的に違う宣言保存同士は version が一致し得ないので、
-                        // 上書き衝突に数えない（getCacheVersion の根拠＝上記 CPS-2）。初期在庫・飽和代表は
-                        // 列を unknown（空）として扱うので比較せず、衝突ゲートへ残す（従来の抑止は変えない）。
-                        && !Self::path_lists_incompatible(
-                            &other.cache_version_paths,
-                            &obj.cache_version_paths,
-                        )
+                    // version 入力列（解決前の生列）が静的に違う宣言保存同士は version が一致し得ないので、
+                    // 上書き衝突に数えない（getCacheVersion の根拠＝上記 CPS-2）。初期在庫・飽和代表は
+                    // 列を unknown（空）として扱うので比較せず、衝突ゲートへ残す（従来の抑止は変えない）。
                 })
-                .map(|other| {
-                    and([
-                        other.id.clone(),
-                        format!(
-                            "({}) = ({})",
-                            self.object_scope_expr(other),
-                            self.object_scope_expr(obj)
-                        ),
-                        format!("{}_version = {}_version", other.id, obj.id),
-                    ])
+                .filter_map(|other| {
+                    let equal = self
+                        .names
+                        .paths(&other.cache_version_paths, &obj.cache_version_paths)?;
+                    Some(symbolic::guard(
+                        and([
+                            other.id.clone(),
+                            format!(
+                                "({}) = ({})",
+                                self.object_scope_expr(other),
+                                self.object_scope_expr(obj)
+                            ),
+                            format!("{}_version = {}_version", other.id, obj.id),
+                        ]),
+                        equal,
+                    ))
                 }));
             requirements.push(not(&collisions));
             let bound = self.cache_save_count();
@@ -4086,19 +4147,24 @@ impl Compiler {
                         let guard = and([execute.into(), present, deletion]
                             .into_iter()
                             .chain(selection.clone()));
-                        let overwritten: Vec<String> = self
+                        let overwritten: Vec<_> = self
                             .objects
                             .iter()
                             .filter(|o| {
                                 !o.cache
-                                    && o.name == object.name
                                     && self.object_run(o) == Some(self.input.jobs[j].run)
                                     && !(o.job == Some(j) && o.step == Some(s))
                             })
-                            .map(|o| o.id.clone())
+                            .filter_map(|o| {
+                                Some((o.id.clone(), self.names.equal(&o.name, &object.name)?))
+                            })
                             .collect();
-                        for other in overwritten {
-                            self.ts.update(&other, guard.clone(), "FALSE".into());
+                        for (other, eq) in overwritten {
+                            self.ts.update(
+                                &other,
+                                symbolic::guard(guard.clone(), eq),
+                                "FALSE".into(),
+                            );
                         }
                     }
                     let save_guard = selection
@@ -4520,10 +4586,6 @@ impl Compiler {
     /// 同じ圧縮・OS・salt でも別 version で、復元は成立しない（CPS-2）。
     /// どちらかの列が未把握（空）なら比較しない: 初期 remote Cache 在庫・飽和代表・setup-node は
     /// 保存時の生列を unknown として扱う（従来の候補選択・衝突ゲートの意味を変えない）。
-    fn path_lists_incompatible(a: &[String], b: &[String]) -> bool {
-        !a.is_empty() && !b.is_empty() && a != b
-    }
-
     /// step の Cache 操作が持つ **version 入力列**（解決前の生列。CPS-2）。Cache 操作でなければ None。
     fn cache_path_list(&self, j: usize, s: usize, destination: &str) -> Option<Vec<String>> {
         self.input.jobs[j].steps[s]
@@ -4585,11 +4647,12 @@ impl Compiler {
             };
             // version 入力列（解決前の生列）が静的に違う保存物は version が一致し得ないので候補に
             // しない（上記 CPS-2）。初期 remote Cache 在庫・飽和代表は列が空（unknown）なので比較しない。
-            if let Some(list) = &consumer_paths {
-                if Self::path_lists_incompatible(list, &obj.cache_version_paths) {
-                    continue;
-                }
-            }
+            let Some(path_check) = self.names.paths(
+                consumer_paths.as_deref().unwrap_or_default(),
+                &obj.cache_version_paths,
+            ) else {
+                continue;
+            };
             let source_scope = self.object_scope_expr(obj);
             // 現在scopeと同じ候補を最優先にし，base/default branchの候補より先に検索する．
             let same = format!("({source_scope}) = ({})", self.scope(r));
@@ -4624,7 +4687,12 @@ impl Compiler {
                     format!("{}_version = version_j{j}_s{s}{tag}", obj.id),
                     self.cache_mode(j, false),
                 ]);
-                candidates.push((obj.clone(), available, scope_rank, rank));
+                candidates.push((
+                    obj.clone(),
+                    symbolic::guard(available, path_check.clone()),
+                    scope_rank,
+                    rank,
+                ));
             }
         }
         candidates
@@ -5383,11 +5451,15 @@ impl Compiler {
                                         .iter()
                                         .filter(|o| {
                                             !o.cache
-                                                && o.name == object.name
                                                 && self.object_run(o) == Some(r)
                                                 && !(o.job == Some(j) && o.step == Some(s))
                                         })
-                                        .map(|o| o.id.clone()));
+                                        .filter_map(|o| {
+                                            Some(symbolic::guard(
+                                                o.id.clone(),
+                                                self.names.equal(&o.name, &object.name)?,
+                                            ))
+                                        }));
                                     let collision = if *overwrite {
                                         let deletion = format!("artifact_delete_j{j}_s{s}");
                                         self.ts.input(&deletion, "boolean");
@@ -5446,11 +5518,15 @@ impl Compiler {
                                     .iter()
                                     .filter(|o| {
                                         !o.cache
-                                            && o.name == object.name
                                             && self.object_run(o) == Some(r)
                                             && o.id != object.id
                                     })
-                                    .map(|o| o.id.clone()));
+                                    .filter_map(|o| {
+                                        Some(symbolic::guard(
+                                            o.id.clone(),
+                                            self.names.equal(&o.name, &object.name)?,
+                                        ))
+                                    }));
                                 success_condition.push(not(&duplicates));
                             }
                         }

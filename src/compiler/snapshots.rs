@@ -600,6 +600,26 @@ impl Compiler {
             if members.is_empty() || unknown_region {
                 // 未知プログラムが作るregionについて，観測する各memberを復元先から列挙する．
                 let mut names = BTreeSet::new();
+                // 観測名は未知の子の候補だけに加える．既知fileに子を作らず，
+                // 以降の除外・隠し・書込みの各条件をYAML中の参照と共有する．
+                // 単一パスの型を分岐する分析では，観測のためだけに子を作ると
+                // 通常ファイルの仮説が消える．型付きの登録を優先する．
+                let branch_root = obj.patterns.as_slice() == std::slice::from_ref(&obj.path)
+                    && !artifact_path::has_wildcard(&obj.path)
+                    && if obj.cache {
+                        self.restrictions.branch_cache_kind
+                    } else {
+                        self.restrictions.branch_upload_kind
+                    };
+                if unknown_region && !branch_root {
+                    for value in &self.restrictions.observe_members {
+                        if let Some((object, name)) = value.split_once(':')
+                            && object == obj.id
+                        {
+                            names.insert(name.to_owned());
+                        }
+                    }
+                }
                 for (j, job) in self.input.jobs.iter().enumerate() {
                     for (si, step) in job.steps.iter().enumerate() {
                         for op in &step.operations {

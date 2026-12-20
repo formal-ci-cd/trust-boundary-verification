@@ -1,0 +1,26 @@
+{
+  "existential_assigned": {
+    "reach/reach": 80,
+    "reach/unreachable": 8,
+    "unexpressible/unexpressible": 8,
+    "unreachable/unreachable": 1120
+  },
+  "expected_previous_assigned": {
+    "reach/reach/reach": 42,
+    "reach/unexpressible/reach": 38,
+    "unreachable/reach/unreachable": 2,
+    "unreachable/unexpressible/unexpressible": 8,
+    "unreachable/unexpressible/unreachable": 358,
+    "unreachable/unreachable/unreachable": 768
+  },
+  "missing": [
+    "artifact-action-fixed-pr-contents-keep-direct-ok-red-red-concrete",
+    "artifact-action-independent-pr-contents-keep-direct-ok-blue-red-concrete",
+    "artifact-action-independent-pr-contents-keep-direct-ok-red-blue-concrete",
+    "artifact-step-fixed-pr-contents-keep-direct-ok-red-red-concrete",
+    "artifact-step-independent-pr-contents-keep-direct-ok-blue-red-concrete",
+    "artifact-step-independent-pr-contents-keep-direct-ok-red-blue-concrete",
+    "cache-action-fixed-pr-contents-keep-direct-ok-red-red-concrete",
+    "cache-step-fixed-pr-contents-keep-direct-ok-red-red-concrete"
+  ]
+}

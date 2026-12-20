@@ -448,6 +448,12 @@ pub enum OpaqueFlow {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restrictions {
+    /// 不透明な保存領域で観測したい member．存在の仮定とは独立．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub observe_members: Vec<String>,
+    /// 記号化した単一成分の等値比較を指定した有限集合に限定する実験．
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub path_values: std::collections::BTreeSet<String>,
     /// 展開後のjobごとの変換上限．シナリオの意味には含めず，呼出し側だけが変更する．
     #[serde(skip)]
     pub step_limit: Option<std::num::NonZeroUsize>,

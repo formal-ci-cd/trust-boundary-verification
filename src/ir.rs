@@ -240,9 +240,25 @@ pub struct PathInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
 pub enum PathSource {
-    Output { step: usize, key: String },
-    Environment { step: usize, key: String },
-    Needs { job: String, key: String },
+    /// opt-in．問い合わせ結果の具体的な文字列・他のパスとの別名関係は未確定．
+    DirectoryQuery {
+        step: usize,
+        key: String,
+        channel: String,
+        command: String,
+    },
+    Output {
+        step: usize,
+        key: String,
+    },
+    Environment {
+        step: usize,
+        key: String,
+    },
+    Needs {
+        job: String,
+        key: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]

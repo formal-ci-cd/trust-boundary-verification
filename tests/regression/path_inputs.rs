@@ -1,4 +1,5 @@
 use super::*;
+use workflow_smv::ir::Operation;
 use workflow_smv::smv::atom;
 
 const SAVE: &str = r#"on: push
@@ -875,5 +876,331 @@ fn runner_cache_context_is_distinct_from_a_machine_specific_default() {
             m.diagnostics.iter().any(|d| d.code == "workspace-path"),
             "{machine}, {p}"
         );
+    }
+}
+
+const QUERY: &str = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - id: query
+        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.query.outputs.dir }}
+          key: demo
+"#;
+
+fn query_ir(f: &Fixture, yaml: &str) -> workflow_smv::ir::ModelInput {
+    parser::parse_with_path_options(
+        &[f.put("query.yml", yaml)],
+        Some(16),
+        &Default::default(),
+        None,
+        false,
+        None,
+        true,
+    )
+    .unwrap()
+}
+fn query_compile(f: &Fixture, yaml: &str) -> compiler::Compiled {
+    compiler::compile(
+        query_ir(f, yaml),
+        Restrictions {
+            trace_object_receipts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn directory_query_is_optional_and_checks_the_producer() {
+    let f = Fixture::new();
+    assert!(
+        parse(&f, QUERY)
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "workspace-path")
+    );
+    let c = query_compile(&f, QUERY);
+    let [obj] = c.manifest.objects.as_slice() else {
+        panic!("{:?}", c.manifest.ir.diagnostics)
+    };
+    assert_eq!(obj.path, "/cache-query/j0/s0");
+    assert!(obj.cache_version_paths.is_empty());
+    let ok = atom("success");
+    let fail = atom("failure");
+    let available = "cache_directory_available_j0_s0";
+    assert!(reaches(&f, &c, &obj.id));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("{} & (!{available} | outcome_j0_s0 != {ok})", obj.id)
+    ));
+    assert!(reaches(
+        &f,
+        &c,
+        &format!("outcome_j0_s0 = {ok} & !{available} & outcome_j0_s1 = {fail}")
+    ));
+    let skipped = QUERY.replace("- id: query", "- id: query\n        if: false");
+    let c = query_compile(&f, &skipped);
+    assert!(reaches(
+        &f,
+        &c,
+        &format!("outcome_j0_s0 = {}", atom("skipped"))
+    ));
+    assert!(!reaches(&f, &c, &c.manifest.objects[0].id));
+    let always = QUERY.replace("        with:", "        if: always()\n        with:");
+    let c = query_compile(&f, &always);
+    assert!(reaches(
+        &f,
+        &c,
+        &format!("outcome_j0_s0 = {fail} & outcome_j0_s1 = {fail}")
+    ));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("outcome_j0_s0 = {fail} & {}", c.manifest.objects[0].id)
+    ));
+}
+
+#[test]
+fn directory_query_shares_only_the_same_write() {
+    let f = Fixture::new();
+    let second = QUERY.split_once("      - uses:").unwrap().1;
+    let same = format!("{QUERY}      - uses:{second}");
+    let c = query_compile(&f, &same);
+    assert_eq!(c.manifest.objects[0].path, c.manifest.objects[1].path);
+    assert!(reaches(&f, &c, "path_ready_j0_s1 & path_ready_j0_s2"));
+    assert!(!reaches(&f, &c, "path_ready_j0_s1 != path_ready_j0_s2"));
+    let text = format!(
+        "{QUERY}{}",
+        QUERY
+            .split_once("    steps:\n")
+            .unwrap()
+            .1
+            .replace("query", "next_query")
+    );
+    let c = query_compile(&f, &text);
+    assert_ne!(c.manifest.objects[0].path, c.manifest.objects[1].path);
+    assert!(reaches(
+        &f,
+        &c,
+        &format!(
+            "outcome_j0_s2 = {} & path_ready_j0_s1 & !path_ready_j0_s3",
+            atom("success")
+        )
+    ));
+}
+
+#[test]
+fn directory_query_is_a_closed_command_and_slot_contract() {
+    let f = Fixture::new();
+    let env = QUERY
+        .replace("GITHUB_OUTPUT", "GITHUB_ENV")
+        .replace("steps.query.outputs.dir", "env.dir");
+    for cmd in [
+        "pnpm store path --silent",
+        "pnpm store path",
+        "composer config cache-files-dir",
+        "yarn config get cacheFolder",
+        "npm config get cache",
+    ] {
+        let ir = query_ir(&f, &env.replace("yarn cache dir", cmd));
+        assert!(
+            ir.diagnostics
+                .iter()
+                .any(|d| d.code == "cache-directory-query"),
+            "{cmd}"
+        );
+    }
+    for bad in [
+        QUERY.replace("yarn cache dir", "yarn cache dir; echo other"),
+        QUERY.replace("steps.query.outputs.dir", "steps.query.outputs.other"),
+        QUERY.replace("steps.query.outputs.dir }}", "steps.query.outputs.dir }}/x"),
+        QUERY.replace("dir=$(", "wrong=$("),
+        QUERY.replace("GITHUB_OUTPUT", "GITHUB_ENV"),
+        QUERY.replace("run: echo", "shell: pwsh\n        run: echo"),
+        QUERY.replace("run: echo", "continue-on-error: true\n        run: echo"),
+        QUERY.replace("ubuntu-latest", "windows-latest"),
+        env.replace(
+            "      - uses:",
+            "      - run: python other.py\n      - uses:",
+        ),
+        env.replace(
+            "        with:",
+            "        env: {dir: override}\n        with:",
+        ),
+        env.replace("cache/save", "cache") + "      - run: echo 'dir=changed' >> \"$GITHUB_ENV\"\n",
+    ] {
+        let ir = query_ir(&f, &bad);
+        assert!(
+            ir.jobs[0]
+                .steps
+                .iter()
+                .all(|s| s.path_inputs.iter().all(|a| !matches!(
+                    a.source,
+                    workflow_smv::ir::PathSource::DirectoryQuery { .. }
+                ))),
+            "{bad}"
+        )
+    }
+}
+
+#[test]
+fn directory_query_windows_and_macos_roots_do_not_alias_workspace() {
+    let f = Fixture::new();
+    for (os, raw, expected) in [
+        (
+            "windows-latest",
+            r"C:\Users\ci\AppData\cache",
+            "/windows-drive/C/Users/ci/AppData/cache",
+        ),
+        (
+            "windows-latest",
+            r"D:\Program Files (x86)\Tools",
+            "/windows-drive/D/Program Files (x86)/Tools",
+        ),
+        (
+            "macos-latest",
+            "/Users/ci/Library/Caches/demo",
+            "/Users/ci/Library/Caches/demo",
+        ),
+    ] {
+        let yaml = QUERY
+            .replace("ubuntu-latest", os)
+            .replace("${{ steps.query.outputs.dir }}", raw);
+        let ir = parse(&f, &yaml);
+        assert!(
+            matches!(&ir.jobs[0].steps[1].operations[0],Operation::Cache{path,cache_version_paths,..} if path==expected && cache_version_paths==&[raw])
+        );
+    }
+    for raw in [
+        r"C:\Users\ci\..\escape",
+        r"C:\Users\ci",
+        r"\\host\share\file",
+        r"C:\Users\ci\%TEMP%",
+        r"C:\Users\ci\file:stream",
+        r"C:\Users\ci\dir.",
+        r"/Users/ci/app",
+    ] {
+        let ir = parse(
+            &f,
+            &QUERY
+                .replace("ubuntu-latest", "windows-latest")
+                .replace("${{ steps.query.outputs.dir }}", raw),
+        );
+        assert!(
+            ir.diagnostics.iter().any(|d| d.code == "workspace-path"),
+            "{raw}"
+        );
+    }
+}
+
+#[test]
+fn directory_query_missing_matrix_suffix_preserves_known_paths() {
+    let f = Fixture::new();
+    let yaml = r#"on: push
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-latest, dir: '~/.cargo'}
+          - {os: windows-latest, dir: 'C:\Users\ci\cargo', suffix: '.exe'}
+    steps:
+      - uses: actions/cache@v4
+        with:
+          key: tool
+          path: ${{ matrix.dir }}/bin/tool${{ matrix.suffix }}
+"#;
+    let ir = parse(&f, yaml);
+    for (job, expected) in ir.jobs.iter().zip([
+        "/runner-home/.cargo/bin/tool",
+        "/windows-drive/C/Users/ci/cargo/bin/tool.exe",
+    ]) {
+        assert!(
+            matches!(&job.steps[0].operations[0],Operation::Cache{path,..} if path==expected),
+            "{:?}",
+            job.steps
+        );
+    }
+    assert_eq!(ir.jobs.len(), 2);
+}
+
+#[test]
+fn directory_query_post_restore_requires_both_results() {
+    let f = Fixture::new();
+    let text = QUERY.replace("cache/save", "cache")
+        + r#"  use:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - id: query
+        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.query.outputs.dir }}
+          key: demo
+"#;
+    let c = query_compile(&f, &text);
+    let [receipt] = c.manifest.object_receipts.as_slice() else {
+        panic!("{:?}", c.manifest.object_receipts)
+    };
+    let r = &receipt.received;
+    assert!(reaches(&f, &c, &format!("{r} & pc_j1 = done")));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("{r} & (!cache_directory_available_j0_s0 | !cache_directory_available_j1_s0)")
+    ));
+    let miss = query_compile(&f, &text.replace("key: demo\n  use:", "key: other\n  use:"));
+    assert!(miss.manifest.object_receipts.is_empty());
+}
+
+#[test]
+fn directory_query_combined_output_survives_a_later_env_write() {
+    let f = Fixture::new();
+    let yaml = QUERY
+        .replace("cache/save", "cache")
+        .replace("yarn cache dir", "npm config get cache")
+        .replace("\"$GITHUB_OUTPUT\"", "${GITHUB_OUTPUT}")
+        + "      - run: echo 'dir=changed' >> \"$GITHUB_ENV\"\n";
+    let c = query_compile(&f, &yaml);
+    let [o] = c.manifest.objects.as_slice() else {
+        panic!("{:?}", c.manifest.ir.diagnostics)
+    };
+    assert!(o.post);
+    assert!(reaches(&f, &c, &format!("{} & pc_j0 = done", o.id)));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("{} & !cache_directory_available_j0_s0", o.id)
+    ));
+}
+
+#[test]
+fn directory_query_windows_absolute_destination_is_separate() {
+    let f = Fixture::new();
+    let yaml = QUERY
+        .replace("ubuntu-latest", "windows-latest")
+        .replace("cache/save", "download-artifact")
+        .replace("key: demo", "name: demo")
+        .replace("${{ steps.query.outputs.dir }}", r"C:\Users\ci\Downloads\");
+    let ir = parse(&f, &yaml);
+    assert!(
+        matches!(&ir.jobs[0].steps[1].operations[0],Operation::Download{path,..} if path=="/windows-drive/C/Users/ci/Downloads")
+    );
+    for bad in [
+        r"C:\Users\ci\NUL.txt",
+        r"C:\Users\ci\..\other",
+        r"C:relative",
+        r"\\host\share\foo",
+    ] {
+        let ir = parse(&f, &yaml.replace(r"C:\Users\ci\Downloads\", bad));
+        assert!(ir.diagnostics.iter().any(|d| d.code == "workspace-path"));
     }
 }

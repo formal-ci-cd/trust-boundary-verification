@@ -1,0 +1,178 @@
+{
+  "by_origin": {
+    "query": {
+      "cache": 21
+    },
+    "remaining": {
+      "cache": 16,
+      "cache/restore": 2,
+      "cache/save": 2,
+      "download-artifact": 3,
+      "upload-artifact": 45
+    },
+    "static": {
+      "cache": 2,
+      "cache/restore": 1,
+      "cache/save": 1,
+      "upload-artifact": 2
+    }
+  },
+  "categories": {
+    "directory-composer": {
+      "before/missing": 7,
+      "query/all": 7,
+      "static/missing": 7,
+      "total": 7
+    },
+    "directory-npm": {
+      "before/missing": 1,
+      "query/all": 1,
+      "static/missing": 1,
+      "total": 1
+    },
+    "directory-pnpm": {
+      "before/missing": 6,
+      "query/all": 5,
+      "query/missing": 1,
+      "static/missing": 6,
+      "total": 6
+    },
+    "directory-yarn": {
+      "before/missing": 8,
+      "query/all": 8,
+      "static/missing": 8,
+      "total": 8
+    },
+    "drive": {
+      "before/missing": 2,
+      "query/all": 2,
+      "static/all": 2,
+      "total": 2
+    },
+    "env": {
+      "before/missing": 18,
+      "query/missing": 18,
+      "static/missing": 18,
+      "total": 18
+    },
+    "github": {
+      "before/missing": 5,
+      "query/missing": 5,
+      "static/missing": 5,
+      "total": 5
+    },
+    "inputs": {
+      "before/missing": 5,
+      "query/missing": 5,
+      "static/missing": 5,
+      "total": 5
+    },
+    "join": {
+      "before/missing": 2,
+      "query/missing": 2,
+      "static/missing": 2,
+      "total": 2
+    },
+    "matrix": {
+      "before/missing": 1,
+      "before/partial": 4,
+      "query/all": 4,
+      "query/partial": 1,
+      "static/all": 4,
+      "static/partial": 1,
+      "total": 5
+    },
+    "needs": {
+      "before/missing": 6,
+      "query/missing": 6,
+      "static/missing": 6,
+      "total": 6
+    },
+    "no-expression": {
+      "before/missing": 2,
+      "query/missing": 2,
+      "static/missing": 2,
+      "total": 2
+    },
+    "parent": {
+      "before/missing": 3,
+      "query/missing": 3,
+      "static/missing": 3,
+      "total": 3
+    },
+    "steps": {
+      "before/missing": 25,
+      "query/missing": 25,
+      "static/missing": 25,
+      "total": 25
+    }
+  },
+  "focus": "dc38905aa3cb7ae0ae544b8d781b1db786cee0371c91dd59769650fd13517359",
+  "groups": {
+    "directory": {
+      "before/missing": 22,
+      "query/all": 21,
+      "query/missing": 1,
+      "static/missing": 22
+    },
+    "drive": {
+      "before/missing": 2,
+      "query/all": 2,
+      "static/all": 2
+    },
+    "env": {
+      "before/missing": 18,
+      "query/missing": 18,
+      "static/missing": 18
+    },
+    "github": {
+      "before/missing": 5,
+      "query/missing": 5,
+      "static/missing": 5
+    },
+    "inputs": {
+      "before/missing": 5,
+      "query/missing": 5,
+      "static/missing": 5
+    },
+    "join": {
+      "before/missing": 2,
+      "query/missing": 2,
+      "static/missing": 2
+    },
+    "matrix": {
+      "before/missing": 1,
+      "before/partial": 4,
+      "query/all": 4,
+      "query/partial": 1,
+      "static/all": 4,
+      "static/partial": 1
+    },
+    "needs": {
+      "before/missing": 6,
+      "query/missing": 6,
+      "static/missing": 6
+    },
+    "no-expression": {
+      "before/missing": 2,
+      "query/missing": 2,
+      "static/missing": 2
+    },
+    "parent": {
+      "before/missing": 3,
+      "query/missing": 3,
+      "static/missing": 3
+    },
+    "steps": {
+      "before/missing": 25,
+      "query/missing": 25,
+      "static/missing": 25
+    }
+  },
+  "inputs": {
+    "query": 12,
+    "remaining": 38,
+    "static": 3
+  },
+  "table": "1d5392e2e0088cb77101e5fd779d311a353dd1f781673cf27eb8460f2df4bf59"
+}

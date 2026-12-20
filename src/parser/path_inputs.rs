@@ -476,6 +476,7 @@ impl Pending {
                 &pos,
                 prior,
                 None,
+                None,
                 &mut fresh,
             );
             if row.len() != 1 || !transfer(&row[0]) {
@@ -519,4 +520,69 @@ pub(super) fn transfer(op: &Operation) -> bool {
         op,
         Operation::Upload { .. } | Operation::Download { .. } | Operation::Cache { .. }
     )
+}
+
+/// C:\Users 以下など，先頭から固定された絶対パス．内部名はworkspaceやHOMEに重ねない．
+pub(super) fn windows_absolute(entry: &str) -> Option<String> {
+    let body = crate::artifact_path::body(entry);
+    let clean = body.replace('\\', "/");
+    let (drive, rest) = clean.split_once(":/")?;
+    if drive.len() != 1 || !drive.as_bytes()[0].is_ascii_alphabetic() {
+        return None;
+    }
+    let components: Vec<_> = rest.trim_end_matches('/').split('/').collect();
+    let min = match components[0] {
+        "Users" => 3,
+        "Program Files" | "Program Files (x86)" => 2,
+        _ => return None,
+    };
+    if components.len() < min
+        || components.iter().any(|part| {
+            part.is_empty()
+                || matches!(
+                    part.split('.')
+                        .next()
+                        .unwrap_or_default()
+                        .to_ascii_uppercase()
+                        .as_str(),
+                    "CON"
+                        | "PRN"
+                        | "AUX"
+                        | "NUL"
+                        | "COM1"
+                        | "COM2"
+                        | "COM3"
+                        | "COM4"
+                        | "COM5"
+                        | "COM6"
+                        | "COM7"
+                        | "COM8"
+                        | "COM9"
+                        | "LPT1"
+                        | "LPT2"
+                        | "LPT3"
+                        | "LPT4"
+                        | "LPT5"
+                        | "LPT6"
+                        | "LPT7"
+                        | "LPT8"
+                        | "LPT9"
+                )
+                || part.ends_with(['.', ' '])
+                || !part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._- ()".contains(&b))
+        })
+    {
+        return None;
+    }
+    let sign = if crate::artifact_path::is_excluded(entry) {
+        "!"
+    } else {
+        ""
+    };
+    Some(format!(
+        "{sign}/windows-drive/{}/{rest}",
+        drive.to_ascii_uppercase()
+    ))
 }

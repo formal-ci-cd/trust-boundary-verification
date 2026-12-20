@@ -2,6 +2,7 @@
 //! 対応する操作だけを抽出し，その他はOpaqueまたは診断として後段へ渡す．
 //! 入力はYAMLのpath列，出力はModelInputと診断であり，CLIから呼び出される．
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
+mod cache_directory;
 mod composite;
 mod matrix;
 mod matrix_domain;
@@ -223,7 +224,10 @@ fn external_literal(s: &str) -> bool {
     let concrete = |part: &str| {
         !matches!(part, "" | "." | "..") && !part.contains(['*', '?', '[', ']', ':', '\\'])
     };
-    if let Some(rest) = s.strip_prefix("/home/") {
+    if let Some(rest) = s
+        .strip_prefix("/home/")
+        .or_else(|| s.strip_prefix("/Users/"))
+    {
         return rest.split_once('/').is_some_and(|(account, tail)| {
             concrete(account) && concrete(tail.split('/').next().unwrap_or_default())
         });
@@ -488,6 +492,7 @@ fn operation(
     prior_steps: &[Step],
     // 式検査は展開前の原文で行った結果だけをここで使う（[`unverifiable_action_expression`]）。
     offender: Option<(String, &'static str)>,
+    directory_query: Option<&PathInput>,
     input: &mut ModelInput,
 ) -> Vec<Operation> {
     // runとusesでは意味規則が違うため，まずShell本文があるstepを分岐させる．
@@ -791,7 +796,7 @@ fn operation(
     // ここまでに解決済み（textで十分）。未解決の動的式は workspace_path と artifact_path が弾き診断を出す。
     // upload は with.path を pattern 列として扱い，複数 path・glob・除外を通す．
     // 対応できない指定は空列として root 決定を失敗させ，診断だけを残す（推測で補わない）．
-    // Windowsの相対パスでは区切りだけを統一する．ドライブ指定とUNCは
+    // Windowsの相対パスでは区切りだけを統一する．限定した絶対パスを別領域として扱い，UNCは
     // workspaceに付け替えない．Cacheのversionに使う元の入力列は保持する．
     let windows = selector_bindings
         .get("runner.os")
@@ -804,7 +809,9 @@ fn operation(
         Some(entry.replace('\\', "/"))
     };
     let resolve_entry = |entry: &String| {
-        if windows && entry.contains('\\') {
+        if windows && entry.contains(':') {
+            path_inputs::windows_absolute(entry)
+        } else if windows && entry.contains('\\') {
             resolve_glob_entry(&windows_path(entry)?)
         } else {
             resolve_glob_entry(entry)
@@ -817,7 +824,11 @@ fn operation(
         ) || name.starts_with("actions/cache"))
         && text(&with["path"]).contains('\\')
     {
-        input.diagnostic("windows-action-path",source,"Windows runnerの相対パス区切りを統一．ドライブとUNCは対象外．大文字小文字の同一性は仮定しない");
+        input.diagnostic(
+            "windows-action-path",
+            source,
+            "Windows runnerの区切りを統一．UNCは対象外．大文字小文字の同一性は仮定しない",
+        );
     }
     let upload_entries = artifact_path::entries(&with["path"]);
     let upload_paths: Vec<String> = if name == "actions/upload-artifact" {
@@ -830,9 +841,22 @@ fn operation(
         Vec::new()
     };
     let mut raw_path = text(&with["path"]);
+    let mut drive_destination = None;
     // download-artifactの単一配置先．uploadとCacheは行ごとに処理する．
     if name == "actions/download-artifact" {
-        if windows && raw_path.contains('\\') {
+        if windows && raw_path.contains(':') {
+            let dest = official_trim(&raw_path);
+            if dest.starts_with('!') || path_inputs::windows_absolute(dest).is_none() {
+                input.diagnostic(
+                    "workspace-path",
+                    source,
+                    "Windowsの絶対配置先を解決できない",
+                );
+                return vec![Operation::Unsupported { action: reference }];
+            }
+            drive_destination =
+                path_inputs::windows_absolute(dest).map(|p| p.trim_end_matches('/').to_owned());
+        } else if windows && raw_path.contains('\\') {
             let Some(resolved) = windows_path(official_trim(&raw_path)) else {
                 input.diagnostic(
                     "workspace-path",
@@ -854,7 +878,7 @@ fn operation(
     // 別規則なので、Cache 固有の `!` 正規化をそこへは入れない。
     // 単一静的 path では従来どおり `path` 1件とし，2件以上・glob では解決した列をそのまま持つ。
     // 解決できない指定は空列にして root 決定を失敗させ，診断だけを残す（推測で補わない）。
-    let cache_entries = if name.starts_with("actions/cache") {
+    let cache_entries = if name.starts_with("actions/cache") && directory_query.is_none() {
         artifact_path::cache_entries(&with["path"])
             .into_iter()
             .map(cache_context)
@@ -862,7 +886,11 @@ fn operation(
     } else {
         Vec::new()
     };
-    let cache_paths: Vec<String> = if name.starts_with("actions/cache") {
+    let cache_paths: Vec<String> = if let Some(arg) = directory_query {
+        // versionの実パス列は未知のまま．ファイルを捏造せず，検索領域にだけ名前を付ける．
+        input.diagnostic("cache-directory-query",source,"仮定付き．出力が利用できる場合のみ独立のディレクトリを参照．実パス，別名，Cache版の一致は未確定");
+        vec![format!("{}/", arg.value)]
+    } else if name.starts_with("actions/cache") {
         cache_entries
             .iter()
             .map(resolve_entry)
@@ -886,7 +914,7 @@ fn operation(
         // download-artifactのpath省略・空文字はGITHUB_WORKSPACEへの展開を表す．
         Some("/workspace".into())
     } else {
-        workspace_path(&raw_path)
+        drive_destination.or_else(|| workspace_path(&raw_path))
     };
     if !matches!(name, "actions/checkout" | "actions/upload-artifact/merge") && path.is_none() {
         if name == "actions/upload-artifact" {
@@ -958,6 +986,13 @@ fn operation(
         .chain(&cache_paths)
         .map(|p| artifact_path::body(p))
         .chain(std::iter::once(path.as_str()));
+    if declared.clone().any(|p| p.starts_with("/windows-drive/")) {
+        input.diagnostic(
+            "windows-drive-path",
+            source,
+            "Windowsの絶対パスを独立に追跡．HOMEとの別名，実機のマウントは未確認",
+        );
+    }
     if declared.clone().any(external_literal) {
         if windows
             || raw_path
@@ -1726,6 +1761,27 @@ pub fn parse_with_matrix_domain(
     control_only: bool,
     domain_path: Option<&Path>,
 ) -> Result<ModelInput, String> {
+    parse_with_path_options(
+        paths,
+        job_limit,
+        sources,
+        actions,
+        control_only,
+        domain_path,
+        false,
+    )
+}
+
+/// 動的ディレクトリの仮定は明示指定した分析でのみ有効にする．
+pub fn parse_with_path_options(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+    actions: Option<&Path>,
+    control_only: bool,
+    domain_path: Option<&Path>,
+    abstract_cache_dirs: bool,
+) -> Result<ModelInput, String> {
     if domain_path.is_some() && paths.len() != 1 {
         return Err("matrix候補は単一workflowに限定".into());
     }
@@ -2055,6 +2111,39 @@ pub fn parse_with_matrix_domain(
                 let mut step = expansion::value(raw_step, &bindings);
                 let mut path_inputs = Vec::new();
                 let mut defer_path = false;
+                // includeで一部の組にだけ存在するscalarの欠損を空文字にする．
+                // 展開済み文字列を再走査せず，すべてが直接のmatrix参照の場合に限定．
+                if has_matrix
+                    && offender.is_none()
+                    && matches!(
+                        raw_step["uses"]
+                            .as_str()
+                            .and_then(|s| s.split_once('@'))
+                            .map(|p| p.0),
+                        Some(
+                            "actions/upload-artifact"
+                                | "actions/cache"
+                                | "actions/cache/save"
+                                | "actions/cache/restore"
+                        )
+                    )
+                    && step["with"]["path"]
+                        .as_str()
+                        .is_some_and(|v| v.contains("${{"))
+                    && let Some(original) = pre_matrix_steps
+                        .get(si)
+                        .and_then(|v| v["with"]["path"].as_str())
+                    && expansion::expressions(original).iter().all(|e| {
+                        e.strip_prefix("matrix.")
+                            .is_some_and(expression::is_legal_keyword)
+                    })
+                {
+                    let rendered =
+                        expansion::selector_text(original, &Default::default(), Some(&matrix));
+                    if !rendered.contains("${{") && !rendered.trim().is_empty() {
+                        step["with"]["path"] = Value::String(rendered);
+                    }
+                }
                 // 後段で別の式が再評価されないようにwith.pathだけを対象にする．
                 if let Some((name, _)) = step["uses"].as_str().and_then(|s| s.split_once('@'))
                     && matches!(
@@ -2071,7 +2160,11 @@ pub fn parse_with_matrix_domain(
                     // combinedでは終了時に入力を読み直しても同じ値になる場合だけ畳む．
                     let updates =
                         |s: &Value| s["run"].as_str().is_some_and(|r| r.contains("GITHUB_ENV"));
-                    let later = name == "actions/cache" && raw_steps[si + 1..].iter().any(updates);
+                    // 確定したstep outputは後続stepのGITHUB_ENV書込みでは変化しない．
+                    // env由来・複合式は再評価時の同一性を引き続き要求する．
+                    let later = name == "actions/cache"
+                        && closed_step_reference(current).is_none()
+                        && raw_steps[si + 1..].iter().any(updates);
                     let changed = later || raw_steps[..si].iter().any(updates);
                     if let Some(path) =
                         rooted_env_path(current, &bindings, &raw_step["env"], changed)
@@ -2160,6 +2253,30 @@ pub fn parse_with_matrix_domain(
                 };
                 let fail_fast = run_fail_fast(raw_step, Some(&job), workflow_defaults, os);
                 let diag_start = input.diagnostics.len();
+                let query = if abstract_cache_dirs
+                    && defer_path
+                    && path_inputs.is_empty()
+                    && pre_matrix_steps
+                        .get(si)
+                        .is_some_and(|v| v["with"]["path"] == step["with"]["path"])
+                {
+                    cache_directory::query(&step, &steps, input.jobs.len()).filter(|arg| {
+                        let PathSource::DirectoryQuery { step: index, .. } = &arg.source else {
+                            return false;
+                        };
+                        let producer = &raw_steps[*index];
+                        matches!(
+                            run_fail_fast(producer, Some(&job), workflow_defaults, os),
+                            structured::FailFast::Enabled
+                        ) && pre_matrix_steps[*index]["run"] == producer["run"]
+                            && steps[*index]
+                                .env
+                                .keys()
+                                .all(|k| !matches!(k.as_str(), "GITHUB_ENV" | "GITHUB_OUTPUT"))
+                    })
+                } else {
+                    None
+                };
                 let mut operations = operation(
                     &step,
                     &step_hash,
@@ -2177,8 +2294,10 @@ pub fn parse_with_matrix_domain(
                     &steps,
                     // 展開前の原文で求めた式検査の結果（この先で展開された値は見ない）。
                     offender,
+                    query.as_ref(),
                     &mut input,
                 );
+                path_inputs.extend(query);
                 let sibling = directory
                     .and_then(Value::as_str)
                     .and_then(observations::sibling);

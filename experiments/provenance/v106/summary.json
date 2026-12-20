@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "[169, 12]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 0,
+      "full_timeout": 32,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "[37, 8]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 31,
+      "full_timeout": 1,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "[8, 85]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 0,
+      "full_timeout": 32,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "all": {
+      "bdd_reach": 24,
+      "bdd_unreachable": 72,
+      "coi_completed": 96,
+      "full_completed": 31,
+      "full_timeout": 65,
+      "n": 96,
+      "placed": 24,
+      "sat_unknown": 48,
+      "sat_unreachable": 48,
+      "saved": 48
+    }
+  },
+  "max_s": {
+    "bdd": 884.214,
+    "coi": 125.904,
+    "ctl": 1200.108,
+    "sat": 24.003
+  },
+  "pins": {
+    "bdd": "8dfa050cb1e2809f80b4d37cff3e3b0bf04ba370d33af989dad838caac99ad43",
+    "coi": "3b1ce31f21937bcefdeca80a795ff2446662d26174e0f81764d38bb3cc2c3c03",
+    "ctl": "e57cc5f202ef0d477523c4369a26306d04b9dfbe6857906e2e58c35a74081fd9",
+    "sat": "44f0f4ece4e51b413a94b5b6ea74e97c46b3f3d726960b4570b3609dc9c74772"
+  }
+}

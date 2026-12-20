@@ -1,0 +1,62 @@
+{
+  "groups": {
+    "base": {
+      "alternative": 768,
+      "alternative_unknown": 0,
+      "alternative_with_placement": 16,
+      "distinguished": 0,
+      "missing": 0,
+      "n": 3744,
+      "placed": 64,
+      "unlinked": 0,
+      "vacuous": 3680,
+      "write": 32,
+      "wrong_right": 0
+    },
+    "jobs": {
+      "alternative": 3072,
+      "alternative_unknown": 0,
+      "alternative_with_placement": 64,
+      "distinguished": 64,
+      "missing": 0,
+      "n": 3072,
+      "placed": 64,
+      "unlinked": 0,
+      "vacuous": 3008,
+      "write": 32,
+      "wrong_right": 0
+    },
+    "long": {
+      "alternative": 96,
+      "alternative_unknown": 0,
+      "alternative_with_placement": 24,
+      "distinguished": 24,
+      "missing": 0,
+      "n": 96,
+      "placed": 24,
+      "unlinked": 0,
+      "vacuous": 72,
+      "write": 24,
+      "wrong_right": 0
+    },
+    "revision": {
+      "alternative": 384,
+      "alternative_unknown": 0,
+      "alternative_with_placement": 112,
+      "distinguished": 96,
+      "missing": 0,
+      "n": 384,
+      "placed": 112,
+      "unlinked": 0,
+      "vacuous": 272,
+      "write": 56,
+      "wrong_right": 0
+    }
+  },
+  "pins": {
+    "base": "3306df4ec62d3f4d91de3cdb3649e1e2a858b385d10e120c23cfe77718bd9720",
+    "jobs": "8923a1a4f539cc3e1af1741b3ce23e5854d82ab8fae3b8ea0e0293a7209cdc35",
+    "long": "91aaf36f133e1c165527147f8c35608de776f1a05c19ddcd1fd4d46a2d112392",
+    "revision": "a3f8651c3af339d5713fa58e427d113dfe7284442be31e63298af2099f7b90d0"
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "coi": "3b1ce31f21937bcefdeca80a795ff2446662d26174e0f81764d38bb3cc2c3c03",
+  "ctl": "e57cc5f202ef0d477523c4369a26306d04b9dfbe6857906e2e58c35a74081fd9",
+  "groups": {
+    "[169, 12]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 0,
+      "full_timeout": 32,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "[37, 8]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 31,
+      "full_timeout": 1,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "[8, 85]": {
+      "bdd_reach": 8,
+      "bdd_unreachable": 24,
+      "coi_completed": 32,
+      "full_completed": 0,
+      "full_timeout": 32,
+      "n": 32,
+      "placed": 8,
+      "sat_unknown": 16,
+      "sat_unreachable": 16,
+      "saved": 16
+    },
+    "all": {
+      "bdd_reach": 24,
+      "bdd_unreachable": 72,
+      "coi_completed": 96,
+      "full_completed": 31,
+      "full_timeout": 65,
+      "n": 96,
+      "placed": 24,
+      "sat_unknown": 48,
+      "sat_unreachable": 48,
+      "saved": 48
+    }
+  },
+  "timeouts": {
+    "c001": {
+      "ctl_lines": 0,
+      "seconds": 1200.0455725,
+      "totality_message": false
+    },
+    "c002": {
+      "ctl_lines": 0,
+      "seconds": 1200.09098718,
+      "totality_message": false
+    },
+    "c004": {
+      "ctl_lines": 0,
+      "seconds": 1200.045264618,
+      "totality_message": false
+    },
+    "c005": {
+      "ctl_lines": 0,
+      "seconds": 1200.080849275,
+      "totality_message": false
+    },
+    "c007": {
+      "ctl_lines": 0,
+      "seconds": 1200.0267535,
+      "totality_message": false
+    },
+    "c008": {
+      "ctl_lines": 0,
+      "seconds": 1200.073831377,
+      "totality_message": false
+    },
+    "c010": {
+      "ctl_lines": 0,
+      "seconds": 1200.047320123,
+      "totality_message": false
+    },
+    "c011": {
+      "ctl_lines": 0,
+      "seconds": 1200.042398502,
+      "totality_message": false
+    },
+    "c013": {
+      "ctl_lines": 0,
+      "seconds": 1200.028037339,
+      "totality_message": false
+    },
+    "c014": {
+      "ctl_lines": 0,
+      "seconds": 1200.072887203,
+      "totality_message": false
+    },
+    "c016": {
+      "ctl_lines": 0,
+      "seconds": 1200.035691403,
+      "totality_message": false
+    },
+    "c017": {
+      "ctl_lines": 0,
+      "seconds": 1200.062313982,
+      "totality_message": false
+    },
+    "c019": {
+      "ctl_lines": 0,
+      "seconds": 1200.015499327,
+      "totality_message": false
+    },
+    "c020": {
+      "ctl_lines": 0,
+      "seconds": 1200.076751164,
+      "totality_message": false
+    },
+    "c022": {
+      "ctl_lines": 0,
+      "seconds": 1200.034730633,
+      "totality_message": false
+    },
+    "c023": {
+      "ctl_lines": 0,
+      "seconds": 1200.074159963,
+      "totality_message": false
+    },
+    "c025": {
+      "ctl_lines": 0,
+      "seconds": 1200.019469587,
+      "totality_message": false
+    },
+    "c026": {
+      "ctl_lines": 0,
+      "seconds": 1200.064799072,
+      "totality_message": false
+    },
+    "c028": {
+      "ctl_lines": 0,
+      "seconds": 1200.025762795,
+      "totality_message": false
+    },
+    "c029": {
+      "ctl_lines": 0,
+      "seconds": 1200.067166218,
+      "totality_message": false
+    },
+    "c031": {
+      "ctl_lines": 0,
+      "seconds": 1200.026046007,
+      "totality_message": false
+    },
+    "c032": {
+      "ctl_lines": 0,
+      "seconds": 1200.081373801,
+      "totality_message": false
+    },
+    "c034": {
+      "ctl_lines": 0,
+      "seconds": 1200.01268158,
+      "totality_message": false
+    },
+    "c035": {
+      "ctl_lines": 0,
+      "seconds": 1200.058262194,
+      "totality_message": false
+    },
+    "c037": {
+      "ctl_lines": 0,
+      "seconds": 1200.020966186,
+      "totality_message": false
+    },
+    "c038": {
+      "ctl_lines": 0,
+      "seconds": 1200.063381212,
+      "totality_message": false
+    },
+    "c040": {
+      "ctl_lines": 0,
+      "seconds": 1200.039004126,
+      "totality_message": false
+    },
+    "c041": {
+      "ctl_lines": 0,
+      "seconds": 1200.065883883,
+      "totality_message": false
+    },
+    "c043": {
+      "ctl_lines": 0,
+      "seconds": 1200.037430276,
+      "totality_message": false
+    },
+    "c044": {
+      "ctl_lines": 0,
+      "seconds": 1200.05686034,
+      "totality_message": false
+    },
+    "c046": {
+      "ctl_lines": 0,
+      "seconds": 1200.022285184,
+      "totality_message": false
+    },
+    "c047": {
+      "ctl_lines": 0,
+      "seconds": 1200.077382507,
+      "totality_message": false
+    },
+    "c049": {
+      "ctl_lines": 0,
+      "seconds": 1200.037770086,
+      "totality_message": false
+    },
+    "c050": {
+      "ctl_lines": 0,
+      "seconds": 1200.064683822,
+      "totality_message": false
+    },
+    "c052": {
+      "ctl_lines": 0,
+      "seconds": 1200.032546662,
+      "totality_message": false
+    },
+    "c053": {
+      "ctl_lines": 0,
+      "seconds": 1200.06909271,
+      "totality_message": false
+    },
+    "c055": {
+      "ctl_lines": 0,
+      "seconds": 1200.016808881,
+      "totality_message": false
+    },
+    "c056": {
+      "ctl_lines": 0,
+      "seconds": 1200.061030299,
+      "totality_message": false
+    },
+    "c058": {
+      "ctl_lines": 0,
+      "seconds": 1200.036235049,
+      "totality_message": false
+    },
+    "c059": {
+      "ctl_lines": 0,
+      "seconds": 1200.053306914,
+      "totality_message": false
+    },
+    "c061": {
+      "ctl_lines": 0,
+      "seconds": 1200.027783869,
+      "totality_message": false
+    },
+    "c062": {
+      "ctl_lines": 0,
+      "seconds": 1200.032352832,
+      "totality_message": false
+    },
+    "c063": {
+      "ctl_lines": 0,
+      "seconds": 1200.019481293,
+      "totality_message": false
+    },
+    "c064": {
+      "ctl_lines": 0,
+      "seconds": 1200.024443376,
+      "totality_message": false
+    },
+    "c065": {
+      "ctl_lines": 0,
+      "seconds": 1200.042480099,
+      "totality_message": false
+    },
+    "c067": {
+      "ctl_lines": 0,
+      "seconds": 1200.029298758,
+      "totality_message": false
+    },
+    "c068": {
+      "ctl_lines": 0,
+      "seconds": 1200.056537475,
+      "totality_message": false
+    },
+    "c070": {
+      "ctl_lines": 0,
+      "seconds": 1200.033602355,
+      "totality_message": false
+    },
+    "c071": {
+      "ctl_lines": 0,
+      "seconds": 1200.073425319,
+      "totality_message": false
+    },
+    "c073": {
+      "ctl_lines": 0,
+      "seconds": 1200.027129003,
+      "totality_message": false
+    },
+    "c074": {
+      "ctl_lines": 0,
+      "seconds": 1200.04831467,
+      "totality_message": false
+    },
+    "c076": {
+      "ctl_lines": 0,
+      "seconds": 1200.034576122,
+      "totality_message": false
+    },
+    "c077": {
+      "ctl_lines": 0,
+      "seconds": 1200.067090922,
+      "totality_message": false
+    },
+    "c079": {
+      "ctl_lines": 0,
+      "seconds": 1200.024101456,
+      "totality_message": false
+    },
+    "c080": {
+      "ctl_lines": 0,
+      "seconds": 1200.046757209,
+      "totality_message": false
+    },
+    "c082": {
+      "ctl_lines": 0,
+      "seconds": 1200.034130473,
+      "totality_message": false
+    },
+    "c083": {
+      "ctl_lines": 0,
+      "seconds": 1200.06686261,
+      "totality_message": false
+    },
+    "c085": {
+      "ctl_lines": 0,
+      "seconds": 1200.027690472,
+      "totality_message": false
+    },
+    "c086": {
+      "ctl_lines": 0,
+      "seconds": 1200.068852149,
+      "totality_message": false
+    },
+    "c088": {
+      "ctl_lines": 0,
+      "seconds": 1200.031366617,
+      "totality_message": false
+    },
+    "c089": {
+      "ctl_lines": 0,
+      "seconds": 1200.059460038,
+      "totality_message": false
+    },
+    "c091": {
+      "ctl_lines": 0,
+      "seconds": 1200.017745761,
+      "totality_message": false
+    },
+    "c092": {
+      "ctl_lines": 0,
+      "seconds": 1200.074047901,
+      "totality_message": false
+    },
+    "c094": {
+      "ctl_lines": 0,
+      "seconds": 1200.026524865,
+      "totality_message": false
+    },
+    "c095": {
+      "ctl_lines": 0,
+      "seconds": 1200.076306681,
+      "totality_message": false
+    }
+  }
+}

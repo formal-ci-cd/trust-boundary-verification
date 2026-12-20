@@ -547,6 +547,9 @@ pub struct Restrictions {
     /// 異なるrun間で具体メンバーの配置を観測する．[保存元run, 受信先run]．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_run_pair: Option<[usize; 2]>,
+    /// 名前指定のArtifact取得で，通常成功・認可済み・候補ありなら未選択を認めない対照．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_artifact_selection: bool,
     /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_lineage: Option<String>,

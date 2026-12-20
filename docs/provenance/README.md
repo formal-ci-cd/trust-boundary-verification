@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第84回　Artifactの選択条件](../../experiments/provenance/v84/README.md)**　名前と取得元が一致する対象がある場合の未選択を分離した．既定の7,680入力で以前のSMVと対応表を再現した．
+
 **[第80回　長いjobでの配置](../../experiments/provenance/v80/README.md)**　最長258 stepの174条件で，延長後のBDDは到達58件，不達116件．[第82回の有限長探索](../../experiments/provenance/v82/README.md)と[第83回の状態列再生](../../experiments/provenance/v83/README.md)で到達例を点検した．
 
 **[第81回　複数の保存物が同じ場所に届く場合](../../experiments/provenance/v81/README.md)**　合成6,144条件で異なるrun間の配置を検査．初回の期待との差72条件を，削除に失敗して後続の取得に進まない対照で確認した．

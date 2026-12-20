@@ -247,6 +247,58 @@ fn run_pair_never_credits_another_origin_with_the_same_name() {
 }
 
 #[test]
+fn selection_contract_keeps_authorization_existence_and_step_guards() {
+    for (mode, rule, expected) in [
+        ("normal", false, [true, true, false]),
+        ("normal", true, [true, false, false]),
+        ("no-source", true, [false, true, false]),
+        ("denied", true, [false, true, false]),
+        ("skipped", true, [false, false, true]),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("push", "echo done", false);
+        let source = fs::read_to_string(&paths[0]).unwrap();
+        let action = if mode == "no-source" {
+            "echo done"
+        } else {
+            "echo item > result.txt"
+        };
+        fs::write(&paths[0], source.replace("python build.py", action)).unwrap();
+        let reader = fs::read_to_string(&paths[1]).unwrap();
+        let updated = match mode {
+            "denied" => reader.replace("actions: read", "actions: none"),
+            "skipped" => reader.replace(
+                "- uses: actions/download",
+                "- if: false\n        uses: actions/download",
+            ),
+            _ => reader,
+        };
+        fs::write(&paths[1], updated).unwrap();
+        let mut opt = fixed("push");
+        opt.require_artifact_selection = rule;
+        let mut c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        assert_eq!(c.manifest.require_artifact_selection, rule);
+        // A cancellation can skip the download independently of the selection.
+        c.smv.push_str(&format!(
+            "\nDEFINE\n  settled := pc_j0 = done & !cancelled_j1;\n  attempted_failure := settled & outcome_j1_s0 = {};\n  never_attempted := settled & outcome_j1_s0 = {};\n  cancelled_before := cancelled_j1 & outcome_j1_s0 = {};\n",
+            workflow_smv::smv::atom("failure"),
+            workflow_smv::smv::atom("skipped"),
+            workflow_smv::smv::atom("skipped")
+        ));
+        assert_eq!(observe(&c, &Fixture::new(), &["cancelled_before"]), [true]);
+        assert_eq!(
+            observe(
+                &c,
+                &f,
+                &["transfer", "attempted_failure", "never_attempted"]
+            ),
+            expected,
+            "{mode}/{rule}"
+        );
+    }
+}
+
+#[test]
 fn named_member_without_reader_is_observable_and_scope_specific() {
     for write in [false, true] {
         let f = Fixture::new();

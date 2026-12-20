@@ -434,6 +434,8 @@ pub struct Manifest {
     pub object_receipts: Vec<ObjectReceipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run_pair: Option<RunPair>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub require_artifact_selection: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lineage: Option<Lineage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1065,6 +1067,7 @@ fn compile_pass(
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
     let manifest = Manifest {
         run_pair,
+        require_artifact_selection: c.restrictions.require_artifact_selection,
         opaque_reads,
         cache_residual_windows,
         receipt_windows,
@@ -5653,19 +5656,42 @@ impl Compiler {
                                 let choice = format!("choice_j{j}_s{s}");
                                 self.ts
                                     .input(&choice, &format!("0..{}", self.objects.len()));
-                                let candidates = or(self
-                                    .artifact_candidates(j, s, name, &source)
-                                    .into_iter()
-                                    .map(|(index, obj, name_guard)| {
-                                        and([obj.id, format!("{choice} = {index}")]
+                                let matches = self.artifact_candidates(j, s, name, &source);
+                                let candidates =
+                                    or(matches.iter().map(|(index, obj, name_guard)| {
+                                        and([obj.id.clone(), format!("{choice} = {index}")]
                                             .into_iter()
-                                            .chain(name_guard))
+                                            .chain(name_guard.clone()))
                                     }));
                                 let auth = if source.iter().any(|(source, _)| *source != r) {
                                     and([b(*authenticated), self.artifact_access(j, s)])
                                 } else {
                                     "TRUE".into()
                                 };
+                                if self.restrictions.require_artifact_selection
+                                    && !matches.is_empty()
+                                {
+                                    // 条件を満たす実在候補の中からだけ選ぶ．権限・存在・実行は強制せず，
+                                    // 消失やサービス障害を許す従来側とも比較できるようにする．
+                                    let available =
+                                        or(matches.into_iter().map(|(_, obj, name_guard)| {
+                                            and(std::iter::once(obj.id).chain(name_guard))
+                                        }));
+                                    let needed = and([
+                                        effect_execute.clone(),
+                                        outcome.clone(),
+                                        auth.clone(),
+                                        available,
+                                        if *upstream {
+                                            format!("event_r{r} = {}", atom("workflow_run"))
+                                        } else {
+                                            "TRUE".into()
+                                        },
+                                    ]);
+                                    self.ts
+                                        .constraints
+                                        .push(format!("{needed} -> {candidates}"));
+                                }
                                 let ready = and([candidates, auth]);
                                 if digest_mismatch.as_deref() == Some("error") {
                                     // 配送・展開の完了と，後段のdigest検査によるstep成否を分ける．

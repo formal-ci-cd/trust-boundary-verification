@@ -19,6 +19,110 @@ fn observe(c: &compiler::Compiled, f: &Fixture, symbols: &[&str]) -> Vec<bool> {
 }
 
 #[test]
+fn threat_model_artifact_receipt_distinguishes_event_fork_and_receiver_scope() {
+    // The legacy influence bit also includes a same-repository PR. It is
+    // insufficient to identify the external-fork threat model on its own.
+    for (event, fork, write, affected, external_write) in [
+        ("pull_request", true, true, true, true),
+        ("pull_request", true, false, true, false),
+        ("pull_request", false, true, true, false),
+        ("push", false, true, false, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair(event, "echo done", write);
+        let producer = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            producer.replace("python build.py", "echo item > result.txt"),
+        )
+        .unwrap();
+        let mut options = Restrictions {
+            trace_member_receipts: true,
+            trace_write_scopes: vec!["contents".into()],
+            send_write_tokens: Some(false),
+            ..fixed(event)
+        };
+        options.runs[0].fork = Some(fork);
+        let mut c = compiler::compile(parser::parse_workflows(&paths).unwrap(), options).unwrap();
+        let [m] = &c.manifest.member_receipts[..] else {
+            panic!("one named receipt required")
+        };
+        assert_eq!((m.key.job, m.key.step), (1, 0));
+        assert_eq!(m.key.destination, "/workspace/payload/result.txt");
+        c.smv.push_str(&format!(
+            "\nDEFINE\n  external_receipt := fork_r0 & {};\n",
+            m.scoped_write["contents"]
+        ));
+        assert_eq!(
+            observe(
+                &c,
+                &f,
+                &[
+                    &m.received,
+                    &m.untrusted,
+                    &m.scoped_write["contents"],
+                    "external_receipt",
+                    "privileged_untrusted_use",
+                ]
+            ),
+            [true, affected, affected && write, external_write, false],
+            "{event} fork={fork} write={write}"
+        );
+    }
+}
+
+#[test]
+fn threat_model_cache_merge_scope_does_not_flow_back_to_main() {
+    for (event, fork, visible) in [("pull_request", true, false), ("push", false, true)] {
+        let f = Fixture::new();
+        let paths = f.pair(event, "echo done", true);
+        // Preserve the run dependency. The only medium is now a cache.
+        let source = fs::read_to_string(&paths[0]).unwrap();
+        let target = fs::read_to_string(&paths[1]).unwrap();
+        let header = "      - uses: actions/";
+        let body = "        with:\n          key: sample\n          path: result.txt\n";
+        fs::write(
+            &paths[0],
+            format!(
+                "{}{header}cache/save@v4\n{body}",
+                source
+                    .split_once(header)
+                    .unwrap()
+                    .0
+                    .replace("python build.py", "echo item > result.txt")
+            ),
+        )
+        .unwrap();
+        fs::write(
+            &paths[1],
+            format!(
+                "{}{header}cache/restore@v4\n{body}",
+                target.split_once(header).unwrap().0
+            ),
+        )
+        .unwrap();
+        let mut options = fixed(event);
+        options.runs[0].fork = Some(fork);
+        options.send_write_tokens = Some(false);
+        for run in &mut options.runs {
+            run.base_branch = Some("main".into());
+            run.default_branch = Some("main".into());
+            run.runner_os = Some("Linux".into());
+        }
+        let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), options).unwrap();
+        let [o] = &c.manifest.objects[..] else {
+            panic!("one cache required")
+        };
+        assert!(o.cache);
+        assert_eq!(
+            observe(&c, &f, &[&o.id, "transfer"]),
+            [true, visible],
+            "{event}"
+        );
+    }
+}
+
+#[test]
 fn named_member_without_reader_is_observable_and_scope_specific() {
     for write in [false, true] {
         let f = Fixture::new();

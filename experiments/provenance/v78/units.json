@@ -1,0 +1,87 @@
+{
+  "external": {
+    "candidates": {
+      "inventory": 0,
+      "other_run": 0,
+      "same_job": 17,
+      "same_run_other_job": 13298
+    },
+    "input_answers": {
+      "same_job+same_run_other_job/reach": 3,
+      "same_job+same_run_other_job/unknown": 1,
+      "same_run_other_job/reach": 94,
+      "same_run_other_job/unknown": 10,
+      "same_run_other_job/unreachable": 6
+    },
+    "runs_per_input": {
+      "1": 971
+    },
+    "shapes": {
+      "same_job+same_run_other_job": 4,
+      "same_run_other_job": 110
+    }
+  },
+  "producer": {
+    "candidates": {
+      "inventory": 0,
+      "other_run": 0,
+      "same_job": 17,
+      "same_run_other_job": 12777
+    },
+    "input_answers": {
+      "same_job+same_run_other_job/reach": 4,
+      "same_run_other_job/reach": 91,
+      "same_run_other_job/unknown": 7,
+      "same_run_other_job/unreachable": 6
+    },
+    "runs_per_input": {
+      "1": 971
+    },
+    "shapes": {
+      "same_job+same_run_other_job": 4,
+      "same_run_other_job": 104
+    }
+  },
+  "query": {
+    "candidates": {
+      "inventory": 0,
+      "other_run": 0,
+      "same_job": 17,
+      "same_run_other_job": 12190
+    },
+    "input_answers": {
+      "same_job+same_run_other_job/reach": 4,
+      "same_run_other_job/reach": 90,
+      "same_run_other_job/unknown": 7,
+      "same_run_other_job/unreachable": 5
+    },
+    "runs_per_input": {
+      "1": 971
+    },
+    "shapes": {
+      "same_job+same_run_other_job": 4,
+      "same_run_other_job": 102
+    }
+  },
+  "static": {
+    "candidates": {
+      "inventory": 0,
+      "other_run": 0,
+      "same_job": 17,
+      "same_run_other_job": 12128
+    },
+    "input_answers": {
+      "same_job+same_run_other_job/reach": 4,
+      "same_run_other_job/reach": 86,
+      "same_run_other_job/unknown": 7,
+      "same_run_other_job/unreachable": 5
+    },
+    "runs_per_input": {
+      "1": 971
+    },
+    "shapes": {
+      "same_job+same_run_other_job": 4,
+      "same_run_other_job": 98
+    }
+  }
+}

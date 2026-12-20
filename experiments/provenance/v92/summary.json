@@ -1,0 +1,37 @@
+{
+  "binary": "7fab76c98c0ad96a4b7bd6cc794c2f7cbf25623373cd473cd46c3538ac6d5e5c",
+  "plan": "3abdba36089c219219ce191128b5b59ef24258b0c4cb61ef4216c8d861eebc7a",
+  "rows": "bd67e85e1e766fdf5a9c8276f053f045dedefc129b50a8f21629b310449b3a48",
+  "series": {
+    "v79": {
+      "aggregate": 64,
+      "any": 16,
+      "bdd_unknown": 0,
+      "contents-write": 8,
+      "ctl_unknown": 0,
+      "inputs": 1536,
+      "matches": 1536,
+      "sat_unknown": 0
+    },
+    "v88": {
+      "aggregate": 120,
+      "any": 32,
+      "bdd_unknown": 0,
+      "contents-write": 16,
+      "ctl_unknown": 0,
+      "inputs": 1440,
+      "matches": 1440,
+      "sat_unknown": 0
+    },
+    "v89": {
+      "aggregate": 144,
+      "any": 16,
+      "bdd_unknown": 0,
+      "contents-write": 8,
+      "ctl_unknown": 0,
+      "inputs": 768,
+      "matches": 768,
+      "sat_unknown": 0
+    }
+  }
+}

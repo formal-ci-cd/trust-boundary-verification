@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第92回　外部PRからの復元を直接検査する](../../experiments/provenance/v92/README.md)**　`--trace-pr-placement` で外部PR由来の配置と受信時の書込み権限を区別．6例のデモと3,744入力での照合結果を掲載した．
+
 **[第89回　保存領域と対象ファイル](../../experiments/provenance/v89/README.md)**　同じ保存物にある別のファイルだけが配置された96条件を区別した．[第88回](../../experiments/provenance/v88/README.md)では，上流の失敗と保存時点を分けた．
 
 **[第87回　長さを変えた追試](../../experiments/provenance/v87/README.md)**　144条件で短いSAT帰納検査と状態列の再生を組み合わせ，BDDと照合．[第91回](../../experiments/provenance/v91/README.md)では第85回版の再変換で4系列7,998行のSMVと対応表が一致した．

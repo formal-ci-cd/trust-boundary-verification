@@ -739,3 +739,105 @@ fn object_receipts_follow_the_chosen_cache_only() {
         }
     }
 }
+
+#[test]
+fn run_pair_pr_requires_pair_and_distinguishes_the_actual_receiving_job() {
+    use workflow_smv::ir::PrPlacement;
+    for (event, fork, writer, expected) in [
+        ("push", false, true, false),
+        ("pull_request", false, true, false),
+        ("pull_request", true, false, true),
+        ("pull_request", true, true, true),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair(event, "echo replaced > payload/result.txt", writer);
+        let producer = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            producer.replace("python build.py", "echo amber > result.txt"),
+        )
+        .unwrap();
+        let reader = fs::read_to_string(&paths[1]).unwrap();
+        // 別jobに書込み権限があっても，そのjobの取得が無効なら使えない．
+        let (_, jobs) = reader.split_once("jobs:\n").unwrap();
+        let other = jobs
+            .replace(
+                "  use:",
+                "  other:\n    permissions: {actions: read, contents: write}",
+            )
+            .replace(
+                "- uses: actions/download",
+                "- if: false\n        uses: actions/download",
+            );
+        fs::write(&paths[1], format!("{reader}{other}")).unwrap();
+        let mut opt = fixed(event);
+        opt.runs[0].fork = Some(fork);
+        opt.repository_visibility = Some("public".into());
+        opt.trace_pr_placement = Some(PrPlacement::ContentsWrite);
+        let input = parser::parse_workflows(&paths).unwrap();
+        assert!(
+            compiler::compile(input.clone(), opt.clone())
+                .err()
+                .unwrap()
+                .contains("trace-run-pair")
+        );
+        opt.trace_run_pair = Some([0, 1]);
+        let c = compiler::compile(input, opt).unwrap();
+        assert_eq!(
+            c.manifest.primary_property,
+            "no_pr_placement_contents_write"
+        );
+        let pair = c.manifest.run_pair.as_ref().unwrap();
+        assert_eq!(pair.placements.len(), 2);
+        assert!(pair.placements.iter().all(|x| x.pr_placed.is_some()));
+        let check =
+            verification::verify(&f.put("pair.smv", &c.smv), &f.root.join("pair.log"), 40).unwrap();
+        assert_eq!(check.initial_states_nonempty, Some(true));
+        assert_eq!(check.exit_code, Some(0));
+        assert!(!property(&check, "run_pair_placement"));
+        assert_eq!(!property(&check, "pr_placement"), expected);
+        assert_eq!(
+            !property(&check, "pr_placement_contents_write"),
+            expected && writer
+        );
+    }
+}
+
+#[test]
+fn run_pair_pr_uses_only_the_selected_receipt() {
+    use workflow_smv::ir::PrPlacement;
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", true);
+    let s = fs::read_to_string(&paths[0]).unwrap();
+    fs::write(
+        &paths[0],
+        s.replace("python build.py", "echo amber > result.txt"),
+    )
+    .unwrap();
+    let r = fs::read_to_string(&paths[1]).unwrap();
+    let (prefix, body) = r.split_once("    steps:\n").unwrap();
+    let (get, _) = body.split_once("      - run:").unwrap();
+    let miss = get.replace("      - uses:", "      - if: false\n        uses:");
+    fs::write(&paths[1], format!("{prefix}    steps:\n{miss}{body}")).unwrap();
+    for step in 0..2 {
+        let mut opt = fixed("pull_request");
+        opt.runs[0].fork = Some(true);
+        opt.trace_run_pair = Some([0, 1]);
+        opt.trace_lineage = Some("object_0:result.txt".into());
+        opt.lineage_receipt = Some([1, step]);
+        opt.trace_pr_placement = Some(PrPlacement::Any);
+        let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        assert_eq!(c.manifest.primary_property, "no_pr_placement");
+        let check = verification::verify(
+            &f.put("pair.smv", &c.smv),
+            &f.root.join(format!("pair{step}.log")),
+            40,
+        )
+        .unwrap();
+        assert_eq!(check.initial_states_nonempty, Some(true));
+        assert_eq!(check.exit_code, Some(0));
+        assert!(!property(&check, "run_pair_placement"));
+        assert_eq!(!property(&check, "pr_placement"), step == 1);
+        assert_eq!(!property(&check, "pr_placement_contents_write"), step == 1);
+    }
+}

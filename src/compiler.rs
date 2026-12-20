@@ -653,6 +653,9 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.trace_pr_placement.is_some() && restrictions.trace_run_pair.is_none() {
+        return Err("trace-pr-placementにはtrace-run-pairが必要です".into());
+    }
     if let Some([from, to]) = restrictions.trace_run_pair {
         if from == to || from.max(to) >= input.workflows.len() {
             return Err("trace-run-pair: 入力内の異なる2つのrun番号が必要です".into());
@@ -716,6 +719,7 @@ fn compile_internal(
     base.lineage_destination = None;
     base.l2_site = None;
     base.trace_run_pair = None;
+    base.trace_pr_placement = None;
     let keys = |c: &Compiled| {
         c.manifest
             .member_receipts
@@ -1000,7 +1004,12 @@ fn compile_pass(
     let opaque_reads = c.attach_opaque_reads();
     let l2_target = c.attach_l2(lineage.as_ref(), received_reads.as_ref())?;
     let run_pair = c.attach_run_pair(&object_receipts, lineage.as_ref())?;
-    let mut primary = if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
+    let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
+        match filter {
+            PrPlacement::Any => "no_pr_placement",
+            PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
+        }
+    } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
         "no_run_pair_selected"
     } else if run_pair.is_some() {
         "no_run_pair_placement"

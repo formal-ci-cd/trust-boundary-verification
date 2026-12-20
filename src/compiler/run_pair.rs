@@ -1,5 +1,5 @@
 //! 指定した別run間の配置を観測する．受信先ファイルの更新優先順位をそのまま使う．
-//! 由来や権限に関する方針は含まない．初期在庫と領域だけの受信は区別する．
+//! 外部PR由来と権限は明示指定時のみ追加する．初期在庫と領域だけの受信は区別する．
 use super::{Compiler, ObjectReceipt, ReceiptKey, SharedObject, and, or};
 use crate::artifact_path;
 use serde::Serialize;
@@ -23,6 +23,9 @@ pub struct RunPlacement {
     pub member_receipt: String,
     pub file: String,
     pub placed: String,
+    /// 配置した遷移で当該メンバーが外部PR由来だったことを記録する履歴．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pr_placed: Option<String>,
 }
 
 impl Compiler {
@@ -90,6 +93,16 @@ impl Compiler {
         }
         let mut placements = Vec::new();
         let mut covered = BTreeSet::new();
+        let trace_pr = self.restrictions.trace_pr_placement.is_some();
+        if trace_pr {
+            self.ts.defines.insert(
+                "pr_placement_context".into(),
+                and([
+                    format!("event_r{from} = {}", super::atom("pull_request")),
+                    format!("fork_r{from}"),
+                ]),
+            );
+        }
         for (key, r) in &self.member_receipts {
             if !selected(key.job, &key.object) {
                 continue;
@@ -118,6 +131,7 @@ impl Compiler {
                 return Err(missing());
             }
             let placed = format!("run_pair_placed_{}", placements.len());
+            let pr_placed = trace_pr.then(|| format!("{placed}_pr"));
             // caseの先行分岐が同じ遷移で選ばれれば，後の候補は配置の証拠にならない．
             // 非該当分岐でも履歴は保持する．更新前のmember存在と型を要求する．
             self.ts.boolean(
@@ -125,15 +139,41 @@ impl Compiler {
                 false,
                 &self.input.jobs[key.job].steps[key.step].source,
             );
+            if let Some(symbol) = &pr_placed {
+                self.ts.boolean(
+                    symbol,
+                    false,
+                    &self.input.jobs[key.job].steps[key.step].source,
+                );
+            }
             for (i, (guard, value)) in updates.iter().enumerate() {
-                let next = if slots.binary_search(&i).is_ok() {
+                let evidence = slots.binary_search(&i).is_ok().then(|| {
                     let mut evidence = vec![value.clone(), member.presence.clone()];
                     evidence.extend(key.cache_kind_condition.clone());
-                    or([placed.clone(), and(evidence)])
-                } else {
-                    placed.clone()
+                    and(evidence)
+                });
+                // 二つの独立な履歴の積では，違う遷移の受信を結ぶ恐れがある．
+                // 同じcase優先順位で選ばれた更新の直前に由来を調べる．
+                let history = |symbol: &str, external: bool| match &evidence {
+                    None => symbol.to_owned(),
+                    Some(hit) => or([
+                        symbol.to_owned(),
+                        if external {
+                            and([
+                                hit.clone(),
+                                "pr_placement_context".into(),
+                                member.origin.clone(),
+                            ])
+                        } else {
+                            hit.clone()
+                        },
+                    ]),
                 };
-                self.ts.update(&placed, guard.clone(), next);
+                self.ts
+                    .update(&placed, guard.clone(), history(&placed, false));
+                if let Some(symbol) = &pr_placed {
+                    self.ts.update(symbol, guard.clone(), history(symbol, true));
+                }
             }
             for r in &objects {
                 if r.key.job == key.job
@@ -150,6 +190,7 @@ impl Compiler {
                 member_receipt: r.received.clone(),
                 file: file.clone(),
                 placed,
+                pr_placed,
             });
         }
         if placements.is_empty() {
@@ -190,6 +231,30 @@ impl Compiler {
         } else {
             None
         };
+        if trace_pr {
+            let targets = placements
+                .iter()
+                .filter(|p| selected.as_ref().is_none_or(|s| s == &p.placed));
+            for (symbol, scoped) in [
+                ("pr_placement", false),
+                ("pr_placement_contents_write", true),
+            ] {
+                // 権限式の入力は同一実行中に固定．別jobの権限を混ぜない．
+                let terms = targets.clone().map(|p| {
+                    let hit = p.pr_placed.clone().expect("PR観測を指定済み");
+                    if scoped {
+                        and([hit, self.privilege(p.receipt.job, "contents")])
+                    } else {
+                        hit
+                    }
+                });
+                let predicate = or(terms);
+                self.ts.defines.insert(symbol.into(), predicate);
+                self.ts
+                    .properties
+                    .insert(format!("no_{symbol}"), format!("AG !{symbol}"));
+            }
+        }
         Ok(Some(RunPair {
             selected,
             from,

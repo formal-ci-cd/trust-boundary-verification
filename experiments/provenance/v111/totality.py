@@ -10,7 +10,7 @@ sys.path.insert(0, str(V / "v107"))
 from phases import read, emit, require, digest, check_solver, named
 
 
-def reduce_model(text):
+def reduce_model(text, jobs=4):
     parts = text.splitlines()
     require(
         [v for v in parts if v.startswith("MODULE ")] == ["MODULE main"],
@@ -47,7 +47,8 @@ def reduce_model(text):
         parts.index(name) for name in ["IVAR", "VAR", "DEFINE", "ASSIGN"]
     ]
     require(iv < st < de < ass, "layout")
-    controls = ["  actor : 0..4;", "  cancel_job : 0..4;"]
+    require(jobs in (2, 4), "unsupported job count")
+    controls = [f"  actor : 0..{jobs};", f"  cancel_job : 0..{jobs};"]
     require(parts[iv + 1 : iv + 3] == controls and st > iv + 3, "idle values")
     states = set()
     for l in parts[st + 1 : de]:

@@ -178,12 +178,108 @@ def large():
     )
 
 
+def extensions():
+    small = load(152)
+    cohort = load(143)["all"]["observation"]
+    check(not small["failures"], "incomplete replays")
+    q = small["counts"]
+    check(
+        q["all"] == q["equal"] == cohort["n"]
+        and q["verified"]
+        == q["bad_trace_rejected"]
+        == q["positive"]
+        == cohort["placed"]["some"],
+        "small traces",
+    )
+    check(
+        q["write"] == cohort["write"]["some"]
+        and q["opaque"] == cohort["placed"]["only_opaque"]
+        and q["writer_opaque"] == cohort["write"]["only_opaque"],
+        "small trace groups",
+    )
+    base, full = load(142, "base"), load(142, "full")
+    extra = full["four"].pop("extended")
+    check(base == full, "only add the extended panel")
+    check(
+        extra["initial"]["complete"] == 2
+        and extra["end"]["complete"] == 6
+        and extra["end"]["states"]["timeout"] == 6,
+        "12 cases",
+    )
+    check(
+        extra["vs_current"] == {"paired": 6, "mismatch": []}
+        and extra["vs_short"] == {"paired": 2, "mismatch": []},
+        "extension overlap",
+    )
+    check(
+        not extra["phase_mismatches"]
+        and extra["phase"]["states"] == {"completed": 3, "timeout": 3},
+        "interactive",
+    )
+    nofsm = load(148)
+    matched = load(150)
+    check(
+        nofsm["limit"] == 10800
+        and matched["limit"] == 6000
+        and len(matched["trials"]) == 24,
+        "limits",
+    )
+    counts = Counter()
+    late = set()
+    for k, r in nofsm["details"].items():
+        old = extra["details"][k + "-phase"]
+        check(old["answer"] == r["answer"], "phase vs no-fsm")
+        if old["status"] == "timeout":
+            check(
+                r["status"] == "timeout"
+                and old["last"] == "BEGIN139_total"
+                and r["last"] == "BEGIN139_primary",
+                "timeout locations",
+            )
+            late.add(k)
+        else:
+            check(
+                r["status"] == "complete" and r["answer"] == r["reference"],
+                "paired phase",
+            )
+        for mode in ("ctl", "backward"):
+            for flag in [0, 1]:
+                x = matched["trials"][f"{k}-{mode}-{flag}"]
+                check(
+                    x["model"] == r["model"]
+                    and x["ref"] == r["reference"]
+                    and x["method"] == mode
+                    and int(x["coi"]) == flag,
+                    "controlled comparison",
+                )
+                if x["status"] == "complete":
+                    check(
+                        x["answer"] == x["ref"] and x["last"] == "END139_primary",
+                        "paired verdict",
+                    )
+                    counts[mode, flag] += 1
+                else:
+                    check(
+                        x["status"] == "timeout"
+                        and x["last"] == "BEGIN139_primary"
+                        and x["answer"] == "unknown",
+                        "unanswered",
+                    )
+    check(late == {"c002", "c091", "c092"}, "slow cases")
+    check(
+        counts
+        == {("ctl", 0): 3, ("ctl", 1): 6, ("backward", 0): 6, ("backward", 1): 6},
+        "matched arms",
+    )
+
+
 if __name__ == "__main__":
     study = load(131)
     archive(study)
     counts(study)
     paths()
     large()
+    extensions()
     print(
         "Primary rows, denominators, selector controls, long four-stage checks and replay summaries agree."
     )

@@ -1,0 +1,873 @@
+{
+  "four": {
+    "blocked_control": {
+      "blocked": 96
+    },
+    "coi": {
+      "by_early": 96,
+      "complete": 96,
+      "early_limit_s": 1200,
+      "max_rss_MiB": 146.58,
+      "max_s": 177.735,
+      "median_s": 3.585,
+      "min_s": 0.796,
+      "mismatch": [],
+      "n": 96,
+      "reached": [
+        96,
+        48,
+        24,
+        24
+      ],
+      "states": {
+        "completed": 96
+      },
+      "unknown": []
+    },
+    "coi_records": "37f8d1948570cc149b6d5e9f619d100084d547b371b69adc4233a2c79392545e",
+    "coi_vs_current": {
+      "mismatch": [],
+      "paired": 96
+    },
+    "ctl": {
+      "by_early": 24,
+      "complete": 24,
+      "early_limit_s": 1200,
+      "max_rss_MiB": 338.73,
+      "max_s": 1200.306,
+      "median_s": 1200.046,
+      "min_s": 180.129,
+      "mismatch": [],
+      "n": 96,
+      "reached": [
+        24,
+        8,
+        4,
+        4
+      ],
+      "states": {
+        "completed-with-unknown-coverage": 24,
+        "timeout": 72
+      },
+      "unknown": [
+        "c001",
+        "c002",
+        "c004",
+        "c005",
+        "c007",
+        "c008",
+        "c010",
+        "c011",
+        "c013",
+        "c014",
+        "c016",
+        "c017",
+        "c019",
+        "c020",
+        "c022",
+        "c023",
+        "c025",
+        "c026",
+        "c027",
+        "c028",
+        "c029",
+        "c031",
+        "c032",
+        "c034",
+        "c035",
+        "c037",
+        "c038",
+        "c040",
+        "c041",
+        "c043",
+        "c044",
+        "c046",
+        "c047",
+        "c049",
+        "c050",
+        "c052",
+        "c053",
+        "c055",
+        "c056",
+        "c058",
+        "c059",
+        "c060",
+        "c061",
+        "c062",
+        "c064",
+        "c065",
+        "c067",
+        "c068",
+        "c070",
+        "c071",
+        "c072",
+        "c073",
+        "c074",
+        "c076",
+        "c077",
+        "c078",
+        "c079",
+        "c080",
+        "c082",
+        "c083",
+        "c084",
+        "c085",
+        "c086",
+        "c087",
+        "c088",
+        "c089",
+        "c090",
+        "c091",
+        "c092",
+        "c093",
+        "c094",
+        "c095"
+      ]
+    },
+    "ctl_records": "d07508ab865da9a385d49c99fcf57857e1ca2f82a5a0a0df63948c522f934261",
+    "ctl_vs_current": {
+      "mismatch": [],
+      "paired": 24
+    },
+    "current": {
+      "by_early": 92,
+      "complete": 96,
+      "early_limit_s": 1200,
+      "max_rss_MiB": 202.73,
+      "max_s": 1364.789,
+      "median_s": 20.046,
+      "min_s": 4.061,
+      "mismatch": [],
+      "n": 96,
+      "reached": [
+        96,
+        48,
+        24,
+        24
+      ],
+      "states": {
+        "completed-safety-only": 96
+      },
+      "unknown": []
+    },
+    "extended": {
+      "details": {
+        "c000-ctl": {
+          "MiB": 100.5,
+          "answer": [
+            "reach",
+            "unreachable",
+            "unreachable",
+            "unreachable"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 170.934,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c000-phase": {
+          "MiB": 67.5,
+          "answer": "unreachable",
+          "arm": "phase",
+          "last": "END139_primary",
+          "seconds": 155.049,
+          "status": "completed"
+        },
+        "c001-ctl": {
+          "MiB": 298.74,
+          "answer": [
+            "reach",
+            "unreachable",
+            "unreachable",
+            "unreachable"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 5831.859,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c001-phase": {
+          "MiB": 221.68,
+          "answer": "unreachable",
+          "arm": "phase",
+          "last": "END139_primary",
+          "seconds": 5694.616,
+          "status": "completed"
+        },
+        "c002-ctl": {
+          "MiB": 791.28,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.12,
+          "status": "timeout"
+        },
+        "c002-phase": {
+          "MiB": 792.71,
+          "answer": "unknown",
+          "arm": "phase",
+          "last": "BEGIN139_total",
+          "seconds": 16800.088,
+          "status": "timeout"
+        },
+        "c003-ctl": {
+          "MiB": 101.0,
+          "answer": [
+            "reach",
+            "unreachable",
+            "unreachable",
+            "unreachable"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 169.045,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c004-ctl": {
+          "MiB": 301.23,
+          "answer": [
+            "reach",
+            "unreachable",
+            "unreachable",
+            "unreachable"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 5614.115,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c005-ctl": {
+          "MiB": 790.64,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.126,
+          "status": "timeout"
+        },
+        "c090-ctl": {
+          "MiB": 177.83,
+          "answer": [
+            "reach",
+            "reach",
+            "reach",
+            "reach"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 2858.545,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c090-phase": {
+          "MiB": 125.36,
+          "answer": "reach",
+          "arm": "phase",
+          "last": "END139_primary",
+          "seconds": 2586.975,
+          "status": "completed"
+        },
+        "c091-ctl": {
+          "MiB": 410.74,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.079,
+          "status": "timeout"
+        },
+        "c091-phase": {
+          "MiB": 408.64,
+          "answer": "unknown",
+          "arm": "phase",
+          "last": "BEGIN139_total",
+          "seconds": 16800.054,
+          "status": "timeout"
+        },
+        "c092-ctl": {
+          "MiB": 567.96,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.106,
+          "status": "timeout"
+        },
+        "c092-phase": {
+          "MiB": 567.8,
+          "answer": "unknown",
+          "arm": "phase",
+          "last": "BEGIN139_total",
+          "seconds": 16800.078,
+          "status": "timeout"
+        },
+        "c093-ctl": {
+          "MiB": 154.03,
+          "answer": [
+            "reach",
+            "reach",
+            "reach",
+            "reach"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 2023.634,
+          "status": "completed-with-unknown-coverage"
+        },
+        "c094-ctl": {
+          "MiB": 410.05,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.073,
+          "status": "timeout"
+        },
+        "c095-ctl": {
+          "MiB": 754.36,
+          "answer": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "arm": "ctl",
+          "last": null,
+          "seconds": 16800.118,
+          "status": "timeout"
+        }
+      },
+      "end": {
+        "by_early": 2,
+        "complete": 6,
+        "early_limit_s": 1200,
+        "max_rss_MiB": 791.28,
+        "max_s": 16800.126,
+        "median_s": 11315.966,
+        "min_s": 169.045,
+        "mismatch": [],
+        "n": 12,
+        "reached": [
+          6,
+          2,
+          2,
+          2
+        ],
+        "states": {
+          "completed-with-unknown-coverage": 6,
+          "timeout": 6
+        },
+        "unknown": [
+          "c002",
+          "c005",
+          "c091",
+          "c092",
+          "c094",
+          "c095"
+        ]
+      },
+      "initial": {
+        "by_early": 2,
+        "complete": 2,
+        "early_limit_s": 1200,
+        "max_rss_MiB": 266.97,
+        "max_s": 1200.306,
+        "median_s": 1200.054,
+        "min_s": 180.129,
+        "mismatch": [],
+        "n": 12,
+        "reached": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "states": {
+          "completed-with-unknown-coverage": 2,
+          "timeout": 10
+        },
+        "unknown": [
+          "c001",
+          "c002",
+          "c004",
+          "c005",
+          "c090",
+          "c091",
+          "c092",
+          "c093",
+          "c094",
+          "c095"
+        ]
+      },
+      "interactive_reader_changes": {
+        "c000-phase": {
+          "after": "unreachable",
+          "before": "unknown"
+        },
+        "c001-phase": {
+          "after": "unreachable",
+          "before": "unknown"
+        },
+        "c090-phase": {
+          "after": "reach",
+          "before": "unknown"
+        }
+      },
+      "last": {
+        "BEGIN139_total": 3,
+        "END139_primary": 3
+      },
+      "phase": {
+        "max_rss_MiB": 792.71,
+        "max_s": 16800.088,
+        "median_s": 11247.335,
+        "min_s": 155.049,
+        "n": 6,
+        "states": {
+          "completed": 3,
+          "timeout": 3
+        }
+      },
+      "phase_mismatches": [],
+      "records": "02e04d5b18fdd784bc20b6dc6476500475e3fe3742a4f0554e01e38a75b0c818",
+      "vs_current": {
+        "mismatch": [],
+        "paired": 6
+      },
+      "vs_short": {
+        "mismatch": [],
+        "paired": 2
+      }
+    },
+    "lengths": {
+      "(10, 87)": {
+        "coi": {
+          "by_early": 32,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 80.5,
+          "max_s": 9.435,
+          "median_s": 3.585,
+          "min_s": 1.826,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed": 32
+          },
+          "unknown": []
+        },
+        "ctl": {
+          "by_early": 0,
+          "complete": 0,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 147.85,
+          "max_s": 1200.065,
+          "median_s": 1200.046,
+          "min_s": 1200.027,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "states": {
+            "timeout": 32
+          },
+          "unknown": [
+            "c001",
+            "c004",
+            "c007",
+            "c010",
+            "c013",
+            "c016",
+            "c019",
+            "c022",
+            "c025",
+            "c028",
+            "c031",
+            "c034",
+            "c037",
+            "c040",
+            "c043",
+            "c046",
+            "c049",
+            "c052",
+            "c055",
+            "c058",
+            "c061",
+            "c064",
+            "c067",
+            "c070",
+            "c073",
+            "c076",
+            "c079",
+            "c082",
+            "c085",
+            "c088",
+            "c091",
+            "c094"
+          ]
+        },
+        "staged": {
+          "by_early": 32,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 188.86,
+          "max_s": 105.349,
+          "median_s": 19.304,
+          "min_s": 14.296,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed-safety-only": 32
+          },
+          "unknown": []
+        }
+      },
+      "(171, 14)": {
+        "coi": {
+          "by_early": 32,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 146.58,
+          "max_s": 177.735,
+          "median_s": 9.185,
+          "min_s": 4.005,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed": 32
+          },
+          "unknown": []
+        },
+        "ctl": {
+          "by_early": 0,
+          "complete": 0,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 338.73,
+          "max_s": 1200.124,
+          "median_s": 1200.078,
+          "min_s": 1200.041,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "states": {
+            "timeout": 32
+          },
+          "unknown": [
+            "c002",
+            "c005",
+            "c008",
+            "c011",
+            "c014",
+            "c017",
+            "c020",
+            "c023",
+            "c026",
+            "c029",
+            "c032",
+            "c035",
+            "c038",
+            "c041",
+            "c044",
+            "c047",
+            "c050",
+            "c053",
+            "c056",
+            "c059",
+            "c062",
+            "c065",
+            "c068",
+            "c071",
+            "c074",
+            "c077",
+            "c080",
+            "c083",
+            "c086",
+            "c089",
+            "c092",
+            "c095"
+          ]
+        },
+        "staged": {
+          "by_early": 28,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 202.73,
+          "max_s": 1364.789,
+          "median_s": 52.973,
+          "min_s": 42.495,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed-safety-only": 32
+          },
+          "unknown": []
+        }
+      },
+      "(39, 10)": {
+        "coi": {
+          "by_early": 32,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 64.7,
+          "max_s": 2.732,
+          "median_s": 1.407,
+          "min_s": 0.796,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed": 32
+          },
+          "unknown": []
+        },
+        "ctl": {
+          "by_early": 24,
+          "complete": 24,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 151.08,
+          "max_s": 1200.306,
+          "median_s": 398.629,
+          "min_s": 180.129,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            24,
+            8,
+            4,
+            4
+          ],
+          "states": {
+            "completed-with-unknown-coverage": 24,
+            "timeout": 8
+          },
+          "unknown": [
+            "c027",
+            "c060",
+            "c072",
+            "c078",
+            "c084",
+            "c087",
+            "c090",
+            "c093"
+          ]
+        },
+        "staged": {
+          "by_early": 32,
+          "complete": 32,
+          "early_limit_s": 1200,
+          "max_rss_MiB": 188.86,
+          "max_s": 23.765,
+          "median_s": 5.552,
+          "min_s": 4.061,
+          "mismatch": [],
+          "n": 32,
+          "reached": [
+            32,
+            16,
+            8,
+            8
+          ],
+          "states": {
+            "completed-safety-only": 32
+          },
+          "unknown": []
+        }
+      }
+    },
+    "model_changes": [],
+    "prior": {
+      "by_early": 92,
+      "complete": 96,
+      "early_limit_s": 1200,
+      "max_rss_MiB": 202.73,
+      "max_s": 1364.789,
+      "median_s": 20.046,
+      "min_s": 4.061,
+      "mismatch": [],
+      "n": 96,
+      "reached": [
+        96,
+        48,
+        24,
+        24
+      ],
+      "states": {
+        "completed-safety-only": 96
+      },
+      "unknown": []
+    },
+    "records": "58e2321a5f1f1fea8d31e5c5a2fe6eccfe1584cf7c99442fe6b319497e1dd9c3",
+    "totality": {
+      "total": 96
+    }
+  },
+  "two": {
+    "blocked_control": {
+      "blocked": 36
+    },
+    "changed_before_after": {
+      "mismatch": [],
+      "paired": 6
+    },
+    "coi": {
+      "by_early": 36,
+      "complete": 36,
+      "early_limit_s": 1200,
+      "max_rss_MiB": 181.88,
+      "max_s": 556.325,
+      "median_s": 33.462,
+      "min_s": 3.124,
+      "mismatch": [],
+      "n": 36,
+      "reached": [
+        24,
+        24,
+        12,
+        6
+      ],
+      "states": {
+        "answered": 36
+      },
+      "unknown": []
+    },
+    "coi_records": "699b4635290e3ec82f120958af2a8f30087dc2d4dc1b03818ca80ed9ff72a34a",
+    "coi_vs_current": {
+      "mismatch": [],
+      "paired": 36
+    },
+    "current": {
+      "by_early": 31,
+      "complete": 36,
+      "early_limit_s": 3000,
+      "max_rss_MiB": 273.67,
+      "max_s": 6685.115,
+      "median_s": 419.179,
+      "min_s": 40.183,
+      "mismatch": [],
+      "n": 36,
+      "reached": [
+        24,
+        24,
+        12,
+        6
+      ],
+      "states": {
+        "completed-safety-only": 36
+      },
+      "unknown": []
+    },
+    "delta": {
+      "by_early": 5,
+      "complete": 6,
+      "early_limit_s": 3000,
+      "max_rss_MiB": 262.01,
+      "max_s": 3365.463,
+      "median_s": 495.883,
+      "min_s": 54.557,
+      "mismatch": [],
+      "n": 6,
+      "reached": [
+        6,
+        6,
+        0,
+        0
+      ],
+      "states": {
+        "completed-safety-only": 6
+      },
+      "unknown": []
+    },
+    "delta_records": "f618810f721814dec4ac3fba56de1dfa144a7f5242a7f4e4f12dc3ebe7778820",
+    "model_changes": [
+      "180-reader-cache",
+      "180-source-cache",
+      "216-reader-cache",
+      "216-source-cache",
+      "252-reader-cache",
+      "252-source-cache"
+    ],
+    "prior": {
+      "by_early": 32,
+      "complete": 36,
+      "early_limit_s": 3000,
+      "max_rss_MiB": 273.67,
+      "max_s": 6685.115,
+      "median_s": 419.179,
+      "min_s": 40.183,
+      "mismatch": [],
+      "n": 36,
+      "reached": [
+        24,
+        24,
+        12,
+        6
+      ],
+      "states": {
+        "completed-safety-only": 36
+      },
+      "unknown": []
+    },
+    "records": "fc3f4bb266548c23a35246120442ea9991919b82ab24620bdc40e09ef75eb4ac",
+    "totality": {
+      "total": 36
+    }
+  }
+}

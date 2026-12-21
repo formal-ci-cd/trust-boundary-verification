@@ -84,7 +84,7 @@ def frames(path):
         frame.clear()
 
 
-def check_xml(m, doc, partial, full, goal):
+def check_xml(m, doc, partial, full, goal, subject=None):
     fields = declarations(m)
     states = []
     projected = 0
@@ -113,12 +113,17 @@ def check_xml(m, doc, partial, full, goal):
             )
             inputs += 1
     require(inputs == len(states) - 1 and inputs > 0, "length")
-    witness = evidence(doc, dict(opts=[], opaque=False, section="long"), states, goal)
+    witness = evidence(
+        doc,
+        subject if subject is not None else dict(opts=[], opaque=False, section="long"),
+        states,
+        goal,
+    )
     require(witness["permission"] == (goal == WRITE), "authority")
     return dict(witness=witness, steps=inputs, projected=projected, all_values=total)
 
 
-def execute(root, d, k, goal, audit):
+def execute(root, d, k, goal, audit, subject=None):
     m = root / k / "pair.smv"
     mapping = m.with_suffix(".smv.map.json")
     doc = read(mapping)
@@ -170,7 +175,7 @@ def execute(root, d, k, goal, audit):
     ):
         return dict(**info, status="not_completed")
     info["full"] = digest(full)
-    info.update(check_xml(m, doc, part, full, goal))
+    info.update(check_xml(m, doc, part, full, goal, subject))
     steps = info["steps"]
 
     def check_steps(text):

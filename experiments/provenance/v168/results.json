@@ -1,0 +1,383 @@
+{
+  "pairs": {
+    "g021-g029": {
+      "broad": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "default": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "zizmor": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      }
+    },
+    "g041-g049": {
+      "broad": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "default": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "zizmor": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      }
+    },
+    "h025-h029": {
+      "broad": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "default": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "zizmor": {
+        "equal_rules_and_files": true,
+        "equal_spans": false
+      }
+    },
+    "h033-h037": {
+      "broad": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "default": {
+        "equal_rules_and_files": true,
+        "equal_spans": true
+      },
+      "zizmor": {
+        "equal_rules_and_files": true,
+        "equal_spans": false
+      }
+    }
+  },
+  "rows": {
+    "g021": {
+      "expected": false,
+      "p2": false,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "g029": {
+      "expected": true,
+      "p2": true,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "g041": {
+      "expected": false,
+      "p2": false,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "g049": {
+      "expected": true,
+      "p2": true,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "h025": {
+      "expected": true,
+      "p2": true,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                24,
+                24
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "h029": {
+      "expected": false,
+      "p2": false,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                23,
+                23
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "h033": {
+      "expected": true,
+      "p2": true,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                25,
+                25
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "h037": {
+      "expected": false,
+      "p2": false,
+      "signals": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                24,
+                24
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

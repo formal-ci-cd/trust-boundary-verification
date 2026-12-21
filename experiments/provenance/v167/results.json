@@ -1,0 +1,117 @@
+{
+  "all_files": 94,
+  "cohorts": {
+    "all": {
+      "distinct_root_files": 36,
+      "extra_receiver_occurrences": 7,
+      "extra_sender_occurrences": 3,
+      "files_in_both_roles": 0,
+      "pairs": 23,
+      "per_project": [
+        7,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "projects": 12,
+      "receiver_files": 16,
+      "revision_pairs": 12,
+      "sender_files": 20
+    },
+    "artifact": {
+      "distinct_root_files": 4,
+      "extra_receiver_occurrences": 0,
+      "extra_sender_occurrences": 0,
+      "files_in_both_roles": 0,
+      "pairs": 2,
+      "per_project": [
+        2
+      ],
+      "projects": 1,
+      "receiver_files": 2,
+      "revision_pairs": 1,
+      "sender_files": 2
+    },
+    "cache": {
+      "distinct_root_files": 2,
+      "extra_receiver_occurrences": 0,
+      "extra_sender_occurrences": 0,
+      "files_in_both_roles": 0,
+      "pairs": 1,
+      "per_project": [
+        1
+      ],
+      "projects": 1,
+      "receiver_files": 1,
+      "revision_pairs": 1,
+      "sender_files": 1
+    },
+    "direct": {
+      "distinct_root_files": 6,
+      "extra_receiver_occurrences": 0,
+      "extra_sender_occurrences": 0,
+      "files_in_both_roles": 0,
+      "pairs": 3,
+      "per_project": [
+        2,
+        1
+      ],
+      "projects": 2,
+      "receiver_files": 3,
+      "revision_pairs": 2,
+      "sender_files": 3
+    },
+    "siblings": {
+      "distinct_root_files": 9,
+      "extra_receiver_occurrences": 0,
+      "extra_sender_occurrences": 1,
+      "files_in_both_roles": 0,
+      "pairs": 5,
+      "per_project": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "projects": 4,
+      "receiver_files": 5,
+      "revision_pairs": 4,
+      "sender_files": 4
+    },
+    "snapshot": {
+      "distinct_root_files": 27,
+      "extra_receiver_occurrences": 7,
+      "extra_sender_occurrences": 2,
+      "files_in_both_roles": 0,
+      "pairs": 18,
+      "per_project": [
+        7,
+        4,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "projects": 8,
+      "receiver_files": 11,
+      "revision_pairs": 8,
+      "sender_files": 16
+    }
+  },
+  "precision": null,
+  "recall": null,
+  "support_only": 58,
+  "templates": {
+    "pending": 23
+  }
+}

@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第168回　受信条件だけを変えた4対と既存ツールの警告](../../experiments/provenance/v168/README.md)** ／ **[第167回　実OSS資料23組の重複と独立性](../../experiments/provenance/v167/README.md)**
+
 **[第164回　今回の研究の完成条件](../../experiments/provenance/v164/plan.md)** ／ **[第165回　合成1,000条件の再検査](../../experiments/provenance/v165/README.md)** ／ **[第166回　保存後の受信条件](../../experiments/provenance/v166/README.md)**
 
 第165回では保存可能な508条件のうち98件で復元が不達だった．第166回は全条件で対象が保存できる例を別途用意し，依存先の失敗と上流runの失敗を切り分けた．

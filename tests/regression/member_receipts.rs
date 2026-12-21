@@ -1257,3 +1257,132 @@ fn saved_sibling_after_chain_removal_is_not_a_receipt_of_the_removed_member() {
         }
     }
 }
+
+#[test]
+fn generated_length_constraints_share_the_same_value_until_a_new_write() {
+    for length in [0, 1, 7, 97] {
+        for across in [false, true] {
+            for extra in [0, 1] {
+                let f = Fixture::new();
+                let producer = LITERAL_UPLOAD.replace(
+                    "echo hi > x.txt",
+                    "echo hi > x.txt\n      - run: python build.py",
+                );
+                let between = if across {
+                    "      - run: |\n          set -eu\n          copy=$(cat got/x.txt)"
+                } else {
+                    "          copy=$value"
+                };
+                let reader = format!(
+                    "      - run: |\n          set -eu\n          value=$(cat got/x.txt)\n          test \"${{#value}}\" -eq {length}\n{between}\n          test \"${{#copy}}\" -eq {}\n",
+                    length + extra
+                );
+                let pair = literal_pair(&f, &producer, &reader);
+                let c = compiler::compile(parser::parse_workflows(&pair).unwrap(), auto_success())
+                    .unwrap();
+                assert!(
+                    c.manifest
+                        .ir
+                        .diagnostics
+                        .iter()
+                        .any(|d| d.code == "content-abstraction")
+                );
+                assert_eq!(
+                    observe(&c, &f, &["(pc_j1 = done)"]),
+                    [extra == 0],
+                    "{length} {across} {extra}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn generated_saturation_requires_a_prior_visible_save() {
+    let base = fs::read_to_string(saturation::fixture_yaml("placement-edge.yml")).unwrap();
+    let f = Fixture::new();
+    for key in ["x", "artifact-cache", "word_1", "Test-123"] {
+        for root in ["~/cache", "build", "cache/item"] {
+            let y = base.replace("build-x", key).replace("~/.npm", root);
+            let source = parser::parse_workflows(&[f.put("s.yml", &y)]).unwrap();
+            let opts = Restrictions {
+                saturation: true,
+                ..Default::default()
+            };
+            assert!(
+                compiler::compile(source.clone(), opts)
+                    .err()
+                    .is_some_and(|e| e.contains("restore 点")),
+                "{key} {root}"
+            );
+            let c = compiler::compile(source, Restrictions::default()).unwrap();
+            assert!(c.manifest.objects.iter().all(|o| !o.saturation_rep));
+        }
+    }
+}
+
+#[test]
+fn generated_character_test_excludes_zero_length_in_both_orders() {
+    for length in [0, 1, 2, 9, 97] {
+        for reverse in [false, true] {
+            let f = Fixture::new();
+            let character = r#"          case "$value" in
+            *[!0-9a-f]*|'')
+              exit 1
+              ;;
+          esac"#;
+            let length_test = format!(r#"          test "${{#value}}" -eq {length}"#);
+            let mut checks = [character, &length_test];
+            if reverse {
+                checks.reverse();
+            }
+            let reader = format!(
+                "      - run: |\n          set -eu\n          value=$(cat got/x.txt)\n{}\n",
+                checks.join("\n")
+            );
+            let producer = LITERAL_UPLOAD.replace(
+                "echo hi > x.txt",
+                "echo hi > x.txt\n      - run: python build.py",
+            );
+            let paths = literal_pair(&f, &producer, &reader);
+            let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), auto_success())
+                .unwrap();
+            assert!(matches!(
+                c.manifest.ir.jobs[1].steps[1].operations.as_slice(),
+                [workflow_smv::ir::Operation::Program { .. }]
+            ));
+            assert_eq!(
+                observe(&c, &f, &["(pc_j1 = done)"]),
+                [length > 0],
+                "{reverse} {length}"
+            );
+        }
+    }
+}
+
+#[test]
+fn generated_unknown_producer_receipt_requires_execution_and_correct_job_permission() {
+    for mask in 0..16 {
+        let (produce, take, write, external) =
+            (mask & 1 != 0, mask & 2 != 0, mask & 4 != 0, mask & 8 != 0);
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", write);
+        let src = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("result.txt", "folder/")
+            .replace(
+                "- run: python build.py",
+                &format!("- if: {produce}\n        run: make example"),
+            );
+        fs::write(&p[0], src).unwrap();
+        let receiver = fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("- uses:", &format!("- if: {take}\n        uses:"));
+        fs::write(&p[1], receiver).unwrap();
+        let mut r = object_pair();
+        r.runs[0].fork = Some(external);
+        let saved = external && produce;
+        let placed = saved && take;
+        check_object_stages(&f, &p, r, [external, saved, placed, placed && write]);
+    }
+}

@@ -247,46 +247,34 @@ pub fn artifact_root(patterns: &[String]) -> Option<String> {
     }
 }
 
-/// root 配下の絶対 path を作る。root が "/" のときは二重 slash を作らない。
+/// 結合・包含・相対化で同じ境界を使う．ルート "/" は空の接頭辞として扱う．
 pub fn join(root: &str, relative: &str) -> String {
+    let prefix = root.trim_end_matches('/');
     if relative.is_empty() {
-        return root.into();
+        return if prefix.is_empty() {
+            "/".into()
+        } else {
+            prefix.into()
+        };
     }
-    if root == "/" {
-        return format!("/{relative}");
-    }
-    format!("{root}/{relative}")
+    format!("{prefix}/{relative}")
 }
 
-/// 絶対 path が root そのものか root 配下かを判定する。
-/// root が "/" のときは prefix も "/" なので，filesystem root を根にした包含を正しく扱える
-/// （`/workspace/a.txt` と `/tmp/runner/b.txt` の共通祖先は "/" になる）。
+fn below<'a>(path: &'a str, root: &str) -> Option<&'a str> {
+    let prefix = root.trim_end_matches('/');
+    if !path.is_empty() && (path == prefix || path == root) {
+        return Some("");
+    }
+    path.strip_prefix(prefix)?.strip_prefix('/')
+}
+
 pub fn is_within(path: &str, root: &str) -> bool {
-    let root = root.trim_end_matches('/');
-    let root = if root.is_empty() { "/" } else { root };
-    if path == root {
-        return true;
-    }
-    let prefix = if root == "/" {
-        "/".to_string()
-    } else {
-        format!("{root}/")
-    };
-    path.starts_with(&prefix)
+    below(path, root).is_some()
 }
 
-/// 絶対 path を root からの相対 member 名へ直す。
-/// `path` を `root` からの相対名へ直す。member 名・復元先の対応はすべてこの規則で作る
-/// （`root` が `/` のときは先頭 slash だけを落とす。`path[root.len() + 1..]` を直呼びすると
-/// root=`/` で先頭1文字を過剰に削り、保存 member 名と復元先の対応がずれる）。
+/// 呼出し側は is_within を確認する．配下でない絶対パスを相対名に読み替えない．
 pub fn relative_to(path: &str, root: &str) -> String {
-    if path == root {
-        return String::new();
-    }
-    if root == "/" {
-        return path.trim_start_matches('/').to_string();
-    }
-    path[root.len() + 1..].to_string()
+    below(path, root).unwrap_or(path).to_owned()
 }
 
 /// ordered pattern 列で 1 つの file が選択されるかを評価する。
@@ -396,7 +384,24 @@ fn selects_segment(pattern: &str, path: &str, explicit: bool) -> Option<bool> {
     if pattern.contains(UNSUPPORTED) || pattern.len() > 256 || path.len() > 256 {
         return None;
     }
-    let pattern_parts: Vec<&str> = pattern.trim_end_matches('/').split('/').collect();
+    // ** が途中にないときは，成分の対応は一意で探索表を作る必要がない．
+    // 暗黙の /** は少なくとも1成分の子孫を要求する．
+    let pattern = pattern.trim_end_matches('/');
+    let prefix = if explicit {
+        pattern
+    } else {
+        pattern.strip_suffix("/**")?
+    };
+    if !prefix.contains("**") {
+        let mut parts = path.split('/');
+        for component in prefix.split('/') {
+            if !parts.next().is_some_and(|v| segment_matches(component, v)) {
+                return Some(false);
+            }
+        }
+        return Some(parts.next().is_none() == explicit);
+    }
+    let pattern_parts: Vec<&str> = pattern.split('/').collect();
     let path_parts: Vec<&str> = path.split('/').collect();
     Some(visit(
         &pattern_parts,
@@ -441,59 +446,85 @@ fn visit(
 
 /// path の 1 成分を照合する。* は 1 成分内なら何度でも，? は 1 文字，[..] は字符クラス。
 fn segment_matches(pattern: &str, value: &str) -> bool {
+    if !has_glob(pattern) {
+        return pattern == value;
+    }
+    // * だけの場合，両端を固定して各中間部分の最左の出現を取る．
+    // より遅い位置を選んでも次の部分に使える文字数は増えない．
+    if !pattern.contains(['?', '[']) {
+        let mut parts = pattern.split('*');
+        let prefix = parts.next().unwrap();
+        let suffix = parts.next_back().expect("at least one wildcard");
+        let Some(mut rest) = value
+            .strip_prefix(prefix)
+            .and_then(|v| v.strip_suffix(suffix))
+        else {
+            return false;
+        };
+        for part in parts.filter(|p| !p.is_empty()) {
+            let Some((_, tail)) = rest.split_once(part) else {
+                return false;
+            };
+            rest = tail;
+        }
+        return true;
+    }
     let pattern: Vec<char> = pattern.chars().collect();
-    let value: Vec<char> = value.chars().collect();
-    visit_segment(&pattern, &value, 0, 0)
+    let mut reachable = vec![false; value.chars().count() + 1];
+    reachable[0] = true;
+    let mut i = 0;
+    // reachable[j] は処理済みのパターンが先頭 j 文字全体に一致すること．
+    while i < pattern.len() {
+        let token = pattern[i];
+        i += 1;
+        if token == '*' {
+            for j in 1..reachable.len() {
+                reachable[j] |= reachable[j - 1];
+            }
+            continue;
+        }
+        let negated = token == '[' && pattern.get(i) == Some(&'!');
+        let mut class = &pattern[0..0];
+        if token == '[' {
+            i += usize::from(negated);
+            let Some(width) = pattern[i..].iter().position(|&c| c == ']') else {
+                return false;
+            };
+            if width == 0 {
+                return false;
+            }
+            class = &pattern[i..i + width];
+            i += width + 1;
+        }
+        // 右から更新すると直前の行の j-1 を上書きしない．
+        for (j, c) in (1..reachable.len()).rev().zip(value.chars().rev()) {
+            reachable[j] = reachable[j - 1]
+                && match token {
+                    '?' => true,
+                    '[' => in_class(class, c) != negated,
+                    x => x == c,
+                };
+        }
+        reachable[0] = false;
+    }
+    reachable[reachable.len() - 1]
 }
 
-fn visit_segment(pattern: &[char], value: &[char], pi: usize, vi: usize) -> bool {
-    if pi == pattern.len() {
-        return vi == value.len();
-    }
-    match pattern[pi] {
-        '*' => {
-            visit_segment(pattern, value, pi + 1, vi)
-                || (vi < value.len() && visit_segment(pattern, value, pi, vi + 1))
-        }
-        '?' => vi < value.len() && visit_segment(pattern, value, pi + 1, vi + 1),
-        '[' => {
-            // [abc] [a-z] [!abc] を扱う。閉じていない・空の字符クラスは一致しない。
-            let negate = pattern.get(pi + 1) == Some(&'!');
-            let start = pi + if negate { 2 } else { 1 };
-            let Some(offset) = pattern[start..].iter().position(|c| *c == ']') else {
-                return false;
-            };
-            let end = start + offset;
-            if end == start {
-                return false;
+fn in_class(mut class: &[char], c: char) -> bool {
+    while let Some(&first) = class.first() {
+        if class.len() >= 3 && class[1] == '-' {
+            if (first..=class[2]).contains(&c) {
+                return true;
             }
-            // 字符クラスが照合するのは value の現成分 1 文字だけ。範囲指定は両端を含む。
-            let Some(current) = value.get(vi) else {
-                return false;
-            };
-            let mut inside = false;
-            let mut index = start;
-            while index < end {
-                if index + 2 < end && pattern[index + 1] == '-' {
-                    if pattern[index] <= *current && *current <= pattern[index + 2] {
-                        inside = true;
-                    }
-                    index += 3;
-                } else {
-                    if pattern[index] == *current {
-                        inside = true;
-                    }
-                    index += 1;
-                }
+            class = &class[3..];
+        } else {
+            if first == c {
+                return true;
             }
-            (inside != negate) && visit_segment(pattern, value, end + 1, vi + 1)
-        }
-        character => {
-            vi < value.len()
-                && value[vi] == character
-                && visit_segment(pattern, value, pi + 1, vi + 1)
+            class = &class[1..];
         }
     }
+    false
 }
 
 #[cfg(test)]

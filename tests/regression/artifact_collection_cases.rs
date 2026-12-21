@@ -3529,3 +3529,71 @@ fn v4_collection_keeps_the_artifact_directory_even_for_one_match() {
         }
     }
 }
+
+#[test]
+fn generated_id_selector_normalization_and_use_flags() {
+    let f = Fixture::new();
+    for space in ["", " ", "\u{feff}", "\u{00a0}", "\u{3000}"] {
+        for index in 0..3 {
+            for count in 1..=3 {
+                let id = format!("put{index}");
+                let refs = (0..count)
+                    .map(|i| {
+                        let token = if i % 2 == 0 {
+                            id.to_ascii_uppercase()
+                        } else {
+                            id.clone()
+                        };
+                        format!("{space}{}{space}", id_of(&token))
+                    })
+                    .collect::<Vec<_>>()
+                    .join(",");
+                let c = compile(&f, &workflow(&ids(&refs), READ_ALL));
+                let dl = downloads(&c);
+                assert_eq!(dl.len(), 1, "{refs}");
+                let spec = &dl[0]["collection"];
+                assert_eq!(spec["kind"], "Ids");
+                assert_eq!(spec["single_token"], count == 1);
+                assert_eq!(spec["steps"], serde_json::json!([id]), "{refs}");
+                assert!(!c.manifest.use_sites.is_empty());
+                for site in &c.manifest.use_sites {
+                    for sym in [&site.symbol, &site.privileged_symbol] {
+                        let v = &c.manifest.variables[sym];
+                        assert_eq!(v.initial.as_deref(), Some("FALSE"));
+                        assert!(c.smv.contains(&format!("next({sym}) :=")));
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn generated_boundary_whitespace_is_shared_by_ids_names_paths_and_policy() {
+    let f = Fixture::new();
+    let letters = [
+        0x09, 0x20, 0xa0, 0x1680, 0x2003, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff, 0x85,
+    ];
+    for scalar in letters {
+        let space = format!("\\u{scalar:04x}");
+        let trim = scalar != 0x85;
+        let padded = |v: &str| format!("\"{space}{v}{space}\"");
+        let with = format!(
+            "          artifact-ids: {}\n          path: out\n          digest-mismatch: {}\n",
+            padded(&id_of("put0")),
+            padded("warn")
+        );
+        let yaml = workflow(&with, READ_A_B)
+            .replace("name: \"part-a\"", &format!("name: {}", padded("part-a")))
+            .replace("path: src/a.js", &format!("path: {}", padded("src/a.js")));
+        let c = compile(&f, &yaml);
+        assert_eq!(downloads(&c).len(), usize::from(trim), "{space}");
+        if trim {
+            let o = &c.manifest.objects[0];
+            assert_eq!(o.name, "part-a");
+            assert_eq!(o.patterns, ["/workspace/src/a.js"]);
+        } else {
+            assert!(codes(&c).iter().any(|x| x == "artifact-digest-policy"));
+        }
+    }
+}

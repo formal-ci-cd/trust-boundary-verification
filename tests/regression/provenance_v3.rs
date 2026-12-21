@@ -364,3 +364,48 @@ fn conflicting_cache_priority_encodings_are_not_combined() {
     let error = compiler::compile(m, r).err().unwrap();
     assert!(error.contains("最大時刻"));
 }
+
+#[test]
+fn generated_matrix_tuple_identity_survives_axis_order_and_literal_types() {
+    for n in 1..=5 {
+        for width in 1..=4 {
+            let names = (0..width).map(|i| format!("os{i}")).collect::<Vec<_>>();
+            let mut pairs = (0..n)
+                .map(|i| {
+                    if i % 2 == 0 {
+                        serde_json::json!([format!("x{i}"), false])
+                    } else {
+                        serde_json::json!([format!("x{i}"), "false"])
+                    }
+                })
+                .collect::<Vec<_>>();
+            for _ in 0..2 {
+                let data = serde_json::json!({"pair":pairs,"os":names});
+                let rows = expansion::matrix(&data).unwrap();
+                assert_eq!(rows.len(), n * width);
+                for pair in &pairs {
+                    let id = pair[0].as_str().unwrap();
+                    let filtered = rows
+                        .iter()
+                        .filter(|r| r["pair[0]"] == id)
+                        .collect::<Vec<_>>();
+                    assert_eq!(filtered.len(), width);
+                    assert!(
+                        filtered
+                            .iter()
+                            .all(|r| r["pair[1]"].falsy == pair[1].is_boolean())
+                    );
+                }
+                pairs.reverse();
+            }
+        }
+    }
+    for name in ["X", "a_2", "_tmp"] {
+        for rhs in ["'a b'", "test", "$PWD"] {
+            assert!(
+                shell::parse_with(&format!("{name}={rhs} worker"), shell::FailFast::Enabled)
+                    .is_err()
+            );
+        }
+    }
+}

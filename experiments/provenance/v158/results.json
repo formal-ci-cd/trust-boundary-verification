@@ -1,0 +1,44 @@
+{
+  "binary": "f21082d12ea101053d0be89b2b245bea494f30301e077a44f99f77642dfb1294",
+  "counts": {
+    "0000": 2896,
+    "1000": 1080,
+    "1100": 764,
+    "1110": 108,
+    "1111": 112
+  },
+  "ctl_status": {
+    "completed-with-unknown-coverage": 4960
+  },
+  "diagnostic_combinations": {
+    "assumed-upload-input,cache-inventory-closed,content-abstraction,shell-contract,shell-restricted-form": 32,
+    "assumed-upload-input,cache-inventory-closed,shell-contract,shell-restricted-form": 32,
+    "assumed-upload-input,cache-inventory-closed,shell-restricted-form": 2272,
+    "cache-inventory-closed,cache-version,content-abstraction,shell-contract,shell-restricted-form": 32,
+    "cache-inventory-closed,cache-version,shell-contract,shell-restricted-form": 32,
+    "cache-inventory-closed,cache-version,shell-restricted-form": 2560
+  },
+  "diagnostic_positive": {
+    "assumed-upload-input": 220,
+    "cache-inventory-closed": 220,
+    "content-abstraction": 4,
+    "shell-contract": 8,
+    "shell-restricted-form": 220
+  },
+  "diagnostic_runs": {
+    "assumed-upload-input": 2336,
+    "cache-inventory-closed": 4960,
+    "cache-version": 2624,
+    "content-abstraction": 64,
+    "shell-contract": 128,
+    "shell-restricted-form": 4960
+  },
+  "n": 4960,
+  "query_pairs": 19840,
+  "reference": "51e4f883d99b3d6a00f65d1bd058cf37a1fe7f2a17630f98078434b8363f4913",
+  "same_answers": 4960,
+  "same_map": 4960,
+  "same_smv": 4960,
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "traces": 220
+}

@@ -31,3 +31,9 @@ L2は単一の実行列の履歴で検査する．一方，L3で入力値の差�
 ## 調査範囲
 
 GitHub Actions，CI/CD pipeline，YAML，formal verification，model checking，dependency cache，artifact，taint analysis，provenance，self-composition を組み合わせ，英語と日本語で検索した．題名と要旨で，CIで任意のアプリケーションを検証する研究と，CIの設定そのものを検証する研究を区別した．主要文献と公式の規則説明の再確認であり，査読論文を網羅して不在を証明する調査ではない．
+
+## 外部PRに由来する復元を検査する場合の比較
+
+[Macaron](https://oracle.github.io/macaron/pages/macaron_action.html)ではDatalogでポリシーを扱う．[CI/CD Cacheの利用に関する実証研究](https://arxiv.org/abs/2604.13129)は952リポジトリでCacheの利用や構成の変化を分析した．規則の記述，利用状況の調査，特定の設定での経路の検査は評価単位が異なる．本研究の主評価は，外部PRに由来する保存物が，固定した受信側の指定箇所で復元され得るかである．その後の利用や侵害の成立には追加の根拠を要する．
+
+[直列の対照](../../experiments/provenance/v156/README.md)と[並行の対照](../../experiments/provenance/v157/README.md)では，辺の有無，局所条件，固定順での実行，全順序の探索に分けた．ファイル状態や結論，受信の履歴を含む有限状態グラフならば，幅優先探索でも到達性は求められる．本研究が提案するのは，YAMLと明示的な仮定からその状態と遷移をどう構成し，同じ保存物の復元をどの履歴で確認するかである．静的解析との比較では，各ツールが実際に問う性質と復元の可否を分ける．

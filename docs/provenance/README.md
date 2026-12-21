@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第158回　高速化と不変条件の確認](../../experiments/provenance/v158/README.md)**　合成4,960条件を通常CTLと後向きBDDの両方で再検査した．
+
 **[第156回　保存対象・受入れ規則とグラフ探索](../../experiments/provenance/v156/README.md)** ／ **[第157回　並列jobの順序を固定した場合の反例](../../experiments/provenance/v157/README.md)**
 
 **[第155回　実OSSでの評価に入る前の確認](../../experiments/provenance/v155/README.md)**　保存物単位で合成4,960条件を検査し，復元可能な220条件の反例を確認した．OSS標本の適用範囲と独立の正解が必要な範囲を分けた．

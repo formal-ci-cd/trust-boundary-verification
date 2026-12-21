@@ -1,0 +1,586 @@
+{
+  "absent": {
+    "binary": "de5a03ebdf0fd77871ba83aeef291c3494a67eae06f275358ff693cedc291673",
+    "differences": {
+      "x000-opaque-input": {
+        "actual": "1110",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x001-opaque-input": {
+        "actual": "1111",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x002-opaque-input": {
+        "actual": "1110",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x003-opaque-input": {
+        "actual": "1111",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x004-opaque-input": {
+        "actual": "1110",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x005-opaque-input": {
+        "actual": "1111",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x006-opaque-input": {
+        "actual": "1110",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x007-opaque-input": {
+        "actual": "1111",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x008-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x009-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x010-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x011-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x012-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x013-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x014-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x015-opaque-input": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x128-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x129-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x130-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x131-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x132-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x133-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x134-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x135-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x136-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x137-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x138-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x139-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x140-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x141-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x142-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      },
+      "x143-opaque-cache": {
+        "actual": "1100",
+        "local": [
+          "reach",
+          "unreachable",
+          "unreachable",
+          "unreachable"
+        ],
+        "reason": "match"
+      }
+    },
+    "executed": {
+      "match": 384
+    },
+    "paired": {
+      "0000 to 0000": 64,
+      "1000 to 1000": 48,
+      "1100 to 1100": 8,
+      "1110 to 1110": 4,
+      "1111 to 1111": 4
+    },
+    "plan": "181f79ab498b685878c24f902dc881ccaaf3ac7b3d51576728662035d110d3fe",
+    "primary": {
+      "local_match": 224,
+      "local_origin": 128,
+      "local_placed": 0,
+      "local_saved": 0,
+      "local_write": 0,
+      "model_match": 256,
+      "model_only_origin": 0,
+      "model_only_placed": 8,
+      "model_only_saved": 32,
+      "model_only_write": 4,
+      "observations": 256,
+      "origin": 128,
+      "placed": 8,
+      "saved": 32,
+      "write": 4
+    },
+    "rows": "2d2daf99fa25b2bca77b51167f7c174183a72b8c981739c2730317d151ae0c2a",
+    "subgroups": {
+      "base:cache:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 16
+      },
+      "base:input:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 8,
+        "1110": 4,
+        "1111": 4
+      }
+    },
+    "unique_uploads": {
+      "gained": 0,
+      "input_absent_at_pc": 0,
+      "lost": 0,
+      "off_attempted": 32,
+      "off_available": 32,
+      "off_empty": 0,
+      "on_attempted": 32,
+      "on_available": 32,
+      "on_empty": 0,
+      "sites": 64,
+      "unresolved": 0
+    }
+  },
+  "literal": {
+    "binary": "de5a03ebdf0fd77871ba83aeef291c3494a67eae06f275358ff693cedc291673",
+    "differences": {},
+    "executed": {
+      "match": 384
+    },
+    "paired": {
+      "0000 to 0000": 64,
+      "1000 to 1000": 48,
+      "1100 to 1100": 8,
+      "1110 to 1110": 4,
+      "1111 to 1111": 4
+    },
+    "plan": "bf18a4b6853bf4fb5ce3abf65f4a78900f04cc4ff80fec681ab266926d95c1fa",
+    "primary": {
+      "local_match": 256,
+      "local_origin": 128,
+      "local_placed": 8,
+      "local_saved": 32,
+      "local_write": 4,
+      "model_match": 256,
+      "model_only_origin": 0,
+      "model_only_placed": 0,
+      "model_only_saved": 0,
+      "model_only_write": 0,
+      "observations": 256,
+      "origin": 128,
+      "placed": 8,
+      "saved": 32,
+      "write": 4
+    },
+    "rows": "ce3622d06d8d1179b18725d3285be5cd70c4c895cee57afaaf63c332ec10886d",
+    "subgroups": {
+      "base:cache:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 16
+      },
+      "base:input:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 8,
+        "1110": 4,
+        "1111": 4
+      }
+    },
+    "unique_uploads": {
+      "gained": 0,
+      "input_absent_at_pc": 0,
+      "lost": 0,
+      "off_attempted": 32,
+      "off_available": 32,
+      "off_empty": 0,
+      "on_attempted": 32,
+      "on_available": 32,
+      "on_empty": 0,
+      "sites": 64,
+      "unresolved": 0
+    }
+  },
+  "no_literal": {
+    "binary": "de5a03ebdf0fd77871ba83aeef291c3494a67eae06f275358ff693cedc291673",
+    "differences": {},
+    "executed": {
+      "match": 384
+    },
+    "paired": {
+      "0000 to 0000": 64,
+      "1000 to 1000": 64
+    },
+    "plan": "afed080fc734c9c9ab3f38e171613459bf2ec358c1532f0d78fdf06995db59f1",
+    "primary": {
+      "local_match": 256,
+      "local_origin": 128,
+      "local_placed": 0,
+      "local_saved": 0,
+      "local_write": 0,
+      "model_match": 256,
+      "model_only_origin": 0,
+      "model_only_placed": 0,
+      "model_only_saved": 0,
+      "model_only_write": 0,
+      "observations": 256,
+      "origin": 128,
+      "placed": 0,
+      "saved": 0,
+      "write": 0
+    },
+    "rows": "ba91500147c43fb4f493d15959f991cde90925c60162355bbb8ac363f3cdda7c",
+    "subgroups": {
+      "base:cache:opaque": {
+        "0000": 64,
+        "1000": 64
+      },
+      "base:input:opaque": {
+        "0000": 64,
+        "1000": 64
+      }
+    },
+    "unique_uploads": {
+      "gained": 0,
+      "input_absent_at_pc": 0,
+      "lost": 0,
+      "off_attempted": 32,
+      "off_available": 32,
+      "off_empty": 0,
+      "on_attempted": 32,
+      "on_available": 32,
+      "on_empty": 0,
+      "sites": 64,
+      "unresolved": 0
+    }
+  },
+  "present": {
+    "binary": "de5a03ebdf0fd77871ba83aeef291c3494a67eae06f275358ff693cedc291673",
+    "differences": {},
+    "executed": {
+      "match": 10752
+    },
+    "paired": {
+      "0000 to 0000": 1968,
+      "1000 to 1000": 968,
+      "1100 to 1100": 376,
+      "1110 to 1110": 120,
+      "1111 to 1111": 120
+    },
+    "plan": "feeb862ee64c7988b883d15da366a3d100405a6cd332207dbf6349965b11c389",
+    "primary": {
+      "local_match": 7200,
+      "local_origin": 3024,
+      "local_placed": 240,
+      "local_saved": 1136,
+      "local_write": 120,
+      "model_match": 7200,
+      "model_only_origin": 0,
+      "model_only_placed": 0,
+      "model_only_saved": 0,
+      "model_only_write": 0,
+      "observations": 7200,
+      "origin": 3024,
+      "placed": 240,
+      "saved": 1136,
+      "write": 120
+    },
+    "rows": "2479b85920a461f3e02742869bd28739b89818f7cc82f86049820b7033cd4aac",
+    "subgroups": {
+      "base:cache:explicit": {
+        "0000": 1120,
+        "1000": 616,
+        "1100": 248
+      },
+      "base:cache:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 16
+      },
+      "base:input:explicit": {
+        "0000": 880,
+        "1000": 448,
+        "1100": 120,
+        "1110": 28,
+        "1111": 28
+      },
+      "base:input:opaque": {
+        "0000": 64,
+        "1000": 48,
+        "1100": 8,
+        "1110": 4,
+        "1111": 4
+      },
+      "jobs:cache:explicit": {
+        "0000": 1024,
+        "1000": 256,
+        "1100": 256
+      },
+      "jobs:input:explicit": {
+        "0000": 1024,
+        "1000": 256,
+        "1100": 192,
+        "1110": 32,
+        "1111": 32
+      },
+      "revision:input:explicit": {
+        "1000": 216,
+        "1100": 56,
+        "1110": 56,
+        "1111": 56
+      }
+    },
+    "unique_uploads": {
+      "gained": 0,
+      "input_absent_at_pc": 192,
+      "lost": 192,
+      "off_attempted": 1600,
+      "off_available": 1408,
+      "off_empty": 192,
+      "on_attempted": 1408,
+      "on_available": 1408,
+      "on_empty": 192,
+      "sites": 3296,
+      "unresolved": 0
+    }
+  }
+}

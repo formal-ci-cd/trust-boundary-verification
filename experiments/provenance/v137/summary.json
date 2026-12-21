@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "amber": {
+      "context": 96,
+      "final_file": 128,
+      "finish": 192,
+      "has_file": 192,
+      "initial": 192,
+      "lost": 32,
+      "n": 192,
+      "old_mismatch": 48,
+      "old_only": 192,
+      "placed": 24,
+      "prior": 192,
+      "receipt": 48,
+      "residual": 16,
+      "right": 12,
+      "saved": 48,
+      "shared": 48,
+      "stored": 192
+    },
+    "blue": {
+      "context": 96,
+      "final_file": 128,
+      "finish": 192,
+      "has_file": 192,
+      "initial": 192,
+      "lost": 32,
+      "n": 192,
+      "old_mismatch": 48,
+      "old_only": 192,
+      "placed": 24,
+      "prior": 192,
+      "receipt": 48,
+      "residual": 16,
+      "right": 12,
+      "saved": 48,
+      "shared": 48,
+      "stored": 192
+    },
+    "none": {
+      "context": 96,
+      "final_file": 80,
+      "finish": 192,
+      "has_file": 48,
+      "initial": 192,
+      "lost": 32,
+      "n": 192,
+      "old_mismatch": 0,
+      "old_only": 0,
+      "placed": 24,
+      "prior": 0,
+      "receipt": 48,
+      "residual": 16,
+      "right": 12,
+      "saved": 48,
+      "shared": 48,
+      "stored": 192
+    }
+  },
+  "incomplete": {},
+  "plan": "825435d4bdca1c7a861c126355cc05c7dc6b8abcebaf156b846cd02e1a58f9ca",
+  "rows": "72c0d6f70a988947c14eea76182b2ac7bb36ee6becbca1c5c1999270b1864a1a",
+  "status": {
+    "difference": 96,
+    "match": 480,
+    "miss_old_only": 96,
+    "same_ctl": 576,
+    "same_solvers": 576
+  }
+}

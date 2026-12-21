@@ -1,0 +1,86 @@
+[
+  {
+    "name": "sample.txt",
+    "previous": null,
+    "extract": false,
+    "after": null,
+    "written": false
+  },
+  {
+    "name": "sample.txt",
+    "previous": null,
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  },
+  {
+    "name": "sample.txt",
+    "previous": "blue\n",
+    "extract": false,
+    "after": "blue\n",
+    "written": false
+  },
+  {
+    "name": "sample.txt",
+    "previous": "blue\n",
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  },
+  {
+    "name": "sample.txt",
+    "previous": "amber\n",
+    "extract": false,
+    "after": "amber\n",
+    "written": false
+  },
+  {
+    "name": "sample.txt",
+    "previous": "amber\n",
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": null,
+    "extract": false,
+    "after": null,
+    "written": false
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": null,
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": "blue\n",
+    "extract": false,
+    "after": "blue\n",
+    "written": false
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": "blue\n",
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": "amber\n",
+    "extract": false,
+    "after": "amber\n",
+    "written": false
+  },
+  {
+    "name": "nested/sample.txt",
+    "previous": "amber\n",
+    "extract": true,
+    "after": "amber\n",
+    "written": true
+  }
+]

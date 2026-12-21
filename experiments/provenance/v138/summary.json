@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "old_target": {
+      "final_missing": 32,
+      "historical": 64,
+      "initial": 96,
+      "initial_differences": 96,
+      "n": 96,
+      "no_cancel_differences": 96,
+      "ok": 96,
+      "old": 96,
+      "old_and_pr": 0,
+      "old_and_shared": 0,
+      "old_cancelled": 96,
+      "old_differences": 96,
+      "old_normal": 96,
+      "old_stored": 96,
+      "old_success": 0,
+      "pr_member_available": 48,
+      "pr_placement": 48,
+      "pr_placement_contents_write": 24,
+      "pr_placement_context": 48,
+      "prior": 96,
+      "received": 96,
+      "received_unstored": 0,
+      "retained": 32,
+      "without_file": 0
+    },
+    "others": {
+      "final_missing": 16,
+      "historical": 32,
+      "initial": 480,
+      "initial_differences": 0,
+      "n": 480,
+      "no_cancel_differences": 0,
+      "ok": 480,
+      "old": 288,
+      "old_and_pr": 0,
+      "old_and_shared": 0,
+      "old_cancelled": 288,
+      "old_differences": 0,
+      "old_normal": 288,
+      "old_stored": 288,
+      "old_success": 96,
+      "pr_member_available": 96,
+      "pr_placement": 24,
+      "pr_placement_contents_write": 12,
+      "pr_placement_context": 240,
+      "prior": 288,
+      "received": 48,
+      "received_unstored": 0,
+      "retained": 16,
+      "without_file": 0
+    }
+  },
+  "hashes": {
+    "fresh": "aaeb8a16b5eefd2f88072d296ed8d72c177e5f78998d9c9b071270bf7f78ee4f",
+    "old": "72c0d6f70a988947c14eea76182b2ac7bb36ee6becbca1c5c1999270b1864a1a"
+  },
+  "initial": {
+    "('difference', ['old_only'])": 96,
+    "('difference', [])": 480,
+    "('status', 'difference')": 96,
+    "('status', 'match')": 480
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "rows": "263b605cb01078fa075d3770efc6e3f46f21da096862dd6b55c2e5a51d394c70",
+  "tampering": {
+    "base": 8,
+    "jobs": 8,
+    "revision": 8
+  },
+  "total": {
+    "pr_placement": {
+      "groups": {
+        "base": 64,
+        "jobs": 64,
+        "revision": 112
+      },
+      "n": 240,
+      "opaque": 8,
+      "others": 0,
+      "prior_file": 0,
+      "termination": {
+        "done": 216,
+        "failed": 24
+      },
+      "writer": 120
+    },
+    "pr_placement_contents_write": {
+      "groups": {
+        "base": 32,
+        "jobs": 32,
+        "revision": 56
+      },
+      "n": 120,
+      "opaque": 4,
+      "others": 0,
+      "prior_file": 0,
+      "termination": {
+        "done": 108,
+        "failed": 12
+      },
+      "writer": 120
+    }
+  }
+}

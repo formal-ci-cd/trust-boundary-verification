@@ -1,0 +1,41 @@
+{
+  "absent": {
+    "counts": {
+      "identical": 384,
+      "models": 384
+    },
+    "rows": "dc0b71e3c026cdad1288e9c97e6f9f3a69c4180178193908606cc684d7aef8b1"
+  },
+  "literal": {
+    "counts": {
+      "identical": 384,
+      "models": 384
+    },
+    "rows": "6b740dd1e4a10ae9d6d524133b76ac658ac2297c3588e309a57a345081db43ef"
+  },
+  "no_literal": {
+    "counts": {
+      "identical": 384,
+      "models": 384
+    },
+    "rows": "65b5aaa7be93cc588598e493aa6fbe812bed2ca5a3a1b3b41473ea031a017994"
+  },
+  "present": {
+    "counts": {
+      "history_and_binding_checks": 7200,
+      "identical": 10752,
+      "missing": 0,
+      "models": 10752,
+      "ok": 7200,
+      "placed": 240,
+      "placed_has_prior": 240,
+      "same_four": 7200,
+      "separated_from_other": 160,
+      "swappable": 192,
+      "unlinked": 0,
+      "write": 120,
+      "wrong_right": 0
+    },
+    "rows": "ca65550903a48ca43c775c25635f39e9952f2eaa67938aa8282b462da2c5275e"
+  }
+}

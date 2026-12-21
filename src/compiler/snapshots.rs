@@ -523,7 +523,66 @@ impl Compiler {
         }
     }
 
-    pub(super) fn prepare_members(&mut self) -> Result<(), String> {
+    /// 具体的な別ファイルだけがある領域で，明示された観測名を追跡する．
+    /// 観測名は保存内容の仮定ではない．通常のfileと同じ初期値・更新式を使う．
+    fn observe_closed_member(
+        &mut self,
+        obj: &SharedObject,
+        owner: usize,
+        target: &str,
+        members: &mut Vec<(String, Option<String>)>,
+    ) {
+        let Some((object, name)) = target.split_once(':') else {
+            return;
+        };
+        if object != obj.id
+            || members.is_empty()
+            || obj.patterns.len() != 1
+            || obj.patterns[0].strip_suffix('/') != Some(obj.path.as_str())
+            || artifact_path::has_wildcard(&obj.path)
+            || obj.path.contains('$')
+            || self.restrictions.saturation
+            || !self.restrictions.artifact_assumptions.is_empty()
+            || members.iter().any(|(other, _)| {
+                artifact_path::is_within(other, name) || artifact_path::is_within(name, other)
+            })
+        {
+            return;
+        }
+        let path = artifact_path::join(&obj.path, name);
+        if !Self::selects_file(obj, &path) || self.files.contains_key(&(owner, path.clone())) {
+            return;
+        }
+        let Some(step) = obj.step else { return };
+        let job = &self.input.jobs[owner];
+        let before = if obj.post { job.steps.len() } else { step };
+        if job.steps[..before]
+            .iter()
+            .flat_map(|s| &s.operations)
+            .any(|op| {
+                !matches!(
+                    op,
+                    Operation::NoEffect
+                        | Operation::Program { .. }
+                        | Operation::Write { .. }
+                        | Operation::Read { .. }
+                        | Operation::Remove { .. }
+                        | Operation::Copy { .. }
+                        | Operation::Upload { .. }
+                        | Operation::Cache { restore: false, .. }
+                )
+            })
+        {
+            return;
+        }
+        let source = job.steps[step].source.clone();
+        let file = self.file(owner, &path);
+        members.push((name.to_owned(), Some(file)));
+        self.input.diagnostic("observed-member-path",&source,
+            "明示された観測名を保存元のファイルとして追跡．初期値は不存在で，書込みや保存成功は仮定しない");
+    }
+
+    pub(super) fn prepare_members(&mut self, observed_pair: Option<&str>) -> Result<(), String> {
         let mut regular = BTreeSet::new();
         // 静的なfile操作で参照するpathはregular fileとして追跡する．
         for (j, job) in self.input.jobs.iter().enumerate() {
@@ -597,6 +656,12 @@ impl Compiler {
                 self.prepare_cache_residual(owner, &obj, &regular);
             }
             let unknown_region = !known(&obj.path) && unresolved;
+            if !unresolved
+                && !known(&obj.path)
+                && let Some(target) = observed_pair
+            {
+                self.observe_closed_member(&obj, owner, target, &mut members);
+            }
             if members.is_empty() || unknown_region {
                 // 未知プログラムが作るregionについて，観測する各memberを復元先から列挙する．
                 let mut names = BTreeSet::new();

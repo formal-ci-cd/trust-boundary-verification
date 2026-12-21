@@ -1,0 +1,103 @@
+{
+  "absent": {
+    "counts": {
+      "compiled": 256,
+      "conditions": 256,
+      "local_agreement": 224,
+      "local_difference": 32,
+      "local_origin": 128,
+      "local_placed": 0,
+      "local_saved": 0,
+      "local_write": 0,
+      "matches_plan": 256,
+      "model_origin": 128,
+      "model_placed": 8,
+      "model_saved": 32,
+      "model_write": 4,
+      "opaque_diagnostic": 256,
+      "origin_local_only": 0,
+      "origin_model_only": 0,
+      "placed_local_only": 0,
+      "placed_model_only": 8,
+      "same_inherited": 256,
+      "saved_local_only": 0,
+      "saved_model_only": 32,
+      "write_local_only": 0,
+      "write_model_only": 4
+    },
+    "model": "4ab84e7e71e1441bb4cf9e292f4a8d5fbf21dc6012dac3753b603b9dd6cadc54",
+    "rejections": {}
+  },
+  "literal": {
+    "counts": {
+      "compiled": 256,
+      "conditions": 256,
+      "local_agreement": 256,
+      "local_difference": 0,
+      "local_origin": 128,
+      "local_placed": 8,
+      "local_saved": 32,
+      "local_write": 4,
+      "matches_plan": 256,
+      "model_origin": 128,
+      "model_placed": 8,
+      "model_saved": 32,
+      "model_write": 4,
+      "opaque_diagnostic": 0,
+      "origin_local_only": 0,
+      "origin_model_only": 0,
+      "placed_local_only": 0,
+      "placed_model_only": 0,
+      "same_inherited": 256,
+      "saved_local_only": 0,
+      "saved_model_only": 0,
+      "write_local_only": 0,
+      "write_model_only": 0
+    },
+    "model": "3a5b2abecc5bb97f88e232ffe8bc07644d363833f6b8917cf002b62a72143af0",
+    "rejections": {}
+  },
+  "no_literal": {
+    "counts": {
+      "conditions": 256,
+      "local_origin": 128,
+      "local_placed": 0,
+      "local_saved": 0,
+      "local_write": 0,
+      "unexpressed": 256
+    },
+    "model": "2e76d6647d20124859b8ef1c0d8b1b9df706dd18235d72a47ed2df58e2d33650",
+    "rejections": {
+      "エラー: trace-lineage: 指定した具体メンバーを一意に特定できません": 256
+    }
+  },
+  "present": {
+    "counts": {
+      "compiled": 7200,
+      "conditions": 7200,
+      "local_agreement": 7200,
+      "local_difference": 0,
+      "local_origin": 3024,
+      "local_placed": 240,
+      "local_saved": 1136,
+      "local_write": 120,
+      "matches_plan": 7200,
+      "model_origin": 3024,
+      "model_placed": 240,
+      "model_saved": 1136,
+      "model_write": 120,
+      "opaque_diagnostic": 256,
+      "origin_local_only": 0,
+      "origin_model_only": 0,
+      "placed_local_only": 0,
+      "placed_model_only": 0,
+      "same_inherited": 7200,
+      "saved_local_only": 0,
+      "saved_model_only": 0,
+      "write_local_only": 0,
+      "write_model_only": 0
+    },
+    "model": "340a2245f1cbfeaad50db98ff2b101d8dafb20881b22c1885eec4ccf673cf2d1",
+    "rejections": {}
+  }
+}

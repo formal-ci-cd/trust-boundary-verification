@@ -913,3 +913,104 @@ fn run_pair_stages_separates_origin_storage_placement_and_write() {
         );
     }
 }
+
+#[test]
+fn run_pair_observes_an_explicit_absent_member_without_inventing_a_write() {
+    for (write, subject) in [
+        (false, "sample.txt"),
+        (true, "sample.txt"),
+        (false, "sibling.txt"),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let content = if write {
+            "echo amber > data/sample.txt"
+        } else {
+            "echo ready"
+        };
+        let y = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace(
+                "python build.py",
+                &format!(
+                    "mkdir -p data && echo 'green' > data/sibling.txt\n      - run: {content}"
+                ),
+            )
+            .replace("path: result.txt", "path: data/");
+        fs::write(&paths[0], y).unwrap();
+        let target = format!("object_0:{subject}");
+        let mut r = Restrictions {
+            trace_pr_placement: Some(workflow_smv::ir::PrPlacement::Stages),
+            trace_run_pair: Some([0, 1]),
+            lineage_receipt: Some([1, 0]),
+            trace_lineage: Some(target.clone()),
+            assume_upload_input: true,
+            ..fixed("pull_request")
+        };
+        r.runs[0].fork = Some(true);
+        let input = parser::parse_workflows(&paths).unwrap();
+        let reached = write || subject == "sibling.txt";
+        if !reached {
+            assert!(compiler::compile(input.clone(), r.clone()).is_err());
+        }
+        r.observe_members.push(target);
+        let c = compiler::compile(input, r).unwrap();
+        assert_eq!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "observed-member-path"),
+            !reached
+        );
+        let model = f.put("selected.smv", &c.smv);
+        let reply = verification::verify(&model, &f.root.join("selected.log"), 40).unwrap();
+        assert_eq!(reply.initial_states_nonempty, Some(true));
+        assert_eq!(reply.exit_code, Some(0));
+        assert!(!property(&reply, "run_pair_placement"));
+        for key in [
+            "pr_member_available",
+            "pr_placement",
+            "pr_placement_contents_write",
+        ] {
+            assert_eq!(!property(&reply, key), reached, "{key}");
+        }
+    }
+}
+
+#[test]
+fn run_pair_explicit_observation_does_not_turn_files_or_exclusions_into_children() {
+    for (folder, member) in [
+        ("data/", "sibling.txt/child"),
+        ("data/", ".hidden"),
+        ("data", "unseen.txt"),
+        ("data/sibling.txt", "unseen.txt"),
+        (
+            "|\n            data/\n            !data/unseen.txt",
+            "unseen.txt",
+        ),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let y = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace(
+                "python build.py",
+                "mkdir -p data && echo 'green' > data/sibling.txt",
+            )
+            .replace("path: result.txt", &format!("path: {folder}"));
+        fs::write(&paths[0], y).unwrap();
+        let target = format!("object_0:{member}");
+        let opt = Restrictions {
+            trace_run_pair: Some([0, 1]),
+            lineage_receipt: Some([1, 0]),
+            observe_members: vec![target.clone()],
+            trace_lineage: Some(target),
+            ..fixed("pull_request")
+        };
+        let err = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt)
+            .err()
+            .expect("no eligible concrete member");
+        assert!(err.contains("trace-lineage"), "{err}");
+    }
+}

@@ -706,11 +706,15 @@ fn compile_internal(
     restrictions.trace_received_reads |=
         restrictions.per_path_opaque_reads || restrictions.opaque_flow.is_some();
     if !restrictions.track_received_paths {
-        return compile_pass(input, restrictions, job_limit, export, &[]);
+        return compile_pass(input, restrictions, job_limit, export, &[], None);
     }
     // 受信候補の展開先はパターン，選択方法，初期Cacheの配置等に依存する．
     // 同じ変換規則で列挙し，保存メンバーの決定後に追跡対象を広げる．
     restrictions.trace_received_reads = true;
+    // 明示したrun対の個別観測名だけを，候補列挙と本変換の両方へ渡す．
+    let observed_pair = restrictions.trace_lineage.clone().filter(|key| {
+        restrictions.trace_run_pair.is_some() && restrictions.observe_members.contains(key)
+    });
     let mut base = restrictions.clone();
     base.track_received_paths = false;
     // 候補列挙時はまだ宛先のファイル状態がない場合がある．受信地点の
@@ -727,8 +731,22 @@ fn compile_internal(
             .map(|r| r.key.clone())
             .collect::<Vec<_>>()
     };
-    let candidates = keys(&compile_pass(input.clone(), base, job_limit, false, &[])?);
-    let result = compile_pass(input, restrictions, job_limit, export, &candidates)?;
+    let candidates = keys(&compile_pass(
+        input.clone(),
+        base,
+        job_limit,
+        false,
+        &[],
+        observed_pair.as_deref(),
+    )?);
+    let result = compile_pass(
+        input,
+        restrictions,
+        job_limit,
+        export,
+        &candidates,
+        observed_pair.as_deref(),
+    )?;
     if keys(&result) != candidates {
         return Err("復元先の追加前後で受信候補が変わりました".into());
     }
@@ -741,6 +759,7 @@ fn compile_pass(
     job_limit: Option<usize>,
     export: bool,
     destinations: &[ReceiptKey],
+    observed_pair: Option<&str>,
 ) -> Result<Compiled, String> {
     if restrictions.assume_upload_present && restrictions.assume_upload_input {
         return Err("uploadの存在条件は入力又は除外後の一方だけを指定してください".into());
@@ -949,7 +968,7 @@ fn compile_pass(
         c.reject_unresolved_saturation_save_keys()?;
     }
     c.prepare_scalars()?;
-    c.prepare()?;
+    c.prepare(observed_pair)?;
     let mut added = BTreeSet::new();
     for k in destinations {
         let key = (k.job, k.destination.clone());
@@ -1200,7 +1219,7 @@ impl Compiler {
         result
     }
     /// 条件の矛盾を調べ，すべてのrun・job・file・objectの状態変数を先に宣言する．
-    fn prepare(&mut self) -> Result<(), String> {
+    fn prepare(&mut self, observed_pair: Option<&str>) -> Result<(), String> {
         if self
             .restrictions
             .cache_policy
@@ -2026,7 +2045,7 @@ impl Compiler {
                 "モデル内で保存可能な公式Artifact/Cache objectが宣言されていない",
             );
         }
-        self.prepare_members()?;
+        self.prepare_members(observed_pair)?;
         if self.restrictions.branch_upload_kind {
             self.prepare_upload_kinds();
         }

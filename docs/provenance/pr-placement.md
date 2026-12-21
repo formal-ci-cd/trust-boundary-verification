@@ -2,7 +2,9 @@
 
 **GitHub Actionsの公式Artifact・Cacheについて，生成側と受信側を別々のrunとして与え，指定した生成物が受信側の作業領域に配置される実行の有無を調べられるようにした．** 今回の到達点は[脅威モデル](threat-model.md)のP2である．
 
-[6例のデモとコマンド](../../experiments/provenance/v113/README.md) ｜ [状態列の実例](../../experiments/provenance/v98/README.md) ｜ [実験記録の一覧](README.md)
+[6例のデモとコマンド](../../experiments/provenance/v117/README.md) ｜ [状態列の実例](../../experiments/provenance/v98/README.md) ｜ [実験記録の一覧](README.md)
+
+**入力の訂正**　当初の復元可能240件は全件，空の作業領域で生成に必要な準備が欠けていた．[準備を明示した再検査](../../experiments/provenance/v117/README.md)でも240件が復元可能だった．未知処理が実際には作らない対照では，8件でモデルだけが復元可能となった．
 
 ## 1．以前の評価と今回の違い
 

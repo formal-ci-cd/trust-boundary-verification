@@ -1,0 +1,28 @@
+{
+  "absent": {
+    "results": {
+      "identical": 256
+    },
+    "table": "2b26855152d554ef1005e9d28bf344a5933f3a3eaf42ba61cebdd9ba6e0ab0ee"
+  },
+  "literal": {
+    "results": {
+      "identical": 256
+    },
+    "table": "9c5ee84befe30589d3318669cfca6f32768be9963b92ffcbc6f551300ab770b9"
+  },
+  "no_literal": {
+    "results": {
+      "aggregate": 48,
+      "match": 256,
+      "subject": 0
+    },
+    "table": "0e86049d2d55ef05d11f5215471d80e7128c6a62e093f1a3d0ba94fef71bdd2a"
+  },
+  "present": {
+    "results": {
+      "identical": 7200
+    },
+    "table": "acaf0abae7c6ec255f29042263fe64863a9a7e7f39eb9a9824f98818adeed5b8"
+  }
+}

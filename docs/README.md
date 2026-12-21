@@ -1,6 +1,6 @@
 # 研究の現状
 
-**[外部PRに由来する生成物の保存と別runへの復元](provenance/pr-placement.md)**　今回の目標は，外部PRで生成側の定義を変更できる場合に，管理者の固定した受信側へ同じメンバーが届くかを検査することである．以前のOSS標本と，今回の合成したrun対の評価を区別した．[4段階の検査例](../experiments/provenance/v113/README.md) ・ [集計の点検と再現](../experiments/provenance/v116/README.md)
+**[外部PRに由来する生成物の保存と別runへの復元](provenance/pr-placement.md)**　今回の目標は，外部PRで生成側の定義を変更できる場合に，管理者の固定した受信側へ同じメンバーが届くかを検査することである．以前のOSS標本と，今回の合成したrun対の評価を区別した．[4段階の検査例](../experiments/provenance/v117/README.md) ・ [集計の点検と再現](../experiments/provenance/v116/README.md)
 
 **[12月19日　統合版でファイルの由来をどこまで問えるか](provenance/dec19.md)**　対象の直接呼出しがすべて揃った入力は230 / 316．受信名が分かる候補と型の仮定が必要な候補を分け，合成128条件で全域性と全式を再検査した．以下の過去の数値は各実験時点の結果である．
 

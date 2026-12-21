@@ -5,7 +5,7 @@ Rustで有限状態モデルを生成し，NuSMVで探索します．入力workf
 
 **研究の現状と次の課題は，[docs/README.md](docs/README.md)にまとめています．**
 
-**[外部PRで保存したファイルが別のWorkflowに復元されるか](docs/provenance/pr-placement.md)** を，起点，保存，復元，受信時の権限の4段階で調べられます．[6例のデモ](experiments/provenance/v113/README.md)と[再現手順](experiments/provenance/v116/README.md)があります．
+**[外部PRで保存したファイルが別のWorkflowに復元されるか](docs/provenance/pr-placement.md)** を，起点，保存，復元，受信時の権限の4段階で調べられます．[6例のデモ](experiments/provenance/v117/README.md)と[再現手順](experiments/provenance/v116/README.md)があります．
 
 評価結果は[outputs/00_確認用](outputs/00_確認用/)から開けます．
 

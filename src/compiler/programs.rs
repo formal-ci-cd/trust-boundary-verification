@@ -555,6 +555,7 @@ impl Compiler {
             .filter_map(|p| artifact_path::search_path(p))
             .collect();
         let mut warned = BTreeSet::new();
+        let mut blockers = Vec::new();
         for path in &roots {
             // 親が検索起点なら，子はそこから列挙される。個別の stat は行わない。
             if roots
@@ -572,6 +573,7 @@ impl Compiler {
                     && self.closed_writer_before(job, obj, parent)
                     && warned.insert(parent)
                 {
+                    blockers.push(self.files[&(job, parent.to_owned())].clone());
                     let source = self.input.jobs[job].steps[step].source.clone();
                     self.input.diagnostic(
                         "selector-parent-file",
@@ -581,6 +583,9 @@ impl Compiler {
                 }
                 current = parent;
             }
+        }
+        if !blockers.is_empty() {
+            self.selector_errors.insert(obj.id.clone(), or(blockers));
         }
     }
 

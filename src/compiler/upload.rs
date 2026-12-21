@@ -14,6 +14,9 @@ pub struct UploadPresence {
     /// 入力段階の仮定を用いるときだけ，選択された集合とは別に入力の空性を公開．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub input_empty: Option<String>,
+    /// 解決済みオブジェクトの検索起点の親に通常ファイルが存在する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selector_error: Option<String>,
     /// 実行位置・ifが成立した時の対象あり，対象なし，名前未解決．
     pub available: String,
     pub empty: String,
@@ -39,6 +42,7 @@ impl Compiler {
         let stem = format!("upload_j{j}_s{s}");
         let at = format!("(pc_j{j} = s{s} & {enabled})");
         let mut selected = vec![];
+        let mut errors = vec![];
         let mut found = vec![];
         let mut filtered = vec![];
         // 未解決のテンプレートを複数のjobが共有しても，名前の一致は導けない．
@@ -51,6 +55,9 @@ impl Compiler {
             objects.push(object.id.clone());
             let guard = selector.as_deref().unwrap_or("TRUE").to_owned();
             selected.push(guard.clone());
+            if let Some(error) = self.selector_errors.get(&object.id) {
+                errors.push(and([guard.clone(), error.clone()]));
+            }
             if before {
                 filtered.push(and([guard.clone(), self.filtered_present(j, object)]));
             }
@@ -67,10 +74,20 @@ impl Compiler {
         let outcome = format!("outcome_j{j}_s{s}");
         self.upload_defines
             .insert(available.clone(), and([at.clone(), or(found)]));
-        self.upload_defines.insert(
-            empty.clone(),
-            and([at.clone(), resolved.clone(), not(&available)]),
-        );
+        let selector_error = (!errors.is_empty()).then(|| {
+            let symbol = format!("{stem}_selector_error");
+            self.upload_defines
+                .insert(symbol.clone(), and([at.clone(), or(errors)]));
+            self.ts
+                .properties
+                .insert(format!("no_{symbol}"), format!("AG !{symbol}"));
+            symbol
+        });
+        let mut no_match = vec![at.clone(), resolved.clone(), not(&available)];
+        if let Some(error) = &selector_error {
+            no_match.push(not(error));
+        }
+        self.upload_defines.insert(empty.clone(), and(no_match));
         self.upload_defines
             .insert(unresolved.clone(), and([at, not(&resolved)]));
         self.upload_defines.insert(
@@ -120,6 +137,7 @@ impl Compiler {
             source,
             assumed,
             input_empty,
+            selector_error,
             available,
             empty,
             unresolved,

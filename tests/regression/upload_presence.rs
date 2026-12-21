@@ -35,6 +35,50 @@ const SAVE: &str =
 const WRITE: &str = "      - run: echo yes > a.txt";
 
 #[test]
+fn parent_file_blocks_search_only_while_present() {
+    for (init, fails) in [
+        ("      - run: echo text > root", true),
+        ("      - if: false\n        run: echo text > root", false),
+        (
+            "      - run: |\n          echo text > root\n          rm root",
+            false,
+        ),
+    ] {
+        let steps = format!(
+            "{init}\n{WRITE}\n      - uses: actions/upload-artifact@v4\n        with:\n          name: example\n          path: |\n            root/sub/a.txt\n            a.txt"
+        );
+        for strict in [false, true] {
+            let (f, c) = fixture(&steps, strict, Some(true));
+            let row = &c.manifest.upload_presence[0];
+            assert_eq!(reach(&f, &c, row.selector_error.as_ref().unwrap()), fails);
+            assert!(!reach(&f, &c, &row.empty));
+            assert_eq!(reach(&f, &c, "pc_j0 = failed & !object_0"), fails);
+            assert_eq!(reach(&f, &c, "pc_j0 = done & object_0"), !fails);
+        }
+    }
+}
+
+#[test]
+fn failed_search_cannot_delete_the_previous_artifact() {
+    let steps = format!(
+        "{WRITE}\n{SAVE}\n      - run: echo text > root\n      - uses: actions/upload-artifact@v4\n        with:\n          name: test\n          overwrite: true\n          path: |\n            root/sub/a.txt\n            a.txt"
+    );
+    let (f, c) = fixture(&steps, false, Some(true));
+    assert!(reach(&f, &c, "pc_j0 = failed & object_0 & !object_1"));
+    assert!(!reach(&f, &c, "object_1 | (pc_j0 = failed & !object_0)"));
+}
+
+#[test]
+fn cache_save_search_error_does_not_create_a_partial_archive_or_fail_the_job() {
+    let steps = format!(
+        "{WRITE}\n      - run: echo text > root\n      - uses: actions/cache/save@v4\n        with:\n          key: test\n          path: |\n            root/sub/a.txt\n            a.txt"
+    );
+    let (f, c) = fixture(&steps, false, Some(true));
+    assert!(reach(&f, &c, "pc_j0 = done"));
+    assert!(!reach(&f, &c, "object_0 | pc_j0 = failed"));
+}
+
+#[test]
 fn observing_is_inert_and_assumption_only_filters_transitions() {
     let text = format!("      - run: make\n{SAVE}");
     let (f, c) = fixture(&text, false, Some(true));

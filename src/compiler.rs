@@ -492,6 +492,8 @@ struct Compiler {
     cache_file_roots: BTreeSet<String>,
     /// 静的な mkdir が作る，Cache 保存で観測可能なディレクトリ。通常ファイルと分離。
     cache_directories: BTreeMap<(usize, String), String>,
+    /// 通常ファイルが検索起点の親にある場合の ENOTDIR．保存直前の存在式を使う．
+    selector_errors: BTreeMap<String, String>,
     cache_kind_conditions: BTreeMap<String, String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     pair_updates: BTreeMap<ReceiptKey, Vec<usize>>,
@@ -928,6 +930,7 @@ fn compile_pass(
         upload_kind_conditions: BTreeMap::new(),
         cache_file_roots: BTreeSet::new(),
         cache_directories: BTreeMap::new(),
+        selector_errors: BTreeMap::new(),
         cache_kind_conditions: BTreeMap::new(),
         member_receipts: BTreeMap::new(),
         pair_updates: BTreeMap::new(),
@@ -3614,7 +3617,11 @@ impl Compiler {
         if obj.cache {
             present.extend(self.selected_directories(owner, obj).cloned());
         }
-        or(present)
+        let found = or(present);
+        match self.selector_errors.get(&obj.id) {
+            Some(error) => and([not(error), found]),
+            None => found,
+        }
     }
     fn save(&mut self, obj: &SharedObject, guard: String) {
         // save は宣言操作の object だけへ配線する．初期 remote Cache 在庫は現行 workflow が
@@ -5557,6 +5564,11 @@ impl Compiler {
                                         found
                                     } else {
                                         or([not(&present), found])
+                                    };
+                                    // 例外は「検索できたが0件」と異なり warn/ignore でも失敗する。
+                                    let ready = match self.selector_errors.get(&object.id) {
+                                        Some(error) => and([not(error), ready]),
+                                        None => ready,
                                     };
                                     match selection {
                                         Some(guard) => and([guard, ready]),

@@ -1,5 +1,15 @@
 # 生成・受信YAML対を基準にした再利用用データ
 
+[第141回の再実行](../v141/README.md)を終えた後，1回の記録から取り出すこともできる．
+
+```sh
+mkdir "$D/dataset"
+python3 -B experiments/provenance/v144/export144.py "$D/stage131" "$D/dataset"
+python3 -B experiments/provenance/v145/contrast145.py "$D/dataset/synthetic-pr-placement.zip"
+```
+
+この場合は登録したZIPのSHAを確認するが，再実行同士の照合は未実施と記録する．2回の照合では同じ台帳を二度渡すと停止する．
+
 [配布用の表の定義](DATASET.md)・[集計](summary.json)．入力は研究用の合成例．実在するプロジェクトのYAMLを含まない．
 
 |同じYAML対での結果|対象を復元|書込み権限付きで復元|

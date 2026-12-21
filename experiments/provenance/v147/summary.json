@@ -1,0 +1,62 @@
+{
+  "changed_maps": 6272,
+  "counts": {
+    "before": {
+      "pairs": {
+        "n": 2192,
+        "origin": 1192,
+        "placed": 212,
+        "saved": 564,
+        "write": 108
+      },
+      "reader": 96,
+      "scenarios": {
+        "n": 4960,
+        "origin": 2064,
+        "placed": 212,
+        "saved": 952,
+        "write": 108
+      },
+      "source": 188,
+      "subjects": {
+        "n": 6688,
+        "origin": 2768,
+        "placed": 232,
+        "saved": 1104,
+        "write": 116
+      }
+    },
+    "files": {
+      "pairs": {
+        "n": 2072,
+        "origin": 1132,
+        "placed": 204,
+        "saved": 542,
+        "write": 104
+      },
+      "reader": 92,
+      "scenarios": {
+        "n": 4720,
+        "origin": 1944,
+        "placed": 204,
+        "saved": 908,
+        "write": 104
+      },
+      "source": 188,
+      "subjects": {
+        "n": 6448,
+        "origin": 2648,
+        "placed": 224,
+        "saved": 1060,
+        "write": 112
+      }
+    }
+  },
+  "model_comparison": {
+    "same_model": 6688
+  },
+  "models_with_mapping": 6448,
+  "plan": "2fbe9b1279f288d6e97b2dd62c75ea7f913be724ad76a4fba392c315d9f2817e",
+  "rows": "b75938e74f7bb1aa8f9c518ab0b831f952509d701ccfe689a906b6269a332b7e",
+  "smv": 6448
+}

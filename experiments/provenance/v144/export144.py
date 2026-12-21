@@ -166,10 +166,24 @@ def bundle(s):
     return archive(blobs), stats
 
 
-def main(a, b, dest):
+def main(a, b, dest=None):
+    paired = dest is not None
+    if paired:
+        require(
+            a.resolve() != b.resolve()
+            and digest(a / "present/rows.json") != digest(b / "present/rows.json"),
+            "two distinct trial logs required",
+        )
+    else:
+        dest = b
     left, stats = bundle(a)
-    right, second = bundle(b)
-    require(stats == second and left == right, "independent replication")
+    if paired:
+        right, second = bundle(b)
+        require(stats == second and left == right, "independent replication")
+    published = read(Path(__file__).with_name("summary.json"))
+    require(
+        sha(left) == published["zip_sha256"], "archive differs from published version"
+    )
     out = dest / "synthetic-pr-placement.zip"
     if not out.exists():
         with out.open("xb") as f:
@@ -177,7 +191,7 @@ def main(a, b, dest):
     require(out.read_bytes() == left, "archive")
     emit(
         dest / "summary.json",
-        dict(**stats, zip_sha256=sha(left), replica_identical=True),
+        dict(**stats, zip_sha256=sha(left), replica_identical=True if paired else None),
     )
     print(stats, sha(left))
 

@@ -1,0 +1,62 @@
+{
+  "groups": {
+    "four": {
+      "depth": {
+        "max": 176,
+        "median": 31.5,
+        "min": 15
+      },
+      "elapsed_s": {
+        "max": 111.903,
+        "median": 8.123,
+        "min": 1.448
+      },
+      "n": 24,
+      "negative_rejected": 24,
+      "peak_MiB": {
+        "complete": 1020.38,
+        "replay": 400.87,
+        "search": 215.57
+      },
+      "ratio": {
+        "max": 0.124,
+        "median": 0.071,
+        "min": 0.04
+      },
+      "states": {
+        "verified": 24
+      },
+      "verified_write": 24
+    },
+    "two": {
+      "depth": {
+        "max": 257,
+        "median": 221.0,
+        "min": 185
+      },
+      "elapsed_s": {
+        "max": 330.415,
+        "median": 185.505,
+        "min": 99.653
+      },
+      "n": 12,
+      "negative_rejected": 12,
+      "peak_MiB": {
+        "complete": 2008.39,
+        "replay": 650.41,
+        "search": 170.4
+      },
+      "ratio": {
+        "max": 0.029,
+        "median": 0.024,
+        "min": 0.02
+      },
+      "states": {
+        "verified": 12
+      },
+      "verified_write": 6
+    }
+  },
+  "rows": "f99598064fd6436bf0b3fb8ef422ebd15d187bc2f7f3daf100095281571073b8",
+  "unknown": {}
+}

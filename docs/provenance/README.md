@@ -1,6 +1,8 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
-**[今回の研究の全体像と評価の読み方](pr-placement.md)** ｜ [脅威モデル](threat-model.md) ｜ [再現手順と集計の点検](../../experiments/provenance/v116/README.md)
+**[外部PR由来の復元に関する再評価とデータの数え方](placement-evidence.md)**　合成した2,192組のYAMLを使い，6,688種類の観測を検査した．このうち232件で対象の復元が可能だった．
+
+**[今回の研究の全体像と評価の読み方](pr-placement.md)** ｜ [脅威モデル](threat-model.md) ｜ [再現手順と集計の点検](../../experiments/provenance/v141/README.md)
 
 **[第113回　起点，保存，復元，権限の4段階を後向きBDDで検査する](../../experiments/provenance/v113/README.md)**　通常検査が長い入力向けに検査範囲を明示して切り替えられる．[行き止まりの確認](../../experiments/provenance/v111/README.md)と[同じ生成物の保存履歴](../../experiments/provenance/v109/README.md)は別の実験で点検した．
 

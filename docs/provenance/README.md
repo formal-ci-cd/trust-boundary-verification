@@ -1,5 +1,11 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[第173回　1本のSMVで3つの前提を比較する](../../experiments/provenance/v173/README.md)** ／ [第174回　合成2,336設定の再検査](../../experiments/provenance/v174/README.md) ／ [第175回　初期状態と到達可能性の解釈](../../experiments/provenance/v175/README.md)
+
+[第171回　前提を置く場所で判定が変わる例](../../experiments/provenance/v171/README.md)と[第172回　復元できる分岐だけが消える例](../../experiments/provenance/v172/README.md)で，仮定なしの結果との照合が必要な理由を確認した．
+
+[第169回　同名の保存物の世代を区別する](../../experiments/provenance/v169/README.md) ／ [第164回　長い5件の時間上限を延長した結果](../../experiments/provenance/v164/README.md)
+
 **[第168回　受信条件だけを変えた4対と既存ツールの警告](../../experiments/provenance/v168/README.md)** ／ **[第167回　実OSS資料23組の重複と独立性](../../experiments/provenance/v167/README.md)**
 
 **[第164回　今回の研究の完成条件](../../experiments/provenance/v164/plan.md)** ／ **[第165回　合成1,000条件の再検査](../../experiments/provenance/v165/README.md)** ／ **[第166回　保存後の受信条件](../../experiments/provenance/v166/README.md)**

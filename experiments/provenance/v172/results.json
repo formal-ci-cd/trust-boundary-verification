@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "partition": 768,
+    "unequal": 0
+  },
+  "groups": {
+    "global": {
+      "attempt": 12,
+      "finish": 12,
+      "inputs": 16,
+      "lost_branch_finish": 16,
+      "lost_branch_p2": 8,
+      "lost_p2": 5,
+      "lost_p2_with_finish_and_attempt": 2,
+      "p2": 7,
+      "save": 7
+    },
+    "none": {
+      "attempt": 16,
+      "finish": 16,
+      "inputs": 16,
+      "lost_branch_finish": 0,
+      "lost_branch_p2": 0,
+      "p2": 12,
+      "save": 12
+    },
+    "target": {
+      "attempt": 16,
+      "finish": 16,
+      "inputs": 16,
+      "lost_branch_finish": 0,
+      "lost_branch_p2": 0,
+      "p2": 12,
+      "save": 12
+    }
+  },
+  "mismatch": [],
+  "pin": "89543c1eb85426a2029aa0fa4fe490342cad2f558dcd045ab1db9cf420312aa0",
+  "unknown": {}
+}

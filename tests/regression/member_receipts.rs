@@ -1386,3 +1386,110 @@ fn generated_unknown_producer_receipt_requires_execution_and_correct_job_permiss
         check_object_stages(&f, &p, r, [external, saved, placed, placed && write]);
     }
 }
+
+#[test]
+fn input_assumption_can_remove_the_only_restoring_branch_while_another_finishes() {
+    // v172, 2-1. A completion witness on its own does not establish that the
+    // branch where the receiver can get the file still reaches completion.
+    for (global, target_only) in [(false, false), (true, false), (false, true)] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        fs::write(
+            &paths[0],
+            r#"name: Producer
+on: pull_request
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - if: github.head_ref != 'topic'
+        run: echo note > earlier.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: note, path: earlier.txt}
+      - run: echo dot > .hidden
+      - if: github.head_ref == 'topic'
+        run: echo card > result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: |
+            .hidden
+            result.txt
+"#,
+        )
+        .unwrap();
+        let mut opts = object_pair();
+        opts.trace_upload_presence = true;
+        opts.assume_upload_input = global;
+        if target_only {
+            opts.assume_upload_input_at.push(
+                parser::parse_workflows(&paths).unwrap().jobs[0].steps[4]
+                    .source
+                    .clone(),
+            );
+        }
+        let c = check_object_stages(&f, &paths, opts, [true, !global, !global, !global]);
+        let topic = workflow_smv::smv::atom("topic");
+        let complete = "pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted";
+        for (op, expected) in [("!=", true), ("=", !global)] {
+            let target = format!("head_branch_r0 {op} {topic} & {complete}");
+            // head_branch_r0 differs across initial states. EF alone would
+            // require a path from every initial state, including the opposite head.
+            assert!(!additional_property(&f, &c, &format!("EF ({target})")));
+            assert_eq!(
+                !additional_property(&f, &c, &format!("AG !({target})")),
+                expected
+            );
+        }
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!("AG !(head_branch_r0 != {topic} & pr_object_restored)")
+        ));
+    }
+}
+
+#[test]
+fn a_failure_in_an_unrelated_job_does_not_enable_the_receiver() {
+    for linked in [false, true] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let src = fs::read_to_string(&paths[0]).unwrap();
+        fs::write(
+            &paths[0],
+            src.replace("python build.py", "echo card > result.txt"),
+        )
+        .unwrap();
+        let link = if linked { "    needs: gate\n" } else { "" };
+        let dst = fs::read_to_string(&paths[1]).unwrap();
+        let jobs = format!(
+            "  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  bridge:
+{link}    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
+  use:
+    needs: bridge
+    if: failure() && github.event.workflow_run.conclusion == 'success'"
+        );
+        fs::write(&paths[1], dst.replace("  use:", &jobs)).unwrap();
+        let mut c =
+            compiler::compile(parser::parse_workflows(&paths).unwrap(), object_pair()).unwrap();
+        c.smv.push_str("\nTRANS cancel_job = 0\n");
+        assert_eq!(
+            observe(
+                &c,
+                &f,
+                &[
+                    "pr_object_available",
+                    "pr_object_restored",
+                    "pr_object_restored_contents_write"
+                ]
+            ),
+            [true, linked, linked]
+        );
+    }
+}

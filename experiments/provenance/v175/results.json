@@ -1,0 +1,19 @@
+{
+  "captured": 239,
+  "classes": {
+    "every": 108,
+    "none": 82,
+    "some_only": 6
+  },
+  "ef": 196,
+  "excluded": 43,
+  "mixed": [
+    "(member_receipt_0 & member_receipt_1 & lineage_observed_use_1 & content_use_1)",
+    "(head_branch_r0 = v746f706963 & pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted)",
+    "(head_branch_r0 != v746f706963 & pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted)",
+    "(head_branch_r0 != v746f706963 & pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted)",
+    "(head_branch_r0 = v746f706963 & pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted)",
+    "(head_branch_r0 != v746f706963 & pc_j0 = done & upload_j0_s1_attempted & upload_j0_s4_attempted)"
+  ],
+  "pin": "8428bf7d1147d3899e8a1ce4786c66fa2e34163cdf74fd529deb0ca95732c5e8"
+}

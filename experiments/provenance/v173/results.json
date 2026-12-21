@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "171": {
+      "both_paths": 0,
+      "cases": 135,
+      "comparisons": 2835,
+      "global_p2": 22,
+      "mismatch": 0,
+      "none_p2": 27,
+      "only_cut": 5,
+      "partition_error": 0,
+      "target_p2": 27,
+      "via_cut": 5,
+      "via_target_cut": 0
+    },
+    "172": {
+      "both_paths": 2,
+      "cases": 16,
+      "comparisons": 768,
+      "global_p2": 7,
+      "mismatch": 0,
+      "none_p2": 12,
+      "only_cut": 5,
+      "partition_error": 0,
+      "target_p2": 12,
+      "via_cut": 7,
+      "via_target_cut": 0
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "unknown": {}
+}

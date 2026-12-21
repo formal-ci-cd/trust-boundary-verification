@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "global": {
+      "blocked_after_first": 16,
+      "finish": 86,
+      "finish_removed": 49,
+      "first": 81,
+      "n": 135,
+      "p2": 22,
+      "p2_added": 0,
+      "p2_removed": 5,
+      "save": 22,
+      "start": 135,
+      "target": 66,
+      "write": 22
+    },
+    "none": {
+      "blocked_after_first": 0,
+      "finish": 135,
+      "finish_removed": 0,
+      "first": 108,
+      "n": 135,
+      "p2": 27,
+      "p2_added": 0,
+      "p2_removed": 0,
+      "save": 27,
+      "start": 135,
+      "target": 108,
+      "write": 27
+    },
+    "target": {
+      "blocked_after_first": 21,
+      "finish": 108,
+      "finish_removed": 27,
+      "first": 108,
+      "n": 135,
+      "p2": 27,
+      "p2_added": 0,
+      "p2_removed": 0,
+      "save": 27,
+      "start": 135,
+      "target": 81,
+      "write": 27
+    }
+  },
+  "mismatch": [],
+  "pin": "7641a830c0a4390f045ac270cd757ed5bac436949e7e6458e0497e7fdc8cb307",
+  "unknown": {}
+}

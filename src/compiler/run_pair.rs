@@ -3,15 +3,19 @@
 use super::{Compiler, ObjectReceipt, ReceiptKey, SharedObject, and, or};
 use crate::artifact_path;
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RunPair {
     pub from: usize,
     pub to: usize,
     pub object_receipts: Vec<String>,
+    /// objects では具体名の候補自体がない受信，詳細検査では配置履歴を作れなかった受信．
     pub without_named_member: Vec<String>,
     pub placements: Vec<RunPlacement>,
+    /// 保存物の受信記号 → 同じ保存物の内容を外部PR由来として復元した履歴．
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub object_restorations: BTreeMap<String, String>,
     /// 個別の配置履歴を指定する場合だけ出す．メンバーの受信キー全体で照合済み．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected: Option<String>,
@@ -104,6 +108,11 @@ impl Compiler {
                     format!("fork_r{from}"),
                 ]),
             );
+        }
+        if self.restrictions.trace_pr_placement == Some(super::PrPlacement::Objects) {
+            return self
+                .attach_object_restorations(from, to, &objects)
+                .map(Some);
         }
         for (key, r) in &self.member_receipts {
             if !selected(key.job, &key.object) {
@@ -286,7 +295,110 @@ impl Compiler {
             to,
             object_receipts: objects.iter().map(|r| r.received.clone()).collect(),
             without_named_member,
+            object_restorations: BTreeMap::new(),
             placements,
         }))
+    }
+    /// P2の保存物単位の検査．ファイル名の候補や受信側の読取りを新たに仮定しない．
+    fn attach_object_restorations(
+        &mut self,
+        from: usize,
+        to: usize,
+        receipts: &[&ObjectReceipt],
+    ) -> Result<RunPair, String> {
+        let mut available = BTreeSet::new();
+        let named: BTreeSet<_> = self.members.iter().map(|m| m.object.as_str()).collect();
+        let mut histories = BTreeMap::new();
+        let mut writes = Vec::new();
+        for r in receipts {
+            let id = &r.key.object;
+            let obj = self
+                .objects
+                .iter()
+                .find(|o| &o.id == id)
+                .ok_or("trace-run-pair: 保存物の宣言がありません")?;
+            let files = if obj.cache {
+                let flag = format!("{id}_has_files");
+                // 保存条件を生成しない操作は初期値のまま．
+                self.ts.boolean(&flag, false, id);
+                flag
+            } else if obj.merge.is_some() {
+                // 合成の成功だけではメンバーの存在を確認できない場合がある．
+                let present: Vec<_> = self
+                    .members
+                    .iter()
+                    .filter(|m| &m.object == id)
+                    .map(|m| m.presence.clone())
+                    .collect();
+                if present.is_empty() {
+                    return Err(
+                        "trace-run-pair: merge-content-unexpressed 合成物の非空性が未表現です"
+                            .into(),
+                    );
+                }
+                or(present)
+            } else {
+                // 通常のArtifactの存在は save_present（除外後のファイル候補）を含む．
+                "TRUE".into()
+            };
+            let saved = and([
+                "pr_placement_context".into(),
+                id.clone(),
+                format!("{id}_untrusted"),
+                files,
+            ]);
+            available.insert(saved.clone());
+            let history = format!("{}_pr_restored", r.received);
+            self.ts.boolean(
+                &history,
+                false,
+                &self.input.jobs[r.key.job].steps[r.key.step].source,
+            );
+            // 受信済みの履歴と後の保存状態をANDしない．実際の復元遷移の直前に同じobjectを確認する．
+            let effects = self
+                .ts
+                .updates
+                .get(&r.received)
+                .ok_or("trace-run-pair: 保存物の受信遷移がありません")?;
+            let restore = or(effects.iter().map(|(guard, _)| guard.clone()));
+            self.ts.latch(&history, and([saved, restore]));
+            writes.push(and([
+                history.clone(),
+                self.privilege(r.key.job, "contents"),
+            ]));
+            histories.insert(r.received.clone(), history);
+        }
+        self.ts
+            .defines
+            .insert("pr_object_available".into(), or(available));
+        self.ts
+            .defines
+            .insert("pr_object_restored".into(), or(histories.values().cloned()));
+        self.ts
+            .defines
+            .insert("pr_object_restored_contents_write".into(), or(writes));
+        for name in [
+            "pr_placement_context",
+            "pr_object_available",
+            "pr_object_restored",
+            "pr_object_restored_contents_write",
+        ] {
+            self.ts
+                .properties
+                .insert(format!("no_{name}"), format!("AG !{name}"));
+        }
+        Ok(RunPair {
+            from,
+            to,
+            object_receipts: receipts.iter().map(|r| r.received.clone()).collect(),
+            object_restorations: histories,
+            without_named_member: receipts
+                .iter()
+                .filter(|r| !named.contains(r.key.object.as_str()))
+                .map(|r| r.received.clone())
+                .collect(),
+            placements: Vec::new(),
+            selected: None,
+        })
     }
 }

@@ -1014,3 +1014,215 @@ fn run_pair_explicit_observation_does_not_turn_files_or_exclusions_into_children
         assert!(err.contains("trace-lineage"), "{err}");
     }
 }
+
+fn object_pair() -> Restrictions {
+    let mut r = fixed("pull_request");
+    r.runs[0].fork = Some(true);
+    r.runs[1].event = Some("workflow_run".into());
+    r.trace_run_pair = Some([0, 1]);
+    r.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Objects);
+    r
+}
+
+fn check_object_stages(
+    f: &Fixture,
+    paths: &[PathBuf],
+    r: Restrictions,
+    expected: [bool; 4],
+) -> compiler::Compiled {
+    let (c, check) = f.check(paths, r);
+    assert_eq!(check.initial_states_nonempty, Some(true));
+    assert_eq!(c.manifest.primary_property, "no_pr_object_restored");
+    let pair = c.manifest.run_pair.as_ref().unwrap();
+    assert_eq!(pair.object_restorations.len(), pair.object_receipts.len());
+    assert!(!pair.object_restorations.is_empty());
+    let fast = verification::safety::verify(
+        &f.root.join("model.smv"),
+        &f.root.join("objects.log"),
+        40,
+        "bdd-stages",
+    )
+    .unwrap();
+    assert_eq!(fast["status"], "completed-safety-only");
+    assert_eq!(
+        fast["reachability"],
+        fast["pr_stages"]["pr_object_restored"]
+    );
+    for (name, yes) in [
+        "pr_placement_context",
+        "pr_object_available",
+        "pr_object_restored",
+        "pr_object_restored_contents_write",
+    ]
+    .into_iter()
+    .zip(expected)
+    {
+        assert_eq!(!property(&check, name), yes, "{name}");
+        assert_eq!(
+            fast["pr_stages"][name],
+            if yes { "reachable" } else { "unreachable" },
+            "{name}"
+        );
+    }
+    c
+}
+
+#[test]
+fn object_pair_tracks_unnamed_directory_without_claiming_individual_members() {
+    for (fork, generate, down, write, expected) in [
+        (true, true, true, true, [true, true, true, true]),
+        (true, true, true, false, [true, true, true, false]),
+        (true, true, false, true, [true, true, false, false]),
+        (true, false, true, true, [true, false, false, false]),
+        (false, true, true, true, [false, false, false, false]),
+    ] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", write);
+        let src = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("result.txt", "dist/")
+            .replace(
+                "- run: python build.py",
+                &format!("- if: {generate}\n        run: make build"),
+            );
+        fs::write(&p[0], src).unwrap();
+        let dst = fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("- uses:", &format!("- if: {down}\n        uses:"));
+        fs::write(&p[1], dst).unwrap();
+        let mut opts = object_pair();
+        opts.runs[0].fork = Some(fork);
+        let c = check_object_stages(&f, &p, opts, expected);
+        assert!(c.manifest.members.is_empty());
+        let pair = c.manifest.run_pair.as_ref().unwrap();
+        assert!(pair.placements.is_empty());
+        assert_eq!(pair.without_named_member, pair.object_receipts);
+        assert!(!c.manifest.properties.contains_key("no_pr_placement"));
+    }
+}
+
+#[test]
+fn object_pair_rejects_member_request_and_non_extraction() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opts = object_pair();
+    opts.trace_lineage = Some("object_0:result.txt".into());
+    opts.lineage_receipt = Some([1, 0]);
+    let compile = |o| compiler::compile(parser::parse_workflows(&p).unwrap(), o);
+    assert!(compile(opts).err().unwrap().contains("objects"));
+    let dst = fs::read_to_string(&p[1])
+        .unwrap()
+        .replace("download-artifact@v4", "download-artifact@v8")
+        .replace(
+            "path: payload",
+            "path: payload\n          skip-decompress: true",
+        );
+    fs::write(&p[1], dst).unwrap();
+    assert!(
+        compile(object_pair())
+            .err()
+            .unwrap()
+            .contains("no-object-candidate")
+    );
+}
+
+#[test]
+fn object_pair_does_not_count_a_directory_only_cache_as_files() {
+    for (has_file, lookup) in [(false, false), (true, false), (true, true)] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", true);
+        let header = "      - uses: actions/";
+        let args = "        with:\n          key: sample\n          path: |\n            dist\n            vendor\n";
+        for (i, action) in [(0, "save"), (1, "restore")] {
+            let orig = fs::read_to_string(&p[i]).unwrap();
+            let base = orig.split_once(header).unwrap().0.replace(
+                "python build.py",
+                if has_file {
+                    "mkdir -p dist && echo amber > dist/a.txt"
+                } else {
+                    "mkdir -p dist"
+                },
+            );
+            let more = if lookup && i == 1 {
+                "          lookup-only: true\n"
+            } else {
+                ""
+            };
+            fs::write(
+                &p[i],
+                format!("{base}{header}cache/{action}@v4\n{args}{more}"),
+            )
+            .unwrap();
+        }
+        let mut r = object_pair();
+        for run in &mut r.runs {
+            run.base_branch = Some("main".into());
+            run.default_branch = Some("main".into());
+            run.runner_os = Some("Linux".into());
+        }
+        if lookup {
+            assert!(
+                compiler::compile(parser::parse_workflows(&p).unwrap(), r)
+                    .err()
+                    .unwrap()
+                    .contains("no-object-candidate")
+            );
+        } else {
+            let c = check_object_stages(&f, &p, r, [true, has_file, false, false]);
+            assert_eq!(observe(&c, &Fixture::new(), &["object_0"]), [true]);
+        }
+    }
+}
+
+#[test]
+fn object_pair_keeps_receiving_job_and_saved_generation_together() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", false);
+    let src = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt");
+    let second = src
+        .split_once("      - uses:")
+        .unwrap()
+        .1
+        .replace("name: result", "name: result\n          overwrite: true");
+    fs::write(&p[0], format!("{src}      - uses:{second}")).unwrap();
+    let dst = fs::read_to_string(&p[1]).unwrap();
+    let other = dst
+        .split_once("jobs:\n")
+        .unwrap()
+        .1
+        .replace(
+            "  use:",
+            "  other:\n    permissions: {actions: read, contents: write}",
+        )
+        .replace("- uses:", "- if: false\n        uses:");
+    fs::write(&p[1], format!("{dst}{other}")).unwrap();
+    let mut c = check_object_stages(&f, &p, object_pair(), [true, true, true, false]);
+    let histories = &c.manifest.run_pair.as_ref().unwrap().object_restorations;
+    let rows = &c.manifest.object_receipts;
+    assert_eq!(rows.len(), 4);
+    let symbols: Vec<_> = rows
+        .iter()
+        .map(|r| histories[&r.received].as_str())
+        .collect();
+    // workflow_run(completed) は overwrite 完了前に停止した上流も含む．
+    // 旧世代・新世代は別々の経路で届くが，1回の受信で両方は届かない．
+    let mut reader = Vec::new();
+    for (r, hit) in rows.iter().zip(observe(&c, &Fixture::new(), &symbols)) {
+        let enabled = c.manifest.ir.jobs[r.key.job].id == "use";
+        assert_eq!(hit, enabled);
+        if enabled {
+            reader.push(&histories[&r.received]);
+        }
+    }
+    assert_eq!(reader.len(), 2);
+    c.smv.push_str(&format!(
+        "\nDEFINE\n  mixed_generations := {} & {};\n",
+        reader[0], reader[1]
+    ));
+    assert_eq!(
+        observe(&c, &Fixture::new(), &["mixed_generations"]),
+        [false]
+    );
+}

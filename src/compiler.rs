@@ -676,8 +676,14 @@ fn compile_internal(
             return Err("trace-run-pair: 呼出し制御だけのモデルでは配置を検査できません".into());
         }
         restrictions.trace_object_receipts = true;
-        restrictions.trace_member_receipts = true;
-        restrictions.track_received_paths = true;
+        if restrictions.trace_pr_placement == Some(PrPlacement::Objects) {
+            if restrictions.trace_lineage.is_some() {
+                return Err("trace-pr-placement objects: 特定のメンバーを指定する場合は stages を使ってください".into());
+            }
+        } else {
+            restrictions.trace_member_receipts = true;
+            restrictions.track_received_paths = true;
+        }
     }
     if restrictions.lineage_destination.is_some() && restrictions.lineage_receipt.is_none() {
         return Err("lineage-destinationにはlineage-receiptが必要です".into());
@@ -1032,6 +1038,7 @@ fn compile_pass(
     let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
         match filter {
             PrPlacement::Any | PrPlacement::Stages => "no_pr_placement",
+            PrPlacement::Objects => "no_pr_object_restored",
             PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
         }
     } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
@@ -3709,6 +3716,22 @@ impl Compiler {
                 self.pending_cache_residuals
                     .push((obj.id.clone(), and([effect.clone(), or(others)])));
             }
+        }
+        if obj.cache
+            && self.restrictions.trace_pr_placement == Some(PrPlacement::Objects)
+            && self
+                .restrictions
+                .trace_run_pair
+                .is_some_and(|[from, _]| self.input.jobs[owner].run == from)
+        {
+            // Cacheの作成は空ディレクトリだけでも成立する．保存した時点のファイルの有無を凍結する．
+            let has_files = format!("{}_has_files", obj.id);
+            self.ts.boolean(&has_files, false, &obj.id);
+            self.ts.update(
+                &has_files,
+                effect.clone(),
+                or(self.file_candidates(owner, obj)),
+            );
         }
         self.ts.latch(&obj.id, effect.clone());
         // 内容のtaintだけでなく，PRが生成過程を制御できることも未信頼性へ含める．

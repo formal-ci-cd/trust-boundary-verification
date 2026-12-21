@@ -20,6 +20,13 @@ const STAGES: &[(&str, &str)] = &[
     ("TARGET", "pr_placement"),
     ("WRITE", "pr_placement_contents_write"),
 ];
+const OBJECT_STAGES: &[(&str, &str)] = &[
+    ("INITIAL", PROBE),
+    ("CONTEXT", "pr_placement_context"),
+    ("SAVED", "pr_object_available"),
+    ("TARGET", "pr_object_restored"),
+    ("WRITE", "pr_object_restored_contents_write"),
+];
 pub const DEFAULT_BOUND: u32 = 32;
 
 fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), String> {
@@ -102,8 +109,8 @@ fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
 }
 
 // 途中終了した検査列や別の記号の回答を，いずれの段階にも流用しない．
-fn decode_stages(output: &str) -> Result<(bool, Option<[bool; 4]>), ()> {
-    let results = windows(output, STAGES)?;
+fn decode_stages(output: &str, queries: &[(&str, &str)]) -> Result<(bool, Option<[bool; 4]>), ()> {
+    let results = windows(output, queries)?;
     let [
         Some(empty),
         Some(context),
@@ -171,18 +178,32 @@ pub fn verify_with_bound(
             .map_err(|e| e.to_string())?;
     let (name, state) = requested(&text, &map)?;
     let staged = mode == "bdd-stages";
-    if staged
-        && (name != "no_pr_placement"
-            || state != "pr_placement"
-            || STAGES[1..]
-                .iter()
-                .any(|(_, s)| map["properties"][format!("no_{s}")] != format!("AG !{s}")))
-    {
-        return Err("bdd-stagesには --trace-pr-placement stages で生成した4式が必要です".into());
-    }
+    let queries = if !staged {
+        SINGLE
+    } else {
+        let stages = match (name, state) {
+            ("no_pr_placement", "pr_placement") => STAGES,
+            ("no_pr_object_restored", "pr_object_restored") => OBJECT_STAGES,
+            _ => {
+                return Err(
+                    "bdd-stagesには --trace-pr-placement stages または objects が必要です".into(),
+                );
+            }
+        };
+        if stages[1..]
+            .iter()
+            .any(|(_, s)| map["properties"][format!("no_{s}")] != format!("AG !{s}"))
+        {
+            return Err(
+                "bdd-stagesには --trace-pr-placement stages または objects で生成した4式が必要です"
+                    .into(),
+            );
+        }
+        stages
+    };
     let dir = Scratch::new()?;
     let mut script = format!("read_model -i input.smv\n{setup}\n");
-    for (marker, symbol) in if staged { STAGES } else { SINGLE } {
+    for (marker, symbol) in queries {
         script.push_str(&format!(
             "echo TBV_WINDOW_{marker}\n{op} -p \"!{symbol}\"\n"
         ));
@@ -231,7 +252,7 @@ pub fn verify_with_bound(
         ("solver-error", None, None)
     } else {
         let decoded = if staged {
-            decode_stages(&raw).map(|(live, answers)| {
+            decode_stages(&raw, queries).map(|(live, answers)| {
                 facts = answers;
                 (live, answers.map(|a| a[2]))
             })
@@ -255,7 +276,7 @@ pub fn verify_with_bound(
     });
     if staged {
         let mut stages = json!({});
-        for (i, (_, symbol)) in STAGES[1..].iter().enumerate() {
+        for (i, (_, symbol)) in queries[1..].iter().enumerate() {
             stages[*symbol] = json!(reachability(facts.map(|a| a[i])));
         }
         summary["pr_stages"] = stages;
@@ -282,11 +303,11 @@ mod tests {
         }
         raw.push_str("NuSMV > TBV_WINDOW_DONE\n");
         assert_eq!(
-            decode_stages(&raw),
+            decode_stages(&raw, STAGES),
             Ok((true, Some([false, false, false, true])))
         );
         assert_eq!(
-            decode_stages(&raw.replacen("is false", "is true", 1)),
+            decode_stages(&raw.replacen("is false", "is true", 1), STAGES),
             Ok((false, None))
         );
         for altered in [
@@ -300,7 +321,7 @@ mod tests {
             raw.replace("TBV_WINDOW_DONE", ""),
             format!("{raw}TYPE ERROR\n"),
         ] {
-            assert!(decode_stages(&altered).is_err());
+            assert!(decode_stages(&altered, STAGES).is_err());
         }
     }
     #[test]

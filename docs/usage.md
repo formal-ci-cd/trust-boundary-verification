@@ -3,7 +3,7 @@
 コマンドはリポジトリ直下で実行します．ホストへRust・NuSMV・Python依存を追加しません．
 入力workflowのShellやActionは実行しません．
 
-外部forkのPRから別runへの復元を調べるときは，[4段階の実行例](../experiments/provenance/v117/README.md)を参照してください．`compile` で `--trace-run-pair 0:1 --trace-pr-placement stages` を指定し，`verify` で `--safety-only bdd-stages` を指定すると，初期状態と4式だけを検査します．全域性や他の性質は通常の検査で確認してください．
+外部forkのPRから別runへの復元は，`compile` に `--trace-run-pair 0:1 --trace-pr-placement objects` を指定すると，[保存物単位](../experiments/provenance/v154/README.md)で確認できます．具体的なファイルの配置を調べる場合は，`objects` を [`stages`](../experiments/provenance/v117/README.md) に変えます．どちらも `verify` で `--safety-only bdd-stages` を指定すると，初期状態と4式だけを検査します．全域性や他の性質は通常の検査で確認してください．
 
 ## 変換と検証
 

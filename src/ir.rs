@@ -452,6 +452,8 @@ pub enum PrPlacement {
     ContentsWrite,
     /// 権限不問の配置を主式にし，起点の成立・指定メンバーの保存も観測する．
     Stages,
+    /// 指定した別run間で，ファイルを含む保存物の復元を4段階で観測する．
+    Objects,
 }
 
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
@@ -554,10 +556,10 @@ pub struct Restrictions {
     /// 保存物単位の復元．個々のメンバーの存在や内容は保証しない．
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_object_receipts: bool,
-    /// 異なるrun間で具体メンバーの配置を観測する．[保存元run, 受信先run]．
+    /// 異なるrun間で保存物の復元または具体メンバーの配置を観測する．[保存元run, 受信先run]．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_run_pair: Option<[usize; 2]>,
-    /// trace_run_pair のうち，配置時の対象メンバーが未信頼のものだけを調べる．
+    /// trace_run_pair のうち，未信頼なメンバーまたは保存物に絞る．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_pr_placement: Option<PrPlacement>,
     /// 名前指定のArtifact取得で，通常成功・認可済み・候補ありなら未選択を認めない対照．

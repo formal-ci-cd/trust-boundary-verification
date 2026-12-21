@@ -454,6 +454,80 @@ impl Compiler {
         }
         Ok(())
     }
+    pub(super) fn selected_directories<'a>(
+        &'a self,
+        job: usize,
+        obj: &'a super::SharedObject,
+    ) -> impl Iterator<Item = &'a String> {
+        self.cache_directories
+            .iter()
+            .filter_map(move |((owner, p), flag)| {
+                (*owner == job && artifact_path::cache_directory(&obj.patterns, p) == Some(true))
+                    .then_some(flag)
+            })
+    }
+
+    /// ディレクトリをファイルに変換しない．宣言時は観測対象の選定だけを行い，
+    /// 実際の存在は mkdir の実行位置で記録する（後の exit 1 でも残る）．
+    pub(super) fn prepare_cache_directories(&mut self) {
+        fn collect(items: &[I], dir: Option<&str>, paths: &mut BTreeSet<String>) {
+            for item in items {
+                match item {
+                    I::MakeDir {
+                        path: Value::Literal(p),
+                    } if !p.contains(['*', '?', '[', '{', '}', ';', '#']) => {
+                        let name = run_path(p, dir);
+                        if !name.starts_with("INVALID:") {
+                            paths.insert(name);
+                        }
+                    }
+                    I::Branch { yes, no, .. } => {
+                        collect(yes, dir, paths);
+                        collect(no, dir, paths);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            let caches: Vec<_> = self
+                .objects
+                .iter()
+                .filter(|o| o.job == Some(j) && o.cache)
+                .collect();
+            if caches.is_empty() {
+                continue;
+            }
+            for (s, step) in job.steps.iter().enumerate() {
+                let mut paths = BTreeSet::new();
+                for op in &step.operations {
+                    if let Operation::Program { program } = op {
+                        collect(
+                            &program.instructions,
+                            step.working_directory.as_deref(),
+                            &mut paths,
+                        );
+                    }
+                }
+                for p in paths {
+                    if caches.iter().any(|obj| {
+                        (obj.post || obj.step.is_some_and(|at| s < at))
+                            && artifact_path::cache_directory(&obj.patterns, &p) == Some(true)
+                    }) {
+                        let name = format!("cache_dir_j{j}_{}", atom(&p));
+                        if self
+                            .cache_directories
+                            .insert((j, p.clone()), name.clone())
+                            .is_none()
+                        {
+                            self.ts.boolean(&name, false, &p);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// 空相対名を「このファイル自身」と呼べる保存元だけを選ぶ．read, rm, 未知処理，
     /// 保存後の書込みは根拠にしない．観測器の作成条件であり，実際の存在判定には使わない．
     pub(super) fn explicit_cache_file(&self, job: usize, obj: &super::SharedObject) -> bool {
@@ -1303,8 +1377,15 @@ impl Compiler {
                 }
                 // `mkdir -p <dir>` の directory は regular file ではないので file 状態を作らない。
                 // 直前に per-op の io 成功入力があるので、失敗時はそこで alive が落ち、连锁の後半は
-                // 走らない（レビュー R1-IMP-4）。成功時は file 状態を変えない。
-                I::MakeDir { .. } => {}
+                // 走らない（レビュー R1-IMP-4）。成功時は Cache 用のディレクトリだけを記録する。
+                I::MakeDir { path } => {
+                    let dir = self.input.jobs[j].steps[s].working_directory.as_deref();
+                    if let Value::Literal(p) = path
+                        && let Some(flag) = self.cache_directories.get(&(j, run_path(p, dir)))
+                    {
+                        self.ts.latch(flag, frame.alive.clone());
+                    }
+                }
                 // `cat <path>… 2>/dev/null || true`。引数ごとに読み、欠損・読取り失敗はその引数の観測
                 // だけを不達にする。frame.alive を落とさないので後続の引数も後続行も実行され、step の
                 // exit status は `|| true` で成功のまま（レビュー R1-IMP-1）。

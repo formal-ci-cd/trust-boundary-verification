@@ -490,6 +490,8 @@ struct Compiler {
     members: Vec<MemberSnapshot>,
     upload_kind_conditions: BTreeMap<String, String>,
     cache_file_roots: BTreeSet<String>,
+    /// 静的な mkdir が作る，Cache 保存で観測可能なディレクトリ。通常ファイルと分離。
+    cache_directories: BTreeMap<(usize, String), String>,
     cache_kind_conditions: BTreeMap<String, String>,
     member_receipts: BTreeMap<ReceiptKey, MemberReceipt>,
     pair_updates: BTreeMap<ReceiptKey, Vec<usize>>,
@@ -925,6 +927,7 @@ fn compile_pass(
         use_sites: vec![],
         upload_kind_conditions: BTreeMap::new(),
         cache_file_roots: BTreeSet::new(),
+        cache_directories: BTreeMap::new(),
         cache_kind_conditions: BTreeMap::new(),
         member_receipts: BTreeMap::new(),
         pair_updates: BTreeMap::new(),
@@ -2045,6 +2048,7 @@ impl Compiler {
                 "モデル内で保存可能な公式Artifact/Cache objectが宣言されていない",
             );
         }
+        self.prepare_cache_directories();
         self.prepare_members(observed_pair)?;
         if self.restrictions.branch_upload_kind {
             self.prepare_upload_kinds();
@@ -3591,7 +3595,7 @@ impl Compiler {
             .collect()
     }
     // 保存，削除，ID発行，空集合判定が同じ式を使う．具体名は workspace に登録済み．
-    fn save_present(&self, owner: usize, obj: &SharedObject) -> String {
+    fn file_candidates(&self, owner: usize, obj: &SharedObject) -> Vec<String> {
         let mut present: Vec<_> = self.object_files(obj).into_iter().map(|(_, n)| n).collect();
         if obj.cache {
             present.extend(self.cache_others(owner, obj));
@@ -3602,6 +3606,13 @@ impl Compiler {
                     .get(&(owner, obj.patterns.clone(), obj.include_hidden_files))
         {
             present.push(other.clone());
+        }
+        present
+    }
+    fn save_present(&self, owner: usize, obj: &SharedObject) -> String {
+        let mut present = self.file_candidates(owner, obj);
+        if obj.cache {
+            present.extend(self.selected_directories(owner, obj).cloned());
         }
         or(present)
     }

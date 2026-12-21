@@ -346,6 +346,16 @@ fn match_bits(patterns: &[String], path: &str, implicit_descendants: bool) -> Op
 /// 逆に `dist` を指定した配下の `!dist/x.txt` は，manifest へ `dist` だけが入るため**除かれない**
 /// （公式の 2 段構えそのまま）。Artifact の implicit descendants 展開とは規則が違う。
 pub fn cache_selects(patterns: &[String], path: &str) -> Option<bool> {
+    cache_entry(patterns, path, FILE)
+}
+
+/// mkdir -p は祖先も作成する。ディレクトリ自体が選択されたときだけ
+/// 空でも保存候補になる。配下の通常ファイルを仮定しない。
+pub(crate) fn cache_directory(patterns: &[String], path: &str) -> Option<bool> {
+    cache_entry(patterns, path, DIRECTORY)
+}
+
+fn cache_entry(patterns: &[String], path: &str, kind: u8) -> Option<bool> {
     if patterns.is_empty() {
         return None;
     }
@@ -354,7 +364,8 @@ pub fn cache_selects(patterns: &[String], path: &str) -> Option<bool> {
     loop {
         match match_bits(patterns, candidate, false) {
             Some(bits) => {
-                if bits & FILE != 0 || (bits & DIRECTORY != 0 && candidate != path) {
+                let wanted = if candidate == path { kind } else { DIRECTORY };
+                if bits & wanted != 0 {
                     return Some(true);
                 }
             }

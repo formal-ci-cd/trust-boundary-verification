@@ -106,7 +106,7 @@ pub enum Instruction {
     Observe {
         path: Value,
     },
-    /// `&&` 連鎖の要素になった `mkdir -p <dir>`。file 状態は作らず（directory は regular file で
+    /// 静的な `mkdir -p <dir>`。file 状態は作らず（directory は regular file で
     /// ない）、後続要素が走るかだけを per-op の io 成功入力で表現する（レビュー R1-IMP-4）。
     MakeDir {
         path: Value,
@@ -655,9 +655,13 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
             if !substitution && line.contains("$(") {
                 return Err("未対応command substitutionです".into());
             }
-            if ["set -e", "set -eu", "set -eux", "set -euo pipefail", ":"].contains(&line)
-                || line.starts_with("mkdir -p ")
-            {
+            if let Some(dir) = line.strip_prefix("mkdir -p ") {
+                if static_path(dir) && !dir.contains(['*', '?', '[', '{', '}', ';', '#']) {
+                    result.push(Instruction::MakeDir { path: value(dir) });
+                }
+                continue;
+            }
+            if ["set -e", "set -eu", "set -eux", "set -euo pipefail", ":"].contains(&line) {
                 continue;
             }
             if line == "{" {

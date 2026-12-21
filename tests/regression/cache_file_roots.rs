@@ -125,6 +125,105 @@ fn possible(f: &Fixture, c: &compiler::Compiled, q: &str) -> bool {
     !additional_property(f, c, &format!("AG !({q})"))
 }
 
+fn closed_directory_cache(f: &Fixture, text: &str) -> compiler::Compiled {
+    let ir = parser::parse_workflows(&[f.put("directory.yml", text)]).unwrap();
+    compiler::compile(
+        ir,
+        Restrictions {
+            cache_inventory_complete: true,
+            trace_member_receipts: true,
+            operation_outcome: Some(true),
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn directory_entry_requires_execution_and_never_becomes_a_regular_file() {
+    for (mkdir, path, saves) in [
+        ("mkdir -p item", "item/", true),
+        ("mkdir -p item", "item/**", true),
+        ("mkdir -p item", "item", true),
+        ("mkdir -p item/sub", "item/*", true),
+        ("mkdir -p item", "item/*", false),
+        ("mkdir -p item", "item/a.txt", false),
+        ("mkdir -p other", "item", false),
+        ("mkdir -p item\n        if: false", "item", false),
+        (
+            "mkdir -p item",
+            "|\n            item/**\n            !item/",
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let c = closed_directory_cache(&f, &source(mkdir, path));
+        assert_eq!(possible(&f, &c, "object_0"), saves, "{mkdir} {path}");
+        let root = workflow_smv::smv::atom("/workspace/item");
+        assert!(
+            !possible(&f, &c, &format!("file_j1_{root}_shared")),
+            "{mkdir} {path}"
+        );
+        assert!(c.manifest.member_receipts.iter().all(|r| !r.key.root_file));
+    }
+}
+
+#[test]
+fn directory_in_a_completed_prefix_can_fill_a_cache_but_late_creation_cannot() {
+    let plain = source("mkdir -p item", "item/");
+    let failed = plain.replace(
+        "run: mkdir -p item",
+        "run: |\n          mkdir -p item\n          exit 1\n        continue-on-error: true",
+    );
+    let late = plain
+        .replace("      - run: mkdir -p item\n", "")
+        .replace("  read:\n", "      - run: mkdir -p item\n  read:\n");
+    for (y, expected) in [(failed, true), (late, false)] {
+        let f = Fixture::new();
+        let c = closed_directory_cache(&f, &y);
+        assert_eq!(possible(&f, &c, "object_0"), expected, "{y}");
+    }
+}
+
+#[test]
+fn directory_only_cache_competes_with_a_later_file_at_the_same_key() {
+    let plain = source("mkdir -p item", "item/").replace(
+        "  read:\n",
+        concat!(
+            "      - run: echo blue > item/data\n",
+            "      - uses: actions/cache/save@v4\n",
+            "        with: {key: trial, path: item/}\n  read:\n"
+        ),
+    );
+    for (skipped, second) in [(false, false), (true, true)] {
+        let f = Fixture::new();
+        let y = if skipped {
+            plain.replacen("      - uses:", "      - if: false\n        uses:", 1)
+        } else {
+            plain.clone()
+        };
+        let c = closed_directory_cache(&f, &y);
+        // 保存先の version は既定では独立．等しい場合に限って競合する．
+        let at_same_version = |q: &str| {
+            possible(
+                &f,
+                &c,
+                &format!("object_0_version = object_1_version & ({q})"),
+            )
+        };
+        assert_eq!(at_same_version("object_0"), !skipped);
+        assert_eq!(at_same_version("object_1"), second);
+        assert!(!at_same_version("object_0 & object_1"));
+        if !skipped {
+            assert!(possible(
+                &f,
+                &c,
+                "object_0_version != object_1_version & object_0 & object_1"
+            ));
+        }
+    }
+}
+
 fn revision() -> String {
     source("make", "item")
         .replace("on: push", "on: pull_request")

@@ -23,11 +23,12 @@ def reached(part, prefix):
     )
 
 
-def score(d, ref):
+def score(d, ref, extra=()):
     reference = digest(ref / "selection.json")
     require(
         (digest(ref / "plan.json"), reference, digest(d / "plan.json"))
         in [
+            *extra,
             (
                 PIN,
                 REFERENCE,

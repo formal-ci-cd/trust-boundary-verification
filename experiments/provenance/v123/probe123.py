@@ -171,13 +171,13 @@ def case(b, d, f, audit):
     return out
 
 
-def main(a):
+def main(a, make_inputs=cohort):
     check_solver()
     threading.stack_size(4 << 20)
     resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
     b = a.binary.resolve()
     require(digest(b) == a.binary_pin, "binary")
-    inputs = {k: (f, x) for k, f, x in cohort(a.source)}
+    inputs = {k: (f, x) for k, f, x in make_inputs(a.source)}
     plan = {k: x for k, (f, x) in inputs.items()}
     d = a.dest
     if a.freeze:

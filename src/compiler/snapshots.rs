@@ -1102,11 +1102,17 @@ impl Compiler {
                         or([format!("{file}_untrusted"), self.influence(owner)]),
                     )
                 } else if owner_obj.cache {
-                    // 空相対名は領域の集約値．保存に成功した時点で非空であり，
-                    // 取得時の具体名の証拠にはしない．保存時の再抽選も行わない．
+                    // 空相対名はファイル領域の集約値．空ディレクトリしか
+                    // 格納されない場合はファイルの存在を立てない．
                     // 具体名で生成機会があるものは上の ws_file 分岐で扱う．
-                    let aggregate = member.relative_path.is_empty();
-                    (super::b(aggregate), region_origin.into())
+                    let aggregate = if !member.relative_path.is_empty() {
+                        "FALSE".into()
+                    } else if self.selected_directories(owner, owner_obj).next().is_some() {
+                        or(self.file_candidates(owner, owner_obj))
+                    } else {
+                        "TRUE".into()
+                    };
+                    (aggregate, region_origin.into())
                 } else if self.is_fork_member(owner_obj, &member.relative_path) {
                     // 正規の保存が成立した時だけ，保存時に一度選択し，すべての取得で共有する．
                     let run = self.input.jobs[owner].run;

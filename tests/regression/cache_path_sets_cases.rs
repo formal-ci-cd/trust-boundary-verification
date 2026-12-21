@@ -939,10 +939,9 @@ fn a_deleted_tracked_file_still_leaves_the_unknown_member_as_a_save_choice() {
 }
 
 #[test]
-fn a_deleted_tracked_file_without_an_unresolved_write_is_not_savable() {
-    // 上記の対照（CPS-3R）: 前段に未知処理が無く、既知 file を rm 済みなら保存しない。
-    // 未知 member の選択を既知 file との論理和へ足す実装でも、閉じた入力は保存不可のまま
-    // （対象0件からの無条件保存を作っていないこと）。レビュー実測でも 3式とも不達。
+fn empty_directory_after_removal_can_be_cached_without_reviving_the_file() {
+    // 第128回 h000: dist と vendor を選ぶと，rm 後の dist 自体は
+    // resolvePaths に残る。通常ファイルはアーカイブに残らない。
     let f = Fixture::new();
     let compiled = compile_probe(
         &f,
@@ -954,21 +953,28 @@ fn a_deleted_tracked_file_without_an_unresolved_write_is_not_savable() {
         ),
     );
     assert!(
-        !reachable(&compiled.smv, &f, "closed-absent-save.smv", "object_0"),
-        "前段の未知処理が無いのに、rm 済みの Cache が保存された（無条件保存になった）: {:?}",
+        reachable(&compiled.smv, &f, "closed-absent-save.smv", "object_0"),
+        "空ディレクトリが保存候補から漏れた: {:?}",
         member_names(&compiled)
     );
     let at = format!("pc_j1 = {}", after(1));
+    let first = file(1, "/workspace/dist/a.txt");
     let second = file(1, "/workspace/vendor/b.txt");
     assert!(
         !reachable(
             &compiled.smv,
             &f,
             "closed-absent-restore.smv",
-            &format!("{at} & {second} & {second}_shared")
+            &format!("{at} & ({first} | {second} | {first}_shared | {second}_shared)")
         ),
-        "保存されていない Cache から復元が立った"
+        "空ディレクトリだけの Cache から通常ファイルが復元された"
     );
+    assert!(reachable(
+        &compiled.smv,
+        &f,
+        "closed-empty-reader.smv",
+        &format!("{at} & object_0")
+    ));
     // 未知処理の有無という意図した差だけが現れていること（上の検査が model 破損でないことを見る）。
     assert!(
         !compiled.smv.contains("_save_choice"),

@@ -1,0 +1,3286 @@
+{
+  "t000-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p0",
+    "source": "s0"
+  },
+  "t000-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p0",
+    "source": "s0"
+  },
+  "t000-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p0",
+    "source": "s0"
+  },
+  "t002-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p2",
+    "source": "s0"
+  },
+  "t002-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p2",
+    "source": "s0"
+  },
+  "t002-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p2",
+    "source": "s0"
+  },
+  "t004-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "p4",
+    "source": "s0"
+  },
+  "t004-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "p4",
+    "source": "s0"
+  },
+  "t004-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "p4",
+    "source": "s0"
+  },
+  "t007-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p7",
+    "source": "s0"
+  },
+  "t007-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p7",
+    "source": "s0"
+  },
+  "t007-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p7",
+    "source": "s0"
+  },
+  "t008-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p8",
+    "source": "s0"
+  },
+  "t008-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p8",
+    "source": "s0"
+  },
+  "t008-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p8",
+    "source": "s0"
+  },
+  "t009-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p9",
+    "source": "s0"
+  },
+  "t009-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p9",
+    "source": "s0"
+  },
+  "t009-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p9",
+    "source": "s0"
+  },
+  "t012-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p12",
+    "source": "s0"
+  },
+  "t012-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p12",
+    "source": "s0"
+  },
+  "t012-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p12",
+    "source": "s0"
+  },
+  "t013-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p13",
+    "source": "s0"
+  },
+  "t013-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p13",
+    "source": "s0"
+  },
+  "t013-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p13",
+    "source": "s0"
+  },
+  "t016-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p16",
+    "source": "s0"
+  },
+  "t016-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p16",
+    "source": "s0"
+  },
+  "t016-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p16",
+    "source": "s0"
+  },
+  "t017-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p17",
+    "source": "s0"
+  },
+  "t017-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p17",
+    "source": "s0"
+  },
+  "t017-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p17",
+    "source": "s0"
+  },
+  "t018-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p18",
+    "source": "s0"
+  },
+  "t018-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p18",
+    "source": "s0"
+  },
+  "t018-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p18",
+    "source": "s0"
+  },
+  "t019-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s0"
+  },
+  "t019-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s0"
+  },
+  "t019-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s0"
+  },
+  "t020-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "p20",
+    "source": "s0"
+  },
+  "t020-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "p20",
+    "source": "s0"
+  },
+  "t020-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "p20",
+    "source": "s0"
+  },
+  "t025-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p1",
+    "source": "s1"
+  },
+  "t027-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s1"
+  },
+  "t027-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s1"
+  },
+  "t027-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s1"
+  },
+  "t029-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s1"
+  },
+  "t029-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s1"
+  },
+  "t029-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s1"
+  },
+  "t031-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p7",
+    "source": "s1"
+  },
+  "t042-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/a.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt"
+    ],
+    "pattern": "p18",
+    "source": "s1"
+  },
+  "t042-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/a.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt"
+    ],
+    "pattern": "p18",
+    "source": "s1"
+  },
+  "t043-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s1"
+  },
+  "t044-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s1"
+  },
+  "t044-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s1"
+  },
+  "t044-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s1"
+  },
+  "t049-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p1",
+    "source": "s2"
+  },
+  "t051-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s2"
+  },
+  "t051-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s2"
+  },
+  "t051-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s2"
+  },
+  "t053-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s2"
+  },
+  "t053-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s2"
+  },
+  "t053-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s2"
+  },
+  "t055-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p7",
+    "source": "s2"
+  },
+  "t059-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "pattern": "p11",
+    "source": "s2"
+  },
+  "t066-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p18",
+    "source": "s2"
+  },
+  "t066-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p18",
+    "source": "s2"
+  },
+  "t067-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p19",
+    "source": "s2"
+  },
+  "t068-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s2"
+  },
+  "t068-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s2"
+  },
+  "t068-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s2"
+  },
+  "t073-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p1",
+    "source": "s3"
+  },
+  "t075-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s3"
+  },
+  "t075-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s3"
+  },
+  "t075-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p3",
+    "source": "s3"
+  },
+  "t077-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s3"
+  },
+  "t077-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s3"
+  },
+  "t077-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s3"
+  },
+  "t079-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p7",
+    "source": "s3"
+  },
+  "t083-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "pattern": "p11",
+    "source": "s3"
+  },
+  "t090-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p18",
+    "source": "s3"
+  },
+  "t090-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt",
+      "inbox/dir/c.txt"
+    ],
+    "pattern": "p18",
+    "source": "s3"
+  },
+  "t091-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt",
+      "out/dir/c.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p19",
+    "source": "s3"
+  },
+  "t092-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s3"
+  },
+  "t092-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s3"
+  },
+  "t092-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s3"
+  },
+  "t097-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p1",
+    "source": "s4"
+  },
+  "t099-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s4"
+  },
+  "t099-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s4"
+  },
+  "t099-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s4"
+  },
+  "t100-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p4",
+    "source": "s4"
+  },
+  "t100-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p4",
+    "source": "s4"
+  },
+  "t100-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p4",
+    "source": "s4"
+  },
+  "t104-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p8",
+    "source": "s4"
+  },
+  "t104-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p8",
+    "source": "s4"
+  },
+  "t106-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p10",
+    "source": "s4"
+  },
+  "t106-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p10",
+    "source": "s4"
+  },
+  "t107-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "out/dir"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir"
+    ],
+    "pattern": "p11",
+    "source": "s4"
+  },
+  "t107-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p11",
+    "source": "s4"
+  },
+  "t107-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/dir"
+    ],
+    "pattern": "p11",
+    "source": "s4"
+  },
+  "t109-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/out/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/out/dir"
+    ],
+    "pattern": "p13",
+    "source": "s4"
+  },
+  "t109-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/out/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/out/dir"
+    ],
+    "pattern": "p13",
+    "source": "s4"
+  },
+  "t110-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/out/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/out/dir"
+    ],
+    "pattern": "p14",
+    "source": "s4"
+  },
+  "t110-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/dir"
+    ],
+    "model_receipts": [
+      "inbox/out/dir"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/out/dir"
+    ],
+    "pattern": "p14",
+    "source": "s4"
+  },
+  "t113-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p17",
+    "source": "s4"
+  },
+  "t115-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s4"
+  },
+  "t115-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s4"
+  },
+  "t115-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p19",
+    "source": "s4"
+  },
+  "t119-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p23",
+    "source": "s4"
+  },
+  "t119-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p23",
+    "source": "s4"
+  },
+  "t119-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/dir"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/dir"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p23",
+    "source": "s4"
+  },
+  "t131-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/dir/c.txt"
+    ],
+    "model_receipts": [
+      "out/dir/c.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/dir/c.txt"
+    ],
+    "pattern": "p11",
+    "source": "s5"
+  },
+  "t145-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/.keep/d.txt"
+    ],
+    "model_receipts": [
+      "out/.keep/d.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/.keep/d.txt"
+    ],
+    "pattern": "p1",
+    "source": "s6"
+  },
+  "t147-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/.keep/d.txt"
+    ],
+    "model_receipts": [
+      "out/.keep/d.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/.keep/d.txt"
+    ],
+    "pattern": "p3",
+    "source": "s6"
+  },
+  "t147-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p3",
+    "source": "s6"
+  },
+  "t147-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/.keep/d.txt",
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/.keep/d.txt"
+    ],
+    "model_receipts": [
+      "inbox/.keep/d.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/.keep/d.txt"
+    ],
+    "pattern": "p3",
+    "source": "s6"
+  },
+  "t149-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s6"
+  },
+  "t149-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s6"
+  },
+  "t149-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p5",
+    "source": "s6"
+  },
+  "t151-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/.keep/d.txt"
+    ],
+    "model_receipts": [
+      "out/.keep/d.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/.keep/d.txt"
+    ],
+    "pattern": "p7",
+    "source": "s6"
+  },
+  "t162-default": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [],
+    "expected_object": false,
+    "files": [],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "placement_difference"
+    ],
+    "kind": "default",
+    "model_members": [
+      "out/a.txt"
+    ],
+    "model_receipts": [
+      "inbox/a.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/a.txt"
+    ],
+    "pattern": "p18",
+    "source": "s6"
+  },
+  "t162-include": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/.keep/d.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "include",
+    "model_members": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "model_receipts": [
+      "inbox/.keep/d.txt",
+      "inbox/a.txt"
+    ],
+    "object": true,
+    "observed": [
+      "inbox/.keep/d.txt",
+      "inbox/a.txt"
+    ],
+    "pattern": "p18",
+    "source": "s6"
+  },
+  "t163-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/.keep/d.txt",
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "placement_difference"
+    ],
+    "kind": "cache",
+    "model_members": [
+      "out/.keep/d.txt"
+    ],
+    "model_receipts": [
+      "out/.keep/d.txt"
+    ],
+    "object": true,
+    "observed": [
+      "out/.keep/d.txt"
+    ],
+    "pattern": "p19",
+    "source": "s6"
+  },
+  "t164-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "out/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s6"
+  },
+  "t164-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s6"
+  },
+  "t164-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed",
+      "shell-restricted-form"
+    ],
+    "expected_dst": [
+      "inbox/a.txt"
+    ],
+    "expected_object": true,
+    "files": [
+      "out/a.txt"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "p20",
+    "source": "s6"
+  }
+}

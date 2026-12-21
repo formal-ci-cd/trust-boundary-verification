@@ -1,0 +1,338 @@
+{
+  "p018-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "plain",
+    "source": "empty_dir"
+  },
+  "p019-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "directory",
+    "source": "empty_dir"
+  },
+  "p024-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "descendants",
+    "source": "empty_dir"
+  },
+  "p026-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "except",
+    "source": "empty_dir"
+  },
+  "p027-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "except_tree",
+    "source": "empty_dir"
+  },
+  "p028-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "separate",
+    "source": "empty_dir"
+  },
+  "p032-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [],
+    "expected_object": true,
+    "files": [],
+    "issues": [
+      "object_difference"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "relative",
+    "source": "empty_dir"
+  },
+  "p200-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "direct",
+    "source": "file_root"
+  },
+  "p200-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "direct",
+    "source": "file_root"
+  },
+  "p200-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "direct",
+    "source": "file_root"
+  },
+  "p201-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "nested",
+    "source": "file_root"
+  },
+  "p201-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "nested",
+    "source": "file_root"
+  },
+  "p201-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "nested",
+    "source": "file_root"
+  },
+  "p204-cache": {
+    "diagnostics": [
+      "cache-inventory-closed",
+      "cache-version"
+    ],
+    "expected_dst": [
+      "out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "cache",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "descendants",
+    "source": "file_root"
+  },
+  "p204-default": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "default",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "descendants",
+    "source": "file_root"
+  },
+  "p204-include": {
+    "diagnostics": [
+      "artifact-path-region",
+      "cache-inventory-closed"
+    ],
+    "expected_dst": [
+      "inbox/out"
+    ],
+    "expected_object": true,
+    "files": [
+      "out"
+    ],
+    "issues": [
+      "save_difference",
+      "receipt_difference",
+      "object_difference",
+      "unexpressed_positive"
+    ],
+    "kind": "include",
+    "model_members": [],
+    "model_receipts": [],
+    "object": false,
+    "pattern": "descendants",
+    "source": "file_root"
+  },
+  "p209-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "two_files",
+    "source": "file_root"
+  },
+  "p209-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "two_files",
+    "source": "file_root"
+  },
+  "p209-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "two_files",
+    "source": "file_root"
+  },
+  "p210-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "dot_explicit",
+    "source": "file_root"
+  },
+  "p210-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "dot_explicit",
+    "source": "file_root"
+  },
+  "p210-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "dot_explicit",
+    "source": "file_root"
+  },
+  "p211-cache": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "cache",
+    "pattern": "dot_dir",
+    "source": "file_root"
+  },
+  "p211-default": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "default",
+    "pattern": "dot_dir",
+    "source": "file_root"
+  },
+  "p211-include": {
+    "error": "ENOTDIR",
+    "issues": [
+      "selector_error"
+    ],
+    "kind": "include",
+    "pattern": "dot_dir",
+    "source": "file_root"
+  }
+}

@@ -1,0 +1,874 @@
+{
+  "assembly": {
+    "groups": {
+      "siblings": {
+        "artifact": 0,
+        "bare_flat": 3,
+        "bare_reason_matrix": 2,
+        "bare_rejected": 2,
+        "bundles": 1000,
+        "cache": 1,
+        "direct_bundles": 1,
+        "direct_flat": 1,
+        "direct_with_members": 0,
+        "distinct_contents": 1481,
+        "distinct_pairs": 5,
+        "external_direct_flat": 1,
+        "external_direct_with_members": 0,
+        "external_flat": 3,
+        "external_rejected": 2,
+        "files": 1488,
+        "flat": 3,
+        "multiple": 233,
+        "not_in_bundle": 9,
+        "paired_bundles": 4,
+        "pairs": 5,
+        "parsed": 710,
+        "pr_with_official_pair": 1,
+        "pull_request": 5,
+        "reason_matrix": 2,
+        "receivers": 12,
+        "references": 14,
+        "rejected": 2,
+        "two_runs": 3,
+        "unparsed": 11
+      },
+      "snapshot": {
+        "artifact": 2,
+        "bare_flat": 15,
+        "bare_reason_missing": 3,
+        "bare_rejected": 3,
+        "bundles": 100,
+        "cache": 0,
+        "direct_bundles": 1,
+        "direct_flat": 2,
+        "direct_with_members": 0,
+        "distinct_contents": 531,
+        "distinct_pairs": 18,
+        "external_direct_flat": 2,
+        "external_direct_with_members": 0,
+        "external_flat": 18,
+        "files": 531,
+        "flat": 18,
+        "multiple": 83,
+        "not_in_bundle": 2,
+        "paired_bundles": 8,
+        "pairs": 18,
+        "parsed": 512,
+        "pr_with_official_pair": 2,
+        "pull_request": 11,
+        "receivers": 13,
+        "references": 20,
+        "two_runs": 18,
+        "unparsed": 2
+      }
+    },
+    "unique": 23
+  },
+  "controls": {
+    "design": "8d34380f9e24c3d75844f792a6add471a6f325f7295ca00b553f644b8627f5f4",
+    "disagreements": 0,
+    "rows": {
+      "cache": {
+        "ctl": "1100",
+        "destination": "/workspace/container/sample.txt",
+        "expected": "1100",
+        "model": "7f518f41657b45aa4a45df936843597252511aa2edf830a90a4f085bf296f2a5",
+        "scanner": "e9fd65e745990eda",
+        "staged": "1100"
+      },
+      "different-folder": {
+        "ctl": "1111",
+        "destination": "/workspace/archive/sample.txt",
+        "expected": "1111",
+        "model": "ed98e83b61afec361689870395ef51f5067b0fa2798c30c59444fd39f0b9c474",
+        "scanner": "2d3ffeb36d841829",
+        "staged": "1111"
+      },
+      "keep": {
+        "ctl": "1111",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1111",
+        "model": "d20f70ad344cedfeb9c0baf5de1c83bbb3321569c6f26cc5fb563e607363ffa2",
+        "scanner": "9d81786f648c69bc",
+        "staged": "1111"
+      },
+      "no-receiver": {
+        "ctl": "1100",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1100",
+        "model": "412b3ba8fdb84e800e6a70bfe75a47909c96982634837f9c8b6fbc9c3f97bb49",
+        "scanner": "606ca8528f748c26",
+        "staged": "1100"
+      },
+      "original": {
+        "ctl": "1111",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1111",
+        "model": "7c2b2acb67ddfa20a6a792f5423b3eb0d2e9ea64e6e251c778b7fb353e277164",
+        "scanner": "606ca8528f748c26",
+        "staged": "1111"
+      },
+      "read-only": {
+        "ctl": "1110",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1110",
+        "model": "81fa3979a78c8cde888a741f8fa59122333a0c8d853f10d6a473de0d896f6aa8",
+        "scanner": "638f87e19dd3d909",
+        "staged": "1110"
+      },
+      "same-repository": {
+        "ctl": "0000",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "0000",
+        "model": "049aedc78f2676a1c7ac36cebfe35a619ec648102d2209ba0fdc9d5153550ca9",
+        "scanner": "606ca8528f748c26",
+        "staged": "0000"
+      },
+      "skip-receive": {
+        "ctl": "1100",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1100",
+        "model": "2641c590ea9a9b40d065aec088bf6b105671cb22491bc80dd03913a4d9465183",
+        "scanner": "193db72f9db881c5",
+        "staged": "1100"
+      },
+      "skip-save": {
+        "ctl": "1000",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1000",
+        "model": "656d1a87ddcbaa61b0b55d03c3e75ca8f25b39a63b6a5e916ef3205bad2331d5",
+        "scanner": "6a1a0c1e162e39a8",
+        "staged": "1000"
+      }
+    },
+    "scans": {
+      "193db72f9db881c5": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "2d3ffeb36d841829": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "606ca8528f748c26": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "638f87e19dd3d909": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "6a1a0c1e162e39a8": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ]
+        ]
+      },
+      "9d81786f648c69bc": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "e9fd65e745990eda": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "table": {
+      "ctl_P1": {
+        "TN": 2,
+        "TP": 7
+      },
+      "ctl_P2": {
+        "TN": 5,
+        "TP": 4
+      },
+      "ctl_P2_write": {
+        "TN": 6,
+        "TP": 3
+      },
+      "ctl_fork": {
+        "TN": 1,
+        "TP": 8
+      },
+      "staged_P1": {
+        "TN": 2,
+        "TP": 7
+      },
+      "staged_P2": {
+        "TN": 5,
+        "TP": 4
+      },
+      "staged_P2_write": {
+        "TN": 6,
+        "TP": 3
+      },
+      "staged_fork": {
+        "TN": 1,
+        "TP": 8
+      }
+    },
+    "zizmor_binary": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+  },
+  "guards": {
+    "design": "6975bcde43e2091925af04c8cf87c1af093666565e24159ac35788f9cf02a7ae",
+    "disagreements": 0,
+    "rows": {
+      "guards-00": {
+        "ctl": "1000",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1000",
+        "model": "6bffb7ed99879eb3de84017aec8d24eb0c20c5dae4be9f87045bedef435ce342",
+        "scanner": "1cd427f5caca89b5",
+        "staged": "1000"
+      },
+      "guards-01": {
+        "ctl": "1000",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1000",
+        "model": "6f2bdc56ad03e82470f32e598a40d83e59c1b5d71bed7fee0aa312af6267d302",
+        "scanner": "f70ba5b6b7a482f6",
+        "staged": "1000"
+      },
+      "guards-10": {
+        "ctl": "1100",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1100",
+        "model": "9c7cd5c51e62dbe98d9f9ed9c0724de10201bd8e47e3434de68feb33666f91ba",
+        "scanner": "a440d19f7f1b9265",
+        "staged": "1100"
+      },
+      "guards-11": {
+        "ctl": "1111",
+        "destination": "/workspace/inbox/sample.txt",
+        "expected": "1111",
+        "model": "f85762a10506a7fdc37bda41a99bc37cc99b8a220381a3aa8c873620d726a701",
+        "scanner": "0e1fd1747b90cd28",
+        "staged": "1111"
+      }
+    },
+    "scans": {
+      "0e1fd1747b90cd28": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "1cd427f5caca89b5": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "a440d19f7f1b9265": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      },
+      "f70ba5b6b7a482f6": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                11,
+                11
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "table": {
+      "ctl_P1": {
+        "TN": 2,
+        "TP": 2
+      },
+      "ctl_P2": {
+        "TN": 3,
+        "TP": 1
+      },
+      "ctl_P2_write": {
+        "TN": 3,
+        "TP": 1
+      },
+      "ctl_fork": {
+        "TP": 4
+      },
+      "staged_P1": {
+        "TN": 2,
+        "TP": 2
+      },
+      "staged_P2": {
+        "TN": 3,
+        "TP": 1
+      },
+      "staged_P2_write": {
+        "TN": 3,
+        "TP": 1
+      },
+      "staged_fork": {
+        "TP": 4
+      }
+    },
+    "zizmor_binary": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+  },
+  "public": {
+    "changed_since_v29": [
+      "P01-frozen",
+      "attest-before"
+    ],
+    "flat": 22,
+    "pairs": {
+      "attest": {
+        "p2_label": null,
+        "reason": "metadata_removed_no_common_named_member",
+        "versions": [
+          {
+            "codeql": 4,
+            "events": [
+              "pull_request",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 3,
+            "official_download": true,
+            "official_upload": true,
+            "version": "attest-before",
+            "zizmor": 8
+          },
+          {
+            "codeql": 0,
+            "events": [
+              "pull_request",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 0,
+            "official_download": true,
+            "official_upload": true,
+            "version": "attest-after",
+            "zizmor": 4
+          }
+        ]
+      },
+      "cilium": {
+        "p2_label": null,
+        "reason": "no_cache_pair",
+        "versions": [
+          {
+            "codeql": 2,
+            "events": [
+              "workflow_dispatch",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 0,
+            "official_download": false,
+            "official_upload": false,
+            "version": "cilium-before",
+            "zizmor": 12
+          },
+          {
+            "codeql": 2,
+            "events": [
+              "workflow_dispatch",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 0,
+            "official_download": false,
+            "official_upload": false,
+            "version": "cilium-after",
+            "zizmor": 10
+          }
+        ]
+      },
+      "rsshub": {
+        "p2_label": null,
+        "reason": "third_party_receiver",
+        "versions": [
+          {
+            "codeql": 1,
+            "events": [
+              "pull_request",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 1,
+            "official_download": false,
+            "official_upload": true,
+            "version": "rsshub-before",
+            "zizmor": 18
+          },
+          {
+            "codeql": 1,
+            "events": [
+              "pull_request",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 1,
+            "official_download": false,
+            "official_upload": true,
+            "version": "rsshub-after",
+            "zizmor": 18
+          }
+        ]
+      },
+      "rust-gcc": {
+        "p2_label": null,
+        "reason": "no_producer_in_pair",
+        "versions": [
+          {
+            "codeql": 2,
+            "events": [
+              "pull_request",
+              "push"
+            ],
+            "flattened": true,
+            "members": 0,
+            "official_download": false,
+            "official_upload": false,
+            "version": "rust-gcc-before",
+            "zizmor": 18
+          },
+          {
+            "codeql": 0,
+            "events": [
+              "pull_request",
+              "push"
+            ],
+            "flattened": true,
+            "members": 0,
+            "official_download": false,
+            "official_upload": false,
+            "version": "rust-gcc-after",
+            "zizmor": 15
+          }
+        ]
+      },
+      "spire": {
+        "p2_label": null,
+        "reason": "pull_request_review",
+        "versions": [
+          {
+            "codeql": 1,
+            "events": [
+              "pull_request_review",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 1,
+            "official_download": true,
+            "official_upload": true,
+            "version": "spire-before",
+            "zizmor": 1
+          },
+          {
+            "codeql": 0,
+            "events": [
+              "pull_request_review",
+              "workflow_run"
+            ],
+            "flattened": true,
+            "members": 1,
+            "official_download": true,
+            "official_upload": true,
+            "version": "spire-after",
+            "zizmor": 1
+          }
+        ]
+      },
+      "tanstack": {
+        "p2_label": null,
+        "reason": "historical_target_event_and_cache_assumptions",
+        "versions": [
+          {
+            "codeql": 1,
+            "events": [
+              "pull_request_target",
+              "push",
+              "workflow_dispatch"
+            ],
+            "flattened": true,
+            "members": 3,
+            "official_download": false,
+            "official_upload": false,
+            "version": "pre-incident",
+            "zizmor": 16
+          },
+          {
+            "codeql": 1,
+            "events": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "flattened": true,
+            "members": 3,
+            "official_download": false,
+            "official_upload": false,
+            "version": "mitigation",
+            "zizmor": 15
+          }
+        ]
+      }
+    },
+    "report_only": [
+      "ultralytics",
+      "cline",
+      "quarkus"
+    ]
+  },
+  "roots": {
+    "binary": "90af50969b18783c85dcbfebfbb0a3d21028a8f56b08afff08b2aaca949a999b",
+    "changed": {},
+    "counts": {
+      "composite_flat": 18,
+      "composite_rejected": 62,
+      "flat": 971,
+      "media": 114,
+      "named": 10,
+      "objects": 308,
+      "rejected": 29
+    },
+    "definitions": {
+      "all": 992,
+      "missing": 209,
+      "partial": 1,
+      "rejected": 132
+    },
+    "errors": {
+      "external": 6,
+      "jobs": 2,
+      "matrix": 20,
+      "other": 1
+    },
+    "n": 1000,
+    "sample": {
+      "absent": 604,
+      "complete": 276,
+      "missing": 63,
+      "partial": 37,
+      "rejected": 20
+    },
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+  }
+}

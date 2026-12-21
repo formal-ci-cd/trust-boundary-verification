@@ -1,0 +1,113 @@
+{
+  "P2": {
+    "graph": {
+      "FN": 0,
+      "FP": 116,
+      "TN": 128,
+      "TP": 12
+    },
+    "guarded": {
+      "FN": 0,
+      "FP": 20,
+      "TN": 224,
+      "TP": 12
+    },
+    "model": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 244,
+      "TP": 12
+    },
+    "sequence": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 244,
+      "TP": 12
+    },
+    "syntax": {
+      "FN": 0,
+      "FP": 116,
+      "TN": 128,
+      "TP": 12
+    }
+  },
+  "P2w": {
+    "graph": {
+      "FN": 0,
+      "FP": 58,
+      "TN": 192,
+      "TP": 6
+    },
+    "guarded": {
+      "FN": 0,
+      "FP": 10,
+      "TN": 240,
+      "TP": 6
+    },
+    "model": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 250,
+      "TP": 6
+    },
+    "sequence": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 250,
+      "TP": 6
+    },
+    "syntax": {
+      "FN": 0,
+      "FP": 58,
+      "TN": 192,
+      "TP": 6
+    }
+  },
+  "baseline": true,
+  "cache": {
+    "pull_request": {
+      "n": 25,
+      "restored": 0,
+      "saved": 15
+    },
+    "pull_request_target": {
+      "n": 25,
+      "restored": 6,
+      "saved": 10
+    },
+    "push": {
+      "n": 25,
+      "restored": 9,
+      "saved": 15
+    }
+  },
+  "input_pin": "9f82fa2cab7e81da86bc539841315a5b5c113784d67dd2fe349a56a1e240ce20",
+  "invariants_per_case": 5,
+  "policies": {
+    "deny-restore": {
+      "not-reached": 244,
+      "violation": 12
+    },
+    "deny-write-receiver": {
+      "not-reached": 250,
+      "violation": 6
+    },
+    "permit": {
+      "permitted": 256
+    },
+    "unset": {
+      "unspecified": 256
+    }
+  },
+  "stored": {
+    "broad": 80,
+    "different_answers": 48,
+    "different_in_a_state": 64,
+    "target": 32
+  },
+  "unit_examples": {
+    "after_failure": "A10101110",
+    "hidden_delete": "A10110010",
+    "unrelated": "A11000000"
+  }
+}

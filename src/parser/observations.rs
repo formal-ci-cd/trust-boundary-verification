@@ -2,6 +2,7 @@
 use super::{ModelInput, Operation, Value, workspace_path};
 use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::LazyLock;
 
 pub(super) fn sibling(s: &str) -> Option<String> {
     let prefix = s
@@ -139,35 +140,42 @@ pub(super) fn observe(
             .as_str()
             .is_some_and(|r| r.starts_with("actions/github-script@"))
     }) {
-        let call = Regex::new(
+        static CALL: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(
             r#"(?:^|[ =(])(require|fs\.readFileSync|fs\.writeFileSync)\('([a-zA-Z0-9_./-]+)'[,)]"#,
         )
-        .unwrap();
+        .unwrap()
+        });
         // 式展開後の workspace 直下の静的な import のみ．URLや計算されたファイル名は対象外．
-        let import = Regex::new(
-            r#"(?:^|[ =(])import\('\$\{\{\s*github\.workspace\s*\}\}/([a-zA-Z0-9_./-]+)'\)"#,
-        )
-        .unwrap();
-        let joined = Regex::new(
+        static IMPORT: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(
+                r#"(?:^|[ =(])import\('\$\{\{\s*github\.workspace\s*\}\}/([a-zA-Z0-9_./-]+)'\)"#,
+            )
+            .unwrap()
+        });
+        static JOINED: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(
             r#"^const (\w+) = path\.join\(process\.env\.RUNNER_TEMP, '([\w.-]+)', '([\w.-]+)'\);$"#,
         )
-        .unwrap();
-        let indirect = Regex::new(r"fs\.readFileSync\((\w+),").unwrap();
+        .unwrap()
+        });
+        static INDIRECT: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"fs\.readFileSync\((\w+),").unwrap());
         let mut paths = BTreeMap::new();
         for line in js.lines().map(str::trim).filter(|l| !l.starts_with("//")) {
-            if let Some(c) = joined.captures(line)
+            if let Some(c) = JOINED.captures(line)
                 && ![&c[2], &c[3]].iter().any(|s| matches!(*s, "." | ".."))
             {
                 paths.insert(c[1].to_owned(), format!("/tmp/runner/{}/{}", &c[2], &c[3]));
             }
-            for c in import.captures_iter(line) {
+            for c in IMPORT.captures_iter(line) {
                 if !c[1].split('/').any(|part| matches!(part, "" | "." | ".."))
                     && let Some(p) = workspace_path(&c[1])
                 {
                     add("module", p);
                 }
             }
-            for c in call.captures_iter(line) {
+            for c in CALL.captures_iter(line) {
                 let name = &c[2];
                 if name.starts_with('/') || name.ends_with('/') || name == "." {
                     continue;
@@ -182,7 +190,7 @@ pub(super) fn observe(
                     add(role, p);
                 }
             }
-            for c in indirect.captures_iter(line) {
+            for c in INDIRECT.captures_iter(line) {
                 if let Some(p) = paths.get(&c[1]) {
                     add("data", p.clone());
                 }
@@ -194,27 +202,32 @@ pub(super) fn observe(
         } else if !script.contains("zstd") && !script.contains("head -n1") {
             return;
         }
-        let binding =
-            Regex::new(r#"^([a-zA-Z_]\w*)="\$\{\{ runner\.temp \}\}/([\w./-]+)"$"#).unwrap();
-        let head = Regex::new(r#"^\w+="\$\(head -n1 "\$(\w+)/([\w./-]+)"(?: \||\))"#).unwrap();
-        let read = Regex::new(r"^zstd -d --stdout ([\w.-]+) \| ").unwrap();
-        let write = Regex::new(r" \| zstd(?:mt)? -o ([\w.-]+)$").unwrap();
+        static BINDING: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(r#"^([a-zA-Z_]\w*)="\$\{\{ runner\.temp \}\}/([\w./-]+)"$"#).unwrap()
+        });
+        static HEAD: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(r#"^\w+="\$\(head -n1 "\$(\w+)/([\w./-]+)"(?: \||\))"#).unwrap()
+        });
+        static READ: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"^zstd -d --stdout ([\w.-]+) \| ").unwrap());
+        static WRITE: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r" \| zstd(?:mt)? -o ([\w.-]+)$").unwrap());
         let mut vars = BTreeMap::new();
         for line in script
             .lines()
             .map(str::trim)
             .filter(|l| !l.starts_with('#'))
         {
-            if let Some(c) = binding.captures(line) {
+            if let Some(c) = BINDING.captures(line) {
                 vars.insert(c[1].to_owned(), c[2].to_owned());
             }
-            if let Some(c) = head.captures(line)
+            if let Some(c) = HEAD.captures(line)
                 && let Some(root) = vars.get(&c[1])
                 && let Some(p) = workspace_path(&format!("/tmp/runner/{root}/{}", &c[2]))
             {
                 add("metadata", p);
             }
-            for (re, role) in [(&read, "archive"), (&write, "writer")] {
+            for (re, role) in [(&READ, "archive"), (&WRITE, "writer")] {
                 if let Some(c) = re.captures(line)
                     && !c[1].starts_with('-')
                     && !matches!(&c[1], "." | "..")

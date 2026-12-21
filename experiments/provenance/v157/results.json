@@ -1,0 +1,70 @@
+{
+  "fixed_misses": [
+    "t036",
+    "t037",
+    "t048",
+    "t049",
+    "t052",
+    "t053",
+    "t066",
+    "t067",
+    "t074",
+    "t075",
+    "t082",
+    "t083",
+    "t090",
+    "t091"
+  ],
+  "groups": {
+    "ab": {
+      "a": 64,
+      "a_fixed_mismatch": 0,
+      "a_mismatch": 0,
+      "b": 32,
+      "b_fixed_mismatch": 0,
+      "b_mismatch": 0,
+      "each_separately": 24,
+      "n": 96,
+      "p2": 72,
+      "p2_fixed_mismatch": 0,
+      "p2_mismatch": 0,
+      "write": 36,
+      "write_fixed_mismatch": 0,
+      "write_mismatch": 0
+    },
+    "ba": {
+      "a": 32,
+      "a_fixed_mismatch": 0,
+      "a_mismatch": 0,
+      "b": 64,
+      "b_fixed_mismatch": 0,
+      "b_mismatch": 0,
+      "each_separately": 24,
+      "n": 96,
+      "p2": 72,
+      "p2_fixed_mismatch": 0,
+      "p2_mismatch": 0,
+      "write": 36,
+      "write_fixed_mismatch": 0,
+      "write_mismatch": 0
+    },
+    "free": {
+      "a": 72,
+      "a_fixed_mismatch": 8,
+      "a_mismatch": 0,
+      "b": 72,
+      "b_fixed_mismatch": 40,
+      "b_mismatch": 0,
+      "each_separately": 58,
+      "n": 96,
+      "p2": 86,
+      "p2_fixed_mismatch": 14,
+      "p2_mismatch": 0,
+      "write": 43,
+      "write_fixed_mismatch": 7,
+      "write_mismatch": 0
+    }
+  },
+  "invariants_checked": 1440,
+  "plan": "2885644e03106d9a14a741176f5579bd6c080d047ea13472f9b7210149a57344"
+}

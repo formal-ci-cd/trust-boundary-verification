@@ -195,159 +195,47 @@ fn run() -> Result<(), String> {
             i += 1;
             continue;
         }
-        // 値を取らないフラグは，値付きオプションの読取りより先に扱う．
-        if args[i] == "--external-call-control-only" {
-            control_only = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--saturation" {
-            restrictions.saturation = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-checkout-inputs" {
-            restrictions.trace_checkout_inputs = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--require-artifact-selection" {
-            restrictions.require_artifact_selection = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-object-receipts" {
-            restrictions.trace_object_receipts = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-member-receipts" {
-            restrictions.trace_member_receipts = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-cache-sources" {
-            restrictions.trace_cache_sources = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--share-cache-save-guards" {
-            restrictions.share_cache_save_guards = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--constrain-cache-priority" {
-            restrictions.constrain_cache_priority = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--compact-cache-priority" {
-            restrictions.compact_cache_priority = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--share-cache-guards" {
-            restrictions.share_cache_guards = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--group-opaque-edges" {
-            restrictions.group_opaque_edges = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--match-cache-demands" {
-            restrictions.match_cache_demands = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--branch-cache-kind" {
-            restrictions.branch_cache_kind = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--branch-upload-kind" {
-            restrictions.branch_upload_kind = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--assume-upload-input" {
-            restrictions.assume_upload_input = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--assume-upload-present" {
-            restrictions.assume_upload_present = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-upload-presence" {
-            restrictions.trace_upload_presence = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-artifact-origins" {
-            restrictions.trace_artifact_origins = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--lineage-require-untrusted" {
-            restrictions.lineage_require_untrusted = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--per-path-opaque-reads" {
-            restrictions.per_path_opaque_reads = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--track-received-paths" {
-            restrictions.track_received_paths = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-cache-residuals" {
-            restrictions.trace_cache_residuals = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-receipt-windows" {
-            restrictions.trace_receipt_windows = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-received-reads" {
-            restrictions.trace_received_reads = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-opaque-reads" {
-            restrictions.trace_opaque_reads = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--no-opaque-reads" {
-            restrictions.no_opaque_reads = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--trace-uses" {
-            restrictions.trace_uses = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--abstract-cache-dirs" {
-            abstract_cache_dirs = true;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--no-job-limit" {
-            job_limit = None;
-            i += 1;
-            continue;
-        }
-        if args[i] == "--export-transitions" {
-            export_transitions = true;
+        // 同じフラグの再指定は従来どおり冪等．値付きオプションは下の分岐で扱う．
+        let switch = match args[i].as_str() {
+            "--external-call-control-only" => Some(&mut control_only),
+            "--saturation" => Some(&mut restrictions.saturation),
+            "--trace-checkout-inputs" => Some(&mut restrictions.trace_checkout_inputs),
+            "--require-artifact-selection" => Some(&mut restrictions.require_artifact_selection),
+            "--trace-object-receipts" => Some(&mut restrictions.trace_object_receipts),
+            "--trace-member-receipts" => Some(&mut restrictions.trace_member_receipts),
+            "--trace-cache-sources" => Some(&mut restrictions.trace_cache_sources),
+            "--share-cache-save-guards" => Some(&mut restrictions.share_cache_save_guards),
+            "--constrain-cache-priority" => Some(&mut restrictions.constrain_cache_priority),
+            "--compact-cache-priority" => Some(&mut restrictions.compact_cache_priority),
+            "--share-cache-guards" => Some(&mut restrictions.share_cache_guards),
+            "--group-opaque-edges" => Some(&mut restrictions.group_opaque_edges),
+            "--match-cache-demands" => Some(&mut restrictions.match_cache_demands),
+            "--branch-cache-kind" => Some(&mut restrictions.branch_cache_kind),
+            "--branch-upload-kind" => Some(&mut restrictions.branch_upload_kind),
+            "--assume-upload-input" => Some(&mut restrictions.assume_upload_input),
+            "--assume-upload-present" => Some(&mut restrictions.assume_upload_present),
+            "--trace-upload-presence" => Some(&mut restrictions.trace_upload_presence),
+            "--trace-artifact-origins" => Some(&mut restrictions.trace_artifact_origins),
+            "--lineage-require-untrusted" => Some(&mut restrictions.lineage_require_untrusted),
+            "--per-path-opaque-reads" => Some(&mut restrictions.per_path_opaque_reads),
+            "--track-received-paths" => Some(&mut restrictions.track_received_paths),
+            "--trace-cache-residuals" => Some(&mut restrictions.trace_cache_residuals),
+            "--trace-receipt-windows" => Some(&mut restrictions.trace_receipt_windows),
+            "--trace-received-reads" => Some(&mut restrictions.trace_received_reads),
+            "--trace-opaque-reads" => Some(&mut restrictions.trace_opaque_reads),
+            "--no-opaque-reads" => Some(&mut restrictions.no_opaque_reads),
+            "--trace-uses" => Some(&mut restrictions.trace_uses),
+            "--abstract-cache-dirs" => Some(&mut abstract_cache_dirs),
+            "--export-transitions" => Some(&mut export_transitions),
+            "--no-job-limit" => {
+                job_limit = None;
+                i += 1;
+                continue;
+            }
+            _ => None,
+        };
+        if let Some(flag) = switch {
+            *flag = true;
             i += 1;
             continue;
         }

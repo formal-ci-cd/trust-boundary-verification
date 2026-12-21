@@ -58,15 +58,46 @@ def corpus(z):
     return scenarios
 
 
+def target_ids(producer, reader):
+    """Candidate declarations in the v144 grammar, before run-time step guards."""
+    from reference import key, load_yaml
+
+    def operations(blob):
+        return [
+            s
+            for job in load_yaml(blob)["jobs"].values()
+            for s in job["steps"]
+            if "uses" in s
+        ]
+
+    sources = list(map(key, operations(producer)))
+    targets = set()
+    for step in operations(reader):
+        spec = step["with"]
+        check(
+            not {"restore-keys", "pattern", "artifact-ids"} & spec.keys(),
+            "not a single selector",
+        )
+        requested = key(step)
+        for i, source in enumerate(sources):
+            if source == requested:
+                targets.add(i)
+            elif source[0] == requested[0] == "cache":
+                check(not source[1].startswith(requested[1]), "unsupported prefix")
+    check(targets, "unexpressed: no object candidate")
+    return targets
+
+
 def expected(raw):
     # transfer checks file bytes in an isolated temporary directory. It only recognizes
     # commands from the fixed list in v119, never arbitrary input.
     from reference import transfer
 
+    selected = target_ids(raw[0], raw[1])
     outcomes = []
     for drop in (False, True) if b"overwrite: true" in raw[0] else (False,):
         fork, saved, received, _ = transfer(*raw, drop)
-        ids = {n for n, members in saved if members}
+        ids = {n for n, members in saved if members and n in selected}
         check(all(r[0] in ids for r in received), "restored without saving")
         outcomes.append(
             [

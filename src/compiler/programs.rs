@@ -9,6 +9,9 @@ use crate::{
 };
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::LazyLock;
+static SHELL_VARIABLE: LazyLock<regex::Regex> =
+    LazyLock::new(|| regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap());
 pub(super) const OTHER: &str = "__unrepresented_content__";
 #[derive(Clone)]
 struct Frame {
@@ -891,7 +894,6 @@ impl Compiler {
             return Ok(self.literal(v));
         }
         let text = raw(v);
-        let pattern = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
         // Shellの引用がliteralでもActions式は展開する．式内部の変数名を
         // 二重にShell変数へ展開せず，echoが加える末尾改行を保持する．
         if matches!(v, Value::Literal(_)) {
@@ -901,7 +903,7 @@ impl Compiler {
         let mut parts = Vec::new();
         loop {
             let github = rest.find("${{");
-            let var = pattern.captures(rest);
+            let var = SHELL_VARIABLE.captures(rest);
             if let Some(start) = github
                 && var
                     .as_ref()
@@ -1164,14 +1166,13 @@ impl Compiler {
         if matches!(v, Value::Literal(text) if !text.contains("${{")) {
             return "FALSE".into();
         }
-        let regex = regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap();
         let mut sources = Vec::new();
         let shell_text = if matches!(v, Value::Literal(_)) {
             String::new()
         } else {
             crate::expansion::rewrite_expressions(raw(v), |_| String::new())
         };
-        for c in regex.captures_iter(&shell_text) {
+        for c in SHELL_VARIABLE.captures_iter(&shell_text) {
             let key = &c[1];
             let local = if shared { &f.shared } else { &f.origins };
             if let Some(v) = local.get(key) {
@@ -1195,9 +1196,11 @@ impl Compiler {
         or(sources)
     }
     fn context_origin(&mut self, j: usize, raw: &str, shared: bool) -> String {
-        let regex=regex::Regex::new(r"(?:steps|needs)\.[A-Za-z_][A-Za-z0-9_-]*\.outputs\.[A-Za-z_][A-Za-z0-9_-]*|env\.[A-Za-z_][A-Za-z0-9_]*").unwrap();
+        static CONTEXT: LazyLock<regex::Regex> = LazyLock::new(|| {
+            regex::Regex::new(r"(?:steps|needs)\.[A-Za-z_][A-Za-z0-9_-]*\.outputs\.[A-Za-z_][A-Za-z0-9_-]*|env\.[A-Za-z_][A-Za-z0-9_]*").unwrap()
+        });
         let mut result = Vec::new();
-        for c in regex.find_iter(raw) {
+        for c in CONTEXT.find_iter(raw) {
             // job outputが式で計算されても，値の式とは別に元stepの由来を再帰的にたどる．
             if let Some(rest) = c.as_str().strip_prefix("needs.") {
                 if let Some((id, key)) = rest.split_once(".outputs.") {

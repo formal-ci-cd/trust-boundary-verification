@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "always": {
+      "expected_p2": 12,
+      "expected_save": 24,
+      "expected_start": 24,
+      "expected_write": 6,
+      "n": 24,
+      "p2": 12,
+      "save": 24,
+      "start": 24,
+      "write": 6
+    },
+    "failure": {
+      "expected_p2": 4,
+      "expected_save": 24,
+      "expected_start": 24,
+      "expected_write": 2,
+      "n": 24,
+      "p2": 4,
+      "save": 24,
+      "start": 24,
+      "write": 2
+    },
+    "implicit": {
+      "expected_p2": 4,
+      "expected_save": 24,
+      "expected_start": 24,
+      "expected_write": 2,
+      "n": 24,
+      "p2": 4,
+      "save": 24,
+      "start": 24,
+      "write": 2
+    },
+    "notcancelled": {
+      "expected_p2": 12,
+      "expected_save": 24,
+      "expected_start": 24,
+      "expected_write": 6,
+      "n": 24,
+      "p2": 12,
+      "save": 24,
+      "start": 24,
+      "write": 6
+    },
+    "success": {
+      "expected_p2": 4,
+      "expected_save": 24,
+      "expected_start": 24,
+      "expected_write": 2,
+      "n": 24,
+      "p2": 4,
+      "save": 24,
+      "start": 24,
+      "write": 2
+    }
+  },
+  "meta": {
+    "binary": "8cb4825e259e22632b5a298f953899737b0025c0edfeca7731e83a44d90b8bd9",
+    "pin": "9076665820accbd66c32b16983766def95321f87c26905888f4560643137f1f2",
+    "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+  },
+  "mismatch": [],
+  "unknown": {}
+}

@@ -1,0 +1,287 @@
+{
+  "binary": "0fd6e9e47d330ca3bc88963eda4b443b9b7f8c6b0a9ef261f91b6de32440db7f",
+  "cohort": {
+    "contents": 94,
+    "direct": {
+      "siblings": 1,
+      "snapshot": 2
+    },
+    "files": 94,
+    "ordering": "3f2cc11b7d642d19dee8519ecbfecef1d803f87ee4aba7b7e9234080c48d9155",
+    "projects": 12,
+    "reviewed": 0,
+    "revisions": 12,
+    "units": {
+      "siblings": 5,
+      "snapshot": 18
+    },
+    "workflows_executed": 0
+  },
+  "counts": {
+    "0000": 2896,
+    "1000": 1080,
+    "1100": 764,
+    "1110": 108,
+    "1111": 112
+  },
+  "ctl": {
+    "checked": 244,
+    "witnesses": 220
+  },
+  "matrices": {
+    "Artifact": {
+      "pr_object_available": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1808,
+        "TP": 528,
+        "n": 2336,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2116,
+        "TP": 220,
+        "n": 2336,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored_contents_write": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2224,
+        "TP": 112,
+        "n": 2336,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_placement_context": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1328,
+        "TP": 1008,
+        "n": 2336,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      }
+    },
+    "Cache": {
+      "pr_object_available": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2168,
+        "TP": 456,
+        "n": 2624,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2624,
+        "TP": 0,
+        "n": 2624,
+        "precision": null,
+        "recall": null,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored_contents_write": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2624,
+        "TP": 0,
+        "n": 2624,
+        "precision": null,
+        "recall": null,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_placement_context": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1568,
+        "TP": 1056,
+        "n": 2624,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      }
+    },
+    "explicit": {
+      "pr_object_available": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 3880,
+        "TP": 952,
+        "n": 4832,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 4620,
+        "TP": 212,
+        "n": 4832,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored_contents_write": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 4724,
+        "TP": 108,
+        "n": 4832,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_placement_context": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2832,
+        "TP": 2000,
+        "n": 4832,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      }
+    },
+    "opaque": {
+      "pr_object_available": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 96,
+        "TP": 32,
+        "n": 128,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 120,
+        "TP": 8,
+        "n": 128,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored_contents_write": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 124,
+        "TP": 4,
+        "n": 128,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_placement_context": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 64,
+        "TP": 64,
+        "n": 128,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      }
+    },
+    "total": {
+      "pr_object_available": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 3976,
+        "TP": 984,
+        "n": 4960,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 4740,
+        "TP": 220,
+        "n": 4960,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_object_restored_contents_write": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 4848,
+        "TP": 112,
+        "n": 4960,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      },
+      "pr_placement_context": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2896,
+        "TP": 2064,
+        "n": 4960,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unknown": 0,
+        "unlabelled": 0
+      }
+    }
+  },
+  "reference": "51e4f883d99b3d6a00f65d1bd058cf37a1fe7f2a17630f98078434b8363f4913",
+  "small": {
+    "member": 15,
+    "object": 20,
+    "unexpressed": 5
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "solver_seconds": {
+    "max": 0.338175666,
+    "median": 0.09297981250000001,
+    "p95": 0.202905875
+  },
+  "structure": {
+    "siblings": {
+      "objects/no-object-candidate": 1,
+      "pairs": 1,
+      "stages/no-object-candidate": 1
+    },
+    "snapshot": {
+      "objects/flat": 2,
+      "pairs": 2,
+      "stages/no-named-member": 2
+    }
+  }
+}

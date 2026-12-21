@@ -1,0 +1,35 @@
+{
+  "distinct_model_positives": 212,
+  "distinct_models": 4720,
+  "sibling_only": [
+    "s0f2ebae1fee64bd9",
+    "s11266f365d6e4358",
+    "sa5281b2c61516c6c",
+    "sabd01e178c70fd47",
+    "sad1f6bc91a6cbccb",
+    "sbeeec535db7432b0",
+    "sc707d9caac1e960b",
+    "sd5eea8903e426467"
+  ],
+  "transitions": {
+    "origin": {
+      "0->0": 2896,
+      "1->1": 2064
+    },
+    "placed": {
+      "0->0": 4740,
+      "0->1": 8,
+      "1->1": 212
+    },
+    "saved": {
+      "0->0": 3976,
+      "0->1": 32,
+      "1->1": 952
+    },
+    "write": {
+      "0->0": 4848,
+      "0->1": 4,
+      "1->1": 108
+    }
+  }
+}

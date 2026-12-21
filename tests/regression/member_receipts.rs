@@ -1226,3 +1226,34 @@ fn object_pair_keeps_receiving_job_and_saved_generation_together() {
         [false]
     );
 }
+
+#[test]
+fn saved_sibling_after_chain_removal_is_not_a_receipt_of_the_removed_member() {
+    for detail in [false, true] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let source=fs::read_to_string(&paths[0]).unwrap()
+            .replace("path: result.txt","path: dist/")
+            .replace("python build.py","mkdir -p dist && echo 'amber' > dist/a.txt && echo blue > dist/b.txt && rm -f dist/a.txt");
+        fs::write(&paths[0], source).unwrap();
+        let mut r = object_pair();
+        r.assume_upload_input = true;
+        if detail {
+            r.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Stages);
+            r.trace_lineage = Some("object_0:a.txt".into());
+            r.lineage_receipt = Some([1, 0]);
+            let (c, check) = f.check(&paths, r);
+            assert!(
+                !c.manifest
+                    .ir
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.code == "shell-contract")
+            );
+            assert!(property(&check, "pr_member_available"));
+            assert!(property(&check, "pr_placement"));
+        } else {
+            check_object_stages(&f, &paths, r, [true; 4]);
+        }
+    }
+}

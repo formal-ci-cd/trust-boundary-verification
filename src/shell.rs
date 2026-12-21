@@ -417,10 +417,19 @@ fn split_top_level_and(line: &str) -> Option<Vec<&str>> {
     Some(items)
 }
 
-/// 受理する `&&` 連鎖は `mkdir -p <静的単一語>` と `echo <引用 literal> > <静的単一語>` だけ
-/// （R1a）。書込み payload は `quoted_literal()` の意味の確定した1語を再利用し、`echo` 末尾の
-/// 改行は既存 `Write` と同じ正規化する。当てはまらない要素は None（呼び出し側は拒否して
-/// `shell-contract` 診断 → Opaque 近似へ戻す）。
+/// rm -f と引用なし固定語の書込みには，展開のない相対ファイル一つだけを許す．
+fn fixed_relative_file(path: &str) -> bool {
+    static_path(path)
+        && path.split('/').all(|part| {
+            !matches!(part, "" | "." | "..")
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+        })
+}
+
+/// 単独行の短い && 連鎖だけを順次実行として表す．要素を一つでも解釈できなければ
+/// 行全体を未知とし，途中の削除や生成だけを切り出さない．
 fn and_chain(line: &str) -> Option<Vec<Instruction>> {
     let items = split_top_level_and(line)?;
     let mut result = Vec::with_capacity(items.len());
@@ -432,11 +441,30 @@ fn and_chain(line: &str) -> Option<Vec<Instruction>> {
             result.push(Instruction::MakeDir { path: value(dir) });
             continue;
         }
+        if let Some(path) = item.strip_prefix("rm -f ") {
+            if !fixed_relative_file(path) {
+                return None;
+            }
+            result.push(Instruction::Remove {
+                path: value(path),
+                force: true,
+            });
+            continue;
+        }
         let c = re(r#"^echo (.+) > ([^<>]+)$"#).captures(item)?;
         if !static_path(&c[2]) {
             return None;
         }
-        let inner = quoted_literal(&c[1])?;
+        let word = c[1].trim();
+        let inner =
+            if !word.is_empty() && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+                if !fixed_relative_file(&c[2]) {
+                    return None;
+                }
+                word.to_owned()
+            } else {
+                quoted_literal(word)?
+            };
         let payload = if c[1].trim().starts_with('"') {
             Value::Template(format!("{inner}\n"))
         } else {
@@ -626,7 +654,7 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                         continue;
                     }
                     // R1a: 受理するのは本文（空行・コメントを除く）が唯一の `&&` 連鎖で、その要素が
-                    // `mkdir -p <静的語>` と `echo <引用 literal> > <静的語>` だけの場合に限る。
+                    // `mkdir -p <静的語>` ，固定語の echo による書込み，固定相対ファイルの rm -f に限る．
                     // bash は `A && B` の A が失敗しても errexit せず次の行へ進む（`set -e` は
                     // 连锁の最後のcommandにだけ効く）ため、別の行と組み合わせる形では per-op の
                     // alive gate と意味が一致しない。
@@ -867,16 +895,7 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 if !single_word(path) || path.starts_with('-') {
                     return Err("rmは単一fileのみ対応します".into());
                 }
-                if forced.is_some()
-                    && (!static_path(path)
-                        || path.starts_with('/')
-                        || path.split('/').any(|s| {
-                            matches!(s, "" | "." | "..")
-                                || !s
-                                    .bytes()
-                                    .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
-                        }))
-                {
+                if forced.is_some() && !fixed_relative_file(path) {
                     return Err("rm -fの対象は固定の相対fileのみ対応します".into());
                 }
                 result.push(Instruction::Remove {

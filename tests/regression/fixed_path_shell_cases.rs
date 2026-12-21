@@ -1257,3 +1257,44 @@ fn chain_at_block_end_is_not_accepted() {
         "ブロック終端の连锁で未知近似が消えている"
     );
 }
+
+#[test]
+fn short_chain_only_accepts_literal_words_and_fixed_file_removal() {
+    use workflow_smv::shell::{self, FailFast, Instruction};
+    let body = "echo sample_1 > dist/a && rm -f dist/a";
+    assert!(matches!(
+        shell::parse_with(body, FailFast::Enabled)
+            .unwrap()
+            .instructions
+            .as_slice(),
+        [
+            Instruction::Write { .. },
+            Instruction::Remove { force: true, .. }
+        ]
+    ));
+    for mode in [FailFast::Unknown, FailFast::Disabled] {
+        assert!(shell::parse_with(body, mode).is_err());
+    }
+    for bad in [
+        "rm -f ../a",
+        "rm -f /a",
+        "rm -f dir/*",
+        "rm -f -r",
+        "rm -f a b",
+        "rm -f $X",
+        "rm -f dir/",
+        "rm -rf dir",
+        "echo -n > a",
+        "echo a b > a",
+        "echo $x > a",
+        "echo ~ > a",
+        "echo a* > a",
+        "echo x > #comment",
+        "echo x > d/{a,b}",
+    ] {
+        assert!(
+            shell::parse_with(&format!("echo ok > a && {bad}"), FailFast::Enabled).is_err(),
+            "{bad}"
+        );
+    }
+}

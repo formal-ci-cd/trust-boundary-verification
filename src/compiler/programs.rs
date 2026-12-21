@@ -531,7 +531,6 @@ impl Compiler {
     /// 空相対名を「このファイル自身」と呼べる保存元だけを選ぶ．read, rm, 未知処理，
     /// 保存後の書込みは根拠にしない．観測器の作成条件であり，実際の存在判定には使わない．
     pub(super) fn explicit_cache_file(&self, job: usize, obj: &super::SharedObject) -> bool {
-        let Some(at) = obj.step else { return false };
         if !obj.cache
             // 絶対名に対する順序付きの選択結果を見る。別の除外指定が
             // 末尾 / であっても，選ばれた通常ファイルの型は変わらない。
@@ -542,6 +541,51 @@ impl Compiler {
         {
             return false;
         }
+        self.closed_writer_before(job, obj, &obj.path)
+    }
+
+    /// 検索開始点の親が通常ファイルになる候補を診断する。実行条件や
+    /// 後続の削除で存在が変わり得るので Action の失敗自体は強制しない。
+    pub(super) fn diagnose_search_parents(&mut self, job: usize, obj: &super::SharedObject) {
+        let Some(step) = obj.step else { return };
+        let roots: BTreeSet<_> = obj
+            .patterns
+            .iter()
+            .filter(|p| !artifact_path::is_excluded(p))
+            .filter_map(|p| artifact_path::search_path(p))
+            .collect();
+        let mut warned = BTreeSet::new();
+        for path in &roots {
+            // 親が検索起点なら，子はそこから列挙される。個別の stat は行わない。
+            if roots
+                .iter()
+                .any(|p| p != path && artifact_path::is_within(path, p))
+            {
+                continue;
+            }
+            let mut current = path.as_str();
+            while let Some((parent, _)) = current.rsplit_once('/') {
+                if parent.is_empty() {
+                    break;
+                }
+                if self.files.contains_key(&(job, parent.to_owned()))
+                    && self.closed_writer_before(job, obj, parent)
+                    && warned.insert(parent)
+                {
+                    let source = self.input.jobs[job].steps[step].source.clone();
+                    self.input.diagnostic(
+                        "selector-parent-file",
+                        &source,
+                        &format!("検索起点 {path} の親 {parent} に通常ファイルの書込みがある．ENOTDIR の可能性があり，選択結果を空集合と断定できない"),
+                    );
+                }
+                current = parent;
+            }
+        }
+    }
+
+    fn closed_writer_before(&self, job: usize, obj: &super::SharedObject, target: &str) -> bool {
+        let Some(at) = obj.step else { return false };
         let mut writer = false;
         let end = if obj.post { usize::MAX } else { at };
         for (s, step) in self.input.jobs[job].steps.iter().enumerate().take(end) {
@@ -559,7 +603,7 @@ impl Compiler {
                         return false;
                     }
                     Operation::Write { path } | Operation::Copy { to: path, .. } => {
-                        writer |= *path == obj.path
+                        writer |= path == target
                     }
                     Operation::Program { program } => {
                         // 代入の順序，分岐に依存しない最上位の固定pathのみ採用．
@@ -573,8 +617,7 @@ impl Compiler {
                                 ..
                             } = x
                             {
-                                writer |=
-                                    run_path(p, step.working_directory.as_deref()) == obj.path;
+                                writer |= run_path(p, step.working_directory.as_deref()) == target;
                             }
                         }
                     }

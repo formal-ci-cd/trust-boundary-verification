@@ -140,6 +140,37 @@ fn closed_directory_cache(f: &Fixture, text: &str) -> compiler::Compiled {
 }
 
 #[test]
+fn selector_parent_file_is_a_warning_only_for_a_separate_search_root() {
+    for (script, path, warn) in [
+        ("echo text > item", "item/missing", true),
+        ("echo text > item", "item/missing/**", true),
+        ("echo text > item", "items/missing", false),
+        ("cat item", "item/missing", false),
+        ("echo text > item", "item/**", false),
+        (
+            "echo text > item",
+            "|\n            item/**\n            !item/missing",
+            false,
+        ),
+        (
+            "echo text > item",
+            "|\n            item/missing\n            item/**",
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let c = closed_directory_cache(&f, &source(script, path));
+        let found = c
+            .manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "selector-parent-file");
+        assert_eq!(found, warn, "{script} {path}");
+    }
+}
+
+#[test]
 fn directory_entry_requires_execution_and_never_becomes_a_regular_file() {
     for (mkdir, path, saves) in [
         ("mkdir -p item", "item/", true),

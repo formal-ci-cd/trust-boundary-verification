@@ -627,6 +627,7 @@ impl Compiler {
                 continue;
             }
             let owner = obj.job.expect("宣言 object は job を持つ");
+            self.diagnose_search_parents(owner, &obj);
             let mut members = Vec::new();
             // 検索 root 自身が既知 file で，pattern も root を選ぶ場合だけ単一 member とする．
             // Cache は領域全体を 1 つの member（relative が空）とし，Artifact の単一 file 指定は

@@ -1,0 +1,53 @@
+{
+  "all_inputs": {
+    "families": {
+      "cache": 75,
+      "sequential": 256,
+      "three_writers": 125,
+      "two_readers": 256,
+      "two_writers": 288
+    },
+    "reader_files": 84,
+    "settings": 1000,
+    "source_files": 208,
+    "yaml_pairs": 872
+  },
+  "artifact": {
+    "families": {
+      "sequential": 256,
+      "three_writers": 125,
+      "two_readers": 128,
+      "two_writers": 288
+    },
+    "reader_files": 47,
+    "settings": 797,
+    "source_files": 193,
+    "yaml_pairs": 669
+  },
+  "author_p2": 410,
+  "author_write": 238,
+  "duplicate_pair_groups": 128,
+  "expectations": "5c23a0e4a6dcf4ca2f8cabaac01b501f10a67b8b9d5b412912c92e25b2f18336",
+  "index": "c2545096105cf2262adda6d1fc3db55e34cebe84fa93f16be4dc99d27dabb48e",
+  "paired_controls": 128,
+  "primary": {
+    "families": {
+      "cache": 75,
+      "sequential": 256,
+      "three_writers": 125,
+      "two_readers": 128,
+      "two_writers": 288
+    },
+    "reader_files": 52,
+    "settings": 872,
+    "source_files": 208,
+    "yaml_pairs": 744
+  },
+  "primary_component_sizes": [
+    288,
+    256,
+    128,
+    125,
+    75
+  ]
+}

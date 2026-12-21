@@ -1,0 +1,95 @@
+{
+  "four": {
+    "coi": {
+      "max_ms": 80919.06,
+      "median_ms": 2174.76,
+      "peak_bytes": 209526784
+    },
+    "coi_slower": 0,
+    "counts": {
+      "cases": 96,
+      "coi_first": 49,
+      "coi_mismatch": 0,
+      "coi_ok": 96,
+      "coi_p2": 42,
+      "expected_p2": 42,
+      "full_first": 47,
+      "full_mismatch": 0,
+      "full_ok": 96,
+      "full_p2": 42,
+      "totality_total": 96
+    },
+    "excluded": {},
+    "full": {
+      "max_ms": 748205.2,
+      "median_ms": 17031.699999999997,
+      "peak_bytes": 193032192
+    },
+    "paired": 96,
+    "ratio_median": 5.947210439983815,
+    "ratio_range": [
+      3.610371161077246,
+      16.596214926355636
+    ]
+  },
+  "two": {
+    "coi": {
+      "max_ms": 180297.73,
+      "median_ms": 5809.52,
+      "peak_bytes": 209526784
+    },
+    "coi_slower": 0,
+    "counts": {
+      "cases": 36,
+      "coi_first": 18,
+      "coi_mismatch": 0,
+      "coi_ok": 36,
+      "coi_p2": 12,
+      "expected_p2": 12,
+      "full_first": 18,
+      "full_mismatch": 0,
+      "full_ok": 31,
+      "full_p2": 7,
+      "full_timeout": 5,
+      "totality_total": 36
+    },
+    "excluded": {
+      "216-source-external": [
+        "unknown",
+        "1111",
+        "total"
+      ],
+      "252-reader-external": [
+        "unknown",
+        "1111",
+        "total"
+      ],
+      "252-reader-read": [
+        "unknown",
+        "1110",
+        "total"
+      ],
+      "252-source-external": [
+        "unknown",
+        "1111",
+        "total"
+      ],
+      "252-source-read": [
+        "unknown",
+        "1110",
+        "total"
+      ]
+    },
+    "full": {
+      "max_ms": 849236.19,
+      "median_ms": 55430.07,
+      "peak_bytes": 240635904
+    },
+    "paired": 31,
+    "ratio_median": 7.737386788316032,
+    "ratio_range": [
+      4.104002428683779,
+      19.948919505699102
+    ]
+  }
+}

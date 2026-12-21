@@ -4,8 +4,8 @@ import sys
 from proof135 import V, read, digest, emit, NAMES, require, PINS
 
 
-def main(s):
-    ref = read(V / "v131/summary.json")
+def main(s, local=False):
+    ref = read(s / "stage131/summary.json" if local else V / "v131/summary.json")
     groups = {}
     for mode in PINS:
         past = s / "stage131" / mode / "rows.json"
@@ -53,4 +53,4 @@ def main(s):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), "--local" in sys.argv)

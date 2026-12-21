@@ -1,0 +1,41 @@
+{
+  "any_settings_flip": 104,
+  "examples": {
+    "fork": {
+      "after": "oe8aea84215d4a01e",
+      "before": "o9df6b1b4a13b0ad6",
+      "pair": "p82e109bac3ac68c8"
+    },
+    "workflow_present": {
+      "after": "oe8aea84215d4a01e",
+      "before": "o58717a6d7f4fc933",
+      "pair": "p82e109bac3ac68c8"
+    }
+  },
+  "groups": {
+    "fork": {
+      "comparisons": 1536,
+      "origin_distinct_pairs": 512,
+      "origin_gain": 1536,
+      "placed_distinct_pairs": 72,
+      "placed_gain": 80,
+      "saved_distinct_pairs": 256,
+      "saved_gain": 640,
+      "total_distinct_pairs": 512,
+      "write_distinct_pairs": 38,
+      "write_gain": 40
+    },
+    "workflow_present": {
+      "comparisons": 3024,
+      "origin_distinct_pairs": 0,
+      "placed_distinct_pairs": 104,
+      "placed_gain": 112,
+      "saved_distinct_pairs": 0,
+      "total_distinct_pairs": 1744,
+      "write_distinct_pairs": 54,
+      "write_gain": 56
+    }
+  },
+  "only_joint": 0,
+  "single_setting_flip": 104
+}

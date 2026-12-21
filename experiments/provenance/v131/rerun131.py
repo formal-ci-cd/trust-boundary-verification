@@ -82,7 +82,7 @@ def extra(d):
 def main(a):
     check_solver()
     b = a.binary.resolve()
-    require(digest(b) == BUILD, "compiler")
+    require(digest(b) == a.build_pin, "compiler")
     resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
     threading.stack_size(4 << 20)
     d = a.out
@@ -150,4 +150,5 @@ if __name__ == "__main__":
         p.add_argument("--" + f, action="store_true")
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--pin")
+    p.add_argument("--build-pin", default=BUILD)
     main(p.parse_args())

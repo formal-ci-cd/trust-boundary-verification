@@ -1,0 +1,726 @@
+{
+  "all": {
+    "definitions": 284,
+    "observation": {
+      "n": 6688,
+      "origin": {
+        "all": 2768,
+        "mixed": 0,
+        "only_opaque": 64,
+        "some": 2768
+      },
+      "placed": {
+        "all": 232,
+        "mixed": 0,
+        "only_opaque": 4,
+        "some": 232
+      },
+      "saved": {
+        "all": 1104,
+        "mixed": 0,
+        "only_opaque": 16,
+        "some": 1104
+      },
+      "sizes": {
+        "1": 6432,
+        "2": 192,
+        "6": 64
+      },
+      "write": {
+        "all": 116,
+        "mixed": 0,
+        "only_opaque": 2,
+        "some": 116
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 768,
+        "placed": 112,
+        "saved": 320,
+        "write": 56
+      },
+      "multiple": 2256,
+      "n": 2896
+    },
+    "original_settings": 6944,
+    "pair": {
+      "n": 2192,
+      "origin": {
+        "all": 680,
+        "mixed": 512,
+        "only_opaque": 64,
+        "some": 1192
+      },
+      "placed": {
+        "all": 20,
+        "mixed": 192,
+        "only_opaque": 4,
+        "some": 212
+      },
+      "saved": {
+        "all": 188,
+        "mixed": 376,
+        "only_opaque": 16,
+        "some": 564
+      },
+      "sizes": {
+        "2": 1360,
+        "4": 512,
+        "6": 64,
+        "8": 256
+      },
+      "write": {
+        "all": 10,
+        "mixed": 98,
+        "only_opaque": 2,
+        "some": 108
+      }
+    },
+    "raw_reached": {
+      "origin": 3024,
+      "placed": 240,
+      "saved": 1136,
+      "write": 120
+    },
+    "raw_rows": 7200,
+    "receiver": 96,
+    "scenario": {
+      "n": 4960,
+      "origin": {
+        "all": 2064,
+        "mixed": 0,
+        "only_opaque": 64,
+        "some": 2064
+      },
+      "placed": {
+        "all": 76,
+        "mixed": 136,
+        "only_opaque": 4,
+        "some": 212
+      },
+      "saved": {
+        "all": 576,
+        "mixed": 376,
+        "only_opaque": 16,
+        "some": 952
+      },
+      "sizes": {
+        "1": 2976,
+        "2": 1920,
+        "6": 64
+      },
+      "write": {
+        "all": 36,
+        "mixed": 72,
+        "only_opaque": 2,
+        "some": 108
+      }
+    },
+    "settings": 6,
+    "source": 188,
+    "unique_smv": 6448,
+    "unique_smv_and_map": 6688
+  },
+  "base": {
+    "definitions": 184,
+    "observation": {
+      "n": 3232,
+      "origin": {
+        "all": 1360,
+        "mixed": 0,
+        "only_opaque": 64,
+        "some": 1360
+      },
+      "placed": {
+        "all": 56,
+        "mixed": 0,
+        "only_opaque": 4,
+        "some": 56
+      },
+      "saved": {
+        "all": 424,
+        "mixed": 0,
+        "only_opaque": 16,
+        "some": 424
+      },
+      "sizes": {
+        "1": 2976,
+        "2": 192,
+        "6": 64
+      },
+      "write": {
+        "all": 28,
+        "mixed": 0,
+        "only_opaque": 2,
+        "some": 28
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 256,
+        "placed": 48,
+        "saved": 64,
+        "write": 24
+      },
+      "multiple": 1232,
+      "n": 1488
+    },
+    "original_settings": 3488,
+    "pair": {
+      "n": 1488,
+      "origin": {
+        "all": 488,
+        "mixed": 256,
+        "only_opaque": 64,
+        "some": 744
+      },
+      "placed": {
+        "all": 8,
+        "mixed": 48,
+        "only_opaque": 4,
+        "some": 56
+      },
+      "saved": {
+        "all": 164,
+        "mixed": 64,
+        "only_opaque": 16,
+        "some": 228
+      },
+      "sizes": {
+        "2": 1168,
+        "4": 256,
+        "6": 64
+      },
+      "write": {
+        "all": 4,
+        "mixed": 24,
+        "only_opaque": 2,
+        "some": 28
+      }
+    },
+    "raw_reached": {
+      "origin": 1616,
+      "placed": 64,
+      "saved": 456,
+      "write": 32
+    },
+    "raw_rows": 3744,
+    "receiver": 60,
+    "scenario": {
+      "n": 3232,
+      "origin": {
+        "all": 1360,
+        "mixed": 0,
+        "only_opaque": 64,
+        "some": 1360
+      },
+      "placed": {
+        "all": 56,
+        "mixed": 0,
+        "only_opaque": 4,
+        "some": 56
+      },
+      "saved": {
+        "all": 424,
+        "mixed": 0,
+        "only_opaque": 16,
+        "some": 424
+      },
+      "sizes": {
+        "1": 2976,
+        "2": 192,
+        "6": 64
+      },
+      "write": {
+        "all": 28,
+        "mixed": 0,
+        "only_opaque": 2,
+        "some": 28
+      }
+    },
+    "settings": 6,
+    "source": 124,
+    "unique_smv": 2992,
+    "unique_smv_and_map": 3232
+  },
+  "cache": {
+    "definitions": 134,
+    "observation": {
+      "n": 3392,
+      "origin": {
+        "all": 1312,
+        "mixed": 0,
+        "only_opaque": 32,
+        "some": 1312
+      },
+      "placed": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      },
+      "saved": {
+        "all": 504,
+        "mixed": 0,
+        "only_opaque": 8,
+        "some": 504
+      },
+      "sizes": {
+        "1": 3264,
+        "2": 96,
+        "6": 32
+      },
+      "write": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 384,
+        "placed": 0,
+        "saved": 160,
+        "write": 0
+      },
+      "multiple": 1248,
+      "n": 1376
+    },
+    "original_settings": 3520,
+    "pair": {
+      "n": 1120,
+      "origin": {
+        "all": 304,
+        "mixed": 256,
+        "only_opaque": 32,
+        "some": 560
+      },
+      "placed": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      },
+      "saved": {
+        "all": 100,
+        "mixed": 128,
+        "only_opaque": 8,
+        "some": 228
+      },
+      "sizes": {
+        "2": 704,
+        "4": 256,
+        "6": 32,
+        "8": 128
+      },
+      "write": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      }
+    },
+    "raw_reached": {
+      "origin": 1440,
+      "placed": 0,
+      "saved": 520,
+      "write": 0
+    },
+    "raw_rows": 3648,
+    "receiver": 46,
+    "scenario": {
+      "n": 2624,
+      "origin": {
+        "all": 1056,
+        "mixed": 0,
+        "only_opaque": 32,
+        "some": 1056
+      },
+      "placed": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      },
+      "saved": {
+        "all": 312,
+        "mixed": 128,
+        "only_opaque": 8,
+        "some": 440
+      },
+      "sizes": {
+        "1": 1728,
+        "2": 864,
+        "6": 32
+      },
+      "write": {
+        "all": 0,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 0
+      }
+    },
+    "settings": 6,
+    "source": 88,
+    "unique_smv": 3232,
+    "unique_smv_and_map": 3392
+  },
+  "input": {
+    "definitions": 150,
+    "observation": {
+      "n": 3296,
+      "origin": {
+        "all": 1456,
+        "mixed": 0,
+        "only_opaque": 32,
+        "some": 1456
+      },
+      "placed": {
+        "all": 232,
+        "mixed": 0,
+        "only_opaque": 4,
+        "some": 232
+      },
+      "saved": {
+        "all": 600,
+        "mixed": 0,
+        "only_opaque": 8,
+        "some": 600
+      },
+      "sizes": {
+        "1": 3168,
+        "2": 96,
+        "6": 32
+      },
+      "write": {
+        "all": 116,
+        "mixed": 0,
+        "only_opaque": 2,
+        "some": 116
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 384,
+        "placed": 112,
+        "saved": 160,
+        "write": 56
+      },
+      "multiple": 1008,
+      "n": 1520
+    },
+    "original_settings": 3424,
+    "pair": {
+      "n": 1072,
+      "origin": {
+        "all": 376,
+        "mixed": 256,
+        "only_opaque": 32,
+        "some": 632
+      },
+      "placed": {
+        "all": 20,
+        "mixed": 192,
+        "only_opaque": 4,
+        "some": 212
+      },
+      "saved": {
+        "all": 88,
+        "mixed": 248,
+        "only_opaque": 8,
+        "some": 336
+      },
+      "sizes": {
+        "2": 656,
+        "4": 256,
+        "6": 32,
+        "8": 128
+      },
+      "write": {
+        "all": 10,
+        "mixed": 98,
+        "only_opaque": 2,
+        "some": 108
+      }
+    },
+    "raw_reached": {
+      "origin": 1584,
+      "placed": 240,
+      "saved": 616,
+      "write": 120
+    },
+    "raw_rows": 3552,
+    "receiver": 50,
+    "scenario": {
+      "n": 2336,
+      "origin": {
+        "all": 1008,
+        "mixed": 0,
+        "only_opaque": 32,
+        "some": 1008
+      },
+      "placed": {
+        "all": 76,
+        "mixed": 136,
+        "only_opaque": 4,
+        "some": 212
+      },
+      "saved": {
+        "all": 264,
+        "mixed": 248,
+        "only_opaque": 8,
+        "some": 512
+      },
+      "sizes": {
+        "1": 1248,
+        "2": 1056,
+        "6": 32
+      },
+      "write": {
+        "all": 36,
+        "mixed": 72,
+        "only_opaque": 2,
+        "some": 108
+      }
+    },
+    "settings": 6,
+    "source": 100,
+    "unique_smv": 3216,
+    "unique_smv_and_map": 3296
+  },
+  "jobs": {
+    "definitions": 64,
+    "observation": {
+      "n": 3072,
+      "origin": {
+        "all": 1024,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 1024
+      },
+      "placed": {
+        "all": 64,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 64
+      },
+      "saved": {
+        "all": 512,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 512
+      },
+      "sizes": {
+        "1": 3072
+      },
+      "write": {
+        "all": 32,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 32
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 512,
+        "placed": 64,
+        "saved": 256,
+        "write": 32
+      },
+      "multiple": 1024,
+      "n": 1024
+    },
+    "original_settings": 3072,
+    "pair": {
+      "n": 512,
+      "origin": {
+        "all": 0,
+        "mixed": 256,
+        "only_opaque": 0,
+        "some": 256
+      },
+      "placed": {
+        "all": 0,
+        "mixed": 56,
+        "only_opaque": 0,
+        "some": 56
+      },
+      "saved": {
+        "all": 0,
+        "mixed": 192,
+        "only_opaque": 0,
+        "some": 192
+      },
+      "sizes": {
+        "4": 256,
+        "8": 256
+      },
+      "write": {
+        "all": 0,
+        "mixed": 30,
+        "only_opaque": 0,
+        "some": 30
+      }
+    },
+    "raw_reached": {
+      "origin": 1024,
+      "placed": 64,
+      "saved": 512,
+      "write": 32
+    },
+    "raw_rows": 3072,
+    "receiver": 32,
+    "scenario": {
+      "n": 1536,
+      "origin": {
+        "all": 512,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 512
+      },
+      "placed": {
+        "all": 8,
+        "mixed": 48,
+        "only_opaque": 0,
+        "some": 56
+      },
+      "saved": {
+        "all": 128,
+        "mixed": 256,
+        "only_opaque": 0,
+        "some": 384
+      },
+      "sizes": {
+        "2": 1536
+      },
+      "write": {
+        "all": 2,
+        "mixed": 28,
+        "only_opaque": 0,
+        "some": 30
+      }
+    },
+    "settings": 6,
+    "source": 32,
+    "unique_smv": 3072,
+    "unique_smv_and_map": 3072
+  },
+  "revision": {
+    "definitions": 38,
+    "observation": {
+      "n": 384,
+      "origin": {
+        "all": 384,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 384
+      },
+      "placed": {
+        "all": 112,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 112
+      },
+      "saved": {
+        "all": 168,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 168
+      },
+      "sizes": {
+        "1": 384
+      },
+      "write": {
+        "all": 56,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 56
+      }
+    },
+    "observer_fixed": {
+      "flips": {
+        "origin": 0,
+        "placed": 0,
+        "saved": 0,
+        "write": 0
+      },
+      "multiple": 0,
+      "n": 384
+    },
+    "original_settings": 384,
+    "pair": {
+      "n": 192,
+      "origin": {
+        "all": 192,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 192
+      },
+      "placed": {
+        "all": 12,
+        "mixed": 88,
+        "only_opaque": 0,
+        "some": 100
+      },
+      "saved": {
+        "all": 24,
+        "mixed": 120,
+        "only_opaque": 0,
+        "some": 144
+      },
+      "sizes": {
+        "2": 192
+      },
+      "write": {
+        "all": 6,
+        "mixed": 44,
+        "only_opaque": 0,
+        "some": 50
+      }
+    },
+    "raw_reached": {
+      "origin": 384,
+      "placed": 112,
+      "saved": 168,
+      "write": 56
+    },
+    "raw_rows": 384,
+    "receiver": 6,
+    "scenario": {
+      "n": 192,
+      "origin": {
+        "all": 192,
+        "mixed": 0,
+        "only_opaque": 0,
+        "some": 192
+      },
+      "placed": {
+        "all": 12,
+        "mixed": 88,
+        "only_opaque": 0,
+        "some": 100
+      },
+      "saved": {
+        "all": 24,
+        "mixed": 120,
+        "only_opaque": 0,
+        "some": 144
+      },
+      "sizes": {
+        "2": 192
+      },
+      "write": {
+        "all": 6,
+        "mixed": 44,
+        "only_opaque": 0,
+        "some": 50
+      }
+    },
+    "settings": 1,
+    "source": 32,
+    "unique_smv": 384,
+    "unique_smv_and_map": 384
+  }
+}

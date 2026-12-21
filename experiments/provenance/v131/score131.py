@@ -21,7 +21,7 @@ def profile(x):
     return "".join({"reach": "1", "unreachable": "0"}[t] for t in x["full"])
 
 
-def main(base):
+def main(base, binary=BUILD):
     s = base / "stage131"
     prior = read(V / "v119/summary.json")
     tables = {}
@@ -119,7 +119,7 @@ def main(base):
                 )
             )
         tables[mode] = dict(
-            binary=BUILD,
+            binary=binary,
             plan=pin,
             rows=digest(rows),
             primary=values,
@@ -141,4 +141,4 @@ def main(base):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

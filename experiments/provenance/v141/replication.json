@@ -1,0 +1,33 @@
+{
+  "binary": "25c12031fd6440ff525fa0e52ffad45d88522d58abc3ea4133d18dedf02c7a37",
+  "checks": {
+    "absent_cases": true,
+    "absent_history": true,
+    "absent_reference": true,
+    "absent_typed": true,
+    "literal_cases": true,
+    "literal_history": true,
+    "literal_reference": true,
+    "literal_typed": true,
+    "negative_controls": true,
+    "no_literal_cases": true,
+    "no_literal_history": true,
+    "no_literal_reference": true,
+    "no_literal_typed": true,
+    "original_audit": true,
+    "present_cases": true,
+    "present_history": true,
+    "present_reference": true,
+    "present_typed": true,
+    "witness_counts": true
+  },
+  "passed": true,
+  "summaries": {
+    "117": "6ff408b9221f0804591b83c4d7b7d86327f442fe99c7562c18cc07f19b80b869",
+    "131": "f84e1aeecce529d97b9cb510e3a2dd25b1f687b9762133287644eb5de45e4198",
+    "134": "5c1909caae13e7361264e280d3269dc94251412dab14cff1e66c2899f7db847d",
+    "135": "bb24b377721f653753d31ebdf564a0a87a14858f782901182baedfb156269d00"
+  },
+  "traces_identical": true,
+  "workers": 15
+}

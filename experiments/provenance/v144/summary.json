@@ -1,0 +1,32 @@
+{
+  "files": 290,
+  "observations": 6688,
+  "pairs": 2192,
+  "placed": {
+    "all": 20,
+    "mixed": 192,
+    "none": 1980
+  },
+  "replica_identical": true,
+  "runs": 7200,
+  "scenarios": 4960,
+  "subjects": {
+    "0000": 3920,
+    "1000": 1664,
+    "1100": 872,
+    "1110": 116,
+    "1111": 116
+  },
+  "variation": {
+    "constant": 2000,
+    "settings": 56,
+    "settings+target": 48,
+    "target": 88
+  },
+  "write": {
+    "all": 10,
+    "mixed": 98,
+    "none": 2084
+  },
+  "zip_sha256": "b3bab71dc274212038b71be9be69e1c85640dd69ca72412796addcc096fa3f98"
+}

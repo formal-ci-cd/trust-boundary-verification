@@ -75,7 +75,7 @@ def inspect_log(d, smv, keys, audit):
 
 def main(a):
     b = a.binary.resolve()
-    require(digest(b) == BUILD, "binary")
+    require(digest(b) == a.build_pin, "binary")
     check_solver()
     resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
     threading.stack_size(4 << 20)
@@ -160,4 +160,5 @@ if __name__ == "__main__":
     p.add_argument("--audit", action="store_true")
     p.add_argument("--small", action="store_true")
     p.add_argument("--workers", type=int, default=12)
+    p.add_argument("--build-pin", default=BUILD)
     main(p.parse_args())

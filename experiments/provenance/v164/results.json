@@ -1,0 +1,72 @@
+{
+  "limit": 10800,
+  "pin": "d41dc489f34f5a6d412136f0aecafb876509b298579094bc752ab389c51c7ac6",
+  "rows": {
+    "216-source-external": {
+      "coi": "1111",
+      "expected": "1111",
+      "full": {
+        "answer": "1111",
+        "log": "36755d8dad45df622841a9ad593d06951ff65f8f5d429b0fb0104368211d2b18",
+        "ms": 1009215.3,
+        "rss": 227762176,
+        "status": "ok"
+      },
+      "model": "6da0dfd62bf64ae57ad50127e544462bf8c1a29282d1ed78bc4a9f373af4fa06",
+      "status": "agree"
+    },
+    "252-reader-external": {
+      "coi": "1111",
+      "expected": "1111",
+      "full": {
+        "answer": "1111",
+        "log": "1116af83d189280ae0b495df8f622cb0ed69b632da5f764480ecb5d0f9c0215c",
+        "ms": 2223325.85,
+        "rss": 257601536,
+        "status": "ok"
+      },
+      "model": "706bad5c709ae868765b89f364151600710bd588b6533cbe08ffb7a1e1dbcd62",
+      "status": "agree"
+    },
+    "252-reader-read": {
+      "coi": "1110",
+      "expected": "1110",
+      "full": {
+        "answer": "1110",
+        "log": "8dfad1a552fdd9a45835ed7e2d5ba2fe9b087f1b61cfa3acafd1583551d3c937",
+        "ms": 1153878.91,
+        "rss": 249171968,
+        "status": "ok"
+      },
+      "model": "058ec0b13cef618764cb8f493c61987f02b5968b1f3abc63c8c3d3bea62c4943",
+      "status": "agree"
+    },
+    "252-source-external": {
+      "coi": "1111",
+      "expected": "1111",
+      "full": {
+        "answer": "1111",
+        "log": "8c11425e8ecea1fa7c9de4f2ce28e697bd2c0cafb5546c113a63ba775d3cee06",
+        "ms": 2760875.42,
+        "rss": 265969664,
+        "status": "ok"
+      },
+      "model": "aead12d37bc6ef2d7cc5f94007a8c2b86c5e598d77c4cec2f390d62efa1f6d08",
+      "status": "agree"
+    },
+    "252-source-read": {
+      "coi": "1110",
+      "expected": "1110",
+      "full": {
+        "answer": "1110",
+        "log": "a364df5bf4daff2106b3bc3aa78094a7203dc663269ec9a86f36471c70fae687",
+        "ms": 2223821.16,
+        "rss": 256069632,
+        "status": "ok"
+      },
+      "model": "1358083d1429c4d7a2f533fd1ffad2b4a8500bfe189e79b6357765c0831ef590",
+      "status": "agree"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

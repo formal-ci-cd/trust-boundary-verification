@@ -104,6 +104,14 @@ def prepared(entries):
             "".join(l for l in lines if not extra(l)) == raw[mode],
             "model outside contract " + mode,
         )
+    for mode in MODES:
+        need(set(specs) == expected[mode].keys(), "query dimension")
+    text, combined = instrument(lines, empty, rules, specs)
+    return text, combined, expected, m
+
+
+def instrument(lines, empty, rules, specs):
+    """Attach transition histories after verifying the input template in the caller."""
     free = "".join(l for l in lines if l.rstrip() not in rules)
     need(
         free.count("\nVAR\n") == free.count("\nASSIGN\n") == 1
@@ -124,12 +132,11 @@ def prepared(entries):
         ("target", "!dropped_1"),
         ("global", "!(dropped_0 | dropped_1)"),
     ]:
-        need(set(specs) == expected[mode].keys(), "query dimension")
         for key, expr in specs.items():
             combined[mode + "_" + key] = f"(({expr}) & {allowed})"
     combined["via_cut"] = "(pr_object_restored & (dropped_0 | dropped_1))"
     combined["via_target_cut"] = "(pr_object_restored & dropped_1)"
-    return model(free, {"no_cancel": True}, combined), combined, expected, m
+    return model(free, {"no_cancel": True}, combined), combined
 
 
 def audit_hit(name, block, m):

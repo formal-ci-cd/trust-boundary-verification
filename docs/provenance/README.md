@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[12月22日の研究室用まとめ](dec22.md)** ／ [1回の変換で3通りの仮定を検査する実演](../../experiments/provenance/v176/README.md)
+
 **[第173回　1本のSMVで3つの前提を比較する](../../experiments/provenance/v173/README.md)** ／ [第174回　合成2,336設定の再検査](../../experiments/provenance/v174/README.md) ／ [第175回　初期状態と到達可能性の解釈](../../experiments/provenance/v175/README.md)
 
 [第171回　前提を置く場所で判定が変わる例](../../experiments/provenance/v171/README.md)と[第172回　復元できる分岐だけが消える例](../../experiments/provenance/v172/README.md)で，仮定なしの結果との照合が必要な理由を確認した．

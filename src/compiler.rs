@@ -3772,8 +3772,16 @@ impl Compiler {
             if cache_multi && !artifact_path::cache_selects(&obj.patterns, &p).unwrap_or(true) {
                 continue;
             }
-            if cache_multi && p == layout {
-                // 共通祖先そのものは archive の entry ではないので region 更新をしない。
+            if cache_multi
+                && p == layout
+                && !self.members.iter().any(|member| {
+                    member.object == obj.id
+                        && member.relative_path.is_empty()
+                        && member.source_file.is_some()
+                })
+            {
+                // 通常は共通祖先．明示的な ** が通常ファイル自体を選び，
+                // 保存元がそのファイルと結線された場合のみ根の更新を行う．
                 continue;
             }
             let (present, origin) = if cache_multi {

@@ -459,11 +459,9 @@ impl Compiler {
     pub(super) fn explicit_cache_file(&self, job: usize, obj: &super::SharedObject) -> bool {
         let Some(at) = obj.step else { return false };
         if !obj.cache
-            || obj
-                .cache_version_paths
-                .iter()
-                .any(|s| super::cache_kind::directory_spelling(s))
-            || obj.patterns.as_slice() != std::slice::from_ref(&obj.path)
+            // 絶対名に対する順序付きの選択結果を見る。別の除外指定が
+            // 末尾 / であっても，選ばれた通常ファイルの型は変わらない。
+            || artifact_path::cache_selects(&obj.patterns, &obj.path) != Some(true)
             || self.files.keys().any(|(j, path)| {
                 *j == job && path != &obj.path && artifact_path::is_within(path, &obj.path)
             })

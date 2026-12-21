@@ -313,14 +313,14 @@ fn match_bits(patterns: &[String], path: &str, implicit_descendants: bool) -> Op
         let (excluded, text) = negation(pattern);
         let directory_only = text.ends_with('/');
         let mut bits = 0u8;
-        if selects_segment(text, path)? {
+        if selects_segment(text, path, true)? {
             bits |= if directory_only { DIRECTORY } else { 3 };
         }
         let base = text.trim_end_matches('/');
         let last = base.rsplit('/').next().unwrap_or("");
         if implicit_descendants && (directory_only || last != "**") {
             // implicit pattern は trailingSeparator を持たないので file を選べる。
-            if selects_segment(&format!("{base}/**"), path)? {
+            if selects_segment(&format!("{base}/**"), path, false)? {
                 bits |= 3;
             }
         }
@@ -374,16 +374,14 @@ pub fn cache_selects(patterns: &[String], path: &str) -> Option<bool> {
 
 /// 1 pattern と 1 path を成分単位で照合する。対応外 syntax は None を返し，呼び出し側は候補を絞らない側へ置く。
 /// 「この pattern が該当する file を file として選べるか」を返す。
-/// 末尾 `**` は 1 成分以上を要求する。公式は explicit pattern に対して末尾 `/` を足して照合し，
-/// globstar の直前成分そのものを directory として一致させる（internal-pattern.js L72-86）。
-/// その一致は search.ts L103-123 で directory として捨てられるためのものなので，
-/// 既知 regular file をここに一致させることはしない。
+/// 明示された末尾 `**` は直前のパス自体にも一致する。search.ts が捨てるのは
+/// 実際にディレクトリだった場合だけ。暗黙の子孫検索とは区別する（実測は v124）。
 pub fn matches(pattern: &str, path: &str) -> Option<bool> {
     selects(&[pattern.to_string()], path)
 }
 
 /// pattern と path が成分単位で一致するか。末尾 `/` は成分数に影響しない。
-fn selects_segment(pattern: &str, path: &str) -> Option<bool> {
+fn selects_segment(pattern: &str, path: &str, explicit: bool) -> Option<bool> {
     if pattern.contains(UNSUPPORTED) || pattern.len() > 256 || path.len() > 256 {
         return None;
     }
@@ -392,6 +390,7 @@ fn selects_segment(pattern: &str, path: &str) -> Option<bool> {
     Some(visit(
         &pattern_parts,
         &path_parts,
+        explicit,
         0,
         0,
         &mut BTreeMap::new(),
@@ -401,6 +400,7 @@ fn selects_segment(pattern: &str, path: &str) -> Option<bool> {
 fn visit(
     pattern: &[&str],
     path: &[&str],
+    explicit: bool,
     pi: usize,
     vi: usize,
     memo: &mut BTreeMap<(usize, usize), bool>,
@@ -412,17 +412,17 @@ fn visit(
         vi == path.len()
     } else if pattern[pi] == "**" {
         if pi + 1 == pattern.len() {
-            // 末尾の ** は 1 成分以上を消費する。
-            vi < path.len()
+            // 暗黙の ** は子孫だけ。明示した ** は 0 成分でも一致する。
+            explicit || vi < path.len()
         } else {
             // 中間・先頭の ** は 0 成分以上を消費する。
-            visit(pattern, path, pi + 1, vi, memo)
-                || (vi < path.len() && visit(pattern, path, pi, vi + 1, memo))
+            visit(pattern, path, explicit, pi + 1, vi, memo)
+                || (vi < path.len() && visit(pattern, path, explicit, pi, vi + 1, memo))
         }
     } else {
         vi < path.len()
             && segment_matches(pattern[pi], path[vi])
-            && visit(pattern, path, pi + 1, vi + 1, memo)
+            && visit(pattern, path, explicit, pi + 1, vi + 1, memo)
     };
     memo.insert((pi, vi), result);
     result
@@ -543,14 +543,15 @@ mod tests {
             matches("/workspace/dist/**", "/workspace/dist/a/b"),
             Some(true)
         );
+        assert_eq!(matches("/workspace/dist/**", "/workspace/dist"), Some(true));
+        assert_eq!(matches("/workspace/dist/", "/workspace/dist"), Some(false));
         assert_eq!(
-            matches("/workspace/dist/**", "/workspace/dist"),
-            // `**` は 1 成分以上を消費する。公式は explicit pattern へ末尾 `/` を足して
-            // globstar 直前成分を directory として一致させるが、その結果は search.ts L103-123
-            // で directory として捨てられる（internal-pattern.js L72-86）。よって既知
-            // regular file をここで選ばない。
+            matches("/workspace/dist/**/", "/workspace/dist"),
             Some(false)
         );
+        assert_eq!(matches("dist/*.txt/**", "dist/a.txt"), Some(true));
+        assert_eq!(matches("dist/*/**", "dist"), Some(false));
+        assert_eq!(matches("dist/**/**", "dist"), Some(true));
         // ? は 1 文字だけ。成分の長さ違いは一致しない。
         assert_eq!(matches("/workspace/ka?/x", "/workspace/kab/x"), Some(true));
         assert_eq!(

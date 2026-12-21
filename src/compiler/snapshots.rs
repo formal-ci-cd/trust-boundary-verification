@@ -631,8 +631,13 @@ impl Compiler {
             // 検索 root 自身が既知 file で，pattern も root を選ぶ場合だけ単一 member とする．
             // Cache は領域全体を 1 つの member（relative が空）とし，Artifact の単一 file 指定は
             // basename を入れる（search.ts が単一 file の root を親 directory にする規則）．
-            // glob や複数 path では root が選ばれないので，下の member 列挙へ回る．
-            let selects_root = artifact_path::selects(&obj.patterns, &obj.path).unwrap_or(true);
+            // 明示的な末尾 ** は root 自身にも一致する。除外と再包含の順序も保存時と合わせる。
+            let selects_root = if obj.cache {
+                artifact_path::cache_selects(&obj.patterns, &obj.path)
+            } else {
+                artifact_path::selects(&obj.patterns, &obj.path)
+            }
+            .unwrap_or(true);
             let known =
                 |path: &String| regular.contains(&(owner, path.clone())) || relayed.contains(path);
             if selects_root && known(&obj.path) {

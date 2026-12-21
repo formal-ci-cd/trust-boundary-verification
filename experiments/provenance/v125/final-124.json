@@ -1,0 +1,65 @@
+{
+  "answers": "7c6058090c4683b050832ebf3e6e2ccb23490133dfd2ea9cda3ae7b211c561a6",
+  "groups": {
+    "all": {
+      "cases_with_issue": 13,
+      "comparable": 498,
+      "directory_only": 0,
+      "n": 504,
+      "no_members_expected": 122,
+      "no_query": 135,
+      "nonempty": 376,
+      "not_modelled": 0,
+      "placement_match": 369,
+      "placements_tested": 369,
+      "selected_and_received_equal": 498,
+      "selector_error": 6,
+      "unexpressed_positive": 7
+    },
+    "cache": {
+      "cases_with_issue": 9,
+      "comparable": 166,
+      "directory_only": 0,
+      "n": 168,
+      "no_members_expected": 29,
+      "no_query": 38,
+      "nonempty": 137,
+      "not_modelled": 0,
+      "placement_match": 130,
+      "placements_tested": 130,
+      "selected_and_received_equal": 166,
+      "selector_error": 2,
+      "unexpressed_positive": 7
+    },
+    "default": {
+      "cases_with_issue": 2,
+      "comparable": 166,
+      "directory_only": 0,
+      "n": 168,
+      "no_members_expected": 48,
+      "no_query": 50,
+      "nonempty": 118,
+      "not_modelled": 0,
+      "placement_match": 118,
+      "placements_tested": 118,
+      "selected_and_received_equal": 166,
+      "selector_error": 2
+    },
+    "include": {
+      "cases_with_issue": 2,
+      "comparable": 166,
+      "directory_only": 0,
+      "n": 168,
+      "no_members_expected": 45,
+      "no_query": 47,
+      "nonempty": 121,
+      "not_modelled": 0,
+      "placement_match": 121,
+      "placements_tested": 121,
+      "selected_and_received_equal": 166,
+      "selector_error": 2
+    }
+  },
+  "issues": "0347f0c7f4a541d0040c7356305b1befe47a6e62ba6bec97dfecd570c253b7a9",
+  "official": "8ff949f88cce3cd49fb1a0ace31c82c7aafbbba1eaafe28577fdd344469ce0f1"
+}

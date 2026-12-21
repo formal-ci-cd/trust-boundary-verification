@@ -976,13 +976,10 @@ fn a_deleted_tracked_file_without_an_unresolved_write_is_not_savable() {
     );
 }
 
-/// globstar の除外（`!dist/sub/**`）が、manifest に載った directory からの tar 再帰とどう食い合うかは、
-/// 原本で行を特定できた範囲を超えている（`resolvePaths` が glob 一致 entry をどう載せるかと、
-/// `tar --files-from` の再帰の境目。実 Action も実行できない）。
-/// 推測で「対応済み」にしないため、 assertions を置かず、現状のモデルがどちらへ落ちるかだけを印字する。
+/// 第124回 s2, p12–p14。resolvePaths が dist を選ぶと tar の再帰で
+/// dist/sub/c.txt も格納される。p11 は親自体を選ばない対照。
 #[test]
-#[ignore = "未確認: globstar 除外（`!dist/sub/**`）と tar 再帰の相互作用を原本で行特定できていない"]
-fn probe_globstar_exclusion_against_tar_recursion() {
+fn globstar_exclusion_against_tar_recursion() {
     let f = Fixture::new();
     // dist/a.txt と dist/sub/c.txt を作る。vendor は作らない（除外の成否だけを見る）。
     let created = "mkdir -p dist/sub\necho alpha > dist/a.txt\necho gamma > dist/sub/c.txt";
@@ -1005,8 +1002,17 @@ fn probe_globstar_exclusion_against_tar_recursion() {
         ),
     ] {
         let compiled = compile(&f, &two_job_workflow(path, path, created));
-        println!("{label} -> members = {:?}", names(&compiled));
+        assert_eq!(
+            names(&compiled),
+            ["dist/a.txt", "dist/sub/c.txt"],
+            "{label}"
+        );
     }
+    let path = "dist/*\n!dist/sub/**\nvendor";
+    assert_eq!(
+        names(&compile(&f, &two_job_workflow(path, path, created))),
+        ["dist/a.txt"]
+    );
 }
 
 #[test]

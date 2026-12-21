@@ -12,6 +12,25 @@ fn observation_requires_a_closed_regular_file_writer() {
     for (script, path, accepted) in [
         ("echo amber > item", "item", true),
         ("echo amber > item", "item/", false),
+        ("echo amber > item", "item/**", true),
+        ("echo amber > item", "item/**/**", true),
+        ("echo amber > item", "item/**/", false),
+        (
+            "echo amber > item",
+            "|\n            item/**\n            !item/tmp/",
+            true,
+        ),
+        (
+            "echo amber > item",
+            "|\n            item/**\n            !item",
+            false,
+        ),
+        (
+            "echo amber > item",
+            "|\n            item/**\n            !item/**",
+            false,
+        ),
+        ("make all", "item/**", false),
         ("cat item", "item", false),
         ("make all", "item", false),
         ("echo hello > item/child", "item", false),
@@ -37,6 +56,31 @@ fn observation_requires_a_closed_regular_file_writer() {
             assert_eq!(r.key.destination, "/workspace/item");
         } else {
             assert!(result.err().unwrap().contains("trace-lineage"), "{script}");
+        }
+    }
+}
+
+#[test]
+fn cache_globstar_root_updates_the_reader_even_with_exclusions() {
+    let atom = workflow_smv::smv::atom("/workspace/item");
+    for (last, selected) in [("!item/sub/", true), ("!item/**", false)] {
+        for trace in [true, false] {
+            let f = Fixture::new();
+            let patterns = format!("|\n            item/**\n            {last}");
+            let text = source("echo amber > item", &patterns);
+            let ir = parser::parse_workflows(&[f.put("main.yml", &text)]).unwrap();
+            let c = compiler::compile(
+                ir,
+                Restrictions {
+                    cache_inventory_complete: true,
+                    trace_member_receipts: trace,
+                    operation_outcome: Some(true),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let query = format!("file_j1_{atom} & file_j1_{atom}_shared");
+            assert_eq!(possible(&f, &c, &query), selected, "{last} {trace}");
         }
     }
 }

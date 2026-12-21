@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>外部PRからの復元｜YAML対と検査結果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#162d3c;font:14px/1.6 system-ui,"Hiragino Sans","Yu Gothic",sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none}button:disabled{opacity:.38;cursor:default}button:focus-visible,select:focus,input:focus{outline:3px solid #009884;outline-offset:2px}header{background:#142f40;color:#f9fdfd;padding:22px max(3.5vw,18px) 24px;display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;justify-content:space-between}header h1{font-size:24px;line-height:1.35;margin:3px 0 0;font-weight:650}header small{color:#a3d9d0;letter-spacing:.04em}header nav{display:flex;gap:6px;flex-wrap:wrap}header button{border-radius:7px;padding:7px 18px;background:#244658;font-size:12px;text-align:left}header b{font-size:23px;display:block;font-weight:580;line-height:1.3;font-variant-numeric:tabular-nums}header button[aria-pressed=true]{background:#9aebd4;color:#123749}main{display:grid;grid-template-columns:282px minmax(0,1fr);gap:20px;padding:22px 3.5vw 32px;max-width:1840px;margin:auto}aside,article{min-width:0}aside{background:white;padding:17px 14px;border-radius:10px;border:1px solid #dde4e6;align-self:start}article{display:flex;flex-direction:column;gap:16px}.filters{display:grid;gap:9px;grid-template-columns:1fr 1fr}input,select{border-radius:5px;background:white;border:1px solid #c8d5db;padding:7px;width:100%;font-size:13px;min-width:0}.wide{grid-column:span 2}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.dim,small,footer{color:#526776}h2,h3{margin:0;font-weight:650}h2{font-size:17px}h3{font-size:14px}.card{background:white;border:1px solid #dbe4e7;border-radius:10px;padding:19px;min-width:0}#page{margin:14px 0 8px}.link{color:#096d62;font-size:13px;font-weight:600;padding:4px}#choices{display:flex;flex-direction:column;gap:3px;overflow:auto;max-height:615px}.choice{padding:8px 10px;border-left:3px solid transparent;text-align:left;display:flex;flex-direction:column;gap:2px;border-radius:5px}.choice:hover,tbody tr:hover{background:#f0f4f5}.choice.active{background:#dcf6ee;border-left-color:#00816d}.choice strong{font-size:13px;font-weight:620}.choice small{font:12px ui-monospace,monospace}.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tag{font-size:12px;font-weight:600;background:#edf1f4;padding:2px 8px;border-radius:5px}.yes{color:#046456;background:#dbf3ec}.id{font:13px ui-monospace,monospace;overflow-wrap:anywhere;color:#4a606b}.info{color:#4c6370;margin:6px 0 12px;font-size:13px}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:center;padding:9px;border-bottom:1px solid #e5ebee}th{font-size:12px;background:#f2f5f7;font-weight:600;color:#455e6b}td:nth-child(-n+3),th:nth-child(-n+3){text-align:left}td:nth-child(3){font:12px ui-monospace,monospace}td button{color:#086a62;font-size:12px;padding:3px 5px;border-radius:4px}tr.active td button{background:#0a7166;color:white}tr.active{background:#eefaf6}tbody tr{cursor:pointer}.legend{font-size:12px;color:#576b74;margin-top:9px}.warn{color:#895212;background:#fff0d7}.codebox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.code{border-radius:9px;overflow:hidden;background:#152d3e;color:#e8f0f3;align-self:stretch;min-width:0}.code h3{background:#203e50;padding:12px 16px;color:#e5eef0;font-weight:550;display:flex;align-items:center;gap:8px}.step{width:23px;height:23px;background:#a7e4d7;color:#173348;border-radius:50%;text-align:center;font-size:13px;line-height:23px}pre{font:12.5px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0;overflow:auto;padding:14px 16px;max-height:570px;tab-size:2}.marked{color:#a0eedc;font-weight:600}.ln{user-select:none;color:#8ea5b5;padding-right:14px;display:inline-block;text-align:right;width:3em}details{border-top:1px solid #e1e8eb;padding-top:9px;margin-top:10px}summary{cursor:pointer;font-size:13px;color:#235766;font-weight:600}details pre{background:#f5f8fa;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}#description{margin-top:10px;background:#f0f5f7;padding:9px 12px;border-radius:6px;font-size:13px}footer{padding:0 3.5vw 36px;font-size:13px;max-width:1840px;margin:auto}#empty{padding:32px 5px;color:#617380}#pager{display:flex;justify-content:space-between;margin-top:10px}[hidden]{display:none!important}
+@media(max-width:1040px){main{padding:14px;grid-template-columns:246px minmax(0,1fr);gap:12px}.codebox{grid-template-columns:minmax(0,1fr)}.card{padding:14px}}
+@media(max-width:740px){main{grid-template-columns:minmax(0,1fr)}header{padding:16px}header h1{font-size:21px}header button{padding:7px 9px}header b{font-size:19px}#choices{max-height:118px}aside{padding:12px}article{gap:10px}pre{font-size:12px}footer{padding:0 16px 24px}.info{font-size:12px}}
+.snippet{display:grid;grid-template-columns:3em minmax(0,1fr)}.snippet span:last-child{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:740px){
+  table,tbody{display:block;width:100%}thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+  tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 5px;align-items:center;row-gap:4px;border-bottom:1px solid #dae4eb}
+  td{padding:0;border:0;font-size:12px}td:first-child,td:nth-child(3){grid-column:span 2;overflow:hidden;text-overflow:ellipsis}
+  td:nth-child(2){grid-column:span 2;text-align:right}td:nth-child(2):before{content:'受信定義 '}
+  td:nth-child(3){font-size:11px}td:nth-child(8){grid-column:3/5;grid-row:2;text-align:right}
+  td:nth-child(n+4):nth-child(-n+7){grid-row:3}
+  td:nth-child(n+4):nth-child(-n+7):before{display:block;font-size:11px;color:#526776}
+  td:nth-child(4):before{content:'外部PR'}td:nth-child(5):before{content:'保存'}td:nth-child(6):before{content:'復元'}td:nth-child(7):before{content:'権限付き'}
+}
+</style>
+<header><div><small>CI/CDパイプラインにおける信頼境界違反の形式的検証</small><h1>外部PRからの復元</h1></div>
+<nav aria-label="YAML対を絞り込む">
+<button data-status="any">全YAML対<b>2,192</b></button>
+<button data-status="some">復元可能<b>212</b></button>
+<button data-status="write">権限付き復元<b>108</b></button>
+</nav></header>
+<main>
+<aside>
+<div class="row"><h2>合成データ</h2><button class="link" id="reset">条件を戻す</button></div>
+<p class="info">同じ対の観測をまとめて表示</p>
+<div class="filters">
+<input id="search" class="wide" aria-label="検索" placeholder="試行ID・YAML本文を検索" type="search">
+<select id="media" aria-label="媒体"><option value="">全媒体</option><option>Artifact</option><option>Cache</option></select>
+<select id="gen" aria-label="生成処理"><option value="">全処理</option><option value="explicit">明示的</option><option value="opaque">未知を含む</option></select>
+<select id="status" class="wide" aria-label="判定"><option value="any">全てのYAML対</option><option value="some">復元可能な観測がある</option><option value="write">権限付きで復元可能</option><option value="mixed">観測により復元判定が変化</option><option value="none">試した全観測で不達</option></select>
+</div>
+<div id="page" class="row"><strong id="count" aria-live="polite"></strong><small id="range"></small></div>
+<div id="choices"></div>
+<div id="pager"><button class="link" id="prev">← 前へ</button><button class="link" id="next">次へ →</button></div>
+</aside>
+<article id="detail">
+<section class="card">
+<div class="row"><h2>同じYAML対での比較</h2><span class="tag" id="channel"></span></div>
+<div id="pair" class="id"></div>
+<p class="info" id="cause"></p>
+<div class="table"><table>
+<thead><tr><th>生成側</th><th>受信定義</th><th>対象 → 受信先</th><th>外部PR</th><th>保存</th><th>復元</th><th>権限付き</th><th>詳細</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="legend">○ 到達可能　× モデル内で不達　｜　j はjob，s はstepの番号（0始まり）</div>
+<div id="description"></div>
+<details id="more"><summary>選択行の設定・検査オプション・元の試行ID</summary><pre id="settings"></pre></details>
+</section>
+<div class="codebox"><section class="code"><h3><span class="step">1</span>生成側のYAML</h3><pre id="source"></pre></section><section class="code"><h3><span class="step">2</span>受信側のYAML</h3><pre id="reader"></pre></section></div>
+</article>
+<section class="card" hidden id="empty">条件に合うYAML対がありません．絞り込みを変更してください．</section>
+</main>
+<footer>合成例の6,688観測を収録．表の各列は前段の条件も要求する．権限付きは受信jobにcontentsの書込み権限があることを示す．ファイルの利用，実際の書込みや侵害は判定しない．Artifactは除外前の入力が存在すると仮定した．受信定義は実行に必要な版の有無を表す．</footer>
+<script type="application/json" id="data">_DATA151_</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const intro='p82e109bac3ac68c8', limit=20;
+const label={mixed:'判定が変化',none:'全て不達',all:'全て到達'};
+const reason={constant:'試した範囲では復元判定は同じです．',settings:'同じ観測対象でも実行設定によって復元判定が変わります．',target:'同じ実行設定でも対象を変えると復元判定が変わります．','settings+target':'実行設定を変えても，対象を変えても復元判定が変わる例です．'};
+const note={'0000':'外部PRを起点とする条件が成立しません．通常の受渡しの可否は別に調べる必要があります．','1000':'外部PRを起点にできますが，指定したメンバーを保存するところまで進めません．','1100':'指定したメンバーを保存できますが，この受信先への復元は不達です．','1110':'指定したメンバーは届きます．書込み権限付きでの復元は不達です．','1111':'指定したメンバーが，書込み権限のある受信jobに届く経路があります．'};
+let list=[],page=0,focus=null;
+function node(tag,text,cls=''){const v=document.createElement(tag);v.textContent=text;v.className=cls;return v;}
+function code(id,text){
+ const box=$(id);box.replaceChildren();box.scrollTop=box.scrollLeft=0;
+ text.trimEnd().split('\n').forEach((line,i)=>{
+   const part=node('span','','snippet');
+   part.append(node('span',i+1,'ln'),node('span',line||' ',/uses:|permissions:|^on:|path:|run-id:/.test(line)?'marked':''));
+   box.append(part);
+ });
+}
+function selectRow(row,i) {
+ const [id,s,where,bits,gen,args,smv,map,runs]=row;
+ Array.from($('rows').children).forEach((tr,n)=>{tr.classList.toggle('active',n===i);tr.querySelector('button').textContent=n===i?'選択中':'選ぶ';});
+ $('description').textContent=note[bits]+(gen==='opaque'?' 未知処理を含み，生成可能性は仮定に依存します．':'');
+ $('settings').textContent='観測ID　'+id+'\n元の試行　'+runs.join('，')+'\n\n'+JSON.stringify(JSON.parse(data.files[s]),null,2)+'\n\nオプション\n'+JSON.stringify(args)+'\n\nSMV SHA-256\n'+smv+'\n対応表 SHA-256\n'+map;
+}
+function pick(p){
+ focus=p.id;
+ $('channel').textContent=p.media+'　'+(p.items[0][4]==='opaque'?'未知処理あり':'明示的な生成');
+ $('channel').className='tag'+(p.items[0][4]==='opaque'?' warn':'');
+ $('pair').textContent=p.id;
+ $('cause').textContent=reason[p.why]||label[p.flag];
+ const body=$('rows');body.replaceChildren();
+ p.items.forEach((x,i)=>{
+   const tr=document.createElement('tr'), cfg=JSON.parse(data.files[x[1]]).runs;
+   for(const txt of [cfg[0].event==='push'?'push':cfg[0].fork?'外部forkのPR':'同一repoのPR',cfg[1].workflow_present?'あり':'なし',x[2]]){
+     tr.append(node('td',txt));
+   }
+   for(const bit of x[3]){const td=node('td','');td.append(node('span',bit==='1'?'○':'×','tag '+(bit==='1'?'yes':'')));tr.append(td);}
+   const td=node('td','');td.append(node('button','選ぶ'));tr.append(td);
+   tr.onclick=()=>selectRow(x,i);
+   body.append(tr);
+ });
+ const query=$('search').value.trim().toLowerCase();
+ const selected=Math.max(0,p.items.findIndex(t=>t[0]===query||t[8].some(n=>n.toLowerCase()===query)));
+ selectRow(p.items[selected],selected);
+ code('source',data.files[p.source]);code('reader',data.files[p.reader]);
+ document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('active',b.dataset.key===focus));
+}
+function render(){
+ $('detail').hidden=!list.length;$('empty').hidden=!!list.length;
+ $('count').textContent=list.length.toLocaleString('ja-JP')+'組';
+ const base=page*limit,slice=list.slice(base,base+limit);
+ $('range').textContent=slice.length?(base+1)+'〜'+(base+slice.length):'';
+ $('prev').disabled=page===0;$('next').disabled=base+slice.length>=list.length;
+ const menu=$('choices');menu.replaceChildren();menu.scrollTop=0;
+ slice.forEach(p=>{
+   const button=node('button','','choice');button.dataset.key=p.id;
+   button.append(node('strong',p.media+' · '+label[p.flag]+'　'+p.items.length+'観測'),node('small',p.id));
+   button.onclick=()=>pick(p);menu.append(button);
+ });
+ if(slice.length)pick(slice[0]);
+}
+function update(){
+ const q=$('search').value.trim().toLowerCase(),status=$('status').value;
+ list=data.pairs.filter(p=>{
+   if($('media').value&&p.media!==$('media').value)return false;
+   if($('gen').value&&p.items[0][4]!==$('gen').value)return false;
+   if(status==='some'&&p.flag==='none'||status==='write'&&p.write==='none'||status==='mixed'&&p.flag!=='mixed'||status==='none'&&p.flag!=='none')return false;
+   if(!q)return true;
+   return p.id.includes(q)||p.items.some(t=>t[0].includes(q)||t[8].some(n=>n.toLowerCase().includes(q)))||data.files[p.source].toLowerCase().includes(q)||data.files[p.reader].toLowerCase().includes(q);
+ });
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.status)));
+ page=0;render();
+}
+data.pairs.sort((a,b)=>Number(b.id===intro)-Number(a.id===intro));
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+for(const id of ['media','gen','status'])$(id).onchange=update;
+$('search').oninput=update;
+function reset(status){$('media').value=$('gen').value=$('search').value='';$('status').value=status;update()}
+$('reset').onclick=()=>reset('any');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>reset(b.dataset.status));
+update();
+</script>
+</html>

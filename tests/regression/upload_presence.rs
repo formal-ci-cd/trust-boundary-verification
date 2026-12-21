@@ -518,3 +518,79 @@ fn modes_are_exclusive() {
     );
     assert!(r.err().unwrap().contains("一方だけ"));
 }
+
+#[test]
+fn scoped_input_does_not_block_a_prior_unrelated_empty_upload() {
+    for earlier in [false, true] {
+        for fails in [false, true] {
+            let f = Fixture::new();
+            let first = SAVE.replace("a.txt", "absent.txt").replace(
+                "name: test",
+                if fails {
+                    "name: other, if-no-files-found: error"
+                } else {
+                    "name: other"
+                },
+            );
+            let p = path_case(&f, &format!("{first}\n{WRITE}\n{SAVE}"));
+            let m = parser::parse_workflows(std::slice::from_ref(&p)).unwrap();
+            let site = m.jobs[0].steps[if earlier { 0 } else { 2 }].source.clone();
+            let (c, _) = f.check(
+                &[p],
+                Restrictions {
+                    assume_upload_input_at: vec![site.clone()],
+                    trace_upload_presence: true,
+                    operation_outcome: Some(true),
+                    ..Default::default()
+                },
+            );
+            assert_eq!(c.manifest.upload_presence.len(), 2);
+            for r in &c.manifest.upload_presence {
+                assert_eq!(r.assumed, r.source == site);
+                assert_eq!(r.input_empty.is_some(), r.assumed);
+            }
+            assert_eq!(reach(&f, &c, "object_1"), !earlier && !fails);
+            assert!(!reach(&f, &c, "object_0"));
+        }
+    }
+}
+
+#[test]
+fn scoped_input_must_identify_a_single_resolved_upload() {
+    let f = Fixture::new();
+    let p = path_case(&f, &format!("{WRITE}\n{SAVE}"));
+    let m = parser::parse_workflows(&[p]).unwrap();
+    let key = m.jobs[0].steps[1].source.clone();
+    for (sites, all, present) in [
+        (vec!["missing".into()], false, false),
+        (vec![m.jobs[0].steps[0].source.clone()], false, false),
+        (vec![key.clone(), key.clone()], false, false),
+        (vec![key.clone()], true, false),
+        (vec![key.clone()], false, true),
+    ] {
+        let err = compiler::compile(
+            m.clone(),
+            Restrictions {
+                assume_upload_input_at: sites,
+                assume_upload_input: all,
+                assume_upload_present: present,
+                ..Default::default()
+            },
+        )
+        .err()
+        .unwrap();
+        assert!(err.contains("assume_upload_input_at"), "{err}");
+    }
+    let mut repeated = m.clone();
+    repeated.jobs[0].steps.push(m.jobs[0].steps[1].clone());
+    let err = compiler::compile(
+        repeated,
+        Restrictions {
+            assume_upload_input_at: vec![key],
+            ..Default::default()
+        },
+    )
+    .err()
+    .unwrap();
+    assert!(err.contains("assume_upload_input_at"), "{err}");
+}

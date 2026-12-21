@@ -484,6 +484,9 @@ pub struct Restrictions {
     /// 正のパスに一致するファイルがあることだけを要求し，選択後に空となる場合を許す．
     #[serde(default, skip_serializing_if = "is_false")]
     pub assume_upload_input: bool,
+    /// 対象stepのsourceを完全一致で指定する．展開後に一意に定まる場合に限る．
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub assume_upload_input_at: Vec<String>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub trace_upload_presence: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

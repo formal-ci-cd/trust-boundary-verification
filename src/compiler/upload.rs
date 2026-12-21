@@ -26,6 +26,39 @@ pub struct UploadPresence {
 }
 
 impl Compiler {
+    pub(super) fn assumes_input(&self, j: usize, s: usize) -> bool {
+        self.restrictions.assume_upload_input
+            || self
+                .restrictions
+                .assume_upload_input_at
+                .contains(&self.input.jobs[j].steps[s].source)
+    }
+
+    pub(super) fn check_upload_input_sites(&self) -> Result<(), String> {
+        let sites = &self.restrictions.assume_upload_input_at;
+        if sites.is_empty() {
+            return Ok(());
+        }
+        if self.restrictions.assume_upload_input || self.restrictions.assume_upload_present {
+            return Err("assume_upload_input_at と全uploadへの仮定は併用できません".into());
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for source in sites {
+            let mut matches = self.upload_presence.iter().filter(|r| &r.source == source);
+            if !seen.insert(source)
+                || !matches
+                    .next()
+                    .is_some_and(|r| r.assumed && r.input_empty.is_some())
+                || matches.next().is_some()
+            {
+                return Err(format!(
+                    "assume_upload_input_at: 実効対象を持つuploadに一意に対応しないか，指定が重複しています {source:?}"
+                ));
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn upload_presence(
         &mut self,
         j: usize,
@@ -33,7 +66,7 @@ impl Compiler {
         enabled: &str,
         candidates: &[(SharedObject, Option<String>)],
     ) {
-        let before = self.restrictions.assume_upload_input;
+        let before = self.assumes_input(j, s);
         let assumed = before || self.restrictions.assume_upload_present;
         if !assumed && !self.restrictions.trace_upload_presence {
             return;

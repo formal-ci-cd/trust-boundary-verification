@@ -1,0 +1,20 @@
+{
+  "binary": "8cb4825e259e22632b5a298f953899737b0025c0edfeca7731e83a44d90b8bd9",
+  "counts": {
+    "fixed_any_route_missed": 100,
+    "fixed_p2_missed": 0,
+    "fixed_write_missed": 20,
+    "joint": 0,
+    "known": 125,
+    "multiple": 0,
+    "p2": 124,
+    "p2_expected": 124,
+    "two_separate": 79,
+    "write": 92,
+    "write_expected": 92
+  },
+  "max_states": 22,
+  "mismatches": [],
+  "pin": "5dd5cf0bc59131d23871ff5465e83bef9e57feb36607239bba10c2ea43acc3ea",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

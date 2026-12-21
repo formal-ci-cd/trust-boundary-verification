@@ -1,0 +1,32 @@
+{
+  "binary": "f21082d12ea101053d0be89b2b245bea494f30301e077a44f99f77642dfb1294",
+  "both": 12,
+  "metrics": {
+    "any": {
+      "FP": 20,
+      "TN": 84,
+      "TP": 24
+    },
+    "reversed_policy": {
+      "TN": 96,
+      "TP": 32
+    },
+    "review": {
+      "TN": 104,
+      "TP": 24
+    },
+    "write": {
+      "FN": 9,
+      "FP": 10,
+      "TN": 94,
+      "TP": 15
+    }
+  },
+  "order_changes": 0,
+  "permuted": 128,
+  "pin": "f294044e4cecca88051589e55b0f8b66d7e48961304249bff3aa4a50aed557af",
+  "primary": 128,
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "unknown_runs": 0,
+  "wrong_runs": 0
+}

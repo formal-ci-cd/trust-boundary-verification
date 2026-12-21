@@ -1,0 +1,110 @@
+{
+  "binary": "8cb4825e259e22632b5a298f953899737b0025c0edfeca7731e83a44d90b8bd9",
+  "rows": {
+    "000": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "8121ca8f4426ad9f1108c2e1f9ddf2ca5668ae99ec18be7bd3b9d8888e8a2cd1",
+      "site": "source.yml:jobs.send.steps[2]",
+      "trace": [
+        "object_1",
+        5,
+        7,
+        1,
+        0
+      ]
+    },
+    "001": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "ec982499423c249ad378a7f276d18e6c23ec3195ca908a9cea0047f247100779",
+      "site": "source.yml:jobs.send.steps[2]",
+      "trace": [
+        "object_1",
+        5,
+        7,
+        1,
+        0
+      ]
+    },
+    "010": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "83b498371858b38d42329c01e16a5f5fc200cba1a0dd12a418353fd20e16ceac",
+      "site": "source.yml:jobs.send.steps[2]",
+      "trace": [
+        "object_1",
+        5,
+        7,
+        1,
+        0
+      ]
+    },
+    "011": {
+      "bdd": "1000",
+      "ctl": "1000",
+      "expected": "1000",
+      "model": "01793c6b2ae63e6eae758f2e154924dea1e5f5052e88987420b77b1dbc9cd5af",
+      "site": "source.yml:jobs.send.steps[2]"
+    },
+    "100": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "4e7df0b796c1041b5d75b2346176c2706b91a34165d8b698298033399ea7d3ac",
+      "site": "source.yml:jobs.send.steps[3]",
+      "trace": [
+        "object_1",
+        6,
+        8,
+        1,
+        0
+      ]
+    },
+    "101": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "557b4eaede2e377112b1d9a6d5cf9c8e2856227c6cb4dfe591efac33a787955f",
+      "site": "source.yml:jobs.send.steps[3]",
+      "trace": [
+        "object_1",
+        6,
+        8,
+        1,
+        0
+      ]
+    },
+    "110": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "09e09048f3cdb55a79c171dbc5dc085b3894792822f3dd814df274251de06755",
+      "site": "source.yml:jobs.send.steps[3]",
+      "trace": [
+        "object_1",
+        6,
+        8,
+        1,
+        0
+      ]
+    },
+    "111": {
+      "bdd": "1110",
+      "ctl": "1110",
+      "expected": "1110",
+      "model": "2c734137e796b15e9b073bb5d1ebb345851cd296bbe1a2d9b1e96b1313679057",
+      "site": "source.yml:jobs.send.steps[3]",
+      "trace": [
+        "object_1",
+        6,
+        8,
+        1,
+        0
+      ]
+    }
+  }
+}

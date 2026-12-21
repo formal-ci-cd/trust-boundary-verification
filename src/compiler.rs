@@ -993,6 +993,7 @@ fn compile_pass(
     c.check_bounded_concurrency();
     // 宣言済みの同じ変数へ，各操作のguardと更新規則を追加する．
     c.transitions()?;
+    c.check_upload_input_sites()?;
     c.correlate_file_lengths();
     if c.restrictions.trace_artifact_origins {
         c.observe_artifact_origins();

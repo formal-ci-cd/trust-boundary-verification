@@ -813,10 +813,10 @@ impl Compiler {
                     );
                 }
             }
-            if self.restrictions.assume_upload_input
-                && !obj.cache
+            if !obj.cache
                 && unresolved
                 && !known(&obj.path)
+                && obj.step.is_some_and(|s| self.assumes_input(owner, s))
             {
                 self.prepare_filtered_inputs(owner, &obj);
             }

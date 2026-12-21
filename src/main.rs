@@ -452,6 +452,7 @@ fn run() -> Result<(), String> {
         restrictions.upload_file_roots = loaded.upload_file_roots;
         restrictions.assume_upload_present |= loaded.assume_upload_present;
         restrictions.assume_upload_input |= loaded.assume_upload_input;
+        restrictions.assume_upload_input_at = loaded.assume_upload_input_at;
         restrictions.trace_upload_presence |= loaded.trace_upload_presence;
         if loaded.opaque_flow.is_some() && restrictions.opaque_flow.is_some() {
             return Err("JSONとCLIのopaque_flowが重複しています".into());

@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "1": {
+      "complete": 12,
+      "inputs": 12,
+      "lost0": 0,
+      "lost1": 0,
+      "matched": 12,
+      "more0": 0,
+      "more1": 0,
+      "p20": 0,
+      "p21": 0,
+      "trials": 36
+    },
+    "2": {
+      "complete": 48,
+      "inputs": 48,
+      "lost0": 0,
+      "lost1": 0,
+      "matched": 48,
+      "more0": 0,
+      "more1": 19,
+      "p20": 0,
+      "p21": 5,
+      "trials": 168
+    },
+    "3": {
+      "complete": 192,
+      "inputs": 192,
+      "lost0": 0,
+      "lost1": 0,
+      "matched": 192,
+      "more0": 21,
+      "more1": 124,
+      "p20": 3,
+      "p21": 22,
+      "trials": 720
+    }
+  },
+  "mismatches": {},
+  "unknown": {}
+}

@@ -1672,3 +1672,116 @@ fn single_upload_generation_has_no_branch_query() {
         }
     }
 }
+
+#[test]
+fn split_overwrite_allows_another_writer_between_delete_and_create() {
+    // The two ordinary writers both have to succeed. The intervening
+    // overwriter alone permits its final create to fail.
+    for split in [false, true] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", false);
+        let mut producer = String::from("name: Producer\non: pull_request\njobs:\n");
+        for author in ["first", "middle", "last"] {
+            let overwrite = author == "middle";
+            producer += &format!(
+                "  {author}:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo {author} > result.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: {overwrite}
+        with: {{name: result, path: result.txt, overwrite: {overwrite}}}
+"
+            );
+        }
+        fs::write(&p[0], producer).unwrap();
+        let consumer = fs::read_to_string(&p[1]).unwrap().replace(
+            "  use:",
+            "  use:\n    if: github.event.workflow_run.conclusion == 'success'",
+        );
+        fs::write(&p[1], consumer).unwrap();
+        let mut opts = object_pair();
+        opts.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Generations);
+        opts.split_artifact_overwrite = split;
+        opts.require_artifact_selection = true;
+        let mut c = compiler::compile(parser::parse_workflows(&p).unwrap(), opts).unwrap();
+        c.smv.push_str("\nTRANS cancel_job = 0\n");
+        let queries = c
+            .manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .artifact_queries
+            .as_ref()
+            .unwrap();
+        assert!(queries.branches.is_empty());
+        let mut symbols = vec!["pr_object_restored"];
+        for author in ["first", "middle", "last"] {
+            let o = c
+                .manifest
+                .objects
+                .iter()
+                .find(|o| c.manifest.ir.jobs[o.job.unwrap()].id == author)
+                .unwrap();
+            let r = c
+                .manifest
+                .object_receipts
+                .iter()
+                .find(|r| r.key.object == o.id)
+                .unwrap();
+            symbols.push(&queries.restored[&r.received]);
+        }
+        assert_eq!(observe(&c, &f, &symbols), [split, split, false, split]);
+    }
+}
+
+#[test]
+fn split_overwrite_does_not_delete_on_skip_or_empty_input() {
+    for (en, path, pending) in [
+        (false, "result.txt", false),
+        (true, "missing.txt", false),
+        (true, "result.txt", true),
+    ] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", false);
+        let src = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo item > result.txt");
+        fs::write(
+            &p[0],
+            format!(
+                "{src}      - if: {en}
+        uses: actions/upload-artifact@v4
+        with: {{name: result, path: {path}, overwrite: true}}
+"
+            ),
+        )
+        .unwrap();
+        let mut opts = object_pair();
+        opts.split_artifact_overwrite = true;
+        opts.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Generations);
+        let mut c = compiler::compile(parser::parse_workflows(&p).unwrap(), opts).unwrap();
+        c.smv
+            .push_str("\nTRANS cancel_job = 0\nTRANS artifact_delete_j0_s2\n");
+        let q = c
+            .manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .artifact_queries
+            .as_ref()
+            .unwrap();
+        let pair = &q.branches[0];
+        let old = &q.restored[&pair.earlier_receipt];
+        let new = &q.restored[&pair.later_receipt];
+        assert_eq!(
+            observe(&c, &f, &["artifact_pending_j0_s2", old, new]),
+            [pending, !pending, pending]
+        );
+        assert!(additional_property(
+            &Fixture::new(),
+            &c,
+            &format!("AG !({} & artifact_pending_j0_s2)", pair.checkpoint)
+        ));
+    }
+}

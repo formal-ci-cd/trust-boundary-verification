@@ -17,6 +17,7 @@ pub use opaque::{OpaqueRead, OpaqueReadStudy};
 mod receipt_windows;
 mod received;
 pub use received::{L2Target, ReceivedRead, ReceivedReads};
+mod overwrite;
 mod priority;
 mod programs;
 mod run_pair;
@@ -395,6 +396,8 @@ pub struct UpstreamDownload {
 
 #[derive(Serialize)]
 pub struct Manifest {
+    #[serde(skip_serializing_if = "is_false")]
+    pub split_artifact_overwrite: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub match_cache_demands: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -1122,6 +1125,7 @@ fn compile_pass(
     let manifest = Manifest {
         run_pair,
         require_artifact_selection: c.restrictions.require_artifact_selection,
+        split_artifact_overwrite: c.restrictions.split_artifact_overwrite,
         opaque_reads,
         cache_residual_windows,
         receipt_windows,
@@ -4264,32 +4268,14 @@ impl Compiler {
                 let track_issued = self.ids_referenced_uploads.contains(&(j, s));
                 let mut issued_guards: Vec<String> = Vec::new();
                 for (object, selection) in self.artifact_save_candidates(j, s, name) {
-                    if *overwrite {
+                    if *overwrite && !self.restrictions.split_artifact_overwrite {
                         let present = self.save_present(j, &object);
                         let deletion = format!("artifact_delete_j{j}_s{s}");
                         self.ts.input(&deletion, "boolean");
                         let guard = and([execute.into(), present, deletion]
                             .into_iter()
                             .chain(selection.clone()));
-                        let overwritten: Vec<_> = self
-                            .objects
-                            .iter()
-                            .filter(|o| {
-                                !o.cache
-                                    && self.object_run(o) == Some(self.input.jobs[j].run)
-                                    && !(o.job == Some(j) && o.step == Some(s))
-                            })
-                            .filter_map(|o| {
-                                Some((o.id.clone(), self.names.equal(&o.name, &object.name)?))
-                            })
-                            .collect();
-                        for (other, eq) in overwritten {
-                            self.ts.update(
-                                &other,
-                                symbolic::guard(guard.clone(), eq),
-                                "FALSE".into(),
-                            );
-                        }
+                        self.delete_artifact(j, s, &object.name, guard);
                     }
                     let save_guard = selection
                         .as_ref()
@@ -5385,6 +5371,7 @@ impl Compiler {
                     },
                 ]);
                 // 実行される条件と，さらに成功する条件を分離し，skipを実行失敗と混同しない．
+                let (selected, enabled) = self.overwrite_phases(j, s, step, selected, enabled)?;
                 let execute = and([selected.clone(), enabled.clone()]);
                 // 明示したoperation_outcomeがあれば固定し，なければ遷移入力operation_successで成否を探索する．
                 let outcome = if job.unresolved_call.is_some() {
@@ -5584,7 +5571,9 @@ impl Compiler {
                                                 self.names.equal(&o.name, &object.name)?,
                                             ))
                                         }));
-                                    let collision = if *overwrite {
+                                    let collision = if *overwrite
+                                        && !self.restrictions.split_artifact_overwrite
+                                    {
                                         let deletion = format!("artifact_delete_j{j}_s{s}");
                                         self.ts.input(&deletion, "boolean");
                                         or([not(&duplicates), deletion])

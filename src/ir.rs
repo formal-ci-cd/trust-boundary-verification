@@ -573,6 +573,9 @@ pub struct Restrictions {
     /// trace_run_pair のうち，未信頼なメンバーまたは保存物に絞る．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_pr_placement: Option<PrPlacement>,
+    /// 固定名のArtifact上書きで削除と作成の間に他のjobを許す対照モデル．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub split_artifact_overwrite: bool,
     /// 名前指定のArtifact取得で，通常成功・認可済み・候補ありなら未選択を認めない対照．
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_artifact_selection: bool,

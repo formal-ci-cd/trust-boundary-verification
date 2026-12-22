@@ -101,6 +101,13 @@ impl Compiler {
                     let tag = format!("pr_gen_pair_{}", out.branches.len());
                     let old = &out.restored[&a.received];
                     let new = &out.restored[&b.received];
+                    // 次のstepが分離した上書きなら，既に削除を試した中間状態を除く．
+                    let next_pending = format!("artifact_pending_j{sender}_s{}", step + 1);
+                    let fresh = self
+                        .ts
+                        .variables
+                        .contains_key(&next_pending)
+                        .then(|| format!("!{next_pending}"));
                     let checkpoint = self.generation_probe(
                         format!("{tag}_ready"),
                         and([
@@ -110,7 +117,9 @@ impl Compiler {
                             format!("!{}", b.key.object),
                             format!("!{old}"),
                             format!("!{new}"),
-                        ]),
+                        ]
+                        .into_iter()
+                        .chain(fresh)),
                     );
                     let together = self
                         .generation_probe(format!("{tag}_both"), and([old.clone(), new.clone()]));

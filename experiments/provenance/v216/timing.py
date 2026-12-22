@@ -69,7 +69,12 @@ def stage(base, wd, k, r, audit):
 
 
 def solve(wd, mode, labels, audit, end):
-    flags = ["-i", "byjob.ord"] if mode == "grouped" else []
+    flags = {
+        "plain": [],
+        "grouped": ["-i", "byjob.ord"],
+        "dynamic": ["-i", "byjob.ord", "-dynamic"],
+        "dynamic_coi": ["-i", "byjob.ord", "-dynamic", "-coi"],
+    }[mode]
     cmd = ["NuSMV", "-df", "-dcx", *flags, "queries.smv"]
     rec = trial(wd, cmd, mode, 900, audit, end)
     body = (wd / (mode + ".log")).read_text(errors="replace")
@@ -78,7 +83,7 @@ def solve(wd, mode, labels, audit, end):
     return v
 
 
-def main(small, big, d, end, audit, pilot):
+def main(small, big, d, end, audit, pilot, *, modes=("plain", "grouped")):
     if sys.platform == "linux":
         resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     if not audit:
@@ -98,7 +103,7 @@ def main(small, big, d, end, audit, pilot):
         poolmap = {
             pool.submit(solve, d / k, mode, labels[k], audit, end): (k, mode)
             for k in sorted(rows, reverse=True)
-            for mode in ("plain", "grouped")
+            for mode in modes
         }
         for task in as_completed(poolmap):
             k, mode = poolmap[task]
@@ -109,9 +114,7 @@ def main(small, big, d, end, audit, pilot):
     record(d / "results.json", rows, audit)
     print(
         len(rows),
-        sum(
-            v[m]["status"] == "ok" for v in rows.values() for m in ("plain", "grouped")
-        ),
+        sum(v[m]["status"] == "ok" for v in rows.values() for m in modes),
     )
 
 

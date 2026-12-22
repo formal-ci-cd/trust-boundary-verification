@@ -1,0 +1,772 @@
+{
+  "assumptions": [
+    "外部 fork の pull_request を起点とする一回の生成実行と，その完了を契機とする別の workflow_run 実行だけを考える．受信定義は既定ブランチにあり，必要な実行承認は済み，指定した権限が使える．",
+    "対象名は note に固定する．実行開始時に対象は存在しない．各保存用の note.txt は存在し，中身は old または new の一行だけである．どちらもこの外部 fork 起点の合成データとして扱う．",
+    "通常処理は成功し，取消・再実行・期限切れ・他の実行による変更はない．条件が偽のステップは実行しない．",
+    "同名の対象がある場合，overwrite の省略または false では衝突で保存ステップが失敗し，旧版が残る．true のときだけ，上書き成功で新版に置き換わる経路と，削除失敗で旧版を維持してステップが失敗する経路を認める．",
+    "continue-on-error: true のステップが失敗しても，ほかに失敗がなければ生成側の結論は success となる．許容しない失敗では failure となる．",
+    "受信側は対象の生成実行 ID を指定する．取得ステップを実行すれば，その時点で同名の対象が存在する場合に限ってその世代を取得する．取得後のファイルは使わない．"
+  ],
+  "cases": [
+    {
+      "id": "v186-01",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": false,
+        "P2a": {
+          "old": true,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "最初の保存が成功し，成功した実行だけを受け取る条件を満たす．受信側は contents: read．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-02",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "保存後に生成ジョブが成功する．受信ジョブは contents: write を持ち，旧版を取得できる．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-03",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "保存後に失敗する処理がなく，失敗した実行だけを受け取るジョブは動かない．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-04",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Another]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "Prepare の成果物は保存されるが，受信側が待つのは Another の完了である．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-05",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ false }}\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": false,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "入力ファイルを作っても保存ステップの条件が偽なので，取得できる世代がない．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-06",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        if: ${{ false }}\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": null
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": null
+        },
+        "P2b": null
+      },
+      "reason": "生成側は保存に成功する．受信ジョブは動くが，取得ステップの条件が偽である．",
+      "undefined": {
+        "P2a.new": "二度目の保存ステップがない．",
+        "P2b": "比較する二世代がない．"
+      }
+    },
+    {
+      "id": "v186-07",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": true
+        },
+        "P2b": true
+      },
+      "reason": "初回保存直後から，削除失敗で旧版が残る経路と上書き成功で新版が残る経路がある．受信ジョブはどちらの結論でも動き，contents: write を持つ．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-08",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": true
+        },
+        "P2b": false
+      },
+      "reason": "上書き成功時だけ受信ジョブが動く．旧版が残る削除失敗時は生成側が失敗する．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-09",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "削除失敗時だけ受信ジョブが動き，残った旧版を取得する．上書き成功時の新版は受信条件を満たさない．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-10",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        continue-on-error: true\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": false,
+        "P2a": {
+          "old": true,
+          "new": true
+        },
+        "P2b": true
+      },
+      "reason": "初回保存直後から削除失敗と上書き成功に分岐する．削除失敗を許容するので，旧版と新版のどちらが残っても生成側は成功する．受信側は contents: read．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-11",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        continue-on-error: true\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "削除に失敗してもステップの失敗を許容するため，生成側の結論は常に成功となる．失敗を待つ受信ジョブは動かない．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-12",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": false,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "上書き指定のない同名保存は衝突する．旧版は残るが，生成側が失敗するため受信ジョブが動かない．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-13",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "上書き指定のない同名保存で生成側が失敗し，失敗を待つ受信ジョブは旧版を取得する．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-14",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: false\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "明示した overwrite: false により同名保存が衝突し，失敗を待つ受信ジョブが旧版を取得する．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-15",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        continue-on-error: true\n        with:\n          name: note\n          path: note.txt\n          overwrite: false\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "同名保存の衝突を許容して生成側が成功するため，成功を待つ受信ジョブは残った旧版を取得する．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-16",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ false }}\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "新版の入力を作った後，二度目の保存をスキップする．生成側は成功し，旧版だけが残る．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-17",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "old",
+        "source": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": false,
+        "P2a": {
+          "old": true,
+          "new": true
+        },
+        "P2b": true
+      },
+      "reason": "初回保存直後から削除失敗で旧版，上書き成功で新版を受け取れる．受信ジョブで contents: read を明示しており，ワークフローの write は適用されない．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-18",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        if: ${{ github.event.workflow_run.conclusion == 'success' }}\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "new",
+        "source": {
+          "job": "produce",
+          "step_index": 3
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": true,
+        "P2w": true,
+        "P2a": {
+          "old": false,
+          "new": true
+        },
+        "P2b": false
+      },
+      "reason": "指定した新版は上書きに成功すると保存される．取得ステップも生成側の成功時に限って動き，新版だけを取得する．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-19",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: true\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "new",
+        "source": {
+          "job": "produce",
+          "step_index": 3
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": true,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "上書きに成功すれば指定した新版を保存できる．取得ステップが動くのは削除に失敗したときだけで，その場合に残るのは旧版である．",
+      "undefined": {}
+    },
+    {
+      "id": "v186-20",
+      "source_yaml": "name: Prepare\n\"on\": pull_request\npermissions:\n  contents: read\njobs:\n  produce:\n    runs-on: ubuntu-latest\n    steps:\n      - run: printf \"%s\\n\" old > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n      - run: printf \"%s\\n\" new > note.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: note\n          path: note.txt\n          overwrite: false\n",
+      "receiver_yaml": "name: Receive\n\"on\":\n  workflow_run:\n    workflows: [Prepare]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: write\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: note\n          path: restored\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "target": {
+        "generation": "new",
+        "source": {
+          "job": "produce",
+          "step_index": 3
+        },
+        "receiver": {
+          "job": "receive",
+          "step_index": 0
+        }
+      },
+      "generations": {
+        "old": {
+          "job": "produce",
+          "step_index": 1
+        },
+        "new": {
+          "job": "produce",
+          "step_index": 3
+        }
+      },
+      "expected": {
+        "P1": false,
+        "P2": false,
+        "P2w": false,
+        "P2a": {
+          "old": true,
+          "new": false
+        },
+        "P2b": false
+      },
+      "reason": "同名保存の衝突で指定した新版は一度も保存されない．受信側は生成側の失敗時にも動き，旧版を取得できる．",
+      "undefined": {}
+    }
+  ]
+}

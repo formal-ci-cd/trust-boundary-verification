@@ -1,0 +1,49 @@
+{
+  "binary": "cd02f7a373077176496096169aaddb247fa23768a686c03038eaad0e0d357625",
+  "pin": "870554a93f7950446886cc5fcd82c716650eaa6e5d497163dec692a2d95645b7",
+  "results": {
+    "3": {
+      "codes": {
+        "cache-inventory-closed": 216
+      },
+      "counts": {
+        "checked": 216,
+        "inconsistent": 0,
+        "inputs": 216,
+        "matched": 216,
+        "pairs": 648,
+        "properties": 3888,
+        "ready": 576,
+        "separate": 196,
+        "shared": 192,
+        "some": 176,
+        "together": 0,
+        "witnesses": 492
+      },
+      "mismatch": {},
+      "unknown": {}
+    },
+    "4": {
+      "codes": {
+        "cache-inventory-closed": 1296
+      },
+      "counts": {
+        "checked": 1296,
+        "inconsistent": 0,
+        "inputs": 1296,
+        "matched": 1296,
+        "pairs": 7776,
+        "properties": 38880,
+        "ready": 6372,
+        "separate": 2156,
+        "shared": 2108,
+        "some": 1060,
+        "together": 0,
+        "witnesses": 3648
+      },
+      "mismatch": {},
+      "unknown": {}
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

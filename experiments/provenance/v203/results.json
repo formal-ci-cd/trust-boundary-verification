@@ -1,0 +1,415 @@
+{
+  "3": {
+    "branch_only_one_line": [
+      [
+        "AA-all-0",
+        "AA-failure-0"
+      ],
+      [
+        "AA-all-1",
+        "AA-failure-1"
+      ],
+      [
+        "RA-all-0",
+        "RA-failure-0"
+      ],
+      [
+        "RA-all-1",
+        "RA-failure-1"
+      ]
+    ],
+    "classes": {
+      "0308945e5ebc6bb3": {
+        "reach": 24,
+        "unreachable": 6
+      },
+      "1e676ce1a1b8818d": {
+        "reach": 4,
+        "unreachable": 2
+      },
+      "4d703cac8a0c8774": {
+        "reach": 124,
+        "unreachable": 26
+      },
+      "56c025140b49fe92": {
+        "reach": 24,
+        "unreachable": 6
+      }
+    },
+    "counts": {
+      "broad_alerts": 0,
+      "broad_flagged_inputs": 0,
+      "default_alerts": 0,
+      "default_flagged_inputs": 0,
+      "inputs": 216,
+      "reach": 176,
+      "unreachable": 40,
+      "zizmor_alerts": 1008,
+      "zizmor_flagged_inputs": 216
+    },
+    "metrics": {
+      "all": {
+        "alerts": 360,
+        "branch": 632,
+        "branch_only": 4,
+        "branch_only_same_alerts": 4,
+        "branch_same_alerts": 428,
+        "broad_change": 0,
+        "broad_rule_file": 0,
+        "default_change": 0,
+        "default_rule_file": 0,
+        "generation": 812,
+        "generation_same_alerts": 556,
+        "p2": 288,
+        "p2_same_alerts": 232,
+        "p2w": 232,
+        "p2w_same_alerts": 204,
+        "pairs": 1404,
+        "scored": 1404,
+        "zizmor_change": 360,
+        "zizmor_rule_file": 360
+      },
+      "one_line": {
+        "alerts": 72,
+        "branch": 226,
+        "branch_only": 4,
+        "branch_only_same_alerts": 4,
+        "branch_same_alerts": 202,
+        "broad_change": 0,
+        "broad_rule_file": 0,
+        "default_change": 0,
+        "default_rule_file": 0,
+        "generation": 306,
+        "generation_same_alerts": 262,
+        "p2": 144,
+        "p2_same_alerts": 112,
+        "p2w": 160,
+        "p2w_same_alerts": 144,
+        "pairs": 684,
+        "scored": 684,
+        "zizmor_change": 72,
+        "zizmor_rule_file": 72
+      }
+    }
+  },
+  "4": {
+    "branch_only_one_line": [
+      [
+        "KAA-failure-0",
+        "RAA-failure-0"
+      ],
+      [
+        "KAA-failure-1",
+        "RAA-failure-1"
+      ],
+      [
+        "AAA-failure-0",
+        "ARA-failure-0"
+      ],
+      [
+        "AKA-failure-0",
+        "ARA-failure-0"
+      ],
+      [
+        "AAA-failure-1",
+        "ARA-failure-1"
+      ],
+      [
+        "AKA-failure-1",
+        "ARA-failure-1"
+      ],
+      [
+        "RAA-failure-0",
+        "RRA-failure-0"
+      ],
+      [
+        "RKA-failure-0",
+        "RRA-failure-0"
+      ],
+      [
+        "RAA-failure-1",
+        "RRA-failure-1"
+      ],
+      [
+        "RKA-failure-1",
+        "RRA-failure-1"
+      ],
+      [
+        "AAK-failure-0",
+        "AAR-failure-0"
+      ],
+      [
+        "AAK-failure-1",
+        "AAR-failure-1"
+      ],
+      [
+        "RAK-failure-0",
+        "RAR-failure-0"
+      ],
+      [
+        "RAK-failure-1",
+        "RAR-failure-1"
+      ],
+      [
+        "AAS-all-0",
+        "AAS-failure-0"
+      ],
+      [
+        "AAS-all-1",
+        "AAS-failure-1"
+      ],
+      [
+        "AKA-all-0",
+        "AKA-failure-0"
+      ],
+      [
+        "AKA-all-1",
+        "AKA-failure-1"
+      ],
+      [
+        "ARA-all-0",
+        "ARA-failure-0"
+      ],
+      [
+        "ARA-all-1",
+        "ARA-failure-1"
+      ],
+      [
+        "ASA-all-0",
+        "ASA-failure-0"
+      ],
+      [
+        "ASA-all-1",
+        "ASA-failure-1"
+      ],
+      [
+        "ATA-all-0",
+        "ATA-failure-0"
+      ],
+      [
+        "ATA-all-1",
+        "ATA-failure-1"
+      ],
+      [
+        "KAA-all-0",
+        "KAA-failure-0"
+      ],
+      [
+        "KAA-all-1",
+        "KAA-failure-1"
+      ],
+      [
+        "KRA-all-0",
+        "KRA-failure-0"
+      ],
+      [
+        "KRA-all-1",
+        "KRA-failure-1"
+      ],
+      [
+        "RAS-all-0",
+        "RAS-failure-0"
+      ],
+      [
+        "RAS-all-1",
+        "RAS-failure-1"
+      ],
+      [
+        "RKA-all-0",
+        "RKA-failure-0"
+      ],
+      [
+        "RKA-all-1",
+        "RKA-failure-1"
+      ],
+      [
+        "RRA-all-0",
+        "RRA-failure-0"
+      ],
+      [
+        "RRA-all-1",
+        "RRA-failure-1"
+      ],
+      [
+        "RSA-all-0",
+        "RSA-failure-0"
+      ],
+      [
+        "RSA-all-1",
+        "RSA-failure-1"
+      ],
+      [
+        "RTA-all-0",
+        "RTA-failure-0"
+      ],
+      [
+        "RTA-all-1",
+        "RTA-failure-1"
+      ],
+      [
+        "SAA-all-0",
+        "SAA-failure-0"
+      ],
+      [
+        "SAA-all-1",
+        "SAA-failure-1"
+      ],
+      [
+        "SRA-all-0",
+        "SRA-failure-0"
+      ],
+      [
+        "SRA-all-1",
+        "SRA-failure-1"
+      ],
+      [
+        "TAA-all-0",
+        "TAA-failure-0"
+      ],
+      [
+        "TAA-all-1",
+        "TAA-failure-1"
+      ],
+      [
+        "TRA-all-0",
+        "TRA-failure-0"
+      ],
+      [
+        "TRA-all-1",
+        "TRA-failure-1"
+      ]
+    ],
+    "classes": {
+      "220e474b9e88b2f0": {
+        "reach": 24,
+        "unreachable": 6
+      },
+      "241db569b2c49626": {
+        "reach": 124,
+        "unreachable": 26
+      },
+      "32fb3a61ab5113e1": {
+        "reach": 4,
+        "unreachable": 2
+      },
+      "33aba1b140e9a5ac": {
+        "reach": 612,
+        "unreachable": 138
+      },
+      "7f13eb83665c8ea7": {
+        "reach": 124,
+        "unreachable": 26
+      },
+      "9a122200bbc8e09b": {
+        "reach": 124,
+        "unreachable": 26
+      },
+      "b21694de79fc6f69": {
+        "reach": 24,
+        "unreachable": 6
+      },
+      "d2a8c0613ea69c20": {
+        "reach": 24,
+        "unreachable": 6
+      }
+    },
+    "counts": {
+      "broad_alerts": 0,
+      "broad_flagged_inputs": 0,
+      "default_alerts": 0,
+      "default_flagged_inputs": 0,
+      "inputs": 1296,
+      "reach": 1060,
+      "unreachable": 236,
+      "zizmor_alerts": 7128,
+      "zizmor_flagged_inputs": 1296
+    },
+    "metrics": {
+      "all": {
+        "alerts": 3240,
+        "branch": 5332,
+        "branch_only": 78,
+        "branch_only_same_alerts": 68,
+        "branch_same_alerts": 3476,
+        "broad_change": 0,
+        "broad_rule_file": 0,
+        "default_change": 0,
+        "default_rule_file": 0,
+        "generation": 6154,
+        "generation_same_alerts": 4084,
+        "p2": 1708,
+        "p2_same_alerts": 1396,
+        "p2w": 1384,
+        "p2w_same_alerts": 1228,
+        "pairs": 11664,
+        "scored": 11664,
+        "zizmor_change": 3240,
+        "zizmor_rule_file": 3240
+      },
+      "one_line": {
+        "alerts": 648,
+        "branch": 1752,
+        "branch_only": 56,
+        "branch_only_same_alerts": 46,
+        "branch_same_alerts": 1496,
+        "broad_change": 0,
+        "broad_rule_file": 0,
+        "default_change": 0,
+        "default_rule_file": 0,
+        "generation": 2116,
+        "generation_same_alerts": 1762,
+        "p2": 880,
+        "p2_same_alerts": 676,
+        "p2w": 970,
+        "p2w_same_alerts": 868,
+        "pairs": 5184,
+        "scored": 5184,
+        "zizmor_change": 648,
+        "zizmor_rule_file": 648
+      }
+    }
+  },
+  "v186": {
+    "classes": {
+      "5020570bd6812b7f": {
+        "unreachable": 1
+      },
+      "7aad91a0af066e42": {
+        "reach": 2,
+        "unreachable": 1
+      },
+      "82c917750070e9a1": {
+        "reach": 5,
+        "unreachable": 3
+      },
+      "8b7b32301b27b1e5": {
+        "unreachable": 1
+      },
+      "92e2a3974cd5bcda": {
+        "reach": 2,
+        "unreachable": 2
+      },
+      "9b1ee5d6e7205d36": {
+        "reach": 1
+      },
+      "afb9232b02bfd079": {
+        "unknown": 1
+      },
+      "c612252016461563": {
+        "reach": 1
+      }
+    },
+    "counts": {
+      "broad_alerts": 0,
+      "broad_flagged_inputs": 0,
+      "default_alerts": 0,
+      "default_flagged_inputs": 0,
+      "inputs": 20,
+      "reach": 11,
+      "unknown": 1,
+      "unreachable": 8,
+      "zizmor_alerts": 74,
+      "zizmor_flagged_inputs": 20
+    }
+  }
+}

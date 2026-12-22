@@ -5,6 +5,8 @@
 mod boundary;
 mod cache_key;
 mod cache_kind;
+mod generations;
+pub use generations::{ArtifactBranch, ArtifactQueries};
 mod inventory;
 mod lineage;
 pub use lineage::Lineage;
@@ -676,7 +678,10 @@ fn compile_internal(
             return Err("trace-run-pair: 呼出し制御だけのモデルでは配置を検査できません".into());
         }
         restrictions.trace_object_receipts = true;
-        if restrictions.trace_pr_placement == Some(PrPlacement::Objects) {
+        if restrictions
+            .trace_pr_placement
+            .is_some_and(PrPlacement::observes_objects)
+        {
             if restrictions.trace_lineage.is_some() {
                 return Err("trace-pr-placement objects: 特定のメンバーを指定する場合は stages を使ってください".into());
             }
@@ -1039,7 +1044,7 @@ fn compile_pass(
     let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
         match filter {
             PrPlacement::Any | PrPlacement::Stages => "no_pr_placement",
-            PrPlacement::Objects => "no_pr_object_restored",
+            PrPlacement::Objects | PrPlacement::Generations => "no_pr_object_restored",
             PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
         }
     } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
@@ -3719,7 +3724,10 @@ impl Compiler {
             }
         }
         if obj.cache
-            && self.restrictions.trace_pr_placement == Some(PrPlacement::Objects)
+            && self
+                .restrictions
+                .trace_pr_placement
+                .is_some_and(PrPlacement::observes_objects)
             && self
                 .restrictions
                 .trace_run_pair

@@ -1564,3 +1564,111 @@ fn receipt_alternatives_need_the_same_checkpoint_for_a_branching_claim() {
         }
     }
 }
+
+#[test]
+fn generation_queries_keep_transitions_and_bind_each_receiving_job() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", false);
+    let src = fs::read_to_string(&paths[0])
+        .unwrap()
+        .replace("python build.py", "echo one > result.txt");
+    fs::write(
+        &paths[0],
+        format!(
+            "{src}      - uses: actions/upload-artifact@v4
+        with: {{name: result, path: result.txt, overwrite: true}}
+      - uses: actions/upload-artifact@v4
+        with: {{name: unrelated, path: result.txt}}
+"
+        ),
+    )
+    .unwrap();
+    let dst = fs::read_to_string(&paths[1]).unwrap();
+    let other = dst
+        .split_once("jobs:\n")
+        .unwrap()
+        .1
+        .replace(
+            "  use:",
+            "  other:\n    permissions: {actions: read, contents: write}",
+        )
+        .replace("- uses:", "- if: false\n        uses:");
+    fs::write(&paths[1], format!("{dst}{other}")).unwrap();
+    let base = compiler::compile(parser::parse_workflows(&paths).unwrap(), object_pair()).unwrap();
+    let mut opts = object_pair();
+    opts.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Generations);
+    let (c, check) = f.check(&paths, opts);
+    assert!(check.status.starts_with("completed-"), "{}", check.status);
+    let filtered = c
+        .smv
+        .lines()
+        .filter(|x| !x.starts_with("  pr_gen_") && !x.starts_with("CTLSPEC NAME no_pr_gen_"))
+        .collect::<Vec<_>>();
+    assert_eq!(filtered, base.smv.lines().collect::<Vec<_>>());
+    let pair = c.manifest.run_pair.as_ref().unwrap();
+    let q = pair.artifact_queries.as_ref().unwrap();
+    assert_eq!(
+        (q.saves.len(), q.restored.len(), q.branches.len()),
+        (3, 4, 2)
+    );
+    let reached = |name: &str| {
+        let expr = &c.manifest.properties[name];
+        !check
+            .properties
+            .iter()
+            .find(|v| v.expression == *expr)
+            .unwrap()
+            .value
+    };
+    for r in &c.manifest.object_receipts {
+        let enabled = c.manifest.ir.jobs[r.key.job].id == "use";
+        assert_eq!(reached(&format!("no_{}", q.restored[&r.received])), enabled);
+        assert!(!reached(&format!("no_{}", q.writable[&r.received])));
+    }
+    for b in &q.branches {
+        let id = |symbol: &str| {
+            c.manifest
+                .object_receipts
+                .iter()
+                .find(|r| r.received == symbol)
+                .unwrap()
+                .key
+                .job
+        };
+        assert_eq!(id(&b.earlier_receipt), id(&b.later_receipt));
+        assert!(!reached(&format!("no_{}", b.together)));
+        assert_eq!(
+            reached(&b.no_branch_property),
+            c.manifest.ir.jobs[id(&b.earlier_receipt)].id == "use"
+        );
+    }
+}
+
+#[test]
+fn single_upload_generation_has_no_branch_query() {
+    for fork in [false, true] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let src = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("python build.py", "echo one > result.txt");
+        fs::write(&paths[0], src).unwrap();
+        let mut opts = object_pair();
+        opts.runs[0].fork = Some(fork);
+        opts.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Generations);
+        let (c, check) = f.check(&paths, opts);
+        let q = c
+            .manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .artifact_queries
+            .as_ref()
+            .unwrap();
+        assert!(q.branches.is_empty());
+        for table in [&q.saves, &q.restored, &q.writable] {
+            assert_eq!(table.len(), 1);
+            assert_eq!(!property(&check, table.values().next().unwrap()), fork);
+        }
+    }
+}

@@ -16,6 +16,9 @@ pub struct RunPair {
     /// 保存物の受信記号 → 同じ保存物の内容を外部PR由来として復元した履歴．
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub object_restorations: BTreeMap<String, String>,
+    /// generations のときだけ追加する．各記号が参照する状態は objects と共通．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artifact_queries: Option<super::ArtifactQueries>,
     /// 個別の配置履歴を指定する場合だけ出す．メンバーの受信キー全体で照合済み．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected: Option<String>,
@@ -109,7 +112,11 @@ impl Compiler {
                 ]),
             );
         }
-        if self.restrictions.trace_pr_placement == Some(super::PrPlacement::Objects) {
+        if self
+            .restrictions
+            .trace_pr_placement
+            .is_some_and(super::PrPlacement::observes_objects)
+        {
             return self
                 .attach_object_restorations(from, to, &objects)
                 .map(Some);
@@ -296,6 +303,7 @@ impl Compiler {
             object_receipts: objects.iter().map(|r| r.received.clone()).collect(),
             without_named_member,
             object_restorations: BTreeMap::new(),
+            artifact_queries: None,
             placements,
         }))
     }
@@ -391,12 +399,19 @@ impl Compiler {
             from,
             to,
             object_receipts: receipts.iter().map(|r| r.received.clone()).collect(),
-            object_restorations: histories,
             without_named_member: receipts
                 .iter()
                 .filter(|r| !named.contains(r.key.object.as_str()))
                 .map(|r| r.received.clone())
                 .collect(),
+            artifact_queries: if self.restrictions.trace_pr_placement
+                == Some(super::PrPlacement::Generations)
+            {
+                Some(self.artifact_queries(from, receipts, &histories)?)
+            } else {
+                None
+            },
+            object_restorations: histories,
             placements: Vec::new(),
             selected: None,
         })

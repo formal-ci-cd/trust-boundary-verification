@@ -1,0 +1,45 @@
+{
+  "binary": "66c8a812e2f7830d431fba585b9b73a0394ffac88985bbf612a3cd9aeb0b7adb",
+  "new": {
+    "answers": 19,
+    "diagnostics": {
+      "artifact-region-unexpressed": 19,
+      "cache-inventory-closed": 19,
+      "shell-contract": 19
+    },
+    "mismatches": [
+      "v186-08",
+      "v186-12",
+      "v186-15",
+      "v186-18",
+      "v186-20"
+    ],
+    "n": 20,
+    "ready": {
+      "None": 5,
+      "True": 14
+    },
+    "same": 19,
+    "together": 0,
+    "unknown": {
+      "v186-04": "conversion objects"
+    },
+    "witnesses": 41
+  },
+  "prior": {
+    "answers": 108,
+    "diagnostics": {
+      "cache-inventory-closed": 108
+    },
+    "mismatches": [],
+    "n": 108,
+    "ready": {
+      "True": 108
+    },
+    "same": 108,
+    "together": 0,
+    "unknown": {},
+    "witnesses": 171
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

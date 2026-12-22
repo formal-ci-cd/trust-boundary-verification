@@ -1,0 +1,45 @@
+{
+  "binary": "66c8a812e2f7830d431fba585b9b73a0394ffac88985bbf612a3cd9aeb0b7adb",
+  "input": {
+    "diagnostics": {
+      "artifact-region-unexpressed": 19,
+      "assumed-upload-input": 19,
+      "cache-inventory-closed": 19,
+      "shell-contract": 19
+    },
+    "mismatches": [],
+    "unknown": {
+      "v186-04": "conversion objects"
+    }
+  },
+  "inputs": 20,
+  "none": {
+    "diagnostics": {
+      "artifact-region-unexpressed": 19,
+      "cache-inventory-closed": 19,
+      "shell-contract": 19
+    },
+    "mismatches": [
+      "v186-08",
+      "v186-12",
+      "v186-15",
+      "v186-18",
+      "v186-20"
+    ],
+    "unknown": {
+      "v186-04": "conversion objects"
+    }
+  },
+  "present": {
+    "diagnostics": {
+      "artifact-region-unexpressed": 19,
+      "assumed-upload-present": 19,
+      "cache-inventory-closed": 19,
+      "shell-contract": 19
+    },
+    "mismatches": [],
+    "unknown": {
+      "v186-04": "conversion objects"
+    }
+  }
+}

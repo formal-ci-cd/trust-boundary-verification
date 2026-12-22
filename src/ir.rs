@@ -454,6 +454,14 @@ pub enum PrPlacement {
     Stages,
     /// 指定した別run間で，ファイルを含む保存物の復元を4段階で観測する．
     Objects,
+    /// objectsと同じ状態遷移に，Artifactの生成箇所と受信先ごとのCTL式を追加する．
+    Generations,
+}
+
+impl PrPlacement {
+    pub(crate) fn observes_objects(self) -> bool {
+        matches!(self, Self::Objects | Self::Generations)
+    }
 }
 
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．

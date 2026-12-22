@@ -1,0 +1,38 @@
+{
+  "answered_max_seconds": 12577.03968,
+  "answered_min_seconds": 3824.28878,
+  "baseline": {
+    "checked": 75,
+    "first_domain": 62,
+    "ok": 60,
+    "timeout": 15
+  },
+  "by_size": {
+    "192": {
+      "ok": 1
+    },
+    "216": {
+      "ok": 4
+    },
+    "240": {
+      "ok": 4,
+      "timeout": 1
+    },
+    "252": {
+      "ok": 3,
+      "timeout": 2
+    }
+  },
+  "censored": [
+    "240-split-reader",
+    "252-both-reader",
+    "252-split-reader"
+  ],
+  "comparable_queries": 576,
+  "cumulative_completed": 72,
+  "peak_mib": 1014.5,
+  "retry": {
+    "ok": 12,
+    "timeout": 3
+  }
+}

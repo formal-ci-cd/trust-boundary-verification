@@ -1,0 +1,484 @@
+{
+  "max_compile_ms": 65.79,
+  "max_model_bytes": 862791,
+  "rows": {
+    "000": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.131,
+        "ok": 3,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.123,
+        "ok": 3,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.082,
+        "ok": 3,
+        "timeout": 0
+      },
+      "first_domain": 3,
+      "full": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.192,
+        "ok": 3,
+        "timeout": 0
+      },
+      "n": 3,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.128,
+        "ok": 3,
+        "timeout": 0
+      }
+    },
+    "012": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.208,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.508,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.216,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.925,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.204,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "024": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.309,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.947,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.328,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 4.396,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.305,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "048": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.911,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 3.428,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 0.656,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 70.5,
+        "median_seconds_complete_only": 17.169,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 0.895,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "072": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 1.681,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 74.5,
+        "median_seconds_complete_only": 10.221,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 1.197,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 76.5,
+        "median_seconds_complete_only": 57.6,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 1.682,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "096": {
+      "coi": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 2.168,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 91.5,
+        "median_seconds_complete_only": 10.118,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 60.83,
+        "median_seconds_complete_only": 2.355,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 109.48,
+        "median_seconds_complete_only": 217.553,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 64.3,
+        "median_seconds_complete_only": 2.187,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "120": {
+      "coi": {
+        "max_mib_including_timeouts": 70.5,
+        "median_seconds_complete_only": 2.829,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 110.5,
+        "median_seconds_complete_only": 25.078,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 70.5,
+        "median_seconds_complete_only": 1.972,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 140.77,
+        "median_seconds_complete_only": 479.229,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 70.0,
+        "median_seconds_complete_only": 2.758,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "144": {
+      "coi": {
+        "max_mib_including_timeouts": 85.0,
+        "median_seconds_complete_only": 3.225,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 130.5,
+        "median_seconds_complete_only": 51.414,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 85.0,
+        "median_seconds_complete_only": 4.053,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 184.13,
+        "median_seconds_complete_only": 951.924,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 84.5,
+        "median_seconds_complete_only": 3.047,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "168": {
+      "coi": {
+        "max_mib_including_timeouts": 106.61,
+        "median_seconds_complete_only": 3.724,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 143.91,
+        "median_seconds_complete_only": 41.669,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 106.61,
+        "median_seconds_complete_only": 2.292,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 204.98,
+        "median_seconds_complete_only": 963.926,
+        "ok": 6,
+        "timeout": 0
+      },
+      "initial": {
+        "max_mib_including_timeouts": 140.89,
+        "median_seconds_complete_only": 26.664,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 106.61,
+        "median_seconds_complete_only": 3.843,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "192": {
+      "coi": {
+        "max_mib_including_timeouts": 112.3,
+        "median_seconds_complete_only": 4.417,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 158.35,
+        "median_seconds_complete_only": 36.357,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 112.33,
+        "median_seconds_complete_only": 3.638,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 6,
+      "full": {
+        "max_mib_including_timeouts": 399.75,
+        "median_seconds_complete_only": 2262.733,
+        "ok": 5,
+        "timeout": 1
+      },
+      "initial": {
+        "max_mib_including_timeouts": 155.78,
+        "median_seconds_complete_only": 23.947,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 112.3,
+        "median_seconds_complete_only": 4.311,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "216": {
+      "coi": {
+        "max_mib_including_timeouts": 119.1,
+        "median_seconds_complete_only": 4.889,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 174.56,
+        "median_seconds_complete_only": 134.809,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 119.27,
+        "median_seconds_complete_only": 2.929,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 3,
+      "full": {
+        "max_mib_including_timeouts": 657.42,
+        "median_seconds_complete_only": 1798.393,
+        "ok": 2,
+        "timeout": 4
+      },
+      "initial": {
+        "max_mib_including_timeouts": 169.05,
+        "median_seconds_complete_only": 41.34,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 118.96,
+        "median_seconds_complete_only": 4.49,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "240": {
+      "coi": {
+        "max_mib_including_timeouts": 131.48,
+        "median_seconds_complete_only": 5.051,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 192.5,
+        "median_seconds_complete_only": 51.082,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 131.61,
+        "median_seconds_complete_only": 3.452,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 1,
+      "full": {
+        "max_mib_including_timeouts": 686.35,
+        "median_seconds_complete_only": 48.731,
+        "ok": 1,
+        "timeout": 5
+      },
+      "initial": {
+        "max_mib_including_timeouts": 190.33,
+        "median_seconds_complete_only": 43.545,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 131.09,
+        "median_seconds_complete_only": 5.44,
+        "ok": 6,
+        "timeout": 0
+      }
+    },
+    "252": {
+      "coi": {
+        "max_mib_including_timeouts": 141.78,
+        "median_seconds_complete_only": 5.731,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df": {
+        "max_mib_including_timeouts": 206.97,
+        "median_seconds_complete_only": 101.467,
+        "ok": 6,
+        "timeout": 0
+      },
+      "df_coi": {
+        "max_mib_including_timeouts": 141.81,
+        "median_seconds_complete_only": 3.945,
+        "ok": 6,
+        "timeout": 0
+      },
+      "first_domain": 1,
+      "full": {
+        "max_mib_including_timeouts": 653.02,
+        "median_seconds_complete_only": 49.218,
+        "ok": 1,
+        "timeout": 5
+      },
+      "initial": {
+        "max_mib_including_timeouts": 203.97,
+        "median_seconds_complete_only": 46.575,
+        "ok": 6,
+        "timeout": 0
+      },
+      "n": 6,
+      "simple": {
+        "max_mib_including_timeouts": 141.22,
+        "median_seconds_complete_only": 5.561,
+        "ok": 6,
+        "timeout": 0
+      }
+    }
+  },
+  "totals": {
+    "checked": 75,
+    "first_domain": 62,
+    "ok": 60,
+    "timeout": 15
+  }
+}

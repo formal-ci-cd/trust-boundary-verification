@@ -1,0 +1,35 @@
+{
+  "linux": {
+    "all_matched": 22,
+    "blocked": 14,
+    "both_timed_out": 6,
+    "coi_matched": 21,
+    "derived": 224,
+    "inputs": 28,
+    "late_proof": 14,
+    "replayed_loops": 42,
+    "restored": 14
+  },
+  "mac": {
+    "all_matched": 22,
+    "blocked": 14,
+    "both_timed_out": 6,
+    "coi_matched": 21,
+    "derived": 224,
+    "inputs": 28,
+    "late_proof": 14,
+    "replayed_loops": 42,
+    "restored": 14
+  },
+  "rejected": [
+    "prefix",
+    "seven",
+    "induction or path",
+    "induction or path",
+    "persistence",
+    "binding",
+    "terminal loop",
+    "identity"
+  ],
+  "same_prefix_cross_platform": 28
+}

@@ -1,0 +1,31 @@
+{
+  "counts": {
+    "all_accepted": 8,
+    "all_ok": 8,
+    "all_timeout": 6,
+    "any": 8,
+    "coi_accepted": 7,
+    "coi_ok": 7,
+    "coi_timeout": 7,
+    "equal": 7,
+    "inputs": 14,
+    "paired": 7,
+    "support_ok": 14
+  },
+  "mismatch": [],
+  "unknown": {
+    "20-different-coi": "timeout",
+    "24-different-all": "timeout",
+    "24-different-coi": "timeout",
+    "24-same-all": "timeout",
+    "24-same-coi": "timeout",
+    "28-different-all": "timeout",
+    "28-different-coi": "timeout",
+    "28-same-all": "timeout",
+    "28-same-coi": "timeout",
+    "31-different-all": "timeout",
+    "31-different-coi": "timeout",
+    "31-same-all": "timeout",
+    "31-same-coi": "timeout"
+  }
+}

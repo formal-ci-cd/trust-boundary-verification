@@ -1,0 +1,1037 @@
+{
+  "000-blocked-base": {
+    "archive": "c611bddfcdb97facc76ddc8e13271d163e7ab7e8a2877ca0a861db23eb149dd3",
+    "ctl-other": [
+      62.71,
+      58175488
+    ],
+    "ctl-seed": [
+      61.1,
+      58175488
+    ],
+    "probe": "ca9e3dfca8fa8501cfe4c278446b53a832c1ffb0645b8953c82986f824405354",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "000-both-base": {
+    "alt": [
+      54.22,
+      58175488
+    ],
+    "archive": "21cd73cd539ed74f13712b061fe136ad08806c4a6789e73b21f43bbafc6c8584",
+    "ctl-other": [
+      75.53,
+      58175488
+    ],
+    "ctl-seed": [
+      74.53,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        8,
+        8
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 73
+    },
+    "probe": "48258cb48de122123d82a1fc1baaf0abc49fab591b2756a53b27cd8bb81f5b4e",
+    "seed": [
+      53.86,
+      58175488
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "000-split-base": {
+    "archive": "6bb603a348c95a8888fe2d8a1c20a20a28025db1d908407de2b9c4598926cadc",
+    "ctl-other": [
+      65.98,
+      58175488
+    ],
+    "ctl-seed": [
+      66.93,
+      58175488
+    ],
+    "probe": "37bd4f583853c7bd3b06eb7822bce2a204a8257adac5a5918f8f1e30e706ebbf",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "012-blocked-reader": {
+    "archive": "5280015d7be137ae4cd35176da056699d562623f59f9713187fb672bdf0cc3f8",
+    "ctl-other": [
+      99.5,
+      58175488
+    ],
+    "ctl-seed": [
+      102.75,
+      58175488
+    ],
+    "probe": "6939af51fe6355e13f703a4b761983e97a77e2fa4829fc6de517a3835807a713",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "012-blocked-source": {
+    "archive": "a829f26860f3488e40fe482c07cb27749df36d762931faf8006fca513d9c1d05",
+    "ctl-other": [
+      109.89,
+      58175488
+    ],
+    "ctl-seed": [
+      90.91,
+      58175488
+    ],
+    "probe": "d8ac8f91f1e475775fe68703cc14e74ec481e62cfd6ac378978e9b4e0ee130e3",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "012-both-reader": {
+    "alt": [
+      153.55,
+      58175488
+    ],
+    "archive": "0e5adc26c26fe88b510cd5ed87b3eb3feff70d4be4be5c678521c8dca72e0bb1",
+    "ctl-other": [
+      117.29,
+      58175488
+    ],
+    "ctl-seed": [
+      141.26,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        20,
+        20
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 121
+    },
+    "probe": "6b1ad95684ac3ea3fad9a66436aaa0ec4754e9df0bcdddc4f92e98597f4d0881",
+    "seed": [
+      128.55,
+      58175488
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "012-both-source": {
+    "alt": [
+      136.77,
+      58175488
+    ],
+    "archive": "ad91d83d6d073a05ebcb70a4d84b1a53aafdf53eca8c91a10af075eee9798a06",
+    "ctl-other": [
+      119.01,
+      58175488
+    ],
+    "ctl-seed": [
+      123.61,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        20,
+        20
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 121
+    },
+    "probe": "ae7f73930994818377f53d73fe5b4193bfb3b6af419671540cf1b09fbfe3ea55",
+    "seed": [
+      157.11,
+      58175488
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "012-split-reader": {
+    "archive": "afdaae38359a903bb483459a488452e07cc2742f0fa9bb08dd37fd4c8c4ce249",
+    "ctl-other": [
+      103.14,
+      58175488
+    ],
+    "ctl-seed": [
+      104.25,
+      58175488
+    ],
+    "probe": "d8b64f13d06d593e468fdd68aacb3e09d424ebbb1e9f42737796a6d3b063cfee",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "012-split-source": {
+    "archive": "13cd2fbb4fdda57ca3d5847f4855571590fc6284d6f9464ef09d479966b61956",
+    "ctl-other": [
+      108.03,
+      58175488
+    ],
+    "ctl-seed": [
+      95.94,
+      58175488
+    ],
+    "probe": "2a53f24db3f6113562e12c9d0144d9eaa8584138d9a4f694af91cc4751110171",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "024-blocked-reader": {
+    "archive": "3a59d720655fd6faa6e8080a15f17c7db01ad51ce7f7d036da644d06adffcebe",
+    "ctl-other": [
+      165.27,
+      58175488
+    ],
+    "ctl-seed": [
+      137.51,
+      58175488
+    ],
+    "probe": "7b8b2c5d24a16fe2fc18658895a61e2cb6bbc5a7fd044dabe7436d6c8ecf2b63",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "024-blocked-source": {
+    "archive": "7ad17554bdad2c44273cde776475551acb438520bb40590daec55d69b407ad31",
+    "ctl-other": [
+      313.38,
+      58175488
+    ],
+    "ctl-seed": [
+      246.34,
+      58175488
+    ],
+    "probe": "f748bbd366ad8484b3fb40b772c6f0e8dcda540a83bd4ce78384f7422ae14b7a",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "024-both-reader": {
+    "alt": [
+      327.39,
+      58175488
+    ],
+    "archive": "d18aa9c11ee3574a506959e3874ba376c31b6053f064268f57d4ba08e3fb763d",
+    "ctl-other": [
+      344.28,
+      58175488
+    ],
+    "ctl-seed": [
+      394.18,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        32,
+        32
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 169
+    },
+    "probe": "bab9f1dd634078ed3598bcf112a6fd8c9f446a1dffb8da54852dd11b92758273",
+    "seed": [
+      321.0,
+      58175488
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "024-both-source": {
+    "alt": [
+      306.66,
+      58175488
+    ],
+    "archive": "50a794fb5906eb6660d44f0a1d7d0a4a18eba1e9b300fd6fffbb855d843e3063",
+    "ctl-other": [
+      332.0,
+      58175488
+    ],
+    "ctl-seed": [
+      378.44,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        32,
+        32
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 169
+    },
+    "probe": "9165071944446acc53f8680cb8453801d0d0bfd6646941e8af330fc05a04343e",
+    "seed": [
+      332.28,
+      58175488
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "024-split-reader": {
+    "archive": "71da4d000c9e35cbb482ce48126b980b19c8803f1e1138790ced724a745a531d",
+    "ctl-other": [
+      136.85,
+      58175488
+    ],
+    "ctl-seed": [
+      138.03,
+      58175488
+    ],
+    "probe": "319ec06875e4e404efa7672f5c4a98ad602cebbdf3053cb8780b07fe72c23810",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "024-split-source": {
+    "archive": "c77af5be077f0aa732b8e2ff0f6fd94812c9dd1a803a60bf483ace91276eba9d",
+    "ctl-other": [
+      274.33,
+      58175488
+    ],
+    "ctl-seed": [
+      249.28,
+      58175488
+    ],
+    "probe": "e684680e947f86613892b599de55d8feeba76c62387ec8ffcb717e7f2fd8479f",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "048-blocked-reader": {
+    "archive": "2f3acadb1de6eb6684aba15a98763bec58ac4820b9795439d7a7a04a7ffd5763",
+    "ctl-other": [
+      283.78,
+      58175488
+    ],
+    "ctl-seed": [
+      299.61,
+      58175488
+    ],
+    "probe": "b1b2db0fb77364b78d6057bc0d96f63cfe89eecb73f02e571b5617221dbacbf0",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "048-blocked-source": {
+    "archive": "53bd36663581ce90074ee9b4b9ac73df8f3ceeef46167ceb57565229d74d231b",
+    "ctl-other": [
+      531.6,
+      58175488
+    ],
+    "ctl-seed": [
+      520.87,
+      58175488
+    ],
+    "probe": "a162445ce2c11e6a46c72f65b3ef9fbdee92a52e31325b7be4977056307fcec3",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "048-both-reader": {
+    "alt": [
+      1029.24,
+      104857600
+    ],
+    "archive": "4a204941603011c7f590068fe7ca9c6dc5b68d1805f89dab96f5c6f4e4a8b7e9",
+    "ctl-other": [
+      798.07,
+      58175488
+    ],
+    "ctl-seed": [
+      783.31,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        56,
+        56
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 265
+    },
+    "probe": "ee38aa635d80cda4131e0ee9374504aff56f5d90b7dcae70b835b6748d83f6fb",
+    "seed": [
+      981.86,
+      104333312
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "048-both-source": {
+    "alt": [
+      984.87,
+      105906176
+    ],
+    "archive": "644d9b64da482f74d62add94e5962169c0eeb531ad0fd1f088a340131069dd7c",
+    "ctl-other": [
+      790.51,
+      58175488
+    ],
+    "ctl-seed": [
+      886.29,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        56,
+        56
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 265
+    },
+    "probe": "c20c3d3b82a26fb8edd7847ab284a1b83f6c31c2f6caf22a45f7bf982fbcb517",
+    "seed": [
+      971.31,
+      104857600
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "048-split-reader": {
+    "archive": "ecee40d68c503357c2a128a024f239f2418f043b63cba68d6678d6972c7a4ce4",
+    "ctl-other": [
+      555.46,
+      58175488
+    ],
+    "ctl-seed": [
+      526.22,
+      58175488
+    ],
+    "probe": "a74c29d4a4be3489963c0ec26be05ccb8242901296febb05f388252b13330722",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "048-split-source": {
+    "archive": "82a170186608d5e5ca57427b90518f933d88e6f715390c4913a30d75c1a2cc8d",
+    "ctl-other": [
+      525.47,
+      58175488
+    ],
+    "ctl-seed": [
+      534.5,
+      58175488
+    ],
+    "probe": "e798caae74458733b1934dfe5b48015d69a77f9fe14808eb94255c23980649fd",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "072-blocked-reader": {
+    "archive": "06c0d4e242869017a3928c653adca5dab5266ea12cc43803fd0bce88455b36e3",
+    "ctl-other": [
+      1012.24,
+      58175488
+    ],
+    "ctl-seed": [
+      1082.19,
+      58175488
+    ],
+    "probe": "0f14157d179b5f6289fcf114732668130766353682aae607628c60139892a303",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "072-blocked-source": {
+    "archive": "0d18b4ac461326488503a2d439f60c4c8b27c5595d8434ad32113e19d85e620c",
+    "ctl-other": [
+      989.76,
+      58175488
+    ],
+    "ctl-seed": [
+      1033.74,
+      58175488
+    ],
+    "probe": "5aa30b8e8d3488baa1c317b81dd616aabb36ab93df09f953ea9dab427a0d3a04",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "072-both-reader": {
+    "alt": [
+      2208.43,
+      193798144
+    ],
+    "archive": "878108beae1a40c1f9349782f4b93e6f99559223a0db01d7ba57a6d7f164f09c",
+    "ctl-other": [
+      2534.42,
+      61865984
+    ],
+    "ctl-seed": [
+      2403.79,
+      62390272
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        80,
+        80
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 361
+    },
+    "probe": "405a3333725ea0e0df8a157b0daba1c5fe968bb787686acb1b75138dc936d824",
+    "seed": [
+      2501.58,
+      191365120
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "072-both-source": {
+    "alt": [
+      2294.95,
+      194510848
+    ],
+    "archive": "51cfdec50d8c43798dcd460683cd2688a1acf2c154ff7ea035e756836d756831",
+    "ctl-other": [
+      2296.81,
+      58175488
+    ],
+    "ctl-seed": [
+      2227.06,
+      58175488
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        80,
+        80
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 361
+    },
+    "probe": "73f914aa7d2aa39cb05c1d945ba3b3d308eacd87ff3e252af555f9b99217b7fd",
+    "seed": [
+      2276.36,
+      193458176
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "072-split-reader": {
+    "archive": "bd64ddf2311ab222798ee6471b0bff04a35e251ffd90c92836daf765f1057090",
+    "ctl-other": [
+      1046.81,
+      58175488
+    ],
+    "ctl-seed": [
+      1034.72,
+      58175488
+    ],
+    "probe": "d23dc296bff6bf0a2b8104c3cd2ef78a7384e5a2ebede38ff044943be8c027e4",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "072-split-source": {
+    "archive": "315020ce23a5069c7198dc8d997487130b10df4ba3fcdfc1e23fb4534b7f6ab1",
+    "ctl-other": [
+      997.82,
+      58175488
+    ],
+    "ctl-seed": [
+      1001.16,
+      58175488
+    ],
+    "probe": "d933aae17022da0295b635acc0f7f78c4e81dd1ba606804d33ba3a463858eb90",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "096-blocked-reader": {
+    "archive": "861e42cb8a4ab598c8421644024d64242b0aa3396db217d8bdc2e3625b63acf5",
+    "ctl-other": [
+      1272.63,
+      84152320
+    ],
+    "ctl-seed": [
+      1235.04,
+      84152320
+    ],
+    "probe": "7ec709215e8022f549d55f5ea0cf382aed3296dfc690d47b93d06c35cd941f87",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "096-blocked-source": {
+    "archive": "77c79a9d1ef8b4517d1fc08a2309538a585303afe3b14bfd5ee99b1e2f7f80e7",
+    "ctl-other": [
+      1269.48,
+      59949056
+    ],
+    "ctl-seed": [
+      1308.17,
+      59949056
+    ],
+    "probe": "c10e778f8c52ea79934e6c04db75f1077fad89a7cdc1edf270428d2107a90242",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "096-both-reader": {
+    "alt": [
+      4633.85,
+      319811584
+    ],
+    "archive": "c58db2df21923a53eb40dc9294a8aa16d91df3d2e7a92d6300861196e102c5f7",
+    "ctl-other": [
+      3799.21,
+      63963136
+    ],
+    "ctl-seed": [
+      3718.57,
+      63963136
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        104,
+        104
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 457
+    },
+    "probe": "7c9383660a0c01fed8fdffb8e027b3a640fdc97678dedaabd685ca85d734664d",
+    "seed": [
+      3995.99,
+      318197760
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "096-both-source": {
+    "alt": [
+      4335.92,
+      321351680
+    ],
+    "archive": "6149d0500a5a9551340f7643b84ef83d8c9da248c440c2d45fec58134aa5d7d4",
+    "ctl-other": [
+      3306.12,
+      61865984
+    ],
+    "ctl-seed": [
+      3504.16,
+      62390272
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        104,
+        104
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 457
+    },
+    "probe": "509167ddf6f35662a608305137238ef84bf2e6505bac782bdd2e4be088801832",
+    "seed": [
+      4196.64,
+      320135168
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "096-split-reader": {
+    "archive": "7078416578bbc29f39d00c87faf8f3487eabfd8fb27feb4d6139159dc1242655",
+    "ctl-other": [
+      1254.16,
+      82534400
+    ],
+    "ctl-seed": [
+      1295.73,
+      82534400
+    ],
+    "probe": "f50e7ee18e69c39d7886fb74a715eaa36ee6dcd3d67c76959a5b1fd27f2d9025",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "096-split-source": {
+    "archive": "5d4dc603ba8b0b41a4f6329bb72d440c21afa51da32ac25caaac120fe0300035",
+    "ctl-other": [
+      1283.96,
+      59949056
+    ],
+    "ctl-seed": [
+      1296.5,
+      59949056
+    ],
+    "probe": "bc8251296751ccddad17193999bd93621b72b0168e12848db33af31c9d457936",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "120-blocked-reader": {
+    "archive": "a5d7bc76613e13a5a473225592bdfb407f7b2896b5b5b1e6d8f361632ee5d01d",
+    "ctl-other": [
+      1541.44,
+      122138624
+    ],
+    "ctl-seed": [
+      1542.55,
+      122138624
+    ],
+    "probe": "a57cdf82aecaecd88626b10bf07ab5c150d393400848fac86ccbe4f3d403b4ab",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "120-blocked-source": {
+    "archive": "9853405e6d88eb6bac7ddc683c8d3d11ee5481759a0145aafc57df946d362f1d",
+    "ctl-other": [
+      1596.11,
+      84152320
+    ],
+    "ctl-seed": [
+      1594.4,
+      84152320
+    ],
+    "probe": "42a6a1329ccfad9da338e6c1bcd75722341dcbd9f939d8c6e36ae83b9bb31c55",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "120-both-reader": {
+    "alt": [
+      7818.62,
+      489488384
+    ],
+    "archive": "71bf47ed8e689b8783e55774532e7ed09b0e961e599a416aa8a56287aae0d0d5",
+    "ctl-other": [
+      6525.98,
+      84152320
+    ],
+    "ctl-seed": [
+      6498.45,
+      84152320
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        128,
+        128
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 553
+    },
+    "probe": "d6d7375bce2166e2b694197d72cc2235a520aaeba66b8cfe40788cf1efde3edd",
+    "seed": [
+      6736.69,
+      489046016
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "120-both-source": {
+    "alt": [
+      7277.09,
+      495583232
+    ],
+    "archive": "ae89b570316e30bb42018ad26745a8c0264384fc57cf411fbd376e17a91acd3d",
+    "ctl-other": [
+      7180.37,
+      84152320
+    ],
+    "ctl-seed": [
+      6902.39,
+      84152320
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        128,
+        128
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 553
+    },
+    "probe": "93b728306f6860ccbbfc772dd2e6c0505e6dbbbcd9304421c01f417bd13455f7",
+    "seed": [
+      7001.02,
+      493056000
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "120-split-reader": {
+    "archive": "2708670a092d84e68f567ba2129064d39c85d1550b8d83960eefa09fc4acef89",
+    "ctl-other": [
+      1550.75,
+      122138624
+    ],
+    "ctl-seed": [
+      1578.66,
+      122138624
+    ],
+    "probe": "438f1e0991cd5d16ef17cce2a70947d9d67000db6904827024a801b9540b8c28",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "120-split-source": {
+    "archive": "4f11df69b08f7394316865606a4ef9e44daca404c933a77e25ca9a3051613ed5",
+    "ctl-other": [
+      1580.86,
+      84152320
+    ],
+    "ctl-seed": [
+      1604.25,
+      84152320
+    ],
+    "probe": "15cdad777ad462098351ea1f0d3afa9216849160e14bff0d7b0f0334fff624b3",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "144-blocked-reader": {
+    "archive": "401df534bc2759844f8841cbb8bfb2ec2c916d60157500f283cdca0613d67e8e",
+    "ctl-other": [
+      1768.13,
+      161435648
+    ],
+    "ctl-seed": [
+      1668.01,
+      161435648
+    ],
+    "probe": "1f4579a15b0a1c676efecf9e42e9e708a96f2a5e93bab6c503f9fce158caf6f5",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "144-blocked-source": {
+    "archive": "52d02b377505db4e816a7bfedb680aa783ea4233313e29c4abfc4376c1cc829d",
+    "ctl-other": [
+      1814.47,
+      122138624
+    ],
+    "ctl-seed": [
+      1811.77,
+      122138624
+    ],
+    "probe": "35275ccb08318769ac5f443421972ce5ad5e311b0a9eb8e52be3186413a0e6f8",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "144-both-reader": {
+    "alt": [
+      11368.37,
+      718110720
+    ],
+    "archive": "15bd4e8b3dde7fa540059e2f150dcf590e4c17f374b70b58c6b9c1a0d78f39ec",
+    "ctl-other": [
+      10293.94,
+      122138624
+    ],
+    "ctl-seed": [
+      11622.5,
+      122138624
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        152,
+        152
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 649
+    },
+    "probe": "b51dbf1cf2a7ba56e13a2c18822af7d5d694411fe4471ed9ed7354a8a28a0f42",
+    "seed": [
+      11249.69,
+      715190272
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "144-both-source": {
+    "alt": [
+      11772.14,
+      717963264
+    ],
+    "archive": "de933afc9a59f75ec08ee40baa38894fc4e7cd06638dbfffb21db3740484dfa1",
+    "ctl-other": [
+      16374.85,
+      122138624
+    ],
+    "ctl-seed": [
+      16698.09,
+      122138624
+    ],
+    "evidence": {
+      "ends": [
+        "object_1",
+        "object_0"
+      ],
+      "lengths": [
+        152,
+        152
+      ],
+      "point": 4,
+      "same_actors": true,
+      "width": 649
+    },
+    "probe": "904ed0ec62bbf9449f9e7a88358ad3dcb615300cf667901b66a6686466ae8060",
+    "seed": [
+      11536.31,
+      717348864
+    ],
+    "verdicts": [
+      true,
+      true
+    ]
+  },
+  "144-split-reader": {
+    "archive": "e6f7a4d455eac0c2d5d39af793359909a552b7ffde856086120e3207cb8db3e6",
+    "ctl-other": [
+      1798.4,
+      161435648
+    ],
+    "ctl-seed": [
+      1817.08,
+      161435648
+    ],
+    "probe": "c515cc1c063945365d600ead45fe03c9e15c074117011d0729ea82ea33bccdcf",
+    "verdicts": [
+      false,
+      false
+    ]
+  },
+  "144-split-source": {
+    "archive": "787130ef065d87379da9731095abae1ba8742e437c4a7a755a0ef657c3d1fbf4",
+    "ctl-other": [
+      1788.12,
+      122138624
+    ],
+    "ctl-seed": [
+      1800.51,
+      122138624
+    ],
+    "probe": "05ff6a1e648bdeabbe6d5f5045dffabeb2d49a8c02159573ac3d4d76dfb6eb7f",
+    "verdicts": [
+      false,
+      false
+    ]
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "168-blocked-reader": {
+    "archive": "160226343a296cc67f37411cf68418958476c732ae24970b0fb7d32dc04aa3a4",
+    "branch": false,
+    "coi": [
+      2032.87,
+      201732096
+    ],
+    "probe": "fa06dde5b2b67beff47f2d5d91d1013f38aee9e9ccd82bfb9d71e7774702ddb4"
+  },
+  "168-blocked-source": {
+    "archive": "2dc94e80935d3f3800a6c34d07f57702f94b76f08a38264ba61c33cb97b2a673",
+    "branch": false,
+    "coi": [
+      1962.07,
+      106242048
+    ],
+    "probe": "ed03c73215bb1f7e770bd20e054171b308ed8c98a661e5db708741ee18da7d28"
+  },
+  "168-both-reader": {
+    "alt": [
+      144118.6,
+      1048485888
+    ],
+    "archive": "4cf12b523fa0bb57be890a1c81d5e9a0b14fee8440d50580bc4e02db248832d1",
+    "branch": true,
+    "coi": [
+      38308.49,
+      106762240
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 6,
+      "length": 176,
+      "receipts": [
+        {
+          "get": 176,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 6
+        },
+        {
+          "get": 176,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 745
+    },
+    "probe": "57fef12449d3cc896762bab54c2058dfc431d353e33773db9e64be2a96c25ff7",
+    "seed": [
+      20350.9,
+      1000460288
+    ]
+  },
+  "168-both-source": {
+    "alt": [
+      100650.37,
+      1028444160
+    ],
+    "archive": "5aa41f69e3b05fe2646a1f3bdfe4f4d5f9c0d31667cac228c95e33b361189a42",
+    "branch": true,
+    "coi": [
+      36064.59,
+      108036096
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 174,
+      "length": 176,
+      "receipts": [
+        {
+          "get": 176,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 174
+        },
+        {
+          "get": 176,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 745
+    },
+    "probe": "767e139b905f3d890b35eb13c2d694ee2f382c56bf7a051ffd1ca291cc95670c",
+    "seed": [
+      23463.54,
+      1000267776
+    ]
+  },
+  "168-split-reader": {
+    "archive": "58007f36746bce28703d34849e231a3cfd5cf76b4594663c529de5115550be06",
+    "branch": false,
+    "coi": [
+      2472.51,
+      201732096
+    ],
+    "probe": "8766c9fb36e0ca839c631b850d6decedb60a5767f3f08bb82b68984718a045ec"
+  },
+  "168-split-source": {
+    "archive": "0c0db069a9569f0ea0cf1c8d9d7f8c9749a94433865963f15bf360c85bf7f468",
+    "branch": false,
+    "coi": [
+      2145.79,
+      107327488
+    ],
+    "probe": "e97864321e908cc5b1f73af12e8f35dc82a67656fe52f89c3cdfa2ed89d3f2a0"
+  },
+  "192-blocked-reader": {
+    "archive": "0d98d7fc4135b47e4dee3e2a1e7a32f36f8a1158653f4804ca4ba50adaf12a06",
+    "branch": false,
+    "coi": [
+      2297.26,
+      263536640
+    ],
+    "probe": "3793c911e386aebbe8c622d3f38073930a081c314d3b8dd19f652070821fcf83"
+  },
+  "192-blocked-source": {
+    "archive": "da2c06235335fe4127e895637929f4ea0d5774a08c7ca545f52be4e30975b074",
+    "branch": false,
+    "coi": [
+      2281.07,
+      201732096
+    ],
+    "probe": "3a7373b34ac428d813c8cab4e22d5eb3067601e9b2566ed253ef5c3984f684dc"
+  },
+  "192-both-reader": {
+    "alt": [
+      279221.11,
+      1394049024
+    ],
+    "archive": "194c0d901df3cb1037fac3061bd5331b914b8de9022a63b6e809549078ff9c49",
+    "branch": true,
+    "coi": [
+      47978.46,
+      201732096
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 6,
+      "length": 200,
+      "receipts": [
+        {
+          "get": 200,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 6
+        },
+        {
+          "get": 200,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 841
+    },
+    "probe": "5859a4a9d26a7d6c1354ae695c8f0d83fb6aa0fea99af0f344f30807850260f8",
+    "seed": [
+      29944.23,
+      1328451584
+    ]
+  },
+  "192-both-source": {
+    "alt": [
+      201495.4,
+      1370533888
+    ],
+    "archive": "62c8406c567b92d016c1b6930caab45418e035b2c7470ff27360b444763ddf4f",
+    "branch": true,
+    "coi": [
+      52647.79,
+      201732096
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 198,
+      "length": 200,
+      "receipts": [
+        {
+          "get": 200,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 198
+        },
+        {
+          "get": 200,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 841
+    },
+    "probe": "3958ff04b7866e66560419c758fd87404a39c3c5aaf3d3f39a8047566127a520",
+    "seed": [
+      27369.7,
+      1328533504
+    ]
+  },
+  "192-split-reader": {
+    "archive": "d71ea14cbb2054f099ea3cf2e69b6ad9c3e95291593a05921a58a59ec46cb897",
+    "branch": false,
+    "coi": [
+      2275.78,
+      263536640
+    ],
+    "probe": "6c60899d47f2535793f85a2b991240671b7d318c32ac74da6d72dc274db163f7"
+  },
+  "192-split-source": {
+    "archive": "ddfdfac6b8304569edc93cd745a8f34cb535aeb3cf5ecfa790a0ae1c5b7939de",
+    "branch": false,
+    "coi": [
+      3667.08,
+      201732096
+    ],
+    "probe": "5642dcc597056eb67ca2f046c1b8f82802ffcb83ddd2d50e5d5ea1d5ac5eefdd"
+  },
+  "216-blocked-reader": {
+    "archive": "4c3c64533f2680bea1cd75957335c04645974691d1dc27c3461029058505271c",
+    "branch": false,
+    "coi": [
+      2596.41,
+      312623104
+    ],
+    "probe": "779bd16efd67462dbeca5c3c3b0788b2b32d918280ff7167670b9e73b8200249"
+  },
+  "216-blocked-source": {
+    "archive": "eb85e9a287d03d5352793a346ea1b6afd6eb370bf7318a82b2dc52da5c34ea0e",
+    "branch": false,
+    "coi": [
+      2578.47,
+      263536640
+    ],
+    "probe": "63acff4272f0bdc448144ec70b873ff0d735b7ac2c9a659df41c3011cc46437a"
+  },
+  "216-both-reader": {
+    "alt": [
+      520015.15,
+      1818165248
+    ],
+    "archive": "e9d2365dc47a06651ecb3bcf36c63721f7ea3cd126e642fed326ca7d5eb71ab7",
+    "branch": true,
+    "coi": [
+      133320.59,
+      263536640
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 6,
+      "length": 224,
+      "receipts": [
+        {
+          "get": 224,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 6
+        },
+        {
+          "get": 224,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 937
+    },
+    "probe": "14ec5edbf128be7cee20fbe03156d6230b722b5cb2116645258d31017e7e2b07",
+    "seed": [
+      33425.91,
+      1729581056
+    ]
+  },
+  "216-both-source": {
+    "alt": [
+      284750.39,
+      1797414912
+    ],
+    "archive": "feb72e22dbcdf5911d8e37cab8ddc081abc06dc4bd3d86f3ccbf938cdbf40280",
+    "branch": true,
+    "coi": [
+      129169.09,
+      263536640
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 222,
+      "length": 224,
+      "receipts": [
+        {
+          "get": 224,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 222
+        },
+        {
+          "get": 224,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 937
+    },
+    "probe": "2433aea588f76879ea08000cc292dbaa37217d7819c5c521bb4256837231c971",
+    "seed": [
+      35318.69,
+      1733488640
+    ]
+  },
+  "216-split-reader": {
+    "archive": "b37d54d37425fe863042c9e006102b4e099c4d96abd23f86995c9425bcc2cd42",
+    "branch": false,
+    "coi": [
+      2525.38,
+      312623104
+    ],
+    "probe": "eeb7b4819e6fd7507ffb0cb7af2018cf6af128e1c4121c2db453ad0aefbbec57"
+  },
+  "216-split-source": {
+    "archive": "a5784cbcf382eaa21a6dbfbb19520fcfec3b4c3808628e8b77b640c74ef3ef91",
+    "branch": false,
+    "coi": [
+      2574.61,
+      263536640
+    ],
+    "probe": "759a4fa4bf66aff9b7661706202607253a1c50a9dbf9bf7a6e67a8e5e0d9d98f"
+  },
+  "240-blocked-reader": {
+    "archive": "3053e4216f87401dca95cc6689f42b9569e3fbedd53e3c775f7ec3fc623eeebb",
+    "branch": false,
+    "coi": [
+      2885.34,
+      369598464
+    ],
+    "probe": "d1ea10f136ca6c029a7d4205bd2a6f35ad3b1830ab55ae48b5110a5d94fb3140"
+  },
+  "240-blocked-source": {
+    "archive": "be9d3d56505e6787f8ea974b5a17bfe90fe11e950c92e66936990aefd3358220",
+    "branch": false,
+    "coi": [
+      2820.88,
+      319397888
+    ],
+    "probe": "15394f7e710c1a40e301279143084f2b627b7263e6d788967478f8be4ee5bc7d"
+  },
+  "240-both-reader": {
+    "alt": [
+      600110.18,
+      1070456832
+    ],
+    "archive": "73102337dce3b8e5f63792c0d249e7a274b4fdc1098c16c47dc9b8b1f34a9463",
+    "branch": true,
+    "coi": [
+      175519.43,
+      319397888
+    ],
+    "probe": "eed82767b17e1f1c954b2fcbfb2ffbb35eee80c23ecf8328648c6fed2233e62e",
+    "seed": [
+      67735.12,
+      2210148352
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "240-both-source": {
+    "alt": [
+      560178.04,
+      2293587968
+    ],
+    "archive": "715941d60adfadf6f217654ec5c5db10220af0d882c435316dd764ade1ecf707",
+    "branch": true,
+    "coi": [
+      168975.71,
+      312623104
+    ],
+    "evidence": {
+      "checkpoint": 4,
+      "first_difference": 246,
+      "length": 248,
+      "receipts": [
+        {
+          "get": 248,
+          "history": "object_receipt_1_pr_restored",
+          "object": "object_1",
+          "save": 246
+        },
+        {
+          "get": 248,
+          "history": "object_receipt_0_pr_restored",
+          "object": "object_0",
+          "save": 4
+        }
+      ],
+      "width": 1033
+    },
+    "probe": "e5030073ca3d816459bc9bd73091d834051a11d829c2b093fd0423bed36e410e",
+    "seed": [
+      47316.61,
+      2215727104
+    ]
+  },
+  "240-split-reader": {
+    "archive": "492ee94b0002a5ab1ac7e4de467e917ff29e00f57a12b317d667c4e96fb3fbd0",
+    "branch": false,
+    "coi": [
+      2791.34,
+      369598464
+    ],
+    "probe": "b1402c7f1b34ec7914fd69f944ad7c1e1a498b09d4c3f44ce81c0bc472fdbd0d"
+  },
+  "240-split-source": {
+    "archive": "b45f8f65c10a31de520e266657a49aef6b897f51f696c1dca1d66ab7c35f8e42",
+    "branch": false,
+    "coi": [
+      2815.52,
+      319397888
+    ],
+    "probe": "2461296a680dea9703962f161e3d650a4e72b0260afa54ff0c8a4fbef0385769"
+  },
+  "252-blocked-reader": {
+    "archive": "dcb2f042e423a34092afba900b5d07c7d9a2c5955d65276073e6f28ecadb838e",
+    "branch": false,
+    "coi": [
+      3040.63,
+      369598464
+    ],
+    "probe": "771cf3b37b1f709abac0ef14b5164eecaa54a3c1348d17e1ab9f1556d330c26d"
+  },
+  "252-blocked-source": {
+    "archive": "c9bfe3533106a8cc90a705be052e4137841550aa15c1913fbb25a4344ea530a9",
+    "branch": false,
+    "coi": [
+      3158.64,
+      369598464
+    ],
+    "probe": "2c1d4a082a2b0fda24f67866d33c60a9e854537dc443984482a2e0dbb3961426"
+  },
+  "252-both-reader": {
+    "alt": [
+      600092.27,
+      917987328
+    ],
+    "archive": "3ec93fe7f196f50c6a3477585d70280a53ad7732ce6679a9b4a9dd6dccd91a92",
+    "branch": true,
+    "coi": [
+      201921.64,
+      369598464
+    ],
+    "probe": "496a53fa6c457a2694f1f2ab891aa527cf27d22005f474b76c3e63eec9eaa2cc",
+    "seed": [
+      45346.32,
+      2487955456
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "252-both-source": {
+    "alt": [
+      600130.89,
+      1402290176
+    ],
+    "archive": "a9959203bf4365610208d3c775bfc4b62cc83c6301d4c65f92740fc6418cc260",
+    "branch": true,
+    "coi": [
+      204910.14,
+      369598464
+    ],
+    "probe": "34f449f77567af50f8e26c47e7a016af9ff2ced27eb6f23185483ad4f655ed60",
+    "seed": [
+      49954.64,
+      2490109952
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "252-split-reader": {
+    "archive": "f8f24a021798815f26ca4d422bc682804f2be6e5034ce69d2d77c34d4d749edb",
+    "branch": false,
+    "coi": [
+      3153.75,
+      369598464
+    ],
+    "probe": "6f8a7ef3731959bd6ee6d1eb8306840fa9e84cbae6f9198765ac94a98bf149f0"
+  },
+  "252-split-source": {
+    "archive": "604dc320f8665fa11bda62663bed68d05f1f5f1372287eece70a3f2246111c39",
+    "branch": false,
+    "coi": [
+      3086.42,
+      369598464
+    ],
+    "probe": "24bca3c06cf24dcbbfb39ea110c0c01a42efaec78e0376d285976221ab321c7b"
+  }
+}

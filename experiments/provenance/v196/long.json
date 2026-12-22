@@ -1,0 +1,362 @@
+{
+  "168-blocked-reader": {
+    "archive": "0ceff5f990cfb9f5d51d5bac7f63801151b0c6285f613e045a047155b6b2b500",
+    "branch": false,
+    "coi": [
+      2145.91,
+      167636992
+    ],
+    "probe": "fa06dde5b2b67beff47f2d5d91d1013f38aee9e9ccd82bfb9d71e7774702ddb4"
+  },
+  "168-blocked-source": {
+    "archive": "eb3d6efc838b6ff552e0c172657918ee67160a9da77aadbb6caf012030f69351",
+    "branch": false,
+    "coi": [
+      2073.16,
+      106176512
+    ],
+    "probe": "ed03c73215bb1f7e770bd20e054171b308ed8c98a661e5db708741ee18da7d28"
+  },
+  "168-both-reader": {
+    "alt": [
+      600096.88,
+      1059074048
+    ],
+    "archive": "fe88d33fcb5ea947671c45d0e47f6ba2d2aabdacab1746a13b82bd4d3977e415",
+    "branch": true,
+    "coi": [
+      39206.74,
+      107249664
+    ],
+    "probe": "57fef12449d3cc896762bab54c2058dfc431d353e33773db9e64be2a96c25ff7",
+    "seed": [
+      19088.11,
+      1000157184
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "168-both-source": {
+    "alt": [
+      600109.0,
+      1163919360
+    ],
+    "archive": "22d5b30f4de60daa9c877a0fef5a140558e5f0e92f4cecc7e64bebb89a44b94c",
+    "branch": true,
+    "coi": [
+      39808.91,
+      106803200
+    ],
+    "probe": "767e139b905f3d890b35eb13c2d694ee2f382c56bf7a051ffd1ca291cc95670c",
+    "seed": [
+      21725.92,
+      1000407040
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "168-split-reader": {
+    "archive": "59414ea732cc98ad3da119ad51051b907a636b1202450d7ed6d6dc7145cdd6d5",
+    "branch": false,
+    "coi": [
+      2236.51,
+      167636992
+    ],
+    "probe": "8766c9fb36e0ca839c631b850d6decedb60a5767f3f08bb82b68984718a045ec"
+  },
+  "168-split-source": {
+    "archive": "2c241c80f876db85068852bea5a842550bebfa3ec7cd9d644d27a9a29fe26499",
+    "branch": false,
+    "coi": [
+      2031.7,
+      107311104
+    ],
+    "probe": "e97864321e908cc5b1f73af12e8f35dc82a67656fe52f89c3cdfa2ed89d3f2a0"
+  },
+  "192-blocked-reader": {
+    "archive": "ef892139c255b92cd2843a59b7734da371ac915a25d0a56730875cb9ce8d7e61",
+    "branch": false,
+    "coi": [
+      2140.97,
+      210919424
+    ],
+    "probe": "3793c911e386aebbe8c622d3f38073930a081c314d3b8dd19f652070821fcf83"
+  },
+  "192-blocked-source": {
+    "archive": "7f03aa6d6ba982518c0f35204b4373bc8acad4b2e5f2a91bf5c7cc5ba8b74c69",
+    "branch": false,
+    "coi": [
+      2351.48,
+      167636992
+    ],
+    "probe": "3a7373b34ac428d813c8cab4e22d5eb3067601e9b2566ed253ef5c3984f684dc"
+  },
+  "192-both-reader": {
+    "alt": [
+      600111.7,
+      1232457728
+    ],
+    "archive": "66b3598e24dac4a210b07d4475cb1b6f7251ae1065f21876a93f3224de1cc7dc",
+    "branch": true,
+    "coi": [
+      49026.06,
+      167636992
+    ],
+    "probe": "5859a4a9d26a7d6c1354ae695c8f0d83fb6aa0fea99af0f344f30807850260f8",
+    "seed": [
+      25671.81,
+      1326903296
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "192-both-source": {
+    "alt": [
+      600128.23,
+      1359343616
+    ],
+    "archive": "52e4f74e9eb00b80e4001ae7195655b39acbcbcb5f67aa9cc0bcfd4c107e3bc3",
+    "branch": true,
+    "coi": [
+      51745.78,
+      167636992
+    ],
+    "probe": "3958ff04b7866e66560419c758fd87404a39c3c5aaf3d3f39a8047566127a520",
+    "seed": [
+      26277.77,
+      1330462720
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "192-split-reader": {
+    "archive": "324ad0a84c8438b9fb8a8e0fe913e254ec3e66c0de47394398c9c84c74cee7b6",
+    "branch": false,
+    "coi": [
+      2453.16,
+      210919424
+    ],
+    "probe": "6c60899d47f2535793f85a2b991240671b7d318c32ac74da6d72dc274db163f7"
+  },
+  "192-split-source": {
+    "archive": "f62a0983d147528f6fce9af41da0d96dc63a1e917dc215600cda8e740ededa00",
+    "branch": false,
+    "coi": [
+      3857.62,
+      167636992
+    ],
+    "probe": "5642dcc597056eb67ca2f046c1b8f82802ffcb83ddd2d50e5d5ea1d5ac5eefdd"
+  },
+  "216-blocked-reader": {
+    "archive": "143a683fe81f02ad0e9972097f637a35e5fa23a0bc12947877f9201f325d8d36",
+    "branch": false,
+    "coi": [
+      2655.73,
+      371150848
+    ],
+    "probe": "779bd16efd67462dbeca5c3c3b0788b2b32d918280ff7167670b9e73b8200249"
+  },
+  "216-blocked-source": {
+    "archive": "2b484b9649deb4877825d4489111f5a267ac1a2b6d61d4c93e6a725c402dbc5f",
+    "branch": false,
+    "coi": [
+      2504.41,
+      210919424
+    ],
+    "probe": "63acff4272f0bdc448144ec70b873ff0d735b7ac2c9a659df41c3011cc46437a"
+  },
+  "216-both-reader": {
+    "alt": [
+      600140.25,
+      1477070848
+    ],
+    "archive": "a997dcf09834f4c15b7a27498343e311c28f002f7fdd03028c6d3d5c7705cd84",
+    "branch": true,
+    "coi": [
+      124277.09,
+      210919424
+    ],
+    "probe": "14ec5edbf128be7cee20fbe03156d6230b722b5cb2116645258d31017e7e2b07",
+    "seed": [
+      33938.54,
+      1732198400
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "216-both-source": {
+    "alt": [
+      600331.51,
+      1464606720
+    ],
+    "archive": "e3fcc2c92510d7ed3fe8c96313219b024e066db62d7971ba1b46ccd78689b07d",
+    "branch": true,
+    "coi": [
+      129828.3,
+      210919424
+    ],
+    "probe": "2433aea588f76879ea08000cc292dbaa37217d7819c5c521bb4256837231c971",
+    "seed": [
+      35152.12,
+      1733951488
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "216-split-reader": {
+    "archive": "2221136fba6f7cda483acb8a1de4ec377d1c9e88ff5b6a86270979d145c7927c",
+    "branch": false,
+    "coi": [
+      2496.2,
+      371150848
+    ],
+    "probe": "eeb7b4819e6fd7507ffb0cb7af2018cf6af128e1c4121c2db453ad0aefbbec57"
+  },
+  "216-split-source": {
+    "archive": "edce95911b24b0f1b2cc00635bea82ef683183d79fda40abb8996eb371ccee58",
+    "branch": false,
+    "coi": [
+      2666.34,
+      210919424
+    ],
+    "probe": "759a4fa4bf66aff9b7661706202607253a1c50a9dbf9bf7a6e67a8e5e0d9d98f"
+  },
+  "240-blocked-reader": {
+    "archive": "19a2bf6af72b1747793b16554d116745fed45210e01a0243f4c82bc26b667390",
+    "branch": false,
+    "coi": [
+      2877.82,
+      371150848
+    ],
+    "probe": "d1ea10f136ca6c029a7d4205bd2a6f35ad3b1830ab55ae48b5110a5d94fb3140"
+  },
+  "240-blocked-source": {
+    "archive": "b2615adbbea9f2dbce2609bf5a0c06ba3047902b1aaad41d4b7ee089e554f608",
+    "branch": false,
+    "coi": [
+      3263.06,
+      371150848
+    ],
+    "probe": "15394f7e710c1a40e301279143084f2b627b7263e6d788967478f8be4ee5bc7d"
+  },
+  "240-both-reader": {
+    "alt": [
+      600174.98,
+      1710612480
+    ],
+    "archive": "79ebc7dcd200fec65a27e0e8ec6e972d4be3ec623de68a96c73d5a6302016d21",
+    "branch": true,
+    "coi": [
+      180354.66,
+      371150848
+    ],
+    "probe": "eed82767b17e1f1c954b2fcbfb2ffbb35eee80c23ecf8328648c6fed2233e62e",
+    "seed": [
+      38240.23,
+      2210357248
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "240-both-source": {
+    "alt": [
+      600139.02,
+      1484656640
+    ],
+    "archive": "e7dc0c902955a5fa23f84783127e67ee98e4dc5c95019f29ef657504a01e2938",
+    "branch": true,
+    "coi": [
+      172681.63,
+      371150848
+    ],
+    "probe": "e5030073ca3d816459bc9bd73091d834051a11d829c2b093fd0423bed36e410e",
+    "seed": [
+      42262.47,
+      2217721856
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "240-split-reader": {
+    "archive": "9b94b3ecacf01d367c196ba8b52e24693fc3b52902685c6abf313298722f508f",
+    "branch": false,
+    "coi": [
+      3108.07,
+      371150848
+    ],
+    "probe": "b1402c7f1b34ec7914fd69f944ad7c1e1a498b09d4c3f44ce81c0bc472fdbd0d"
+  },
+  "240-split-source": {
+    "archive": "b7be5d0288955a1a31094741c92a9596c6e2782ffecef59f0486cab712344eb7",
+    "branch": false,
+    "coi": [
+      2978.9,
+      371150848
+    ],
+    "probe": "2461296a680dea9703962f161e3d650a4e72b0260afa54ff0c8a4fbef0385769"
+  },
+  "252-blocked-reader": {
+    "archive": "989fe2fa204cfe44600721d4768994c9cb5a7525a0f51025fe85d451323f7db4",
+    "branch": false,
+    "coi": [
+      2378.78,
+      371150848
+    ],
+    "probe": "771cf3b37b1f709abac0ef14b5164eecaa54a3c1348d17e1ab9f1556d330c26d"
+  },
+  "252-blocked-source": {
+    "archive": "50826bf840aa9bfa70d3cde533dfd65601a748a5f034b80a95e09d9090fd601e",
+    "branch": false,
+    "coi": [
+      2977.03,
+      371150848
+    ],
+    "probe": "2c1d4a082a2b0fda24f67866d33c60a9e854537dc443984482a2e0dbb3961426"
+  },
+  "252-both-reader": {
+    "alt": [
+      600141.23,
+      1825398784
+    ],
+    "archive": "3ac1b924fc3c22135ffdad4474c3c024b86bfbf97db4ef93df7cd1f0d99553f6",
+    "branch": true,
+    "coi": [
+      176668.18,
+      371150848
+    ],
+    "probe": "496a53fa6c457a2694f1f2ab891aa527cf27d22005f474b76c3e63eec9eaa2cc",
+    "seed": [
+      38930.39,
+      2487021568
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "252-both-source": {
+    "alt": [
+      600136.6,
+      1700614144
+    ],
+    "archive": "904a2dfc5560d265693eb42c953ae8a9eb3072f30a770383c317befd6a663eee",
+    "branch": true,
+    "coi": [
+      177817.66,
+      371150848
+    ],
+    "probe": "34f449f77567af50f8e26c47e7a016af9ff2ced27eb6f23185483ad4f655ed60",
+    "seed": [
+      38894.68,
+      2490306560
+    ],
+    "unknown": "ValueError('timeout or error')"
+  },
+  "252-split-reader": {
+    "archive": "f23d3a80ed69f0f60518d863e9e56c9da8162cdde5b58a59e922a84f8b2e2176",
+    "branch": false,
+    "coi": [
+      2329.13,
+      371150848
+    ],
+    "probe": "6f8a7ef3731959bd6ee6d1eb8306840fa9e84cbae6f9198765ac94a98bf149f0"
+  },
+  "252-split-source": {
+    "archive": "779180aafefb19d34e505860f5f779b0a1e30e0cf1eb879109067df4923fa967",
+    "branch": false,
+    "coi": [
+      2832.7,
+      371150848
+    ],
+    "probe": "24bca3c06cf24dcbbfb39ea110c0c01a42efaec78e0376d285976221ab321c7b"
+  }
+}

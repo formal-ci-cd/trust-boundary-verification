@@ -864,6 +864,22 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
                 });
                 continue;
             }
+            // bash/shで固定書式と固定1語だけをファイルに出す場合．
+            // 追記・変数展開・複数引数やprintf自体の一般的な書式は評価しない．
+            if fail_fast == FailFast::Enabled
+                && line.starts_with("printf ")
+                && let Some(c) = re(concat!(
+                    r#"^printf (?:'%s\\n'|"%s\\n") ([A-Za-z0-9_.-]+) > "#,
+                    r"((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_][A-Za-z0-9_.-]*)$"
+                ))
+                .captures(line)
+            {
+                result.push(Instruction::Write {
+                    path: Value::Literal(c[2].to_string()),
+                    value: Value::Literal(format!("{}\n", &c[1])),
+                });
+                continue;
+            }
             if let Some(c) = re(r#"^echo (.+) > ([^<>]+)$"#).captures(line) {
                 let mut v = value(&c[1]);
                 match &mut v {
@@ -1149,6 +1165,43 @@ mod inline_tests {
             ] {
                 assert!(parse_with(&x, FailFast::Enabled).is_err(), "{x}");
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod literal_print_tests {
+    use super::*;
+
+    #[test]
+    fn simple_printf_records_one_newline_and_a_static_destination() {
+        for fmt in [r#""%s\n""#, r"'%s\n'"] {
+            let script = format!("printf {fmt} release-1.0 > out/version.txt");
+            let p = parse_with(&script, FailFast::Enabled).unwrap();
+            assert!(matches!(
+                p.instructions.as_slice(),
+                [Instruction::Write { path: Value::Literal(name), value: Value::Literal(data) }]
+                if name == "out/version.txt" && data == "release-1.0\n"
+            ));
+            for unknown in [FailFast::Unknown, FailFast::Disabled] {
+                assert!(parse_with(&script, unknown).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn simple_printf_does_not_accept_unmodeled_redirects_or_expansions() {
+        for script in [
+            r#"printf "%s\n" "$VALUE" > out.txt"#,
+            r"printf '%s\n' a b > out.txt",
+            r"printf '%s\n' a >> out.txt",
+            r"printf '%s\n' a > ../out.txt",
+            r"printf '%s\n' a > $OUT",
+            r"printf '%s' a > out.txt",
+            r"printf '%s\n' a > out*.txt",
+            r"printf '%s\n' a > out.txt 2>&1",
+        ] {
+            assert!(parse_with(script, FailFast::Enabled).is_err(), "{script}");
         }
     }
 }

@@ -18,20 +18,32 @@ MODES = ("support", "all", "coi")
 
 def probes(m, n, smv):
     jobs = m["ir"]["jobs"]
+    ids = [j["id"] for j in jobs]
     require(
-        [j["id"] for j in jobs] == ["author" + str(i) for i in range(n)] + ["receive"],
+        len(ids) == n + 1
+        and set(ids) == {"author" + str(i) for i in range(n)} | {"receive"},
         "ordering",
     )
     require(
         [d["code"] for d in m["ir"]["diagnostics"]] == ["cache-inventory-closed"],
         "coverage",
     )
+    target, a, b, reader = [
+        ids.index(name) for name in ("author0", "author1", "author2", "receive")
+    ]
+    require(all(j["run"] == int(j["id"] == "receive") for j in jobs), "run")
+    require(
+        all(
+            any(o["job"] == i and o["step"] == 1 for o in m["objects"]) for i in (a, b)
+        ),
+        "reports",
+    )
     [o] = [v for v in m["objects"] if v["name"] == "bundle"]
     [r] = m["object_receipts"]
     require(
-        o["job"] == 0
+        o["job"] == target
         and r["object"] == o["id"]
-        and r["job"] == n
+        and r["job"] == reader
         and len(m["objects"]) == n,
         "root",
     )
@@ -43,8 +55,8 @@ def probes(m, n, smv):
     )
     core += f"""TRANS cancel_job = 0
 DEFINE
-  aux_ready := ({stored} & pc_j0 = done & pc_j1 = s1 & pc_j2 = s1 & pc_j{n} = waiting);
-  aux_later := ({stored} & pc_j0 = done & ((pc_j1 = done & pc_j2 = s1) | (pc_j1 = s1 & pc_j2 = done)) & pc_j{n} = waiting);
+  aux_ready := ({stored} & pc_j{target} = done & pc_j{a} = s1 & pc_j{b} = s1 & pc_j{reader} = waiting);
+  aux_later := ({stored} & pc_j{target} = done & ((pc_j{a} = done & pc_j{b} = s1) | (pc_j{a} = s1 & pc_j{b} = done)) & pc_j{reader} = waiting);
   aux_end := ({end});
   aux_yes := (aux_end & pr_object_restored);
   aux_no := (aux_end & !pr_object_restored);
@@ -132,11 +144,11 @@ def solve(d, mode, data, audit, end):
     return item
 
 
-def main(d, b, end, audit, pilot):
+def main(d, b, end, audit, pilot, *, registry=plan, pin=PIN):
     if sys.platform == "linux":
         resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
-    ref = plan()
-    require(sha(encode(ref)) == PIN, "plan")
+    ref = registry()
+    require(sha(encode(ref)) == pin, "plan")
     if pilot:
         ref = {k: v for k, v in ref.items() if v["args"][0] == 3}
     if not audit:
@@ -147,7 +159,7 @@ def main(d, b, end, audit, pilot):
         {
             "binary": sha(b.read_bytes()),
             "solver": sha(Path(shutil.which("NuSMV")).read_bytes()),
-            "pin": PIN,
+            "pin": pin,
             "limit": 900,
             "workers": 21,
         },

@@ -28,9 +28,9 @@ def material(n, same):
     return src
 
 
-def plan():
+def plan(widths=WIDTHS):
     out = {}
-    for width in WIDTHS:
+    for width in widths:
         for same in [False, True]:
             label = f"{width:02}-" + ("same" if same else "different")
             args = [width, same]

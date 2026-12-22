@@ -1,0 +1,91 @@
+{
+  "groups": {
+    "0": {
+      "a": 26,
+      "b": 0,
+      "both": 0,
+      "branch": 0,
+      "late": 0,
+      "later": 36,
+      "n": 36,
+      "p2": 26,
+      "ready": 36,
+      "same_state": 0,
+      "separate": 0,
+      "write": 13
+    },
+    "1": {
+      "a": 16,
+      "b": 16,
+      "both": 0,
+      "branch": 0,
+      "late": 0,
+      "later": 36,
+      "n": 36,
+      "p2": 24,
+      "ready": 36,
+      "same_state": 0,
+      "separate": 8,
+      "write": 12
+    },
+    "ab": {
+      "a": 16,
+      "b": 0,
+      "both": 0,
+      "branch": 0,
+      "late": 0,
+      "later": 24,
+      "n": 24,
+      "p2": 16,
+      "ready": 24,
+      "same_state": 0,
+      "separate": 0,
+      "write": 8
+    },
+    "ba": {
+      "a": 0,
+      "b": 16,
+      "both": 0,
+      "branch": 0,
+      "late": 0,
+      "later": 24,
+      "n": 24,
+      "p2": 16,
+      "ready": 24,
+      "same_state": 0,
+      "separate": 0,
+      "write": 8
+    },
+    "either": {
+      "a": 16,
+      "b": 16,
+      "both": 0,
+      "branch": 12,
+      "late": 0,
+      "later": 24,
+      "n": 24,
+      "p2": 20,
+      "ready": 24,
+      "same_state": 0,
+      "separate": 12,
+      "write": 10
+    },
+    "ready": {
+      "a": 16,
+      "b": 16,
+      "both": 0,
+      "branch": 12,
+      "late": 0,
+      "later": 24,
+      "n": 24,
+      "p2": 20,
+      "ready": 24,
+      "same_state": 12,
+      "separate": 12,
+      "write": 10
+    }
+  },
+  "mismatch": [],
+  "pin": "a61ffe34364131e2fad3c0b7e468d8aaae2f389100173172b64a6bf78ccedafe",
+  "unknown": {}
+}

@@ -1,0 +1,71 @@
+{
+  "165": {
+    "answers": 5944,
+    "both": 1000,
+    "different": 0,
+    "identical_models": 1000,
+    "total": 1000
+  },
+  "178": {
+    "answers": 896,
+    "both": 128,
+    "different": 0,
+    "identical_models": 128,
+    "total": 128
+  },
+  "179": {
+    "answers": 2304,
+    "both": 256,
+    "different": 0,
+    "identical_models": 256,
+    "total": 256
+  },
+  "180": {
+    "answers": 160,
+    "both": 16,
+    "different": 0,
+    "identical_models": 16,
+    "total": 16
+  },
+  "181": {
+    "answers": 1404,
+    "both": 108,
+    "different": 0,
+    "identical_models": 108,
+    "total": 108
+  },
+  "182": {
+    "both": 40,
+    "identical_checkpoints": 40,
+    "identical_targets": 40,
+    "identical_traces": 40,
+    "joint_forks": 12,
+    "linux_forks": 12,
+    "mac_forks": 12,
+    "total": 40
+  },
+  "binary": [
+    "8cb4825e259e22632b5a298f953899737b0025c0edfeca7731e83a44d90b8bd9",
+    "05930f0f71acda3bbf0b9e1cf2e24c119a3b2b235abd51cada70ac3bb366d51f"
+  ],
+  "cpu": [
+    "arm64",
+    "x86_64"
+  ],
+  "make": [
+    "GNU Make 3.81",
+    "GNU Make 4.3"
+  ],
+  "os": [
+    "Darwin",
+    "Linux"
+  ],
+  "python": [
+    "3.14.7",
+    "3.11.2"
+  ],
+  "solver": [
+    "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

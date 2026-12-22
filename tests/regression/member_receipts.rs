@@ -1493,3 +1493,74 @@ fn a_failure_in_an_unrelated_job_does_not_enable_the_receiver() {
         );
     }
 }
+
+#[test]
+fn receipt_alternatives_need_the_same_checkpoint_for_a_branching_claim() {
+    // v181: both generations can reach the consumer, even if the choice was
+    // already fixed by the initial head. Check this with nested CTL.
+    for success_only in [false, true] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", false);
+        let first = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo first > result.txt");
+        fs::write(
+            &p[0],
+            format!(
+                "{first}      - run: echo last > second.txt
+      - if: github.head_ref == 'topic'
+        uses: actions/upload-artifact@v4
+        with: {{name: result, path: second.txt, overwrite: true}}
+"
+            ),
+        )
+        .unwrap();
+        if success_only {
+            let dst = fs::read_to_string(&p[1]).unwrap();
+            fs::write(
+                &p[1],
+                dst.replace(
+                    "  use:",
+                    "  use:\n    if: github.event.workflow_run.conclusion == 'success'",
+                ),
+            )
+            .unwrap();
+        }
+        let mut opts = object_pair();
+        opts.require_artifact_selection = true;
+        let mut c = compiler::compile(parser::parse_workflows(&p).unwrap(), opts).unwrap();
+        c.smv.push_str("\nTRANS cancel_job = 0\n");
+        let histories = &c.manifest.run_pair.as_ref().unwrap().object_restorations;
+        let symbol = |s| {
+            let object = c
+                .manifest
+                .objects
+                .iter()
+                .find(|x| x.job == Some(0) && x.step == Some(s))
+                .unwrap();
+            let r = c
+                .manifest
+                .object_receipts
+                .iter()
+                .find(|r| r.key.object == object.id && r.key.job == 1 && r.key.step == 0)
+                .unwrap();
+            histories[&r.received].clone()
+        };
+        let (old, new) = (symbol(1), symbol(3));
+        assert_ne!(old, new);
+        let possible = |x: &str| !additional_property(&f, &c, &format!("AG !({x})"));
+        assert!(possible(&old) && possible(&new));
+        assert!(!possible(&format!("{old} & {new}")));
+        for (stage, expected) in [
+            ("pc_j0 = s2", !success_only),
+            ("(pc_j0 = done | pc_j0 = failed)", false),
+        ] {
+            let at = format!("{stage} & pc_j1 = waiting");
+            assert!(possible(&at));
+            assert_eq!(
+                possible(&format!("{at} & (EF {old}) & (EF {new})")),
+                expected
+            );
+        }
+    }
+}

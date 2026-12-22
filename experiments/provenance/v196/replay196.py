@@ -59,7 +59,7 @@ def complete_log(body, n):
     )
 
 
-def process(root, base, b, key, entry, audit, limit):
+def process(root, base, b, key, entry, audit, limit, same_actors=False):
     original = base / key
     props, stats = build(original, b, entry, True, None)
     prev = read(original / "row.json")
@@ -87,7 +87,7 @@ def process(root, base, b, key, entry, audit, limit):
                 return status["exit"] == 0 and not status["timeout"]
 
             script = ctl(props[-1])
-            if entry["expected"][-1]:
+            if same_actors or entry["expected"][-1]:
                 script = script.replace(
                     b"quit -x", b"show_traces -d -p 4 -o seed.xml 1\nquit -x"
                 )
@@ -99,7 +99,11 @@ def process(root, base, b, key, entry, audit, limit):
                     and (d / "seed-full.xml").is_file()
                 ):
                     (d / "alt.xml").write_bytes(
-                        target((d / "seed-full.xml").read_bytes(), m)
+                        target(
+                            (d / "seed-full.xml").read_bytes(),
+                            m,
+                            same_actors=same_actors,
+                        )
                     )
                     launch("alt", completion("alt"))
             except (StopIteration, ValueError, KeyError) as e:
@@ -130,7 +134,7 @@ def process(root, base, b, key, entry, audit, limit):
         need(digest(get("all.smv")) == stats["probe"], "probe")
         query = props[-1]
         command = ctl(query)
-        if entry["expected"][-1]:
+        if same_actors or entry["expected"][-1]:
             command = command.replace(
                 b"quit -x", b"show_traces -d -p 4 -o seed.xml 1\nquit -x"
             )
@@ -149,13 +153,24 @@ def process(root, base, b, key, entry, audit, limit):
                 "query",
             )
             out["branch"] = answer[1] == "false"
+            if same_actors:
+                marker = (
+                    "There is 1 trace currently available."
+                    if out["branch"]
+                    else "There are no traces currently available."
+                )
+                need(marker in body, "trace availability")
             if out["branch"]:
                 for name in ("seed", "alt"):
                     body = log(name, ["NuSMV", "-int"], completion(name))
                     full = frames(get(name + "-full.xml"), m, True)
                     complete_log(body, len(full[0]))
                     preserves(frames(get(name + ".xml"), m, False), full)
-                need(get("alt.xml") == target(get("seed-full.xml"), m), "suffix target")
+                need(
+                    get("alt.xml")
+                    == target(get("seed-full.xml"), m, same_actors=same_actors),
+                    "suffix target",
+                )
                 out["evidence"] = check(get("seed-full.xml"), get("alt-full.xml"), m)
         except (KeyError, ValueError, StopIteration) as e:
             out["unknown"] = repr(e)
@@ -181,7 +196,9 @@ def main(a):
     rows = {}
     with ThreadPoolExecutor(a.workers) as pool:
         todo = {
-            pool.submit(process, a.dest, a.base, b, k, r, a.audit, a.limit): k
+            pool.submit(
+                process, a.dest, a.base, b, k, r, a.audit, a.limit, a.same_actors
+            ): k
             for k, r in ref.items()
         }
         for f in as_completed(todo):
@@ -210,6 +227,7 @@ if __name__ == "__main__":
         p.add_argument(field, type=Path)
     p.add_argument("group", choices=list(SIZES))
     p.add_argument("--audit", action="store_true")
+    p.add_argument("--same-actors", action="store_true")
     p.add_argument("--limit", type=int, default=600)
     p.add_argument("--workers", type=int, default=2)
     main(p.parse_args())

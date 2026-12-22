@@ -109,7 +109,7 @@ def receipt(st, ac, m):
     return {"object": oid, "save": save + 1, "get": get + 1, "history": history}
 
 
-def target(seed, m):
+def target(seed, m, *, same_actors=False):
     st, ac = frames(seed, m, True)
     at = split_point(st)
     got = receipt(st, ac, m)
@@ -132,6 +132,8 @@ def target(seed, m):
         if inp is not None:
             inp[:] = []
             ET.SubElement(inp, "value", variable="cancel_job").text = "0"
+            if same_actors:
+                ET.SubElement(inp, "value", variable="actor").text = ac[i]["actor"]
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 

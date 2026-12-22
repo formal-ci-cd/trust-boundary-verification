@@ -1,0 +1,103 @@
+{
+  "1_0": {
+    "classes": 12,
+    "counts": {
+      "pairs": 12,
+      "targets": 24
+    },
+    "diff": []
+  },
+  "1_1": {
+    "classes": 12,
+    "counts": {
+      "pairs": 12,
+      "targets": 24
+    },
+    "diff": []
+  },
+  "2_0": {
+    "classes": 30,
+    "counts": {
+      "pairs": 48,
+      "targets": 96
+    },
+    "diff": []
+  },
+  "2_1": {
+    "classes": 30,
+    "counts": {
+      "changed": 5,
+      "pairs": 48,
+      "targets": 96
+    },
+    "diff": [
+      "CR-failure",
+      "KR-failure",
+      "RR-failure"
+    ]
+  },
+  "3_0": {
+    "classes": 60,
+    "counts": {
+      "changed": 3,
+      "pairs": 192,
+      "targets": 384
+    },
+    "diff": [
+      "KNN-success"
+    ]
+  },
+  "3_1": {
+    "classes": 60,
+    "counts": {
+      "changed": 22,
+      "pairs": 192,
+      "targets": 384
+    },
+    "diff": [
+      "CCR-failure",
+      "CKR-failure",
+      "CRR-failure",
+      "KKR-failure",
+      "KNN-success",
+      "KRR-failure",
+      "RRR-failure"
+    ]
+  },
+  "4_0": {
+    "classes": 105,
+    "counts": {
+      "changed": 30,
+      "pairs": 768,
+      "targets": 1536
+    },
+    "diff": [
+      "CKNN-success",
+      "KKNN-success",
+      "KNNR-success"
+    ]
+  },
+  "4_1": {
+    "classes": 105,
+    "counts": {
+      "changed": 95,
+      "pairs": 768,
+      "targets": 1536
+    },
+    "diff": [
+      "CCCR-failure",
+      "CCKR-failure",
+      "CCRR-failure",
+      "CKKR-failure",
+      "CKNN-success",
+      "CKRR-failure",
+      "CRRR-failure",
+      "KKKR-failure",
+      "KKNN-success",
+      "KKRR-failure",
+      "KNNR-success",
+      "KRRR-failure",
+      "RRRR-failure"
+    ]
+  }
+}

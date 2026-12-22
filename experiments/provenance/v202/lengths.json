@@ -1,0 +1,128 @@
+{
+  "000-both-base": {
+    "df": {
+      "cli_rss": 26034176,
+      "count": 26,
+      "ms": 245.82,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "c31fda1f628ea10bc48a37257dc8435ceb455713b709f75307b76e02beedf389",
+    "identical": true,
+    "original": {
+      "cli_rss": 25395200,
+      "count": 26,
+      "ms": 223.72,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "012-both-reader": {
+    "df": {
+      "cli_rss": 46415872,
+      "count": 62,
+      "ms": 1266.51,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "29eaee8be41fd8352b845d440ab0b2e5011557e11d904d54b2419ec741b1248f",
+    "identical": true,
+    "original": {
+      "cli_rss": 45694976,
+      "count": 62,
+      "ms": 1522.78,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "012-both-source": {
+    "df": {
+      "cli_rss": 45383680,
+      "count": 62,
+      "ms": 1267.79,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "fe09feca6935356a2191349b4b646d58029739bfb55a1ee24a256125a90e9a97",
+    "identical": true,
+    "original": {
+      "cli_rss": 47677440,
+      "count": 62,
+      "ms": 1182.64,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "024-both-reader": {
+    "df": {
+      "cli_rss": 78102528,
+      "count": 98,
+      "ms": 3594.2,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "f2dd4649856dbaa991d20ca056b71df454fde2578160cdd80e94507e5702dcb3",
+    "identical": true,
+    "original": {
+      "cli_rss": 80936960,
+      "count": 98,
+      "ms": 5222.31,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "024-both-source": {
+    "df": {
+      "cli_rss": 76349440,
+      "count": 98,
+      "ms": 3649.87,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "e165ffd5b61efc78f8e74378974cc779df1e0cb0bdbe601e9c467617a11c83e2",
+    "identical": true,
+    "original": {
+      "cli_rss": 79527936,
+      "count": 98,
+      "ms": 5577.54,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "048-both-reader": {
+    "df": {
+      "cli_rss": 104398848,
+      "count": 170,
+      "ms": 20971.5,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "e0527a68220928e4a173e7aeca445e0f4a08f8a789a2cec7f0c4f559806f0a8b",
+    "identical": true,
+    "original": {
+      "cli_rss": 104497152,
+      "count": 170,
+      "ms": 25409.79,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  },
+  "048-both-source": {
+    "df": {
+      "cli_rss": 103301120,
+      "count": 170,
+      "ms": 16584.07,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    },
+    "hash": "ea86e08179c554a9063aed4e851e312a47a8c1fd782175317bf1a92d179e0069",
+    "identical": true,
+    "original": {
+      "cli_rss": 104857600,
+      "count": 170,
+      "ms": 31619.76,
+      "status": "completed-with-unknown-coverage",
+      "witnesses": 16
+    }
+  }
+}

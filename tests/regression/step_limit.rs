@@ -89,3 +89,84 @@ fn a_deadlocked_initial_state_is_real_but_not_a_valid_ctl_domain() {
         }
     }
 }
+
+#[test]
+fn no_forward_preserves_ctl_domains_and_real_witnesses() {
+    for dynamic in [false, true] {
+        for (initial, update, guard, status) in [
+            ("FALSE", "z", "TRANS FALSE", "non-total-model"),
+            ("FALSE", "!z", "TRANS !z", "non-total-model"),
+            ("FALSE", "z", "INIT FALSE", "empty-initial-domain"),
+            ("FALSE", "z", "FAIRNESS FALSE", "empty-ctl-initial-domain"),
+            // z=TRUEには到達しないが，遷移関係全体は非全域．
+            // -df はその状態の到達性まで確定しない．両方とも採用しない．
+            ("FALSE", "z", "TRANS !z", "non-total-model"),
+            (
+                "{TRUE, FALSE}",
+                "z",
+                "TRANS TRUE",
+                "completed-with-unknown-coverage",
+            ),
+            (
+                "FALSE",
+                "!z",
+                "TRANS TRUE",
+                "completed-with-unknown-coverage",
+            ),
+        ] {
+            let f = Fixture::new();
+            let model=f.put("reach.smv",&format!("MODULE main\nVAR z : boolean;\nASSIGN\n init(z) := {initial};\n next(z) := {update};\n{guard}\nCTLSPEC AG !z;\n"));
+            let old =
+                verification::verify_ordered(&model, &f.root.join("old.log"), 15, dynamic).unwrap();
+            let log = f.root.join("df.log");
+            let fast = verification::verify_with_options(
+                &model,
+                &log,
+                15,
+                verification::CtlOptions {
+                    dynamic,
+                    no_forward: true,
+                },
+            )
+            .unwrap();
+            assert!(fs::read_to_string(&log).unwrap().contains("-df -ctt "));
+            assert_eq!(old.status, status, "{initial} {update} {guard}");
+            assert_eq!(fast.status, old.status, "{initial} {update} {guard}");
+            assert_eq!(fast.initial_states_nonempty, old.initial_states_nonempty);
+            assert_eq!(
+                fast.ctl_initial_states_nonempty,
+                old.ctl_initial_states_nonempty
+            );
+            assert_eq!(fast.properties.len(), old.properties.len());
+            assert_eq!(fast.properties[0].value, old.properties[0].value);
+            if status.starts_with("completed-") && !old.properties[0].value {
+                assert_eq!(fast.witnesses.len(), 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn no_forward_rejects_unimplemented_cli_combinations() {
+    let f = Fixture::new();
+    let model = f.put("m.smv", "MODULE main\nCTLSPEC FALSE;\n");
+    let log = f.root.join("must-not-run.log");
+    for more in [
+        vec!["--no-forward"],
+        vec!["--safety-only", "bdd"],
+        vec!["--condition", "run0.fork"],
+    ] {
+        let result = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .arg("--log")
+            .arg(&log)
+            .arg("--no-forward")
+            .args(more)
+            .output()
+            .unwrap();
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("--no-forward"));
+        assert!(!log.exists());
+    }
+}

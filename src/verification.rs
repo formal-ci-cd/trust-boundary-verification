@@ -101,6 +101,31 @@ pub fn verify_ordered(
     timeout: u64,
     dynamic: bool,
 ) -> Result<CheckResult, String> {
+    verify_with_options(
+        model,
+        log,
+        timeout,
+        CtlOptions {
+            dynamic,
+            ..CtlOptions::default()
+        },
+    )
+}
+
+/// 通常の全式検査のNuSMVオプション．初期集合と全域性の検査は常に保持する．
+#[derive(Debug, Default, Clone, Copy)]
+pub struct CtlOptions {
+    pub dynamic: bool,
+    /// 到達状態全体を求める事前計算を要求しない．各CTLの評価は行う．
+    pub no_forward: bool,
+}
+
+pub fn verify_with_options(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+) -> Result<CheckResult, String> {
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
     let map = PathBuf::from(format!("{}.map.json", model.display()));
@@ -129,8 +154,16 @@ pub fn verify_ordered(
         .create_new(true)
         .open(log)
         .map_err(|e| format!("{}: {e}", log.display()))?;
-    let flag = if dynamic { "-dynamic " } else { "" };
-    writeln!(file,"command: NuSMV {flag}-ctt {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: INVARSPEC FALSE\nctl_initial_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
+    let mut flags = Vec::new();
+    if options.dynamic {
+        flags.push("-dynamic");
+    }
+    if options.no_forward {
+        flags.push("-df");
+    }
+    flags.push("-ctt");
+    let flag = flags.join(" ");
+    writeln!(file,"command: NuSMV {flag} {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: INVARSPEC FALSE\nctl_initial_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
     if let Some(m) = &manifest {
         writeln!(
             file,
@@ -145,11 +178,8 @@ pub fn verify_ordered(
     let stderr = file.try_clone().map_err(|e| e.to_string())?;
     let started = Instant::now();
     let mut cmd = Command::new("NuSMV");
-    if dynamic {
-        cmd.arg("-dynamic");
-    }
     let mut child = cmd
-        .arg("-ctt")
+        .args(flags)
         .arg(&checked)
         .stdin(Stdio::null())
         .stdout(stdout)

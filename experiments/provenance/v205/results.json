@@ -1,0 +1,133 @@
+{
+  "240-split-reader-with": {
+    "answers": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "bytes": 486609,
+    "cpu_ms": 3140881.14,
+    "evidence": {
+      "object_0": [
+        4,
+        248
+      ],
+      "object_1": [
+        6,
+        248
+      ]
+    },
+    "log": "9db911466ded64dd68b8bbcbcc31ebed06a45881ed8360889fd7d02b9acd956b",
+    "ms": 3141013.74,
+    "probe": "b1402c7f1b34ec7914fd69f944ad7c1e1a498b09d4c3f44ce81c0bc472fdbd0d",
+    "rss": 243834880,
+    "status": "ok",
+    "total": true
+  },
+  "240-split-reader-without": {
+    "answers": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "bytes": 1891,
+    "cpu_ms": 42876.82,
+    "log": "a85390c79b989cbd775a051050ccfcd02ea4282603769efd7f0a2496ed831a46",
+    "ms": 42885.8,
+    "probe": "b1402c7f1b34ec7914fd69f944ad7c1e1a498b09d4c3f44ce81c0bc472fdbd0d",
+    "rss": 201949184,
+    "status": "ok",
+    "total": true
+  },
+  "252-both-reader-with": {
+    "answers": null,
+    "bytes": 421351,
+    "cpu_ms": 5400024.79,
+    "log": "708e121472ddbe8dd4ddce6a06583dd5e665033d9d48b3107fcdf283a63b0838",
+    "ms": 5400031.5,
+    "probe": "496a53fa6c457a2694f1f2ab891aa527cf27d22005f474b76c3e63eec9eaa2cc",
+    "rss": 286547968,
+    "status": "timeout",
+    "total": true
+  },
+  "252-both-reader-without": {
+    "answers": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "bytes": 1892,
+    "cpu_ms": 101363.12,
+    "log": "03293dc991cf1f176a21a6de2f9ae55df79322b4912b44cdc46f6683ffe2c127",
+    "ms": 101371.61,
+    "probe": "496a53fa6c457a2694f1f2ab891aa527cf27d22005f474b76c3e63eec9eaa2cc",
+    "rss": 217264128,
+    "status": "ok",
+    "total": true
+  },
+  "252-split-reader-with": {
+    "answers": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "bytes": 509361,
+    "cpu_ms": 4155531.02,
+    "evidence": {
+      "object_0": [
+        4,
+        260
+      ],
+      "object_1": [
+        6,
+        260
+      ]
+    },
+    "log": "393484f65ed04ec6854337588451c8c382c281e54083597d93a3ceb6448b4358",
+    "ms": 4155697.62,
+    "probe": "6f8a7ef3731959bd6ee6d1eb8306840fa9e84cbae6f9198765ac94a98bf149f0",
+    "rss": 262213632,
+    "status": "ok",
+    "total": true
+  },
+  "252-split-reader-without": {
+    "answers": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "bytes": 1891,
+    "cpu_ms": 114297.73,
+    "log": "a85390c79b989cbd775a051050ccfcd02ea4282603769efd7f0a2496ed831a46",
+    "ms": 114303.95,
+    "probe": "6f8a7ef3731959bd6ee6d1eb8306840fa9e84cbae6f9198765ac94a98bf149f0",
+    "rss": 216932352,
+    "status": "ok",
+    "total": true
+  }
+}

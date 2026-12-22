@@ -125,7 +125,7 @@ def inspect(z, r, cmd, verify):
 TAIL = b"\nTRANS cancel_job = 0\nCTLSPEC FALSE;\n"
 
 
-def trial(d, b, key, r, audit):
+def trial(d, b, key, r, audit, *, split=False):
     cmd = [
         b,
         "compile",
@@ -140,6 +140,8 @@ def trial(d, b, key, r, audit):
         "--output",
         "pair.smv",
     ]
+    if split:
+        cmd.append("--split-artifact-overwrite")
     verify = ["NuSMV", "-ctt", "-dynamic", "query.smv"]
     path = d / (key + ".zip")
     if not audit:

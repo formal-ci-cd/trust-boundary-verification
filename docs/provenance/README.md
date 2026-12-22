@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[12月23日の研究結果　受け取らない成果物の名前で，なぜ復元結果が変わるのか](dec23.md)**
+
 **[第185回　合成36組の復元判定と既存ツールの警告](../../experiments/provenance/v185/README.md)**
 
 **[第184回　上書きの失敗と実行順の影響を分ける](../../experiments/provenance/v184/README.md)** ／ [第183回　MacとLinuxの比較](../../experiments/provenance/v183/README.md)

@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+**[12月23日の研究結果　受け取らない成果物の名前で，なぜ復元結果が変わるのか](docs/provenance/dec23.md)**
+
 **[外部PR由来の復元に関する再評価とデータの数え方](docs/provenance/placement-evidence.md)**　合成した2,192組のYAMLを使い，6,688種類の観測を検査した．このうち232件で対象の復元が可能だった．
 
 PR由来のArtifact／Cacheを，write権限を持つjobが取得・利用する経路を調べます．

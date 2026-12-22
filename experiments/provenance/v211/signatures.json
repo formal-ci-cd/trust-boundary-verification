@@ -1,0 +1,113 @@
+{
+  "by_pair": {
+    "CC-0-all-0": "cfaa97862f5b6ccc",
+    "CC-0-all-1": "cfaa97862f5b6ccc",
+    "CC-0-failure-0": "cfaa97862f5b6ccc",
+    "CC-0-failure-1": "cfaa97862f5b6ccc",
+    "CC-0-success-0": "cfaa97862f5b6ccc",
+    "CC-0-success-1": "cfaa97862f5b6ccc",
+    "CC-1-all-0": "cfaa97862f5b6ccc",
+    "CC-1-all-1": "cfaa97862f5b6ccc",
+    "CC-1-failure-0": "cfaa97862f5b6ccc",
+    "CC-1-failure-1": "cfaa97862f5b6ccc",
+    "CC-1-success-0": "cfaa97862f5b6ccc",
+    "CC-1-success-1": "cfaa97862f5b6ccc",
+    "CN-0-all-0": "cfaa97862f5b6ccc",
+    "CN-0-all-1": "cfaa97862f5b6ccc",
+    "CN-0-failure-0": "cfaa97862f5b6ccc",
+    "CN-0-failure-1": "cfaa97862f5b6ccc",
+    "CN-0-success-0": "cfaa97862f5b6ccc",
+    "CN-0-success-1": "cfaa97862f5b6ccc",
+    "CN-1-all-0": "cfaa97862f5b6ccc",
+    "CN-1-all-1": "cfaa97862f5b6ccc",
+    "CN-1-failure-0": "cfaa97862f5b6ccc",
+    "CN-1-failure-1": "cfaa97862f5b6ccc",
+    "CN-1-success-0": "cfaa97862f5b6ccc",
+    "CN-1-success-1": "cfaa97862f5b6ccc",
+    "NC-0-all-0": "cfaa97862f5b6ccc",
+    "NC-0-all-1": "cfaa97862f5b6ccc",
+    "NC-0-failure-0": "cfaa97862f5b6ccc",
+    "NC-0-failure-1": "cfaa97862f5b6ccc",
+    "NC-0-success-0": "cfaa97862f5b6ccc",
+    "NC-0-success-1": "cfaa97862f5b6ccc",
+    "NC-1-all-0": "cfaa97862f5b6ccc",
+    "NC-1-all-1": "cfaa97862f5b6ccc",
+    "NC-1-failure-0": "cfaa97862f5b6ccc",
+    "NC-1-failure-1": "cfaa97862f5b6ccc",
+    "NC-1-success-0": "cfaa97862f5b6ccc",
+    "NC-1-success-1": "cfaa97862f5b6ccc",
+    "NN-0-all-0": "cfaa97862f5b6ccc",
+    "NN-0-all-1": "cfaa97862f5b6ccc",
+    "NN-0-failure-0": "cfaa97862f5b6ccc",
+    "NN-0-failure-1": "cfaa97862f5b6ccc",
+    "NN-0-success-0": "cfaa97862f5b6ccc",
+    "NN-0-success-1": "cfaa97862f5b6ccc",
+    "NN-1-all-0": "cfaa97862f5b6ccc",
+    "NN-1-all-1": "cfaa97862f5b6ccc",
+    "NN-1-failure-0": "cfaa97862f5b6ccc",
+    "NN-1-failure-1": "cfaa97862f5b6ccc",
+    "NN-1-success-0": "cfaa97862f5b6ccc",
+    "NN-1-success-1": "cfaa97862f5b6ccc"
+  },
+  "failed": {},
+  "plan": "1d571f72bf424b6724a2933453bf3bd4618e9fad8008dd63d010202d92be8c3a",
+  "signatures": {
+    "cfaa97862f5b6ccc": {
+      "broad": [],
+      "default": [],
+      "zizmor": [
+        [
+          "zizmor/dangerous-triggers",
+          [
+            [
+              "reader.yml",
+              3,
+              3
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "reader.yml",
+              12,
+              12
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              9,
+              9
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              19,
+              19
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              29,
+              29
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

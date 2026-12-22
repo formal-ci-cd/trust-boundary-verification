@@ -63,7 +63,7 @@ def stage(base, wd, k, r, audit):
     return labels, {
         "bits": len(old),
         "old": sha((wd / "old.ord").read_bytes()),
-        "grouped": sha(blob),
+        "order_hash": sha(blob),
         "probe": r["probes"]["queries"],
     }
 
@@ -108,10 +108,26 @@ def main(small, big, d, end, audit, pilot, *, modes=("plain", "grouped")):
         for task in as_completed(poolmap):
             k, mode = poolmap[task]
             obs = task.result()
+            require(mode not in rows[k], "duplicate timing key")
             rows[k][mode] = obs
             if not audit:
                 print(k, mode, obs["status"], obs["ms"], obs["rss"], flush=True)
-    record(d / "results.json", rows, audit)
+    dest = d / "results.json"
+    if audit:
+        # Before order_hash was separated, the v216 timing replaced the
+        # digest field. stage() has just verified every byte and readback.
+        saved = read(dest)
+        require(rows.keys() == saved.keys(), "panel")
+        for k, r in saved.items():
+            if "order_hash" not in r:
+                r["order_hash"] = (
+                    r.pop("grouped")
+                    if "dynamic" in r
+                    else sha((d / k / "byjob.ord").read_bytes())
+                )
+        require(saved == rows, "results audit")
+    else:
+        record(dest, rows, False)
     print(
         len(rows),
         sum(v[m]["status"] == "ok" for v in rows.values() for m in modes),

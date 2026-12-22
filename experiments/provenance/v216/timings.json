@@ -1,0 +1,520 @@
+{
+  "10-different": {
+    "bits": 281,
+    "grouped": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 4017.81,
+      "exit": 0,
+      "log": "f9af6d0ea0bc1d88724d17e8527b82fdf516591ecbce4bf3ae28690776576555",
+      "ms": 4018.87,
+      "rss": 70537216,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "1ee72bf076ee6bb8771098a7f2f5038ab557479a01603af363f89fd662de676e",
+    "order_hash": "838cab3675cfd67cf168bb25323f12015741ac678cdaa028907cd9ae07efd2da",
+    "plain": {
+      "answers": null,
+      "cpu_ms": 900099.58,
+      "exit": -9,
+      "log": "802e0d2f4a43f3c1d38b98e90f9581fb32d949b78b283bc96ac996f3a306eb8d",
+      "ms": 900117.74,
+      "rss": 1374232576,
+      "status": "timeout",
+      "timeout": true
+    },
+    "probe": "6bda7af825556a7a93bc56ce7646faecd8b725e3811a46654a6267053c60cda7"
+  },
+  "10-same": {
+    "bits": 281,
+    "grouped": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 5276.06,
+      "exit": 0,
+      "log": "4369f962c19419b66c27b16280ebdc73d760825d25603af32c1d7b32555be131",
+      "ms": 5278.28,
+      "rss": 72077312,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "1ee72bf076ee6bb8771098a7f2f5038ab557479a01603af363f89fd662de676e",
+    "order_hash": "838cab3675cfd67cf168bb25323f12015741ac678cdaa028907cd9ae07efd2da",
+    "plain": {
+      "answers": null,
+      "cpu_ms": 900146.81,
+      "exit": -9,
+      "log": "802e0d2f4a43f3c1d38b98e90f9581fb32d949b78b283bc96ac996f3a306eb8d",
+      "ms": 900173.69,
+      "rss": 1851850752,
+      "status": "timeout",
+      "timeout": true
+    },
+    "probe": "bd7167ea183432306cd406afca25d9d431c407e3a5f153128e63a0916921406a"
+  },
+  "12-different": {
+    "bits": 325,
+    "grouped": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 10838.42,
+      "exit": 0,
+      "log": "24042776218190718f2e0a525463b373358bab359c7e50db416abf33fedd16c9",
+      "ms": 10841.53,
+      "rss": 74412032,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "c944a951990aabcbd9adab91f1d1c1f781df17cff5ef3b86d825b6536f208544",
+    "order_hash": "51289e458c4faaa4c90190bc59cc7f77543e32923e8f967949a4d590ea7f39b6",
+    "plain": {
+      "answers": null,
+      "cpu_ms": 900261.78,
+      "exit": -9,
+      "log": "73552914f00577324dad85f5fa8ed5825d67e0fa83e8aca1ac290d032c1af970",
+      "ms": 900292.92,
+      "rss": 3187232768,
+      "status": "timeout",
+      "timeout": true
+    },
+    "probe": "c878871e6825f1b61b90331182a4f2f3a6515ea815f1dac509e231eb9f36e515"
+  },
+  "12-same": {
+    "bits": 325,
+    "grouped": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 19074.23,
+      "exit": 0,
+      "log": "7a8f380efdb04f7b2bd260a1300c081fe0f74773bad933084d73eee6c64f9a71",
+      "ms": 19076.8,
+      "rss": 75915264,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "c944a951990aabcbd9adab91f1d1c1f781df17cff5ef3b86d825b6536f208544",
+    "order_hash": "51289e458c4faaa4c90190bc59cc7f77543e32923e8f967949a4d590ea7f39b6",
+    "plain": {
+      "answers": null,
+      "cpu_ms": 900262.52,
+      "exit": -9,
+      "log": "747ac2c695ffa736b1ee359aa04d2fec55c6d123b822a2caaadae36b86577ba4",
+      "ms": 900272.3,
+      "rss": 3180609536,
+      "status": "timeout",
+      "timeout": true
+    },
+    "probe": "ef1afba882fd42bc5fab3802568d3347a96a52f24a2a90ed356174df7b72cac5"
+  },
+  "14-different": {
+    "bits": 369,
+    "grouped": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 39665.43,
+      "exit": 0,
+      "log": "0bb50cffe5f78a404f8d2001abb1a57470e11d2a064140c508d97800be7e6ec5",
+      "ms": 39671.72,
+      "rss": 84566016,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "1f10edd8c457e3e6ac4e95dd00a029b0c59cc521d383b47c38a68df523e04978",
+    "order_hash": "78cf1bdd5111bcd9cd2f63863e49d1632c20d5469f4857208edb5b9c9f9fcf43",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 95784.98,
+      "exit": 1,
+      "log": "0ee44ffaca4b5fd876dd999abeba3b1679e43b2b279efbdd21f55d91477b30ea",
+      "ms": 95787.74,
+      "rss": 3187179520,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "9a81afe5b524ad19bec124a55a904761a2d57fd7b920d66f2b815137875290e6"
+  },
+  "14-same": {
+    "bits": 369,
+    "grouped": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 80527.4,
+      "exit": 0,
+      "log": "1d0c875190c7b5f84ee9feca6bb1f4f3682008afb7f5f68c6aa93013812114bb",
+      "ms": 80533.26,
+      "rss": 87195648,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "1f10edd8c457e3e6ac4e95dd00a029b0c59cc521d383b47c38a68df523e04978",
+    "order_hash": "78cf1bdd5111bcd9cd2f63863e49d1632c20d5469f4857208edb5b9c9f9fcf43",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 105912.0,
+      "exit": 1,
+      "log": "a6939895ac43cf8ec7f4e72bef2ba4783595b496e9045cded41ca3b62f9fa976",
+      "ms": 105916.8,
+      "rss": 3188068352,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "2b2463662559d3773ecfde430e706abedb807d7e03d00e450f98c731785a924c"
+  },
+  "16-different": {
+    "bits": 416,
+    "grouped": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 103325.9,
+      "exit": 0,
+      "log": "f4b1509626dbdb03ab62a293e119f8e5102235de895d3ef6db55ea5d1381ee75",
+      "ms": 103331.55,
+      "rss": 90062848,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "af51735949adc8b5879ecc756e9e1d9a9ed036a9b33dd9f55f6291bae45567ad",
+    "order_hash": "d1b1cc7a8109648bc0eaea373e2fad4077d7ce2c60f1837706ca59e5a6ec3de4",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 70758.27,
+      "exit": 1,
+      "log": "d1bfd0d4b43b247abe24e0117f943e415c16a854ae4ebb1ae60d8c34b26de913",
+      "ms": 70771.88,
+      "rss": 3187658752,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "06a9fee84754cab3294abd4ab9cae08d1c5754660b0db50018387f85933fcde1"
+  },
+  "16-same": {
+    "bits": 416,
+    "grouped": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 181547.08,
+      "exit": 0,
+      "log": "166916c9f38cae10d5006ef97924d57752583e901b91fb84399d6a787ba9edc0",
+      "ms": 181553.91,
+      "rss": 88489984,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "af51735949adc8b5879ecc756e9e1d9a9ed036a9b33dd9f55f6291bae45567ad",
+    "order_hash": "d1b1cc7a8109648bc0eaea373e2fad4077d7ce2c60f1837706ca59e5a6ec3de4",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 55428.02,
+      "exit": 1,
+      "log": "551fe7d7c8c0a1df7204efed9d4bdca0eae228a74cf153a79b8a8f23f0280c79",
+      "ms": 55450.23,
+      "rss": 3187662848,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "af5213499b576570a8878f371cb7c7f01b02b61b763a995b27738250d40cc1a1"
+  },
+  "20-different": {
+    "bits": 504,
+    "grouped": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 349340.68,
+      "exit": 0,
+      "log": "a458feba8b0f247b0e6c55f971796f059cf362a24e22bffa569bfab06879043d",
+      "ms": 349352.5,
+      "rss": 96223232,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "0c7ba1df3ae96225b1c9ae6071cb6cd72231d743670944a5246e83add8a7bd37",
+    "order_hash": "cd397b82249922809dafe5352fac8dd167cb1892fa43de9ac62ddfc457eef59e",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 72025.24,
+      "exit": 1,
+      "log": "8f4b816cda8adf48e504db8b03fbebc2a1a29c1107184d3ddf0a0155362e1bbc",
+      "ms": 72033.77,
+      "rss": 3186733056,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "8ab11a08263d179aac6acee94f583eabf3b8c8cccc38d0a899775390092e56f4"
+  },
+  "20-same": {
+    "bits": 504,
+    "grouped": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 595711.87,
+      "exit": 0,
+      "log": "72f3352c121331536ec72b47ba59b31f5159cea0acd0572d9e8cb12351188aab",
+      "ms": 595760.25,
+      "rss": 94908416,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "0c7ba1df3ae96225b1c9ae6071cb6cd72231d743670944a5246e83add8a7bd37",
+    "order_hash": "cd397b82249922809dafe5352fac8dd167cb1892fa43de9ac62ddfc457eef59e",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 72576.29,
+      "exit": 1,
+      "log": "6751bf80d1f5208b5ed97762866b7c5e95833f330c5e48b5ee575418c9eb029a",
+      "ms": 72580.96,
+      "rss": 3186405376,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "744f7db48930254254155b2951e5960806160336132375cb8da5ba8337e4db7d"
+  },
+  "24-different": {
+    "bits": 592,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 900001.59,
+      "exit": -9,
+      "log": "e898cda5e903b62c26a693fedc819a8ac822366b6e37f265fa330f5cad314dec",
+      "ms": 900017.01,
+      "rss": 111009792,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "445c6c4c540c1c2eb9f3f5e2addbdb61334168f508e5e370421239f2a484293d",
+    "order_hash": "6c081d7917626dea0b96c6a9f60dbb6cae986d9099395d4278d5e29806c8da24",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 73013.89,
+      "exit": 1,
+      "log": "42b0f9ccd8ae04bf48c0aab3dbd1b41433fcf2942045a724d5c7020f5131e43b",
+      "ms": 73032.63,
+      "rss": 3187687424,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "d67934ab77ce739ecf533c8f1e0bde38b4646f33d0536f6ec72d81ca77d05ae6"
+  },
+  "24-same": {
+    "bits": 592,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 899994.92,
+      "exit": -9,
+      "log": "e898cda5e903b62c26a693fedc819a8ac822366b6e37f265fa330f5cad314dec",
+      "ms": 900017.23,
+      "rss": 122519552,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "445c6c4c540c1c2eb9f3f5e2addbdb61334168f508e5e370421239f2a484293d",
+    "order_hash": "6c081d7917626dea0b96c6a9f60dbb6cae986d9099395d4278d5e29806c8da24",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 70836.54,
+      "exit": 1,
+      "log": "d7dc109e44d9205fe9f59dc71e0bbeed1de07295d74fc9a46c88980eb57d7bda",
+      "ms": 70851.05,
+      "rss": 3187564544,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "19de5495ee0ec1369485d4dd8f22c39a5be43f2c3ef1ef98500bedf738b79ef2"
+  },
+  "28-different": {
+    "bits": 680,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 899961.17,
+      "exit": -9,
+      "log": "47e1777c7e173ff986b32b720d09d6500fd5ce3c148741a20e4661102cb05546",
+      "ms": 900020.53,
+      "rss": 143912960,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "2a94999fa968ff95d35118b8e22b2c57b690654a4d34b8e82c251af94b70a420",
+    "order_hash": "af38b2017755127a67dd34e05da6070d7d692e59fb53a77d526dff76a413fb30",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 84475.32,
+      "exit": 1,
+      "log": "8ab9d0ab9f1f3df9f42f6d3f6b42961936a8560a9bba5790b53989a7ec8a2720",
+      "ms": 84501.45,
+      "rss": 3187257344,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "ce3bf29181df6a7857f4bc28121471615b39ed1cf16770ff9de45c984b65c1c5"
+  },
+  "28-same": {
+    "bits": 680,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 900011.21,
+      "exit": -9,
+      "log": "47e1777c7e173ff986b32b720d09d6500fd5ce3c148741a20e4661102cb05546",
+      "ms": 900022.1,
+      "rss": 157315072,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "2a94999fa968ff95d35118b8e22b2c57b690654a4d34b8e82c251af94b70a420",
+    "order_hash": "af38b2017755127a67dd34e05da6070d7d692e59fb53a77d526dff76a413fb30",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 88503.6,
+      "exit": 1,
+      "log": "3980e75261dfb447f35e7137ce55379c8ec81278ec837684f4fd3e4a353f9fce",
+      "ms": 88540.13,
+      "rss": 3187421184,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "5e05ef013c08f511bd3221bb1e17bfc5ee10e3d20b986e7db8d3ca2521287919"
+  },
+  "31-different": {
+    "bits": 748,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 900002.74,
+      "exit": -9,
+      "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+      "ms": 900022.58,
+      "rss": 175075328,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "033b5b65e539e806300d5a288e7390a3e127d4d682b93836bb186fcb2424e0bc",
+    "order_hash": "f616e023c97d5e5671c7f582a0607b66c0d6dec1df50379cb5b6de0d593a96aa",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 63762.57,
+      "exit": 1,
+      "log": "61f4dfb5d9bb81c36e1f2de62c7d12db69f238fc79d51ee03a9945a0660559d6",
+      "ms": 63770.03,
+      "rss": 3188092928,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "026a23d806db6c6569f6dbbfeb62c187da9dff5361d7fdf099338607f907af14"
+  },
+  "31-same": {
+    "bits": 748,
+    "grouped": {
+      "answers": null,
+      "cpu_ms": 899995.46,
+      "exit": -9,
+      "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+      "ms": 900020.86,
+      "rss": 178495488,
+      "status": "timeout",
+      "timeout": true
+    },
+    "old": "033b5b65e539e806300d5a288e7390a3e127d4d682b93836bb186fcb2424e0bc",
+    "order_hash": "f616e023c97d5e5671c7f582a0607b66c0d6dec1df50379cb5b6de0d593a96aa",
+    "plain": {
+      "allocation_message": "### Out of memory allocating 32736 bytes",
+      "answers": null,
+      "cpu_ms": 60983.51,
+      "exit": 1,
+      "log": "61f4dfb5d9bb81c36e1f2de62c7d12db69f238fc79d51ee03a9945a0660559d6",
+      "ms": 61007.49,
+      "rss": 3187732480,
+      "status": "invalid",
+      "timeout": false
+    },
+    "probe": "fd7443f2a08dfd0b702ac2a4749eafe8c8f39617d8fbe1641899ed390bd0df73"
+  }
+}

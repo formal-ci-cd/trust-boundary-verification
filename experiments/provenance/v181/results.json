@@ -1,0 +1,44 @@
+{
+  "fixed": {
+    "both": 0,
+    "branch": 18,
+    "checkpoint": 72,
+    "final_checkpoint": 72,
+    "late_branch": 0,
+    "n": 72,
+    "new": 24,
+    "old": 48,
+    "p2": 54,
+    "save": 72,
+    "separate": 18,
+    "start": 72,
+    "write": 27,
+    "wrong_new": 0,
+    "wrong_old": 0
+  },
+  "free": {
+    "both": 0,
+    "branch": 12,
+    "checkpoint": 36,
+    "final_checkpoint": 36,
+    "late_branch": 0,
+    "n": 36,
+    "new": 16,
+    "old": 26,
+    "p2": 28,
+    "save": 36,
+    "separate": 14,
+    "start": 36,
+    "write": 14,
+    "wrong_new": 0,
+    "wrong_old": 0
+  },
+  "mismatch": [],
+  "partition_errors": [],
+  "pin": "6f9ec12fd192a0f5f3e5842765227bd5e0b918aa97785ffbc44bc61284474e79",
+  "separate_only": [
+    "c26-free",
+    "c27-free"
+  ],
+  "unknown": {}
+}

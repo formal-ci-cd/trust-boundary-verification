@@ -1,0 +1,72 @@
+{
+  "counts": {
+    "either": 30,
+    "fork": 12,
+    "fork_both": 12,
+    "queries": 80,
+    "traces": 70
+  },
+  "examples": {
+    "c24-free-fork": {
+      "branch": true,
+      "hash": "35148f7922605bf6e6e9fbf0a4797882ae94c3b9c139e046ff563999ac070aaa",
+      "logs": [
+        "bde2f4d8112d8203821161ad216a1a3baf2b933012d42505192bd78b781774e8",
+        "37065033151df5491c3e8d9c8126068e00e18052220458e88328c1e2c83d710f"
+      ],
+      "n": 73,
+      "trace": {
+        "new": {
+          "receipt": 8,
+          "received_object": "object_1",
+          "second": "success",
+          "state": 4
+        },
+        "old": {
+          "receipt": 8,
+          "received_object": "object_0",
+          "second": "failure",
+          "state": 4
+        }
+      }
+    },
+    "c26-free-new": {
+      "branch": false,
+      "hash": "35148f7922605bf6e6e9fbf0a4797882ae94c3b9c139e046ff563999ac070aaa",
+      "logs": [
+        "480825d143047ff14e4038063ddacad5068b5c2b8f7dcfb2bcbb645a0cf5676d",
+        "fa9a64905cbe03ccda36911c26ae5d038bbd30df6eec58c07327c53b50903d6e"
+      ],
+      "n": 73,
+      "trace": {
+        "new": {
+          "receipt": 8,
+          "received_object": "object_1",
+          "second": "success",
+          "state": 4
+        }
+      }
+    },
+    "c26-free-old": {
+      "branch": false,
+      "hash": "c1bc0291e6cbd019459f3daac7496256db002dfd16ef8252452d98405a6b0597",
+      "logs": [
+        "e892fc914ae6adb63de2d6dacb3f27eea9185ae0fe31b13b6698b1c8335390d0",
+        "56f753819dcf9602635a4ae6e21a2cfcd3034277e5173cedfd28275486e2c31f"
+      ],
+      "n": 73,
+      "trace": {
+        "old": {
+          "receipt": 8,
+          "received_object": "object_0",
+          "second": "skipped",
+          "state": 4
+        }
+      }
+    }
+  },
+  "mismatch": [],
+  "pin": "cbbc36fa674756876158b3c94985bb9c0528ab7d03abaabff34e7a7f4e4cdd3f",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "unknown": {}
+}

@@ -1,0 +1,118 @@
+{
+  "examples": {
+    "c24-free": {
+      "changed": [
+        "head_branch_r0"
+      ],
+      "count": 73,
+      "traces": {
+        "new": {
+          "outcome": "success",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        },
+        "old": {
+          "outcome": "skipped",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        }
+      }
+    },
+    "c24-topic": {
+      "changed": [],
+      "count": 73,
+      "traces": {
+        "new": {
+          "outcome": "success",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        },
+        "old": {
+          "outcome": "failure",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        }
+      }
+    },
+    "c26-free": {
+      "changed": [
+        "head_branch_r0"
+      ],
+      "count": 73,
+      "traces": {
+        "new": {
+          "outcome": "success",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        },
+        "old": {
+          "outcome": "skipped",
+          "receipt": 8,
+          "save": 4,
+          "second": 6
+        }
+      }
+    }
+  },
+  "matched_pairs": {
+    "c00-free": [
+      "c00-free",
+      "c00-other",
+      "c00-topic"
+    ],
+    "c01-free": [
+      "c01-free",
+      "c01-other",
+      "c01-topic"
+    ],
+    "c06-free": [
+      "c06-free",
+      "c06-other",
+      "c06-topic"
+    ],
+    "c07-free": [
+      "c07-free",
+      "c07-other",
+      "c07-topic"
+    ],
+    "c08-free": [
+      "c08-free",
+      "c08-other",
+      "c08-topic"
+    ],
+    "c09-free": [
+      "c09-free",
+      "c09-other",
+      "c09-topic"
+    ],
+    "c24-free": [
+      "c24-topic"
+    ],
+    "c25-free": [
+      "c25-topic"
+    ],
+    "c30-free": [
+      "c30-topic"
+    ],
+    "c31-free": [
+      "c31-topic"
+    ],
+    "c32-free": [
+      "c32-topic"
+    ],
+    "c33-free": [
+      "c33-topic"
+    ]
+  },
+  "stats": {
+    "fixed": 18,
+    "fixed_equal": 18,
+    "free": 14,
+    "free_equal": 6
+  }
+}

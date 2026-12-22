@@ -1,0 +1,129 @@
+{
+  "comparisons": {
+    "accept": {
+      "branch": 16,
+      "broad": 0,
+      "broad_span": 0,
+      "default": 0,
+      "default_span": 0,
+      "p2": 16,
+      "pairs": 36,
+      "separate": 16,
+      "write": 8,
+      "zizmor": 0,
+      "zizmor_span": 0
+    },
+    "continue": {
+      "branch": 4,
+      "broad": 0,
+      "broad_span": 0,
+      "default": 0,
+      "default_span": 0,
+      "p2": 4,
+      "pairs": 18,
+      "separate": 2,
+      "write": 2,
+      "zizmor": 0,
+      "zizmor_span": 0
+    },
+    "guard": {
+      "branch": 12,
+      "broad": 0,
+      "broad_span": 0,
+      "default": 0,
+      "default_span": 0,
+      "p2": 4,
+      "pairs": 36,
+      "separate": 16,
+      "write": 2,
+      "zizmor": 24,
+      "zizmor_span": 24
+    },
+    "write": {
+      "branch": 0,
+      "broad": 0,
+      "broad_span": 0,
+      "default": 0,
+      "default_span": 0,
+      "p2": 0,
+      "pairs": 18,
+      "separate": 0,
+      "write": 14,
+      "zizmor": 0,
+      "zizmor_span": 0
+    }
+  },
+  "paired_changes": {
+    "branch": {
+      "answer_changed_alerts_changed": 12,
+      "answer_changed_alerts_same": 20,
+      "answer_same_alerts_changed": 12,
+      "answer_same_alerts_same": 64
+    },
+    "p2": {
+      "answer_changed_alerts_changed": 4,
+      "answer_changed_alerts_same": 20,
+      "answer_same_alerts_changed": 20,
+      "answer_same_alerts_same": 64
+    },
+    "separate": {
+      "answer_changed_alerts_changed": 14,
+      "answer_changed_alerts_same": 20,
+      "answer_same_alerts_changed": 10,
+      "answer_same_alerts_same": 64
+    },
+    "write": {
+      "answer_changed_alerts_changed": 2,
+      "answer_changed_alerts_same": 24,
+      "answer_same_alerts_changed": 22,
+      "answer_same_alerts_same": 60
+    }
+  },
+  "panel": 36,
+  "summary": {
+    "broad": {
+      "groups": {
+        "[]": {
+          "branch": 12,
+          "n": 36,
+          "p2": 28,
+          "separate": 14,
+          "write": 14
+        }
+      },
+      "spans": 1
+    },
+    "default": {
+      "groups": {
+        "[]": {
+          "branch": 12,
+          "n": 36,
+          "p2": 28,
+          "separate": 14,
+          "write": 14
+        }
+      },
+      "spans": 1
+    },
+    "zizmor": {
+      "groups": {
+        "[[\"zizmor/dangerous-triggers\", [\"reader.yml\"]], [\"zizmor/unpinned-uses\", [\"reader.yml\"]], [\"zizmor/unpinned-uses\", [\"source.yml\"]], [\"zizmor/unpinned-uses\", [\"source.yml\"]]]": {
+          "branch": 12,
+          "n": 24,
+          "p2": 20,
+          "separate": 14,
+          "write": 10
+        },
+        "[[\"zizmor/dangerous-triggers\", [\"reader.yml\"]], [\"zizmor/unpinned-uses\", [\"reader.yml\"]], [\"zizmor/unpinned-uses\", [\"source.yml\"]]]": {
+          "branch": 0,
+          "n": 12,
+          "p2": 8,
+          "separate": 0,
+          "write": 4
+        }
+      },
+      "spans": 2
+    }
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

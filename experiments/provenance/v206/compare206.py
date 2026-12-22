@@ -54,10 +54,10 @@ def formulas(m, n):
     return props
 
 
-def trial(d, b, item, audit):
+def trial(d, b, item, audit, *, generator=material, queries=formulas):
     k, r = item
     n = len(r["args"][0]) + 1
-    f = material(*r["args"])
+    f = generator(*r["args"])
     p = d / (k + ".zip")
     cmd = [
         str(b),
@@ -80,7 +80,7 @@ def trial(d, b, item, audit):
         return (
             core
             + "TRANS cancel_job = 0\nCTLSPEC FALSE;\n"
-            + "".join("CTLSPEC " + v + ";\n" for v in formulas(m, n).values())
+            + "".join("CTLSPEC " + v + ";\n" for v in queries(m, n).values())
         )
 
     if not audit:
@@ -116,7 +116,7 @@ def trial(d, b, item, audit):
             probe(z.read("pair.smv").decode(), m).encode() == z.read("probe.smv"),
             "probe",
         )
-        a, _ = parse(z.read("ctl.log").decode(), {"properties": formulas(m, n)})
+        a, _ = parse(z.read("ctl.log").decode(), {"properties": queries(m, n)})
         return {
             "hash": sha(p.read_bytes()),
             "model": sha(z.read("pair.smv")),

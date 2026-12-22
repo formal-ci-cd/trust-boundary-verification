@@ -1,0 +1,32 @@
+{
+  "binary": "6c4c10ee519b7b7cef1a7221afa983c422d5edc37c73bf27d3cbc3ac709c38a3",
+  "cli_exceptions": {
+    "v186-04": "unlinked"
+  },
+  "compared": {
+    "cli": "dc448fc63804e7292533f7edb3e103aabfa4d3308ec088fd07f7ea6a2c16f399",
+    "conditional_answers": "a0297cf95a43ea7dda76f4ffd2418bedea037292d36e71aee25fe87c95947bf2",
+    "dataset": "4900b87107589a5c8a63cfa296486413c31a8ddb1bec5616bcfc4c293eca0c9b",
+    "demo": "54a1817d0b7c5f59ec79d370fc68380f02fb6cba8b744da5edfbbb244ed606f6",
+    "panel": "3ca9bd3a561ccbfec563726f33f46049eb48bea82db4c9a37dcebc8123932aa9",
+    "parallel": "f75582439db90354bf3b1846b3487975391a8e2cfaac3fdd0592af5bb419f61c",
+    "separate": "8a69df3e075a64203be81c5481cb8addbbb5d3da19f1681c6bec8ce524a69ffd",
+    "serial": "862a3e44898805b736170abbca89f3a16c776f4d6afae1192a77cfabd1bed7ca",
+    "serial_answers": "12c31b839c6983a27093d67a3da00b41e92979bd041d502a04469e247d5287d1",
+    "stages": "fa98807d4449353d90ec27a6ba3d0eed6ddeb3486254359136397ebcd5852bb7"
+  },
+  "elapsed_seconds": 740,
+  "revision": "7d47a2dbf7ba6f763d78ff534363fdca3417ace5",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "step_seconds": {
+    "baseline": 132,
+    "build": 34,
+    "cli": 16,
+    "conditional": 82,
+    "demo": 2,
+    "parallel": 108,
+    "scanners": 4,
+    "separate": 113,
+    "serial": 249
+  }
+}

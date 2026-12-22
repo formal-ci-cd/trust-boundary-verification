@@ -1,0 +1,6488 @@
+{
+  "CC-0-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "CC-0-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CC-0-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    }
+  },
+  "CC-0-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "CC-0-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CC-0-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CC-1-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CC-1-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CC-1-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    }
+  },
+  "CC-1-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "CC-1-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "CC-1-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CN-0-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "CN-0-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CN-0-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    }
+  },
+  "CN-0-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "CN-0-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CN-0-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CN-1-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          9,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "CN-1-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "CN-1-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab",
+        "without": "ba"
+      }
+    }
+  },
+  "CN-1-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab",
+        "without": "ba"
+      }
+    }
+  },
+  "CN-1-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba",
+        "without": "ab"
+      }
+    }
+  },
+  "CN-1-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          6,
+          12
+        ],
+        "through": "ba",
+        "without": "ab"
+      }
+    }
+  },
+  "NC-0-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "NC-0-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NC-0-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    }
+  },
+  "NC-0-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "NC-0-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NC-0-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NC-1-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NC-1-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NC-1-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba",
+        "without": "ab"
+      }
+    }
+  },
+  "NC-1-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba",
+        "without": "ab"
+      }
+    }
+  },
+  "NC-1-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab",
+        "without": "ba"
+      }
+    }
+  },
+  "NC-1-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": true,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": true,
+        "without": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab",
+        "without": "ba"
+      }
+    }
+  },
+  "NN-0-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "NN-0-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-0-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    }
+  },
+  "NN-0-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "NN-0-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-0-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": false,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": true,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          10,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-1-all-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-1-all-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-1-failure-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    }
+  },
+  "NN-1-failure-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          12
+        ],
+        "through": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": true,
+        "retained": true,
+        "skipped": false,
+        "stored": true,
+        "through": true,
+        "without": false,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          7,
+          12
+        ],
+        "through": "ab"
+      }
+    }
+  },
+  "NN-1-success-0": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "NN-1-success-1": {
+    "ab": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    },
+    "ba": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ba"
+      }
+    },
+    "free": {
+      "answers": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "decided": false,
+        "fails": true,
+        "later": true,
+        "loss": false,
+        "mixed": false,
+        "passes": false,
+        "ready": true,
+        "received": false,
+        "retained": true,
+        "skipped": true,
+        "stored": true,
+        "through": false,
+        "without": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "without": "ab"
+      }
+    }
+  },
+  "base-all-0": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          6
+        ]
+      }
+    }
+  },
+  "base-all-1": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          6
+        ]
+      }
+    }
+  },
+  "base-failure-0": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": false,
+        "skipped": true,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": false,
+        "skipped": true,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {}
+    }
+  },
+  "base-failure-1": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": false,
+        "skipped": true,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": false,
+        "skipped": true,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {}
+    }
+  },
+  "base-success-0": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": false,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          6
+        ]
+      }
+    }
+  },
+  "base-success-1": {
+    "free": {
+      "answers": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "coi": {
+        "fails": false,
+        "passes": true,
+        "received": true,
+        "skipped": false,
+        "stored": true,
+        "write": true,
+        "wrong_origin": false
+      },
+      "paths": {
+        "hit": [
+          "path_receive_author0",
+          "object_0",
+          4,
+          6
+        ]
+      }
+    }
+  }
+}

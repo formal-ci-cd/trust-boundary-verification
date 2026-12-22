@@ -1,0 +1,384 @@
+{
+  "examples": {
+    "NKN-failure-two0": {
+      "goals": [
+        "0",
+        "1",
+        "none"
+      ],
+      "paths": {
+        "0": {
+          "checkpoint": 8,
+          "prefix": "62ba3f17886741610a781cd987cc66e815e3c94712712d3a8301158e9ac2dc4b",
+          "states": 13,
+          "steps": [
+            [
+              1,
+              "retain",
+              "0"
+            ],
+            [
+              1,
+              "collision",
+              "0"
+            ],
+            [
+              2,
+              "collision",
+              "0"
+            ]
+          ],
+          "width": 98
+        },
+        "1": {
+          "checkpoint": 8,
+          "prefix": "62ba3f17886741610a781cd987cc66e815e3c94712712d3a8301158e9ac2dc4b",
+          "states": 13,
+          "steps": [
+            [
+              2,
+              "collision",
+              "0"
+            ],
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ]
+          ],
+          "width": 98
+        },
+        "none": {
+          "checkpoint": 8,
+          "prefix": "62ba3f17886741610a781cd987cc66e815e3c94712712d3a8301158e9ac2dc4b",
+          "states": 12,
+          "steps": [
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ],
+            [
+              1,
+              "collision",
+              "2"
+            ]
+          ],
+          "width": 98
+        }
+      },
+      "probe": "f83e4a75e554c425ae3e0921bd15332210b5841ea8622d3ee7711a7a639b5936"
+    },
+    "NKR-failure-one0": {
+      "goals": [
+        "0",
+        "1",
+        "none"
+      ],
+      "paths": {
+        "0": {
+          "checkpoint": 8,
+          "prefix": "fc00df2ddd423286f4780ed7285e4c661d4ae0abbea723ab161d0043117c7732",
+          "states": 12,
+          "steps": [
+            [
+              1,
+              "collision",
+              "0"
+            ],
+            [
+              2,
+              "collision",
+              "0"
+            ]
+          ],
+          "width": 97
+        },
+        "1": {
+          "checkpoint": 8,
+          "prefix": "fc00df2ddd423286f4780ed7285e4c661d4ae0abbea723ab161d0043117c7732",
+          "states": 12,
+          "steps": [
+            [
+              2,
+              "collision",
+              "0"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ]
+          ],
+          "width": 97
+        },
+        "none": {
+          "checkpoint": 8,
+          "prefix": "fc00df2ddd423286f4780ed7285e4c661d4ae0abbea723ab161d0043117c7732",
+          "states": 11,
+          "steps": [
+            [
+              2,
+              "store",
+              "2"
+            ],
+            [
+              1,
+              "collision",
+              "2"
+            ]
+          ],
+          "width": 97
+        }
+      },
+      "probe": "ed31ab96adaea6c4a69e3a3f8c61f03750649d46e05ec97999e47e5889b0f42c"
+    },
+    "NRK-success-two1": {
+      "goals": [
+        "1",
+        "2",
+        "none"
+      ],
+      "paths": {
+        "1": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 14,
+          "steps": [
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ],
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ]
+          ],
+          "width": 99
+        },
+        "2": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 14,
+          "steps": [
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ],
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ]
+          ],
+          "width": 99
+        },
+        "none": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 13,
+          "steps": [
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ],
+            [
+              1,
+              "collision",
+              "2"
+            ]
+          ],
+          "width": 99
+        }
+      },
+      "probe": "0dadd45fa9f155f3285c515cf9de1ec7095d6259b8c52b94352dd480f0eba886"
+    },
+    "NRR-success-two1": {
+      "goals": [
+        "1",
+        "2",
+        "none"
+      ],
+      "paths": {
+        "1": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 14,
+          "steps": [
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ],
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ]
+          ],
+          "width": 99
+        },
+        "2": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 14,
+          "steps": [
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ],
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "store",
+              "2"
+            ]
+          ],
+          "width": 99
+        },
+        "none": {
+          "checkpoint": 8,
+          "prefix": "d1c9edf34e32ed883b2c537a051c2e239e34b22add4555de2508c84b0fead717",
+          "states": 13,
+          "steps": [
+            [
+              1,
+              "delete",
+              "-"
+            ],
+            [
+              2,
+              "delete",
+              "-"
+            ],
+            [
+              1,
+              "store",
+              "1"
+            ],
+            [
+              2,
+              "collision",
+              "1"
+            ]
+          ],
+          "width": 99
+        }
+      },
+      "probe": "306048fbf0fffb641bbf681536c69dc747c6e6b9dfdece85528021cd672f808b"
+    }
+  },
+  "groups": 924,
+  "histogram": {
+    "1": 328,
+    "2": 184,
+    "3": 227,
+    "4": 168,
+    "5": 17
+  },
+  "modes": {
+    "one0": {
+      "groups": 252,
+      "mixed": 50,
+      "multiple": 165,
+      "traces": 539
+    },
+    "one1": {
+      "groups": 210,
+      "mixed": 0,
+      "multiple": 72,
+      "traces": 298
+    },
+    "two0": {
+      "groups": 252,
+      "mixed": 84,
+      "multiple": 182,
+      "traces": 740
+    },
+    "two1": {
+      "groups": 210,
+      "mixed": 82,
+      "multiple": 177,
+      "traces": 557
+    }
+  },
+  "paths": 2134,
+  "rejected": {
+    "missing skipped path": "endpoints",
+    "origin": "origin",
+    "partial": "cancel",
+    "pending": "interrupted phase",
+    "prefix input": "different prefix",
+    "prefix state": "different prefix",
+    "receipt": "receipt",
+    "receiver": "reader site",
+    "stale after deletion": "store change",
+    "truncated output": "execution Trace 2 execution completed successfully.",
+    "wrong actor": "interrupted phase",
+    "wrong generation": "receipt"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "branch_change": [
+    [
+      "CN-0-failure-0",
+      "CN-1-failure-0"
+    ],
+    [
+      "CN-0-failure-1",
+      "CN-1-failure-1"
+    ],
+    [
+      "CN-0-success-0",
+      "CN-1-success-0"
+    ],
+    [
+      "CN-0-success-1",
+      "CN-1-success-1"
+    ],
+    [
+      "NC-0-failure-0",
+      "NC-1-failure-0"
+    ],
+    [
+      "NC-0-failure-1",
+      "NC-1-failure-1"
+    ],
+    [
+      "NC-0-success-0",
+      "NC-1-success-0"
+    ],
+    [
+      "NC-0-success-1",
+      "NC-1-success-1"
+    ]
+  ],
+  "counts": {
+    "both_orders_hit": 28,
+    "formulas": 2202,
+    "inputs": 48,
+    "late": 0,
+    "mixed": 8,
+    "models": 150,
+    "one_line": 24,
+    "reach": 36,
+    "traces": 104,
+    "write": 18,
+    "write_changes": 4
+  },
+  "extra_by_data_only": [
+    "NN-1-success-0",
+    "NN-1-success-1"
+  ],
+  "missed_by_data_only": [
+    "CN-1-failure-0",
+    "CN-1-failure-1",
+    "NC-1-failure-0",
+    "NC-1-failure-1",
+    "NN-1-failure-0",
+    "NN-1-failure-1"
+  ],
+  "receipt_change": [
+    [
+      "CN-0-failure-0",
+      "CN-1-failure-0"
+    ],
+    [
+      "CN-0-failure-1",
+      "CN-1-failure-1"
+    ],
+    [
+      "NC-0-failure-0",
+      "NC-1-failure-0"
+    ],
+    [
+      "NC-0-failure-1",
+      "NC-1-failure-1"
+    ],
+    [
+      "NN-0-failure-0",
+      "NN-1-failure-0"
+    ],
+    [
+      "NN-0-failure-1",
+      "NN-1-failure-1"
+    ],
+    [
+      "NN-0-success-0",
+      "NN-1-success-0"
+    ],
+    [
+      "NN-0-success-1",
+      "NN-1-success-1"
+    ]
+  ],
+  "same_P2_and_write": [
+    [
+      "CN-0-success-0",
+      "CN-1-success-0"
+    ],
+    [
+      "CN-0-success-1",
+      "CN-1-success-1"
+    ],
+    [
+      "NC-0-success-0",
+      "NC-1-success-0"
+    ],
+    [
+      "NC-0-success-1",
+      "NC-1-success-1"
+    ]
+  ]
+}

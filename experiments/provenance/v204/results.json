@@ -1,0 +1,101 @@
+{
+  "atomic": {
+    "3": {
+      "codes": {
+        "cache-inventory-closed": 216
+      },
+      "counts": {
+        "checked": 216,
+        "inconsistent": 0,
+        "inputs": 216,
+        "matched": 216,
+        "pairs": 648,
+        "properties": 3888,
+        "ready": 576,
+        "separate": 196,
+        "shared": 192,
+        "some": 176,
+        "together": 0,
+        "witnesses": 492
+      },
+      "mismatch": {},
+      "unknown": {}
+    },
+    "4": {
+      "codes": {
+        "cache-inventory-closed": 1296
+      },
+      "counts": {
+        "checked": 1296,
+        "inconsistent": 0,
+        "inputs": 1296,
+        "matched": 1296,
+        "pairs": 7776,
+        "properties": 38880,
+        "ready": 6372,
+        "separate": 2156,
+        "shared": 2108,
+        "some": 1060,
+        "together": 0,
+        "witnesses": 3648
+      },
+      "mismatch": {},
+      "unknown": {}
+    }
+  },
+  "binary": "9649afa24b90aba8015060e6fb5cdf2827466613751ce5dfa62f5780def4f706",
+  "cases": 1512,
+  "comparison": {
+    "different_positions": 1080,
+    "pairwise_properties": 42768,
+    "smv_changed": 1440,
+    "smv_same": 72
+  },
+  "pin": "870554a93f7950446886cc5fcd82c716650eaa6e5d497163dec692a2d95645b7",
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "split": {
+    "3": {
+      "codes": {
+        "cache-inventory-closed": 216
+      },
+      "counts": {
+        "checked": 216,
+        "inconsistent": 0,
+        "inputs": 216,
+        "matched": 216,
+        "pairs": 648,
+        "properties": 3888,
+        "ready": 576,
+        "separate": 196,
+        "shared": 192,
+        "some": 176,
+        "together": 0,
+        "witnesses": 492
+      },
+      "mismatch": {},
+      "unknown": {}
+    },
+    "4": {
+      "codes": {
+        "cache-inventory-closed": 1296
+      },
+      "counts": {
+        "checked": 1296,
+        "inconsistent": 0,
+        "inputs": 1296,
+        "matched": 1296,
+        "pairs": 7776,
+        "properties": 38880,
+        "ready": 6372,
+        "separate": 2156,
+        "shared": 2108,
+        "some": 1060,
+        "together": 0,
+        "witnesses": 3648
+      },
+      "mismatch": {},
+      "unknown": {}
+    }
+  },
+  "wrong": {}
+}

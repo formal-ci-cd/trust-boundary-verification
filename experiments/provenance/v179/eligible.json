@@ -1,0 +1,24 @@
+{
+  "assume_optional": {
+    "all_expected_queries_match": 48,
+    "eligible": 52,
+    "mixed_outcome_agreement": 42,
+    "no_reference": 12
+  },
+  "assume_require": {
+    "all_expected_queries_match": 48,
+    "eligible": 52,
+    "mixed_outcome_agreement": 50,
+    "no_reference": 12
+  },
+  "free_optional": {
+    "all_expected_queries_match": 64,
+    "eligible": 64,
+    "mixed_outcome_agreement": 60
+  },
+  "free_require": {
+    "all_expected_queries_match": 64,
+    "eligible": 64,
+    "mixed_outcome_agreement": 64
+  }
+}

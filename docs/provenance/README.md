@@ -1,6 +1,8 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
-**[12月22日の研究室用まとめ](dec22.md)** ／ [1回の変換で3通りの仮定を検査する実演](../../experiments/provenance/v176/README.md)
+**[第178回　同じYAMLでビルド結果が変わる場合](../../experiments/provenance/v178/README.md)** ／ [第179回　復元しない終了との比較](../../experiments/provenance/v179/README.md) ／ [第180回　隠しファイルによる不一致の追試](../../experiments/provenance/v180/README.md) ／ [第170回　順序を変えて時間を比較](../../experiments/provenance/v170/README.md)
+
+**[12月22日の研究室用まとめ](dec22.md)** ／ [Gitから主要な実験を再現する](../../experiments/provenance/v177/README.md) ／ [1回の変換で3通りの仮定を検査する実演](../../experiments/provenance/v176/README.md)
 
 **[第173回　1本のSMVで3つの前提を比較する](../../experiments/provenance/v173/README.md)** ／ [第174回　合成2,336設定の再検査](../../experiments/provenance/v174/README.md) ／ [第175回　初期状態と到達可能性の解釈](../../experiments/provenance/v175/README.md)
 

@@ -40,6 +40,16 @@
 python3 -B experiments/provenance/v176/demo.py "outputs/demo-$(date +%s)"
 ~~~
 
+### Makefileを読まないと，何が分からないか
+
+[64組の小例](../../experiments/provenance/v178/README.md)に同じ3種類のビルド結果を与えると，4組は全てで復元，54組は全てで復元なし，6組はMakefileによって結果が分かれた．この6組ではYAMLだけから個別の実行結果を一つに決められない．
+
+そこで「復元して終了」「復元せずに終了」にそれぞれ到達可能かを調べた．[別に行った試験](../../experiments/provenance/v179/README.md)では，入力の存在を仮定したときの8設定で，当初の3種類では説明できない経路が残った．[隠しファイルだけを作る例](../../experiments/provenance/v180/README.md)を後から追加すると説明できた．この追試と元の不一致は別々に記録した．
+
+### 実行できる規模と再現
+
+長い合成132件で，式に関係する変数に絞るCOIを使うと900秒以内に全件，絞らなければ127件が完了した．[残り5件の再試行](../../experiments/provenance/v164/README.md)を含めると，4式の回答は両方式で全件一致した．[遅かった5件の順序を入れ替えた追試](../../experiments/provenance/v170/README.md)でも計20試行の不一致は0．[Gitだけから再現した範囲](../../experiments/provenance/v177/README.md)では，過去の実験フォルダなしで再ビルドして10項目を照合できた．
+
 ## 5．研究として残っていること
 
 **実OSSでの精度は未確定である．** [保存済みの23組](../../experiments/provenance/v167/README.md)で，主評価の起点と公式Artifactの保存・受信を直接記述していたのは同じ1リポジトリの2組だった．独立した正解のある組は0件．開発時に見た合成例の全件一致を，実際のOSSでの精度には置き換えられない．

@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "assume_optional": {
+      "both": 10,
+      "concrete_mixed": 0,
+      "mixed_agreement": 54,
+      "n": 64,
+      "no_terminal": 12,
+      "only_absence": 42
+    },
+    "assume_require": {
+      "absence_removed": 8,
+      "both": 2,
+      "concrete_mixed": 0,
+      "mixed_agreement": 62,
+      "n": 64,
+      "no_terminal": 12,
+      "only_absence": 42,
+      "only_receipt": 8
+    },
+    "free_optional": {
+      "both": 10,
+      "concrete_mixed": 6,
+      "mixed_agreement": 60,
+      "n": 64,
+      "only_absence": 54
+    },
+    "free_require": {
+      "absence_removed": 4,
+      "both": 6,
+      "concrete_mixed": 6,
+      "mixed_agreement": 64,
+      "n": 64,
+      "only_absence": 54,
+      "only_receipt": 4
+    }
+  },
+  "mismatch": [
+    "b44-1-0",
+    "b44-1-1",
+    "b45-1-0",
+    "b45-1-1",
+    "b46-1-0",
+    "b46-1-1",
+    "b47-1-0",
+    "b47-1-1"
+  ],
+  "missing": {},
+  "paired_changes": [],
+  "pin": "2eb3889d2d766d4d2809674d589a298a303b3ddc5883835f930a8bc6a841eff4"
+}

@@ -1,0 +1,94 @@
+{
+  "completed": {
+    "coi": 10,
+    "full": 10
+  },
+  "invalid_or_timeout": [],
+  "median": {
+    "coi_first": 9.930904725739708,
+    "full_first": 10.77284751391248
+  },
+  "mismatch": [],
+  "table": {
+    "216-source-external": {
+      "coi_first": {
+        "ratio": 4.667573409442035,
+        "seconds": {
+          "coi": 207.773,
+          "full": 969.7957299999999
+        }
+      },
+      "full_first": {
+        "ratio": 4.979893300854914,
+        "seconds": {
+          "coi": 199.48426,
+          "full": 993.4103299999999
+        }
+      }
+    },
+    "252-reader-external": {
+      "coi_first": {
+        "ratio": 8.997476652851855,
+        "seconds": {
+          "coi": 208.50083999999998,
+          "full": 1875.98144
+        }
+      },
+      "full_first": {
+        "ratio": 9.94704510283857,
+        "seconds": {
+          "coi": 216.40567000000001,
+          "full": 2152.59696
+        }
+      }
+    },
+    "252-reader-read": {
+      "coi_first": {
+        "ratio": 11.180871035952007,
+        "seconds": {
+          "coi": 105.67922,
+          "full": 1181.58573
+        }
+      },
+      "full_first": {
+        "ratio": 11.309932837605272,
+        "seconds": {
+          "coi": 114.30057000000001,
+          "full": 1292.73177
+        }
+      }
+    },
+    "252-source-external": {
+      "coi_first": {
+        "ratio": 9.930904725739708,
+        "seconds": {
+          "coi": 324.63595000000004,
+          "full": 3223.9286899999997
+        }
+      },
+      "full_first": {
+        "ratio": 10.95265639331599,
+        "seconds": {
+          "coi": 266.36944,
+          "full": 2917.4529500000003
+        }
+      }
+    },
+    "252-source-read": {
+      "coi_first": {
+        "ratio": 10.532342287496757,
+        "seconds": {
+          "coi": 214.34461,
+          "full": 2257.5508
+        }
+      },
+      "full_first": {
+        "ratio": 10.77284751391248,
+        "seconds": {
+          "coi": 200.12429,
+          "full": 2155.90846
+        }
+      }
+    }
+  }
+}

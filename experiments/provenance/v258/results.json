@@ -1,0 +1,253 @@
+{
+  "binary": "f22e3285bb5822e561a3a409ba19938e9fe6e94a778f5cff789816b693ac6991",
+  "rows": {
+    "another-0": {
+      "answers": {
+        "delivered_Another": true,
+        "saved_Another": true,
+        "saved_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "e5b4b948a73791e6081300e01606fdfda2cdcfbee5fcae6397e554472208fe16",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841",
+        "source1.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da"
+      },
+      "log": "637a68849fa3fa0f8f6cc1d49a5828ff0a3d9b850a5f2e2c97603cfb4bb528c4",
+      "model": "f142452973387d0c3ca2b5bd928757085d9893bae97760288a454464ce483541",
+      "order": [
+        "Prepare",
+        "Another"
+      ],
+      "probe": "2e7220f793a75c87e1decebe717dbc43c07d86e85fe1baa28ce35e1b673650a1",
+      "traces": {
+        "delivered_Another": [
+          3,
+          5,
+          2
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    },
+    "another-1": {
+      "answers": {
+        "delivered_Another": true,
+        "saved_Another": true,
+        "saved_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "e5b4b948a73791e6081300e01606fdfda2cdcfbee5fcae6397e554472208fe16",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da",
+        "source1.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841"
+      },
+      "log": "32085d238722d88f8017cfbe4f9d42f6a49f16e7625483012e056b91cc13d9f4",
+      "model": "291936b37922bbdf3a6baff999645e881d9f1d0c71971b20857ef4e2dde471a8",
+      "order": [
+        "Another",
+        "Prepare"
+      ],
+      "probe": "a6adae96706d95fcb3d2f5b602679aa2d72cbd2dca6bebc17340491211e5cc85",
+      "traces": {
+        "delivered_Another": [
+          3,
+          5,
+          1
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    },
+    "both-0": {
+      "answers": {
+        "Another_Another": true,
+        "Another_Prepare": false,
+        "Prepare_Another": false,
+        "Prepare_Prepare": true,
+        "delivered_Another": true,
+        "delivered_Prepare": true,
+        "saved_Another": true,
+        "saved_Prepare": true,
+        "selected_Another": true,
+        "selected_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "1afee43bd279cbbf05e036edc56f39cfe65e5e447eade6322a5b909d173840bd",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841",
+        "source1.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da"
+      },
+      "log": "00d4a6eeae0f1c3d4530b4c95ea6e5097e6cfba9f931fbfae9ca2da7d128ddb9",
+      "model": "3a2d65b975d699ce64adc72f119e00548d789e9a154cfaf3f6640e0c34cf35db",
+      "order": [
+        "Prepare",
+        "Another"
+      ],
+      "probe": "f4256131332d684d26427491db74c347746e7e995a54e4e573055c40dfded9fe",
+      "traces": {
+        "delivered_Another": [
+          3,
+          5,
+          2
+        ],
+        "delivered_Prepare": [
+          3,
+          5,
+          1
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    },
+    "both-1": {
+      "answers": {
+        "Another_Another": true,
+        "Another_Prepare": false,
+        "Prepare_Another": false,
+        "Prepare_Prepare": true,
+        "delivered_Another": true,
+        "delivered_Prepare": true,
+        "saved_Another": true,
+        "saved_Prepare": true,
+        "selected_Another": true,
+        "selected_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "1afee43bd279cbbf05e036edc56f39cfe65e5e447eade6322a5b909d173840bd",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da",
+        "source1.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841"
+      },
+      "log": "1fe828f8c52c4cca75e9795b71d239c321b1b0ed57abecb9230600409ef527d7",
+      "model": "3a2d65b975d699ce64adc72f119e00548d789e9a154cfaf3f6640e0c34cf35db",
+      "order": [
+        "Another",
+        "Prepare"
+      ],
+      "probe": "b901fc966ad56c82bceb36de907c741e53cf0f66c52e47c73afc31fadbb7aca6",
+      "traces": {
+        "delivered_Another": [
+          3,
+          5,
+          1
+        ],
+        "delivered_Prepare": [
+          3,
+          5,
+          2
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    },
+    "original": {
+      "answers": {
+        "saved_Prepare": true
+      },
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: no-object-candidate workflow-run-name-mismatch: run0 \u306e\u540d\u524d \"Prepare\" \u306f run1 \u306e workflow_run.workflows [\"Another\"] \u306b\u3042\u308a\u307e\u305b\u3093\uff0e\u751f\u6210\u5074\u3068\u8d77\u52d5\u5143\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\uff08\u672a\u5224\u5b9a\uff09",
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed",
+        "external-workflow-run"
+      ],
+      "inputs": {
+        "reader.yml": "e5b4b948a73791e6081300e01606fdfda2cdcfbee5fcae6397e554472208fe16",
+        "settings.json": "c5f2f7389f6bf4fe1b15ae1bc2a2fc5d8e73ba25c0ef03299d929dae48b9824f",
+        "source.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841"
+      },
+      "log": "81eb0cf239d610cf774ef071fd7c6b1dd365c08c3c98100d711df0e5dfc249ab",
+      "model": "2600582c23c680246db9e8d9505c9bd84bed00c4b26317db3937e05db3a99a8d",
+      "order": [
+        "Prepare"
+      ],
+      "probe": "dad8c46035485167481169d9aa0713f23483f851f3f6a49a18fbd36b42acdd42",
+      "traces": {
+        "saved_Prepare": 3
+      }
+    },
+    "prepare-0": {
+      "answers": {
+        "delivered_Prepare": true,
+        "saved_Another": true,
+        "saved_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "9733d4c9f58a8b9bbe75033df1b8ba28322a36126967fd89454ef6db913db5a8",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841",
+        "source1.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da"
+      },
+      "log": "9b08d68d0dcc3b4913a353a166cd3b47bb924da5f2307b1f9849978e6af2ec26",
+      "model": "291936b37922bbdf3a6baff999645e881d9f1d0c71971b20857ef4e2dde471a8",
+      "order": [
+        "Prepare",
+        "Another"
+      ],
+      "probe": "f5e23fb1cd446cd3dd37b24266733de93adb2dac59b93aa0ee1cb6f1ab4c69ee",
+      "traces": {
+        "delivered_Prepare": [
+          3,
+          5,
+          1
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    },
+    "prepare-1": {
+      "answers": {
+        "delivered_Prepare": true,
+        "saved_Another": true,
+        "saved_Prepare": true
+      },
+      "diagnostics": [
+        "assumed-upload-input",
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "reader.yml": "9733d4c9f58a8b9bbe75033df1b8ba28322a36126967fd89454ef6db913db5a8",
+        "settings.json": "517eedf781f8bcabe5f4e44d5cb6e0b337b644159b1082eadbbe98639e92acdb",
+        "source0.yml": "90e54cdd9bb13d08609d662d10eec154e37e2f162d0436452e472d54e1ee34da",
+        "source1.yml": "3260115e2b3a57c50075332ad63d388a50351894c7c27ad2e6087022c2e0c841"
+      },
+      "log": "7f05ff6d7585ae5413ccb8ca10184ee4835b9abc2659aa2906d0e0060500ddbb",
+      "model": "f142452973387d0c3ca2b5bd928757085d9893bae97760288a454464ce483541",
+      "order": [
+        "Another",
+        "Prepare"
+      ],
+      "probe": "ec053d74acc0698c002cd3f471455edcb153a3429b7501d4f803ceffc5460006",
+      "traces": {
+        "delivered_Prepare": [
+          3,
+          5,
+          2
+        ],
+        "saved_Another": 3,
+        "saved_Prepare": 3
+      }
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

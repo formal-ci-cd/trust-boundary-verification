@@ -1,0 +1,41 @@
+{
+  "cache_inventory_complete": true,
+  "denied_artifact_route": {
+    "from_job": "b",
+    "from_step": "publish",
+    "name": "card",
+    "to_job": "report",
+    "to_step": "inspect"
+  },
+  "operation_outcome": true,
+  "repository_visibility": "public",
+  "require_artifact_selection": true,
+  "runs": [
+    {
+      "base_branch": "main",
+      "default_branch": "main",
+      "event": "pull_request",
+      "fork": true,
+      "run": "run0",
+      "runner_os": "Linux"
+    },
+    {
+      "base_branch": "main",
+      "default_branch": "main",
+      "event": "workflow_run",
+      "run": "run1",
+      "runner_os": "Linux",
+      "workflow_present": true
+    }
+  ],
+  "send_write_tokens": false,
+  "trace_write_scopes": [
+    "contents"
+  ],
+  "disable_cancel_input": true,
+  "trace_pr_placement": "outcomes",
+  "trace_run_pair": [
+    0,
+    1
+  ]
+}

@@ -1,0 +1,30 @@
+name: Ledger
+on:
+  workflow_run:
+    workflows: [Parcel]
+    types: [completed]
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions: {actions: read, contents: read}
+    steps:
+      - id: inspect
+        uses: actions/download-artifact@v4
+        with:
+          name: card
+          path: inbox
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+  review:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'failure'
+    permissions: {actions: read, contents: write}
+    steps:
+      - id: inspect
+        uses: actions/download-artifact@v4
+        with:
+          name: card
+          path: inbox
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}

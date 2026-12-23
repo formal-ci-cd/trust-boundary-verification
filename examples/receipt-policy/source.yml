@@ -1,0 +1,40 @@
+name: Parcel
+on: pull_request
+permissions: {contents: read}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo a > card.txt
+      - id: publish
+        uses: actions/upload-artifact@v4
+        if: false
+        continue-on-error: false
+        with:
+          name: card
+          path: card.txt
+          overwrite: false
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo b > card.txt
+      - id: publish
+        uses: actions/upload-artifact@v4
+        if: true
+        continue-on-error: false
+        with:
+          name: card
+          path: card.txt
+          overwrite: false
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo c > card.txt
+      - id: publish
+        uses: actions/upload-artifact@v4
+        if: true
+        continue-on-error: false
+        with:
+          name: card
+          path: card.txt
+          overwrite: true

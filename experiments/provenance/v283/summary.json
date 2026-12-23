@@ -1,0 +1,42 @@
+{
+  "aggregate_once": [
+    1512,
+    1236,
+    618,
+    1512,
+    1236,
+    732,
+    456,
+    0,
+    1512,
+    1236,
+    732,
+    0,
+    0,
+    456,
+    456
+  ],
+  "hash": "29d87dbfbcfdb63397a6e89556b09459b9d3580af515317bc0fc40e26f3b741c",
+  "pairs": 1512,
+  "trial": {
+    "changed": [],
+    "counts": {
+      "all_saved_both": 1760,
+      "all_saved_branch": 1760,
+      "all_saved_initial": 1760,
+      "all_sent_both": 1760,
+      "all_sent_branch": 0,
+      "all_sent_initial": 1760,
+      "cli": 3024,
+      "json": 2808,
+      "judged": 5832,
+      "selected_saved_both": 1792,
+      "selected_saved_branch": 1704,
+      "selected_saved_initial": 1792,
+      "selected_sent_both": 96,
+      "selected_sent_branch": 0,
+      "selected_sent_initial": 96
+    },
+    "unknown": []
+  }
+}

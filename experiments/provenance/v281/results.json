@@ -1,0 +1,334 @@
+{
+  "binary": "afba156124d5ff29ddfb54934c680b79f6fdeb682b6b11f80914c9c558dc58f7",
+  "rows": {
+    "AAK-failure-0": {
+      "ctl": "11011100111001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "385b9debde988cec0402e33997532ba9b9b37bc16239799b9879f1497a3e1bef"
+      },
+      "keep": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "d2b81a34862b650dbdba3ffe99ac60edee98f39e42ae784470a0a6bec389120d"
+      },
+      "model": "a52d751385f6b76d26df98efe267ccec999888c1c3f4ca6d9eaa85db22668cfd",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "AAK-failure-1": {
+      "ctl": "11111100111001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "957eda3a5d3fb51263815d9ccc5f9aaba5e94d2a946ab7178bf14699bf9d7372"
+      },
+      "keep": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "d2b81a34862b650dbdba3ffe99ac60edee98f39e42ae784470a0a6bec389120d"
+      },
+      "model": "42ad2fbb47873283c41703c2fd1a1b936848811cb2c7ba2192d70da83a288e93",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "AAR-failure-0": {
+      "ctl": "11011110110001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "385b9debde988cec0402e33997532ba9b9b37bc16239799b9879f1497a3e1bef"
+      },
+      "keep": {
+        "conclusion": "failure",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "failed",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": true,
+        "trace": "ccbfa1b36ecffbd6fe9a1c3dd140d5aafa1904fcf5e269e40caf9f886615d70e"
+      },
+      "model": "dae8833c1f80de23dc1f5b83e6059385757a17be8ccbaf06bb184c4e261e98d2",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "AAR-failure-1": {
+      "ctl": "11111110110001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "957eda3a5d3fb51263815d9ccc5f9aaba5e94d2a946ab7178bf14699bf9d7372"
+      },
+      "keep": {
+        "conclusion": "failure",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "failed",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": true,
+        "trace": "3c24af55c7eb9c886700643bf80d7a5b799bde4d5e0e602c824dc155239aa73e"
+      },
+      "model": "87d8e936a45fba88fe7640f84aec193e6d844176d1c7c0f92fd0a386936099dd",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "RAK-failure-0": {
+      "ctl": "11011100111001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "385b9debde988cec0402e33997532ba9b9b37bc16239799b9879f1497a3e1bef"
+      },
+      "keep": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "d2b81a34862b650dbdba3ffe99ac60edee98f39e42ae784470a0a6bec389120d"
+      },
+      "model": "f6ac71b07fdc3955cf51964f9ea31673c0fc6230f0ca42d04e1ce5c99507bec1",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "RAK-failure-1": {
+      "ctl": "11111100111001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "957eda3a5d3fb51263815d9ccc5f9aaba5e94d2a946ab7178bf14699bf9d7372"
+      },
+      "keep": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "d2b81a34862b650dbdba3ffe99ac60edee98f39e42ae784470a0a6bec389120d"
+      },
+      "model": "5aa04983e60b917139fa37dc5efe44d6dd1dc35e99889c03005567c66ea3d371",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "RAR-failure-0": {
+      "ctl": "11011110110001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "385b9debde988cec0402e33997532ba9b9b37bc16239799b9879f1497a3e1bef"
+      },
+      "keep": {
+        "conclusion": "failure",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "failed",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": true,
+        "trace": "ccbfa1b36ecffbd6fe9a1c3dd140d5aafa1904fcf5e269e40caf9f886615d70e"
+      },
+      "model": "9ba9cb3b534bbee633402d6a90a2c21471bc1b2c8e9d90433554a9dc79cb6eb1",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    },
+    "RAR-failure-1": {
+      "ctl": "11111110110001",
+      "early": {
+        "conclusion": "skipped",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "skipped",
+        "prefix": "c3fcddb0b849429e2b2196a52d8165bd118428e86cfae9a4d45ccf7a6707144a",
+        "producer": "failed",
+        "state": "e253646146bf73817c27828eec16ac207a1f457fad1aa07cdb8bfaba76488a03",
+        "third_received": true,
+        "trace": "957eda3a5d3fb51263815d9ccc5f9aaba5e94d2a946ab7178bf14699bf9d7372"
+      },
+      "keep": {
+        "conclusion": "failure",
+        "consumer": "done",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "3f26a3abf9af378ad30c316b4964ea29153b9ac572e078b4dd3e3d7124c0f5af",
+        "outcome": "failure",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "failed",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": true,
+        "trace": "3c24af55c7eb9c886700643bf80d7a5b799bde4d5e0e602c824dc155239aa73e"
+      },
+      "model": "c6b26c9bf55a78cb4dc3569a1bedbdb5debb19d7a3247b533234dec72197c742",
+      "replace": {
+        "conclusion": "success",
+        "consumer": "skipped",
+        "initial": "6aa3d1dd778b86d6e799dfd21f44145ece90827ee3e7e227db600da94c066968",
+        "log": "1d9295799997bf62db911e953c49a881f85fb9b69a22dee7d63c074789aa788b",
+        "outcome": "success",
+        "prefix": "fcc221902858c2e3f85c409b6e508a6bc90228c77d7520ddc18cd8efa0b0022f",
+        "producer": "done",
+        "state": "067cc79e829a90299e8ff750d03a37f5608ed80c5c8fbb57051d907ef32fad21",
+        "third_received": false,
+        "trace": "6d2854da1e57b374f9db7676fc7b7b077298bb8f059ea19200fb4a2d399536c0"
+      },
+      "variables": 105
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

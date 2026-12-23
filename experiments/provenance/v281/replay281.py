@@ -117,8 +117,7 @@ def replay(d, m, key, tag, prefix, audit):
     )
 
 
-def cases(d, b, key, ref, audit):
-    ctl = ref[key]
+def cases(d, key, ctl, audit):
     work = d / key
     with zipfile.ZipFile(d / (key + "-2.zip")) as z:
         m = read(z.read("pair.smv.map.json"))
@@ -157,7 +156,7 @@ def main(d, b, audit):
     rows = {}
     for first, last, write in product("RA", "KR", "01"):
         key = first + "A" + last + "-failure-" + write
-        rows[key] = cases(d, b, key, ref[key], audit)
+        rows[key] = cases(d, key, ref[key], audit)
     result = {
         "rows": rows,
         "binary": sha(b.read_bytes()),

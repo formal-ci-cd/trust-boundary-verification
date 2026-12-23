@@ -21,6 +21,8 @@ def report(store, base):
     reasons = Counter()
     groups = Counter()
     diagnostics = Counter()
+    versions = Counter()
+    calls = Counter()
     roots = defaultdict(set)
     for key, g in cases.items():
         arm = best(results[key])
@@ -68,6 +70,8 @@ def report(store, base):
             local = sorted({c for a in addresses for c in codes[a]})
             if not defs:
                 reason = "no_step"
+                alt = results[key].get("composite")
+                calls["not_supplied" if alt is None else alt["status"]] += 1
             elif all(kind not in s for s in defs):
                 reason = "no_operation"
             elif all(kind in s for s in defs):
@@ -75,6 +79,16 @@ def report(store, base):
             else:
                 reason = "mixed"
             counts[layer_id] += 1
+            if "action-contract" in local:
+                ref = e["ref"].lower().split("@", 1)[1]
+                tag = (
+                    ref
+                    if re.fullmatch(r"v[123]", ref)
+                    else "revision"
+                    if re.fullmatch(r"[0-9a-f]{40}", ref)
+                    else "other"
+                )
+                versions[kind + "/" + tag] += 1
             reasons[layer_id + "/" + kind + "/" + reason] += 1
             roots[reason].add(key)
             if defs:
@@ -91,6 +105,8 @@ def report(store, base):
     check(counts == {"root": 45, "workflow": 1, "action": 31}, "prior")
     return {
         "layers": counts,
+        "versions": versions,
+        "no_step_alternative": calls,
         "reasons": reasons,
         "inputs_per_reason": {k: len(v) for k, v in roots.items()},
         "observed": groups,

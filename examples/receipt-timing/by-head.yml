@@ -1,0 +1,17 @@
+name: Reader
+on:
+  workflow_run:
+    workflows: [Models]
+    types: [completed]
+jobs:
+  receive:
+    runs-on: ubuntu-latest
+    permissions: {actions: read, contents: write}
+    if: github.event.workflow_run.head_branch == 'topic'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle
+          path: inbox
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}

@@ -1,8 +1,8 @@
 """Compare two offline translations of a one-line dependency change."""
 
+import argparse
 import json
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def require(ok, msg):
         raise ValueError(msg)
 
 
-def measure(binary, out, source):
+def measure(binary, out, source, *, compare=False, reader="reader.yml"):
     out.mkdir()
     model = out / "pair.smv"
     subprocess.run(
@@ -23,7 +23,7 @@ def measure(binary, out, source):
             binary,
             "compile",
             D / source,
-            D / "reader.yml",
+            D / reader,
             "--scenario",
             D / "settings.json",
             "--trace-run-pair",
@@ -31,6 +31,7 @@ def measure(binary, out, source):
             "--trace-pr-placement",
             "outcomes",
             "--disable-cancel-input",
+            *(["--compare-initial-outcomes"] if compare else []),
             "--output",
             model,
         ],
@@ -81,27 +82,52 @@ def measure(binary, out, source):
 
     for tag in ["saved", "sent"]:
         require(reach(tag) and not reach(tag + "_stuck"), "checkpoint")
-    return [
-        reach(key) for key in ["saved_yes", "saved_no", "saved_branch", "sent_branch"]
-    ]
+    questions = ["saved_yes", "saved_no", "saved_branch", "sent_branch"]
+    if compare:
+        questions.insert(2, "saved_same_initial")
+    return [reach(key) for key in questions]
 
 
 def main():
-    binary = (
-        Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "target/release/workflow-smv"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "binary", nargs="?", type=Path, default=ROOT / "target/release/workflow-smv"
     )
+    parser.add_argument("--compare-initial-outcomes", action="store_true")
+    args = parser.parse_args()
+    binary = args.binary.resolve()
+    compare = args.compare_initial_outcomes
     outputs = ROOT / "outputs"
     outputs.mkdir(exist_ok=True)
     root = Path(tempfile.mkdtemp(dir=outputs, prefix="receipt-timing-"))
     print(root)
-    print(
-        "|本命の保存job|復元ありで終了|復元なしで終了|同じ保存状態から両方|生成側終了後も両方|"
-    )
-    print("|---|---|---|---|---|")
-    for name, label in [("parallel", "補助を待たない"), ("after", "補助の終了を待つ")]:
-        row = measure(binary.resolve(), root / name, name + ".yml")
+    columns = [
+        "条件",
+        "復元ありで終了",
+        "復元なしで終了",
+        "同じ保存状態から両方",
+        "生成側終了後も両方",
+    ]
+    cases = [("after", "補助の終了を待つ"), ("parallel", "補助を待たない")]
+    if compare:
+        columns.insert(3, "同じ初期状態から両方")
+        cases.append(("head", "上流のブランチ名で判定"))
+    print("|" + "|".join(columns) + "|")
+    print("|" + "---|" * len(columns))
+    for name, label in reversed(cases):
+        head = name == "head"
+        row = measure(
+            binary,
+            root / name,
+            "after.yml" if head else name + ".yml",
+            compare=compare,
+            reader="by-head.yml" if head else "reader.yml",
+        )
         print("|" + label + "|" + "|".join("可" if b else "不可" for b in row) + "|")
-        require(row == [True, True, name == "parallel", False], name)
+        expected = [True, True, name == "parallel", False]
+        if compare:
+            expected.insert(2, not head)
+        require(row == expected, name)
 
 
 if __name__ == "__main__":

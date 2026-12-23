@@ -1,0 +1,409 @@
+{
+  "14-chain-early-coi": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 3343.42,
+    "elapsed_ms": 3389.09,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "7b872929e9d18808701ef916f431a9151212f028380cffbe1f8c88f059808341",
+    "rss_bytes": 57856000,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-early-coi_df": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 348086.2,
+    "elapsed_ms": 348235.35,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "7b872929e9d18808701ef916f431a9151212f028380cffbe1f8c88f059808341",
+    "rss_bytes": 87633920,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-early-count": {
+    "answer": null,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-r",
+      "decision.smv"
+    ],
+    "cpu_ms": 40185.81,
+    "elapsed_ms": 40311.45,
+    "exit": 0,
+    "limit": 7200,
+    "log": "88e15be0873c40e670d280bfefbb7eaedbec2e32050dbccf37c9328c91593c66",
+    "model": "18df7f985a445e28d22d5b882330997d12b259009c156252e19a88d2481a99b0",
+    "rss_bytes": 67108864,
+    "status": "reported",
+    "summary": [
+      "system diameter: 46",
+      "reachable states: 1.56222e+06 (2^20.5752) out of 7.76953e+106 (2^355.082)"
+    ],
+    "timeout": false
+  },
+  "14-chain-early-full": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 49128.86,
+    "elapsed_ms": 49375.37,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "7b872929e9d18808701ef916f431a9151212f028380cffbe1f8c88f059808341",
+    "rss_bytes": 68157440,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-early-full_df": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 402715.84,
+    "elapsed_ms": 402921.46,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "7b872929e9d18808701ef916f431a9151212f028380cffbe1f8c88f059808341",
+    "rss_bytes": 88457216,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-late-coi": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 3120.3,
+    "elapsed_ms": 3194.65,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "4bde585cbc4b1d06329a08eb0ced0abda8431e42a90d8a213203a85988206143",
+    "rss_bytes": 57856000,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-late-coi_df": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 946133.18,
+    "elapsed_ms": 946464.52,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "4bde585cbc4b1d06329a08eb0ced0abda8431e42a90d8a213203a85988206143",
+    "rss_bytes": 84140032,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-late-count": {
+    "answer": null,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-r",
+      "decision.smv"
+    ],
+    "cpu_ms": 89211.94,
+    "elapsed_ms": 89238.36,
+    "exit": 0,
+    "limit": 7200,
+    "log": "ba3d156e39d47a367086d920a7a3a0a5d2457be7419b4c12304eab7b97579c27",
+    "model": "7d290a2a9ad9b3c4152b095f93fcbb6603922859080a3f09c412e911925bd570",
+    "rss_bytes": 64487424,
+    "status": "reported",
+    "summary": [
+      "system diameter: 46",
+      "reachable states: 460620 (2^18.8132) out of 7.76953e+106 (2^355.082)"
+    ],
+    "timeout": false
+  },
+  "14-chain-late-full": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 91067.15,
+    "elapsed_ms": 91224.28,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "4bde585cbc4b1d06329a08eb0ced0abda8431e42a90d8a213203a85988206143",
+    "rss_bytes": 66584576,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-chain-late-full_df": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 412447.93,
+    "elapsed_ms": 412503.32,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "4bde585cbc4b1d06329a08eb0ced0abda8431e42a90d8a213203a85988206143",
+    "rss_bytes": 93102080,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-early-coi": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 7028.19,
+    "elapsed_ms": 7052.53,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "cf45d1a095859f236b24626c51b531c4bdd7c61095db511f91056da5b890a947",
+    "rss_bytes": 57856000,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-early-coi_df": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 10452.07,
+    "elapsed_ms": 10509.54,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "cf45d1a095859f236b24626c51b531c4bdd7c61095db511f91056da5b890a947",
+    "rss_bytes": 63311872,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-early-count": {
+    "answer": null,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-r",
+      "decision.smv"
+    ],
+    "cpu_ms": 1414382.15,
+    "elapsed_ms": 1414444.48,
+    "exit": 0,
+    "limit": 7200,
+    "log": "f8c26520d4d3ce48e16074bf066ad2a5dc03fb0bf43041ec6f1584f8c4c2dea4",
+    "model": "7c4834efea568608c83f90dd2c685e5177953d9bf85837db16ff319cfd431ab0",
+    "rss_bytes": 157921280,
+    "status": "reported",
+    "summary": [
+      "system diameter: 46",
+      "reachable states: 1.92519e+11 (2^37.4862) out of 7.76953e+106 (2^355.082)"
+    ],
+    "timeout": false
+  },
+  "14-wide-early-full": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 4377171.03,
+    "elapsed_ms": 4377698.85,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "cf45d1a095859f236b24626c51b531c4bdd7c61095db511f91056da5b890a947",
+    "rss_bytes": 173764608,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-early-full_df": {
+    "answer": true,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 21762.5,
+    "elapsed_ms": 21775.61,
+    "exit": 0,
+    "expected": true,
+    "limit": 7200,
+    "log": "dcc6471b749d63afb31dbb59895602f4697bac28ad258e5167341bea9e89e91b",
+    "model": "cf45d1a095859f236b24626c51b531c4bdd7c61095db511f91056da5b890a947",
+    "rss_bytes": 71106560,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-late-coi": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 14324.64,
+    "elapsed_ms": 14413.88,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "c0c94191fcc5eaa6f07319ab9d9869153d786411776e2749e72974485bb33b75",
+    "rss_bytes": 57856000,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-late-coi_df": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "-coi",
+      "decision.smv"
+    ],
+    "cpu_ms": 31506.75,
+    "elapsed_ms": 31644.82,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "c0c94191fcc5eaa6f07319ab9d9869153d786411776e2749e72974485bb33b75",
+    "rss_bytes": 62455808,
+    "status": "ok",
+    "timeout": false
+  },
+  "14-wide-late-count": {
+    "answer": null,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "-r",
+      "decision.smv"
+    ],
+    "cpu_ms": 7199054.63,
+    "elapsed_ms": 7200036.71,
+    "exit": -9,
+    "limit": 7200,
+    "log": "1c8aad03f4c24e43946446e19683fb9b7ad42d1c5dc9b65dbe60b1ae9c5eff15",
+    "model": "e1b7a4b5f18148cd194439ebe24e064f90c245655068e746b46f07d04bfe9bcb",
+    "rss_bytes": 252829696,
+    "status": "timeout",
+    "timeout": true
+  },
+  "14-wide-late-full": {
+    "answer": null,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 7199466.23,
+    "elapsed_ms": 7200032.23,
+    "exit": -9,
+    "limit": 7200,
+    "log": "1c8aad03f4c24e43946446e19683fb9b7ad42d1c5dc9b65dbe60b1ae9c5eff15",
+    "model": "c0c94191fcc5eaa6f07319ab9d9869153d786411776e2749e72974485bb33b75",
+    "rss_bytes": 252739584,
+    "status": "timeout",
+    "timeout": true
+  },
+  "14-wide-late-full_df": {
+    "answer": false,
+    "command": [
+      "NuSMV",
+      "-dynamic",
+      "-df",
+      "-dcx",
+      "decision.smv"
+    ],
+    "cpu_ms": 22852.82,
+    "elapsed_ms": 22986.36,
+    "exit": 0,
+    "expected": false,
+    "limit": 7200,
+    "log": "b6652ff32defc0eefeb1e2f9e1ddd824d9844f5b25d712ebfb116dd1a8316bab",
+    "model": "c0c94191fcc5eaa6f07319ab9d9869153d786411776e2749e72974485bb33b75",
+    "rss_bytes": 71725056,
+    "status": "ok",
+    "timeout": false
+  }
+}

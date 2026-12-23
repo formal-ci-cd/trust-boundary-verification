@@ -18,7 +18,7 @@ PIN = "562c12e6fb7cbab7ab25d8640ffa73b3b0b4d775004cdeb3dd37eeb259044f8b"
 LIMIT = 3000
 
 
-def case(path, b, spec, end, audit):
+def case(path, b, spec, end, audit, no_forward=False):
     y = files(*spec["args"])
     require({n: sha(v) for n, v in y.items()} == spec["sha"], "design")
     cmd = [
@@ -82,11 +82,15 @@ def case(path, b, spec, end, audit):
     )
     loc = path / "probe.smv"
     args = ["NuSMV", "-ctt", "-dynamic", "-dcx", loc.name]
+    cap = LIMIT
+    if no_forward:
+        args.insert(-1, "-df")
+        cap = 420
     log = path / "answer.log"
     info = path / "run.json"
     if not audit:
         loc.write_text(probe)
-        limit = min(LIMIT, int(end - time.time() - 60))
+        limit = min(cap, int(end - time.time() - 60))
         require(limit > 0, "time")
         dump(
             info,
@@ -95,7 +99,7 @@ def case(path, b, spec, end, audit):
     r = read(info.read_bytes())
     require(
         r["args"] == args
-        and 0 < r["limit"] <= LIMIT
+        and 0 < r["limit"] <= cap
         and r["log"] == sha(log.read_bytes())
         and loc.read_text() == probe,
         "provenance",
@@ -147,7 +151,7 @@ def score(d, ref):
     return not delta and not unknown
 
 
-def main(out, b, end, pilot, audit):
+def main(out, b, end, pilot, audit, no_forward):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     ref = design()
     require(sha(encode(ref)) == PIN, "pin")
@@ -166,7 +170,8 @@ def main(out, b, end, pilot, audit):
     rows = {}
     with ThreadPoolExecutor(16) as pool:
         pending = {
-            pool.submit(case, out / k, b, ref[k], end, audit): k for k in reversed(ref)
+            pool.submit(case, out / k, b, ref[k], end, audit, no_forward): k
+            for k in (ref if no_forward else reversed(ref))
         }
         for task in as_completed(pending):
             k = pending[task]
@@ -174,6 +179,8 @@ def main(out, b, end, pilot, audit):
             if not audit:
                 print(k, r["ms"], r.get("unknown", "ok"), flush=True)
     d = {"meta": meta, "pin": PIN, "rows": rows}
+    if no_forward:
+        d["no_forward"] = True
     if not audit:
         dump(out / "results.json", d)
     require(
@@ -194,4 +201,5 @@ if __name__ == "__main__":
             int(sys.argv[3]),
             "--pilot" in sys.argv,
             "--audit" in sys.argv,
+            "--no-forward" in sys.argv,
         )

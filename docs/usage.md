@@ -82,6 +82,18 @@ workflow-smv verify pair.smv --dynamic-reordering --timeout 1800 --log outcomes.
 
 `saved` を `sent` に替えるとDでの5問になります．C自体が不達なら，Cでの分岐も成立しません．まずCの到達を確認してください．`stuck` の不達は全経路が必ず終了するという意味ではありません．復元は指定run間の保存物のいずれかです．Cに存在した特定の世代の復元を要求する場合は，別途 `generations` の世代別の式を確認します．
 
+#### 初期状態を同じにしたときの比較
+
+`compile` に `--compare-initial-outcomes` を追加すると，`outcomes` でのみ，`no_pr_outcome_saved_same_initial` と `no_pr_outcome_sent_same_initial` を出力します．シナリオJSONでも `"compare_initial_outcomes": true` を指定できます．禁止経路の指定時は `pr` を `denied` に替えた経路別の2問も追加します．主検査式，初期条件，状態遷移は変わりません．通常のCTL検査か `--ctl-decision` で判定してください．
+
+|どの禁止式が偽になったか|分かること|
+|---|---|
+|`_yes` と `_no` の両方|復元ありの終了と復元なしの終了が可能．上流ブランチなどの初期値が違ってもよい|
+|`_same_initial`|同じ初期状態から両方の終了が可能．保存までの実行順が違ってもよい|
+|`_branch`|同じ一つの保存状態から両方の終了が可能|
+
+[3つの違いを実演する手順](../examples/receipt-timing/README.md#初期状態までそろえる)を用意しています．
+
 `--disable-cancel-input` は全jobの外部取消し入力を0に固定します．`--require-artifact-selection` は通常操作成功・認可済みの単一名取得時に，有効な候補があれば選択を要求します．両方とも既定は無効で，シナリオJSONではそれぞれ `disable_cancel_input`，`require_artifact_selection` です．[仮定を変えた場合の比較](../experiments/provenance/v230/README.md)
 
 ### 指定した世代の受渡しを一つだけ禁止する

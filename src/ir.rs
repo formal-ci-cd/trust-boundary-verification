@@ -466,15 +466,48 @@ impl PrPlacement {
     }
 }
 
+/// 数値は展開済みstepの0起算の位置，文字列はYAMLで明示したID．
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum RouteStep {
+    Index(usize),
+    Id(String),
+}
+
+impl RouteStep {
+    pub(crate) fn resolve(&self, job: &Job) -> Result<usize, String> {
+        let index = match self {
+            Self::Index(i) if *i < job.steps.len() => Some(*i),
+            Self::Id(id) if !id.trim().is_empty() => {
+                // 文字種だけが異なる重複は曖昧として拒否し，指定そのものは完全一致とする．
+                let mut matches = job
+                    .steps
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, s)| s.explicit_id && s.id.eq_ignore_ascii_case(id));
+                matches
+                    .next()
+                    .and_then(|(i, s)| (s.id == *id && matches.next().is_none()).then_some(i))
+            }
+            _ => None,
+        };
+        index.ok_or_else(|| {
+            format!(
+                "denied_artifact_route: job {} のstep {self:?} がないか一意に決まりません",
+                job.id
+            )
+        })
+    }
+}
+
 /// 受入れを禁止する1経路．runはtrace_run_pairから取得する．
-/// step番号は展開後の0起算．同じ名前の別の操作への誤適用を避ける．
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DeniedArtifactRoute {
     pub from_job: String,
-    pub from_step: usize,
+    pub from_step: RouteStep,
     pub to_job: String,
-    pub to_step: usize,
+    pub to_step: RouteStep,
     pub name: String,
 }
 

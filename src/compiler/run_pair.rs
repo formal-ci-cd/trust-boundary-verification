@@ -403,14 +403,10 @@ impl Compiler {
         };
         let src = job(from, &rule.from_job)?;
         let dst = job(to, &rule.to_job)?;
-        let upload = self.input.jobs[src]
-            .steps
-            .get(rule.from_step)
-            .ok_or("denied_artifact_route: 保存stepがありません")?;
-        let download = self.input.jobs[dst]
-            .steps
-            .get(rule.to_step)
-            .ok_or("denied_artifact_route: 受信stepがありません")?;
+        let from_step = rule.from_step.resolve(&self.input.jobs[src])?;
+        let to_step = rule.to_step.resolve(&self.input.jobs[dst])?;
+        let upload = &self.input.jobs[src].steps[from_step];
+        let download = &self.input.jobs[dst].steps[to_step];
         if rule.name.trim().is_empty()
             || rule.name.contains("${{")
             || !matches!(upload.operations.as_slice(),[Operation::Upload{name,..}] if name==&rule.name)
@@ -424,14 +420,14 @@ impl Compiler {
                 && !o.saturation_rep
                 && o.merge.is_none()
                 && o.job == Some(src)
-                && o.step == Some(rule.from_step)
+                && o.step == Some(from_step)
                 && o.name == rule.name
         });
         let unbound = "denied_artifact_route: 指定した保存元と受信先を一意に対応付けられません";
         let obj = objects.next().ok_or(unbound)?;
         let mut candidates = receipts
             .iter()
-            .filter(|r| r.key.job == dst && r.key.step == rule.to_step && r.key.object == obj.id);
+            .filter(|r| r.key.job == dst && r.key.step == to_step && r.key.object == obj.id);
         let receipt = candidates.next().ok_or(unbound)?;
         if objects.next().is_some() || candidates.next().is_some() {
             return Err(unbound.into());

@@ -2005,9 +2005,9 @@ fn explicit_denial(to: &str, step: usize) -> Restrictions {
     r.disable_cancel_input = true;
     r.denied_artifact_route = Some(workflow_smv::ir::DeniedArtifactRoute {
         from_job: "build".into(),
-        from_step: step,
+        from_step: workflow_smv::ir::RouteStep::Index(step),
         to_job: to.into(),
-        to_step: 0,
+        to_step: workflow_smv::ir::RouteStep::Index(0),
         name: "result".into(),
     });
     r
@@ -2130,4 +2130,44 @@ fn explicit_denial_rejects_unresolved_locations_and_wrong_modes() {
                 .is_err()
         );
     }
+}
+
+#[test]
+fn explicit_denial_resolves_declared_ids_and_ignores_synthetic_ids() {
+    use workflow_smv::ir::RouteStep;
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = explicit_denial("use", 1);
+    let rule = opt.denied_artifact_route.as_mut().unwrap();
+    rule.from_step = RouteStep::Id("index1".into());
+    assert!(compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).is_err());
+    let src = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt")
+        .replace(
+            "- uses: actions/upload",
+            "- id: publish\n        uses: actions/upload",
+        );
+    let dst = fs::read_to_string(&p[1]).unwrap().replace(
+        "- uses: actions/download",
+        "- run: echo ready\n      - id: inspect\n        uses: actions/download",
+    );
+    fs::write(&p[0], src).unwrap();
+    fs::write(&p[1], dst).unwrap();
+    let rule = opt.denied_artifact_route.as_mut().unwrap();
+    rule.from_step = RouteStep::Id("publish".into());
+    rule.to_step = RouteStep::Id("inspect".into());
+    let (c, result) = f.check(&p, opt.clone());
+    assert!(!property(&result, "denied_artifact_restored"));
+    let binding = c.manifest.run_pair.unwrap().denied_artifact_route.unwrap();
+    assert!(binding.receiver.ends_with(":jobs.use.steps[1]"));
+    let mut input = parser::parse_workflows(&p).unwrap();
+    input.jobs[0].steps[0].id = "PUBLISH".into();
+    input.jobs[0].steps[0].explicit_id = true;
+    assert!(
+        compiler::compile(input, opt)
+            .err()
+            .unwrap()
+            .contains("denied_artifact_route")
+    );
 }

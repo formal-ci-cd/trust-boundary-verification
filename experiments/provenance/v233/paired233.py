@@ -32,7 +32,7 @@ FIELDS = {
 DECISIONS = ["fork_y_z", "d_fork"]
 
 
-def commands(b, noc, req):
+def commands(b, noc, req, forward=False):
     comp = [
         str(b),
         "compile",
@@ -56,12 +56,16 @@ def commands(b, noc, req):
         cmd = [str(b), "verify", "model.smv", "--timeout", "100", "--log", tag + ".txt"]
         if tag == "full":
             return cmd + ["--dynamic-reordering"]
-        return cmd + ["--ctl-decision", FIELDS[tag]]
+        return (
+            cmd
+            + ["--ctl-decision", FIELDS[tag]]
+            + (["--ctl-forward"] if forward else [])
+        )
 
     return {"compile": comp, **{tag: test(tag) for tag in ["full", *DECISIONS]}}
 
 
-def examine(z, original, noc, req):
+def examine(z, original, noc, req, forward=False):
     blob = z.read("model.smv")
     manifest = z.read("model.smv.map.json")
     m = read(manifest)
@@ -114,6 +118,13 @@ def examine(z, original, noc, req):
             and dec["ctl_initial_states_nonempty"],
             "domain",
         )
+        flags = "-dynamic -dcx -coi" if forward else "-dynamic -df -dcx -coi"
+        need(
+            dec.get("ctl_forward", False) is forward
+            and f"NuSMV {flags} decision.smv" in raw
+            and "NuSMV -dynamic -df -dcx -ctt domain.smv" in raw,
+            "command flags",
+        )
         expr = m["properties"][FIELDS[field]]
         need(
             dec["expression"] == expr
@@ -121,7 +132,9 @@ def examine(z, original, noc, req):
             and dec["formula_value"] is (not checked[field]),
             "decision",
         )
-        found = re.findall(r"^-- specification (.+?)\s+is (true|false)\s*$", raw, re.MULTILINE)
+        found = re.findall(
+            r"^-- specification (.+?)\s+is (true|false)\s*$", raw, re.MULTILINE
+        )
         need(
             sorted(found)
             == sorted(
@@ -136,7 +149,7 @@ def examine(z, original, noc, req):
     return checked
 
 
-def one(base, controlled, d, b, k, r, refs, audit):
+def one(base, controlled, d, b, k, r, refs, audit, forward=False):
     files = inputs(base / "sample", k, r)
     with (
         zipfile.ZipFile(base / "panel" / (k + ".zip")) as old,
@@ -147,7 +160,7 @@ def one(base, controlled, d, b, k, r, refs, audit):
         baseline = {False: old.read("pair.smv"), True: sel.read("pair.smv")}
     results = {}
     for tag, (noc, req) in MODES.items():
-        cmds = commands(b, noc, req)
+        cmds = commands(b, noc, req, forward)
         path = d / (k + "-" + tag + ".zip")
         if not audit:
             with tempfile.TemporaryDirectory(dir=d) as tmp:
@@ -176,7 +189,7 @@ def one(base, controlled, d, b, k, r, refs, audit):
             results[tag] = result
             try:
                 need(all(v["code"] == 0 for v in calls.values()), "exit")
-                a = examine(z, baseline[req], noc, req)
+                a = examine(z, baseline[req], noc, req, forward)
                 result["answers"] = a
                 result["disagreements"] = sorted(
                     n for n, v in a.items() if refs[tag][n] != v
@@ -186,7 +199,7 @@ def one(base, controlled, d, b, k, r, refs, audit):
     return results
 
 
-def main(base, controlled, b, d, pilot, audit):
+def main(base, controlled, b, d, pilot, audit, forward=False):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     idx = load_index(base / "sample")
     refs = unpack(V / "v230")
@@ -211,7 +224,9 @@ def main(base, controlled, b, d, pilot, audit):
         d.mkdir()
 
     def task(k):
-        return one(base, controlled, d, b.resolve(), k, idx[k], refs[k][1], audit)
+        return one(
+            base, controlled, d, b.resolve(), k, idx[k], refs[k][1], audit, forward
+        )
 
     rows = {}
     with ThreadPoolExecutor(9) as pool:
@@ -246,4 +261,9 @@ def main(base, controlled, b, d, pilot, audit):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:5]), "--pilot" in sys.argv, "--audit" in sys.argv)
+    main(
+        *map(Path, sys.argv[1:5]),
+        "--pilot" in sys.argv,
+        "--audit" in sys.argv,
+        "--forward" in sys.argv,
+    )

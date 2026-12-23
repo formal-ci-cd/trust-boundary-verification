@@ -1,0 +1,648 @@
+{
+  "design": "1c09caa1126c94fe93a6f513bed0e1674fc954249626ccc70a4e956baa589ece",
+  "meta": {
+    "binary": "f22e3285bb5822e561a3a409ba19938e9fe6e94a778f5cff789816b693ac6991",
+    "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  },
+  "rows": {
+    "both": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "501a4cae5bd5e7a2f828cfb238786d931de6b5134f231836374f3109d70a652a",
+      "query": "cf75395541d83abd914dc9d2842ced98c9aaa4e30432eea9db584714fca42ada",
+      "raw": "ee259f2f1584c66a347f753e6b02f35952c17b3638c83e987c384fa61e293cce",
+      "status": "measured"
+    },
+    "event-push-v4-group": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": true,
+        "received": false,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "169a71994ed503670dc35f48ee9518af61bf981fd3a05dae84b70f65173e4502",
+      "query": "62efcfccdda198fdc51b21a5834e2a5acc212b9f1f03e0de4d0f539e5487a8a1",
+      "raw": "48d2d0bd7d6cf59f2cae74d98dc47526bdd0abfb6a3c9aebcb6f301176d55ff8",
+      "status": "measured"
+    },
+    "event-push-v4-single": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": true,
+        "received": false,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "dbc6be53813edbedefd468e385a77809818d855c2388f26379947aa61133f9cb",
+      "query": "fb0a941e0831873b04683e9ab558d49b2d62423edc70dd65313383c40615c98e",
+      "raw": "66f8d83287985d3c7678ea29049d3441c8a4c3edbe99b63af39b4b6f1e82068a",
+      "status": "measured"
+    },
+    "event-push-v8-group": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": true,
+        "received": false,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "f63bdf8f328b14df10e9262eb254bdde9ce2c13b371d349759a0c707729b8928",
+      "query": "bb39edb68a76b55773987feaf5874fd9f72ab58f48e7e787baaec0ebc6612f5e",
+      "raw": "b5b7c5f7ff3407be9d122587a0c268984786c2c1b1e192abd8e08a0c3d3b52f2",
+      "status": "measured"
+    },
+    "event-push-v8-single": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": true,
+        "received": false,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "3f98102185beea12acdd88697beefa4276687096a3bc2e5730e606e59cdd56ac",
+      "query": "ddfb6fb6fe0040a4bc24c7ab49df1e55afd7069526884274072fbce71ba67bab",
+      "raw": "66f8d83287985d3c7678ea29049d3441c8a4c3edbe99b63af39b4b6f1e82068a",
+      "status": "measured"
+    },
+    "event-workflow_run-v4-group": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "118ef78510106061cf68a5d9350cc8e93f077c6b6b826190faaf95694a2a8209",
+      "query": "c65737723a0716e3775a469dac4b8e11afb6b0f76fe6e37405fa4b7ec17e7218",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "event-workflow_run-v4-single": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "event-workflow_run-v8-group": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "b0055547c4a3a91b6e81cd7b35d29c300ad3d0664993d7fe79958113ae038804",
+      "query": "afa9978534488954f0233577ba46fd23aceeb795035e082e6b885b309102fb1d",
+      "raw": "82168ed47e15a07eb05914c93f215cfbaa621aadddb4dbf9ede3c45533908b52",
+      "status": "measured"
+    },
+    "event-workflow_run-v8-single": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "9983e7660fb9abb467c0dc7b44bf64b94212c77d229be438c5bc1842d6096d62",
+      "query": "38955c35a69f4bde702a04b444b83523e45786da0541845435d9e24d0fc3254f",
+      "raw": "82168ed47e15a07eb05914c93f215cfbaa621aadddb4dbf9ede3c45533908b52",
+      "status": "measured"
+    },
+    "head-1-None-None": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": true,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "92dfb5727271b561140940e1eebfb1c2066fa98a48c56b826600554eb9785290",
+      "query": "9d71f14daec8313d646bce4893d4b57f769ed3b500372a235b39ed4b7840f2e4",
+      "raw": "ec1e6464cd04138a964e5523330f01f2bb4f3ebb0174c8321c0145e546d881eb",
+      "status": "measured"
+    },
+    "head-1-None-main": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": true,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "1dbd1ed4b35b1246ff9ef71ed8b9a749955ed9bf0e1adcb9266d27325ee37500",
+      "query": "0060ce5faf224c989a21b60876585971f3d4cb6b1fe124ff18ac0a227490398a",
+      "raw": "ec1e6464cd04138a964e5523330f01f2bb4f3ebb0174c8321c0145e546d881eb",
+      "status": "measured"
+    },
+    "head-1-topic-None": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": true,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "3489387c4f42e78b27ddd2dc4ad057b3a91253f129950cb46b0f6fce28f14588",
+      "query": "0f3c9d71c1288042bfaed20542e2a0257d8170c5f77b82fe13bf97d0e72c0a9a",
+      "raw": "ec1e6464cd04138a964e5523330f01f2bb4f3ebb0174c8321c0145e546d881eb",
+      "status": "measured"
+    },
+    "head-1-topic-main": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": true,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "6f23f4455b03b27a7d14aed1700dabbd1943d242f8db5d07ce5e7461287c2550",
+      "query": "ba4e1005b5031a7966a02fbc48f32b3fffacc2532d595eefb58b711405ce7e81",
+      "raw": "ec1e6464cd04138a964e5523330f01f2bb4f3ebb0174c8321c0145e546d881eb",
+      "status": "measured"
+    },
+    "head-1-topic-topic": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "head-2-None-None": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "phantom": true,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "18480f276bc654619a710239fc8ddb429c26ffc1cdcdf09bef972d985abe8f24",
+      "query": "d56e1898cf6755356a0ee55a5f6cd6c2155c98bd0eb155ceaf9c36bc29d4cb4e",
+      "raw": "ec7cee54edea8296c173902aad47a3d0863c0148fc6f1d24cfbcbdcfc60ff380",
+      "status": "measured"
+    },
+    "head-2-None-main": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "a5b644b0a0b31ea7fd6fdc379087cb8167ec503422277dd5374ad03cc52549b1",
+      "query": "300fa3179a791307cd39e2f84309088c922bf378b9d5d0e69862fd8de21d8331",
+      "raw": "ee259f2f1584c66a347f753e6b02f35952c17b3638c83e987c384fa61e293cce",
+      "status": "measured"
+    },
+    "head-2-topic-None": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "phantom": true,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "1cafee39e58384b4ff4f7925d608a623a262c17c12bbee8eaf4e543e5df0c362",
+      "query": "514c8197124accb3aa561e1859cf71c518d6c9b0278c3cb437f8400c47110266",
+      "raw": "ec7cee54edea8296c173902aad47a3d0863c0148fc6f1d24cfbcbdcfc60ff380",
+      "status": "measured"
+    },
+    "head-2-topic-main": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "0bb7b0c38501a1f0dff68035da7096765c4c1756aa99e07214f286b62a89fa2f",
+      "query": "ee7b3e1fe65f25e4674c44a0c457a6475051ac1c03f26838737acffc64755a48",
+      "raw": "7054bd4c794fbd9772966418764f16086b4f2213a05155132d04710d0472befc",
+      "status": "empty"
+    },
+    "head-2-topic-topic": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "501a4cae5bd5e7a2f828cfb238786d931de6b5134f231836374f3109d70a652a",
+      "query": "cf75395541d83abd914dc9d2842ced98c9aaa4e30432eea9db584714fca42ada",
+      "raw": "ee259f2f1584c66a347f753e6b02f35952c17b3638c83e987c384fa61e293cce",
+      "status": "measured"
+    },
+    "partial": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "permission-contents-0": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": false,
+        "received": false,
+        "saved": true,
+        "succeeded": false,
+        "write": false
+      },
+      "diagnostics": [
+        "artifact-read-permission",
+        "cache-inventory-closed"
+      ],
+      "model": "f4b7248b632e2ac5bb0e68723e8b84094a9b4dc0e3b0e56f4b836f25ce360368",
+      "query": "92c0ecea161cae7c93238acc1489b7a19315d5f4852ca3b03003fd90e56d56e6",
+      "raw": "627cf579248020d8cf70c3f0190a87e822d3d422e0b034ef84e9e74332b29137",
+      "status": "measured"
+    },
+    "permission-contents-1": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": false,
+        "received": false,
+        "saved": true,
+        "succeeded": false,
+        "write": false
+      },
+      "diagnostics": [
+        "artifact-read-permission",
+        "cache-inventory-closed"
+      ],
+      "model": "52e1b209b3250e4aa3a6a02bea8abf2250fc024441ec2700e9d2486a3ac1a43e",
+      "query": "ee0e9fa2e7301b394ea29703a0a46cf9747278b5ac3bb86ca625668de84ecbed",
+      "raw": "627cf579248020d8cf70c3f0190a87e822d3d422e0b034ef84e9e74332b29137",
+      "status": "measured"
+    },
+    "permission-omitted-0": {
+      "answers": {
+        "done": true,
+        "failed": true,
+        "mismatch": false,
+        "phantom": false,
+        "received": false,
+        "saved": true,
+        "succeeded": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "94ee666eaa686fa44c4f3c796340511ecb2299161fdb86f5b767bea3e17b595c",
+      "query": "ff9a1909d347c7948d5df4bc66d146208e6a32bce9f02d058b0db9401cef17c2",
+      "raw": "627cf579248020d8cf70c3f0190a87e822d3d422e0b034ef84e9e74332b29137",
+      "status": "measured"
+    },
+    "permission-omitted-1": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "83e78ed115fe5c8f6d3827ed0cf75028721eacedba7a2aee03d4137327b51005",
+      "query": "3717c83e05639a61f2c63daf791b812563df94eb36b094f6cda02054cea0415c",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "permission-read-0": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "22e38fa146f7455b418de7a795e0950db64994e7737232aa237746038d45f55d",
+      "query": "133920ef10d0ba14c8f6032f480ebe5e3459a470c84321449f49833dd1b280af",
+      "raw": "0371dd944aff2d6d0d30b0d0e61ac8f5e2e840e6d55196bc70206bcbd5901aad",
+      "status": "measured"
+    },
+    "permission-read-1": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "ab286ade390c283999f6d3b1f63ce3acc369682ba0459e701972d1c029c9cedb",
+      "query": "7eea784c7240f09ed80962367faec5ac2a585a5a1bd398e98da96d74e569525d",
+      "raw": "0371dd944aff2d6d0d30b0d0e61ac8f5e2e840e6d55196bc70206bcbd5901aad",
+      "status": "measured"
+    },
+    "permission-write-0": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "permission-write-1": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "535eac4a09741c4d37f84db0b407c64b1db08d298a571ad808c262fd8d0df9a6",
+      "query": "470590669f93c8e3c3e9289997754740773dd9e40135b0840b0a9e71f7b91cf1",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-expression": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-literal": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-self": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "97d21a6534a956f1f78eaf94af05c1fdda1d55699bdd26beb49f4f83e4e3325c",
+      "query": "999ed518c55a11cd05a4b6aa255ec81f2dfc3c5ef2269fffef5758a61d530e7f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-unscoped-expression": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "684080a9e629a6b7e100e8ba701a1770f3b86ec9d453d03dffe063c0bfbf6504",
+      "query": "94e81a505ebbee47f1bd62c6152d5b29b3cb32855de14dae3e9cdb110cee654f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-unscoped-literal": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "684080a9e629a6b7e100e8ba701a1770f3b86ec9d453d03dffe063c0bfbf6504",
+      "query": "94e81a505ebbee47f1bd62c6152d5b29b3cb32855de14dae3e9cdb110cee654f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    },
+    "repo-unscoped-self": {
+      "answers": {
+        "done": true,
+        "failed": false,
+        "mismatch": false,
+        "phantom": false,
+        "received": true,
+        "saved": true,
+        "succeeded": true,
+        "write": true
+      },
+      "diagnostics": [
+        "artifact-repository",
+        "cache-inventory-closed"
+      ],
+      "model": "684080a9e629a6b7e100e8ba701a1770f3b86ec9d453d03dffe063c0bfbf6504",
+      "query": "94e81a505ebbee47f1bd62c6152d5b29b3cb32855de14dae3e9cdb110cee654f",
+      "raw": "55703c63150550751719c9fda5c9d2d690c1662c0c528ae9c03b6f56fdcc4591",
+      "status": "measured"
+    }
+  }
+}

@@ -45,6 +45,16 @@ workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --log restore.
 
 `formula_value` は安全性の式そのものの真偽です．上の式ならfalseが復元可能，trueがモデル内で不達です．未完了ではnullになります．`completed-with-unknown-coverage` ではdiagnosticsを併せて確認します．この結果からモデル化されなかった動作まで安全とは言えません．[検査の前提と測定](../experiments/provenance/v228/README.md)
 
+#### 単独検査で前向きの到達集合計算を許す
+
+~~~sh
+workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --ctl-forward --log restore-forward.log --timeout 1800
+~~~
+
+`--ctl-forward` は，指定したCTL式を解くときに限りNuSMVの `-df` を外します．従来の指定では `-df` で前向き計算を省略します．どちらも事前の初期集合・全域性検査を全変数で実施し，ログに両工程のフラグを残します．JSONの `domain_seconds` が前提の検査，`query_seconds` が指定式の検査です．合計を時間制限の対象にします．
+
+長い依存関係で時間切れになった場合に比較できます．[合成26設定での計測](../experiments/provenance/v237/README.md)で速さが入力と式に依存しました．このオプションは `--ctl-decision` と併用するときだけ指定できます．
+
 ### 保存後に結果が変わり得るかを調べる
 
 [1行だけ違う2例](../examples/receipt-timing/README.md)を検査する場合は，次のコマンドを使います．

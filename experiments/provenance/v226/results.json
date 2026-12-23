@@ -1,0 +1,727 @@
+{
+  "after": {
+    "diff": {},
+    "metrics": {
+      "all": {
+        "ambiguous": 0,
+        "can": 37,
+        "extra": 0,
+        "match": 120,
+        "missing": 0,
+        "n": 120,
+        "true_can": 37,
+        "unknown_expr": 0
+      },
+      "cancel": {
+        "ambiguous": 0,
+        "can": 7,
+        "extra": 0,
+        "match": 24,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 0
+      },
+      "conflict": {
+        "ambiguous": 0,
+        "can": 7,
+        "extra": 0,
+        "match": 24,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 0
+      },
+      "eq": {
+        "ambiguous": 0,
+        "can": 5,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 0
+      },
+      "implicit": {
+        "ambiguous": 0,
+        "can": 2,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 2,
+        "unknown_expr": 0
+      },
+      "neq": {
+        "ambiguous": 0,
+        "can": 15,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 15,
+        "unknown_expr": 0
+      },
+      "normal": {
+        "ambiguous": 0,
+        "can": 8,
+        "extra": 0,
+        "match": 24,
+        "missing": 0,
+        "n": 24,
+        "true_can": 8,
+        "unknown_expr": 0
+      },
+      "omitted": {
+        "ambiguous": 0,
+        "can": 7,
+        "extra": 0,
+        "match": 24,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 0
+      },
+      "reverse": {
+        "ambiguous": 0,
+        "can": 5,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 0
+      },
+      "step": {
+        "ambiguous": 0,
+        "can": 5,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 0
+      },
+      "step_always": {
+        "ambiguous": 0,
+        "can": 5,
+        "extra": 0,
+        "match": 20,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 0
+      },
+      "tolerated": {
+        "ambiguous": 0,
+        "can": 8,
+        "extra": 0,
+        "match": 24,
+        "missing": 0,
+        "n": 24,
+        "true_can": 8,
+        "unknown_expr": 0
+      }
+    },
+    "not_scored": {}
+  },
+  "before": {
+    "diff": {
+      "cancel-cancelled-eq": [
+        "also_without"
+      ],
+      "cancel-cancelled-neq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-cancelled-reverse": [
+        "also_without"
+      ],
+      "cancel-cancelled-step": [
+        "also_without"
+      ],
+      "cancel-cancelled-step_always": [
+        "also_without"
+      ],
+      "cancel-failure-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-failure-neq": [
+        "also_without"
+      ],
+      "cancel-failure-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-failure-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-failure-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-skipped-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-skipped-neq": [
+        "also_without"
+      ],
+      "cancel-skipped-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-skipped-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-skipped-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-success-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-success-neq": [
+        "also_without"
+      ],
+      "cancel-success-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-success-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "cancel-success-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-cancelled-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-cancelled-neq": [
+        "also_without"
+      ],
+      "conflict-cancelled-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-cancelled-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-cancelled-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-failure-eq": [
+        "also_without"
+      ],
+      "conflict-failure-neq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-failure-reverse": [
+        "also_without"
+      ],
+      "conflict-failure-step": [
+        "also_without"
+      ],
+      "conflict-failure-step_always": [
+        "also_without"
+      ],
+      "conflict-skipped-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-skipped-neq": [
+        "also_without"
+      ],
+      "conflict-skipped-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-skipped-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-skipped-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-success-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-success-neq": [
+        "also_without"
+      ],
+      "conflict-success-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-success-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "conflict-success-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-cancelled-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-cancelled-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-cancelled-neq": [
+        "also_without"
+      ],
+      "normal-cancelled-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-cancelled-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-cancelled-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-failure-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-failure-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-failure-neq": [
+        "also_without"
+      ],
+      "normal-failure-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-failure-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-failure-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-skipped-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-skipped-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-skipped-neq": [
+        "also_without"
+      ],
+      "normal-skipped-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-skipped-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-skipped-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-success-eq": [
+        "also_without"
+      ],
+      "normal-success-implicit": [
+        "also_without"
+      ],
+      "normal-success-neq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "normal-success-reverse": [
+        "also_without"
+      ],
+      "normal-success-step": [
+        "also_without"
+      ],
+      "normal-success-step_always": [
+        "also_without"
+      ],
+      "omitted-cancelled-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-cancelled-neq": [
+        "also_without"
+      ],
+      "omitted-cancelled-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-cancelled-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-cancelled-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-failure-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-failure-neq": [
+        "also_without"
+      ],
+      "omitted-failure-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-failure-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-failure-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-skipped-eq": [
+        "also_without"
+      ],
+      "omitted-skipped-neq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-skipped-reverse": [
+        "also_without"
+      ],
+      "omitted-skipped-step": [
+        "also_without"
+      ],
+      "omitted-skipped-step_always": [
+        "also_without"
+      ],
+      "omitted-success-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-success-neq": [
+        "also_without"
+      ],
+      "omitted-success-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-success-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "omitted-success-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-cancelled-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-cancelled-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-cancelled-neq": [
+        "also_without"
+      ],
+      "tolerated-cancelled-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-cancelled-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-cancelled-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-failure-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-failure-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-failure-neq": [
+        "also_without"
+      ],
+      "tolerated-failure-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-failure-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-failure-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-skipped-eq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-skipped-implicit": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-skipped-neq": [
+        "also_without"
+      ],
+      "tolerated-skipped-reverse": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-skipped-step": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-skipped-step_always": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-success-eq": [
+        "also_without"
+      ],
+      "tolerated-success-implicit": [
+        "also_without"
+      ],
+      "tolerated-success-neq": [
+        "can",
+        "save",
+        "write"
+      ],
+      "tolerated-success-reverse": [
+        "also_without"
+      ],
+      "tolerated-success-step": [
+        "also_without"
+      ],
+      "tolerated-success-step_always": [
+        "also_without"
+      ]
+    },
+    "metrics": {
+      "all": {
+        "ambiguous": 108,
+        "can": 108,
+        "extra": 71,
+        "match": 12,
+        "missing": 0,
+        "n": 120,
+        "true_can": 37,
+        "unknown_expr": 120
+      },
+      "cancel": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 13,
+        "match": 4,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 24
+      },
+      "conflict": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 13,
+        "match": 4,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 24
+      },
+      "eq": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 15,
+        "match": 0,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 20
+      },
+      "implicit": {
+        "ambiguous": 8,
+        "can": 8,
+        "extra": 6,
+        "match": 12,
+        "missing": 0,
+        "n": 20,
+        "true_can": 2,
+        "unknown_expr": 20
+      },
+      "neq": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 5,
+        "match": 0,
+        "missing": 0,
+        "n": 20,
+        "true_can": 15,
+        "unknown_expr": 20
+      },
+      "normal": {
+        "ambiguous": 24,
+        "can": 24,
+        "extra": 16,
+        "match": 0,
+        "missing": 0,
+        "n": 24,
+        "true_can": 8,
+        "unknown_expr": 24
+      },
+      "omitted": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 13,
+        "match": 4,
+        "missing": 0,
+        "n": 24,
+        "true_can": 7,
+        "unknown_expr": 24
+      },
+      "reverse": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 15,
+        "match": 0,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 20
+      },
+      "step": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 15,
+        "match": 0,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 20
+      },
+      "step_always": {
+        "ambiguous": 20,
+        "can": 20,
+        "extra": 15,
+        "match": 0,
+        "missing": 0,
+        "n": 20,
+        "true_can": 5,
+        "unknown_expr": 20
+      },
+      "tolerated": {
+        "ambiguous": 24,
+        "can": 24,
+        "extra": 16,
+        "match": 0,
+        "missing": 0,
+        "n": 24,
+        "true_can": 8,
+        "unknown_expr": 24
+      }
+    },
+    "not_scored": {}
+  },
+  "changed_models": [
+    "v224-12",
+    "v224-13"
+  ],
+  "changed_queries": 108,
+  "same_models": 162
+}

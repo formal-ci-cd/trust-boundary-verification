@@ -1,0 +1,3464 @@
+{
+  "after": {
+    "cancel-cancelled-eq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "dbd0af4bc8602b8daaa010d6ec10d94960ba3406a41cbb2ba86de7f1a077fef7"
+    },
+    "cancel-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "1cae192953d04a581d8ee36f8016699998b51f90e247e159a5baf5e033e25bfe"
+    },
+    "cancel-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "5bd14218a5d161edd9499c66d29d4d484cae86768761a8ebd7ab51cf9a09265c"
+    },
+    "cancel-cancelled-reverse": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "0280f46d613b70c3e82543f230166ed2797737ebf5db5f227b62dbb411ba6244"
+    },
+    "cancel-cancelled-step": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "808d38fd188d4b1e5bcbde2ef4d927c8403268c0bf0e297b8662fe34e8e76a3f"
+    },
+    "cancel-cancelled-step_always": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "b94ff81bc80256258933dc61cf53addbd622832c50aea9a9cef318017d32c662"
+    },
+    "cancel-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "bfe0bd3659d5479771bed1a2f2344aff21baf22069bcea7872d58d20ee2ddad1"
+    },
+    "cancel-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "902b696e628c49eb8d2b64a5cfb23ca7a3dca917a6e6760b688393fe2b34c0df"
+    },
+    "cancel-failure-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "271e905ed1cc3cad83c889c35f46f5230f9193cfbedd35f98f16f2af2247fcf7"
+    },
+    "cancel-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "b2ac44466af64a0a4eb67c8435a358e1036d76e528120af6c04bc860e313b1cd"
+    },
+    "cancel-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "35c84d3b2318cb52e1e8aa318f78304ed6782db61eff1839f8fcd59627bba4a2"
+    },
+    "cancel-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "203d40c34b192638751dcd3f638130762826ef3ab32b55cd614517b5e50b9030"
+    },
+    "cancel-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f93ed3c7033b39ed11303cfb3f363e2a72d1ed0ec3859f289be6bffa8574b464"
+    },
+    "cancel-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d0036b3587cbfd14ff55b65e21486fb3eacb3d343e37a53391e01e347005a7d6"
+    },
+    "cancel-skipped-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d97f421a679b507431830562dd4863ee192b92382ce7097b66079421e205cbcd"
+    },
+    "cancel-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "72b8c93439a59b49d6d6dce120b2996c1e6cbbf860125fc52f22b3dda8be7c25"
+    },
+    "cancel-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "8a942463ce0ca03a9e9b811ab50810685e7b1050bdc3a687739dc2e4f30514e3"
+    },
+    "cancel-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "1e18350a698a26aa8c46456c458667d92d105462752b330cc344cb72437f7d6c"
+    },
+    "cancel-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c35d21a5df729a8b4f64d0dabc21736ed3176f1d83fb7e6f237d601dd7c8d81c"
+    },
+    "cancel-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c23c7b58bc120e3ce2139700d5b097775b4daf845dcf70d1476eac5e2a848fd0"
+    },
+    "cancel-success-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "847db46b3d0b2a0b0f7b071bb614485e9de80c439d99019df5fb8be47cc77cb7"
+    },
+    "cancel-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "93a1c99359ea0a51aa6df2375300e46d8a599a84036a275dfa67153a32253f8a"
+    },
+    "cancel-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "edc63e966c9f6570d5e68a07bf4ac8ec3c44369b4b13f52f4c0ca7d98da1476a"
+    },
+    "cancel-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "26e2c4b55d449b861e2ae37e21e6dac92d0d0d483357be0cc4c9c6930b89c010"
+    },
+    "conflict-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "35bf42b48a5f81330393ad69710639d03c817d33fdabae7181f3bc4c53365075"
+    },
+    "conflict-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "778515d1c807f0d3e34d91a915e1a631a39e790edcdf3239491965cfafb21561"
+    },
+    "conflict-cancelled-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "84fcc7a79b7d700bf564a4b9dbd62185823d82ad020156f9d79d386f9fbb1c0e"
+    },
+    "conflict-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "39dca387933c1b6d7f134e23c70396f7ba0db13beef6a6894d60fc4f7255ff33"
+    },
+    "conflict-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "0755119f18349c59ba7d434ea6a21f49a543b241ad79adb44292cfbc32c76573"
+    },
+    "conflict-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "af4ddc821c7e1d4dc617947ab7edf0f123cf095e3323f977c1969feeea226301"
+    },
+    "conflict-failure-eq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6381f80f8086b15de504c6c3d7d0b803309ef2c2e00ede7ef67e52692475477d"
+    },
+    "conflict-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "8cc2d0e413d4631447a529bf88457e10f2133bce8c235fa8b49b0096c1ee199c"
+    },
+    "conflict-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c51982b5abbb1d9a9e93279a8948f2a2ec5ce8143331bc324a47bf4995508ac4"
+    },
+    "conflict-failure-reverse": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f93a7876334f1922fb52251ea2d711053533a163bccb574368fe55257cced881"
+    },
+    "conflict-failure-step": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "2dd982682ada0607021d7393f9f5fd7e056ec30beaa0ed975c86699b79dba835"
+    },
+    "conflict-failure-step_always": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "276657c3106b65ef79c6174d14be4fad5d23151acda2aeeba83b1dbb6ccef7aa"
+    },
+    "conflict-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f313f3f0e6530793d94daaaaee67a7b89567634f4cce8fbe478d59ca86a25662"
+    },
+    "conflict-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f3ccb49864e656f94286f5b3f803e47820feec67672cd6f64aa9aa5295d36a6c"
+    },
+    "conflict-skipped-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "3d6d26d884ab4eb58cb50b79ed5b90c07637836379a898e705a03c54ae76f0ae"
+    },
+    "conflict-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "325c009845416b14818d4d780d6a995020d979ab96fe964d0cefcfc41c61effc"
+    },
+    "conflict-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "7cc494533d4a2bde545ff3bd15bd9fd89c59d0172afe4bf0ad9dde6088cfcc29"
+    },
+    "conflict-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "ac83890a55570aae74df6ef62c626522a2b0911ae3032268747c0b7a6fd1c341"
+    },
+    "conflict-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "47189e486f6650347f6b51e62f2766fafd2077193db11460a57046cd9a5d65de"
+    },
+    "conflict-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "7302076ef6d12360f13626a51cf62a24789303dfe36b4d93098e0ecb0b715555"
+    },
+    "conflict-success-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "22a57f06f20203a302c3b642def7baf4bf27cd9a10af94461e776a1af297c25f"
+    },
+    "conflict-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "22aebd5ad6ec35f589570883c2384ce7649bbcf56269089deef2ac4123c96e4b"
+    },
+    "conflict-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "72320d5a131d1ee910dd0b92a37e497c640f2792a6ed70a9bc878c00c3e8e642"
+    },
+    "conflict-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f862711bb125aecd7707478ae18955ebaf38f23d481a6415f6f06a2544ed7a3a"
+    },
+    "normal-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "349dc8c9f8a81513aca28cf3606ff94c76fefd6ab5fe9476d21b6ff201577d62"
+    },
+    "normal-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "33d45c4bbb1f40d6d124375d0544ded1a4eb2d5439e907ca26e2d791eeebdf09"
+    },
+    "normal-cancelled-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "90af9b5b1823d1c99e8786459004cfb4e73a234ab4437b8c66a535e745225a64"
+    },
+    "normal-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "50abf66ef415d994d7a830118c53c2baaeab4878669c4723efbbc0df8f0a15d5"
+    },
+    "normal-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c123ec2f87a3a90c24f814fa83188546fe7bca9d22c1f72d6e733e5b26c1a892"
+    },
+    "normal-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "71dfa71b6a66b0be01cd59cb51685464654a41b7e7cef8fcfabef93438deb029"
+    },
+    "normal-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "687150a9e16b8180cf3ff0f1b59162498e1c6a1b04d6271401199710c3ec01f0"
+    },
+    "normal-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "a3d130ecdfbf396c5ef0aa8c2418e4dbe643362dfd01843ebea232345a9eb0a1"
+    },
+    "normal-failure-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "a8827dec5450e79a434c5108bf6fdb3cf8e6ba15c0209556d824cea72a2c5415"
+    },
+    "normal-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6e9bcd9c57795eceee9125ec8f8e4676e7d1101610d0462add36bd4d54d76d1a"
+    },
+    "normal-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "f76ef099935f8fd6f31e80296b015697fc39edf1ae684f727376dcbccf4ce29d"
+    },
+    "normal-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "10e0997a8ff1bd4403de24e5afcdc178792bcce244f5adeb3dbc3675f7e30fb3"
+    },
+    "normal-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "e8be7b4af8cd0e4a956bc677660b6a56a74c15191d9f5c101e1193a47fb8b9f0"
+    },
+    "normal-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "e58fbdd21e3e87bb344b0dd4d7160de516a23777d6347830d2bce4b03f6252b9"
+    },
+    "normal-skipped-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "12c07ba216006656e74cbe6b3c8bb7c9d1a175ec7b0489087c26ae94e5ac242a"
+    },
+    "normal-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "40abab62d89e8626582b027ce5c2c45031739b3e03b38e5d7184fa1687e317f2"
+    },
+    "normal-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "a70ae828333215b02f2726bfe2c531a35e5002aa1fc7047fce41f10344590cdf"
+    },
+    "normal-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "9e0acaf5fc12e180dbaad060b7b98a4132dff788327ba96555076a9d175439ba"
+    },
+    "normal-success-eq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "b1fafdd5661e6b5c16c0a38cc1135c5b1966f4e23f1f53e05c5c913322527a83"
+    },
+    "normal-success-implicit": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c320369ce01b2c6519257a024846d136777dc635d8cf8f1ab1630d145a773b29"
+    },
+    "normal-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "180440547e834d860205fd2fdefc68d0601c68c2e7b9028705e614b1971b3baf"
+    },
+    "normal-success-reverse": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "4df3371d52764408f8635fbb687717c5cfeb2224a9bc2316eeccbf93c1c56426"
+    },
+    "normal-success-step": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "8b3e620b64e7eabf198f26701608bee889efe89d479ba0cb455105320e962fe8"
+    },
+    "normal-success-step_always": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6074f6acb82292a4050815c171671119f6a2c31962ac5f1a419fae99bd093329"
+    },
+    "omitted-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "79b5cc5db46cb5d3be284570ee7ef6325b8d3a27cf5240e3af11030a681c6b00"
+    },
+    "omitted-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "2ef621dfdfc15bba23e2e7974b5bf80571a2e2eea4c90dbfed775c81544d136f"
+    },
+    "omitted-cancelled-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d91149424a9771bf10bb04cb753d42d97d2772abb0fcd86f57e4fd9b5349fb51"
+    },
+    "omitted-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "dfea7eaf6a3a44da4ae6235e9a1376eb3eaedfc33c5c9f9cd4ded1c5eaef36ca"
+    },
+    "omitted-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d2e1c10e1d9d989a8541715cdb41a19de8d662078323790ffd8f373babf7bd91"
+    },
+    "omitted-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6d92867f8cd9fe1d0e93bac72d9c157b1c7009bd0c4da1275f2de6362140a101"
+    },
+    "omitted-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "8868d2f6d064ead57e0c2107c45150dc8df4a2c36a3ed8ef0bda24e4148ecd47"
+    },
+    "omitted-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "5dc414cf59811c9d738d224c82aaceba03daf7cb68b04c970528615cb28890a9"
+    },
+    "omitted-failure-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "85283215e5e2e42b95e01a04c2f49d45fad22bbf9f3ece8228bf37b7b52b0df8"
+    },
+    "omitted-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "4fcb6607b0dff852babaa118472bf847c41f428b3c6c8443bf5cafe447486644"
+    },
+    "omitted-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "eb32a27952966e98b53fe9f869365457729e99cb618e5991e3bf57ba6fa52468"
+    },
+    "omitted-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "3dc79bc020426d29968934a3af9604d4e13b68fcae4de8f59fa6f7e2addc4eaa"
+    },
+    "omitted-skipped-eq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "5e0f7d52dbdd131ba47432b5ad1c57b8647640c5f45d499a5f0a44e6089498ee"
+    },
+    "omitted-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "1edb9e5076009846bde2c4a7359314a9d62da91410c3b63eb2a6fc38efc0b372"
+    },
+    "omitted-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "5aa95a0a2e897b4e3412d547fff288c0ba32b8161a505ffe02d5b8dfce126b04"
+    },
+    "omitted-skipped-reverse": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d930c33f6ff052106e583d7c4a51fe7c663d5e74e9269a3d09f9cf0b71865a06"
+    },
+    "omitted-skipped-step": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "e57959bfb906a49c2a3b918794e5e4e3ec4cf5356d7714b65dbe3bf7172dac1e"
+    },
+    "omitted-skipped-step_always": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "e2a69a2b7ab2282fbfb1b4966ce54a640cd623bc5ed787f4a60d7d8917fca4ce"
+    },
+    "omitted-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "41e2ca610a5938e2f609ed5717b4c03639493528c5a46a927f127ec1d20ac2f1"
+    },
+    "omitted-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "1e0b84b3bc2ecc3535aa95beb285ad6cb93f41bc7bc13d7e04ee8513f910a884"
+    },
+    "omitted-success-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "cff409e93f4af30426dd9633947d5798fca634d1350d87bccff2636e88c83488"
+    },
+    "omitted-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "3e90fe3e2066856d984066f74ab8e0c7397beddb2b2d6f3d5be3d197aa338de2"
+    },
+    "omitted-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "a47b402b248bceba6f696b933481a787b2f30516fbd2775cf1f0283e8391bbd5"
+    },
+    "omitted-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6e0933120444ae7893d95b19ce74e6c1ae322b1a7ebad97ac4af976e79957ee6"
+    },
+    "tolerated-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "4224790125aff2e84da60477e5cecbc6588ce8cf5c8aa297d02d6292edc80962"
+    },
+    "tolerated-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "2b01dd0dd48eccf35ab14a4578bcfc89e87171f6f7e8cfd93fe0cff173f6c8ad"
+    },
+    "tolerated-cancelled-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "9f1d9fb276b84516aa763a659e97b9331ad1da1cc02405edcfa1d2e7f8cee500"
+    },
+    "tolerated-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "6adb31bf1c32495b06e7afe5d9e2fca36cb8d74b7c088b8ab5fad4ecb9019d23"
+    },
+    "tolerated-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "c9679b998f64c13f5f6fc6cc1a3409d990b6e14f186bf316e2646d8f9b1be9b0"
+    },
+    "tolerated-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "4c7f51f6ca5ed887bf3aee9babaf68e16c8774e1768eeb9e4ceaec7fd1f161d6"
+    },
+    "tolerated-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "5ed213035f7f01d9c819c381bc164c9129e309cbd2b651d439fb5c3e34830792"
+    },
+    "tolerated-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "7a38e561508eebc41f8180bacc8754ac4324ec7c74d252995953d19cd2fedf0b"
+    },
+    "tolerated-failure-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "008be8ec90863a211bd2fc41b90544838e8370954a654463673d66f953163af7"
+    },
+    "tolerated-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "fcc6bdb953cec3dc1f723ef0766f25e38457e785ef3542268fc160f2099efa37"
+    },
+    "tolerated-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "27cdc7a822b0e94d8715b0d84ff150f0f5dbe1031961cad676d6b0b4126fad92"
+    },
+    "tolerated-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "b34f1c46b50193fb16ab6dab7dc94bf624e8dae42c38f331f0dfce00ec3778d9"
+    },
+    "tolerated-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "e37c2a745f19d71789aa79b5099d578d2c91330d0329aa6b42c6b4a695bf39fe"
+    },
+    "tolerated-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "87bc503094898db3f5517df2d1187837689cc27a5195ad4bb0f63c6d6f260e7d"
+    },
+    "tolerated-skipped-neq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "be58a0040a41a61ebb744fdb93159c0849a4ae07ca46a9db13dd9f4890eb307a"
+    },
+    "tolerated-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "8f2f81431d123f2b982b46ce735274816513f85aa35917cc66f5845f0c007706"
+    },
+    "tolerated-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "ec531b495b99176000dbfc9c53cb50882aa09eea3bef8ffe0705cad9d9edeaa7"
+    },
+    "tolerated-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "4f655ebd655156687788ed35d3dffd80cb3bcf52672c8a8105085b98e7053ed7"
+    },
+    "tolerated-success-eq": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "00c91ef86f19cfd1d2df5390c3b1aaaa423142a32b5b16ea1182da80774a3cb2"
+    },
+    "tolerated-success-implicit": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "d31702b5097823f11938c0b9173066becce06f6e1b602808f739c397a6ea3c93"
+    },
+    "tolerated-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "636517dfaca4c8670a561725848c860e69611c5009c9088b89ec09881367dcb4"
+    },
+    "tolerated-success-reverse": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "7c113cab42ccbe477035207d20a070b961aad269d8e8c6ff5ce64050b8d5816c"
+    },
+    "tolerated-success-step": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "9bf1ac4c29bd96fc7b5fc02ff6a35ec737776803579e55b9bd10af5bea65aedf"
+    },
+    "tolerated-success-step_always": {
+      "answers": {
+        "also_without": false,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "probe": "553aff2883dff7e1f53671d705ac2010418205a9cc6fc621a45d2b3c0510d2de"
+    }
+  },
+  "before": {
+    "cancel-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3a19f6d0e7ecd21e378fe2e412b60328f9e11e0b6f40b9f1b85966e08ed2f79d"
+    },
+    "cancel-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "0e541ba2fd348d50758b83940558cf98913f2673060ca10516b94ce96463ecec"
+    },
+    "cancel-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "ae3bf8fbfa5a12d23ba8019263f076b4d0747a61297383e880817380ae129ac5"
+    },
+    "cancel-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "053762674e39c6f883579ce0d5789f76460db7a8199ce4292b6f7aafa8e9bc39"
+    },
+    "cancel-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "438ad38dcfcf3928e7b33b6662b502d51ce8b5cae9c6f912337d5ff7be2273ba"
+    },
+    "cancel-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "5656aac97fbb5ab74f74959cc5a8c2754986c66496c63654e54c46ec4f1206e9"
+    },
+    "cancel-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f964a3e649bcfa8af42cb0c60bd670a6bf282a97e61f571cd91149a6b905d069"
+    },
+    "cancel-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "e442938f10e0d555fdda67e2a24e265cfb86c3b4d378e265e8ecd52ff5f1c5d3"
+    },
+    "cancel-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "9e891cf290d9eff875e20d8438c6a6e00c3c601bedae59f2b9854e0b83f6269f"
+    },
+    "cancel-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "388ad2cbe0645b1a3b6cee90a54aa556e48d503f5adc1c39fe0732abe2ebff46"
+    },
+    "cancel-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "98f2f15c06bc96a6a77407fd463004e58a1079c866508ef445514496b3c8da7b"
+    },
+    "cancel-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "fb6be4c844c9c53ff88cb719746aa02dfbd948966555aa790746f813ac476505"
+    },
+    "cancel-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "d22418138b7c850cc1d4c4720228e841e976eff4f0cb53e890db037bf10f0f9b"
+    },
+    "cancel-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "d9ccf378068f6fe5c373c92745954d97adefa7c0f7c9d4bb75de87a6929fe997"
+    },
+    "cancel-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "58c7a0ff84516322215e42a3469df057ca3fe3c847079fde834dcb2afa9a1713"
+    },
+    "cancel-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "937629109e83378e85def85aa7b029462b75674231a31efb47e626a125bdbffe"
+    },
+    "cancel-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "b047e1f937ee7b02b45164eb940e703760f8d2a5f361e8768926412f838b54c0"
+    },
+    "cancel-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4bc57f9cd9915da9199097ed419905a83b31c7f176b4e320cd1bf214fe4c08cf"
+    },
+    "cancel-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "089e65c66117be60643b13b596c77068d935be7b72b9a0e56b431618d9a67d60"
+    },
+    "cancel-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "b705863d940a695f200383eff51256e90b3cb9dc4e0321b70681bece97c7ee30"
+    },
+    "cancel-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "25f4aaa8f3fecc5afea381694e35153bc31be6755f2a907dd702d243c7784668"
+    },
+    "cancel-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "da80d6371c5b06a7a5387c98776ab42c8f96414900c4286fe3758e9e3e7d4eb9"
+    },
+    "cancel-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "eb7d159e9a693eef0f75697db166b922185a72b66ec7c991ca9269dc5094be1e"
+    },
+    "cancel-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "20c6adfd5f0e774432472a4fcbef6d7cba4b5a7791da976117aa2efbb934ef9e"
+    },
+    "conflict-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "febecaac70af54623a1f8c40654afe557e07354d0bea14efdbbfa6443159131e"
+    },
+    "conflict-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "36dd3c4718d23e79da49603349f76b807a5866613f407644ec995cab224831db"
+    },
+    "conflict-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "370fd4b052facc57779acd94b849f654944ae2cafc7a2c55463177cafce71d74"
+    },
+    "conflict-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "e9eba7b610750a7be8d988e6f399c5cca63a70bda1193361f16781ec05232c86"
+    },
+    "conflict-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3fb420aff5425b08278f4cf455bdcf8796ca1bec6a58fc883de11f88c0955cf0"
+    },
+    "conflict-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7d010e4c37447c8004de9d1bc473fe27d49795497dff56e4120dbdc7ed1a0f2e"
+    },
+    "conflict-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7cb6e17b191d3b9f37b3ef594ac384283cf37e433bd0a1a81ffec121637b4456"
+    },
+    "conflict-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "318cdb4580d2500737a38667813109e275f68cce434be595c3994ed0183c5901"
+    },
+    "conflict-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "26f4f56e06ba8d05b41fb20d3d34396a01216e66889de671f20ac90b49f2800c"
+    },
+    "conflict-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "acaa762bd0fcc8ac402f019e1b15d5c9e31cee761f351e1fe9f8abb949b624a6"
+    },
+    "conflict-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7621aa134b16f678d08a1ee690965b9fff403cf9d10bed21408d1952eb35b478"
+    },
+    "conflict-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "bdf3f81df5589ef9c9c3b911278211462986cacce8559fcf2163bc315e69a0f5"
+    },
+    "conflict-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "fdc71c2a85335324de4a0fd1f4abefc329b532e80216e820fba057aa2a21bd5d"
+    },
+    "conflict-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f2eb5b3ab094d91a25834363325c331dc0a57e053bb5f0e0266c39f3705ddc12"
+    },
+    "conflict-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "2a776f10c1da5bd5838f9d3c38259c6b83aad095be4e2ac4df1052843bd89272"
+    },
+    "conflict-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "55055eac1d2481c6d0be86be62418cd050c6a445186e5634806b07839a6cd138"
+    },
+    "conflict-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "109793d8174fa953fe3285ff17215eb8e1d29db53574f5daa3e2e83cac87c6ab"
+    },
+    "conflict-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "dc644edad186c15341b877a146b2b5d67c3991ecc519ec769d7a761fcdccc01e"
+    },
+    "conflict-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3cb79ec3657a2063c86d2892ece62075c004ad130c1de643be157283c31fd04c"
+    },
+    "conflict-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "1b5166dbe0c72545686ac408af312a28def0f54f27bf0548301898764891a6ae"
+    },
+    "conflict-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3e18301e8bf45ad124abcbd0b871d943128f7705466a08b816ed6a7eaab808d8"
+    },
+    "conflict-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7b6c61326fdf7361d917a12449cca9f9bd4b22ca608d514b63186c8de05dced1"
+    },
+    "conflict-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "afad28d5fcee905838eea9481af5ea0c3f74c307ccff22c3d7f40de81742163c"
+    },
+    "conflict-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "cb1e9c43f0f36d604bc23827672fdb4a87d83d3d10bcc19d715a912249161fa7"
+    },
+    "normal-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "fc364b130fbd4a5960c93e0595a1c7c68e2b606a1233d89cda176cc978243d25"
+    },
+    "normal-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "219877d30d44f63e6c7f3f786fc136e62fb712e10855867740fb79337432e5ad"
+    },
+    "normal-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "8f5503123308211f2455b45ca19dfc9fadb945123503f994fdb8a14070035d69"
+    },
+    "normal-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "16eec9fd45cea2081d78a290ae34d83b995abfc08f1e76d1f172f4590da4b152"
+    },
+    "normal-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "637a8c782edda641926c719fb3371598d654c35da5b8181832e5178de4f75ae4"
+    },
+    "normal-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f8ac92fb3ee561f6917189b82192d3ccdc050388ae2df1dd499f103cd711fba5"
+    },
+    "normal-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "0ede7c86d408e8587d717033f5cfb279594316bf940f492fa8297cb02b80e971"
+    },
+    "normal-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4531068de32eea7a82a6cc4be5ef4ed2a8ac9818e7f224091848b26060661347"
+    },
+    "normal-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "03413bac272f0b62a7c89aa1ca7b2de6125cc7513a6a5c76d6a90ab8ace4b4ce"
+    },
+    "normal-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "2a19cf3d6c6e5d6d0a83edb796ed7168ffab00794bf7eb12e2683599f6f248f4"
+    },
+    "normal-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "00879a8930a05102ed39465174c1d9e376048f108b3366e1c2ea179f753e629f"
+    },
+    "normal-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4eafab1def9633ca324da99a88417f6035abad4bf58b9c7d0aa2bbf717734a37"
+    },
+    "normal-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "b5e760c7b17862cb40246459d6e3443be7df909b01a3aff68d635020817ca562"
+    },
+    "normal-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "150e98ac44f17185b779b0f381497400530f4ac220f50113a18625566bb76f1b"
+    },
+    "normal-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3d79b0f4f8853ac4b858a4986826bb80834e37d5b020b576bff03347d57b6caa"
+    },
+    "normal-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "9898990d9d8b7d32ea2b3e785f993b9e7764462701af4615508da0bcc8f39145"
+    },
+    "normal-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "18b67b9f3d49529e0e7e3bcbc74a7f7b40dc417385ff15cdda9ec6727a3fa740"
+    },
+    "normal-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "33587215dbb9ecee6c348ae83c640120d732af69f9f30c7139745223624c4dd4"
+    },
+    "normal-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "472916c29bed163a028ed71ce89c6df81f563d6cd6bf7191802422b34f3b2e31"
+    },
+    "normal-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "19e0ca80c4fcd04d893b1e32b86ea1a6195338cb77a153349d9fa4edc52a03dd"
+    },
+    "normal-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "70b0e0e34be95590a25454bf9ddd458e76206c503cb3874b603ab6f36cc5b13b"
+    },
+    "normal-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "2be5a6a15d69486d372f7efd3c258e686b0254fd774815479cd9e80becb53414"
+    },
+    "normal-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "07b26c12250171a1c639b0fa21a1d60694d9cc45e78340d5208439aac8100db1"
+    },
+    "normal-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "5eaf43afc9ad8eee6500bafbe36ec82d268050f9986a0e550d47a15bc495bdb3"
+    },
+    "omitted-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "a1f7d9d573a3ee34ff0d4bdde66fd003e69ec01da44ac2803ed6576192924165"
+    },
+    "omitted-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "cc1e520621cd491eb1bcf04f3a8e6e95a5fdfed59bf39d96b97bb7228b871621"
+    },
+    "omitted-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "5e0ee2f3502be6f9e80f81e2e44bd546e78304dc2136f9b44d1b5dcb0cec81ca"
+    },
+    "omitted-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "77a7cb70d3e2302e6b398ec7d06bcb70c994ab0a7c0d4f2f4b0ae8d84c2a8ec8"
+    },
+    "omitted-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "fc93ee99b6d979649a5bfcda3bf0bff7bda286db4e470666b5defc0ed06d9158"
+    },
+    "omitted-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f3ec90573a0e174570bfc7cf79e81a0682c836a304bca026784b3cbdf059ec2f"
+    },
+    "omitted-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "aa174363c1088f82448b2ee968f3b72103ae0effae79a81d0d8b03c3e56a5b5b"
+    },
+    "omitted-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "2ad6822536eaac2673640887fdb1aa30e3f0c124e0de32b98f5ff7bd596d0b96"
+    },
+    "omitted-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "49c2c990a174bcd6cc3fddc6bd0519e9198fffa900f577f561e6c15e6dfef99b"
+    },
+    "omitted-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7924f925434c4bb336d540040bb2a6038354fee6ef796ea16a4e47932618b06c"
+    },
+    "omitted-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "3f6573a739403d3f16e7876ebc49be736cd7436a787033f78eda75991bac228e"
+    },
+    "omitted-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4db3d16e84e2c4dcec1ced2ecae6b40f517a2ca826e3f76bfaf516d8d3182f2c"
+    },
+    "omitted-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "9d1575d0695ebc4e4d563653b73421be6b109d804194017036ef865e000c0901"
+    },
+    "omitted-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "e0c68a114d8bee00cff6320988428ab14615d4f21ac07ec8baff27879b51a83e"
+    },
+    "omitted-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "54979916c48c0dee3a47a18a4cfd162a1f865380323c26f1acf8811846a5194f"
+    },
+    "omitted-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "a714968a4fe8d641ff4948f369b4e9dfa2e421de104b96a6f5df44e0d2041a16"
+    },
+    "omitted-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f92538cb3d5bbb7f623164e7968b47212ad5ec7ce10f9326a7df2251ad5f5642"
+    },
+    "omitted-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "a8286189b3758e02686c457afa323f652e6c1cff21028d9d269023d6f80b0243"
+    },
+    "omitted-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "e848e88c2ae2302cebd9694a2347fa4ecd737935ead100801c48a371f1a15794"
+    },
+    "omitted-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": false,
+        "ready": true,
+        "save": false,
+        "write": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f2d403ed11604e728c92458a6d80a96c59ae723d213ffbc1edb08fae9525fee4"
+    },
+    "omitted-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4a2c4abbcd104979ac29423b4d367f3e457d3eab86dd00e8382ee3798043be6d"
+    },
+    "omitted-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "19e2477825a544f59b650241c9ded2da477e7dddbc0c378a34c1c4f8090e4fac"
+    },
+    "omitted-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f1c0016f2963c503bbdc6305a0400080e56dfd8168eb00a82e815c9d377d2d99"
+    },
+    "omitted-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "e110f75922a162048ba278ae86f7332824fd0b587cc8ded0ccdd827ec5841663"
+    },
+    "tolerated-cancelled-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "651f346376fe5746756b4636fcc21d25c4658ea26ae711530fec5d8d5cbbd95f"
+    },
+    "tolerated-cancelled-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "ff480bd6db0fd963e4fd1ca8d681cd65b63417099d54bdb4f2e60b199629c303"
+    },
+    "tolerated-cancelled-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "54f02dda7e6d1c705061b315b83ea7f46567e0a5cc9f0e959b4cb13711dbd5e7"
+    },
+    "tolerated-cancelled-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "df729869c0678ef891097667fc868b1c31b12478dfd4d8bf4441ec8c5903b5a4"
+    },
+    "tolerated-cancelled-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "5dc58c4a62e297f006d9002dfa71fa64f7aa57e0b681b2cdf644375604fa05b9"
+    },
+    "tolerated-cancelled-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "595a85daa30affab68b6b1463f5051fb4b64ab87c19c7d4057f1eddb02ba1ce3"
+    },
+    "tolerated-failure-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4cfb17db9adfa004cb6c8ef2f8f5f604a00b1902891333ed421dd1b6e6622f60"
+    },
+    "tolerated-failure-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "bccc7656cd885d5ede24ad1575fa8bab2caeba0c73e111ae7abc30b7d475d7dc"
+    },
+    "tolerated-failure-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "cc54bc45f4d7775507b7c1b2f8cc4deec5f2e9e68696e2d040c3b53071232d95"
+    },
+    "tolerated-failure-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "501b4a906a281a4614945176c87def823cfec2a8a65b2dbc7ffde9444d7f61c6"
+    },
+    "tolerated-failure-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "41bd8b8a303ebb71ac42e0633e488217f7de6c053da9bf45e614c15d4379035e"
+    },
+    "tolerated-failure-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "330f43b7d94e3ca80b500bd3292a714507047d3a3557fe8a51a87e910ccdddaa"
+    },
+    "tolerated-skipped-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "c033accd7157672047b0c0056a70a450d6cfc8ab79465a0cd7c5cd5c8e8f98e8"
+    },
+    "tolerated-skipped-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "8ed383f4c48b85bc830d2644a244e5bf86add22afd3824f857beb161abff393a"
+    },
+    "tolerated-skipped-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "4c369b9c8890bce1647bbb58853e164550005fcea646ea29a58f0eadcdaddb9f"
+    },
+    "tolerated-skipped-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "638e178f897e8842e08ddaeca059569420cf5e1b5aae873632a972fb8100149f"
+    },
+    "tolerated-skipped-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "62f7b74f5aa6ca9ef39c3fddbcc49e23fb069048121d94ee68f751a1d46c82ca"
+    },
+    "tolerated-skipped-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f75f0b7b7dbc82247a9288d8701f57038bed054f3aaa14ac163ce8404b8397b5"
+    },
+    "tolerated-success-eq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "d016b1bf33a8d58950ce8d10fe0c3a1c95bb3b1f0a40e7b5601ff53ef3c0963d"
+    },
+    "tolerated-success-implicit": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "5e21c3dd4353f161f71aac2e0101322470c3483b6cdc0695a8a6e1e4fc74a3a8"
+    },
+    "tolerated-success-neq": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "7b4603c938c4218fd988bfecb998d298b570874c1b559901457ead57c8fad2e1"
+    },
+    "tolerated-success-reverse": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "45870491e8207616047b102808699a009865c4c27be5e505544e8c798511c6b2"
+    },
+    "tolerated-success-step": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "ebe517af84c1152c2a07bf58a78a1e7c1ce4aaca0d39f341a09d48c230612faa"
+    },
+    "tolerated-success-step_always": {
+      "answers": {
+        "also_without": true,
+        "can": true,
+        "ready": true,
+        "save": true,
+        "write": true
+      },
+      "diagnostics": [
+        "cache-inventory-closed",
+        "expression"
+      ],
+      "probe": "f569a2e84f7628ced6296e511b44296fdf6028f12b980f3ba61c6ffe7f8539a4"
+    }
+  },
+  "changed": {
+    "v224-12": {
+      "answers": {
+        "gap": false,
+        "loss": false,
+        "priv_site": false,
+        "restore": false,
+        "save": false,
+        "shift": false,
+        "site": false,
+        "success": false,
+        "write": false,
+        "wrong": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "fbc5d7c0036c3f99b3f5f14583620606bbfc3a91327ec2848bc8286209085f9a",
+      "probe": "9db6d98e90239885eae68f53505f42ef9219a36104b34b0f3b48480888591cb3"
+    },
+    "v224-13": {
+      "answers": {
+        "gap": false,
+        "loss": false,
+        "priv_site": true,
+        "restore": true,
+        "save": true,
+        "shift": true,
+        "site": true,
+        "success": true,
+        "write": true,
+        "wrong": false
+      },
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "model": "6bbaca2a6c6fb117d1723e985eb0c6973c00947919a3930527e1fbd6505bae0e",
+      "probe": "1fb899d52e09baf9089432ba590ea21d02deb910e404cf865f98cc19abb791dd"
+    }
+  },
+  "same": [
+    "CC-0-all-0-cancel",
+    "CC-0-all-0-default",
+    "CC-0-all-0-optional",
+    "CC-0-all-1-cancel",
+    "CC-0-all-1-default",
+    "CC-0-all-1-optional",
+    "CC-0-failure-0-cancel",
+    "CC-0-failure-0-default",
+    "CC-0-failure-0-optional",
+    "CC-0-failure-1-cancel",
+    "CC-0-failure-1-default",
+    "CC-0-failure-1-optional",
+    "CC-0-success-0-cancel",
+    "CC-0-success-0-default",
+    "CC-0-success-0-optional",
+    "CC-0-success-1-cancel",
+    "CC-0-success-1-default",
+    "CC-0-success-1-optional",
+    "CC-1-all-0-cancel",
+    "CC-1-all-0-default",
+    "CC-1-all-0-optional",
+    "CC-1-all-1-cancel",
+    "CC-1-all-1-default",
+    "CC-1-all-1-optional",
+    "CC-1-failure-0-cancel",
+    "CC-1-failure-0-default",
+    "CC-1-failure-0-optional",
+    "CC-1-failure-1-cancel",
+    "CC-1-failure-1-default",
+    "CC-1-failure-1-optional",
+    "CC-1-success-0-cancel",
+    "CC-1-success-0-default",
+    "CC-1-success-0-optional",
+    "CC-1-success-1-cancel",
+    "CC-1-success-1-default",
+    "CC-1-success-1-optional",
+    "CN-0-all-0-cancel",
+    "CN-0-all-0-default",
+    "CN-0-all-0-optional",
+    "CN-0-all-1-cancel",
+    "CN-0-all-1-default",
+    "CN-0-all-1-optional",
+    "CN-0-failure-0-cancel",
+    "CN-0-failure-0-default",
+    "CN-0-failure-0-optional",
+    "CN-0-failure-1-cancel",
+    "CN-0-failure-1-default",
+    "CN-0-failure-1-optional",
+    "CN-0-success-0-cancel",
+    "CN-0-success-0-default",
+    "CN-0-success-0-optional",
+    "CN-0-success-1-cancel",
+    "CN-0-success-1-default",
+    "CN-0-success-1-optional",
+    "CN-1-all-0-cancel",
+    "CN-1-all-0-default",
+    "CN-1-all-0-optional",
+    "CN-1-all-1-cancel",
+    "CN-1-all-1-default",
+    "CN-1-all-1-optional",
+    "CN-1-failure-0-cancel",
+    "CN-1-failure-0-default",
+    "CN-1-failure-0-optional",
+    "CN-1-failure-1-cancel",
+    "CN-1-failure-1-default",
+    "CN-1-failure-1-optional",
+    "CN-1-success-0-cancel",
+    "CN-1-success-0-default",
+    "CN-1-success-0-optional",
+    "CN-1-success-1-cancel",
+    "CN-1-success-1-default",
+    "CN-1-success-1-optional",
+    "NC-0-all-0-cancel",
+    "NC-0-all-0-default",
+    "NC-0-all-0-optional",
+    "NC-0-all-1-cancel",
+    "NC-0-all-1-default",
+    "NC-0-all-1-optional",
+    "NC-0-failure-0-cancel",
+    "NC-0-failure-0-default",
+    "NC-0-failure-0-optional",
+    "NC-0-failure-1-cancel",
+    "NC-0-failure-1-default",
+    "NC-0-failure-1-optional",
+    "NC-0-success-0-cancel",
+    "NC-0-success-0-default",
+    "NC-0-success-0-optional",
+    "NC-0-success-1-cancel",
+    "NC-0-success-1-default",
+    "NC-0-success-1-optional",
+    "NC-1-all-0-cancel",
+    "NC-1-all-0-default",
+    "NC-1-all-0-optional",
+    "NC-1-all-1-cancel",
+    "NC-1-all-1-default",
+    "NC-1-all-1-optional",
+    "NC-1-failure-0-cancel",
+    "NC-1-failure-0-default",
+    "NC-1-failure-0-optional",
+    "NC-1-failure-1-cancel",
+    "NC-1-failure-1-default",
+    "NC-1-failure-1-optional",
+    "NC-1-success-0-cancel",
+    "NC-1-success-0-default",
+    "NC-1-success-0-optional",
+    "NC-1-success-1-cancel",
+    "NC-1-success-1-default",
+    "NC-1-success-1-optional",
+    "NN-0-all-0-cancel",
+    "NN-0-all-0-default",
+    "NN-0-all-0-optional",
+    "NN-0-all-1-cancel",
+    "NN-0-all-1-default",
+    "NN-0-all-1-optional",
+    "NN-0-failure-0-cancel",
+    "NN-0-failure-0-default",
+    "NN-0-failure-0-optional",
+    "NN-0-failure-1-cancel",
+    "NN-0-failure-1-default",
+    "NN-0-failure-1-optional",
+    "NN-0-success-0-cancel",
+    "NN-0-success-0-default",
+    "NN-0-success-0-optional",
+    "NN-0-success-1-cancel",
+    "NN-0-success-1-default",
+    "NN-0-success-1-optional",
+    "NN-1-all-0-cancel",
+    "NN-1-all-0-default",
+    "NN-1-all-0-optional",
+    "NN-1-all-1-cancel",
+    "NN-1-all-1-default",
+    "NN-1-all-1-optional",
+    "NN-1-failure-0-cancel",
+    "NN-1-failure-0-default",
+    "NN-1-failure-0-optional",
+    "NN-1-failure-1-cancel",
+    "NN-1-failure-1-default",
+    "NN-1-failure-1-optional",
+    "NN-1-success-0-cancel",
+    "NN-1-success-0-default",
+    "NN-1-success-0-optional",
+    "NN-1-success-1-cancel",
+    "NN-1-success-1-default",
+    "NN-1-success-1-optional",
+    "v224-01",
+    "v224-02",
+    "v224-03",
+    "v224-04",
+    "v224-05",
+    "v224-06",
+    "v224-07",
+    "v224-08",
+    "v224-09",
+    "v224-10",
+    "v224-11",
+    "v224-14",
+    "v224-15",
+    "v224-16",
+    "v224-17",
+    "v224-18",
+    "v224-19",
+    "v224-20"
+  ],
+  "tools": {
+    "after": {
+      "binary": "00cac8b85594761dde16d54b1e568654f157b3a82f2fd8a961e53bc9cf1a8faf",
+      "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+    },
+    "before": {
+      "binary": "9649afa24b90aba8015060e6fb5cdf2827466613751ce5dfa62f5780def4f706",
+      "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+    },
+    "held": {
+      "binary": "00cac8b85594761dde16d54b1e568654f157b3a82f2fd8a961e53bc9cf1a8faf",
+      "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+    }
+  }
+}

@@ -44,15 +44,19 @@ def align(first, other):
     require(first.keys() == other.keys(), "destinations")
     differing = set()
     n = 0
+    orders = 0
     for key, fields in first.items():
         require(fields[:5] == other[key][:5], "model, prefix or length")
         if fields[5] != other[key][5]:
             n += 1
             differing.add(key[0])
+            orders += [x[0] for x in fields[5]] != [x[0] for x in other[key][5]]
     return {
         "conditions": len({k for k, _ in first}),
         "paths": len(first),
-        "different_orders": n,
+        "different_records": n,
+        "different_orders": orders,
+        "other_outcome_same_order": n - orders,
         "affected_conditions": len(differing),
     }
 
@@ -79,6 +83,20 @@ def load(path):
     return a, b
 
 
+def final_suffix(prior):
+    last = prior.copy()
+    changed = set()
+    for line in (P / "final-suffix.jsonl").read_text().splitlines():
+        k, g, steps = json.loads(line)
+        key = k, g
+        require(
+            key in prior and key not in changed and steps != prior[key][5], "suffix"
+        )
+        last[key] = (*prior[key][:5], steps)
+        changed.add(key)
+    return last
+
+
 if __name__ == "__main__":
     archive = P / "paths.jsonl"
     if "--record" in sys.argv:
@@ -88,7 +106,10 @@ if __name__ == "__main__":
             archive,
         )
     left, right = load(archive)
-    print("first clean replay", align(left, right))
+    saved = read((P / "results.json").read_bytes())
+    for label, data in [("first", right), ("final", final_suffix(right))]:
+        require(align(left, data) == saved[label], "record and order counts")
+        print(label, align(left, data))
     if len(sys.argv) > 1:
         third = structured(Path(sys.argv[1]))
         print("this replay", align(left, third))

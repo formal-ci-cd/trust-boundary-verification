@@ -64,10 +64,25 @@ def summarize(rows, raw=None):
     return tally
 
 
+def compare_prior(prior, current):
+    require(prior.keys() == current.keys(), "replay population")
+    diffs = []
+    for k, old in prior.items():
+        for field in ("original", "single"):
+            require(old[field] == current[k][field], "changed question")
+        for mode in ("all", "coi"):
+            a, b = old[mode], current[k][mode]
+            if (a["status"], a["answers"]) != (b["status"], b["answers"]):
+                diffs.append((k, mode, a["status"], b["status"]))
+    return diffs
+
+
 if __name__ == "__main__":
     d = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     rows = read((d or P) / "results.json")
     counts = summarize(rows, d)
     if d:
-        record(P / "results.json", rows, "--record" not in sys.argv)
+        if "--record" in sys.argv:
+            record(P / "results.json", rows, False)
+        print("status or answer changes", compare_prior(read(P / "results.json"), rows))
     print(counts)

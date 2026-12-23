@@ -1,0 +1,37 @@
+name: Models
+on: pull_request
+permissions: {contents: read}
+jobs:
+  author0:
+    needs: [author1, author2]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo row0 > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: bundle
+          path: note.txt
+          overwrite: false
+      - run: echo finished
+  author1:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo row1 > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: report-a
+          path: note.txt
+          overwrite: false
+  author2:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo row2 > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: report-a
+          path: note.txt
+          overwrite: false

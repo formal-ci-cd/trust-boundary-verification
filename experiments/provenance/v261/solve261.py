@@ -170,7 +170,7 @@ def score(d, ref):
     return not delta and not unknown
 
 
-def main(out, b, end, pilot, audit, no_forward):
+def main(out, b, end, pilot, audit, no_forward, small_first=False):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     ref = design()
     require(sha(encode(ref)) == PIN, "pin")
@@ -190,7 +190,7 @@ def main(out, b, end, pilot, audit, no_forward):
     with ThreadPoolExecutor(16) as pool:
         pending = {
             pool.submit(case, out / k, b, ref[k], end, audit, no_forward): k
-            for k in (ref if no_forward else reversed(ref))
+            for k in (ref if no_forward or small_first else reversed(ref))
         }
         for task in as_completed(pending):
             k = pending[task]
@@ -221,4 +221,5 @@ if __name__ == "__main__":
             "--pilot" in sys.argv,
             "--audit" in sys.argv,
             "--no-forward" in sys.argv,
+            "--small-first" in sys.argv,
         )

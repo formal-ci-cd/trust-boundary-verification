@@ -1,0 +1,263 @@
+{
+  "changes": {},
+  "groups": {
+    "cache": {
+      "matching_answers": 150,
+      "n": 75,
+      "pair.smv.map.json_identical": 75,
+      "pair.smv_one_init": 75,
+      "query.smv_one_init": 75
+    },
+    "control": {
+      "matching_answers": 768,
+      "n": 128,
+      "pair.smv.map.json_identical": 128,
+      "pair.smv_one_init": 128,
+      "query.smv_one_init": 128,
+      "trace_pairs": 125
+    },
+    "primary": {
+      "changed_trace_summaries": 72,
+      "matching_answers": 5026,
+      "n": 797,
+      "pair.smv.map.json_identical": 797,
+      "pair.smv_one_init": 797,
+      "query.smv_one_init": 797,
+      "trace_pairs": 1442
+    }
+  },
+  "versions": {
+    "after": [
+      {
+        "groups": {
+          "cache": {
+            "expected_save": 40,
+            "expected_transfer": 15,
+            "n": 75,
+            "paired_answers": 225,
+            "save": 40,
+            "traces": 0,
+            "transfer": 15
+          },
+          "controls": {
+            "expected_p2": 44,
+            "expected_report": 32,
+            "expected_review": 24,
+            "expected_write": 25,
+            "n": 128,
+            "p2": 44,
+            "paired_answers": 896,
+            "report": 32,
+            "review": 24,
+            "traces": 125,
+            "write": 25
+          },
+          "sequential": {
+            "expected_p2": 12,
+            "expected_write": 6,
+            "n": 256,
+            "p2": 12,
+            "paired_answers": 1536,
+            "traces": 30,
+            "write": 6
+          },
+          "three_writers": {
+            "expected_p2": 124,
+            "expected_write": 92,
+            "n": 125,
+            "p2": 124,
+            "paired_answers": 1375,
+            "traces": 606,
+            "write": 92
+          },
+          "two_readers": {
+            "expected_p2": 44,
+            "expected_report": 32,
+            "expected_review": 24,
+            "expected_write": 25,
+            "n": 128,
+            "p2": 44,
+            "paired_answers": 896,
+            "report": 32,
+            "review": 24,
+            "traces": 125,
+            "write": 25
+          },
+          "two_writers": {
+            "a": 168,
+            "b": 168,
+            "expected_a": 168,
+            "expected_b": 168,
+            "expected_p2": 230,
+            "expected_write": 115,
+            "n": 288,
+            "p2": 230,
+            "paired_answers": 2016,
+            "traces": 681,
+            "write": 115
+          }
+        },
+        "meta": {
+          "binary": "afba156124d5ff29ddfb54934c680b79f6fdeb682b6b11f80914c9c558dc58f7",
+          "n": 1000,
+          "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+          "timeout": 120
+        },
+        "mismatch": [],
+        "unknown": {}
+      },
+      {
+        "changes": 0,
+        "controls": 128,
+        "profiles": {
+          "sequential": {
+            "0000": 128,
+            "1000": 96,
+            "1100": 20,
+            "1110": 6,
+            "1111": 6
+          },
+          "three_writers": {
+            "1000": 1,
+            "1110": 32,
+            "1111": 92
+          },
+          "two_readers": {
+            "1000": 64,
+            "1100": 20,
+            "1110": 19,
+            "1111": 25
+          },
+          "two_writers": {
+            "1100": 58,
+            "1110": 115,
+            "1111": 115
+          }
+        },
+        "stages": {
+          "0000": 128,
+          "1000": 161,
+          "1100": 98,
+          "1110": 172,
+          "1111": 238
+        }
+      }
+    ],
+    "before": [
+      {
+        "groups": {
+          "cache": {
+            "expected_save": 40,
+            "expected_transfer": 15,
+            "n": 75,
+            "paired_answers": 225,
+            "save": 40,
+            "traces": 0,
+            "transfer": 15
+          },
+          "controls": {
+            "expected_p2": 44,
+            "expected_report": 32,
+            "expected_review": 24,
+            "expected_write": 25,
+            "n": 128,
+            "p2": 44,
+            "paired_answers": 896,
+            "report": 32,
+            "review": 24,
+            "traces": 125,
+            "write": 25
+          },
+          "sequential": {
+            "expected_p2": 12,
+            "expected_write": 6,
+            "n": 256,
+            "p2": 12,
+            "paired_answers": 1536,
+            "traces": 30,
+            "write": 6
+          },
+          "three_writers": {
+            "expected_p2": 124,
+            "expected_write": 92,
+            "n": 125,
+            "p2": 124,
+            "paired_answers": 1375,
+            "traces": 606,
+            "write": 92
+          },
+          "two_readers": {
+            "expected_p2": 44,
+            "expected_report": 32,
+            "expected_review": 24,
+            "expected_write": 25,
+            "n": 128,
+            "p2": 44,
+            "paired_answers": 896,
+            "report": 32,
+            "review": 24,
+            "traces": 125,
+            "write": 25
+          },
+          "two_writers": {
+            "a": 168,
+            "b": 168,
+            "expected_a": 168,
+            "expected_b": 168,
+            "expected_p2": 230,
+            "expected_write": 115,
+            "n": 288,
+            "p2": 230,
+            "paired_answers": 2016,
+            "traces": 681,
+            "write": 115
+          }
+        },
+        "meta": {
+          "binary": "f22e3285bb5822e561a3a409ba19938e9fe6e94a778f5cff789816b693ac6991",
+          "n": 1000,
+          "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+          "timeout": 120
+        },
+        "mismatch": [],
+        "unknown": {}
+      },
+      {
+        "changes": 0,
+        "controls": 128,
+        "profiles": {
+          "sequential": {
+            "0000": 128,
+            "1000": 96,
+            "1100": 20,
+            "1110": 6,
+            "1111": 6
+          },
+          "three_writers": {
+            "1000": 1,
+            "1110": 32,
+            "1111": 92
+          },
+          "two_readers": {
+            "1000": 64,
+            "1100": 20,
+            "1110": 19,
+            "1111": 25
+          },
+          "two_writers": {
+            "1100": 58,
+            "1110": 115,
+            "1111": 115
+          }
+        },
+        "stages": {
+          "0000": 128,
+          "1000": 161,
+          "1100": 98,
+          "1110": 172,
+          "1111": 238
+        }
+      }
+    ]
+  }
+}

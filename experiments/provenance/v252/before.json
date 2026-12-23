@@ -1,0 +1,198 @@
+{
+  "binary": "f51d03f977435868d95f9cfca3bad6ff4fec26e0f4dc24d56952a2cae0a9600e",
+  "rows": {
+    "0101000-bdd-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "a221aa6a28f1f1f61d3eff34c72be6873af0088088796e3283c4c14340056d4f"
+    },
+    "0101000-bdd-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "214e973216b247f17b915720a3d076553f74244d6339cbc91b5889da656dcb69"
+    },
+    "0101000-bdd-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "044fa51425ae18762afbbb8c3109b8d5cf73ae20f97cee528fb6683be788046f"
+    },
+    "0101000-bdd-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "ee7ac02640edb1176a3c401b9cef0753ae4945d068fc55391f71a577eb201dfd"
+    },
+    "0101000-focus-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "9fb5a37a3d41ed2aad3e5f23f4627d57fbc6492f3e2379a9c73a451e1c3523c2"
+    },
+    "0101000-focus-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "ff934a2366f8e7e7844bfcdcacd9e014b91c845f7b9b0d7572b41bffc874e002"
+    },
+    "0101000-focus-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "f14a442e7c4444f1044514e7cf5f442dc079a9c232e9d5523cae8609e6cc62b3"
+    },
+    "0101000-focus-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "2a3d2eb1ac35111172346629440b5ef832ff40f16f577a13e8b62e7df2b53c2a"
+    },
+    "0101000-normal-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "93497118394eeb8fcd373d71afedd05913708ebb7ac52136c673a930caafeff1"
+    },
+    "0101000-normal-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "dcbb35f68cced316adda23bc17ad9fbceee50cc78419b96a622b5b91f697ed4b"
+    },
+    "0101000-normal-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "54f7368f2307f94fcba2f6be2d50b3fd3f518d1d0c2ad189a4fc938279c3c666"
+    },
+    "0101000-normal-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "4a701cdcb1248ad99eea3de6306c2a6d5b8df87afdfad113823067b9c9ee9c02"
+    },
+    "1101000-bdd-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "3317d452bccea07bbc0db8e37a8158c7d030ff25b7ac6557f14dbc743840bbc9"
+    },
+    "1101000-bdd-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "e1e1103c275891f76e5444a64eb85461a778efceb7dbe6895ccd494867bedf5b"
+    },
+    "1101000-bdd-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "09eede2a429684e556cda1bf142fc7cc7ebf94ddcc20e907d86f928947f8e4fb"
+    },
+    "1101000-bdd-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "2f833cbf84bdd7bcbc74916704fd5bdf772d30079ba9f35e8d95a37d370719dc"
+    },
+    "1101000-focus-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "414ef2557c79cc989c7e085ea0590462f42d685dd7c3e7b037eaf0bc16bf9d50"
+    },
+    "1101000-focus-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "0c86b66c3263f37b4df96f1d3908b1dee45c792dbabe40a1dd7757acf84d53cc"
+    },
+    "1101000-focus-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "abe4dfa5fd323fcbf46a05c2285cb29a9d568f1ffc20e381fb11af6b5959b578"
+    },
+    "1101000-focus-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "2f17b2cc2517d1089853452bdedd95395fa4d542f9b0d5980949a7e421fe078e"
+    },
+    "1101000-normal-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "29e9292108e128607ecaaf0c7326b37c8cd509b94d1bb7f381e8aad8f1546fec"
+    },
+    "1101000-normal-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "7a3a32e0e9f56e8843a2caab82531915b2fbd8b4d41603f582052c9c7cc42a1b"
+    },
+    "1101000-normal-mixed": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": false,
+      "stdout": "22cbd4f180b3bc9a38697aad5e615bb4f1775fe0d269c2ac8d36984cf2df72fa"
+    },
+    "1101000-normal-reverse": {
+      "exit": 0,
+      "expected": null,
+      "log_created": true,
+      "ok": false,
+      "reachable": true,
+      "stdout": "9a8a10ceb690f5083c127299c3cbd2a35f26998f4870c7d998c129278cf83687"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

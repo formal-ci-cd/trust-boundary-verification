@@ -1,0 +1,210 @@
+{
+  "binary": "b60998471699ccf778f29c733f17dc0c4d0dae30447ad82b04232c7ea69ce735",
+  "rows": {
+    "0101000-bdd-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "453c196e8afa65c14a8ab23235b93830ce49d13554dcf2cb2dffd007a7cb3707"
+    },
+    "0101000-bdd-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "45a14a6a1856151402ac4e8e06b8cd85d4de12af46368213532b569ed67f733e"
+    },
+    "0101000-bdd-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "0101000-bdd-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "0101000-focus-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "fd11f5f3eacc936ddf9511bf5618420bc4579bc5bb8dcdb9a7e0d3e2652ba9aa"
+    },
+    "0101000-focus-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "2ed6508e0a20aa8b6d867a91124ee269fd300ba6a91baf986f1fc2fd01f7f021"
+    },
+    "0101000-focus-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "0101000-focus-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "0101000-normal-id": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "657210d7ad9d5797841c6e832e096fd13480b3c826e287469166a5708547db08"
+    },
+    "0101000-normal-index": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "c355ae5408b45e0fb67d3a1b05873379ef07a3ae63b3466dabc7dec9f933ebaa"
+    },
+    "0101000-normal-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "0101000-normal-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-bdd-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "dc2475263422b18cb082fcf0e552167125f023c8b9158eee30f4750a294dfc94"
+    },
+    "1101000-bdd-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "74a0b4297937df34e521d33444013e0f0c5ae8fa965d3dd264ca8dec2066d33d"
+    },
+    "1101000-bdd-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-bdd-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-focus-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "3f8deb5038dad0eb90f7b53a4a296a2f7a2d2a267aa9c40a950c2b5dcf6a1ee9"
+    },
+    "1101000-focus-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "e0eab37e98680249180fda765923042b2c75bb0c29a93f2439aef373176fd050"
+    },
+    "1101000-focus-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-focus-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-normal-id": {
+      "exit": 0,
+      "expected": true,
+      "log_created": true,
+      "ok": true,
+      "reachable": true,
+      "stdout": "6694827c0f3cb67040ea95bb701e5cecefcea61b4c1a93b78fdbfdd2755bc974"
+    },
+    "1101000-normal-index": {
+      "exit": 0,
+      "expected": false,
+      "log_created": true,
+      "ok": true,
+      "reachable": false,
+      "stdout": "69242950525855548487eb9a77d85a09dd8f39b154d9d6bb93948ddc936f90c7"
+    },
+    "1101000-normal-mixed": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    },
+    "1101000-normal-reverse": {
+      "diagnostic": "\u30a8\u30e9\u30fc: denied_artifact_route: SMV\u3068\u5bfe\u5fdc\u8868\u304c\u4e00\u81f4\u3057\u307e\u305b\u3093\uff0e\u540c\u3058\u30b7\u30ca\u30ea\u30aa\u3067\u4e21\u65b9\u3092\u518d\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\n",
+      "exit": 1,
+      "expected": null,
+      "log_created": false,
+      "ok": true,
+      "reachable": null,
+      "stdout": "26db9566463cf0d3c9d5cb3fef5bb675568c49e8f1a84dd6031fe08c49bce953"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

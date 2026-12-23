@@ -41,14 +41,27 @@ def audit(source, binary, out):
 def score(d):
     ref = design()
     rows = d["rows"]
+    v = Path(__file__).resolve().parents[1]
+    short = read((v / "v263/results.json").read_bytes())
+    long = read((v / "v266/results.json").read_bytes())
+    require(
+        short["pin"] == long["pin"] == PIN
+        and short["meta"] == long["meta"] == d["meta"],
+        "controls",
+    )
+    same = short["groups"]["skip"]
+    require(same.keys() == ref.keys(), "fixed order")
     require(
         rows.keys() == ref.keys() and d["pin"] == sha(encode(ref)) == PIN, "registry"
     )
     for k, r in rows.items():
+        if r.get("unknown") != "not-started":
+            require(all(r[t] == same[k][t] for t in ("model", "probe")), (k, "source"))
         if "unknown" in r:
             require("answers" not in r, k)
         else:
-            require(r["answers"] == ref[k]["expected"], k)
+            control = same[k] if "answers" in same[k] else long["rows"][k]
+            require(r["answers"] == ref[k]["expected"] == control["answers"], k)
     print(Counter(r.get("unknown", "ok") for r in rows.values()))
     for tag in ("atomic", "split"):
         print(
@@ -60,8 +73,9 @@ def score(d):
         "queries",
         len(valid) * 13,
         "max completed seconds",
-        max(v["ms"] for v in valid) / 1000,
+        max(r["ms"] for r in valid) / 1000 if valid else None,
     )
+    print("limits", Counter(r["limit"] for r in rows.values() if "limit" in r))
 
 
 if __name__ == "__main__":

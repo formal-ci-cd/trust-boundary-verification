@@ -1,0 +1,438 @@
+{
+  "binary": "f22e3285bb5822e561a3a409ba19938e9fe6e94a778f5cff789816b693ac6991",
+  "bits": {
+    "000": {
+      "mapping": {
+        "absent": 604
+      },
+      "media": {
+        "none": 604
+      },
+      "positions": {},
+      "references": {
+        "action_gaps": 10,
+        "any_gap": 13,
+        "workflow_gaps": 3
+      },
+      "translation": {
+        "flat": 595,
+        "rejected": 9
+      }
+    },
+    "001": {
+      "mapping": {
+        "complete": 12,
+        "missing": 47,
+        "rejected": 5
+      },
+      "media": {
+        "artifact": 19,
+        "artifact+cache": 7,
+        "cache": 38
+      },
+      "positions": {
+        "all": 12,
+        "missing": 91,
+        "rejected": 8
+      },
+      "references": {
+        "action_gaps": 2,
+        "any_gap": 2,
+        "workflow_gaps": 1
+      },
+      "translation": {
+        "flat": 59,
+        "rejected": 5
+      }
+    },
+    "010": {
+      "mapping": {
+        "complete": 7,
+        "missing": 1,
+        "rejected": 1
+      },
+      "media": {
+        "artifact": 5,
+        "artifact+cache": 2,
+        "cache": 2
+      },
+      "positions": {
+        "all": 33,
+        "missing": 1,
+        "rejected": 30
+      },
+      "references": {
+        "action_gaps": 1,
+        "any_gap": 1
+      },
+      "translation": {
+        "flat": 8,
+        "rejected": 1
+      }
+    },
+    "011": {
+      "mapping": {
+        "partial": 4
+      },
+      "media": {
+        "artifact": 1,
+        "artifact+cache": 3
+      },
+      "positions": {
+        "all": 18,
+        "missing": 13
+      },
+      "references": {
+        "action_gaps": 2,
+        "any_gap": 2
+      },
+      "translation": {
+        "flat": 4
+      }
+    },
+    "100": {
+      "mapping": {
+        "complete": 248,
+        "missing": 12,
+        "partial": 12,
+        "rejected": 11
+      },
+      "media": {
+        "artifact": 151,
+        "artifact+cache": 50,
+        "cache": 82
+      },
+      "positions": {
+        "all": 800,
+        "missing": 44,
+        "partial": 1,
+        "rejected": 67
+      },
+      "references": {
+        "action_gaps": 17,
+        "any_gap": 18,
+        "workflow_gaps": 2
+      },
+      "translation": {
+        "flat": 272,
+        "rejected": 11
+      }
+    },
+    "101": {
+      "mapping": {
+        "complete": 4,
+        "missing": 3,
+        "partial": 21,
+        "rejected": 1
+      },
+      "media": {
+        "artifact": 2,
+        "artifact+cache": 25,
+        "cache": 2
+      },
+      "positions": {
+        "all": 101,
+        "missing": 60,
+        "rejected": 15
+      },
+      "references": {
+        "action_gaps": 2,
+        "any_gap": 2
+      },
+      "translation": {
+        "flat": 28,
+        "rejected": 1
+      }
+    },
+    "110": {
+      "mapping": {
+        "complete": 3,
+        "rejected": 2
+      },
+      "media": {
+        "artifact": 2,
+        "artifact+cache": 3
+      },
+      "positions": {
+        "all": 18,
+        "rejected": 12
+      },
+      "references": {
+        "any_gap": 0
+      },
+      "translation": {
+        "flat": 3,
+        "rejected": 2
+      }
+    },
+    "111": {
+      "mapping": {
+        "complete": 2
+      },
+      "media": {
+        "artifact": 2
+      },
+      "positions": {
+        "all": 10
+      },
+      "references": {
+        "any_gap": 0
+      },
+      "translation": {
+        "flat": 2
+      }
+    }
+  },
+  "by_action": {
+    "action/actions/cache": {
+      "all": 1,
+      "missing": 97,
+      "rejected": 6
+    },
+    "action/actions/cache/restore": {
+      "missing": 15,
+      "rejected": 5
+    },
+    "action/actions/cache/save": {
+      "missing": 15,
+      "rejected": 5
+    },
+    "action/actions/download-artifact": {
+      "missing": 5
+    },
+    "action/actions/upload-artifact": {
+      "all": 17,
+      "missing": 26,
+      "rejected": 2
+    },
+    "root/actions/cache": {
+      "all": 261,
+      "missing": 4,
+      "partial": 1,
+      "rejected": 10
+    },
+    "root/actions/cache/restore": {
+      "all": 43,
+      "rejected": 1
+    },
+    "root/actions/cache/save": {
+      "all": 11,
+      "missing": 1,
+      "rejected": 1
+    },
+    "root/actions/download-artifact": {
+      "all": 188,
+      "missing": 8,
+      "rejected": 24
+    },
+    "root/actions/upload-artifact": {
+      "all": 405,
+      "missing": 37,
+      "rejected": 42
+    },
+    "root/actions/upload-artifact/merge": {
+      "all": 1,
+      "rejected": 1
+    },
+    "workflow/actions/cache": {
+      "all": 5,
+      "rejected": 1
+    },
+    "workflow/actions/cache/restore": {
+      "all": 3,
+      "rejected": 10
+    },
+    "workflow/actions/cache/save": {
+      "all": 3,
+      "rejected": 10
+    },
+    "workflow/actions/download-artifact": {
+      "all": 12,
+      "rejected": 8
+    },
+    "workflow/actions/upload-artifact": {
+      "all": 42,
+      "missing": 1,
+      "rejected": 6
+    }
+  },
+  "by_origin": {
+    "action": {
+      "all": 18,
+      "missing": 158,
+      "rejected": 18
+    },
+    "root": {
+      "all": 909,
+      "missing": 50,
+      "partial": 1,
+      "rejected": 79
+    },
+    "workflow": {
+      "all": 65,
+      "missing": 1,
+      "rejected": 35
+    }
+  },
+  "changes": {},
+  "distinct_positions": 1240,
+  "errors": {
+    "external": 6,
+    "jobs": 2,
+    "matrix": 20,
+    "other": 1
+  },
+  "grade_sets": {
+    "all": 975,
+    "all+missing": 1,
+    "all+rejected": 1,
+    "missing": 132,
+    "partial": 1,
+    "rejected": 130
+  },
+  "occurrences": 1334,
+  "positions_seen_from_multiple_roots": 18,
+  "root_identities": 1000,
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
+  "strata": {
+    "absent": {
+      "distinct_root_hashes": 603,
+      "mapping": {
+        "absent": 604
+      },
+      "media": {
+        "none": 604
+      },
+      "positions": {},
+      "references": {
+        "action_gaps": 10,
+        "any_gap": 13,
+        "workflow_gaps": 3
+      },
+      "repositories": 604,
+      "translation": {
+        "flat": 595,
+        "rejected": 9
+      }
+    },
+    "both": {
+      "distinct_root_hashes": 35,
+      "mapping": {
+        "complete": 9,
+        "missing": 3,
+        "partial": 21,
+        "rejected": 3
+      },
+      "media": {
+        "artifact": 6,
+        "artifact+cache": 28,
+        "cache": 2
+      },
+      "positions": {
+        "all": 129,
+        "missing": 60,
+        "rejected": 27
+      },
+      "references": {
+        "action_gaps": 2,
+        "any_gap": 2
+      },
+      "repositories": 36,
+      "translation": {
+        "flat": 33,
+        "rejected": 3
+      }
+    },
+    "root": {
+      "distinct_root_hashes": 283,
+      "mapping": {
+        "complete": 248,
+        "missing": 12,
+        "partial": 12,
+        "rejected": 11
+      },
+      "media": {
+        "artifact": 151,
+        "artifact+cache": 50,
+        "cache": 82
+      },
+      "positions": {
+        "all": 800,
+        "missing": 44,
+        "partial": 1,
+        "rejected": 67
+      },
+      "references": {
+        "action_gaps": 17,
+        "any_gap": 18,
+        "workflow_gaps": 2
+      },
+      "repositories": 283,
+      "translation": {
+        "flat": 272,
+        "rejected": 11
+      }
+    },
+    "support": {
+      "distinct_root_hashes": 77,
+      "mapping": {
+        "complete": 19,
+        "missing": 48,
+        "partial": 4,
+        "rejected": 6
+      },
+      "media": {
+        "artifact": 25,
+        "artifact+cache": 12,
+        "cache": 40
+      },
+      "positions": {
+        "all": 63,
+        "missing": 105,
+        "rejected": 38
+      },
+      "references": {
+        "action_gaps": 5,
+        "any_gap": 5,
+        "workflow_gaps": 1
+      },
+      "repositories": 77,
+      "translation": {
+        "flat": 71,
+        "rejected": 6
+      }
+    },
+    "total": {
+      "distinct_root_hashes": 998,
+      "mapping": {
+        "absent": 604,
+        "complete": 276,
+        "missing": 63,
+        "partial": 37,
+        "rejected": 20
+      },
+      "media": {
+        "artifact": 182,
+        "artifact+cache": 90,
+        "cache": 124,
+        "none": 604
+      },
+      "positions": {
+        "all": 992,
+        "missing": 209,
+        "partial": 1,
+        "rejected": 132
+      },
+      "references": {
+        "action_gaps": 34,
+        "any_gap": 38,
+        "workflow_gaps": 6
+      },
+      "repositories": 1000,
+      "translation": {
+        "flat": 971,
+        "rejected": 29
+      }
+    }
+  }
+}

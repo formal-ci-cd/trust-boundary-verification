@@ -17,3 +17,5 @@
 [download-artifactの固定版の入力定義](https://github.com/actions/download-artifact/blob/d3f86a106a0bac45b974a628896c90dbdf5c8093/action.yml)と[呼出し処理](https://github.com/actions/download-artifact/blob/d3f86a106a0bac45b974a628896c90dbdf5c8093/src/download-artifact.ts#L48-L60)を確認した．認証付き取得はリポジトリとrunを指定する．イベントにIDがない場合のサービスの応答内容を断定しない．
 
 [リポジトリ既定権限](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-the-default-github_token-permissions)と[権限計算](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions)による．restrictedのcontentsとpackagesへの読取りをactionsへの読取りに一般化しない．
+
+34試行の入力表のSHA-256は `1c09caa1126c94fe93a6f513bed0e1674fc954249626ccc70a4e956baa589ece`．対照間で同じ入力を再利用している．各照会は診断・初期集合を確認し，受信stepの成功・失敗は実行全体の成功とは分けて評価する．

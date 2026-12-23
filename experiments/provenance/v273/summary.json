@@ -1,0 +1,105 @@
+{
+  "3": {
+    "contrasts": {
+      "any": 144,
+      "any_same_alerts": 112,
+      "broad_changed": 0,
+      "default_changed": 0,
+      "fork": 228,
+      "fork_same_alerts": 208,
+      "initial": 246,
+      "initial_same_alerts": 226,
+      "pairs": 684,
+      "save": 90,
+      "save_same_alerts": 72,
+      "target": 306,
+      "target_only_vs_any": 162,
+      "target_only_vs_any_same_alerts": 150,
+      "target_same_alerts": 262,
+      "write": 241,
+      "write_same_alerts": 219,
+      "zizmor_changed": 72
+    },
+    "fork_only_equal_alerts": [],
+    "inputs": {
+      "any": 176,
+      "broad_flagged": 0,
+      "default_flagged": 0,
+      "fork": 180,
+      "independent": 188,
+      "initial": 188,
+      "inputs": 216,
+      "name_fn": 0,
+      "name_fp": 320,
+      "restored": 328,
+      "routes": 648,
+      "saved": 486,
+      "separate_fn": 0,
+      "separate_fp": 84,
+      "write": 164,
+      "zizmor_flagged": 216
+    }
+  },
+  "4": {
+    "contrasts": {
+      "any": 880,
+      "any_same_alerts": 676,
+      "broad_changed": 0,
+      "default_changed": 0,
+      "fork": 1704,
+      "fork_only": 4,
+      "fork_only_same_alerts": 4,
+      "fork_same_alerts": 1480,
+      "fork_without_receipt_change": 4,
+      "fork_without_receipt_change_same_alerts": 4,
+      "initial": 1884,
+      "initial_same_alerts": 1638,
+      "pairs": 5184,
+      "save": 882,
+      "save_same_alerts": 648,
+      "target": 2116,
+      "target_only_vs_any": 1236,
+      "target_only_vs_any_same_alerts": 1086,
+      "target_same_alerts": 1762,
+      "write": 1588,
+      "write_same_alerts": 1411,
+      "zizmor_changed": 648
+    },
+    "fork_only_equal_alerts": [
+      [
+        "RAK-failure-0",
+        "RAR-failure-0"
+      ],
+      [
+        "RAK-failure-1",
+        "RAR-failure-1"
+      ],
+      [
+        "AAK-failure-0",
+        "AAR-failure-0"
+      ],
+      [
+        "AAK-failure-1",
+        "AAR-failure-1"
+      ]
+    ],
+    "inputs": {
+      "any": 1060,
+      "broad_flagged": 0,
+      "default_flagged": 0,
+      "fork": 1524,
+      "independent": 1604,
+      "initial": 1604,
+      "inputs": 1296,
+      "name_fn": 0,
+      "name_fp": 2752,
+      "restored": 2432,
+      "routes": 5184,
+      "saved": 3582,
+      "separate_fn": 0,
+      "separate_fp": 644,
+      "write": 1216,
+      "zizmor_flagged": 1296
+    }
+  }
+}

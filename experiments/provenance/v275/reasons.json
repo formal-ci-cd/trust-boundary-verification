@@ -1,0 +1,185 @@
+{
+  "bundle": {
+    "0": 19,
+    "1": 73,
+    "2": 5,
+    "3": 2
+  },
+  "call_layers": {
+    "artifact/caller": {
+      "root/external": 2
+    },
+    "artifact/external": {
+      "workflow/external": 1
+    },
+    "artifact/flat": {
+      "root/external": 16,
+      "workflow/external": 1
+    },
+    "artifact/inner-id": {
+      "root/external": 14,
+      "workflow/external": 2
+    },
+    "artifact/matrix": {
+      "root/external": 1
+    },
+    "artifact/not-supplied": {
+      "action/external": 3,
+      "root/workspace-candidate": 15
+    },
+    "artifact/outputs": {
+      "root/external": 12
+    },
+    "cache/context": {
+      "root/external": 6
+    },
+    "cache/flat": {
+      "root/external": 1
+    },
+    "cache/inner": {
+      "root/external": 4
+    },
+    "cache/inner-id": {
+      "action/external": 12,
+      "root/external": 119,
+      "workflow/external": 36
+    },
+    "cache/inputs": {
+      "root/external": 1
+    },
+    "cache/not-supplied": {
+      "action/external": 18,
+      "action/workspace-candidate": 3,
+      "root/submodule-candidate": 2,
+      "root/workspace-candidate": 42
+    },
+    "cache/outputs": {
+      "root/external": 8
+    }
+  },
+  "distinct_roots": {
+    "artifact/caller": 2,
+    "artifact/external": 1,
+    "artifact/flat": 17,
+    "artifact/inner-id": 10,
+    "artifact/matrix": 1,
+    "artifact/not-supplied": 7,
+    "artifact/outputs": 1,
+    "cache/context": 6,
+    "cache/flat": 1,
+    "cache/inner": 1,
+    "cache/inner-id": 46,
+    "cache/inputs": 1,
+    "cache/not-supplied": 22,
+    "cache/outputs": 1
+  },
+  "inputs": {
+    "caller": 2,
+    "context": 6,
+    "external": 1,
+    "flat": 18,
+    "inner": 1,
+    "inner-id": 49,
+    "inputs": 1,
+    "matrix": 1,
+    "not-supplied": 19,
+    "outputs": 1
+  },
+  "plain": {
+    "caller": {
+      "flat": 2
+    },
+    "context": {
+      "flat": 6
+    },
+    "external": {
+      "rejected": 1
+    },
+    "flat": {
+      "flat": 18
+    },
+    "inner": {
+      "flat": 1
+    },
+    "inner-id": {
+      "flat": 47,
+      "rejected": 2
+    },
+    "inputs": {
+      "flat": 1
+    },
+    "matrix": {
+      "rejected": 1
+    },
+    "not-supplied": {
+      "flat": 17,
+      "rejected": 2
+    },
+    "outputs": {
+      "flat": 1
+    }
+  },
+  "positions": {
+    "artifact/caller": {
+      "missing": 2
+    },
+    "artifact/external": {
+      "rejected": 1
+    },
+    "artifact/flat": {
+      "all": 17
+    },
+    "artifact/inner-id": {
+      "missing": 16
+    },
+    "artifact/matrix": {
+      "rejected": 1
+    },
+    "artifact/not-supplied": {
+      "missing": 10
+    },
+    "artifact/outputs": {
+      "missing": 3
+    },
+    "cache/context": {
+      "missing": 6
+    },
+    "cache/flat": {
+      "all": 1
+    },
+    "cache/inner": {
+      "missing": 3
+    },
+    "cache/inner-id": {
+      "missing": 83,
+      "rejected": 3
+    },
+    "cache/inputs": {
+      "missing": 1
+    },
+    "cache/not-supplied": {
+      "missing": 32,
+      "rejected": 13
+    },
+    "cache/outputs": {
+      "missing": 2
+    }
+  },
+  "source": "18d66736dcb08fd506d879b6b62a8041bcd530e7ffaa01e604144db7926d37a9",
+  "unique_contents": {
+    "artifact/caller": 1,
+    "artifact/external": 1,
+    "artifact/flat": 2,
+    "artifact/inner-id": 8,
+    "artifact/matrix": 1,
+    "artifact/not-supplied": 9,
+    "artifact/outputs": 3,
+    "cache/context": 3,
+    "cache/flat": 1,
+    "cache/inner": 3,
+    "cache/inner-id": 32,
+    "cache/inputs": 1,
+    "cache/not-supplied": 40,
+    "cache/outputs": 2
+  }
+}

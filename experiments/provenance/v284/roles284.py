@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 V = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(V / "v270"))
+sys.path[:0] = [str(V / "v270"), str(V / "v72")]
 from audit import keys
 from strata import (
     best,

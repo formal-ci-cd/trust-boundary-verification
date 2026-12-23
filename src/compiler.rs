@@ -439,6 +439,9 @@ pub struct Manifest {
     pub object_receipts: Vec<ObjectReceipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run_pair: Option<RunPair>,
+    /// 明示した禁止規則のSMVと対応表を一組として照合する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub denied_route_binding: Option<String>,
     #[serde(skip_serializing_if = "is_false")]
     pub require_artifact_selection: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -1141,8 +1144,9 @@ fn compile_pass(
             .is_some_and(|dir| dir != "/workspace")
     });
     // manifestは生成されたモデルの説明であり，NuSMVの検査結果そのものではない．
-    let manifest = Manifest {
+    let mut manifest = Manifest {
         run_pair,
+        denied_route_binding: None,
         require_artifact_selection: c.restrictions.require_artifact_selection,
         disable_cancel_input: c.restrictions.disable_cancel_input,
         split_artifact_overwrite: c.restrictions.split_artifact_overwrite,
@@ -1203,6 +1207,10 @@ fn compile_pass(
         }))
         .collect(),
     };
+    if manifest.primary_property == "no_denied_artifact_restored" {
+        let value = serde_json::to_value(&manifest).map_err(|e| e.to_string())?;
+        manifest.denied_route_binding = Some(crate::route_binding::fingerprint(&smv, value)?);
+    }
     Ok(Compiled {
         smv,
         manifest,

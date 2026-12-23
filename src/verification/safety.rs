@@ -183,6 +183,7 @@ pub fn verify_with_bound(
     let map: Value =
         serde_json::from_slice(&fs::read(format!("{}.map.json", model.display())).map_err(io)?)
             .map_err(|e| e.to_string())?;
+    crate::route_binding::check(&text, Some(&map))?;
     let (name, state) = requested(&text, &map)?;
     let staged = mode == "bdd-stages";
     let queries = if !staged {

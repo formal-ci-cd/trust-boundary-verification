@@ -2171,3 +2171,94 @@ fn explicit_denial_resolves_declared_ids_and_ignores_synthetic_ids() {
             .contains("denied_artifact_route")
     );
 }
+
+#[test]
+fn explicit_denial_rejects_swapped_maps_before_invoking_the_solver() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let first = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt");
+    fs::write(&p[0],format!("{first}      - if: false\n        uses: actions/upload-artifact@v4\n        with: {{name: result, path: result.txt}}\n")).unwrap();
+    let compile = |index| {
+        compiler::compile(
+            parser::parse_workflows(&p).unwrap(),
+            explicit_denial("use", index),
+        )
+        .unwrap()
+    };
+    let a = compile(1);
+    let b = compile(2);
+    assert_eq!(a.manifest.properties, b.manifest.properties);
+    assert_ne!(a.smv, b.smv);
+    let path = f.put("rule.smv", &a.smv);
+    let log = f.root.join("reject.log");
+    let mut wrong = serde_json::to_value(&a.manifest).unwrap();
+    wrong["run_pair"]["denied_artifact_route"]["rule"]["name"] = "unrelated".into();
+    let mut no_marker = serde_json::to_value(&a.manifest).unwrap();
+    no_marker
+        .as_object_mut()
+        .unwrap()
+        .remove("denied_route_binding");
+    for map in [serde_json::to_value(&b.manifest).unwrap(), wrong, no_marker] {
+        f.put("rule.smv.map.json", &map.to_string());
+        let fail = |e: String| {
+            assert!(e.contains("denied_artifact_route"), "{e}");
+            assert!(!log.exists());
+        };
+        fail(verification::verify(&path, &log, 20).err().unwrap());
+        fail(
+            verification::decision::verify(&path, &log, 20, "no_denied_artifact_restored")
+                .err()
+                .unwrap(),
+        );
+        fail(
+            verification::safety::verify(&path, &log, 20, "bdd-stages")
+                .err()
+                .unwrap(),
+        );
+        fail(
+            workflow_smv::conditional::verify_condition(&path, &log, 20, "run0.fork")
+                .err()
+                .unwrap(),
+        );
+        fail(
+            workflow_smv::simulation::simulate(&path, &log, 1, 20)
+                .err()
+                .unwrap(),
+        );
+    }
+}
+
+#[test]
+fn explicit_denial_condition_verifies_the_pair_then_applies_the_requested_init() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let y = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt");
+    fs::write(&p[0], y).unwrap();
+    let mut r = explicit_denial("use", 1);
+    r.runs[0].fork = None;
+    let c = compiler::compile(parser::parse_workflows(&p).unwrap(), r).unwrap();
+    let model = f.put("condition.smv", &c.smv);
+    let sidecar = serde_json::to_string_pretty(&c.manifest).unwrap();
+    let path = f.put("condition.smv.map.json", &sidecar);
+    let result = workflow_smv::conditional::verify_condition(
+        &model,
+        &f.root.join("condition.log"),
+        30,
+        "run0.fork",
+    )
+    .unwrap();
+    assert_eq!(result.checks.len(), 2);
+    for item in result.checks {
+        assert!(item.result.status.starts_with("completed-"));
+        assert_eq!(
+            !property(&item.result, "denied_artifact_restored"),
+            item.value
+        );
+    }
+    assert_eq!(fs::read_to_string(path).unwrap(), sidecar);
+    assert_eq!(fs::read_to_string(model).unwrap(), c.smv);
+}

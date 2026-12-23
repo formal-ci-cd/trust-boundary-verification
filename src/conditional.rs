@@ -38,6 +38,7 @@ pub fn verify_condition(
     let map = fs::read_to_string(format!("{}.map.json", model.display()))
         .map_err(|e| format!("条件照合にはmanifestが必要です: {e}"))?;
     let manifest: Value = serde_json::from_str(&map).map_err(|e| e.to_string())?;
+    crate::route_binding::check(&original, Some(&manifest))?;
     let conditions = manifest["external_conditions"]
         .as_array()
         .ok_or("external_conditionsがありません")?;
@@ -68,15 +69,13 @@ pub fn verify_condition(
     for value in [true, false] {
         // 既存のINITとANDで制限するため，明示済みの条件を上書きしない．
         let file = scratch.path.join(format!("{value}.smv"));
-        fs::write(
-            &file,
-            format!(
-                "{original}\nINIT {symbol} = {}\n",
-                if value { "TRUE" } else { "FALSE" }
-            ),
-        )
-        .map_err(|e| e.to_string())?;
-        fs::write(PathBuf::from(format!("{}.map.json", file.display())), &map)
+        let text = format!(
+            "{original}\nINIT {symbol} = {}\n",
+            if value { "TRUE" } else { "FALSE" }
+        );
+        let bound = crate::route_binding::conditioned(&text, &manifest, &map)?;
+        fs::write(&file, text).map_err(|e| e.to_string())?;
+        fs::write(PathBuf::from(format!("{}.map.json", file.display())), bound)
             .map_err(|e| e.to_string())?;
         let variant_log = scratch.path.join(format!("{value}.log"));
         let result = verification::verify(&file, &variant_log, timeout)?;

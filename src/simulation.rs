@@ -33,6 +33,8 @@ pub fn simulate(
     let manifest = fs::read_to_string(format!("{}.map.json", model.display()))
         .ok()
         .and_then(|s| serde_json::from_str::<Value>(&s).ok());
+    let copy = fs::read_to_string(scratch.path.join("model.smv")).map_err(|e| e.to_string())?;
+    crate::route_binding::check(&copy, manifest.as_ref())?;
     // コマンド中のpathと数値を固定し，利用者の文字列をNuSMVコマンドへ埋め込まない．
     fs::write(scratch.path.join("commands"),format!("read_model -i model.smv\ngo\npick_state -r\nsimulate -r -k {steps}\nshow_traces -v\nquit\n")).map_err(|e|e.to_string())?;
     let mut output = OpenOptions::new()

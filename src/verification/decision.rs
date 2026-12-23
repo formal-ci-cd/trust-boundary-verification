@@ -214,6 +214,7 @@ pub fn verify_with_forward(
     let text = fs::read_to_string(model).map_err(io)?;
     let bytes = fs::read(format!("{}.map.json", model.display())).map_err(io)?;
     let map: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    crate::route_binding::check(&text, Some(&map))?;
     let (core, expression) = select(&text, &map, name)?;
     let mut d = Decision {
         status: "verification-failed".into(),

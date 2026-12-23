@@ -137,6 +137,7 @@ pub fn verify_with_options(
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
         Err(e) => return Err(format!("{}: {e}", map.display())),
     };
+    crate::route_binding::check(&original, manifest.as_ref())?;
     let scratch = Scratch::new()?;
     let checked = scratch.path.join("model.smv");
     // CTLのFALSEだけでは，初期状態があっても無限に進めない場合にtrueとなる．

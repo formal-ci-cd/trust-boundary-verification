@@ -11,6 +11,7 @@ pub mod expression;
 pub mod filters;
 pub mod ir;
 pub mod parser;
+mod route_binding;
 pub mod setup_cache;
 pub mod shell;
 pub mod simulation;

@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[12月23日 追加検証　どの世代が，どこに届いたのか](dec23-evening.md)** ／ [上書き1行の実演](../../examples/receipt-policy/README.md) ／ [同じ実行でも分岐が変わる例](../../experiments/provenance/v265/README.md)
+
 **[12月23日 追試　保存した時点で復元の有無はもう決まっていたか](dec23-day.md)** ／ [1行の違いを実演](../../examples/receipt-timing/README.md) ／ [再現手順](../../experiments/provenance/v244/README.md)
 
 **[12月23日の研究結果　受け取らない成果物の名前で，なぜ復元結果が変わるのか](dec23.md)**

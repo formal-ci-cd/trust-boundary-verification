@@ -205,6 +205,7 @@ def score(rows, ref):
             "positive",
             [sum(x) for x in zip(*totals, strict=True)],
         )
+        require(not diff and len(totals) == len(ref), "incomplete or different answers")
     print("paired", sum("traces" in r for r in rows.values()))
 
 
@@ -241,11 +242,56 @@ def main(root, src, b, audit):
     score(rows, ref)
 
 
+def verify_recorded():
+    """Compare the original half to a second run, and both projections to v264."""
+    data = read(Path(__file__).with_name("results.json").read_bytes())
+    trials = read((V / "v264/results.json").read_bytes())
+    prior = read((V / "v262/results.json").read_bytes())
+    require(
+        data["pin"] == trials["pin"] == prior["pin"] == PIN == sha(encode(design())),
+        "pin",
+    )
+    require(
+        data["meta"] == prior["meta"]
+        and all(trials[k] == v for k, v in data["meta"].items()),
+        "tools",
+    )
+    ref = panel()
+    for key, spec in ref.items():
+        r = data["rows"][key]
+        baseline = prior["rows"][key]
+        require(
+            r["model"] == baseline["model"] and r["late"]["query"] == baseline["probe"],
+            key,
+        )
+        require(
+            r["late"]["answers"] == [baseline["answers"][k] for k in spec["expected"]],
+            key,
+        )
+        require(len(set(r["moved"])) == len(r["moved"]) == spec["args"][1], key)
+        require((r["late"]["query"] != r["initial"]["query"]) == bool(r["moved"]), key)
+        require(("traces" in r) == spec["expected"]["c_branch"], key)
+        if "traces" in r:
+            a, b = r["traces"]
+            old = trials["rows"][key]
+            require(
+                old["model"] == r["model"]
+                and a["old"]
+                == b["old"]
+                == old["keep"]["state"]
+                == old["replace"]["state"]
+                and a["new"] != b["new"],
+                key,
+            )
+            require(set(a["bits"]) == set(b["bits"]) == set(r["moved"]), key)
+            changed = [k for k in a["bits"] if a["bits"][k] != b["bits"][k]]
+            require(changed == [old["changes"][0][1]], key)
+    score(data["rows"], ref)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        score(
-            read(Path(__file__).with_name("results.json").read_bytes())["rows"], panel()
-        )
+        verify_recorded()
     else:
         main(
             Path(sys.argv[1]),

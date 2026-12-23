@@ -1,0 +1,224 @@
+{
+  "ambiguous": {
+    "inputs": 0,
+    "positions": 0
+  },
+  "differences": {
+    "arm": 0,
+    "flat": 0,
+    "positions": 0
+  },
+  "distinct": {
+    "artifact": 796,
+    "cache": 444
+  },
+  "mixed": {
+    "complete_artifact_incomplete_cache": 19
+  },
+  "positions": {
+    "artifact/action": {
+      "all": 17,
+      "missing": 31,
+      "rejected": 2
+    },
+    "artifact/root": {
+      "all": 594,
+      "missing": 45,
+      "rejected": 67
+    },
+    "artifact/workflow": {
+      "all": 54,
+      "missing": 1,
+      "rejected": 14
+    },
+    "cache": {
+      "all": 267,
+      "missing": 101,
+      "partial": 1,
+      "rejected": 17
+    },
+    "cache/action": {
+      "all": 1,
+      "missing": 127,
+      "rejected": 16
+    },
+    "cache/restore": {
+      "all": 46,
+      "missing": 15,
+      "rejected": 16
+    },
+    "cache/root": {
+      "all": 315,
+      "missing": 5,
+      "partial": 1,
+      "rejected": 12
+    },
+    "cache/save": {
+      "all": 14,
+      "missing": 16,
+      "rejected": 16
+    },
+    "cache/workflow": {
+      "all": 11,
+      "rejected": 21
+    },
+    "download-artifact": {
+      "all": 200,
+      "missing": 13,
+      "rejected": 32
+    },
+    "upload-artifact": {
+      "all": 464,
+      "missing": 64,
+      "rejected": 50
+    },
+    "upload-artifact/merge": {
+      "all": 1,
+      "rejected": 1
+    }
+  },
+  "strata": {
+    "artifact": {
+      "complete": 214,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 19,
+      "flat": 255,
+      "gaps": 23,
+      "missing": 32,
+      "n": 272,
+      "partial": 9,
+      "rejected": 17
+    },
+    "artifact/reference": {
+      "complete": 21,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 2,
+      "flat": 39,
+      "gaps": 4,
+      "missing": 16,
+      "n": 42,
+      "partial": 2,
+      "rejected": 3
+    },
+    "artifact/reference+root": {
+      "complete": 6,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 1,
+      "flat": 9,
+      "gaps": 1,
+      "missing": 2,
+      "n": 11,
+      "partial": 1,
+      "rejected": 2
+    },
+    "artifact/root": {
+      "complete": 187,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 16,
+      "flat": 207,
+      "gaps": 18,
+      "missing": 14,
+      "n": 219,
+      "partial": 6,
+      "rejected": 12
+    },
+    "cache": {
+      "complete": 134,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 5,
+      "flat": 205,
+      "gaps": 8,
+      "missing": 61,
+      "n": 214,
+      "partial": 10,
+      "rejected": 9
+    },
+    "cache/reference": {
+      "complete": 5,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 0,
+      "flat": 64,
+      "gaps": 3,
+      "missing": 58,
+      "n": 69,
+      "partial": 1,
+      "rejected": 5
+    },
+    "cache/reference+root": {
+      "flat": 7,
+      "gaps": 0,
+      "n": 8,
+      "partial": 7,
+      "rejected": 1
+    },
+    "cache/root": {
+      "complete": 129,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 5,
+      "flat": 134,
+      "gaps": 5,
+      "missing": 3,
+      "n": 137,
+      "partial": 2,
+      "rejected": 3
+    },
+    "roles/download": {
+      "complete": 4,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 0,
+      "flat": 5,
+      "gaps": 1,
+      "missing": 1,
+      "n": 6,
+      "rejected": 1
+    },
+    "roles/download+save": {
+      "complete": 76,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 17,
+      "flat": 86,
+      "gaps": 18,
+      "missing": 4,
+      "n": 94,
+      "partial": 6,
+      "rejected": 8
+    },
+    "roles/save": {
+      "complete": 134,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 2,
+      "flat": 164,
+      "gaps": 4,
+      "missing": 27,
+      "n": 172,
+      "partial": 3,
+      "rejected": 8
+    },
+    "usage/artifact_only": {
+      "complete": 150,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 13,
+      "flat": 171,
+      "gaps": 17,
+      "missing": 16,
+      "n": 182,
+      "partial": 5,
+      "rejected": 11
+    },
+    "usage/mixed": {
+      "complete": 64,
+      "complete_with_collisions": 0,
+      "complete_with_gaps": 6,
+      "flat": 84,
+      "gaps": 6,
+      "missing": 16,
+      "n": 90,
+      "partial": 4,
+      "rejected": 6
+    }
+  },
+  "versions": [
+    "afba156124d5ff29ddfb54934c680b79f6fdeb682b6b11f80914c9c558dc58f7",
+    "2ed9c3dfe50f2b05b57ea06ebd108a4c9264e8bcdd4d9aaf522ee38933c2749a"
+  ]
+}

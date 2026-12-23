@@ -27,7 +27,7 @@ def record(p, x, audit):
     require(read(p.read_bytes()) == x, p)
 
 
-def one(d, b, r, end, audit):
+def one(d, b, r, end, audit, forward=False):
     if not audit:
         d.mkdir()
         for n, v in build(*r["args"]).items():
@@ -109,6 +109,8 @@ def one(d, b, r, end, audit):
             "--log",
             path.name,
         ]
+        if forward:
+            cmd.append("--ctl-forward")
         entry = call(name, cmd, limit)
         text = path.read_text(errors="replace")
         result = {
@@ -159,7 +161,9 @@ def one(d, b, r, end, audit):
             and type(rep["formula_value"]) is bool,
             "domain",
         )
-        a = re.findall(r"^-- specification (.+?)\s+is (true|false)\s*$", before, re.MULTILINE)
+        a = re.findall(
+            r"^-- specification (.+?)\s+is (true|false)\s*$", before, re.MULTILINE
+        )
         require(
             sorted(a)
             == sorted(
@@ -171,6 +175,13 @@ def one(d, b, r, end, audit):
             ),
             "raw",
         )
+        flags = "-dynamic -dcx -coi" if forward else "-dynamic -df -dcx -coi"
+        require(
+            f"NuSMV {flags} decision.smv" in before
+            and "NuSMV -dynamic -df -dcx -ctt domain.smv" in before
+            and rep.get("ctl_forward", False) is forward,
+            "settings",
+        )
         result["answer"] = not rep["formula_value"]
         if not audit:
             print(d.name, name, result["answer"], entry["elapsed_ms"], flush=True)
@@ -178,7 +189,7 @@ def one(d, b, r, end, audit):
     return row
 
 
-def main(d, b, end, audit):
+def main(d, b, end, audit, forward=False):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     ref = design()
     require(sha(encode(ref)) == PIN, "registry")
@@ -197,7 +208,7 @@ def main(d, b, end, audit):
     rows = {}
     with ThreadPoolExecutor(16) as pool:
         tasks = {
-            pool.submit(one, d / k, b.resolve(), r, end, audit): k
+            pool.submit(one, d / k, b.resolve(), r, end, audit, forward): k
             for k, r in ref.items()
         }
         for job in as_completed(tasks):
@@ -219,4 +230,10 @@ def main(d, b, end, audit):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), "--audit" in sys.argv)
+    main(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        int(sys.argv[3]),
+        "--audit" in sys.argv,
+        "--forward" in sys.argv,
+    )

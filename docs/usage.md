@@ -70,7 +70,7 @@ workflow-smv compile source.yml reader.yml --scenario settings.json --trace-run-
 workflow-smv verify pair.smv --dynamic-reordering --timeout 1800 --log outcomes.log
 ~~~
 
-`outcomes` は `objects` と同じ主式・遷移に10問を追加します．Cは外部PR由来の受信候補が存在し受信側の全jobが待機，Dはさらに生成側全jobが終了した状態です．終了は指定した2runの全jobについて判定し，失敗やスキップ，取消しも含めます．
+禁止する経路を指定しない場合，`outcomes` は `objects` と同じ主式・遷移に10問を追加します．Cは外部PR由来の受信候補が存在し受信側の全jobが待機，Dはさらに生成側全jobが終了した状態です．終了は指定した2runの全jobについて判定し，失敗やスキップ，取消しも含めます．
 
 |Cでの式名|禁止式がfalseになった場合|
 |---|---|
@@ -83,6 +83,34 @@ workflow-smv verify pair.smv --dynamic-reordering --timeout 1800 --log outcomes.
 `saved` を `sent` に替えるとDでの5問になります．C自体が不達なら，Cでの分岐も成立しません．まずCの到達を確認してください．`stuck` の不達は全経路が必ず終了するという意味ではありません．復元は指定run間の保存物のいずれかです．Cに存在した特定の世代の復元を要求する場合は，別途 `generations` の世代別の式を確認します．
 
 `--disable-cancel-input` は全jobの外部取消し入力を0に固定します．`--require-artifact-selection` は通常操作成功・認可済みの単一名取得時に，有効な候補があれば選択を要求します．両方とも既定は無効で，シナリオJSONではそれぞれ `disable_cancel_input`，`require_artifact_selection` です．[仮定を変えた場合の比較](../experiments/provenance/v230/README.md)
+
+### 指定した世代の受渡しを一つだけ禁止する
+
+[同じ名前の世代を区別する例](../examples/receipt-policy/README.md)は，次のコマンドで試せます．
+
+~~~sh
+python3 -B examples/receipt-policy/show.py target/release/workflow-smv
+~~~
+
+`outcomes` のシナリオに次の項目を加えます．生成側・受信側は `trace_run_pair` で指定し，その中でどのjobとstepに注目するかを決めます．
+
+~~~json
+{
+  "denied_artifact_route": {
+    "from_job": "b", "from_step": "publish",
+    "to_job": "report", "to_step": "inspect",
+    "name": "card"
+  }
+}
+~~~
+
+stepは文字列ならYAMLで明示したID，整数なら展開後の0始まりの位置です．IDを推奨します．同じIDを別処理に再利用した場合は別途確認してください．通常jobの固定名の単一Artifactを対象とし，matrix展開，合成，複数候補をまとめて取得する操作，Cacheは規則の対象外です．対象を一意に結び付けられず変換が停止した場合は未判定です．
+
+主式は `no_denied_artifact_restored` に変わります．対象の外部PRの保存物が指定した場所で実際に復元された履歴をHとして，`AG !H` が偽なら禁止した受渡しが可能です．受信側の実効権限も要求する場合は `no_denied_artifact_restored_contents_write` を確認します．入力の実行を制限する規則ではありません．対象外を含む全体の式も引き続き確認できます．
+
+上表の `no_pr_outcome_` を `no_denied_outcome_` に替えると，Cでは指定世代が現存し，復元にはその世代と受信先の両方が一致することを要求します．`--ctl-decision` の引数に使えます．`--safety-only bdd-stages` は外部PRの起点，指定世代の保存，復元，権限付き復元の4項目に限ります．
+
+対応表の `run_pair.denied_artifact_route` に選んだ規則と保存・受信・履歴の記号を記録します．規則付きのSMVと対応表を取り違えると検査を拒否します．古い規則付きモデルも，両方を同じ設定で再生成してください．この検査はファイルの取り違えを検出するためのものです．
 
 ### 受信と読取りを指定する
 

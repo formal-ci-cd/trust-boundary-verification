@@ -2262,3 +2262,32 @@ fn explicit_denial_condition_verifies_the_pair_then_applies_the_requested_init()
     assert_eq!(fs::read_to_string(path).unwrap(), sidecar);
     assert_eq!(fs::read_to_string(model).unwrap(), c.smv);
 }
+
+#[test]
+fn explicit_rule_reports_workflow_name_mismatch_only_for_trigger_selected_downloads() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", true);
+    let original = fs::read_to_string(&paths[1]).unwrap();
+    let other = original.replace("[Producer]", "[Another]");
+    let compile = |receiver: &str, options| {
+        fs::write(&paths[1], receiver).unwrap();
+        compiler::compile(parser::parse_workflows(&paths).unwrap(), options)
+    };
+    let rule = || explicit_denial("use", 1);
+    let code = "workflow-run-name-mismatch";
+    let e = compile(&other, rule()).err().unwrap();
+    for text in [code, "no-object-candidate", "Producer", "Another", "未判定"] {
+        assert!(e.contains(text), "{e}");
+    }
+    let ordinary = compile(&other, object_pair()).err().unwrap();
+    assert!(ordinary.contains("no-object-candidate") && !ordinary.contains(code));
+    let local = other.replace(
+        "          run-id: ${{ github.event.workflow_run.id }}\n",
+        "",
+    );
+    assert_ne!(other, local);
+    let e = compile(&local, rule()).err().unwrap();
+    assert!(!e.contains(code), "{e}");
+    let listed = other.replace("[Another]", "[Another, Producer]");
+    assert!(compile(&listed, rule()).is_ok());
+}

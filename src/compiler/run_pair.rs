@@ -109,6 +109,10 @@ impl Compiler {
             .filter(|r| selected(r.key.job, &r.key.object))
             .collect();
         if objects.is_empty() {
+            if let Some(rule) = &self.restrictions.denied_artifact_route {
+                // 名前不一致と未対応の受信を区別する．どちらも不達判定には使わない．
+                self.denied_sites(from, to, rule)?;
+            }
             return Err(
                 "trace-run-pair: no-object-candidate 指定run間に保存物の受信候補がありません"
                     .into(),
@@ -372,14 +376,12 @@ impl Compiler {
         }
     }
 
-    fn bind_denied_route(
-        &mut self,
+    fn denied_sites(
+        &self,
         from: usize,
         to: usize,
-        receipts: &[&ObjectReceipt],
-        histories: &BTreeMap<String, String>,
-        rule: DeniedArtifactRoute,
-    ) -> Result<BoundArtifactRoute, String> {
+        rule: &DeniedArtifactRoute,
+    ) -> Result<[[usize; 2]; 2], String> {
         let job = |run: usize, id: &str| -> Result<usize, String> {
             let mut matches = self
                 .input
@@ -414,6 +416,42 @@ impl Compiler {
         {
             return Err("denied_artifact_route: 保存と受信の両方で同じ固定名の通常Artifactを指定してください".into());
         }
+        if let [
+            Operation::Download {
+                upstream: true,
+                authenticated: true,
+                ..
+            },
+        ] = download.operations.as_slice()
+            && to != 0
+        {
+            let names: Vec<_> = self.input.workflows[to]
+                .triggers
+                .iter()
+                .filter(|t| t.event == "workflow_run")
+                .flat_map(|t| t.upstream_names.iter().map(String::as_str))
+                .collect();
+            if !names.is_empty() && !names.contains(&self.input.workflows[from].name.as_str()) {
+                return Err(format!(
+                    "denied_artifact_route: no-object-candidate workflow-run-name-mismatch: run{from} の名前 {:?} は run{to} の workflow_run.workflows {names:?} にありません．生成側と起動元を確認してください（未判定）",
+                    self.input.workflows[from].name
+                ));
+            }
+        }
+        Ok([[src, from_step], [dst, to_step]])
+    }
+
+    fn bind_denied_route(
+        &mut self,
+        from: usize,
+        to: usize,
+        receipts: &[&ObjectReceipt],
+        histories: &BTreeMap<String, String>,
+        rule: DeniedArtifactRoute,
+    ) -> Result<BoundArtifactRoute, String> {
+        let [[src, from_step], [dst, to_step]] = self.denied_sites(from, to, &rule)?;
+        let upload = &self.input.jobs[src].steps[from_step];
+        let download = &self.input.jobs[dst].steps[to_step];
         let mut objects = self.objects.iter().filter(|o| {
             !o.initial
                 && !o.cache

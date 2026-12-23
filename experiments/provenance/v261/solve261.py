@@ -87,11 +87,13 @@ def prepare(path, b, spec, audit):
     return {"model": sha(raw.encode()), "probe": sha(probe.encode())}, m, props
 
 
-def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
+def case(
+    path, b, spec, end, audit, no_forward=False, setup_order=None, limit_seconds=LIMIT
+):
     identity, m, props = prepare(path, b, spec, audit)
     loc = path / "probe.smv"
     args = ["NuSMV", "-ctt", "-dynamic", "-dcx", loc.name]
-    cap = LIMIT
+    cap = limit_seconds
     if no_forward:
         args.insert(-1, "-df")
         cap = 420

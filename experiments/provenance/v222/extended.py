@@ -113,14 +113,14 @@ def registry(src):
     return out
 
 
-def run(d, row, audit, end):
+def run(d, row, audit, end, limit=LIMIT):
     if not audit:
         d.mkdir()
         (d / "probe.smv").write_text(row["text"])
     require((d / "probe.smv").read_bytes() == row["text"].encode(), "probe")
     flags = ["-coi"] if row["mode"] == "coi" else []
     cmd = ["NuSMV", "-dynamic", "-df", "-dcx", *flags, "probe.smv"]
-    rec = trial(d, cmd, "run", LIMIT, audit, end)
+    rec = trial(d, cmd, "run", limit, audit, end)
     body = (d / "run.log").read_text(errors="replace")
     result = parse_results(rec, body, row["tags"])
     if "Out of memory allocating" in body:

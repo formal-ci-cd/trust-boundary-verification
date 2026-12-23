@@ -1648,14 +1648,38 @@ impl Compiler {
                 .filter(|(i, p)| *i != r && names.contains(&p.name))
                 .map(|(i, _)| i)
                 .collect();
-            // 上流候補が1つに定まらなければ入力エラーにし，架空の接続を補わない．
+            // 上流候補を列挙する．入力外の候補があっても，架空の接続は補わない．
             if r == 0 && !names.is_empty() {
                 // 最初のrunは開始済みなので，過去の上流runを今回の後続runへ誤接続しない．
                 self.input.diagnostic("root-workflow-run-context",&w.source,"最初のworkflow_runの上流は開始前の外部runであり，その保存物と未対応metadataは未モデル化");
             } else if !names.is_empty() {
                 self.up_candidates[r] = sources.clone();
+                if !sources.is_empty()
+                    && names.iter().any(|name| {
+                        !sources
+                            .iter()
+                            .any(|u| self.input.workflows[*u].name == *name)
+                    })
+                {
+                    self.input.diagnostic(
+                        "partial-workflow-run",
+                        &w.source,
+                        "workflow_run.workflowsの一部が入力外．入力内の起動元だけを検査",
+                    );
+                }
                 if sources.len() == 1 {
-                    self.up[r] = Some(sources[0]);
+                    let u = sources[0];
+                    self.up[r] = Some(u);
+                    // このイベントの head_branch は起動元の値．他イベントには適用しない．
+                    // 両側が同じ定数に制約済みのときだけ重複する初期条件を省く．
+                    if fixed.head_branch.is_none()
+                        || fixed.head_branch != self.restrict(u).head_branch
+                    {
+                        self.ts.initial.push(format!(
+                            "event_r{r} = {} -> head_branch_r{r} = head_branch_r{u}",
+                            atom("workflow_run")
+                        ));
+                    }
                 } else if sources.is_empty() {
                     self.input.diagnostic(
                         "external-workflow-run",
@@ -5738,6 +5762,18 @@ impl Compiler {
                                 source_run.as_deref(),
                                 *authenticated,
                             );
+                            // workflow_run.idを認証付きで参照する場合，別イベントでは上流の
+                            // 取得を成功させない．復元効果と同じ条件を単一取得と一覧に適用する．
+                            if *upstream
+                                && *authenticated
+                                && self.input.workflows[r]
+                                    .triggers
+                                    .iter()
+                                    .any(|t| t.event != "workflow_run")
+                            {
+                                success_condition
+                                    .push(format!("event_r{r} = {}", atom("workflow_run")));
+                            }
                             if let Some(selector) = collection {
                                 // 公式は候補一覧を Actions API で取ってから展開する。token 未指定や
                                 // actions 権限不足は API 呼び出しの失敗（401/403）であり、名前不一致0件

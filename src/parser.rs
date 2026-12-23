@@ -1640,14 +1640,22 @@ fn operation(
             if !run.is_empty() && !upstream && !current && !run.starts_with("run") {
                 input.diagnostic("artifact-run-id", source, "静的run IDと任意式は未移植");
             }
-            if !with["repository"].is_null() {
+            let token = text(&with["github-token"]);
+            // 認証時は repository と run-id の組が取得元．この模型には外部の在庫はない．
+            // リテラルは現在のリポジトリと同一かどうかを判定できない．
+            let repository = text(&with["repository"]);
+            let current_repo = official_trim(&repository)
+                .strip_prefix("${{")
+                .and_then(|s| s.strip_suffix("}}"))
+                .is_some_and(|s| s.trim().eq_ignore_ascii_case("github.repository"));
+            if !token.is_empty() && !with["repository"].is_null() && !current_repo {
                 input.diagnostic(
                     "artifact-repository",
                     source,
-                    "cross-repository取得は未移植",
+                    "認証付き取得のrepositoryが同じリポジトリか確認できないため未判定",
                 );
+                return vec![Operation::Unsupported { action: reference }];
             }
-            let token = text(&with["github-token"]);
             // 文字列が存在するだけでは認証成功としない．対応するGITHUB_TOKEN参照かを記録する．
             let authenticated =
                 ["${{ github.token }}", "${{ secrets.GITHUB_TOKEN }}"].contains(&token.as_str());

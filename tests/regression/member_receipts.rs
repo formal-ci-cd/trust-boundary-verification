@@ -2291,3 +2291,106 @@ fn explicit_rule_reports_workflow_name_mismatch_only_for_trigger_selected_downlo
     let listed = other.replace("[Another]", "[Another, Producer]");
     assert!(compile(&listed, rule()).is_ok());
 }
+
+#[test]
+fn explicit_rule_single_upstream_constrains_the_receiver_head() {
+    let f = Fixture::new();
+    let pair = f.pair("pull_request", "echo done", true);
+    let mut opt = object_pair();
+    opt.runs[1].head_branch = Some("topic".into());
+    let compiled = compiler::compile(parser::parse_workflows(&pair).unwrap(), opt).unwrap();
+    assert_eq!(
+        observe(&compiled, &f, &["(head_branch_r0 != head_branch_r1)"]),
+        [false]
+    );
+}
+
+#[test]
+fn explicit_rule_rejects_unresolved_repositories_before_matching_the_name() {
+    let f = Fixture::new();
+    let pair = f.pair("pull_request", "echo done", true);
+    let original = fs::read_to_string(&pair[1]).unwrap();
+    for repo in [
+        "example/other",
+        "${{ inputs.repository }}",
+        "${{ github.repository }}-extra",
+        "${{github.repository}}",
+        "${{ github.repository }}",
+    ] {
+        fs::write(
+            &pair[1],
+            original.replace(
+                "          path: payload",
+                &format!("          path: payload\n          repository: {repo}"),
+            ),
+        )
+        .unwrap();
+        for opt in [object_pair(), explicit_denial("use", 1)] {
+            let r = compiler::compile(parser::parse_workflows(&pair).unwrap(), opt);
+            if matches!(repo, "${{github.repository}}" | "${{ github.repository }}") {
+                assert!(r.is_ok(), "{repo}");
+            } else {
+                let err = r.err().expect("repository must be identified");
+                assert!(err.contains("artifact-repository"), "{err}");
+            }
+        }
+    }
+}
+
+#[test]
+fn explicit_rule_mixed_event_download_cannot_succeed_as_upstream_on_push() {
+    for list in [false, true] {
+        let f = Fixture::new();
+        let pair = f.pair("pull_request", "echo done", true);
+        let original = fs::read_to_string(&pair[1])
+            .unwrap()
+            .replace("on:\n", "on:\n  push:\n");
+        let reader = if list {
+            original.replace("name: result", "pattern: 'result*'")
+        } else {
+            original
+        };
+        fs::write(&pair[1], reader).unwrap();
+        let mut opt = object_pair();
+        opt.require_artifact_selection = true;
+        opt.disable_cancel_input = true;
+        opt.runs[1].event = Some("push".into());
+        let compiled = compiler::compile(parser::parse_workflows(&pair).unwrap(), opt).unwrap();
+        assert_eq!(
+            observe(
+                &compiled,
+                &f,
+                &[
+                    "(outcome_j1_s0 = v73756363657373)",
+                    "(outcome_j1_s0 = v6661696c757265)",
+                    "pr_object_restored"
+                ]
+            ),
+            [false, true, false]
+        );
+    }
+}
+
+#[test]
+fn explicit_rule_reports_unrepresented_alternative_even_with_a_valid_upstream() {
+    let f = Fixture::new();
+    let pair = f.pair("pull_request", "echo done", true);
+    let original = fs::read_to_string(&pair[1]).unwrap();
+    fs::write(
+        &pair[1],
+        original.replace("[Producer]", "[Producer, Other]"),
+    )
+    .unwrap();
+    let c = compiler::compile(
+        parser::parse_workflows(&pair).unwrap(),
+        explicit_denial("use", 1),
+    )
+    .unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "partial-workflow-run")
+    );
+}

@@ -113,6 +113,16 @@ impl Compiler {
                 // 名前不一致と未対応の受信を区別する．どちらも不達判定には使わない．
                 self.denied_sites(from, to, rule)?;
             }
+            if self
+                .input
+                .jobs
+                .iter()
+                .filter(|j| j.run == to)
+                .flat_map(|j| &j.steps)
+                .any(|s| self.unresolved_repository(&s.source))
+            {
+                return Err("trace-run-pair: artifact-repository 取得元が同一リポジトリか確認できません（未判定）".into());
+            }
             return Err(
                 "trace-run-pair: no-object-candidate 指定run間に保存物の受信候補がありません"
                     .into(),
@@ -376,6 +386,13 @@ impl Compiler {
         }
     }
 
+    fn unresolved_repository(&self, source: &str) -> bool {
+        self.input
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "artifact-repository" && d.source == source)
+    }
+
     fn denied_sites(
         &self,
         from: usize,
@@ -409,6 +426,9 @@ impl Compiler {
         let to_step = rule.to_step.resolve(&self.input.jobs[dst])?;
         let upload = &self.input.jobs[src].steps[from_step];
         let download = &self.input.jobs[dst].steps[to_step];
+        if self.unresolved_repository(&download.source) {
+            return Err("denied_artifact_route: artifact-repository 取得元が同一リポジトリか確認できません（未判定）".into());
+        }
         if rule.name.trim().is_empty()
             || rule.name.contains("${{")
             || !matches!(upload.operations.as_slice(),[Operation::Upload{name,..}] if name==&rule.name)

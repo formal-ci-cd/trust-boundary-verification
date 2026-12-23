@@ -1,13 +1,18 @@
 """Bind concrete helper schedules to the paired branching and ending controls."""
 
+import re
 import sys
 from pathlib import Path
 
-from paths246 import V, read, require, schedule
+from paths246 import V, design, read, require, schedule
 
 
 def check(path):
-    results = read(path.read_bytes())
+    return check_records(read(path.read_bytes()))
+
+
+def check_records(results):
+    table = design()
     ref = read((V / "v234/results.json").read_bytes())["rows"]
     wanted = {
         k for k in ref if ref[k.rsplit("-", 1)[0] + "-early"]["observed"]["branch"]
@@ -31,7 +36,14 @@ def check(path):
                 and item["variables"] == 95,
                 "slots",
             )
-            require(item["receipt"] == (item["word"] == "01234"), "polarity")
+            a, b, same, gate, _ = table[k]["args"]
+            succeeds = (a if swap else b) == "C"
+            require(
+                same
+                and item["receipt"] is (item["word"] == "01234")
+                and item["receipt"] is (succeeds == (gate == "success")),
+                "polarity",
+            )
             require(
                 schedule(not early, swap, item["receipt"])
                 == (item["steps"], item["common_until"], item["save_index"]),
@@ -39,7 +51,8 @@ def check(path):
             )
             require(
                 all(
-                    len(item[name]) == 64 for name in ("log", "xml", "state", "prefix")
+                    re.fullmatch("[0-9a-f]{64}", item[name])
+                    for name in ("log", "xml", "state", "prefix")
                 ),
                 "record",
             )

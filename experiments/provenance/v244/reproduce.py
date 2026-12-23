@@ -81,6 +81,7 @@ def main():
     if not shutil.which("NuSMV"):
         ap.error("NuSMV must be on PATH")
     invoke(P / "review.py", "--paired")
+    invoke(P / "negative.py")
     invoke(ROOT / "examples/receipt-timing/show.py", b)
     folder = ROOT / "outputs"
     dest = Path(tempfile.mkdtemp(dir=folder, prefix="timing-reproduction-")) / "checked"

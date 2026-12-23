@@ -85,6 +85,26 @@ def instrument(raw, m, w):
 
 
 def interpretation(values):
+    expected = {
+        "bad_initial",
+        "uncovered",
+        "overlap",
+        "rights_wrong",
+        "no_pr_object_restored",
+        "no_pr_object_restored_contents_write",
+    }
+    expected.update(
+        f"{prefix}{i}" for i in range(6) for prefix in ("reach", "bad_edge")
+    )
+    expected.update(
+        f"no_pr_outcome_{at}{suffix}"
+        for at in ("saved", "sent")
+        for suffix in ("", "_yes", "_no", "_branch", "_stuck")
+    )
+    require(
+        values.keys() == expected and all(type(v) is bool for v in values.values()),
+        "exact answer set",
+    )
     bad = [
         k
         for k, v in values.items()

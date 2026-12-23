@@ -8,11 +8,12 @@ from reasons245 import MODES, PIN, V, design, encode, predictions, read, require
 P = Path(__file__).parent
 
 
-def recount():
+def recount(current=None):
     table = design()
     require(sha(encode(table)) == PIN, "inputs")
     strict = read((V / "v234/results.json").read_bytes())["rows"]
-    current = read((P / "results.json").read_bytes())
+    if current is None:
+        current = read((P / "results.json").read_bytes())
     meta = read((V / "v237/meta.json").read_bytes())
     require(current["tools"] == {t: meta[t] for t in ("binary", "solver")}, "tools")
     rows = current["rows"]
@@ -27,7 +28,9 @@ def recount():
             "constrain inputs only",
         )
         for name, r in modes.items():
+            require("unknown" not in r and "answers" in r, "ambiguous")
             a = r["answers"]
+            require(all(type(x) is bool for x in a.values()), "truth values")
             require(a == predictions(table[k], *MODES[name]) and len(a) == 19, k)
             for at in ["saved", "sent"]:
                 require(

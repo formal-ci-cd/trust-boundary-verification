@@ -38,10 +38,10 @@ def call(d, args, tag, limit, audit):
     return row
 
 
-def build(d, b, r, audit):
+def build(d, b, r, audit, *, generate=inputs, receipt_count=2):
     if not audit:
         d.mkdir()
-        for n, data in inputs(*r["args"]).items():
+        for n, data in generate(*r["args"]).items():
             (d / n).write_bytes(data)
     require(
         all(sha((d / n).read_bytes()) == v for n, v in r["sha"].items()), "registry"
@@ -77,19 +77,19 @@ def build(d, b, r, audit):
     jobs = m["ir"]["jobs"]
     require(
         len(jobs) == r["args"][0] + 2
-        and len(m["object_receipts"]) == 2
+        and len(m["object_receipts"]) == receipt_count
         and [x["code"] for x in m["ir"]["diagnostics"]] == ["cache-inventory-closed"],
         "shape",
     )
     [o] = [v for v in m["objects"] if v["id"] == q["object"]]
     [rc] = [v for v in m["object_receipts"] if v["received"] == q["received"]]
     require(
-        o["name"] == "bundle"
+        o["name"] == q["rule"]["name"]
         and o["step"] == 1
-        and jobs[o["job"]]["id"] == "author0"
+        and jobs[o["job"]]["id"] == q["rule"]["from_job"]
         and rc["object"] == o["id"]
         and rc["step"] == 0
-        and jobs[rc["job"]]["id"] == "receive",
+        and jobs[rc["job"]]["id"] == q["rule"]["to_job"],
         "binding",
     )
     return {
@@ -101,19 +101,19 @@ def build(d, b, r, audit):
     }, m["properties"]
 
 
-def check(d, b, base, expr, name, end, audit):
+def check(d, b, base, expr, name, end, audit, *, properties=PROPS, cap=LIMIT):
     if audit:
         limit = read((d / (name + ".json")).read_bytes())["limit"]
     else:
-        limit = min(LIMIT, int(end - time.time() - 40))
-    require(0 < limit <= LIMIT, "budget")
+        limit = min(cap, int(end - time.time() - 40))
+    require(0 < limit <= cap, "budget")
     log = d / (name + ".log")
     args = [
         str(b),
         "verify",
         "pair.smv",
         "--ctl-decision",
-        PROPS[name],
+        properties[name],
         "--ctl-forward",
         "--log",
         log.name,
@@ -139,7 +139,7 @@ def check(d, b, base, expr, name, end, audit):
     require(
         v["model_sha256"] == base["model"]
         and v["map_sha256"] == base["map"]
-        and v["property"] == PROPS[name]
+        and v["property"] == properties[name]
         and v["expression"] == expr
         and v["ctl_forward"],
         "trace",
@@ -158,7 +158,9 @@ def check(d, b, base, expr, name, end, audit):
         ),
         "preconditions",
     )
-    answers = re.findall(r"^-- specification (.+?)\s+is (true|false)\s*$", head, re.MULTILINE)
+    answers = re.findall(
+        r"^-- specification (.+?)\s+is (true|false)\s*$", head, re.MULTILINE
+    )
     require(
         "NuSMV -dynamic -dcx -coi decision.smv" in head
         and sorted(answers)

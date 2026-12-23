@@ -1,0 +1,266 @@
+{
+  "24-different": {
+    "all": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 868226.91,
+      "exit": 0,
+      "log": "1fd9b1538bc288701353306c1451636337288976a0ddeb3d7adbe102769ca109",
+      "ms": 873559.85,
+      "rss": 133226496,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 592,
+    "coi": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 434707.23,
+      "exit": 0,
+      "log": "1fd9b1538bc288701353306c1451636337288976a0ddeb3d7adbe102769ca109",
+      "ms": 438745.53,
+      "rss": 109805568,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "445c6c4c540c1c2eb9f3f5e2addbdb61334168f508e5e370421239f2a484293d",
+    "order_hash": "6c081d7917626dea0b96c6a9f60dbb6cae986d9099395d4278d5e29806c8da24",
+    "probe": "d67934ab77ce739ecf533c8f1e0bde38b4646f33d0536f6ec72d81ca77d05ae6"
+  },
+  "24-same": {
+    "all": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 2290206.04,
+      "exit": 0,
+      "log": "321a1d7c8bb8743d74c218f0c467c0f9a6f910495baa79980323e3f8e9131e2e",
+      "ms": 2294322.25,
+      "rss": 167989248,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 592,
+    "coi": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 1169352.19,
+      "exit": 0,
+      "log": "321a1d7c8bb8743d74c218f0c467c0f9a6f910495baa79980323e3f8e9131e2e",
+      "ms": 1173888.16,
+      "rss": 182345728,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "445c6c4c540c1c2eb9f3f5e2addbdb61334168f508e5e370421239f2a484293d",
+    "order_hash": "6c081d7917626dea0b96c6a9f60dbb6cae986d9099395d4278d5e29806c8da24",
+    "probe": "19de5495ee0ec1369485d4dd8f22c39a5be43f2c3ef1ef98500bedf738b79ef2"
+  },
+  "28-different": {
+    "all": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 1809749.36,
+      "exit": 0,
+      "log": "e8b2e66c7595ee85cbf0560c1a045c2f35ceaef2e3eced016d103936e4f0a49f",
+      "ms": 1813227.22,
+      "rss": 177258496,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 680,
+    "coi": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 1231340.36,
+      "exit": 0,
+      "log": "e8b2e66c7595ee85cbf0560c1a045c2f35ceaef2e3eced016d103936e4f0a49f",
+      "ms": 1235920.41,
+      "rss": 187822080,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "2a94999fa968ff95d35118b8e22b2c57b690654a4d34b8e82c251af94b70a420",
+    "order_hash": "af38b2017755127a67dd34e05da6070d7d692e59fb53a77d526dff76a413fb30",
+    "probe": "ce3bf29181df6a7857f4bc28121471615b39ed1cf16770ff9de45c984b65c1c5"
+  },
+  "28-same": {
+    "all": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 4501016.67,
+      "exit": 0,
+      "log": "a156f1a81a670662e8516689ae44da6713d43fbbc82eb591d8d011f2ee9f36ba",
+      "ms": 4506134.5,
+      "rss": 239996928,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 680,
+    "coi": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 2779411.74,
+      "exit": 0,
+      "log": "a156f1a81a670662e8516689ae44da6713d43fbbc82eb591d8d011f2ee9f36ba",
+      "ms": 2783738.36,
+      "rss": 329502720,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "2a94999fa968ff95d35118b8e22b2c57b690654a4d34b8e82c251af94b70a420",
+    "order_hash": "af38b2017755127a67dd34e05da6070d7d692e59fb53a77d526dff76a413fb30",
+    "probe": "5e05ef013c08f511bd3221bb1e17bfc5ee10e3d20b986e7db8d3ca2521287919"
+  },
+  "31-different": {
+    "all": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 2471168.0,
+      "exit": 0,
+      "log": "77c220619de87bff2cd1aa825732ee2606b0ffe9775bf49acff8009ed6712875",
+      "ms": 2476566.75,
+      "rss": 237568000,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 748,
+    "coi": {
+      "answers": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "cpu_ms": 1489546.36,
+      "exit": 0,
+      "log": "77c220619de87bff2cd1aa825732ee2606b0ffe9775bf49acff8009ed6712875",
+      "ms": 1493985.72,
+      "rss": 198279168,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "033b5b65e539e806300d5a288e7390a3e127d4d682b93836bb186fcb2424e0bc",
+    "order_hash": "f616e023c97d5e5671c7f582a0607b66c0d6dec1df50379cb5b6de0d593a96aa",
+    "probe": "026a23d806db6c6569f6dbbfeb62c187da9dff5361d7fdf099338607f907af14"
+  },
+  "31-same": {
+    "all": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 6181345.34,
+      "exit": 0,
+      "log": "48d094a922cbb76a7b3b65af7f152a722f0603c4fc73d882f334be9f2e21b127",
+      "ms": 6187244.94,
+      "rss": 295432192,
+      "status": "ok",
+      "timeout": false
+    },
+    "bits": 748,
+    "coi": {
+      "answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "cpu_ms": 3246498.04,
+      "exit": 0,
+      "log": "48d094a922cbb76a7b3b65af7f152a722f0603c4fc73d882f334be9f2e21b127",
+      "ms": 3251885.07,
+      "rss": 341983232,
+      "status": "ok",
+      "timeout": false
+    },
+    "old": "033b5b65e539e806300d5a288e7390a3e127d4d682b93836bb186fcb2424e0bc",
+    "order_hash": "f616e023c97d5e5671c7f582a0607b66c0d6dec1df50379cb5b6de0d593a96aa",
+    "probe": "fd7443f2a08dfd0b702ac2a4749eafe8c8f39617d8fbe1641899ed390bd0df73"
+  }
+}

@@ -27,6 +27,7 @@ def reports(paired):
         242,
         243,
         245,
+        246,
     ):
         name = (
             "recount"

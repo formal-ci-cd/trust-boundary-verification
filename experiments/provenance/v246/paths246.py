@@ -177,9 +177,19 @@ def one(src, d, k, r, ref, audit):
 def main(src, d, audit):
     table = design()
     data = read((V / "v234/results.json").read_bytes())
+    local = read((src / "results.json").read_bytes())
     require(
-        sha(Path(shutil.which("NuSMV")).read_bytes()) == data["meta"]["solver"],
-        "solver",
+        sha(Path(shutil.which("NuSMV")).read_bytes()) == local["meta"]["solver"],
+        "use the checker that produced the input panel",
+    )
+    require(
+        local["rows"].keys() == data["rows"].keys()
+        and all(
+            local["rows"][k][field] == item[field]
+            for k, item in data["rows"].items()
+            for field in ("smv", "probe", "values", "observed")
+        ),
+        "reference panel",
     )
     keys = [
         k

@@ -103,6 +103,11 @@ def main():
         "answers",
         flush=True,
     )
+    paths = P.parent / "v246"
+    witness = dest.parent / "schedules"
+    invoke(paths / "paths246.py", dest, witness)
+    invoke(paths / "paths246.py", dest, witness, "--audit")
+    invoke(paths / "recount246.py", witness / "results.json")
     if args.full:
         extended(dest.parent, b)
 

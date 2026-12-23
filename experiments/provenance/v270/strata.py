@@ -75,9 +75,7 @@ def calculate(store, base):
         place = base / key / arm
         ok = run["status"] == "flat"
         if ok:
-            check(
-                digest(place / "model.smv.map.json") == run["model.smv.map.json"], "map"
-            )
+            check(digest(place / "model.smv.map.json") == run["mapping"], "map")
         else:
             failures[run.get("error", run["status"])] += 1
         grades = scores(graph, ops, place, ok)
@@ -109,7 +107,7 @@ def calculate(store, base):
             sources[cat] += 1
     for t in layers:
         layers[t]["repositories"] = len(projects[t])
-        layers[t]["root_bytes"] = len(contents[t])
+        layers[t]["distinct_root_hashes"] = len(contents[t])
     check(len(ids) == 1000, "unique inputs")
     check(
         layers["total"]["mapping"] == meta["sample"]
@@ -145,5 +143,11 @@ if __name__ == "__main__":
             write(path, out)
         check(out == read(path), "aggregate")
     for label, r in out["strata"].items():
-        print(label, r["mapping"], r["references"], r["repositories"], r["root_bytes"])
+        print(
+            label,
+            r["mapping"],
+            r["references"],
+            r["repositories"],
+            r["distinct_root_hashes"],
+        )
     print(out["by_origin"], out["grade_sets"])

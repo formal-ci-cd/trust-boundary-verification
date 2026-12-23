@@ -129,7 +129,9 @@ def examine(z, q, old, idx):
         "stage values",
     )
     stage_log = z.read("safety.txt").decode()
-    results = re.findall(r"-- invariant (.+?)\s+is (true|false)\s*$", stage_log, re.MULTILINE)
+    results = re.findall(
+        r"-- invariant (.+?)\s+is (true|false)\s*$", stage_log, re.MULTILINE
+    )
     require(
         results
         == [
@@ -157,7 +159,11 @@ def examine(z, q, old, idx):
     )
     log = z.read("focus.txt").decode()
     require(
-        sorted(re.findall(r"^-- specification (.+?)\s+is (true|false)\s*$", log, re.MULTILINE))
+        sorted(
+            re.findall(
+                r"^-- specification (.+?)\s+is (true|false)\s*$", log, re.MULTILINE
+            )
+        )
         == sorted([("FALSE", "false")] * 2 + [(want, str(not a[6]).lower())]),
         "raw single",
     )

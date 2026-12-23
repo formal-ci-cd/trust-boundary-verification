@@ -2,7 +2,7 @@
 # Rebuild from a Git snapshot, without local outputs, network or CI execution.
 set -euo pipefail
 ulimit -s 49152
-rev=d9d7911f07f518dc2f2b6d919fe33cb2946c3b61
+rev=ea0fbd9556e6dacf074540ff73ffa2d29c086bc1
 d=${1:?path to a new replay directory}
 mkdir "$d"
 git archive "$rev" Cargo.toml Cargo.lock src assets tests .github/workflows benchmarks/{corpus,corpus-sat,corpus-setup-restore} experiments/provenance examples/{generation-lab,receipt-control} | tar xf - -C "$d"
@@ -34,7 +34,7 @@ for a in '' --audit; do python3 "$v/v208/check208.py" outputs/terminal "$b" $a; 
 python3 "$v/v208/recount.py" outputs/terminal
 stamp traces
 for a in '' --audit; do python3 "$v/v210/paths210.py" outputs/terminal outputs/traces $a; done
-python3 "$v/v210/validate.py" outputs/terminal outputs/traces
+python3 "$v/v218/compare.py" outputs
 stamp induction
 for a in '' --audit; do
     python3 "$v/v214/proof214.py" outputs/grid "$b" $(($(date +%s)+1000)) $a

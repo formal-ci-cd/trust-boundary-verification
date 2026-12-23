@@ -1,0 +1,222 @@
+{
+  "20-different": {
+    "all": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 46230.78,
+      "exit": 0,
+      "log": "b3fb1caa1441140ca10a047873f4352de337f465c1588e70b70a2e73d50af9e0",
+      "ms": 46233.97,
+      "rss": 79953920,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 12856.21,
+      "exit": 0,
+      "log": "b3fb1caa1441140ca10a047873f4352de337f465c1588e70b70a2e73d50af9e0",
+      "ms": 12862.15,
+      "rss": 63614976,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "8ab11a08263d179aac6acee94f583eabf3b8c8cccc38d0a899775390092e56f4",
+    "single": "35c0ba391696de3d6404bc8af75341b4aabcc68942938ffa57d06d1839b87183"
+  },
+  "20-same": {
+    "all": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 61658.14,
+      "exit": 0,
+      "log": "62626b1d899e7b3a1d7ebf40c0c18235d67ff91f783652236f110348905c4e9a",
+      "ms": 61664.93,
+      "rss": 76894208,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 14377.15,
+      "exit": 0,
+      "log": "62626b1d899e7b3a1d7ebf40c0c18235d67ff91f783652236f110348905c4e9a",
+      "ms": 14390.05,
+      "rss": 64438272,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "744f7db48930254254155b2951e5960806160336132375cb8da5ba8337e4db7d",
+    "single": "c01ec95e243fabf058d197efd4498e6906dcec82570db166dcc9f66f11676616"
+  },
+  "24-different": {
+    "all": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 182007.84,
+      "exit": 0,
+      "log": "66f4ea07905a4698e1a00d2ff52fd34f36fbf245392bd21eebd5e8f89dd91823",
+      "ms": 182018.02,
+      "rss": 102100992,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 25317.31,
+      "exit": 0,
+      "log": "66f4ea07905a4698e1a00d2ff52fd34f36fbf245392bd21eebd5e8f89dd91823",
+      "ms": 25322.95,
+      "rss": 70164480,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "d67934ab77ce739ecf533c8f1e0bde38b4646f33d0536f6ec72d81ca77d05ae6",
+    "single": "a1e17af911491fb4f77024be592b61a483ea63434dfee832505afbdd1bd04a06"
+  },
+  "24-same": {
+    "all": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 179047.42,
+      "exit": 0,
+      "log": "b07005c7fce34a18678caf91ceb8d0415951e7f85bf4eeeced61b88679a07d71",
+      "ms": 179064.26,
+      "rss": 101171200,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 25956.96,
+      "exit": 0,
+      "log": "b07005c7fce34a18678caf91ceb8d0415951e7f85bf4eeeced61b88679a07d71",
+      "ms": 25960.46,
+      "rss": 72880128,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "19de5495ee0ec1369485d4dd8f22c39a5be43f2c3ef1ef98500bedf738b79ef2",
+    "single": "7b6411ae1792eb4e3c427ea7177cb22cb634f94c4fe8fb2838771778c7164cbe"
+  },
+  "28-different": {
+    "all": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 215219.69,
+      "exit": 0,
+      "log": "b3235e427f5234137909f3ad60da9931143c1d4e45bd6660a54a98af119fbc19",
+      "ms": 215225.24,
+      "rss": 108040192,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 59803.91,
+      "exit": 0,
+      "log": "b3235e427f5234137909f3ad60da9931143c1d4e45bd6660a54a98af119fbc19",
+      "ms": 59808.06,
+      "rss": 89927680,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "ce3bf29181df6a7857f4bc28121471615b39ed1cf16770ff9de45c984b65c1c5",
+    "single": "2a99e974fa8e061d4603aa6595c49a7e34602552adc4a717078923ae2cba2845"
+  },
+  "28-same": {
+    "all": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 516644.34,
+      "exit": 0,
+      "log": "d42e8635aabe184e4775374b338c57efb6818fcf4305d38711cddb5b9d526b6d",
+      "ms": 516670.13,
+      "rss": 143781888,
+      "status": "ok",
+      "timeout": false
+    },
+    "coi": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 71930.6,
+      "exit": 0,
+      "log": "d42e8635aabe184e4775374b338c57efb6818fcf4305d38711cddb5b9d526b6d",
+      "ms": 71936.84,
+      "rss": 91131904,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "5e05ef013c08f511bd3221bb1e17bfc5ee10e3d20b986e7db8d3ca2521287919",
+    "single": "9626bf1f77b327ea0122746b1b94f0916b8fc5a81008e8c82149a7ea471a2025"
+  },
+  "31-different": {
+    "all": {
+      "answers": null,
+      "cpu_ms": 899998.86,
+      "exit": -9,
+      "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+      "ms": 900021.68,
+      "rss": 234967040,
+      "status": "timeout",
+      "timeout": true
+    },
+    "coi": {
+      "answers": [
+        false
+      ],
+      "cpu_ms": 164307.36,
+      "exit": 0,
+      "log": "cc0fb01aff960c051c5f0bbe65ac8ff813ce41b901ee37265aa27c9cd36cdce0",
+      "ms": 164316.17,
+      "rss": 93392896,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "026a23d806db6c6569f6dbbfeb62c187da9dff5361d7fdf099338607f907af14",
+    "single": "660128a6a8a5599ae3b5bbf80baadb4de37e9a92d3532bc77c0f5a7fb7ba9bac"
+  },
+  "31-same": {
+    "all": {
+      "answers": null,
+      "cpu_ms": 900006.66,
+      "exit": -9,
+      "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+      "ms": 900021.16,
+      "rss": 213778432,
+      "status": "timeout",
+      "timeout": true
+    },
+    "coi": {
+      "answers": [
+        true
+      ],
+      "cpu_ms": 361632.29,
+      "exit": 0,
+      "log": "3edded01297800231cb56994090babcf6873fbf1a466095e24f8198df8de0146",
+      "ms": 361637.64,
+      "rss": 94654464,
+      "status": "ok",
+      "timeout": false
+    },
+    "original": "fd7443f2a08dfd0b702ac2a4749eafe8c8f39617d8fbe1641899ed390bd0df73",
+    "single": "0319fd72341d64f13c8a7b24928b03e570c211045829bab3bd612f47e03d7442"
+  }
+}

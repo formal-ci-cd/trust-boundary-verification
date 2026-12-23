@@ -152,8 +152,21 @@ DEFINE
 
 
 def evidence(m, blocks, dest, key):
-    idx, o, _r, member, choice = bind(m)
-    [hit] = witness(blocks[key], m, "write" if key == "write" else "p2")
+    idx, o, r, member, choice = bind(m)
+    [hit] = witness(blocks[key], m, "p2")
+    receiver = m["ir"]["jobs"][r["job"]]
+    policy = receiver["permissions"]
+    inherited = policy is None
+    if inherited:
+        policy = m["ir"]["workflows"][receiver["run"]]["permissions"]
+    require(
+        not receiver.get("permission_ceilings")
+        and isinstance(policy, dict)
+        and policy.get("contents") in ("read", "write"),
+        "fixed scope",
+    )
+    if key == "write":
+        require(policy["contents"] == "write", "effective contents")
     xs, us = decode(blocks[key])
     save_at, receipt = hit[2] - 1, hit[3] - 1
     pre = xs[receipt - 1]
@@ -177,6 +190,8 @@ def evidence(m, blocks, dest, key):
     require(all(x[o["id"]] == "TRUE" for x in xs[save_at:]), "persistence")
     return {
         "selected": idx,
+        "inherited": inherited,
+        "contents": policy["contents"],
         "member": member["relative_path"],
         "before": save_at + 1,
         "receipt": receipt + 1,

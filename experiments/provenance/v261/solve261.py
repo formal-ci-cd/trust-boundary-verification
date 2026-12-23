@@ -18,7 +18,7 @@ PIN = "562c12e6fb7cbab7ab25d8640ffa73b3b0b4d775004cdeb3dd37eeb259044f8b"
 LIMIT = 3000
 
 
-def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
+def prepare(path, b, spec, audit):
     y = files(*spec["args"])
     require({n: sha(v) for n, v in y.items()} == spec["sha"], "design")
     cmd = [
@@ -81,6 +81,15 @@ def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
         head + "CTLSPEC FALSE;\n" + "".join(f"CTLSPEC {v};\n" for v in props.values())
     )
     loc = path / "probe.smv"
+    if not audit:
+        loc.write_text(probe)
+    require(loc.read_text() == probe, "probe")
+    return {"model": sha(raw.encode()), "probe": sha(probe.encode())}, m, props
+
+
+def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
+    identity, m, props = prepare(path, b, spec, audit)
+    loc = path / "probe.smv"
     args = ["NuSMV", "-ctt", "-dynamic", "-dcx", loc.name]
     cap = LIMIT
     if no_forward:
@@ -88,30 +97,35 @@ def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
         cap = 420
     log = path / "answer.log"
     info = path / "run.json"
-    if not audit:
-        loc.write_text(probe)
-    require(loc.read_text() == probe, "probe")
     if setup_order:
         flags, cap = setup_order(path, m, audit)
         args = ["NuSMV", "-ctt", "-dcx", *flags, loc.name]
     if not audit:
         limit = min(cap, int(end - time.time() - 60))
-        require(limit > 0, "time")
-        dump(
-            info,
-            {"args": args, "limit": limit, **run_process(args, path, log, limit=limit)},
-        )
+        if limit <= 0:
+            dump(info, {"args": args, "limit": 0, "reason": "deadline"})
+        else:
+            dump(
+                info,
+                {
+                    "args": args,
+                    "limit": limit,
+                    **run_process(args, path, log, limit=limit),
+                },
+            )
     r = read(info.read_bytes())
+    require(sha(loc.read_bytes()) == identity["probe"], "changed probe")
+    if r == {"args": args, "limit": 0, "reason": "deadline"}:
+        require(not log.exists(), "unexpected answer for unstarted query")
+        return {**identity, "unknown": "not-started"}
     require(
         r["args"] == args
         and 0 < r["limit"] <= cap
-        and r["log"] == sha(log.read_bytes())
-        and loc.read_text() == probe,
+        and r["log"] == sha(log.read_bytes()),
         "provenance",
     )
     obs = {
-        "model": sha(raw.encode()),
-        "probe": sha(probe.encode()),
+        **identity,
         "log": r["log"],
         "ms": r["elapsed_ms"],
         "limit": r["limit"],

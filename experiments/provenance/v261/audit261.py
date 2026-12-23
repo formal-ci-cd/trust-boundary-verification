@@ -5,10 +5,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from solve261 import PIN, case, design, dump, encode, read, require, sha
+from solve261 import PIN, case, design, dump, encode, prepare, read, require, sha
 
 
-def audit(source, binary, out):
+def audit(source, binary, out, legacy=False):
     ref = design()
     require(sha(encode(ref)) == PIN, "design")
 
@@ -24,10 +24,12 @@ def audit(source, binary, out):
         root = source / key
         if (root / "run.json").is_file():
             rows[key] = case(root, binary, v, 0, True)
-        elif root.exists() and (root / "answer.log").exists():
-            raise ValueError((key, "missing resource log or still running"))
+        elif legacy and not (root / "answer.log").exists():
+            # The first runner raised after writing probe.smv but before launching NuSMV.
+            identity, _, _ = prepare(root, binary, v, True)
+            rows[key] = {**identity, "unknown": "not-started"}
         else:
-            rows[key] = {"unknown": "not-started"}
+            raise ValueError((key, "missing resource log or still running"))
     require(tools == stamp(), "tools")
     report = {"pin": PIN, "meta": tools, "rows": rows}
     if (source / "results.json").exists():
@@ -55,8 +57,7 @@ def score(d):
         rows.keys() == ref.keys() and d["pin"] == sha(encode(ref)) == PIN, "registry"
     )
     for k, r in rows.items():
-        if r.get("unknown") != "not-started":
-            require(all(r[t] == same[k][t] for t in ("model", "probe")), (k, "source"))
+        require(all(r[t] == same[k][t] for t in ("model", "probe")), (k, "source"))
         if "unknown" in r:
             require("answers" not in r, k)
         else:
@@ -82,4 +83,11 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         score(read(Path(__file__).with_name("results.json").read_bytes()))
     else:
-        score(audit(Path(sys.argv[1]), Path(sys.argv[2]).resolve(), Path(sys.argv[3])))
+        score(
+            audit(
+                Path(sys.argv[1]),
+                Path(sys.argv[2]).resolve(),
+                Path(sys.argv[3]),
+                "--recover-expired-run" in sys.argv,
+            )
+        )

@@ -18,7 +18,7 @@ PIN = "562c12e6fb7cbab7ab25d8640ffa73b3b0b4d775004cdeb3dd37eeb259044f8b"
 LIMIT = 3000
 
 
-def case(path, b, spec, end, audit, no_forward=False):
+def case(path, b, spec, end, audit, no_forward=False, setup_order=None):
     y = files(*spec["args"])
     require({n: sha(v) for n, v in y.items()} == spec["sha"], "design")
     cmd = [
@@ -90,6 +90,11 @@ def case(path, b, spec, end, audit, no_forward=False):
     info = path / "run.json"
     if not audit:
         loc.write_text(probe)
+    require(loc.read_text() == probe, "probe")
+    if setup_order:
+        flags, cap = setup_order(path, m, audit)
+        args = ["NuSMV", "-ctt", "-dcx", *flags, loc.name]
+    if not audit:
         limit = min(cap, int(end - time.time() - 60))
         require(limit > 0, "time")
         dump(

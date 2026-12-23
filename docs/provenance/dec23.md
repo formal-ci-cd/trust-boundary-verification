@@ -2,7 +2,13 @@
 
 **調べたいのは，外部PRで保存した生成物が，別のWorkflowのどこまで届くかである．** 今回はGitHub Actionsの公式Artifactに絞った．二つのYAMLから一つの状態遷移系を作り，復元の可否，そのときの権限，どの生成物が届くか，どの時点で結果が決まるかを検査する．
 
-[約8秒の実演](../../examples/receipt-control/README.md) ／ [同名で保存し直す5例](../../examples/generation-lab/README.md) ／ [前回までの整理](dec22.md) ／ [再現手順](../../experiments/provenance/v209/README.md)
+[約8秒の実演](../../examples/receipt-control/README.md) ／ [同名で保存し直す5例](../../examples/generation-lab/README.md) ／ [前回までの整理](dec22.md) ／ [従来の評価の再現](../../experiments/provenance/v209/README.md) ／ [今回の検証を再現する](../../experiments/provenance/v218/README.md)
+
+主要な数値はリポジトリ直下で次のコマンドから確認できる．このMacでは約4秒．追跡済みの結果を再集計するので，NuSMVや外部の実験フォルダは不要．
+
+~~~sh
+python3 -B experiments/provenance/v218/overview.py
+~~~
 
 ## 1．受け取らない成果物を無視してよいか
 
@@ -75,7 +81,7 @@ AG !(C & EF (E & P) & EF (E & !P))
 
 - **直列**．[長さを変えた75対](../../experiments/provenance/v201/README.md)では，全変数の前向き計算を省く方法とCOIで8問ずつ計600回答が一致．既定の前向き計算では[再試行後も72対](../../experiments/provenance/v200/README.md)．[全反例の取得を含めた試行](../../experiments/provenance/v205/README.md)では，判定だけが終わる場合もあった．
 - **並列**．[3〜10生成job](../../experiments/provenance/v212/README.md)と[12〜31生成job](../../experiments/provenance/v213/README.md)の計28対で，最初の動的変数順変更ありのBDD全変数版は22対，COI版は21対で完了．24〜31生成jobの6対が両方とも900秒を超えた．[初期順と実行中の並べ替えを含む6通り](../../experiments/provenance/v217/README.md)を試しても，この6対は時間内に完了しなかった．
-- **復元の1問に絞る**．[20〜31生成jobの8対で追試](../../experiments/provenance/v219/README.md)し，COIで8対全てに回答した．8問で完了した21対と重複を除いて合わせると，主判定の復元について28対中14対が到達，14対が不達で，期待との不一致は0．最大32jobの2対で復元だけを検査した時間は約164秒と362秒だった．
+- **復元の1問に絞る**．[20〜31生成jobの8対で追試](../../experiments/provenance/v219/README.md)し，COIで8対全てに回答した．8問で完了した21対と重複を除いて合わせると，主判定の復元について28対中14対が到達，14対が不達で，期待との不一致は0．最大32jobの2対で復元だけを検査した時間は約164秒と362秒だった．[8問を個別に測る](../../experiments/provenance/v220/README.md)と，保存，復元，権限付き復元，保存時点への到達の4問は両対とも判定できた．終了先に関する4問は1式ずつでも各900秒を超えた．
 - **専用の証明**．この並列28対に限り，[具体的な実行と帰納証明](../../experiments/provenance/v215/README.md)を組み合わせて，全8問の答えをMacとXEONで確認した．各環境で28対×8問の224回答となる．この入力族に合わせて帰納条件と操作順を設計しており，他のYAMLへの適用は未確認．候補にした条件自体をNuSMVで証明し，具体的な経路は末尾の自己ループも含めて元のモデルで再実行した．
 
 ## 6．研究として残る確認

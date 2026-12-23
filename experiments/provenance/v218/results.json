@@ -1,0 +1,33 @@
+{
+  "binary": "6c4c10ee519b7b7cef1a7221afa983c422d5edc37c73bf27d3cbc3ac709c38a3",
+  "elapsed": 591,
+  "final": {
+    "affected_conditions": 754,
+    "conditions": 924,
+    "different_orders": 1495,
+    "paths": 2134
+  },
+  "first": {
+    "affected_conditions": 753,
+    "conditions": 924,
+    "different_orders": 1477,
+    "paths": 2134
+  },
+  "labels": 28,
+  "loops": 42,
+  "revision": "ea0fbd9556e6dacf074540ff73ffa2d29c086bc1",
+  "seconds": {
+    "auxiliary": 29,
+    "examples": 9,
+    "induction": 28,
+    "recount": 5,
+    "rust": 82,
+    "terminal": 359,
+    "traces": 79
+  },
+  "tests": [
+    772,
+    0,
+    1
+  ]
+}

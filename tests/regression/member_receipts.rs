@@ -1785,3 +1785,106 @@ fn split_overwrite_does_not_delete_on_skip_or_empty_input() {
         ));
     }
 }
+
+#[test]
+fn direct_needs_result_is_bound_to_actual_completion_before_artifact_save() {
+    for (run, enabled, condition, available) in [
+        (
+            "exit 1",
+            "true",
+            "always() && needs.prepare.result == 'success'",
+            false,
+        ),
+        (
+            "exit 1",
+            "true",
+            "always() && 'FAILURE' == needs.prepare.result",
+            true,
+        ),
+        ("exit 1", "true", "needs.prepare.result == 'failure'", false),
+        (
+            "echo ok",
+            "false",
+            "always() && needs.prepare.result == 'skipped'",
+            true,
+        ),
+        (
+            "echo ok",
+            "false",
+            "always() && needs.prepare.result != 'skipped'",
+            false,
+        ),
+        (
+            "echo ok",
+            "true",
+            "always() && needs.prepare.result == 'cancelled'",
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let y = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("python build.py", "echo ok > result.txt")
+            .replace(
+                "  build:",
+                &format!(
+                    "  prepare:
+    if: {enabled}
+    runs-on: ubuntu-latest
+    steps:
+      - run: {run}
+  build:
+    needs: prepare
+    if: {condition}"
+                ),
+            );
+        fs::write(&paths[0], y).unwrap();
+        let mut c =
+            compiler::compile(parser::parse_workflows(&paths).unwrap(), object_pair()).unwrap();
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "expression"),
+            "{condition}"
+        );
+        c.smv.push_str("\nTRANS cancel_job = 0\n");
+        assert_eq!(
+            observe(&c, &f, &["pr_object_available", "pr_object_restored"]),
+            [available; 2],
+            "{condition}"
+        );
+    }
+}
+
+#[test]
+fn indirect_needs_result_is_not_bound_as_a_direct_prerequisite() {
+    let f = Fixture::new();
+    let paths = f.pair("pull_request", "echo done", true);
+    let y = fs::read_to_string(&paths[0]).unwrap().replace(
+        "  build:",
+        "  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  build:
+    needs: second
+    if: always() && needs.first.result == 'success'",
+    );
+    fs::write(&paths[0], y).unwrap();
+    let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), object_pair()).unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression" && d.message.contains("needs.first.result"))
+    );
+}

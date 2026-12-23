@@ -2335,6 +2335,30 @@ impl Compiler {
             }
         }
         if let Some(rest) = value.strip_prefix("needs.") {
+            if let Some(id) = rest.strip_suffix(".result")
+                && !id.contains('.')
+                && self.input.jobs[j].needs.iter().any(|name| name == id)
+            {
+                // Direct needs are evaluated only after the prerequisite terminates.
+                // Do not infer an aggregate result for expanded matrix jobs.
+                let owner = self.input.jobs.iter().position(|job| {
+                    job.run == r
+                        && job.id == id
+                        && job.original_id == id
+                        && job.matrix.is_empty()
+                        && job.matrix_conditions.is_empty()
+                        && job.call_completion.is_none()
+                })?;
+                let state = pc(owner);
+                return Some(format!(
+                    "case {state} = done : {}; {state} = failed : {}; {state} = cancelled : {}; {state} = skipped : {}; TRUE : {}; esac",
+                    self.literal("success"),
+                    self.literal("failure"),
+                    self.literal("cancelled"),
+                    self.literal("skipped"),
+                    self.literal("")
+                ));
+            }
             if let Some((id, key)) = rest.split_once(".outputs.") {
                 let owner = self.input.jobs.iter().position(|n| {
                     n.run == r && n.id == id && self.input.jobs[j].needs.contains(&n.id)

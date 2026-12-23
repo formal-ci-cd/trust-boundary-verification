@@ -1,0 +1,224 @@
+{
+  "cases": [
+    {
+      "id": "v224-01",
+      "source_yaml": "name: Sample 01\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: index\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 01\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 01\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "notes と index は別名なので両方保存でき，続く bundle も保存される．受信側は書込み権限を持つ．"
+    },
+    {
+      "id": "v224-02",
+      "source_yaml": "name: Sample 02\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 02\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 02\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "2回目の notes が衝突し，既定の成功条件で次の bundle が省略される．"
+    },
+    {
+      "id": "v224-03",
+      "source_yaml": "name: Sample 03\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ always() }}\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 03\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 03\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": false,
+        "write": false
+      },
+      "reason": "衝突後も always() で bundle は保存されるが，送信側全体が失敗し，成功時だけ動く受信ジョブは省略される．"
+    },
+    {
+      "id": "v224-04",
+      "source_yaml": "name: Sample 04\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ always() }}\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 04\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 04\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "always() で保存した bundle は，送信側の失敗時に動く受信ジョブから取得できる．"
+    },
+    {
+      "id": "v224-05",
+      "source_yaml": "name: Sample 05\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        continue-on-error: true\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 05\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 05\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "衝突する2回目の notes に continue-on-error があり，後続の既定条件と受信側の成功条件を満たす．"
+    },
+    {
+      "id": "v224-06",
+      "source_yaml": "name: Sample 06\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: index\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ failure() }}\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 06\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 06\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: read\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "別名の保存が両方成功するため，bundle の failure() は偽になる．"
+    },
+    {
+      "id": "v224-07",
+      "source_yaml": "name: Sample 07\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ failure() }}\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 07\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 07\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: read\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": false
+      },
+      "reason": "同名の衝突で failure() が真になり bundle を保存する．受信側は完了時に取得できるが権限は読取りのみ．"
+    },
+    {
+      "id": "v224-08",
+      "source_yaml": "name: Sample 08\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 08\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 08\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "prepare が失敗しても，依存関係のない pack は動ける．完了時の受信に成功条件はない．"
+    },
+    {
+      "id": "v224-09",
+      "source_yaml": "name: Sample 09\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 09\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 09\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": false,
+        "write": false
+      },
+      "reason": "独立した pack は保存できる．prepare の失敗で送信側全体が失敗し，受信側の成功条件を満たさない．"
+    },
+    {
+      "id": "v224-10",
+      "source_yaml": "name: Sample 10\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: prepare\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 10\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 10\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "失敗した prepare に依存する pack は，既定の成功条件を満たせない．"
+    },
+    {
+      "id": "v224-11",
+      "source_yaml": "name: Sample 11\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: prepare\n    if: ${{ failure() }}\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 11\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 11\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "先行ジョブの失敗で pack の failure() が成立する．pack 内のステップは正常に進み，完了後に取得できる．"
+    },
+    {
+      "id": "v224-12",
+      "source_yaml": "name: Sample 12\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: prepare\n    if: ${{ needs.prepare.result == 'failure' }}\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 12\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 12\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "prepare の結果との比較は真だが，状態関数を含まない式には成功条件が暗黙に加わり，pack は省略される．"
+    },
+    {
+      "id": "v224-13",
+      "source_yaml": "name: Sample 13\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: prepare\n    if: ${{ always() && needs.prepare.result == 'failure' }}\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 13\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 13\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "always() があるため，prepare の失敗結果を明示的に判定して pack を実行できる．"
+    },
+    {
+      "id": "v224-14",
+      "source_yaml": "name: Sample 14\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  middle:\n    runs-on: ubuntu-latest\n    needs: prepare\n    steps:\n      - run: echo x > x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: middle\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 14\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 14\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "prepare の失敗で middle が省略され，middle の成功を必要とする pack も省略される．"
+    },
+    {
+      "id": "v224-15",
+      "source_yaml": "name: Sample 15\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  prepare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  middle:\n    runs-on: ubuntu-latest\n    needs: prepare\n    steps:\n      - run: echo x > x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: middle\n    if: ${{ always() }}\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 15\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 15\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "middle が省略されても，pack は always() により実行される．完了後に bundle を取得できる．"
+    },
+    {
+      "id": "v224-16",
+      "source_yaml": "name: Sample 16\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  left:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  right:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: [left, right]\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 16\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 16\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": false,
+        "restore": false,
+        "write": false
+      },
+      "reason": "notes を先に保存できるのは片方だけなので，両ジョブの成功を待つ pack はどの順序でも動けない．"
+    },
+    {
+      "id": "v224-17",
+      "source_yaml": "name: Sample 17\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  left:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  right:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n  pack:\n    runs-on: ubuntu-latest\n    needs: left\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 17\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 17\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "left が先に notes を保存すれば pack が動ける．right の衝突で送信側全体は失敗し，受信側の失敗条件も満たす．"
+    },
+    {
+      "id": "v224-18",
+      "source_yaml": "name: Sample 18\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  left:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        if: ${{ failure() }}\n        with:\n          name: bundle\n          path: x.txt\n  right:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 18\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 18\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'failure' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": true
+      },
+      "reason": "right が先に notes を保存する順序では，left が衝突し，同じジョブ内の failure() で bundle を保存できる．"
+    },
+    {
+      "id": "v224-19",
+      "source_yaml": "name: Sample 19\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 19\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 19\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: write\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    if: ${{ github.event.workflow_run.conclusion == 'success' }}\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": false,
+        "write": false
+      },
+      "reason": "bundle の保存後に notes が衝突する．保存済みの世代は残るが，成功を要求する受信側は動かない．"
+    },
+    {
+      "id": "v224-20",
+      "source_yaml": "name: Sample 20\n\"on\":\n  pull_request:\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo x > x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: bundle\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n      - uses: actions/upload-artifact@v4\n        with:\n          name: notes\n          path: x.txt\n",
+      "reader_yaml": "name: Receive 20\n\"on\":\n  workflow_run:\n    workflows: [\"Sample 20\"]\n    types: [completed]\npermissions:\n  actions: read\n  contents: read\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: bundle\n          github-token: ${{ github.token }}\n          run-id: ${{ github.event.workflow_run.id }}\n",
+      "expected": {
+        "save": true,
+        "restore": true,
+        "write": false
+      },
+      "reason": "後続の衝突で送信側が失敗しても保存済みの bundle は残る．完了時に読取り権限で取得できる．"
+    }
+  ]
+}

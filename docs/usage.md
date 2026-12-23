@@ -35,7 +35,7 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 
 ### 先に復元判定だけを残す
 
-生成時に `--trace-run-pair 0:1 --trace-pr-placement generations` または `objects` を指定したモデルでは，次のコマンドで復元だけを判定できます．実行済みの出力先を再利用せず，ログごとに新しいファイル名を指定します．
+生成時に `--trace-run-pair 0:1 --trace-pr-placement generations`，`objects` または `outcomes` を指定したモデルでは，次のコマンドで復元だけを判定できます．実行済みの出力先を再利用せず，ログごとに新しいファイル名を指定します．
 
 ~~~sh
 workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --log restore.log --timeout 1800
@@ -44,6 +44,35 @@ workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --log restore.
 指定できるのは隣の対応表 `pair.smv.map.json` のpropertiesにある，生成器が付けた式名です．初期状態と全域性は全変数で，選んだ1式はCOIで検査します．反例は出力しません．このモードは `--condition`，`--safety-only`，`--dynamic-reordering`，`--no-forward` と併用できません．
 
 `formula_value` は安全性の式そのものの真偽です．上の式ならfalseが復元可能，trueがモデル内で不達です．未完了ではnullになります．`completed-with-unknown-coverage` ではdiagnosticsを併せて確認します．この結果からモデル化されなかった動作まで安全とは言えません．[検査の前提と測定](../experiments/provenance/v228/README.md)
+
+### 保存後に結果が変わり得るかを調べる
+
+[1行だけ違う2例](../examples/receipt-timing/README.md)を検査する場合は，次のコマンドを使います．
+
+~~~sh
+python3 -B examples/receipt-timing/show.py
+~~~
+
+独自の入力には次のように指定します．外部取消しと有効な取得候補の非選択を制限する場合の例です．
+
+~~~sh
+workflow-smv compile source.yml reader.yml --scenario settings.json --trace-run-pair 0:1 --trace-pr-placement outcomes --disable-cancel-input --require-artifact-selection --output pair.smv
+workflow-smv verify pair.smv --dynamic-reordering --timeout 1800 --log outcomes.log
+~~~
+
+`outcomes` は `objects` と同じ主式・遷移に10問を追加します．Cは外部PR由来の受信候補が存在し受信側の全jobが待機，Dはさらに生成側全jobが終了した状態です．終了は指定した2runの全jobについて判定し，失敗やスキップ，取消しも含めます．
+
+|Cでの式名|禁止式がfalseになった場合|
+|---|---|
+|no_pr_outcome_saved|Cに到達できる|
+|no_pr_outcome_saved_yes|Cから復元して終了できる|
+|no_pr_outcome_saved_no|Cから復元せずに終了できる|
+|no_pr_outcome_saved_branch|同じ一つのCから，上の両方の終了に進める|
+|no_pr_outcome_saved_stuck|終了に至る経路を一つも持たないCに到達できる|
+
+`saved` を `sent` に替えるとDでの5問になります．C自体が不達なら，Cでの分岐も成立しません．まずCの到達を確認してください．`stuck` の不達は全経路が必ず終了するという意味ではありません．復元は指定run間の保存物のいずれかです．Cに存在した特定の世代の復元を要求する場合は，別途 `generations` の世代別の式を確認します．
+
+`--disable-cancel-input` は全jobの外部取消し入力を0に固定します．`--require-artifact-selection` は通常操作成功・認可済みの単一名取得時に，有効な候補があれば選択を要求します．両方とも既定は無効で，シナリオJSONではそれぞれ `disable_cancel_input`，`require_artifact_selection` です．[仮定を変えた場合の比較](../experiments/provenance/v230/README.md)
 
 ### 受信と読取りを指定する
 

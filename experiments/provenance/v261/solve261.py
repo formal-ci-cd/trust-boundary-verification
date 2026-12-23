@@ -59,10 +59,11 @@ def case(path, b, spec, end, audit):
     require(
         q["rule"] == read(y["settings.json"])["denied_artifact_route"]
         and len(m["objects"]) == len(m["object_receipts"]) == n + k
-        and (o["job"], o["step"], rc["job"], rc["step"], rc["object"])
-        == (0, 1, n + k, 0, o["id"])
-        and m["ir"]["jobs"][0]["id"] == "n0"
-        and m["ir"]["jobs"][-1]["id"] == "report",
+        and (o["step"], rc["step"], rc["object"]) == (1, 0, o["id"])
+        and m["ir"]["jobs"][o["job"]]["run"] == 0
+        and m["ir"]["jobs"][o["job"]]["id"] == "n0"
+        and m["ir"]["jobs"][rc["job"]]["run"] == 1
+        and m["ir"]["jobs"][rc["job"]]["id"] == "report",
         "rule",
     )
     require(

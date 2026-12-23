@@ -54,7 +54,7 @@ def cohort():
     return out
 
 
-def read_model(src, k, entry):
+def read_model(src, k, entry, head):
     multi = k.startswith("M")
     file = src / ("v253" if multi else "v248") / ((k if multi else k + "-0") + ".zip")
     with zipfile.ZipFile(file) as z:
@@ -89,6 +89,9 @@ def read_model(src, k, entry):
                 for s in raw.splitlines(keepends=True)
                 if not s.startswith((b"  denied_", b"CTLSPEC NAME no_denied_"))
             )
+        if not multi and head:
+            require(blob.count(head) == 1, "exact reviewed constraint")
+            blob = blob.replace(head, b"")
         require(sha(blob) == entry[1], "historical observation")
     header, sep, tail = raw.partition(b"CTLSPEC NAME ")
     require(sep and all(x.startswith(sep) for x in (sep + tail).splitlines()), "core")
@@ -100,8 +103,8 @@ def read_model(src, k, entry):
     return raw, text
 
 
-def trial(d, src, k, entry, audit):
-    raw, text = read_model(src, k, entry)
+def trial(d, src, k, entry, audit, head):
+    raw, text = read_model(src, k, entry, head)
     cmd = ["NuSMV", "-ctt", "-dynamic", "-dcx", "test.smv"]
     if not audit:
         d.mkdir()
@@ -157,7 +160,7 @@ def compare(results, ref):
         require(not unknown and not diff, "comparison")
 
 
-def main(d, src, audit, pilot):
+def main(d, src, audit, pilot, head):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     ref = cohort()
     if pilot:
@@ -181,7 +184,7 @@ def main(d, src, audit, pilot):
         rows = dict(
             zip(
                 ref,
-                pool.map(lambda k: trial(d / k, src, k, ref[k], audit), ref),
+                pool.map(lambda k: trial(d / k, src, k, ref[k], audit, head), ref),
                 strict=True,
             )
         )
@@ -204,9 +207,16 @@ if __name__ == "__main__":
         read_inputs = {
             k: read(y["settings.json"]) for k, y, _ in material() if k.startswith("A-")
         }
+        reviewed = None
+        if "--reviewed-head" in sys.argv:
+            sys.path.insert(0, str(V / "v272"))
+            from recheck import HEAD
+
+            reviewed = HEAD
         main(
             Path(sys.argv[1]),
             Path(sys.argv[2]),
             "--audit" in sys.argv,
             "--pilot" in sys.argv,
+            reviewed,
         )

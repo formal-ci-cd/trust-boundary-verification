@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "binary": "68511b9558e6f906af899533b3073371db92e90cf65eb7ba0acaa034149d21ab",
+    "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  },
+  "models": {
+    "head_constraint": 573
+  },
+  "results": {
+    "joint": {
+      "both": 210,
+      "different_paths": 72,
+      "end": 390,
+      "later_replaced": 42,
+      "ordered": 432,
+      "replaced": 252,
+      "route": 390,
+      "separate": 504
+    },
+    "targeted": {
+      "available": 1240,
+      "c": 1240,
+      "c_fork": 232,
+      "c_no": 740,
+      "c_stuck": 0,
+      "c_yes": 838,
+      "d": 1240,
+      "d_fork": 0,
+      "d_no": 614,
+      "d_stuck": 0,
+      "d_yes": 838,
+      "restore": 838,
+      "write": 416
+    }
+  }
+}

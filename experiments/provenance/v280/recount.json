@@ -1,0 +1,77 @@
+{
+  "data": "8ea6a737314d4520c82b887053a6462a0c363237b21793e35bc2723058f0a545",
+  "delta": {
+    "changed_models": 1673,
+    "changed_paths": 4130,
+    "fork_models": 412,
+    "fork_same_first_three": 9,
+    "gained_0": 3452,
+    "gained_1": 2133,
+    "gained_10": 2133,
+    "gained_2": 1093,
+    "gained_3": 3452,
+    "gained_4": 2133,
+    "gained_5": 2230,
+    "gained_6": 419,
+    "gained_8": 3452,
+    "gained_9": 2133,
+    "new_no": 18,
+    "new_restore": 401,
+    "pairs": 6223
+  },
+  "examples": {
+    "new_no": [
+      "003-1331-a",
+      7,
+      "1111100011000",
+      "1111111011000"
+    ],
+    "new_restore": [
+      "000-1144-a",
+      0,
+      "1001010010100",
+      "1101111011100"
+    ]
+  },
+  "graph": {
+    "atomic": {
+      "G0": 49784,
+      "G1": 23637,
+      "G2": 20928,
+      "G3": 17526,
+      "max_edges": 220,
+      "max_states": 109,
+      "one_state": 10923,
+      "targets": 49784,
+      "two_states": 12181
+    },
+    "split": {
+      "G0": 49784,
+      "G1": 27510,
+      "G2": 23708,
+      "G3": 19659,
+      "max_edges": 860,
+      "max_states": 382,
+      "one_state": 11342,
+      "targets": 49784,
+      "two_states": 13092
+    }
+  },
+  "trial": {
+    "counts": {
+      "atomic_branch": 10923,
+      "atomic_models": 6223,
+      "atomic_restore": 17526,
+      "atomic_saved": 31744,
+      "atomic_write": 11653,
+      "renamings": 12438,
+      "split_branch": 11342,
+      "split_models": 6223,
+      "split_restore": 19659,
+      "split_saved": 35196,
+      "split_write": 12746
+    },
+    "disagree": [],
+    "unknown": []
+  }
+}

@@ -1977,11 +1977,18 @@ fn receipt_outcomes_require_a_single_checkpoint_and_observe_the_end_of_both_runs
         opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Outcomes);
         opt.disable_cancel_input = true;
         opt.require_artifact_selection = true;
+        opt.compare_initial_outcomes = true;
         let (c, check) = f.check(&p, opt);
         assert!(check.status.starts_with("completed-"), "{}", check.status);
         for t in ["saved", "sent"] {
             assert!(outcome_answer(&c, &check, &format!("{t}_yes")));
             assert!(outcome_answer(&c, &check, &format!("{t}_no")));
+            // headは初期状態で固定．上書きの成否は初期状態の後で選択する．
+            assert_eq!(
+                outcome_answer(&c, &check, &format!("{t}_same_initial")),
+                overwrite,
+                "{overwrite} {t}"
+            );
             assert_eq!(
                 outcome_answer(&c, &check, &format!("{t}_branch")),
                 overwrite && t == "saved",
@@ -2011,6 +2018,55 @@ fn explicit_denial(to: &str, step: usize) -> Restrictions {
         name: "result".into(),
     });
     r
+}
+
+#[test]
+fn explicit_rule_common_initial_only_adds_ctl_questions() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = explicit_denial("use", 1);
+    let base = compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+    assert!(!base.smv.contains("_same_initial"));
+    let json = serde_json::to_value(&opt).unwrap();
+    assert!(json.get("compare_initial_outcomes").is_none());
+    opt.compare_initial_outcomes = true;
+    let (c, check) = f.check(&p, opt);
+    assert!(check.status.starts_with("completed-"), "{}", check.status);
+    assert_eq!(c.manifest.primary_property, base.manifest.primary_property);
+    assert_eq!(
+        c.manifest.properties.len(),
+        base.manifest.properties.len() + 4
+    );
+    let rest: Vec<_> = c
+        .smv
+        .lines()
+        .filter(|l| !l.contains("_same_initial :="))
+        .collect();
+    assert!(rest.into_iter().eq(base.smv.lines()));
+    for target in ["pr", "denied"] {
+        for phase in ["saved", "sent"] {
+            let name = format!("no_{target}_outcome_{phase}_same_initial");
+            let q = &c.manifest.properties[&name];
+            assert!(
+                check
+                    .properties
+                    .iter()
+                    .any(|r| &r.expression == q && r.value)
+            );
+        }
+    }
+}
+
+#[test]
+fn explicit_rule_common_initial_requires_outcomes() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = object_pair();
+    opt.compare_initial_outcomes = true;
+    let error = compiler::compile(parser::parse_workflows(&p).unwrap(), opt)
+        .err()
+        .unwrap();
+    assert!(error.contains("compare_initial_outcomes"), "{error}");
 }
 
 #[test]

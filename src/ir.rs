@@ -627,6 +627,9 @@ pub struct Restrictions {
     /// trace_run_pair のうち，未信頼なメンバーまたは保存物に絞る．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_pr_placement: Option<PrPlacement>,
+    /// outcomesの追加照会．同じ初期状態で復元あり・なし双方が選べるかを調べる．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub compare_initial_outcomes: bool,
     /// 設定時だけ，指定したArtifact受渡しの禁止を主検査式にする．
     #[serde(
         default,

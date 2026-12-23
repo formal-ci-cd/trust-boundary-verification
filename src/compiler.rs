@@ -667,6 +667,11 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.compare_initial_outcomes
+        && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
+    {
+        return Err("compare_initial_outcomes には trace-pr-placement outcomes が必要です".into());
+    }
     if restrictions.denied_artifact_route.is_some()
         && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
     {
@@ -752,6 +757,7 @@ fn compile_internal(
     base.l2_site = None;
     base.trace_run_pair = None;
     base.trace_pr_placement = None;
+    base.compare_initial_outcomes = false;
     base.denied_artifact_route = None;
     let keys = |c: &Compiled| {
         c.manifest

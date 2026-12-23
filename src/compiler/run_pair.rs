@@ -371,6 +371,13 @@ impl Compiler {
             (no.clone(), format!("({end} & !{restored})")),
         ]);
         for at in [saved, sent] {
+            if self.restrictions.compare_initial_outcomes {
+                // 2つのEFを一つの初期状態で評価する．atに至るまでの履歴は異なってよい．
+                self.ts.properties.insert(
+                    format!("no_{at}_same_initial"),
+                    format!("!(EF ({at} & EF {yes}) & EF ({at} & EF {no}))"),
+                );
+            }
             // 「別々の保存状態から各1本」を分岐として数えない．
             for (suffix, formula) in [
                 ("", format!("AG !{at}")),

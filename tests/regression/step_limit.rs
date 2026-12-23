@@ -170,3 +170,72 @@ fn no_forward_rejects_unimplemented_cli_combinations() {
         assert!(!log.exists());
     }
 }
+
+#[test]
+fn single_ctl_decision_matches_normal_ctl_and_checks_the_domain() {
+    for (guard, expected) in [
+        ("TRANS TRUE", Some(false)),
+        ("TRANS !next(z)", Some(true)),
+        ("TRANS FALSE", None),
+        ("INIT FALSE", None),
+    ] {
+        let f = Fixture::new();
+        let smv = format!(
+            "MODULE main\nVAR z : boolean;\nASSIGN\n init(z) := FALSE;\n next(z) := {{TRUE,FALSE}};\nCTLSPEC NAME hit := AG !z;\nCTLSPEC NAME miss := AG !absent;\nDEFINE\n absent := FALSE;\n{guard}\n"
+        );
+        let model = f.put("select.smv", &smv);
+        let map = serde_json::json!({"properties":{"hit":"AG !z","miss":"AG !absent"},"ir":{"diagnostics":[{"code":"expression"}]}});
+        f.put("select.smv.map.json", &map.to_string());
+        let log = f.root.join("decision.log");
+        let result = verification::decision::verify(&model, &log, 20, "hit").unwrap();
+        assert_eq!(
+            result.formula_value,
+            expected,
+            "{guard} {}",
+            fs::read_to_string(&log).unwrap()
+        );
+        assert_eq!(result.status.starts_with("completed-"), expected.is_some());
+        if let Some(truth) = expected {
+            let ordinary = verification::verify(&model, &f.root.join("all.log"), 20).unwrap();
+            assert_eq!(result.status, "completed-with-unknown-coverage");
+            assert_eq!(ordinary.status, result.status);
+            assert_eq!(property(&ordinary, "z"), truth);
+        } else {
+            assert!(result.query_seconds.is_none());
+        }
+        assert_eq!(fs::read_to_string(&model).unwrap(), smv);
+        assert!(verification::decision::verify(&model, &log, 20, "miss").is_err());
+    }
+}
+
+#[test]
+fn single_ctl_decision_rejects_mismatched_or_extra_query_modes() {
+    let f = Fixture::new();
+    let input = f.put(
+        "one.smv",
+        "MODULE main\nVAR z : boolean;\nCTLSPEC NAME a := AG !z;\nCTLSPEC NAME b := AG !z;\n",
+    );
+    f.put(
+        "one.smv.map.json",
+        r#"{"properties":{"a":"AG !z","b":"AG !w"}}"#,
+    );
+    for flags in [
+        vec![],
+        vec!["--safety-only", "bdd"],
+        vec!["--condition", "run0.fork"],
+        vec!["--ctl-decision", "b"],
+        vec!["--no-forward"],
+    ] {
+        let log = f.root.join("rejected.log");
+        let result = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&input)
+            .args(["--ctl-decision", "a", "--log"])
+            .arg(&log)
+            .args(flags)
+            .output()
+            .unwrap();
+        assert!(!result.status.success());
+        assert!(!log.exists());
+    }
+}

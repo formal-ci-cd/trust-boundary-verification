@@ -1,5 +1,6 @@
 //! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
+pub mod decision;
 pub mod safety;
 use crate::trace;
 use serde::Serialize;
@@ -173,32 +174,8 @@ pub fn verify_with_options(
         .map_err(|e| e.to_string())?;
     }
     file.flush().map_err(|e| e.to_string())?;
-    // try_cloneは同じfileの書込み位置を共有し，stdoutとstderrを同じlogへ集める．
-    let stdout = file.try_clone().map_err(|e| e.to_string())?;
-    let stderr = file.try_clone().map_err(|e| e.to_string())?;
-    let started = Instant::now();
-    let mut cmd = Command::new("NuSMV");
-    let mut child = cmd
-        .args(flags)
-        .arg(&checked)
-        .stdin(Stdio::null())
-        .stdout(stdout)
-        .stderr(stderr)
-        .spawn()
-        .map_err(|e| format!("NuSMV起動失敗: {e}"))?;
-    let mut timed_out = false;
-    let exit = loop {
-        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
-            break status;
-        }
-        if started.elapsed() >= Duration::from_secs(timeout) {
-            timed_out = true;
-            child.kill().map_err(|e| e.to_string())?;
-            break child.wait().map_err(|e| e.to_string())?;
-        }
-        thread::sleep(Duration::from_millis(25));
-    };
-    let seconds = started.elapsed().as_secs_f64();
+    let (exit, timed_out, seconds) =
+        run_checked(&file, &checked, &flags, Duration::from_secs(timeout))?;
     let output = fs::read_to_string(log).map_err(|e| e.to_string())?;
     let mut initial_states_nonempty = None;
     let mut ctl_initial_states_nonempty = None;
@@ -293,6 +270,41 @@ pub fn verify_with_options(
     )
     .map_err(|e| e.to_string())?;
     Ok(result)
+}
+
+fn run_checked(
+    file: &fs::File,
+    checked: &Path,
+    flags: &[&str],
+    limit: Duration,
+) -> Result<(std::process::ExitStatus, bool, f64), String> {
+    // try_cloneは同じfileの書込み位置を共有し，stdoutとstderrを同じlogへ集める．
+    let stdout = file.try_clone().map_err(|e| e.to_string())?;
+    let stderr = file.try_clone().map_err(|e| e.to_string())?;
+    let started = Instant::now();
+    let mut cmd = Command::new("NuSMV");
+    let mut child = cmd
+        .args(flags)
+        .arg(checked)
+        .stdin(Stdio::null())
+        .stdout(stdout)
+        .stderr(stderr)
+        .spawn()
+        .map_err(|e| format!("NuSMV起動失敗: {e}"))?;
+    let mut timed_out = false;
+    let exit = loop {
+        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
+            break status;
+        }
+        if started.elapsed() >= limit {
+            timed_out = true;
+            child.kill().map_err(|e| e.to_string())?;
+            break child.wait().map_err(|e| e.to_string())?;
+        }
+        thread::sleep(Duration::from_millis(25));
+    };
+    let seconds = started.elapsed().as_secs_f64();
+    Ok((exit, timed_out, seconds))
 }
 
 #[cfg(test)]

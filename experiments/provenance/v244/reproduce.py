@@ -27,9 +27,55 @@ def invoke(path, *args):
     subprocess.run([sys.executable, "-B", path, *args], cwd=ROOT, check=True)
 
 
+def extended(root, b):
+    v = P.parent
+    cause = v / "v245"
+    out = root / "outcomes"
+    invoke(cause / "reasons245.py", out, b)
+    invoke(cause / "reasons245.py", out, b, "--audit")
+    before = read(cause / "results.json")["rows"]
+    after = read(out / "results.json")["rows"]
+    if before.keys() != after.keys() or len(before) != 96:
+        raise ValueError("receiver control registry")
+    n = 0
+    for k, entry in after.items():
+        if entry.keys() != before[k].keys() or len(entry) != 4:
+            raise ValueError("control modes")
+        for mode, row in entry.items():
+            for t in ("model", "probe", "answers"):
+                if row[t] != before[k][mode][t]:
+                    raise ValueError((k, mode, t))
+            n += len(row["answers"])
+    if n != 7296:
+        raise ValueError("answer inventory")
+    s = root / "sample"
+    d = root / "panel"
+    invoke(v / "v163/pack.py", s)
+    invoke(v / "v163/pack.py", s, "--audit")
+    invoke(v / "v165/panel.py", s, d, b)
+    invoke(v / "v165/score.py", s, d, "--publish")
+    invoke(v / "v165/score.py", s, d)
+    invoke(v / "v165/negative.py", s, d)
+    invoke(v / "v165/details.py", s, d)
+    invoke(v / "v229/recount229.py", d, "--hashes")
+    expected = read(P / "panel.json")
+    actual = read(d / "summary.json")
+    for field in ("groups", "unknown", "mismatch"):
+        if actual[field] != expected[field]:
+            raise ValueError((field, "panel mismatch"))
+    if actual["unknown"] or actual["mismatch"] or actual["meta"]["n"] != 1000:
+        raise ValueError("unresolved panel")
+    print("matched 384 receiver controls and 1000 synthetic settings", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--binary", type=Path, default=ROOT / "target/release/workflow-smv")
+    ap.add_argument(
+        "--full",
+        action="store_true",
+        help="also check 384 receiver controls and rebuild the 1000-setting panel",
+    )
     args = ap.parse_args()
     b = args.binary.resolve(strict=True)
     if not shutil.which("NuSMV"):
@@ -55,7 +101,10 @@ def main():
         "models",
         sum(len(r["values"]) for r in current.values()),
         "answers",
+        flush=True,
     )
+    if args.full:
+        extended(dest.parent, b)
 
 
 if __name__ == "__main__":

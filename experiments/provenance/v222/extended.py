@@ -113,13 +113,20 @@ def registry(src):
     return out
 
 
-def run(d, row, audit, end, limit=LIMIT):
+def run(d, row, audit, end, limit=LIMIT, forward=False):
     if not audit:
         d.mkdir()
         (d / "probe.smv").write_text(row["text"])
     require((d / "probe.smv").read_bytes() == row["text"].encode(), "probe")
     flags = ["-coi"] if row["mode"] == "coi" else []
-    cmd = ["NuSMV", "-dynamic", "-df", "-dcx", *flags, "probe.smv"]
+    cmd = [
+        "NuSMV",
+        "-dynamic",
+        *([] if forward else ["-df"]),
+        "-dcx",
+        *flags,
+        "probe.smv",
+    ]
     rec = trial(d, cmd, "run", limit, audit, end)
     body = (d / "run.log").read_text(errors="replace")
     result = parse_results(rec, body, row["tags"])
@@ -138,6 +145,8 @@ def run(d, row, audit, end, limit=LIMIT):
         mode=row["mode"],
         retry=row["retry"],
     )
+    if forward:
+        result["forward"] = True
     record(d / "result.json", result, audit)
     return result
 

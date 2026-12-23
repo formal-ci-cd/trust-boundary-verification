@@ -61,23 +61,28 @@ def prepare(src, d, audit):
     return queue
 
 
-def main(src, d, end, audit):
+def main(src, d, end, audit, forward=False):
 
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     if not audit:
         d.mkdir()
     tasks = prepare(src, d, audit)
+    limit = 10800 if forward else LIMIT
+    if forward:
+        tasks = {k: r for k, r in tasks.items() if r["mode"] == "coi"}
+        require(len(tasks) == 12, "COI controls")
     record(
         d / "plan.json",
         {k: {**r, "text": sha(r["text"].encode())} for k, r in tasks.items()},
         audit,
     )
     if not audit:
-        require(time.time() + LIMIT + 60 < end, "time")
+        require(time.time() + limit + 60 < end, "time")
     rows = {}
-    with ThreadPoolExecutor(24) as pool:
+    with ThreadPoolExecutor(len(tasks)) as pool:
         jobs = {
-            pool.submit(run, d / k, r, audit, end, LIMIT): k for k, r in tasks.items()
+            pool.submit(run, d / k, r, audit, end, limit, forward): k
+            for k, r in tasks.items()
         }
         for job in as_completed(jobs):
             name = jobs[job]
@@ -106,4 +111,10 @@ def main(src, d, end, audit):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), "--audit" in sys.argv)
+    main(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        int(sys.argv[3]),
+        "--audit" in sys.argv,
+        "--forward" in sys.argv,
+    )

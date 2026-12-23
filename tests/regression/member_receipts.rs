@@ -1888,3 +1888,112 @@ fn indirect_needs_result_is_not_bound_as_a_direct_prerequisite() {
             .any(|d| d.code == "expression" && d.message.contains("needs.first.result"))
     );
 }
+
+fn outcome_answer(c: &compiler::Compiled, check: &verification::CheckResult, suffix: &str) -> bool {
+    let expression = &c.manifest.properties[&format!("no_pr_outcome_{suffix}")];
+    !check
+        .properties
+        .iter()
+        .find(|p| p.expression == *expression)
+        .unwrap()
+        .value
+}
+
+#[test]
+fn receipt_outcomes_separate_choice_and_cancellation_from_observations() {
+    for (select, disable, branch) in [
+        (false, false, true),
+        (false, true, true),
+        (true, false, true),
+        (true, true, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", true);
+        let src = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("python build.py", "echo one > result.txt");
+        fs::write(&paths[0], src).unwrap();
+        let mut opt = object_pair();
+        opt.require_artifact_selection = select;
+        opt.disable_cancel_input = disable;
+        let base =
+            compiler::compile(parser::parse_workflows(&paths).unwrap(), opt.clone()).unwrap();
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Outcomes);
+        let (c, check) = f.check(&paths, opt);
+        assert!(check.status.starts_with("completed-"), "{}", check.status);
+        assert_eq!(c.manifest.primary_property, "no_pr_object_restored");
+        assert_eq!(c.manifest.disable_cancel_input, disable);
+        assert_eq!(c.smv.lines().any(|l| l == "TRANS cancel_job = 0"), disable);
+        let original: Vec<_> = c
+            .smv
+            .lines()
+            .filter(|l| {
+                !l.starts_with("  pr_outcome_") && !l.starts_with("CTLSPEC NAME no_pr_outcome_")
+            })
+            .collect();
+        assert_eq!(original, base.smv.lines().collect::<Vec<_>>());
+        for t in ["saved", "sent"] {
+            for (key, expected) in [
+                ("", true),
+                ("_yes", true),
+                ("_no", branch),
+                ("_branch", branch),
+                ("_stuck", false),
+            ] {
+                assert_eq!(
+                    outcome_answer(&c, &check, &format!("{t}{key}")),
+                    expected,
+                    "{t}{key} {select} {disable}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn receipt_outcomes_require_a_single_checkpoint_and_observe_the_end_of_both_runs() {
+    for overwrite in [false, true] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", false);
+        let mut src = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo first > result.txt");
+        if overwrite {
+            src.push_str("      - uses: actions/upload-artifact@v4\n        with: {name: result, path: result.txt, overwrite: true}\n");
+        }
+        fs::write(&p[0], src).unwrap();
+        let dst = fs::read_to_string(&p[1]).unwrap();
+        let condition = if overwrite {
+            "github.event.workflow_run.conclusion == 'success'"
+        } else {
+            "github.event.workflow_run.head_branch == 'topic'"
+        };
+        fs::write(
+            &p[1],
+            dst.replace("  use:", &format!("  use:\n    if: {condition}")),
+        )
+        .unwrap();
+        let mut opt = object_pair();
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Outcomes);
+        opt.disable_cancel_input = true;
+        opt.require_artifact_selection = true;
+        let (c, check) = f.check(&p, opt);
+        assert!(check.status.starts_with("completed-"), "{}", check.status);
+        for t in ["saved", "sent"] {
+            assert!(outcome_answer(&c, &check, &format!("{t}_yes")));
+            assert!(outcome_answer(&c, &check, &format!("{t}_no")));
+            assert_eq!(
+                outcome_answer(&c, &check, &format!("{t}_branch")),
+                overwrite && t == "saved",
+                "{overwrite} {t}"
+            );
+        }
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code.contains("expression"))
+        );
+    }
+}

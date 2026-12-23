@@ -456,11 +456,13 @@ pub enum PrPlacement {
     Objects,
     /// objectsと同じ状態遷移に，Artifactの生成箇所と受信先ごとのCTL式を追加する．
     Generations,
+    /// objectsと同じ遷移で，保存後と生成側終了後に復元あり・なしの終了経路を問う．
+    Outcomes,
 }
 
 impl PrPlacement {
     pub(crate) fn observes_objects(self) -> bool {
-        matches!(self, Self::Objects | Self::Generations)
+        matches!(self, Self::Objects | Self::Generations | Self::Outcomes)
     }
 }
 
@@ -579,6 +581,9 @@ pub struct Restrictions {
     /// 名前指定のArtifact取得で，通常成功・認可済み・候補ありなら未選択を認めない対照．
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_artifact_selection: bool,
+    /// 全jobへの外部取消し入力を禁止する．スキップや実行失敗は制約しない．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub disable_cancel_input: bool,
     /// モデル内の object 番号と具体メンバーの組を起点とする由来追跡．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_lineage: Option<String>,

@@ -307,6 +307,57 @@ impl Compiler {
             placements,
         }))
     }
+    /// 指定された2run内での終了を扱う．どの受信候補でもよく，世代の一致は
+    /// 個々の復元履歴で確認済み．検査するCTL式を制約や状態変数には加えない．
+    fn receipt_outcomes(&mut self, from: usize, to: usize) {
+        let jobs = |run| {
+            self.input
+                .jobs
+                .iter()
+                .enumerate()
+                .filter_map(move |(i, j)| (j.run == run).then_some(i))
+        };
+        let send_end = and(jobs(from).map(super::finished));
+        let recv_end = and(jobs(to).map(super::finished));
+        let waiting = and(jobs(to).map(|j| format!("pc_j{j} = waiting")));
+        self.ts.defines.extend([
+            (
+                "pr_outcome_saved".into(),
+                and(["pr_object_available".into(), waiting]),
+            ),
+            (
+                "pr_outcome_sent".into(),
+                and(["pr_outcome_saved".into(), send_end.clone()]),
+            ),
+            ("pr_outcome_end".into(), and([send_end, recv_end])),
+            (
+                "pr_outcome_yes".into(),
+                "(pr_outcome_end & pr_object_restored)".into(),
+            ),
+            (
+                "pr_outcome_no".into(),
+                "(pr_outcome_end & !pr_object_restored)".into(),
+            ),
+        ]);
+        for at in ["pr_outcome_saved", "pr_outcome_sent"] {
+            // 「別々の保存状態から各1本」を分岐として数えない．
+            for (suffix, formula) in [
+                ("", format!("AG !{at}")),
+                ("_yes", format!("AG !({at} & EF pr_outcome_yes)")),
+                ("_no", format!("AG !({at} & EF pr_outcome_no)")),
+                (
+                    "_branch",
+                    format!("AG !(({at} & EF pr_outcome_yes) & EF pr_outcome_no)"),
+                ),
+                ("_stuck", format!("AG !({at} & !(EF pr_outcome_end))")),
+            ] {
+                self.ts
+                    .properties
+                    .insert(format!("no_{at}{suffix}"), formula);
+            }
+        }
+    }
+
     /// P2の保存物単位の検査．ファイル名の候補や受信側の読取りを新たに仮定しない．
     fn attach_object_restorations(
         &mut self,
@@ -395,15 +446,19 @@ impl Compiler {
                 .properties
                 .insert(format!("no_{name}"), format!("AG !{name}"));
         }
+        let without_named_member = receipts
+            .iter()
+            .filter(|r| !named.contains(r.key.object.as_str()))
+            .map(|r| r.received.clone())
+            .collect();
+        if self.restrictions.trace_pr_placement == Some(super::PrPlacement::Outcomes) {
+            self.receipt_outcomes(from, to);
+        }
         Ok(RunPair {
             from,
             to,
             object_receipts: receipts.iter().map(|r| r.received.clone()).collect(),
-            without_named_member: receipts
-                .iter()
-                .filter(|r| !named.contains(r.key.object.as_str()))
-                .map(|r| r.received.clone())
-                .collect(),
+            without_named_member,
             artifact_queries: if self.restrictions.trace_pr_placement
                 == Some(super::PrPlacement::Generations)
             {

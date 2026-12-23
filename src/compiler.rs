@@ -441,6 +441,8 @@ pub struct Manifest {
     pub run_pair: Option<RunPair>,
     #[serde(skip_serializing_if = "is_false")]
     pub require_artifact_selection: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub disable_cancel_input: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lineage: Option<Lineage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1047,7 +1049,9 @@ fn compile_pass(
     let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
         match filter {
             PrPlacement::Any | PrPlacement::Stages => "no_pr_placement",
-            PrPlacement::Objects | PrPlacement::Generations => "no_pr_object_restored",
+            PrPlacement::Objects | PrPlacement::Generations | PrPlacement::Outcomes => {
+                "no_pr_object_restored"
+            }
             PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
         }
     } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
@@ -1125,6 +1129,7 @@ fn compile_pass(
     let manifest = Manifest {
         run_pair,
         require_artifact_selection: c.restrictions.require_artifact_selection,
+        disable_cancel_input: c.restrictions.disable_cancel_input,
         split_artifact_overwrite: c.restrictions.split_artifact_overwrite,
         opaque_reads,
         cache_residual_windows,
@@ -1711,6 +1716,9 @@ impl Compiler {
         self.ts
             .constraints
             .push("cancel_job != 0 -> actor = 0".into());
+        if self.restrictions.disable_cancel_input {
+            self.ts.constraints.push("cancel_job = 0".into());
+        }
         for j in 0..self.input.jobs.len() {
             let job = self.input.jobs[j].clone();
             if job.max_parallel == Some(0) {

@@ -130,7 +130,7 @@ def main(root, b, end, pilot, audit):
             k, t = futures[f]
             r = groups[t][k] = f.result()
             if not audit:
-                print(k, t, r["ms"], r.get("unknown", "ok"), flush=True)
+                print(k, t, r.get("ms"), r.get("unknown", "ok"), flush=True)
     for rows in groups.values():
         score({"pin": PIN, "rows": rows}, ref)
         require(

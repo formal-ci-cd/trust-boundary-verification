@@ -47,7 +47,7 @@ def main(d, b, end, audit):
             key = jobs[f]
             row = rows[key] = f.result()
             row["order"] = sha((d / key / "byjob.ord").read_bytes())
-            print(key, row["ms"], row.get("unknown", "ok"), flush=True)
+            print(key, row.get("ms"), row.get("unknown", "ok"), flush=True)
     report = {"meta": meta, "pin": PIN, "rows": rows}
     if not audit:
         dump(d / "results.json", report)

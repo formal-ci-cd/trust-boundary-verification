@@ -8,7 +8,7 @@ from audit261 import audit
 from solve261 import case, design, main, read, require
 
 
-def test(d, b):
+def exercise(d, b):
     # Force the wall-clock allowance to be exhausted after translation.
     main(d, b, 0, False, False, False)
     main(d, b, 0, False, True, False)
@@ -42,4 +42,4 @@ def test(d, b):
 
 
 if __name__ == "__main__":
-    test(Path(sys.argv[1]), Path(sys.argv[2]).resolve())
+    exercise(Path(sys.argv[1]), Path(sys.argv[2]).resolve())

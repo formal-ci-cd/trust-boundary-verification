@@ -196,7 +196,7 @@ def main(out, b, end, pilot, audit, no_forward):
             k = pending[task]
             r = rows[k] = task.result()
             if not audit:
-                print(k, r["ms"], r.get("unknown", "ok"), flush=True)
+                print(k, r.get("ms"), r.get("unknown", "ok"), flush=True)
     d = {"meta": meta, "pin": PIN, "rows": rows}
     if no_forward:
         d["no_forward"] = True

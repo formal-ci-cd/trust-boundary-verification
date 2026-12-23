@@ -1,0 +1,367 @@
+{
+  "rows": {
+    "14-chain-early": {
+      "bits": 375,
+      "expect": 1562220,
+      "model": "18df7f985a445e28d22d5b882330997d12b259009c156252e19a88d2481a99b0",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 66765.3,
+          "diameter": 46,
+          "display": "1.56222e+06",
+          "elapsed_ms": 66919.55,
+          "exit": 0,
+          "expected": 1562220,
+          "limit": 10800,
+          "log": "0b807412f33c9f8e2951645c8c6aad0fa3dcd05ebb55645f01881edc44ab54e0",
+          "matched": true,
+          "rss_bytes": 62914560,
+          "timeout": false
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 1408.12,
+          "diameter": 46,
+          "display": "1.56222e+06",
+          "elapsed_ms": 1423.3,
+          "exit": 0,
+          "expected": 1562220,
+          "limit": 10800,
+          "log": "0b807412f33c9f8e2951645c8c6aad0fa3dcd05ebb55645f01881edc44ab54e0",
+          "matched": true,
+          "rss_bytes": 69206016,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    },
+    "14-chain-late": {
+      "bits": 375,
+      "expect": 460620,
+      "model": "7d290a2a9ad9b3c4152b095f93fcbb6603922859080a3f09c412e911925bd570",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 57296.18,
+          "diameter": 46,
+          "display": "460620",
+          "elapsed_ms": 57377.77,
+          "exit": 0,
+          "expected": 460620,
+          "limit": 10800,
+          "log": "2cf01c63a9829ba0b84025524fcd4ffde75548e15242ad75df943c7939bca35a",
+          "matched": true,
+          "rss_bytes": 67633152,
+          "timeout": false
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 1242.59,
+          "diameter": 46,
+          "display": "460620",
+          "elapsed_ms": 1248.14,
+          "exit": 0,
+          "expected": 460620,
+          "limit": 10800,
+          "log": "2cf01c63a9829ba0b84025524fcd4ffde75548e15242ad75df943c7939bca35a",
+          "matched": true,
+          "rss_bytes": 71303168,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    },
+    "14-pairs-early": {
+      "bits": 375,
+      "expect": 3085766820,
+      "model": "5ae124a9d7ec2e51f11a787990c40e9ad65afa811429728942b0f6adf15bccf2",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "default": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 2286690.14,
+          "diameter": 46,
+          "display": "3.08577e+09",
+          "elapsed_ms": 2288026.59,
+          "exit": 0,
+          "expected": 3085766820,
+          "limit": 10800,
+          "log": "a48c26dde2f1b260e454a435f99956c7c1581d564be247b25d9b8521a30d4b8a",
+          "matched": true,
+          "rss_bytes": 162156544,
+          "timeout": false
+        },
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 6653371.08,
+          "diameter": 46,
+          "display": "3.08577e+09",
+          "elapsed_ms": 6654836.69,
+          "exit": 0,
+          "expected": 3085766820,
+          "limit": 10800,
+          "log": "a48c26dde2f1b260e454a435f99956c7c1581d564be247b25d9b8521a30d4b8a",
+          "matched": true,
+          "rss_bytes": 262385664,
+          "timeout": false
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 26747.52,
+          "diameter": 46,
+          "display": "3.08577e+09",
+          "elapsed_ms": 27090.61,
+          "exit": 0,
+          "expected": 3085766820,
+          "limit": 10800,
+          "log": "a48c26dde2f1b260e454a435f99956c7c1581d564be247b25d9b8521a30d4b8a",
+          "matched": true,
+          "rss_bytes": 83886080,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    },
+    "14-pairs-late": {
+      "bits": 375,
+      "expect": 907579620,
+      "model": "a304bf53d161f06d294518879b8167779d50e2dd94d12c7700236489bc882703",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "default": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 2774544.81,
+          "diameter": 46,
+          "display": "9.0758e+08",
+          "elapsed_ms": 2776290.31,
+          "exit": 0,
+          "expected": 907579620,
+          "limit": 10800,
+          "log": "d51b77bc64c2092d11fef73ba61be41d0599757e8d64d3b4e7ca678e69212578",
+          "matched": true,
+          "rss_bytes": 159444992,
+          "timeout": false
+        },
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 3581681.0,
+          "diameter": 46,
+          "display": "9.0758e+08",
+          "elapsed_ms": 3583449.95,
+          "exit": 0,
+          "expected": 907579620,
+          "limit": 10800,
+          "log": "d51b77bc64c2092d11fef73ba61be41d0599757e8d64d3b4e7ca678e69212578",
+          "matched": true,
+          "rss_bytes": 209698816,
+          "timeout": false
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 23883.42,
+          "diameter": 46,
+          "display": "9.0758e+08",
+          "elapsed_ms": 24035.7,
+          "exit": 0,
+          "expected": 907579620,
+          "limit": 10800,
+          "log": "d51b77bc64c2092d11fef73ba61be41d0599757e8d64d3b4e7ca678e69212578",
+          "matched": true,
+          "rss_bytes": 84713472,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    },
+    "14-wide-early": {
+      "bits": 375,
+      "expect": 192518555220,
+      "model": "7c4834efea568608c83f90dd2c685e5177953d9bf85837db16ff319cfd431ab0",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 10798356.67,
+          "display": null,
+          "elapsed_ms": 10800022.33,
+          "exit": -9,
+          "expected": 192518555220,
+          "limit": 10800,
+          "log": "1c8aad03f4c24e43946446e19683fb9b7ad42d1c5dc9b65dbe60b1ae9c5eff15",
+          "rss_bytes": 241061888,
+          "timeout": true
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 21688.21,
+          "diameter": 46,
+          "display": "1.92519e+11",
+          "elapsed_ms": 21724.24,
+          "exit": 0,
+          "expected": 192518555220,
+          "limit": 10800,
+          "log": "dd1fcca16be45b96d943d25baa641a663525769ccd49918d23f56e1190ee3a27",
+          "matched": true,
+          "rss_bytes": 81915904,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    },
+    "14-wide-late": {
+      "bits": 375,
+      "expect": 56623105620,
+      "model": "e1b7a4b5f18148cd194439ebe24e064f90c245655068e746b46f07d04bfe9bcb",
+      "order": "2773298e9b4bf3591a02b9911bb75069b1d41c3795987b1baf9f7895e109cf48",
+      "results": {
+        "dynamic": {
+          "command": [
+            "NuSMV",
+            "-dynamic",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 10798237.77,
+          "display": null,
+          "elapsed_ms": 10800021.58,
+          "exit": -9,
+          "expected": 56623105620,
+          "limit": 10800,
+          "log": "1c8aad03f4c24e43946446e19683fb9b7ad42d1c5dc9b65dbe60b1ae9c5eff15",
+          "rss_bytes": 223780864,
+          "timeout": true
+        },
+        "grouped": {
+          "command": [
+            "NuSMV",
+            "-i",
+            "group.ord",
+            "-ctt",
+            "-dcx",
+            "-r",
+            "count.smv"
+          ],
+          "cpu_ms": 19598.54,
+          "diameter": 46,
+          "display": "5.66231e+10",
+          "elapsed_ms": 19741.99,
+          "exit": 0,
+          "expected": 56623105620,
+          "limit": 10800,
+          "log": "881b72a21b0222b09cbf688a09a32fa172b3757fea6e0b399ee70f114fdd00d8",
+          "matched": true,
+          "rss_bytes": 81788928,
+          "timeout": false
+        }
+      },
+      "variables": 286
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

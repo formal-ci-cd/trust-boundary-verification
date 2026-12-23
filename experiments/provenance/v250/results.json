@@ -1,0 +1,1224 @@
+{
+  "03-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 596.53,
+        "domain": 0.451764297,
+        "elapsed_ms": 635.36,
+        "exit": 0,
+        "limit": 5700,
+        "log": "9ec67aa1c1ab50a01faaa100c9f9cd498762cea4b29434f77df90d75f3a04bb2",
+        "query": 0.175889377,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 376.11,
+        "domain": 0.301117003,
+        "elapsed_ms": 409.1,
+        "exit": 0,
+        "limit": 5700,
+        "log": "ee780214981a7818f5d80af12aebeb222f18dbbfabdc09647363833b719c3e29",
+        "query": 0.100626303,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 559.18,
+        "domain": 0.42633353,
+        "elapsed_ms": 585.36,
+        "exit": 0,
+        "limit": 5700,
+        "log": "fba6e5a440acf3fbe97ccbec88c0e2d1d84e4a8d09cad779888e73a268963d5e",
+        "query": 0.15087424,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.87,
+    "map": "fddb6ca8bb7d066f7785475d64faad8f3296f1a5c9fa3a9b24582077d67f3538",
+    "model": "4134b1612f67d53c54f92c54b9a15b01fb27361e7a5c5b538019caacb5fbd252",
+    "variables": 112
+  },
+  "03-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 447.23,
+        "domain": 0.276164204,
+        "elapsed_ms": 462.46,
+        "exit": 0,
+        "limit": 5700,
+        "log": "e6dd36cdad984e3752edbe3097ce0c707f1f0400ce29753b35f6fc801c192198",
+        "query": 0.17598369,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 487.45,
+        "domain": 0.301007703,
+        "elapsed_ms": 508.03,
+        "exit": 0,
+        "limit": 5700,
+        "log": "2d4c2db8a380c614c5ae57101c8979fc5af86bc17774923b683b95b59f56f595",
+        "query": 0.200779993,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 486.79,
+        "domain": 0.301009,
+        "elapsed_ms": 512.05,
+        "exit": 0,
+        "limit": 5700,
+        "log": "a913885e6fc7f4749525b02df3521b0394590e94eb538da0802e56c84f1bc452",
+        "query": 0.2009264,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 8.53,
+    "map": "52510b45b8275847e28d6dcd66a7cb4803c97b41cacdee67ee8008c87e42d070",
+    "model": "eb4716dc9562696b82bf8345464c3ccebeb116841718456fdd5b79198606968b",
+    "variables": 112
+  },
+  "08-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 3415.84,
+        "domain": 1.7296550000000002,
+        "elapsed_ms": 3420.0,
+        "exit": 0,
+        "limit": 5700,
+        "log": "0d1d72e35a3963d39edbd52e44e4434187d2e4a7f647d91758d0d0b31f1b8d84",
+        "query": 1.679996745,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 2687.18,
+        "domain": 1.754884839,
+        "elapsed_ms": 2715.47,
+        "exit": 0,
+        "limit": 5700,
+        "log": "a01311540a09232977f7641ff60f2fa0fcf4c8ab1f01861a1e2ac5d6b41b792c",
+        "query": 0.927892693,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 2977.82,
+        "domain": 1.855375126,
+        "elapsed_ms": 2995.23,
+        "exit": 0,
+        "limit": 5700,
+        "log": "dc4c9b19c4b03dd27b224f624273cc0a4c9cbebb02cdf089b487fbc21800496e",
+        "query": 1.128440034,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.61,
+    "map": "37a68437dbbcef2d8e8e7bf0f680a5974424dcd7e41df5b1e1dc0c3c3c15af0c",
+    "model": "9e52b7b1c28c139a3503aa2452595e7a941d7f316ffd02dcc6764f00d8478dba",
+    "variables": 197
+  },
+  "08-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 4019.97,
+        "domain": 2.883306584,
+        "elapsed_ms": 4048.06,
+        "exit": 0,
+        "limit": 5700,
+        "log": "04613eca242acb2fe87bde94db503021d1a8b481741a88f8f8bb5b886ba306c6",
+        "query": 1.153821787,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 3679.44,
+        "domain": 2.886045621,
+        "elapsed_ms": 3700.64,
+        "exit": 0,
+        "limit": 5700,
+        "log": "4a6cdd66f36476265b90b3da5d8957caa6013fe29eccfc9d4cca235f7d3476e9",
+        "query": 0.802856468,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 3034.79,
+        "domain": 2.256427725,
+        "elapsed_ms": 3046.06,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d050b1af68cbb432a464c1b60d1582462f18776dbd82a4d179e6324ae8e03a07",
+        "query": 0.777700012,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.59,
+    "map": "b9a3179cefe75abcc4d519b00cedcd3378521affca42c7c4fd5f78adcb4b3f50",
+    "model": "d04182e0b77f3894539171878adf6f0413ce671a4d2e58a154a8f6c69370080b",
+    "variables": 197
+  },
+  "08-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 4483.31,
+        "domain": 2.958343463,
+        "elapsed_ms": 4523.67,
+        "exit": 0,
+        "limit": 5700,
+        "log": "c5ca5504f35a2140abcf7dba70bdf0fd092825b67a56df464e184ded1397b3b4",
+        "query": 1.554866248,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 4363.06,
+        "domain": 2.73290452,
+        "elapsed_ms": 4397.26,
+        "exit": 0,
+        "limit": 5700,
+        "log": "ccd2aa95b4a7f6070d3c3d36bae339948524066b1cf0331b8a673e11e02569d1",
+        "query": 1.655605014,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 2430.82,
+        "domain": 1.755793046,
+        "elapsed_ms": 2466.39,
+        "exit": 0,
+        "limit": 5700,
+        "log": "6ea130c0cf06333e33a13105ab9498ec07a313f2195fe0d5bd00b8067dab3062",
+        "query": 0.702336832,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.53,
+    "map": "f1d27537307033869df21e5d1bcd229da81bf2e619aa8dac83eb83147719bb5b",
+    "model": "7accdb3536258971cde9e3da4721dd085e4acc24f7e5b4828473eb21968c21a1",
+    "variables": 197
+  },
+  "08-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 3346.12,
+        "domain": 1.855015368,
+        "elapsed_ms": 3372.35,
+        "exit": 0,
+        "limit": 5700,
+        "log": "7606985f68c4ec0a1f41d0d009b5b472b824aa0f1aca1494b5afe956b07f38c3",
+        "query": 1.504607112,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 3188.34,
+        "domain": 1.779909492,
+        "elapsed_ms": 3221.15,
+        "exit": 0,
+        "limit": 5700,
+        "log": "181af6b6d4e54b37afee16ae46542dcdab38c5367b76c06b3d30fb7af33b537c",
+        "query": 1.429529981,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 3827.82,
+        "domain": 2.582494578,
+        "elapsed_ms": 3872.9,
+        "exit": 0,
+        "limit": 5700,
+        "log": "77891301357241b05e93e69543c7cbee77205e3a4a9f48bc706d23f1067ca42e",
+        "query": 1.278994295,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.58,
+    "map": "4056656608fb6b835ad16bd0581c793b1e738722e0648c555b824295e1fc5152",
+    "model": "b4edb2f4fb2073f4881383bcfbc1c134c812fea73cd22e78d18da15778f34d7b",
+    "variables": 197
+  },
+  "14-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 16925.53,
+        "domain": 6.970024935,
+        "elapsed_ms": 16944.67,
+        "exit": 0,
+        "limit": 5700,
+        "log": "1cfda8451deb4fd88721c70b998a751f32fc4037a9ee12650f5ab4ecefabf917",
+        "query": 9.954370273,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 9791.76,
+        "domain": 5.691662291,
+        "elapsed_ms": 9821.89,
+        "exit": 0,
+        "limit": 5700,
+        "log": "afba1f0eab98ed573c8c67668251f363c56e80d6d856688b82390caf6979a4d2",
+        "query": 4.113358942,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 9702.35,
+        "domain": 4.3624323910000005,
+        "elapsed_ms": 9720.63,
+        "exit": 0,
+        "limit": 5700,
+        "log": "ce7a13a13fc36f5f6ad845aa60d0265056d10d5724a33e5b37d278e97f5713ab",
+        "query": 5.340694013,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.57,
+    "map": "eb36148ba6331e531bdf4d1c4613ea95c00bd44eb764bb65b40d86be9d739b8a",
+    "model": "47332644e80b73e78dac412b2e414e02d59cef56e18136f90e56931905305fd4",
+    "variables": 299
+  },
+  "14-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 10310.57,
+        "domain": 3.93637132,
+        "elapsed_ms": 10321.94,
+        "exit": 0,
+        "limit": 5700,
+        "log": "308dd77ccaf78ece9cda2378f0a1045217af129f3cae16662214210713b4704a",
+        "query": 6.367767617,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 10025.96,
+        "domain": 4.638287562,
+        "elapsed_ms": 10051.94,
+        "exit": 0,
+        "limit": 5700,
+        "log": "129271b90f2c93b2cb38c8e9343f34add7f2f92a8b3dd78d58e8ea3f44fdf243",
+        "query": 5.390919011,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 9966.85,
+        "domain": 5.566043593,
+        "elapsed_ms": 9996.47,
+        "exit": 0,
+        "limit": 5700,
+        "log": "9738ac572b3b3862220bf40c024cf84b29e99504799417e8dbc6402e955ffabb",
+        "query": 4.412742054,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.8,
+    "map": "279d4e217b1dd862df786e4fd1459a47bf21e81f92bc1397d0f1fbd698ebffef",
+    "model": "5399fcd57cfc90d3a86254820b25a726eb4e992093c822adde35968e8711c8bf",
+    "variables": 299
+  },
+  "14-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 31943.69,
+        "domain": 7.697236694,
+        "elapsed_ms": 31954.53,
+        "exit": 0,
+        "limit": 5700,
+        "log": "1b1ad9f68940d92ea7524979420528703ca85478048116a5d3de06a2ca5c46c8",
+        "query": 24.244950373,
+        "rss_bytes": 64958464,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 31011.58,
+        "domain": 7.371743939,
+        "elapsed_ms": 31028.19,
+        "exit": 0,
+        "limit": 5700,
+        "log": "b726f35578ba1459e50900d4a3f464e1b9f9f4783a4a27e9937f230365b48acf",
+        "query": 23.642750045,
+        "rss_bytes": 72351744,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 17138.53,
+        "domain": 7.14484887,
+        "elapsed_ms": 17164.38,
+        "exit": 0,
+        "limit": 5700,
+        "log": "61999314f7a124df898eb1cd4f21f81a21ba9da485d3bee9fda8ee2f7e2ff172",
+        "query": 10.005581444,
+        "rss_bytes": 64516096,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.55,
+    "map": "afe2ee51cb642aee6f9567da3a65b023bf7bd3a60e7bc5be6e11cec7fda853f3",
+    "model": "8a6c5f05d2c5f73a30a2a46801e552e75142019bc385a5d9ebe3f77f69436374",
+    "variables": 299
+  },
+  "14-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 28400.52,
+        "domain": 4.011319896,
+        "elapsed_ms": 28392.25,
+        "exit": 0,
+        "limit": 5700,
+        "log": "2d7b4031e61e02559df5ed64c8380b5d5766ebcd18431b5969dffe7d6d7a262a",
+        "query": 24.368298172,
+        "rss_bytes": 73400320,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 24061.51,
+        "domain": 5.014255883,
+        "elapsed_ms": 24063.13,
+        "exit": 0,
+        "limit": 5700,
+        "log": "5f59965fd87a3cb36635ad5e51a288ce4c963c45acdac0c995808833a8182c70",
+        "query": 19.031823226,
+        "rss_bytes": 72876032,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 16203.57,
+        "domain": 4.763846688,
+        "elapsed_ms": 16213.17,
+        "exit": 0,
+        "limit": 5700,
+        "log": "a73a0f99840db1defec38044072b5b8b60bdca248a06f15ad49e908786d17f06",
+        "query": 11.433752211,
+        "rss_bytes": 68681728,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 12.62,
+    "map": "74720230ab32fcabf568048893adb6f49279038f0f99d52248e7971ffd4003ee",
+    "model": "a2197e5fb49ceeedf2753937c57b3e6c45ffa912d9453740dc16c05cb8e955c1",
+    "variables": 299
+  },
+  "20-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 29643.68,
+        "domain": 18.101914875,
+        "elapsed_ms": 29654.27,
+        "exit": 0,
+        "limit": 5700,
+        "log": "364d0d8432fe0701281b719809456e364fba0cf79cd85462fd8145487aaaf672",
+        "query": 11.533038223,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 23739.54,
+        "domain": 11.433051051,
+        "elapsed_ms": 23766.02,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d3be9d0eb6d097d3f8fec082f92840ec9a1980a8648a8021f3ae2171793ede36",
+        "query": 12.311524524,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 29449.49,
+        "domain": 15.747989067,
+        "elapsed_ms": 29457.95,
+        "exit": 0,
+        "limit": 5700,
+        "log": "b4ae733abf16cc1b34638a45f482547c57e0595799d08f1665e63622652797ab",
+        "query": 13.691358676,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.68,
+    "map": "7469656a98af4e592b981b4fc8c44472a63db43f905216d9ce8d3f0edc4ddc05",
+    "model": "4e36b4dbb1db606068c09bfe8632127501ae6325f529e84147b4aa942e0d5331",
+    "variables": 401
+  },
+  "20-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 34413.37,
+        "domain": 19.055610089,
+        "elapsed_ms": 34396.19,
+        "exit": 0,
+        "limit": 5700,
+        "log": "f6bff739e04c0fc89e93dff8289c3a3217ca62d561572ec59e65153f9307d20f",
+        "query": 15.322520773,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 35067.55,
+        "domain": 19.029053648,
+        "elapsed_ms": 35073.06,
+        "exit": 0,
+        "limit": 5700,
+        "log": "bf72880d1a865c03040a0c57be77a5a1c886d8150bfd5cb1efc90058423a5586",
+        "query": 16.0251654,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 30060.05,
+        "domain": 18.532572388,
+        "elapsed_ms": 30059.4,
+        "exit": 0,
+        "limit": 5700,
+        "log": "4cde3c6f42918eba638dbb32e90a5f164a133953aea05adfb99c0039ed13f58f",
+        "query": 11.509171679,
+        "rss_bytes": 57987072,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.75,
+    "map": "80c0bf1535e0f415b868ea669ca6126cddeb6cdf395096b6bc3f6fc86ca809aa",
+    "model": "c8b5f47982251c364f4fabcd1b0770efdfb9ce41f9d01014396d68b8cd0a3b05",
+    "variables": 401
+  },
+  "20-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 125751.49,
+        "domain": 11.433294765,
+        "elapsed_ms": 125676.88,
+        "exit": 0,
+        "limit": 5700,
+        "log": "1fc1219ff156e804c2c95f9d8b5d539d99bef7f610d61b45904a297444ccd70a",
+        "query": 114.22599706,
+        "rss_bytes": 71278592,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 185445.43,
+        "domain": 12.786335573,
+        "elapsed_ms": 185336.64,
+        "exit": 0,
+        "limit": 5700,
+        "log": "ba0aea00755513f9da2d31ae4a70275ae2189302687f8247b1fed140b71a8a1d",
+        "query": 172.534280163,
+        "rss_bytes": 74706944,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 39348.51,
+        "domain": 12.863478513,
+        "elapsed_ms": 39359.66,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d9031166780864bac7ac0d3c1e94e828762a75a1fc12bfb6212b450ded47bc07",
+        "query": 26.4796971,
+        "rss_bytes": 70254592,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.65,
+    "map": "3ab25565bb5cffcb71c6cadfe54aefd8d15585e21d9ac5fc051cf17861d48b94",
+    "model": "df3852886b3047ef567e483df2a46a7a0e95cc052c3fd3326c6ea042a3d5bd5c",
+    "variables": 401
+  },
+  "20-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 123895.34,
+        "domain": 14.167022715,
+        "elapsed_ms": 123816.26,
+        "exit": 0,
+        "limit": 5700,
+        "log": "fc1b1f5a583804086ce6baecaefda9937a49b30a4d7715af3fcd3115f33ebf75",
+        "query": 109.630624375,
+        "rss_bytes": 73351168,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 140297.27,
+        "domain": 16.424234239,
+        "elapsed_ms": 140239.68,
+        "exit": 0,
+        "limit": 5700,
+        "log": "fa8a7d41c40739edf6d8db938d2e9e541635750738b96bceeec63a2d6aa22b10",
+        "query": 123.792511074,
+        "rss_bytes": 74940416,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 32818.92,
+        "domain": 12.359695137,
+        "elapsed_ms": 32814.25,
+        "exit": 0,
+        "limit": 5700,
+        "log": "165304afe445e21aef609523c6a6e4447239d45b06940f20f7c01ecdeb7ff17b",
+        "query": 20.435487301,
+        "rss_bytes": 71827456,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.66,
+    "map": "00a293c80cc9a4c6f75a959e7d37de9c3ff8c30df59c68adb61b992bef761b83",
+    "model": "4df592eed46144de0ffa3780c8d274a6fda67dcc7383dd44580cf86fe2f78227",
+    "variables": 401
+  },
+  "24-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 44845.46,
+        "domain": 22.061889938,
+        "elapsed_ms": 44851.47,
+        "exit": 0,
+        "limit": 5700,
+        "log": "f8aa2c36bb62f2d71d6d7f496ae8ce033c0c341241ed419cdfa3aa75423440ae",
+        "query": 22.768236509,
+        "rss_bytes": 65536000,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 53471.22,
+        "domain": 24.796160351,
+        "elapsed_ms": 53479.46,
+        "exit": 0,
+        "limit": 5700,
+        "log": "266c2005e3f0352e38dfda9c0800663109b798e30d62db4be28e28f73ab059e7",
+        "query": 28.661696376,
+        "rss_bytes": 65536000,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 45135.01,
+        "domain": 22.239702606,
+        "elapsed_ms": 45125.13,
+        "exit": 0,
+        "limit": 5700,
+        "log": "dd8f4eb040d93a39bebfdf4752a16d6eba4ab537464210090184e6c030e1fb46",
+        "query": 22.865961878,
+        "rss_bytes": 64487424,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 20.86,
+    "map": "6a0c545b28ebd0da6e08770b1849a571fbbe3ab48c74bb6cd218bafdbd013641",
+    "model": "662c870c528e0315a6d616b303c9ebc13d4e61710c831ebcb18ef9d765c7199c",
+    "variables": 469
+  },
+  "24-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 41895.34,
+        "domain": 24.447175585,
+        "elapsed_ms": 41889.18,
+        "exit": 0,
+        "limit": 5700,
+        "log": "c91c6bb764e8ed0165e51acae08acf5b31e2f9f0537ec4e0f72a3f6f46ee5d58",
+        "query": 17.426417341,
+        "rss_bytes": 63963136,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 47450.45,
+        "domain": 24.898871357,
+        "elapsed_ms": 47436.62,
+        "exit": 0,
+        "limit": 5700,
+        "log": "014da3a49c5a22ff8c61e6c4515d1e9b888388eda6d5fb6f518035b7cb485f23",
+        "query": 22.51702608,
+        "rss_bytes": 65011712,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 44660.33,
+        "domain": 21.892880166,
+        "elapsed_ms": 44634.75,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d916baef6224b8e33cb080937fa79ffaf569ba17749deb5a8cc0264a0cfe3f24",
+        "query": 22.72389293,
+        "rss_bytes": 64487424,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.75,
+    "map": "3c89a0e3e5557bb2727372029b0ed9f62629dde4ecdbcf413568dfec0d41efed",
+    "model": "0fa4b3b31abadd339902c6830edee9f058b08bf55738824c26ecbcb1e39dc5f7",
+    "variables": 469
+  },
+  "24-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 355263.04,
+        "domain": 43.400561683,
+        "elapsed_ms": 354936.2,
+        "exit": 0,
+        "limit": 5700,
+        "log": "2cf2a54d7b4af77d635a2375a04fb2dfee0d452d90c1ac78e1ef89966afa350e",
+        "query": 311.515024732,
+        "rss_bytes": 93130752,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 349262.96,
+        "domain": 41.250072864,
+        "elapsed_ms": 348951.42,
+        "exit": 0,
+        "limit": 5700,
+        "log": "5ce4afece2b720079fe8bb16fd68acf9b31eb14b65e8e97bcbe049f07569938c",
+        "query": 307.684524585,
+        "rss_bytes": 90943488,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 90514.8,
+        "domain": 54.006185709,
+        "elapsed_ms": 90457.98,
+        "exit": 0,
+        "limit": 5700,
+        "log": "05c7a5cf3eadfb252b9a049bdd86aca6edc1f34cf445ddc10a745a1f36112a72",
+        "query": 36.433854795,
+        "rss_bytes": 73924608,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.64,
+    "map": "c6a406a937911255715d2b208719f18c635a2ea40d181c684f39b5a7d3f6dc8b",
+    "model": "6563aa8ce0ce0658b0831c73fa6c7da59e00b7abd9407ebdc672e7501552f302",
+    "variables": 469
+  },
+  "24-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 297194.84,
+        "domain": 36.504453971,
+        "elapsed_ms": 296972.11,
+        "exit": 0,
+        "limit": 5700,
+        "log": "cccbad4fb0e6a843403e85b7274335f3459f0cf75f3254400d312dfa8f5cad2b",
+        "query": 260.446731894,
+        "rss_bytes": 93843456,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 318801.55,
+        "domain": 43.598878822,
+        "elapsed_ms": 318581.27,
+        "exit": 0,
+        "limit": 5700,
+        "log": "e14b105c31563cb83739cca2b09f1150be88e71e793ea48a273eaf43009adcc3",
+        "query": 274.96366397,
+        "rss_bytes": 95764480,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 87045.18,
+        "domain": 44.756857501,
+        "elapsed_ms": 86999.98,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d6eb52a9ad4b90ee996a93a7ac01a5dd862e9171dcf913075cc45df8e34c7e75",
+        "query": 42.225100748,
+        "rss_bytes": 73924608,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.71,
+    "map": "ef4409443be9e9a00a6d2ea8bea128836514df07b7a3de94246427b2c14dc248",
+    "model": "b005c44b368c7d5451414090b32b6705b9574b297aca5fd09e689a4f55ababb6",
+    "variables": 469
+  },
+  "28-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 51997.63,
+        "domain": 29.260311403,
+        "elapsed_ms": 51975.24,
+        "exit": 0,
+        "limit": 5700,
+        "log": "e65b8485041c1d3e0dd85ca1ce6bd70a30c32bec1c619e08abfc93db39ea39db",
+        "query": 22.694341092,
+        "rss_bytes": 74973184,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 57824.58,
+        "domain": 21.388509344,
+        "elapsed_ms": 57818.8,
+        "exit": 0,
+        "limit": 5700,
+        "log": "f3f6a29e2b5961bc09a5e0e850bad01ac58d5e84bb6223ef5a8fbc2c00629b36",
+        "query": 36.408437211,
+        "rss_bytes": 80740352,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 52207.34,
+        "domain": 24.120483659,
+        "elapsed_ms": 52195.78,
+        "exit": 0,
+        "limit": 5700,
+        "log": "c7e83616703336e7da235aae6a8452a49283bf74cd458f9aa30cccffcad5192f",
+        "query": 28.056909056,
+        "rss_bytes": 74973184,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 21.2,
+    "map": "c8d40923647c1387e03fe5d064d0dd37676be7f78b2d89b02483a4df666b9733",
+    "model": "c33c88873de7c585c6abb3825cf78dd0c34e6092e90d12719a95e70a3d52a23f",
+    "variables": 537
+  },
+  "28-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 57267.12,
+        "domain": 23.671259778,
+        "elapsed_ms": 57247.14,
+        "exit": 0,
+        "limit": 5700,
+        "log": "07937e313c221ff594642a908d7ecc057a6e18a72491f325c66b792bfd290165",
+        "query": 33.551477858,
+        "rss_bytes": 75497472,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 52181.89,
+        "domain": 22.865833762,
+        "elapsed_ms": 52175.89,
+        "exit": 0,
+        "limit": 5700,
+        "log": "73332e41fe7b34ef1ce106fdf6e2a34d9f38b5e0bac250ed3f7e11cb72a42720",
+        "query": 29.287007409,
+        "rss_bytes": 80740352,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 51401.79,
+        "domain": 25.150841968,
+        "elapsed_ms": 51401.69,
+        "exit": 0,
+        "limit": 5700,
+        "log": "5e2113f4c843d0c4275dad8a2d0f7ef02c69e103e187e12f86aa85dac6fdb182",
+        "query": 26.227645906,
+        "rss_bytes": 78643200,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 21.41,
+    "map": "22d0cce300d7e2b1f472baf7c1993c3a95bf2a7bb6e2fe7f70b9d5a25949a970",
+    "model": "9fda7d62e3ca87f97293747c664096edb502ede060fb6c25f0fb1f45fa7c973a",
+    "variables": 537
+  },
+  "28-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 479686.18,
+        "domain": 23.893431505,
+        "elapsed_ms": 479243.79,
+        "exit": 0,
+        "limit": 5700,
+        "log": "35d48650eae29f4cb3e0eb49429e0515469ad1fb4bb7599b04d662335582c981",
+        "query": 455.327986014,
+        "rss_bytes": 102187008,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 551630.41,
+        "domain": 19.682710554,
+        "elapsed_ms": 551173.96,
+        "exit": 0,
+        "limit": 5700,
+        "log": "5c6bfb9fea69b6abc77cca026ed7a4a77e3ab0b8a15992757a10cf197b39a905",
+        "query": 531.471217878,
+        "rss_bytes": 109080576,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 129914.58,
+        "domain": 31.368933664,
+        "elapsed_ms": 129854.56,
+        "exit": 0,
+        "limit": 5700,
+        "log": "6640e3929dd7dab0eed11595bdc244fc2edfab4fa1eeedb342087780f0b793c4",
+        "query": 98.46222338,
+        "rss_bytes": 81915904,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 17.04,
+    "map": "07cd9db59c340be34f9b1cce2b09eec394869f97e5e768fbc6dc2ef4e2af649d",
+    "model": "55c01d82d50ae861073ce082f6734d7d5e4fcadc90ff45f09b46e3046974da9b",
+    "variables": 537
+  },
+  "28-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 475817.7,
+        "domain": 18.980938114,
+        "elapsed_ms": 475464.18,
+        "exit": 0,
+        "limit": 5700,
+        "log": "f60a845f0a4bb8fdc73e863aaa55a66ca94e89444a1777b47b6afac0c97a7fb0",
+        "query": 456.460096184,
+        "rss_bytes": 106557440,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 574476.82,
+        "domain": 21.640556347,
+        "elapsed_ms": 573930.66,
+        "exit": 0,
+        "limit": 5700,
+        "log": "45c7f1c92fccf12356e5ca92798cd451ffcd0f50420ae3fc8acae6445ffb65b8",
+        "query": 552.270387112,
+        "rss_bytes": 110837760,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 145441.33,
+        "domain": 23.316432891,
+        "elapsed_ms": 145364.31,
+        "exit": 0,
+        "limit": 5700,
+        "log": "70d1483997846aa178dcb5532de247e3cf40a9e5fadf9f956fc56c136d25f384",
+        "query": 122.022921502,
+        "rss_bytes": 85561344,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.88,
+    "map": "ee393cbbbb31772ee81ce9f464dde5ca32dcebd16f4a610d9b895a3858d3aec4",
+    "model": "685ca72a3d4e9f6043b683ddbb43c29ee8dbb01cbe1adc774512634800eaa56c",
+    "variables": 537
+  },
+  "30-chain-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 48635.79,
+        "domain": 14.848570756,
+        "elapsed_ms": 48616.78,
+        "exit": 0,
+        "limit": 5700,
+        "log": "0c8aae5a99aaf3768e73f8a2b8a99d06a44de815f038a2e0b84be189c7e94530",
+        "query": 33.742364323,
+        "rss_bytes": 80588800,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 57577.62,
+        "domain": 18.203792401,
+        "elapsed_ms": 57577.0,
+        "exit": 0,
+        "limit": 5700,
+        "log": "680047aaff9318504287c89c63fe9fd8f9a6c08c2515deeb74e1df1971c3265c",
+        "query": 39.346185095,
+        "rss_bytes": 80740352,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 49467.76,
+        "domain": 16.524636434,
+        "elapsed_ms": 49472.99,
+        "exit": 0,
+        "limit": 5700,
+        "log": "8bb4dae1794a77bc085c0f48061fe5e5b4e24e5ad7d07c8c144a69f293a5e91a",
+        "query": 32.922896421,
+        "rss_bytes": 80740352,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 21.33,
+    "map": "d4b4261e4fa94af7de897b54c2ab11c7526bcb1d2990ce0c018bb4dda9210c08",
+    "model": "5c100533960ef93dee73d898d5850e2ed2edc2481d6ec376dd2d175e4ab21fac",
+    "variables": 571
+  },
+  "30-chain-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 50608.71,
+        "domain": 15.672040493,
+        "elapsed_ms": 50594.45,
+        "exit": 0,
+        "limit": 5700,
+        "log": "322e0a788e2ee14ae31bbe47da9d61f76f9fc110e69a41a554a16241d4534098",
+        "query": 34.89953777,
+        "rss_bytes": 81788928,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 54893.26,
+        "domain": 16.000195682,
+        "elapsed_ms": 54880.34,
+        "exit": 0,
+        "limit": 5700,
+        "log": "93648ae65d7fda57743ce77d2ccda07159229182982d632b00719422ad8a8832",
+        "query": 38.85235143,
+        "rss_bytes": 80740352,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 47994.11,
+        "domain": 16.025367205,
+        "elapsed_ms": 47979.19,
+        "exit": 0,
+        "limit": 5700,
+        "log": "e37e3fa6970951393e58733186eec339af6b480049d42adf2253c12f599d2ad4",
+        "query": 31.928429267,
+        "rss_bytes": 81264640,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 16.9,
+    "map": "b78c4fe4d3a60b86e7c59eb36d3b7ad9b4e5b59dea40a705adf012279ea38bf5",
+    "model": "8373d86779c1fd69c5ac2562641994b1a3f1db3eb2aa9b4b4a76d79edb6dbeaf",
+    "variables": 571
+  },
+  "30-wide-early": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 1407695.25,
+        "domain": 20.260424347,
+        "elapsed_ms": 1406520.47,
+        "exit": 0,
+        "limit": 5700,
+        "log": "d2abfcd94372b6f91e5ccba288a4eb6fd40e24d9b667251d50909b47c790ff03",
+        "query": 1386.233528919,
+        "rss_bytes": 174837760,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": true,
+        "cpu_ms": 1553198.68,
+        "domain": 24.047915077,
+        "elapsed_ms": 1551828.94,
+        "exit": 0,
+        "limit": 5700,
+        "log": "4dc605caf58509ae25746e86e3fcfc1bf9b3477647807a5ad65b6142504589f5",
+        "query": 1527.754627444,
+        "rss_bytes": 188551168,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 460812.54,
+        "domain": 21.239943692,
+        "elapsed_ms": 460426.32,
+        "exit": 0,
+        "limit": 5700,
+        "log": "54c8c386561c78daf7b615b6755a50460885e7eb2e01abfd15739c230f9fce1e",
+        "query": 439.165345983,
+        "rss_bytes": 97787904,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 21.22,
+    "map": "7880d29491290937d190f429f812a8a038298b3c8783f3c03dd5f930af479579",
+    "model": "7838a08f236b3561beee51f5df6f0b44abdb3288332f69370d2e42f97529c3e2",
+    "variables": 571
+  },
+  "30-wide-late": {
+    "checks": {
+      "aggregate": {
+        "answer": false,
+        "cpu_ms": 1255606.86,
+        "domain": 19.933077955,
+        "elapsed_ms": 1254460.93,
+        "exit": 0,
+        "limit": 5700,
+        "log": "8cc22f65f229a60ed33d5b09bf28a48f727b6695423cc41dd0e072b50a952ad1",
+        "query": 1234.499319422,
+        "rss_bytes": 177733632,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "branch": {
+        "answer": false,
+        "cpu_ms": 1400060.56,
+        "domain": 19.030386914,
+        "elapsed_ms": 1398701.9,
+        "exit": 0,
+        "limit": 5700,
+        "log": "38eeab938c8b2a95c31fce681506531b23db492445168c05575a78da0ac81c58",
+        "query": 1379.640484923,
+        "rss_bytes": 153919488,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      },
+      "receipt": {
+        "answer": true,
+        "cpu_ms": 191390.54,
+        "domain": 20.536499774,
+        "elapsed_ms": 191241.16,
+        "exit": 0,
+        "limit": 5700,
+        "log": "fe17b78df80b4152548f2882bc4950506e392cec27aa6ea0fbf999736c9b9a87",
+        "query": 170.67634956,
+        "rss_bytes": 95174656,
+        "status": "completed-with-unknown-coverage",
+        "timeout": false
+      }
+    },
+    "compile_ms": 21.43,
+    "map": "790f0dd6918956aff5cde6ce60b609634e5a5b33510ddd90fd34830fc5a546c7",
+    "model": "6cf00dbca4e04834e893120604e7ef4a6eab7332b8a61ccb60f854166785953e",
+    "variables": 571
+  }
+}

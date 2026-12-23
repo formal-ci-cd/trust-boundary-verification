@@ -1,5 +1,6 @@
 """Verify the extra CTL queries without changing the transition system or old rules."""
 
+import json
 import resource
 import shutil
 import sys
@@ -51,11 +52,31 @@ def bind(y, idx, n):
     return y
 
 
+def checked_map(readfile, name, model):
+    data = read(readfile(name + ".map.json"))
+    # The existing map binds the full SMV, including its named CTL questions.
+    binding = data.pop("denied_route_binding")
+    canonical = json.dumps(
+        data, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+    ).encode()
+    require(
+        binding
+        == sha(
+            b"workflow-smv:denied-route:v1\0"
+            + len(model).to_bytes(8, "big")
+            + model
+            + canonical
+        ),
+        name,
+    )
+    return data
+
+
 def probe(readfile, key):
     before = readfile("before.smv")
     model = readfile("after.smv")
-    old = read(readfile("before.smv.map.json"))
-    new = read(readfile("after.smv.map.json"))
+    old = checked_map(readfile, "before.smv", before)
+    new = checked_map(readfile, "after.smv", model)
     props = new["properties"]
     require(old["primary_property"] == new["primary_property"] == DENIED[1], key)
     require(props.keys() - old["properties"].keys() == set(EXTRA), key)

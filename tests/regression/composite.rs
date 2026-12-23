@@ -64,7 +64,7 @@ fn mismatched_bytes_and_unsupported_boundary_fail_closed() {
     for steps in [
         "    - uses: lab/example@v1\n",
         "    - run: echo x\n",
-        "    - id: inner\n      shell: bash\n      run: echo x\n",
+        "    - id: inner\n      shell: bash\n      run: echo x\n    - id: INNER\n      shell: bash\n      run: echo y\n",
     ] {
         assert!(parse(&f, &spec(&f, steps), "").is_err());
     }
@@ -327,4 +327,57 @@ fn composite_refuses_unresolved_inputs_and_visible_ids() {
     ] {
         assert!(parse(&f, &wrapper(&f, &raw), "        with: {path: x}\n").is_err());
     }
+}
+
+#[test]
+fn composite_unused_private_ids_do_not_escape_or_change_storage() {
+    for inner in [
+        "    - shell: bash\n      run: echo x\n",
+        STATIC,
+        "    - uses: actions/upload-artifact@v4\n      with: {name: parcel, path: file.txt}\n",
+        "    - uses: actions/download-artifact@v4\n      with: {name: parcel}\n",
+    ] {
+        let f = Fixture::new();
+        let base = parse(&f, &spec(&f, inner), "").unwrap();
+        let with_id = inner.replacen("    - ", "    - id: private_name-0\n      ", 1);
+        let named = parse(&f, &spec(&f, &with_id), "").unwrap();
+        let step = &named.jobs[0].steps[1];
+        assert!(!step.explicit_id);
+        assert_ne!(step.id, "private_name-0");
+        assert!(step.source.ends_with(".runs.steps[0]"));
+        assert_eq!(
+            serde_json::to_value(&base.jobs[0].steps[1].operations).unwrap(),
+            serde_json::to_value(&step.operations).unwrap()
+        );
+        let plain = compiler::compile(base, Restrictions::default()).unwrap();
+        let tagged = compiler::compile(named, Restrictions::default()).unwrap();
+        assert_eq!(plain.smv, tagged.smv);
+    }
+}
+
+#[test]
+fn composite_private_id_observations_are_not_bound_to_the_caller() {
+    let f = Fixture::new();
+    for value in [
+        "${{ steps.inner.outputs.value }}",
+        "${{ STEPS['inner'].outcome }}",
+        "${{ toJSON(steps) }}",
+        "${{ github.action }}",
+        "${{ github['action'] }}",
+        "$GITHUB_ACTION",
+    ] {
+        let body = format!(
+            "    - id: inner\n      shell: bash\n      run: echo x\n    - shell: bash\n      run: echo {value}\n"
+        );
+        assert!(parse(&f, &spec(&f, &body), "").is_err(), "{value}");
+    }
+    for id in ["9bad", "not valid", "bad.id", "-test"] {
+        let body = format!("    - id: '{id}'\n      shell: bash\n      run: echo x\n");
+        assert!(parse(&f, &spec(&f, &body), "").is_err(), "{id}");
+    }
+    let body = WRAPPER.replace(
+        "    - if: runner.os == 'Windows'",
+        "    - id: ignored\n      if: runner.os == 'Windows'",
+    );
+    assert!(parse(&f, &wrapper(&f, &body), "        with: {path: x}\n").is_ok());
 }

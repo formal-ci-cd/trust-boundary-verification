@@ -174,19 +174,20 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
     Ok(out)
 }
 
-/// 呼出し元にidがなく，内部の出力を他のstepが参照しない場合だけ，
-/// 最終的な出力の公開を省略できる．内部のidは呼出し元の名前空間に出さない．
+/// 呼出し元にidがない場合，未参照のIDと出力公開専用のIDは除去できる．
+/// 内部の参照先を呼出し元の名前空間に移してはいけない．
 fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
+    static ID: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^[a-zA-Z_][a-zA-Z_0-9-]*$").unwrap());
     let mut ids = std::collections::BTreeSet::new();
-    for step in steps {
+    for step in steps.iter_mut() {
         if let Some(id) = step.as_object_mut().and_then(|s| s.remove("id")) {
             let id = id.as_str().ok_or("Compositeのidが不正です")?;
-            if id.is_empty() || !ids.insert(id.to_ascii_lowercase()) {
+            if !ID.is_match(id) || !ids.insert(id.to_ascii_lowercase()) {
                 return Err("Compositeのidが不正です".into());
             }
         }
     }
-    let mut used = std::collections::BTreeSet::new();
     if let Some(outputs) = raw.get("outputs") {
         for output in outputs
             .as_object()
@@ -197,14 +198,25 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
                 .as_str()
                 .and_then(crate::expression::step_output_template)
                 .ok_or("Compositeの出力は内部stepの直接参照のみ対応")?;
-            used.insert(id.to_ascii_lowercase());
             if !ids.contains(&id.to_ascii_lowercase()) {
                 return Err("Compositeの出力元が不正です".into());
             }
         }
     }
-    if ids != used {
-        return Err("Compositeの内部idは出力専用に限定".into());
+    if !ids.is_empty() {
+        // 動的な添字，toJSON(steps)，実行中のstep名を観測する参照も保留する．
+        static OBSERVER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(
+                r"(?i)\b(steps|github_action)\b|\bgithub\s*(?:\[|\)|,|\}\}|\.\s*action\b)",
+            )
+            .unwrap()
+        });
+        if steps
+            .iter()
+            .any(|step| OBSERVER.is_match(&step.to_string()))
+        {
+            return Err("Compositeの内部idやstep文脈を参照する処理は未対応".into());
+        }
     }
     Ok(())
 }

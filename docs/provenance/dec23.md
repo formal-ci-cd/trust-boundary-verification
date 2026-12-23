@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+[続き　保存後の分岐と，時間切れになった大きな入力の追試](dec23-day.md)
+
 **調べたいのは，外部PRで保存した生成物が，別のWorkflowのどこまで届くかである．** 今回はGitHub Actionsの公式Artifactに絞った．二つのYAMLから一つの状態遷移系を作り，復元の可否，そのときの権限，どの生成物が届くか，どの時点で結果が決まるかを検査する．
 
 [約8秒の実演](../../examples/receipt-control/README.md) ／ [同名で保存し直す5例](../../examples/generation-lab/README.md) ／ [前回までの整理](dec22.md) ／ [従来の評価の再現](../../experiments/provenance/v209/README.md) ／ [今回の検証を再現する](../../experiments/provenance/v218/README.md)

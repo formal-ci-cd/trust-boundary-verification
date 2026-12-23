@@ -31,4 +31,4 @@ python3 -B examples/receipt-timing/show.py
 
 ここで仮定するのは，[固定したシナリオ](settings.json)での通常操作成功，有効な取得候補の選択，外部取消し入力なし．実際の競合順の確率や，この受渡しを許可してよいかは別の問いである．
 
-[48組での比較](../../experiments/provenance/v234/README.md) ／ [変換器の指定](../../docs/usage.md#保存後に結果が変わり得るかを調べる)
+[95変数が同じ保存状態を通る2経路](../../experiments/provenance/v246/README.md) ／ [48組での比較](../../experiments/provenance/v234/README.md) ／ [変換器の指定](../../docs/usage.md#保存後に結果が変わり得るかを調べる)

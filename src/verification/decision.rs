@@ -15,6 +15,8 @@ pub struct Decision {
     pub status: String,
     pub property: String,
     pub expression: String,
+    /// 真の場合は選択した式でのみ前向き到達集合の計算を許す．
+    pub ctl_forward: bool,
     pub formula_value: Option<bool>,
     pub initial_states_nonempty: Option<bool>,
     pub ctl_initial_states_nonempty: Option<bool>,
@@ -115,6 +117,16 @@ fn answers(raw: &str, invariant: bool) -> Result<Vec<(&str, bool)>, ()> {
     Ok(values)
 }
 
+fn totality_report(raw: &str) -> Option<bool> {
+    let mut flags = raw.lines().filter_map(|line| match line.trim() {
+        "The transition relation is total: No deadlock state exists" => Some(true),
+        "The transition relation is not total. A state without" => Some(false),
+        _ => None,
+    });
+    let flag = flags.next()?;
+    flags.next().is_none().then_some(flag)
+}
+
 fn domain(raw: &str, d: &mut Decision) -> Result<(), &'static str> {
     let [("FALSE", empty)] = answers(raw, true).map_err(|()| "verification-failed")?[..] else {
         return Err("verification-failed");
@@ -124,14 +136,11 @@ fn domain(raw: &str, d: &mut Decision) -> Result<(), &'static str> {
     };
     d.initial_states_nonempty = Some(!empty);
     d.ctl_initial_states_nonempty = Some(!no_paths);
-    let total = raw
-        .lines()
-        .any(|l| l.trim() == "The transition relation is total: No deadlock state exists");
-    d.total = Some(total);
+    d.total = totality_report(raw);
     if empty {
         return Err("empty-initial-domain");
     }
-    if !total {
+    if !d.total.ok_or("verification-failed")? {
         return Err("non-total-model");
     }
     if no_paths {
@@ -189,6 +198,16 @@ fn measure(
 }
 
 pub fn verify(model: &Path, log: &Path, timeout: u64, name: &str) -> Result<Decision, String> {
+    verify_with_forward(model, log, timeout, name, false)
+}
+
+pub fn verify_with_forward(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    name: &str,
+    ctl_forward: bool,
+) -> Result<Decision, String> {
     if timeout == 0 {
         return Err("timeoutは正の秒数で指定してください".into());
     }
@@ -199,6 +218,7 @@ pub fn verify(model: &Path, log: &Path, timeout: u64, name: &str) -> Result<Deci
     let mut d = Decision {
         status: "verification-failed".into(),
         property: name.to_owned(),
+        ctl_forward,
         expression,
         formula_value: None,
         initial_states_nonempty: None,
@@ -240,7 +260,11 @@ pub fn verify(model: &Path, log: &Path, timeout: u64, name: &str) -> Result<Deci
                     &mut file,
                     "decision",
                     &input,
-                    &["-dynamic", "-df", "-dcx", "-coi"],
+                    if ctl_forward {
+                        &["-dynamic", "-dcx", "-coi"]
+                    } else {
+                        &["-dynamic", "-df", "-dcx", "-coi"]
+                    },
                     budget.saturating_sub(start.elapsed()),
                 )?;
                 d.query_seconds = Some(seconds);
@@ -280,6 +304,17 @@ pub fn verify(model: &Path, log: &Path, timeout: u64, name: &str) -> Result<Deci
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn incomplete_totality_output_is_not_a_deadlock_report() {
+        let ok = "The transition relation is total: No deadlock state exists";
+        let bad = "The transition relation is not total. A state without";
+        assert_eq!(totality_report(ok), Some(true));
+        assert_eq!(totality_report(bad), Some(false));
+        for text in [String::new(), format!("{ok}\n{bad}"), format!("{ok}\n{ok}")] {
+            assert_eq!(totality_report(&text), None);
+        }
+    }
 
     #[test]
     fn query_inventory_and_non_query_lines_are_preserved() {

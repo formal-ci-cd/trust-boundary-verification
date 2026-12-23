@@ -239,3 +239,56 @@ fn single_ctl_decision_rejects_mismatched_or_extra_query_modes() {
         assert!(!log.exists());
     }
 }
+
+#[test]
+fn single_ctl_forward_changes_the_decision_only() {
+    let f = Fixture::new();
+    let smv=f.put("forward.smv","MODULE main\nVAR z : boolean;\nASSIGN init(z) := FALSE; next(z) := {TRUE,FALSE};\nCTLSPEC NAME a := AG !(!z & EF z);\n");
+    f.put(
+        "forward.smv.map.json",
+        r#"{"properties":{"a":"AG !(!z & EF z)"},"ir":{"diagnostics":[]}}"#,
+    );
+    for mode in [true, false] {
+        let log = f.root.join(format!("{mode}.log"));
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_workflow-smv"));
+        cmd.arg("verify")
+            .arg(&smv)
+            .args(["--ctl-decision", "a", "--log"])
+            .arg(&log);
+        if mode {
+            cmd.arg("--ctl-forward");
+        }
+        let out = cmd.output().unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let r: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(r["formula_value"], false);
+        assert_eq!(r["ctl_forward"], mode);
+        let text = fs::read_to_string(log).unwrap();
+        assert!(text.contains("NuSMV -dynamic -df -dcx -ctt domain.smv"));
+        assert_eq!(text.contains("NuSMV -dynamic -dcx -coi decision.smv"), mode);
+        assert_eq!(
+            text.contains("NuSMV -dynamic -df -dcx -coi decision.smv"),
+            !mode
+        );
+    }
+    for args in [
+        vec!["--ctl-forward"],
+        vec!["--ctl-decision", "a", "--ctl-forward", "--ctl-forward"],
+        vec!["--ctl-decision", "a", "--ctl-forward", "--no-forward"],
+    ] {
+        let log = f.root.join("unexpected.log");
+        let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&smv)
+            .arg("--log")
+            .arg(&log)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success() && !log.exists());
+    }
+}

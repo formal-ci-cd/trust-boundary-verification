@@ -27,6 +27,13 @@ const OBJECT_STAGES: &[(&str, &str)] = &[
     ("TARGET", "pr_object_restored"),
     ("WRITE", "pr_object_restored_contents_write"),
 ];
+const DENIED_ROUTE_STAGES: &[(&str, &str)] = &[
+    ("INITIAL", PROBE),
+    ("CONTEXT", "pr_placement_context"),
+    ("SAVED", "denied_artifact_available"),
+    ("TARGET", "denied_artifact_restored"),
+    ("WRITE", "denied_artifact_restored_contents_write"),
+];
 pub const DEFAULT_BOUND: u32 = 32;
 
 fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), String> {
@@ -184,6 +191,7 @@ pub fn verify_with_bound(
         let stages = match (name, state) {
             ("no_pr_placement", "pr_placement") => STAGES,
             ("no_pr_object_restored", "pr_object_restored") => OBJECT_STAGES,
+            ("no_denied_artifact_restored", "denied_artifact_restored") => DENIED_ROUTE_STAGES,
             _ => {
                 return Err(
                     "bdd-stagesには --trace-pr-placement stages または objects が必要です".into(),

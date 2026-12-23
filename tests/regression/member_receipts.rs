@@ -1997,3 +1997,137 @@ fn receipt_outcomes_require_a_single_checkpoint_and_observe_the_end_of_both_runs
         );
     }
 }
+
+fn explicit_denial(to: &str, step: usize) -> Restrictions {
+    let mut r = object_pair();
+    r.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Outcomes);
+    r.require_artifact_selection = true;
+    r.disable_cancel_input = true;
+    r.denied_artifact_route = Some(workflow_smv::ir::DeniedArtifactRoute {
+        from_job: "build".into(),
+        from_step: step,
+        to_job: to.into(),
+        to_step: 0,
+        name: "result".into(),
+    });
+    r
+}
+
+#[test]
+fn explicit_denial_binds_one_receiver_and_preserves_allowed_receipts() {
+    for to in ["use", "off"] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "exit 1", false);
+        let source = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo item > result.txt");
+        fs::write(&p[0], source).unwrap();
+        let dst = fs::read_to_string(&p[1]).unwrap();
+        let extra = dst.split_once("jobs:\n").unwrap().1.replace(
+            "  use:",
+            "  off:\n    if: false\n    permissions: {actions: read, contents: write}",
+        );
+        fs::write(&p[1], format!("{dst}{extra}")).unwrap();
+        let opt = explicit_denial(to, 1);
+        let mut ordinary = opt.clone();
+        ordinary.denied_artifact_route = None;
+        let base = compiler::compile(parser::parse_workflows(&p).unwrap(), ordinary).unwrap();
+        let (c, check) = f.check(&p, opt);
+        assert!(check.status.starts_with("completed-"));
+        assert_eq!(base.manifest.primary_property, "no_pr_object_restored");
+        assert_eq!(c.manifest.primary_property, "no_denied_artifact_restored");
+        assert_eq!(base.smv.lines().collect::<Vec<_>>(),c.smv.lines().filter(|s|!s.starts_with("  denied_") && !s.starts_with("CTLSPEC NAME no_denied_")).collect::<Vec<_>>());
+        let binding = c
+            .manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .denied_artifact_route
+            .as_ref()
+            .unwrap();
+        assert!(binding.receiver.ends_with(&format!(":jobs.{to}.steps[0]")));
+        assert!(!property(&check, "pr_object_restored"));
+        assert!(!property(&check, "denied_artifact_available"));
+        assert_eq!(property(&check, "denied_artifact_restored"), to == "off");
+        assert!(property(&check, "denied_artifact_restored_contents_write"));
+        let fast = verification::safety::verify(
+            &f.root.join("model.smv"),
+            &f.root.join("staged.log"),
+            40,
+            "bdd-stages",
+        )
+        .unwrap();
+        assert_eq!(fast["status"], "completed-safety-only");
+        assert_eq!(
+            fast["reachability"],
+            if to == "off" {
+                "unreachable"
+            } else {
+                "reachable"
+            }
+        );
+        assert_eq!(
+            fast["pr_stages"]["denied_artifact_restored_contents_write"],
+            "unreachable"
+        );
+    }
+}
+
+#[test]
+fn explicit_denial_tracks_the_saved_generation_when_an_overwrite_is_possible() {
+    for step in [1, 2] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", true);
+        let first = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo item > result.txt");
+        fs::write(&p[0],format!("{first}      - uses: actions/upload-artifact@v4\n        with: {{name: result, path: result.txt, overwrite: true}}\n")).unwrap();
+        let (c, r) = f.check(&p, explicit_denial("use", step));
+        assert!(r.status.starts_with("completed-"));
+        assert!(!property(&r, "denied_artifact_restored_contents_write"));
+        let reachable = |name: &str| {
+            !r.properties
+                .iter()
+                .find(|v| v.expression == c.manifest.properties[name])
+                .unwrap()
+                .value
+        };
+        assert!(!reachable("no_pr_outcome_saved_branch"));
+        assert_eq!(reachable("no_denied_outcome_saved_branch"), step == 1);
+        assert!(!reachable("no_denied_outcome_sent_branch"));
+        let route = c.manifest.run_pair.unwrap().denied_artifact_route.unwrap();
+        assert_eq!(route.object, format!("object_{}", step - 1));
+    }
+}
+
+#[test]
+fn explicit_denial_rejects_unresolved_locations_and_wrong_modes() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let parse = || parser::parse_workflows(&p).unwrap();
+    let mut mode = explicit_denial("use", 1);
+    mode.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Objects);
+    let mut name = explicit_denial("use", 1);
+    name.denied_artifact_route.as_mut().unwrap().name = "other".into();
+    for r in [
+        mode,
+        name,
+        explicit_denial("missing", 1),
+        explicit_denial("use", 0),
+        explicit_denial("use", 99),
+    ] {
+        let error = compiler::compile(parse(), r).err().expect("no fallback");
+        assert!(error.contains("denied_artifact_route"), "{error}");
+    }
+    for bad in [
+        "null",
+        "{}",
+        "[]",
+        r#"{"name":"result","from_job":"build","from_step":1,"to_job":"use","to_step":0,"extra":true}"#,
+    ] {
+        assert!(
+            serde_json::from_str::<Restrictions>(&format!(r#"{{"denied_artifact_route":{bad}}}"#))
+                .is_err()
+        );
+    }
+}

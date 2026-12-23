@@ -1,7 +1,10 @@
 //! 指定した別run間の配置を観測する．受信先ファイルの更新優先順位をそのまま使う．
 //! 外部PR由来と権限は明示指定時のみ追加する．初期在庫と領域だけの受信は区別する．
 use super::{Compiler, ObjectReceipt, ReceiptKey, SharedObject, and, or};
-use crate::artifact_path;
+use crate::{
+    artifact_path,
+    ir::{DeniedArtifactRoute, Operation},
+};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -19,9 +22,22 @@ pub struct RunPair {
     /// generations のときだけ追加する．各記号が参照する状態は objects と共通．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub artifact_queries: Option<super::ArtifactQueries>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub denied_artifact_route: Option<BoundArtifactRoute>,
     /// 個別の配置履歴を指定する場合だけ出す．メンバーの受信キー全体で照合済み．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected: Option<String>,
+}
+
+/// 規則と同一モデル上の保存・受信を対応させる．object番号は他のモデルに持ち越さない．
+#[derive(Debug, Clone, Serialize)]
+pub struct BoundArtifactRoute {
+    pub rule: DeniedArtifactRoute,
+    pub source: String,
+    pub receiver: String,
+    pub object: String,
+    pub received: String,
+    pub history: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -304,12 +320,20 @@ impl Compiler {
             without_named_member,
             object_restorations: BTreeMap::new(),
             artifact_queries: None,
+            denied_artifact_route: None,
             placements,
         }))
     }
-    /// 指定された2run内での終了を扱う．どの受信候補でもよく，世代の一致は
+    /// 指定された2run内での終了を扱う．対象は指定した保存・受信の組または候補全体．世代の一致は
     /// 個々の復元履歴で確認済み．検査するCTL式を制約や状態変数には加えない．
-    fn receipt_outcomes(&mut self, from: usize, to: usize) {
+    fn receipt_outcomes(
+        &mut self,
+        from: usize,
+        to: usize,
+        prefix: &str,
+        available: &str,
+        restored: &str,
+    ) {
         let jobs = |run| {
             self.input
                 .jobs
@@ -320,42 +344,136 @@ impl Compiler {
         let send_end = and(jobs(from).map(super::finished));
         let recv_end = and(jobs(to).map(super::finished));
         let waiting = and(jobs(to).map(|j| format!("pc_j{j} = waiting")));
+        let saved = format!("{prefix}_saved");
+        let sent = format!("{prefix}_sent");
+        let end = format!("{prefix}_end");
+        let yes = format!("{prefix}_yes");
+        let no = format!("{prefix}_no");
         self.ts.defines.extend([
-            (
-                "pr_outcome_saved".into(),
-                and(["pr_object_available".into(), waiting]),
-            ),
-            (
-                "pr_outcome_sent".into(),
-                and(["pr_outcome_saved".into(), send_end.clone()]),
-            ),
-            ("pr_outcome_end".into(), and([send_end, recv_end])),
-            (
-                "pr_outcome_yes".into(),
-                "(pr_outcome_end & pr_object_restored)".into(),
-            ),
-            (
-                "pr_outcome_no".into(),
-                "(pr_outcome_end & !pr_object_restored)".into(),
-            ),
+            (saved.clone(), and([available.into(), waiting])),
+            (sent.clone(), and([saved.clone(), send_end.clone()])),
+            (end.clone(), and([send_end, recv_end])),
+            (yes.clone(), format!("({end} & {restored})")),
+            (no.clone(), format!("({end} & !{restored})")),
         ]);
-        for at in ["pr_outcome_saved", "pr_outcome_sent"] {
+        for at in [saved, sent] {
             // 「別々の保存状態から各1本」を分岐として数えない．
             for (suffix, formula) in [
                 ("", format!("AG !{at}")),
-                ("_yes", format!("AG !({at} & EF pr_outcome_yes)")),
-                ("_no", format!("AG !({at} & EF pr_outcome_no)")),
-                (
-                    "_branch",
-                    format!("AG !(({at} & EF pr_outcome_yes) & EF pr_outcome_no)"),
-                ),
-                ("_stuck", format!("AG !({at} & !(EF pr_outcome_end))")),
+                ("_yes", format!("AG !({at} & EF {yes})")),
+                ("_no", format!("AG !({at} & EF {no})")),
+                ("_branch", format!("AG !(({at} & EF {yes}) & EF {no})")),
+                ("_stuck", format!("AG !({at} & !(EF {end}))")),
             ] {
                 self.ts
                     .properties
                     .insert(format!("no_{at}{suffix}"), formula);
             }
         }
+    }
+
+    fn bind_denied_route(
+        &mut self,
+        from: usize,
+        to: usize,
+        receipts: &[&ObjectReceipt],
+        histories: &BTreeMap<String, String>,
+        rule: DeniedArtifactRoute,
+    ) -> Result<BoundArtifactRoute, String> {
+        let job = |run: usize, id: &str| -> Result<usize, String> {
+            let mut matches = self
+                .input
+                .jobs
+                .iter()
+                .enumerate()
+                .filter(|(_, j)| j.run == run && j.original_id == id);
+            let fail =
+                || format!("denied_artifact_route: run{run}の単一の通常job {id} を特定できません");
+            let (i, j) = matches.next().ok_or_else(fail)?;
+            if matches.next().is_some()
+                || j.id != id
+                || !j.matrix.is_empty()
+                || !j.matrix_conditions.is_empty()
+                || !j.call_gates.is_empty()
+                || j.call_completion.is_some()
+            {
+                return Err(fail());
+            }
+            Ok(i)
+        };
+        let src = job(from, &rule.from_job)?;
+        let dst = job(to, &rule.to_job)?;
+        let upload = self.input.jobs[src]
+            .steps
+            .get(rule.from_step)
+            .ok_or("denied_artifact_route: 保存stepがありません")?;
+        let download = self.input.jobs[dst]
+            .steps
+            .get(rule.to_step)
+            .ok_or("denied_artifact_route: 受信stepがありません")?;
+        if rule.name.trim().is_empty()
+            || rule.name.contains("${{")
+            || !matches!(upload.operations.as_slice(),[Operation::Upload{name,..}] if name==&rule.name)
+            || !matches!(download.operations.as_slice(),[Operation::Download{name,collection:None,..}] if name==&rule.name)
+        {
+            return Err("denied_artifact_route: 保存と受信の両方で同じ固定名の通常Artifactを指定してください".into());
+        }
+        let mut objects = self.objects.iter().filter(|o| {
+            !o.initial
+                && !o.cache
+                && !o.saturation_rep
+                && o.merge.is_none()
+                && o.job == Some(src)
+                && o.step == Some(rule.from_step)
+                && o.name == rule.name
+        });
+        let unbound = "denied_artifact_route: 指定した保存元と受信先を一意に対応付けられません";
+        let obj = objects.next().ok_or(unbound)?;
+        let mut candidates = receipts
+            .iter()
+            .filter(|r| r.key.job == dst && r.key.step == rule.to_step && r.key.object == obj.id);
+        let receipt = candidates.next().ok_or(unbound)?;
+        if objects.next().is_some() || candidates.next().is_some() {
+            return Err(unbound.into());
+        }
+        let history = histories.get(&receipt.received).ok_or(unbound)?.clone();
+        let bound = BoundArtifactRoute {
+            rule,
+            source: upload.source.clone(),
+            receiver: download.source.clone(),
+            object: obj.id.clone(),
+            received: receipt.received.clone(),
+            history: history.clone(),
+        };
+        let write = self.privilege(dst, "contents");
+        for (key, value) in [
+            (
+                "denied_artifact_available",
+                and([
+                    "pr_placement_context".into(),
+                    obj.id.clone(),
+                    format!("{}_untrusted", obj.id),
+                ]),
+            ),
+            ("denied_artifact_restored", history.clone()),
+            (
+                "denied_artifact_restored_contents_write",
+                and([history, write]),
+            ),
+        ] {
+            self.ts.defines.insert(key.into(), value);
+            self.ts
+                .properties
+                .insert(format!("no_{key}"), format!("AG !{key}"));
+        }
+        self.receipt_outcomes(
+            from,
+            to,
+            "denied_outcome",
+            "denied_artifact_available",
+            "denied_artifact_restored",
+        );
+        Ok(bound)
     }
 
     /// P2の保存物単位の検査．ファイル名の候補や受信側の読取りを新たに仮定しない．
@@ -452,9 +570,22 @@ impl Compiler {
             .map(|r| r.received.clone())
             .collect();
         if self.restrictions.trace_pr_placement == Some(super::PrPlacement::Outcomes) {
-            self.receipt_outcomes(from, to);
+            self.receipt_outcomes(
+                from,
+                to,
+                "pr_outcome",
+                "pr_object_available",
+                "pr_object_restored",
+            );
         }
+        let denied_artifact_route = self
+            .restrictions
+            .denied_artifact_route
+            .clone()
+            .map(|rule| self.bind_denied_route(from, to, receipts, &histories, rule))
+            .transpose()?;
         Ok(RunPair {
+            denied_artifact_route,
             from,
             to,
             object_receipts: receipts.iter().map(|r| r.received.clone()).collect(),

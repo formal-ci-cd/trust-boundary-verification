@@ -21,7 +21,7 @@ mod overwrite;
 mod priority;
 mod programs;
 mod run_pair;
-pub use run_pair::{RunPair, RunPlacement};
+pub use run_pair::{BoundArtifactRoute, RunPair, RunPlacement};
 mod saturation;
 mod snapshots;
 mod symbolic;
@@ -664,6 +664,11 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    if restrictions.denied_artifact_route.is_some()
+        && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
+    {
+        return Err("denied_artifact_route には trace-pr-placement outcomes が必要です".into());
+    }
     if restrictions.trace_pr_placement.is_some() && restrictions.trace_run_pair.is_none() {
         return Err("trace-pr-placementにはtrace-run-pairが必要です".into());
     }
@@ -744,6 +749,7 @@ fn compile_internal(
     base.l2_site = None;
     base.trace_run_pair = None;
     base.trace_pr_placement = None;
+    base.denied_artifact_route = None;
     let keys = |c: &Compiled| {
         c.manifest
             .member_receipts
@@ -1046,7 +1052,16 @@ fn compile_pass(
     let opaque_reads = c.attach_opaque_reads();
     let l2_target = c.attach_l2(lineage.as_ref(), received_reads.as_ref())?;
     let run_pair = c.attach_run_pair(&object_receipts, lineage.as_ref())?;
-    let mut primary = if let Some(filter) = c.restrictions.trace_pr_placement {
+    let mut primary = if c.restrictions.denied_artifact_route.is_some() {
+        if run_pair
+            .as_ref()
+            .and_then(|p| p.denied_artifact_route.as_ref())
+            .is_none()
+        {
+            return Err("denied_artifact_route: 経路を特定できません".into());
+        }
+        "no_denied_artifact_restored"
+    } else if let Some(filter) = c.restrictions.trace_pr_placement {
         match filter {
             PrPlacement::Any | PrPlacement::Stages => "no_pr_placement",
             PrPlacement::Objects | PrPlacement::Generations | PrPlacement::Outcomes => {

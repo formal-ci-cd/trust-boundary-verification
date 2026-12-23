@@ -466,6 +466,25 @@ impl PrPlacement {
     }
 }
 
+/// 受入れを禁止する1経路．runはtrace_run_pairから取得する．
+/// step番号は展開後の0起算．同じ名前の別の操作への誤適用を避ける．
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeniedArtifactRoute {
+    pub from_job: String,
+    pub from_step: usize,
+    pub to_job: String,
+    pub to_step: usize,
+    pub name: String,
+}
+
+/// 明示したnullを規則なしとして処理すると，主式の意味が変わる．
+fn read_route<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<DeniedArtifactRoute>, D::Error> {
+    DeniedArtifactRoute::deserialize(d).map(Some)
+}
+
 /// 部分scenarioもCLIもこの型へ正規化する．未知のフィールドは誤字を黙認せず拒否する．
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -575,6 +594,13 @@ pub struct Restrictions {
     /// trace_run_pair のうち，未信頼なメンバーまたは保存物に絞る．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_pr_placement: Option<PrPlacement>,
+    /// 設定時だけ，指定したArtifact受渡しの禁止を主検査式にする．
+    #[serde(
+        default,
+        deserialize_with = "read_route",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub denied_artifact_route: Option<DeniedArtifactRoute>,
     /// 固定名のArtifact上書きで削除と作成の間に他のjobを許す対照モデル．
     #[serde(default, skip_serializing_if = "is_false")]
     pub split_artifact_overwrite: bool,

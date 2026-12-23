@@ -1,0 +1,53 @@
+{
+  "diagnostics": {
+    "root/Download/action-contract": 5,
+    "root/Download/artifact-name-expression-unresolved+dynamic-selector": 3,
+    "root/Upload/action-contract": 16,
+    "root/Upload/artifact-format": 8,
+    "root/Upload/artifact-name-expression-unresolved+dynamic-selector": 7,
+    "root/Upload/artifact-upload-selector-domain+upload-presence-unresolved": 1,
+    "root/Upload/path-quoted-pattern+workspace-path": 3,
+    "root/Upload/path-reserved-env+step-key+workspace-path": 1,
+    "root/Upload/path-shell-token+workspace-path": 1,
+    "workflow/Upload/artifact-name-expression-unresolved+dynamic-selector": 1
+  },
+  "inputs_per_reason": {
+    "no_object": 1,
+    "no_operation": 22,
+    "no_step": 20
+  },
+  "layers": {
+    "action": 31,
+    "root": 45,
+    "workflow": 1
+  },
+  "no_step_alternative": {
+    "not_supplied": 8,
+    "rejected": 23
+  },
+  "observed": {
+    "root/Download/Opaque+Unsupported": 5,
+    "root/Download/Unsupported": 3,
+    "root/Upload/Opaque+Unsupported": 16,
+    "root/Upload/Unsupported": 20,
+    "root/Upload/Upload": 1,
+    "workflow/Upload/Unsupported": 1
+  },
+  "reasons": {
+    "action/Download/no_step": 5,
+    "action/Upload/no_step": 26,
+    "root/Download/no_operation": 8,
+    "root/Upload/no_object": 1,
+    "root/Upload/no_operation": 36,
+    "workflow/Upload/no_operation": 1
+  },
+  "versions": {
+    "Download/v2": 1,
+    "Download/v3": 4,
+    "Upload/other": 6,
+    "Upload/revision": 1,
+    "Upload/v1": 1,
+    "Upload/v2": 5,
+    "Upload/v3": 3
+  }
+}

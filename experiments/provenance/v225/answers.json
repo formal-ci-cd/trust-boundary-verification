@@ -1,0 +1,6433 @@
+{
+  "CC-0-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "6110866d4a488a1277cf17ad7297e456772e1660293dd704af966828c5e35b9d",
+    "probe": "aaa428e45b4d7c360432e8307bce93d6d02eca7e2d38a24fa804717a70d01749",
+    "witnesses": {
+      "restore": {
+        "before": 10,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "6110866d4a488a1277cf17ad7297e456772e1660293dd704af966828c5e35b9d",
+    "probe": "4b1782ca76ea7231f81e2fb3e213e42ef66210aa2cf666edab88af9234d5210a",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "e8b2560966a0909aedc862eb9bab01f6eba3621d15d4d006c4b20c96f9f5b954",
+    "probe": "01d04abddd28e48ece88f2ed7d2694ca5d45f4a650ad731ba56072c1b9f3a7c9",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "01a6d9a2fc3a76acf0245c6904968834199c0baa830e55bd067514b0da19e65a",
+    "probe": "962d21395cdd96a53902206e37d2c95d19687c15df3a276fc1f86963b6221176",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "01a6d9a2fc3a76acf0245c6904968834199c0baa830e55bd067514b0da19e65a",
+    "probe": "d6131456aa6346eb96007f7c854bc7e9d8583071b5d0717cb89080893b8b1efc",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "e3c77c2890328539d1c647b53da1de97f8877de207944fe845d9d580099b0f46",
+    "probe": "d79cffcd98321fcc19ef83353b9ebd52511fa85efaba4c6869430bef8b2ca3b6",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "e376cd1c300ebec7f448947ff90c0880c5fc44ff5646faf892db006923da8c1c",
+    "probe": "a07d6eed2b4934ec0d70f18b97854275477f053bdfcaa7c00a3b8de5e2eb6d6a",
+    "witnesses": {}
+  },
+  "CC-0-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "e376cd1c300ebec7f448947ff90c0880c5fc44ff5646faf892db006923da8c1c",
+    "probe": "ac8adcf306a2202452ff879477c2a710813c7578adb64369c83c85666ad80af3",
+    "witnesses": {}
+  },
+  "CC-0-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "502621c98247233ebf4b26568a13793f135c42504b0249f79a4e934ba5a5a36c",
+    "probe": "5ab7c5b5e7538e9d6e9a4027b1d60ebd530f4da7e36c55deacf40812c95b0068",
+    "witnesses": {}
+  },
+  "CC-0-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "a30ca13431848ceb42c78ab3d67741443521d6ae4efe5efa6e2aae59fc8968c1",
+    "probe": "64105e402502a14e54f1128bf21849fbd8eff895429d00b3ebca76fca7390e38",
+    "witnesses": {}
+  },
+  "CC-0-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "a30ca13431848ceb42c78ab3d67741443521d6ae4efe5efa6e2aae59fc8968c1",
+    "probe": "23d914882f020434b5bda69ad5feb59b3da0dddb094058090df3d503c42c504a",
+    "witnesses": {}
+  },
+  "CC-0-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "dd706df507af0577d6ec386a0fc7e28c960298fea266a7c08235b12427aa035f",
+    "probe": "48af62b96b3ff744b57f41696d908f9752ad9b937403415de118429dacd1af01",
+    "witnesses": {}
+  },
+  "CC-0-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "7f242d41f6a76d1ce6e00acdfdcecf19cdbd2f4713ead7afab906b105960e553",
+    "probe": "f9b642c063aae0c068a89cae1b684861f56a19278b3f73eb90cafffd550ca197",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "7f242d41f6a76d1ce6e00acdfdcecf19cdbd2f4713ead7afab906b105960e553",
+    "probe": "bf20543240372869ccbf480527663094f1c83e6cdb0c5b50a1c1c5df88611b01",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "59271c6fff4ac83014131281b7bc663414e895450b0bc643e597e8123f645386",
+    "probe": "1586202c5f59ae13d858bad1584d05556f7f70ea9789f97a8a55ff6fddfa7896",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "b3f73390838d96ac7448990c3ea82846501efb5234ec9983a76cda9c5c4028e2",
+    "probe": "35bb9e0a4a7618246a541978a39afb8af98e63275d669fc377b55fc4043cfc31",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "b3f73390838d96ac7448990c3ea82846501efb5234ec9983a76cda9c5c4028e2",
+    "probe": "640eff9590a73b77d0e6429d54b21709938e03d849aac0a2d4a9298b33bb0d59",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-0-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "b5aa76e1f8f9809b5c316b94fa635ddb9dafe9709f07f9bde12cf5f86262716f",
+    "probe": "7a5737faf649d4d7d3e45dc5a61739d6313be0e0eb012d9604f0b1e3b3f13462",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "d6eb3735950157d125275c98c088b854ea8b9d9e4127ee5f069ccfb331fe6d10",
+    "probe": "5e399f28886bd2f285834f1c87c72f5fbb4ad4d524ea5f972d5056060074e9a9",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "d6eb3735950157d125275c98c088b854ea8b9d9e4127ee5f069ccfb331fe6d10",
+    "probe": "2cc4424ef6d2c1cc2f4ae9778ebdc8648a4282adc7f2231933f8cfc67e3b3ec2",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "087bdefcf5aa23ce3423e71fa8774567dbcd1479fd70a577cf527c54aa55df01",
+    "probe": "789d1a194c573c2b8a2ec0c10b45bf9196ac68e67d53212106150723a79629f2",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "07c03984f332ddd581164108540095bc44d61bfb575fe9dbccb1e9482fb8492a",
+    "probe": "3fa70282a790bb45e1b2dc659f1b0fc4bbcfc50a5da3e0a41147e53a4fde062f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "07c03984f332ddd581164108540095bc44d61bfb575fe9dbccb1e9482fb8492a",
+    "probe": "5f3f6e186853d79b4651827b930687c7b5617f89d1ae5b58fad514fb8b73d879",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "2344c6b70eac18b1c4d10d17c9aa383b5efb034ccbaa6372963498016ecb1edf",
+    "probe": "07c27a3b1248234300a8ef1f8b74e05bae9592cfde84145b9fa58cdc2147d934",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "cf0648dd0e53b66e629cfe00ff77f47c5d9a457418cc0ca79827c63e62fe36d4",
+    "probe": "bf337f00dd77ace3614b71b9f8ee560e4ff3c08cfea29963d207b2ec65934be8",
+    "witnesses": {}
+  },
+  "CC-1-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "cf0648dd0e53b66e629cfe00ff77f47c5d9a457418cc0ca79827c63e62fe36d4",
+    "probe": "6ebd4eef3834d6ac62a3777acb28bbb0d5cfb4ac5db7bab6a9411caa5e1661cb",
+    "witnesses": {}
+  },
+  "CC-1-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "2e544fef29b45c949efc36e4c86ebac9e8c4df155aba43d93a9a5fb1e7fdc18b",
+    "probe": "1b2ac55c8a07969d2f29a870a2e537106d4452bd6f250a4f901e025429567a33",
+    "witnesses": {}
+  },
+  "CC-1-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "8f06b35b37d3438ea2a8abed4863430fde84e8427a506cf6660be9c74d9ce6f2",
+    "probe": "4726ee2f059e0cb4892d68d47ed583b80f69d61bba6928cf0f5cd85e98b9ba0f",
+    "witnesses": {}
+  },
+  "CC-1-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "8f06b35b37d3438ea2a8abed4863430fde84e8427a506cf6660be9c74d9ce6f2",
+    "probe": "fdba4334eeaf82f61723f5841e110fdfc9cd52f8f229452b14321cb3a1ef26f4",
+    "witnesses": {}
+  },
+  "CC-1-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "743f36874a680ccf466a33767eb3bb3125965e233f95352bdae62a4105ae6645",
+    "probe": "3ef2ab078fbde0194c9fcbecefd0e98a3d77f9ff7247eb446cd2016d6e49955b",
+    "witnesses": {}
+  },
+  "CC-1-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "ad5e1d91c1a7e3b4ea6938690f139b5259d20eefaca8b10b39d2dfcdef8bc231",
+    "probe": "c17ab64a5279c235e766c40ba03f43adfb21720a27012a454591271a588b36a3",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "ad5e1d91c1a7e3b4ea6938690f139b5259d20eefaca8b10b39d2dfcdef8bc231",
+    "probe": "10a5828a37826034f0c4b93f02b5079903df0d17041799f3d7ba235d2c9cb3d2",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "2e33eb540ed2fe734c128496b99a009af4472c0f8782a511d992b8cfec88c41f",
+    "probe": "95e75c502f44ec8b4adf75f216ef705c8569c716103c079b2f13e779b6c5c45a",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "8b6f2ddca2178b520147b5e1c7ad4093bab883ec27986e19588f13201ccf1934",
+    "probe": "cf1514f74eba1783beafce47629d4e618fc050e8538c0cde483ec8ce10fd63d9",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "8b6f2ddca2178b520147b5e1c7ad4093bab883ec27986e19588f13201ccf1934",
+    "probe": "eea7e2ca0fd7609e61109329d3f1d434d9647c657015240ea4c8d5b75c64b6ca",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CC-1-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "55e2a2d48ba8615529a08fd9d583e12c5a6e6be53898a653a3c8f177f15ee5bb",
+    "probe": "d80547ebb1608a01bd445d9d429aed1f0af2b4913d1ff7072bcb79cd11942fdd",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "126e1831873b3568b82b3638999ba971124b0c21de0096391ab4748a28a1a871",
+    "probe": "98dca8b7af164c69930233f4cddc2d3233bdf3b965a8bc5f383bf7bc74487bcd",
+    "witnesses": {
+      "restore": {
+        "before": 10,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "126e1831873b3568b82b3638999ba971124b0c21de0096391ab4748a28a1a871",
+    "probe": "31330eff832b402a7dec9ec429bd85b70da641a7ca8091096c5c396dfc9a9504",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "5f4b946ed83a9c01aa384b0fc4f1e49edf35c5bfd66fe4d4cc375e0768c30586",
+    "probe": "368ee8e65a8efea182b1e849cdb53edbe1f0621338b993b3b1f56b6e7789a004",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "4575a1c4b6beb78fca55b7786c40703e77740c3039cfc5a0d7225134782486de",
+    "probe": "8196698803680ef17bd27f3902dd4f6144cee16070a8b75fb16dc8b020e26d96",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "4575a1c4b6beb78fca55b7786c40703e77740c3039cfc5a0d7225134782486de",
+    "probe": "08049c4f54f367fab17d73ddfadba5e5d1ad86c96d9cc8fc1823a8a111bc7e35",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "617694b3ebf1f6e04d98addc7655ced8fbc3b6177a0ed08358fb4789ec158320",
+    "probe": "34b02dedd2b3fcf456554c0b1a414fe3d4c00d6f4e67f3907a4589c14897e908",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "11090bd8367a44153e61dfdcac7cd0786ce29ee5e8a1d3d2a6d35a27e7c0c906",
+    "probe": "a359da8ba994284c5b88f400be71b3bf7ec8b3d60f283b4f066284736fdc3761",
+    "witnesses": {}
+  },
+  "CN-0-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "11090bd8367a44153e61dfdcac7cd0786ce29ee5e8a1d3d2a6d35a27e7c0c906",
+    "probe": "2fc30a0df860b6998924744e50d15a47e2e104762a0f3a0040c1ae9558ab961a",
+    "witnesses": {}
+  },
+  "CN-0-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "b9fb16d16dce6052e8839e83798980d44f474b78e794f66ee755d92afa45b1ec",
+    "probe": "2ff2751390c8436d760283544089ebb0c6589bb03df1dcdd8cee0478215470fc",
+    "witnesses": {}
+  },
+  "CN-0-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "96afc29b318fef37607c2d6f059bc6af24607d1653ac49c1548802cec9a3de93",
+    "probe": "5d5fc4cb5ee390a3c90711bed815a21a09abd0487dc64efb904ed9d7b4d1a506",
+    "witnesses": {}
+  },
+  "CN-0-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "96afc29b318fef37607c2d6f059bc6af24607d1653ac49c1548802cec9a3de93",
+    "probe": "617770c2b8230d0778b8e260be5eca40bb81b3473a36811de6453c7f98c2aca2",
+    "witnesses": {}
+  },
+  "CN-0-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "d4f04b78b0a0f8f0263ccf40356c3935810af9cdba8dacad78d783e4bb0dcafb",
+    "probe": "c25ab3f579879dbf9d8f69c050cbea3be8317a046712eec688c7f2d39dd4b5dd",
+    "witnesses": {}
+  },
+  "CN-0-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "32b1d530e296d4029af13d58a221924e6c63a2a4b4dcfc4aae24c2b52ddb1f8c",
+    "probe": "af3493e4fc7e84de67a96019a83262cd6c4f1ee745e3662167316c1f489060d9",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "32b1d530e296d4029af13d58a221924e6c63a2a4b4dcfc4aae24c2b52ddb1f8c",
+    "probe": "77076018f76e70a6f231a00bb76c0d11104ddc0797e31bfa66c5b0fffa39568f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "c62d5edb1eef8fc97a76f0fb7d9c0a1f993efcfea4d3148889ea9f5e1e8f17f7",
+    "probe": "95bb0aa4d5f42822c6547c29888986f4a2ef8a4ea8acc8360bf8dcc1a6edcd82",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "da7e2c8b3802b9c03d53024c789c1f3922eb8dcbcd31db7ca3c4947e37ae5bdc",
+    "probe": "9a3831bcc8c164b652f28d3bfc9689403f4bf052883cff8c94c805bbfaf18688",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "da7e2c8b3802b9c03d53024c789c1f3922eb8dcbcd31db7ca3c4947e37ae5bdc",
+    "probe": "7ce4558682913641659ec4502f21ae67e72b902a7612aa6478dbc1a94523bb37",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-0-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "a4224857ed08e626b1f0a2568a0376ebb27060d4e9c864995fe67273e7860fd0",
+    "probe": "0eecf066972849983f99b2d5b2681b0f540b1cec626ba066d63580045589a317",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "1c2739827c3f8b74413ad2b1d349588c7cf6d005d213f77011ee53269c6f930b",
+    "probe": "54401e6d42b1f792d58a6044ba6f691c7fd08df5f77822ac5166a14834055b2f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "1c2739827c3f8b74413ad2b1d349588c7cf6d005d213f77011ee53269c6f930b",
+    "probe": "d6e1258037f46b390e53b1af310722a99c945205f1e6d6a041c55d3405637db5",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "e30ea9cd764f51aa9c96130dab29f19acbb533ddeda9d8e9a418bc55a124aa8f",
+    "probe": "0abb5037c3016cfcd3ae90b270169a093706d7f16aa2a9292a2f5d9012005014",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "52739119d45dfce7b0996189051484e9790a9d1d4e0b15175005c1787fa34cb2",
+    "probe": "c1ce2f3254f593d44f81ff74ba7613101a684f950382554ae4c43f425888ff19",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "52739119d45dfce7b0996189051484e9790a9d1d4e0b15175005c1787fa34cb2",
+    "probe": "3b0039cb07167b734a914283a7e9e3e16c8d8eff966641d8bc58ebc29d2850aa",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "b834537b6fde4ad0300090ca1f94232b33ef012d94c5af7c8e7defbe8fd0937e",
+    "probe": "53119aadde21ea337cca8bf3b2e010b7f9da480161ea6aed09648ea54d67b54b",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "3669bdfd068ec1716a0cefd3392a9a2e067b4e8a9ea72e8414ce100805878740",
+    "probe": "d2ff32f8a76e914419b586793acc6b7b761718d75da602ff2ea106f81d208e67",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "3669bdfd068ec1716a0cefd3392a9a2e067b4e8a9ea72e8414ce100805878740",
+    "probe": "2af04f6599b5977a7e7a57b9551de929f4d61f51f420a4df7b1c657e635933db",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "26fb53408e35e19b5488b129fd51335c842274f4eac6a123ae6c467748fecba5",
+    "probe": "12676b6068565de0de3106b359f3e6b0f557f480d55606c53f72adab99c93c39",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "f18ce6893ffd5d21d71e483a22fb428bccaa0c458f12f6244ae2ab3d5c65988e",
+    "probe": "83287ff3eb8d339459beddc86a9e1a528a32a6c18ae1559b4bc12cb13e3cbc9c",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "f18ce6893ffd5d21d71e483a22fb428bccaa0c458f12f6244ae2ab3d5c65988e",
+    "probe": "423729928ab6cd94351a54eae064bbc2625cb23ff255aff916314252468d5b4b",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "5b7124d50daa661cbee6ebd87a47f3a6d1cd3eff35c494c024eda60395aae49b",
+    "probe": "b62a50a461186347cc002f465460103e94f223734dc3125ec39c76b5efbba4c7",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "13dd4fdd036cdb1f4fc6eec41977b7566d05ff7e875d8e017646f8fd96b79eb2",
+    "probe": "e4f3ebaa3e111db3d6bc462e11b3ffc59cff7aa40bc8cc44a84ca58d632fe522",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "13dd4fdd036cdb1f4fc6eec41977b7566d05ff7e875d8e017646f8fd96b79eb2",
+    "probe": "2cc0d839b61e0729fde053a6c517a2d8df7f5053de601b842b13199eae7f6c25",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "46463dbabe27eecca0d0367fe0a1f1f5b2cf7a4c446f4ef1bb9294fae12f4cdf",
+    "probe": "2feef5434110d6eace6d2b75627a1aa47066e016c30a4fda91fe46ada667f457",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "9ff17780ba20e5ae7214fb7b828524b8b26b2df99e62413f0a370ffafc303f1b",
+    "probe": "98a7d1f83b7351ee3fd665d34a1529146e935581352633ecbe520b7fc6fa0241",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "9ff17780ba20e5ae7214fb7b828524b8b26b2df99e62413f0a370ffafc303f1b",
+    "probe": "d36ed79aa4c78aaca58446413ad89420475f48f1194b66fa51499b06ef8ea3eb",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "CN-1-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "281e7e952f816239a64f932a2b9872bd521adcb30df11126fd2b4b7ffb6629ef",
+    "probe": "9d3cc61b4922f858d1018113acd2cb835d2f995e635534dc4fd1f6e318ee56c0",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "7cef2f0deb64d4bbe2861dc0acea68f53c58a77d72552862925ea5e97cab03d2",
+    "probe": "3dc458832cd9e517b4e83ff5286d419abfb78ad1f3d79a26dfd951d4a342d3fa",
+    "witnesses": {
+      "restore": {
+        "before": 10,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "7cef2f0deb64d4bbe2861dc0acea68f53c58a77d72552862925ea5e97cab03d2",
+    "probe": "bf5cf1a28f5a1478e7e53cfccd738b8996abcaa9d7520d7a35f15278b58a4446",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "2ae7c5064900d361a6516e26a6e73360ca706ff84133ae1f7dd9f8a40fbb8117",
+    "probe": "347b8b04e504d8fd3d6713a4e53751ceb569d113cdd075ac1a96c09d7c74482f",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "5bce8138e9281d562f8d5ebb81be7f8fa476977d6ac331764169fdb9c6bf24e1",
+    "probe": "1298d4df24a952183ad21fd828ab287ede2c721dcfa22b9ede251fb126ad3e3f",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "5bce8138e9281d562f8d5ebb81be7f8fa476977d6ac331764169fdb9c6bf24e1",
+    "probe": "0d6d4562858b37927da16e7a10b776c13873455780907dea8a8fd9f2b9087eb9",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "350dfcedb023023056198fae55d3cf10ac2d0d4071e907b60b4ce66a10631522",
+    "probe": "56a0dc29436bd1b5b258943668dbcee09bf90c3f53da06b507e3848bd01a2041",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "3d442da6b9786f0eb05d6871dcfb0e5e2ee7ebea5794c682dcfd0e663a6bcf62",
+    "probe": "ee7e04dbce3c9b3ae72da614820b8de07eaa5e7e2b6ab9f04096accf085a5352",
+    "witnesses": {}
+  },
+  "NC-0-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "3d442da6b9786f0eb05d6871dcfb0e5e2ee7ebea5794c682dcfd0e663a6bcf62",
+    "probe": "a3557c3756712c42dd3426e69e9d36a76a3c56acaf88252ded3e10936c50fde7",
+    "witnesses": {}
+  },
+  "NC-0-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "5d9e8feae6002dd3df26def4e957fd6a6e34fd45256933af09f8ae26903a4966",
+    "probe": "c3637709eb82fb647e4ffe335901e7bf8b573703b6d8d39125c43a2d9c762f74",
+    "witnesses": {}
+  },
+  "NC-0-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "1a90ad79099b42bd30d3a46bda926f7440c992fb25b05507663807061ffa661b",
+    "probe": "36b26610038d01fda5d0a829e3b18c7bbea5a494503570330ad0f7fc05fc438a",
+    "witnesses": {}
+  },
+  "NC-0-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "1a90ad79099b42bd30d3a46bda926f7440c992fb25b05507663807061ffa661b",
+    "probe": "3eefd87100eb41f30ddd0db7f821e1ccb19d4b75c8ce4d75a8cbedfcdf475af3",
+    "witnesses": {}
+  },
+  "NC-0-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "41827446466e8dee92c25a69ecd6bdee71b41c47a3cdb6a253bffce7199831f2",
+    "probe": "82df9f2ec550856b1cd6a3c8d3cccaab3ebabe8364bff387ff07562b4322598f",
+    "witnesses": {}
+  },
+  "NC-0-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "b02717a52435e9de88a5fc8a1556a0d8c578b590c681bc096ee91dbf8907540d",
+    "probe": "53846e1a89be352229c13e25f127595bee17334f582f013c7508f47d9c4b0b7b",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "b02717a52435e9de88a5fc8a1556a0d8c578b590c681bc096ee91dbf8907540d",
+    "probe": "7f95ba68edf7e68af140d3ba2fd8d9a2237331afebb0a3d282a03d1c471d6219",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "976e2ae73565b5ba7afabfb3ed61086e64f9b9bd3f51b6a1ff66cc1f26755f0a",
+    "probe": "7e38058a0350301899d8ebfaaf929b8cc38355de88f603a57302bb7d3350eb87",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "a9025b8e8128e5085056165e84092e77cff3d3f42b8745ba342a582e2b2365aa",
+    "probe": "5db33aec40fd7f171d6b8830358bf77952c3ad9ec9c7de9f27726f29b0b730cb",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "a9025b8e8128e5085056165e84092e77cff3d3f42b8745ba342a582e2b2365aa",
+    "probe": "fe4dd809f27f459cae9c7e68be978db48c04fcbab0d5c872e01313cb5a607f3a",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-0-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "518c5c4c273ed7d428091a759a9dede0f0fd4eb8ed8242530f41d994786e05a8",
+    "probe": "dcddbe164937a24c8270e4ef434dcd23ff39ee082f598c7d281625ad9261bd6f",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "92764dc15b081a93259420f3f085e929a86592a86eacdbbd6e588ce291459f39",
+    "probe": "5dbc09787ed3995a6ad8dc4c76d1db9887bac889580b376dd40ca118788e109d",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "92764dc15b081a93259420f3f085e929a86592a86eacdbbd6e588ce291459f39",
+    "probe": "3577dc7b63fcbcb21470d2c5b18731dcc089cfae86ac048c0619273160a19ca4",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "329d248b1b937241896af53f12afdbc32fa3f99fb3e6106db7d89fefae0fa6d7",
+    "probe": "b99dedd6b0b2f3c0939584c9e55345342d4ff721bccc266f36bf56be5816868a",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "4ed2c15235ee22757f0d003c30dec900915ee9be6c55adfb4ace340209c4a679",
+    "probe": "a71180a8979950fcc413c3c11429fd0e6cab35e0edf3c112fcac6a2cc85f7351",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "4ed2c15235ee22757f0d003c30dec900915ee9be6c55adfb4ace340209c4a679",
+    "probe": "6418007de2deda8ba6a2ae43e7d92e912d6eb9d0e7c73de05af25ee63e48382e",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "d4dcc59715819da797e5c7c7b8dbb6989700f1d4f440a46d2bb325704519267f",
+    "probe": "cbef91629bf3b0eb3fa0ede38bde488338913c773f1268c54563342dfdba7d04",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "dcd113d76173c005aa8a8c49a7430b6423d6b5f2b619ddd7a161a5502a714ef1",
+    "probe": "59f6b9f64a9a42bb9ea739e339fa8d363324326c3cc5b4036d2b84e53d82f19e",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "dcd113d76173c005aa8a8c49a7430b6423d6b5f2b619ddd7a161a5502a714ef1",
+    "probe": "6de66de1c2c05de9d4d2ede98f4dd6f062c59a6a7d0b2e963f4fada31aed7201",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "7aae8ba02e210ec0c919f37bd5072115fae478e1ea2b5b24b6e91f1ba36f3dbc",
+    "probe": "d2fb1fd3e83dcbe3fb0d2cc1f916fb5fb22458d185512af933312c8d8e0cbbf7",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "5cce577ec4bdb9cbc1335dc347fd92317ca0840430f62aacdd4207d288fb02a3",
+    "probe": "4c905edf8d7ebb1f49f2a6a7eee7186ce2b3a19ecc79548e3974705b13c737ac",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "5cce577ec4bdb9cbc1335dc347fd92317ca0840430f62aacdd4207d288fb02a3",
+    "probe": "3f75ad89645f84ef4bbd274a000af08a5c8b896660436fd9564eb2429265522a",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "7a64e8c913b0e89cc21961807886a5d88692b57149bf01728aebbc72af7a7e56",
+    "probe": "38a46ed7ebc245d413cc1079fe370b283b343248475e4a6a4b118ccf05f042af",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "ac079887cd80c7d2e4dee9e021071d2d56e7dca4421e30a0895c93163207fdc5",
+    "probe": "136bc7ddac068dd32592ded3590eb3e4421286d8a991af55e4f0b30b01d44780",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "ac079887cd80c7d2e4dee9e021071d2d56e7dca4421e30a0895c93163207fdc5",
+    "probe": "b97a3f0f078f1a8aa6d13244a1cbb40dc76fd6b4214b9b650cbb084183fb1430",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "b1d37f785bc56b8587ffdec81bce9044e7fe5104eb6011d5134b9de2455c8177",
+    "probe": "76da5b9a59a339a552108f58d9827ac4b132302e66d8b55caa26ba3ddc8f2e46",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "9655c77dfb94cb9063860264ffda4e031c7b8ee496807645f7b458dbe8619356",
+    "probe": "f9bf7cf56c3ff8284d170cd6e17cd07f82abda823c25367aaa6c89fada0c9a2f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "9655c77dfb94cb9063860264ffda4e031c7b8ee496807645f7b458dbe8619356",
+    "probe": "8ea5d89e4c0f526a37cc8a929bcc38cd61dbd687e5b79af46835ffae1d7ea1d3",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NC-1-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "bf9d156be28230c7c1e6434e962718813ecc83a976909d88ec3c4f7da51e06d4",
+    "probe": "367ed40bb25eb2aa7c1d85a0df4f86c96ab87e5fbe8f40a778515aac376ea73d",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "11e5cdcbb47b7b96956fd442c8f9b89cc55436a6dff44e5d5a17a4436cde3bd5",
+    "probe": "63b62d80aa88baec8745dc50007a743bd1c86de961509268ad49ad8f447adabb",
+    "witnesses": {
+      "restore": {
+        "before": 10,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "11e5cdcbb47b7b96956fd442c8f9b89cc55436a6dff44e5d5a17a4436cde3bd5",
+    "probe": "3aec0df001e92378bd0e5c6506ac20872c5e4454fdae9c7786768c7358293358",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "07516eb938f0039c37f2e5861bbb483ffaed4057b88aeed6bd5172c66c2a0a70",
+    "probe": "84a5383b68181dff18da6210c9582f41b98f7dc68a9a4c9030659b9885a5e28a",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "8beab3695a6ee1a122b17cba3f38f210e7ed56592b624fd9336e446a2285e58a",
+    "probe": "004df3f35b4729aec80aa395b27b67b96ca4e007c23f4e25fa9921356f6f9d96",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "8beab3695a6ee1a122b17cba3f38f210e7ed56592b624fd9336e446a2285e58a",
+    "probe": "27d3053f74829c2092edcc90f420676bed47d26b1723dddb3a1e121a99ea383f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "032535a64403eeba448ee376225faa0d503a0cf232c97a6e1ca1b2c7146ee12c",
+    "probe": "9f83a6f2214347119ff02c84770d13dba0816e60178b1706afe64fd0ee4947cd",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "b4be7fd0d8f41c8ef2159d134f3a8389a21549dce716e090e77f920082468826",
+    "probe": "1c6979e0bc444f03d65ccf28c67fb3340188e5be377e6c18fa6fcc18cdb703e3",
+    "witnesses": {}
+  },
+  "NN-0-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "b4be7fd0d8f41c8ef2159d134f3a8389a21549dce716e090e77f920082468826",
+    "probe": "d552b12f0c5e137392d1b3f7eae5a80a288e670852e1532755004bd9a30cddfb",
+    "witnesses": {}
+  },
+  "NN-0-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "951d34ab8fb424835af6afe69a7fae97cea910063f26af931168f930c08733c1",
+    "probe": "84f82885b39b5e489fd456cf4e498d9ea49594279a08d56a8cea978019e9deed",
+    "witnesses": {}
+  },
+  "NN-0-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "5360db6d8ca4ebbf1848e82c11564b545d2ceef847310d37dd649d545d68e6cb",
+    "probe": "746f83f32208c047593b372c9387ecc458a1b4d2a59fb11f4fba8352016d5aa7",
+    "witnesses": {}
+  },
+  "NN-0-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "5360db6d8ca4ebbf1848e82c11564b545d2ceef847310d37dd649d545d68e6cb",
+    "probe": "d306e52f87f2f6362176b94ec2c71274c69f3b5946e3be674f7ba47f84313220",
+    "witnesses": {}
+  },
+  "NN-0-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "a93facf8ad9b9df68e1967435beb1b237e3cadd3a45c0d7364f87a3cb06d7bd0",
+    "probe": "05d1ed13d6c82126f7b0e2dfb4147ab287f6908404980b768ed3433dd7c5f285",
+    "witnesses": {}
+  },
+  "NN-0-success-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "ad5e8c2210aae097b4009a08aadf9b99a5b8413d721da99eec1da66d3b769df3",
+    "probe": "8ff4c3a79d7ef121d7670018138c9ed9429a256e38b0413943eb275648ebb853",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "ad5e8c2210aae097b4009a08aadf9b99a5b8413d721da99eec1da66d3b769df3",
+    "probe": "d3109c69ab5e99f3d4a06a4ea0df8fe813a01a59fd17b1726c9b05e06de8b4a0",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "32e37bb52d27033ff8ae79c10612cd7e76942db4d2adc0ed978ce56299912694",
+    "probe": "9f55fa393a026359a731a8eb8d5caedc25ea87cef286dd799c7da1dc94cf417e",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-success-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "08b57e010e13a16ed3de5c65006db3aa2d21a999ef2c77d86e7ff09574f2bbca",
+    "probe": "3c12fac732f1861a48ce55659627b936e650f103f278644e7afe6ed7cc279d7c",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "08b57e010e13a16ed3de5c65006db3aa2d21a999ef2c77d86e7ff09574f2bbca",
+    "probe": "4307574904c7c81a80a2dd4d47f3db5c11724ed47c2fc549b89882e2812e26db",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-0-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "9a52f3d9a8f86a9e708ab5e7bbb6d15365316d84138e88d72a6486ffb09f2979",
+    "probe": "73573777a0d1acee6ff31b49e0cfec29f1bf9ccd172df82d36034f1f36afbc0f",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "33e62c1ed849b6775b66ee8489d877741a15140159553c8a4f8cebebb1dc5256",
+    "probe": "643a58640a0889c636310118add8891dd1a710f53b45276423de1199fdebf7d7",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "33e62c1ed849b6775b66ee8489d877741a15140159553c8a4f8cebebb1dc5256",
+    "probe": "4192becf1d5386cdf8ba756042bf60409a4734d7ae5a2cd9708a5aef2acb3a36",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "1a2378a2fb6269109cc0f69cbf2e7aa4cef1bcb57a0ec673dbb5b5cefc979684",
+    "probe": "f3b8fbe5074e215fcee1644649e586d621b54ee0f13aa36518f95f7310d52f44",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "f430519f3454d185fd1b3f6a235675b51aa4cdfb87959250554af9867a8d67ad",
+    "probe": "2da561f979398ac8cf801412be026486f06e25bcf3a834037d0313d43c1c9575",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "f430519f3454d185fd1b3f6a235675b51aa4cdfb87959250554af9867a8d67ad",
+    "probe": "25f174d5352f1fa09fc2597c0989ee58fe526c82da42f1064ec9b36fa810d20f",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-all-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "f20c115121314e4a6e391aeee28eb348f59ceb778b7377f3479be844a52b1d93",
+    "probe": "28764a940d232a25bdea40219e9732377b2ad81ad74aa509da840a1d23bf4a68",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-0-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "73a129cb9c7181d5a0753182b644f910b5d2a0080575262ff7b2e5c538937249",
+    "probe": "4211ff325a098f6ad97ef636a4826433684b727e86bf24abd0d6b5e54dd428d5",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "73a129cb9c7181d5a0753182b644f910b5d2a0080575262ff7b2e5c538937249",
+    "probe": "c7cdea187f3799b25139ea50fb041f65ed196740743d624457883960e4df9182",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": false,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "5b7fc9553f06b97db0848473f13ca603836b3e7dfa67e84855a9bda4f65d1b1d",
+    "probe": "748614d1947bf567135b77c31acb071545d9a5a13450ec38069e948baeacb8bd",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-1-cancel": {
+    "answers": {
+      "cancel_fork": true,
+      "decided": true,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "c4b90b3436769f5d094301417ebbf71a46131e5764343d71a5dde8036100b280",
+    "probe": "2d239f82ff85c2a9ecf57f4b4681859dd13da114ef64d8cb90d9ee73d08a333c",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "c4b90b3436769f5d094301417ebbf71a46131e5764343d71a5dde8036100b280",
+    "probe": "aeb6556c6067f73c1a5c57377ce79e04da3ba32a336527029bf52d98054b5333",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-failure-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": true,
+      "failed_fork": true,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": true,
+      "priv_site": true,
+      "ready": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "20a830d4bc121af9b5a4b576d69e0510f4538b8855c4d16cb5fa12749aacaa58",
+    "probe": "86694425cbddadb8e43163ad178a071f08991f1fe13bd89fad956c02f008ff11",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b73706163652f696e626f78": "TRUE"
+        },
+        "inherited": false,
+        "member": "note.txt",
+        "receipt": 12,
+        "selected": 1
+      }
+    }
+  },
+  "NN-1-success-0-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "90033d4daa1e932bf4c4f49b3f682381a95ee79bfedd6a9b335c2bb89e45e679",
+    "probe": "d97a55164f1b1478b50fdd9a4d7c9f03df0c30f3f9496f5716949e5932ea59f8",
+    "witnesses": {}
+  },
+  "NN-1-success-0-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "90033d4daa1e932bf4c4f49b3f682381a95ee79bfedd6a9b335c2bb89e45e679",
+    "probe": "729ee7d905ed46efc72e3e432899dd881dc63d7cb6acc26d17ef9635ea6beed9",
+    "witnesses": {}
+  },
+  "NN-1-success-0-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "33f0e19c53208a87c7ad83ccf3c2d1bd6e3b962bdc4696f86d7d8df4c7250f0d",
+    "probe": "47755c3f293569ba61a6fd992f4da54f821cb58e2e3133a6c3c0443539bf9ab6",
+    "witnesses": {}
+  },
+  "NN-1-success-1-cancel": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "cancel",
+    "model": "e5631156234175494a3289486b6b9e21758e01886a081f418bfe9305fcf2dae2",
+    "probe": "cad8742ded5c897a2b3df9b0d29b8fa13f8c0598e8441061e831bf32f18860d8",
+    "witnesses": {}
+  },
+  "NN-1-success-1-default": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "default",
+    "model": "e5631156234175494a3289486b6b9e21758e01886a081f418bfe9305fcf2dae2",
+    "probe": "2e03aab2a4251dfca6c801b73b92e5f93e0642d205b9b7b6f82228b32f988303",
+    "witnesses": {}
+  },
+  "NN-1-success-1-optional": {
+    "answers": {
+      "cancel_fork": false,
+      "decided": false,
+      "failed_fork": false,
+      "gap": false,
+      "later": true,
+      "loss": false,
+      "mixed": false,
+      "priv_site": false,
+      "ready": true,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "optional",
+    "model": "845cbffa273561424d533ef2841d78ba6dec916cf15b4fa1acad54bf74dc3132",
+    "probe": "cdb4aef1bb41c92463736f1acfbf80fd0150622f38c1abb3808cf66aea3f8142",
+    "witnesses": {}
+  },
+  "v224-01": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "f00adc20597b8e39fa6ef290643747f53f536aafe44d76d12be5380891bf2f18",
+    "probe": "71c1a0b0dab46ed3015bc72cbf3faf380c230cf7311cc647b8700d1e58450c47",
+    "witnesses": {
+      "restore": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      },
+      "write": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      }
+    }
+  },
+  "v224-02": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "5c1e5ce9e153155f23827546909b3ed395069c3e453ac0939c48f12092171b09",
+    "probe": "1f2cde8c36189acaf86e25a0476a1635c877f27847b3398784beaeade7221c41",
+    "witnesses": {}
+  },
+  "v224-03": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "c5d669207a7f9a3e0c436604277a5bf6bba3c7c27930937445ba2e4b2e0e75ce",
+    "probe": "d8f53593b968a3f146f215e5891393ace439d03291f8e03bc92b00fd7614c976",
+    "witnesses": {}
+  },
+  "v224-04": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "31a67eadf909b246054a1dbd5da84b5bb67342ab43b19bc0298ff2e04776df4e",
+    "probe": "01cd420b2eb044099916e0902321dbd21819a8e2717b0ce9fc17e80e9fc4117d",
+    "witnesses": {
+      "restore": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      },
+      "write": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      }
+    }
+  },
+  "v224-05": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "4b085c4676c901d1631a18e380ab6b8002e48036c35e42051f71fd25a4b94f3b",
+    "probe": "0f880f028db72e18904b636b0f45a46340be7317735525c4769ae47f763e9f5d",
+    "witnesses": {
+      "restore": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      },
+      "write": {
+        "before": 6,
+        "contents": "write",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      }
+    }
+  },
+  "v224-06": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "c103bee505d8fbbc4e8fa3dbc204bb9dca9ad433f6e1fbb82545f69b579694a6",
+    "probe": "99e9def1f2f299d603f8dcbfe892572182474996269a08a9b2637dbaf85eae19",
+    "witnesses": {}
+  },
+  "v224-07": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "039d5083ea4ab4a5750a901ce8e0e0b657952c602e932fdad68fa1f51c2b28a8",
+    "probe": "84281965734d98b13cc5d47ca9fee35735734f673b93ebe1069bd1db8ef6b116",
+    "witnesses": {
+      "restore": {
+        "before": 6,
+        "contents": "read",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 3
+      }
+    }
+  },
+  "v224-08": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "2e1d58ef559b371e4c00a1c128f12fb46a9ee500900670971f6525416a9986e3",
+    "probe": "e7044355c9951e9e8546f44c47af4f2d5fcf6be37dc5f31f5194118a746c5868",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      },
+      "write": {
+        "before": 4,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      }
+    }
+  },
+  "v224-09": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "58e17421a22cf5a47612b24e0ec326a2827b6f2c0b7ce9d3c9ed1f8a6ceb57e7",
+    "probe": "e2f2b748c232729f15f14109498dd6656dc9e352f307e40cb314cee7b9527801",
+    "witnesses": {}
+  },
+  "v224-10": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "270b4b8333e61f0020f4c4bef324ad18c2aa5c176282f6ea9fa5f41491b925ac",
+    "probe": "01d520bcf235caf24a4cd3c410235ec4e01b8e96e6c4d3ca0a36713bcf16e2d6",
+    "witnesses": {}
+  },
+  "v224-11": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "a1657e0ca4580bfc187e22b10d59ae3f0852b2f85b07611705dd3e0a8463ea3d",
+    "probe": "6105ef9c7dfeeb8dc2028bc53d83adaba3466097dcfbda9446b69cac9a6db07b",
+    "witnesses": {
+      "restore": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      },
+      "write": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      }
+    }
+  },
+  "v224-12": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed",
+      "expression"
+    ],
+    "mode": "independent",
+    "model": "10b01fc680ba8f7a5097119c055e104eb507fdca60f9f3e73daba2baa189e341",
+    "probe": "8f391d7086fd0ca14b8ad45e4f93e1b0fe8663e909e4535dd1657cfd8232012b",
+    "witnesses": {}
+  },
+  "v224-13": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed",
+      "expression"
+    ],
+    "mode": "independent",
+    "model": "5bbcd9ff8035cbb24b018aed2a0600efc0f1b8b806c7d3d34b9e7f913c7eb451",
+    "probe": "4883911a72c94ad3d45d1331606598aa81ae395322ec59da0b986d3b9d63933b",
+    "witnesses": {
+      "restore": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      },
+      "write": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 1
+      }
+    }
+  },
+  "v224-14": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "1ea8e376dbee9820c401a9e4f9687a773d4f4d830db6e1cf63e02a180ba6a6b4",
+    "probe": "9e304f6f283cf17655345d9fa8ea504e2653af63e6e7e64a302d983535b4fecf",
+    "witnesses": {}
+  },
+  "v224-15": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "b7ef57b2ca1f1d2af700977af30d493acb44d59b8564391050a6c50505951441",
+    "probe": "922bf20e22b73acc2c170d06e139cb26b0792f115b2bd1587e1dadc04583504a",
+    "witnesses": {
+      "restore": {
+        "before": 9,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 11,
+        "selected": 1
+      },
+      "write": {
+        "before": 9,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 11,
+        "selected": 1
+      }
+    }
+  },
+  "v224-16": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": false,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "f70ca512c72f3b55f072059da317b6925a041817fe8719e74b5a1f5b897a7b9f",
+    "probe": "f10454cf0b8cd1af832c1f4331993db03208189ac372714558d7c3e063bed29d",
+    "witnesses": {}
+  },
+  "v224-17": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "c3e2c8d6159b01747933e1fafdcbe714789b9a81f5c77fcc15dc3cbaf0cc2d49",
+    "probe": "c60f4ed8f4833e977e3e23f66211bf596977c2a875ea1cac554defeafef3e349",
+    "witnesses": {
+      "restore": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 12,
+        "selected": 2
+      },
+      "write": {
+        "before": 7,
+        "contents": "write",
+        "destination_flags": {
+          "file_j3_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 12,
+        "selected": 2
+      }
+    }
+  },
+  "v224-18": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": true,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": true,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "3af0227ccc3d0c8a888e8b2efbdf66957b52ed4db9f22b218d43a3d74f2161a2",
+    "probe": "fda5c61ff684b8d1591c56ce8e532f8dc6f59a30f3c85d793b0160f949bfe3fb",
+    "witnesses": {
+      "restore": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 2
+      },
+      "write": {
+        "before": 8,
+        "contents": "write",
+        "destination_flags": {
+          "file_j2_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 10,
+        "selected": 2
+      }
+    }
+  },
+  "v224-19": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": false,
+      "save": true,
+      "shift": false,
+      "site": false,
+      "success": false,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "593e378e0a0b3a046a9ff59da4adfb309a4cfc4981ab3fb14e6ff3549137ead1",
+    "probe": "805067d32b0ad8ac7c00cc7d3e359b730287454090ada0c057f27c587dcee30d",
+    "witnesses": {}
+  },
+  "v224-20": {
+    "answers": {
+      "gap": false,
+      "loss": false,
+      "priv_site": false,
+      "restore": true,
+      "save": true,
+      "shift": true,
+      "site": true,
+      "success": true,
+      "write": false,
+      "wrong": false
+    },
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "mode": "independent",
+    "model": "08a60ff7cb8d3a47610735c5d8d55e580df18d5685d2c28fece5fe8563781a3a",
+    "probe": "27424251c6ad552b23addea151b6ebaa2ad1070ea1a49208ab92212b26cbeb44",
+    "witnesses": {
+      "restore": {
+        "before": 4,
+        "contents": "read",
+        "destination_flags": {
+          "file_j1_v2f776f726b7370616365": "TRUE"
+        },
+        "inherited": true,
+        "member": "x.txt",
+        "receipt": 8,
+        "selected": 1
+      }
+    }
+  }
+}

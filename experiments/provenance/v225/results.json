@@ -1,0 +1,128 @@
+{
+  "cancel": {
+    "counts": {
+      "cancel_fork": 36,
+      "complete": 48,
+      "decided": 36,
+      "failed_fork": 0,
+      "gap": 0,
+      "later": 48,
+      "loss": 0,
+      "matched": 48,
+      "mixed": 36,
+      "n": 48,
+      "priv_site": 18,
+      "ready": 48,
+      "restore": 36,
+      "save": 48,
+      "shift": 36,
+      "site": 36,
+      "success": 36,
+      "write": 18,
+      "wrong": 0
+    },
+    "diagnostics": {
+      "cache-inventory-closed": 48
+    },
+    "diff": {},
+    "support": {
+      "no_extra_diagnostic": 48,
+      "selected_1": 36
+    },
+    "unknown": {}
+  },
+  "default": {
+    "counts": {
+      "cancel_fork": 0,
+      "complete": 48,
+      "decided": 0,
+      "failed_fork": 0,
+      "gap": 0,
+      "later": 48,
+      "loss": 0,
+      "matched": 48,
+      "mixed": 8,
+      "n": 48,
+      "priv_site": 18,
+      "ready": 48,
+      "restore": 36,
+      "save": 48,
+      "shift": 36,
+      "site": 36,
+      "success": 36,
+      "write": 18,
+      "wrong": 0
+    },
+    "diagnostics": {
+      "cache-inventory-closed": 48
+    },
+    "diff": {},
+    "support": {
+      "no_extra_diagnostic": 48,
+      "selected_1": 36
+    },
+    "unknown": {}
+  },
+  "independent": {
+    "counts": {
+      "complete": 20,
+      "gap": 0,
+      "loss": 0,
+      "matched": 20,
+      "n": 20,
+      "priv_site": 9,
+      "restore": 11,
+      "save": 14,
+      "shift": 11,
+      "site": 11,
+      "success": 11,
+      "write": 9,
+      "wrong": 0
+    },
+    "diagnostics": {
+      "cache-inventory-closed": 20,
+      "expression": 2
+    },
+    "diff": {},
+    "support": {
+      "no_extra_diagnostic": 18,
+      "other_diagnostic": 2,
+      "selected_1": 5,
+      "selected_2": 2,
+      "selected_3": 4
+    },
+    "unknown": {}
+  },
+  "optional": {
+    "counts": {
+      "cancel_fork": 0,
+      "complete": 48,
+      "decided": 36,
+      "failed_fork": 36,
+      "gap": 0,
+      "later": 48,
+      "loss": 0,
+      "matched": 48,
+      "mixed": 36,
+      "n": 48,
+      "priv_site": 18,
+      "ready": 48,
+      "restore": 36,
+      "save": 48,
+      "shift": 36,
+      "site": 36,
+      "success": 36,
+      "write": 18,
+      "wrong": 0
+    },
+    "diagnostics": {
+      "cache-inventory-closed": 48
+    },
+    "diff": {},
+    "support": {
+      "no_extra_diagnostic": 48,
+      "selected_1": 36
+    },
+    "unknown": {}
+  }
+}

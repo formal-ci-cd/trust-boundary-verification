@@ -33,6 +33,18 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 外部再利用workflowは`--workflow-source REF=PATH`で保存済み原本を渡します．自動取得しません．
 `--no-job-limit`はjob数と静的matrix候補数の制限を解除します．探索の完了は保証しません．
 
+### 先に復元判定だけを残す
+
+生成時に `--trace-run-pair 0:1 --trace-pr-placement generations` または `objects` を指定したモデルでは，次のコマンドで復元だけを判定できます．実行済みの出力先を再利用せず，ログごとに新しいファイル名を指定します．
+
+~~~sh
+workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --log restore.log --timeout 1800
+~~~
+
+指定できるのは隣の対応表 `pair.smv.map.json` のpropertiesにある，生成器が付けた式名です．初期状態と全域性は全変数で，選んだ1式はCOIで検査します．反例は出力しません．このモードは `--condition`，`--safety-only`，`--dynamic-reordering`，`--no-forward` と併用できません．
+
+`formula_value` は安全性の式そのものの真偽です．上の式ならfalseが復元可能，trueがモデル内で不達です．未完了ではnullになります．`completed-with-unknown-coverage` ではdiagnosticsを併せて確認します．この結果からモデル化されなかった動作まで安全とは言えません．[検査の前提と測定](../experiments/provenance/v228/README.md)
+
 ### 受信と読取りを指定する
 
 [合成例](../experiments/provenance/v41/synthetic.yml)では，先行stepが出力したパスのファイルを保存し，次のjobで復元して読みます．ローカルにビルド済みのworkflow-smvとNuSMVを使う場合の例です．

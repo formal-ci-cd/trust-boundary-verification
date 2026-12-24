@@ -62,6 +62,10 @@ def one(k, v, d, b, audit):
         [x == "1" for x in rights[:4]],
         rights[-1] == "1",
     )
+    return measure(k, v, d, b, audit, files, query)
+
+
+def measure(k, v, d, b, audit, files, probe_for):
     need({n: sha(t) for n, t in files.items()} == v["hashes"], k)
     cm = [
         str(b),
@@ -82,7 +86,7 @@ def one(k, v, d, b, audit):
                 (p / n).write_bytes(t)
             build = run(cm, p, "compile")
             need(build["code"] == 0, k)
-            probe, _ = query(
+            probe, _ = probe_for(
                 read((p / "pair.smv.map.json").read_bytes()),
                 (p / "pair.smv").read_bytes(),
             )
@@ -106,7 +110,7 @@ def one(k, v, d, b, audit):
         need(
             [x["code"] for x in m["ir"]["diagnostics"]] == ["cache-inventory-closed"], k
         )
-        probe, props = query(m, z.read("pair.smv"))
+        probe, props = probe_for(m, z.read("pair.smv"))
         need(probe == z.read("probe.smv"), k)
         raw = z.read("ctl.log")
         try:

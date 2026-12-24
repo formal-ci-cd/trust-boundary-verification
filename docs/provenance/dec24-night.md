@@ -43,6 +43,8 @@ Cを保存済みかつ受信側がまだ待機中，Eを両run終了，Bを当�
 
 ## 4．各実験が示す範囲
 
+[実行物をそろえた10群の再検査](../../experiments/provenance/v355/README.md)と，[通常のCLIと反例の照合](../../experiments/provenance/v353/README.md)を行った．後者は設定ごとの29問が544設定で一致し，並行保存の反例に含まれる延べ23,727遷移で元のYAML位置を照合した．
+
 |評価|結果|結果を見るときの注意|
 |---|---|---|
 |[変換と判定](../../experiments/provenance/v313/README.md)|80組×6条件の480設定，主判定は到達110，不達370で事前期待と一致|開発用と構造を分けた内部評価．同一研究内で作った合成例|
@@ -53,7 +55,13 @@ Cを保存済みかつ受信側がまだ待機中，Eを両run終了，Bを当�
 
 各行は別の問いを検査した．1つのYAMLを複数の設定や複数の実験で使っており，独立の事例として単純には合算できない．実OSSで修正の前後を独立採点できた組はこの実験で増えていない．
 
-## 5．実装で直したことと未解決のこと
+## 5．計算時間と到達状態数をどう読むか
+
+[直列と並列の違い](../../experiments/provenance/v333/README.md)は，たとえば送信31jobのうち独立した補助30個に注目すると，進行位置だけで並列なら4の30乗，鎖なら91通りになる．この差はNuSMVを動かす前にDAGと処理段階の数から求められる．実際の到達状態には，このほかに進行中の本体，保存履歴，初期値が含まれる．状態が多いこととBDDのノード数やRSSが大きいことは一対一に対応しない．
+
+[状態数の再計数](../../experiments/provenance/v357/README.md)では，送信48jobの鎖で表示されたinfを，NuSMVから得た決定図の論理値を数え直して461,520と461,700に分けられた．[到達状態を1個にした対照](../../experiments/provenance/v358/README.md)でも，状態ビットが1,023から1,024に増えると，1がinfに変化した．時間切れ，状態数の表示限界，遷移の不達はそれぞれ別に記録する．
+
+## 6．実装で直したことと未解決のこと
 
 - [Composite内部の出力](../../experiments/provenance/v309/README.md)と[局所変数経由のmatrix](../../experiments/provenance/v317/README.md)に対応した．[異なるシェルでの誤解釈](../../experiments/provenance/v325/README.md)も修正した．さらに[静的なmatrixでの失敗許容](../../experiments/provenance/v352/README.md)を処理し，途中で拒否するようになった5件を含む971件を再び変換できた．固定OSSでのArtifactの全位置対応件数は増えていない．
 - 合成例の全問一致後も[追加レビュー](../../experiments/provenance/v348/README.md)で，jobとstepの失敗許容の混同と，stepの内部名と明示IDの衝突を発見した．[成否の処理](../../experiments/provenance/v349/README.md)と[IDの解決](../../experiments/provenance/v350/README.md)を修正した．

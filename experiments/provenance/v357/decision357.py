@@ -150,6 +150,8 @@ def blocks(order, domains):
 def count(table, root, chunks):
     # A logical prefix can admit several binary encodings. The residual set is
     # their disjunction. Count distinct prefixes, never paths through this set.
+    if root == -1:
+        return 0, 0
     live = Counter({frozenset([root]): 1})
     peak = 1
     for start, end, groups in chunks:

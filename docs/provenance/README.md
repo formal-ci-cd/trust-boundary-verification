@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[12月24日　受渡しの形式化，既存ツールとの比較，実OSSでの変換範囲と計算時間](dec24.md)** ／ [5例の再実行と全体の検算](../../experiments/provenance/v288/README.md)
+
 **[対象経路の形式化規則と実装の対応](route-contract.md)** ／ [3種類の初期状態・保存状態の比較](../../experiments/provenance/v269/README.md) ／ [主入力と参照先の変換評価](../../experiments/provenance/v270/README.md) ／ [世代別判定と警告の比較](../../experiments/provenance/v273/README.md)
 
 **[12月23日 追加検証　どの世代が，どこに届いたのか](dec23-evening.md)** ／ [上書き1行の実演](../../examples/receipt-policy/README.md) ／ [同じ実行でも分岐が変わる例](../../experiments/provenance/v265/README.md)

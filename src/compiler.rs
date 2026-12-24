@@ -3562,7 +3562,7 @@ impl Compiler {
         s: usize,
         name: &str,
     ) -> Vec<(String, Option<String>)> {
-        let t = expression::ArtifactOutput::parse(name).filter(|t| t.decorated());
+        let t = expression::ArtifactOutput::parse(name);
         self.output_candidates(j, s, t.map_or(name, |t| t.slot), t)
     }
     fn output_candidates(
@@ -3576,22 +3576,34 @@ impl Compiler {
             items: &[shell::Instruction],
             key: &str,
             values: &mut BTreeSet<String>,
-            decorated: bool,
+            artifact: Option<expression::ArtifactOutput<'_>>,
         ) {
             for item in items {
                 match item {
                     shell::Instruction::Output {
                         key: written,
-                        value: shell::Value::Literal(value),
-                    } if written == key
-                        && (decorated || !crate::parser::official_trim(value).is_empty())
-                        && value != programs::OTHER =>
-                    {
-                        values.insert(value.clone());
+                        value,
+                    } if written == key => {
+                        let text = match value {
+                            shell::Value::Literal(s) => s,
+                            shell::Value::Template(_) if artifact.is_some() => {
+                                let Some(text) = value.constant() else {
+                                    continue;
+                                };
+                                text
+                            }
+                            _ => continue,
+                        };
+                        if text != programs::OTHER
+                            && (artifact.is_some_and(|t| t.decorated())
+                                || !crate::parser::official_trim(text).is_empty())
+                        {
+                            values.insert(text.to_owned());
+                        }
                     }
                     shell::Instruction::Branch { yes, no, .. } => {
-                        literals(yes, key, values, decorated);
-                        literals(no, key, values, decorated);
+                        literals(yes, key, values, artifact);
+                        literals(no, key, values, artifact);
                     }
                     _ => {}
                 }
@@ -3615,8 +3627,8 @@ impl Compiler {
             return vec![];
         };
         let mut values = BTreeSet::new();
-        literals(&program.instructions, key, &mut values, template.is_some());
-        if template.is_some() {
+        literals(&program.instructions, key, &mut values, template);
+        if template.is_some_and(|t| t.decorated()) {
             // 未発行時はslotの初期値．固定部があるため空文字を有効な結合にできる．
             values.insert(String::new());
         }

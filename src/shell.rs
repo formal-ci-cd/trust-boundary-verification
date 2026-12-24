@@ -11,6 +11,16 @@ pub enum Value {
     Template(String),
 }
 
+impl Value {
+    pub(crate) fn constant(&self) -> Option<&str> {
+        match self {
+            Self::Literal(text) => Some(text),
+            Self::Template(text) if !text.contains('$') => Some(text),
+            Self::Template(_) => None,
+        }
+    }
+}
+
 /// GitHub Actions が built-in shell に適用する fail-fast（`set -e`）の実行前の確定状況。
 /// 根拠は公式 docs（`outputs/official-feature-scope-2026-12-03/originals-2026-12-04-round4/workflow-syntax.md:978-986`）。
 /// `Enabled` だけが閉じた契約の受理根拠になる。`Disabled`/`Unknown` は受理に使わず、
@@ -1026,12 +1036,9 @@ impl Program {
     // shell_value は変数展開のない二重引用符内も定数として代入する．
     // 比較式などで再登場しない値も代入先の有限値域に含める．
     fn collect_static_value(value: &Value, set: &mut BTreeSet<String>) {
-        let text = match value {
-            Value::Literal(text) => text,
-            Value::Template(text) if !text.contains('$') => text,
-            Value::Template(_) => return,
-        };
-        set.insert(text.clone());
+        if let Some(text) = value.constant() {
+            set.insert(text.to_owned());
+        }
     }
 
     /// ファイルへの二重引用符付き書込みは，内容追跡時だけ値域に加える．

@@ -879,3 +879,74 @@ fn composite_private_paths_keep_the_output_owner_and_destination() {
     assert!(input.diagnostics.iter().any(|d| d.code == "workspace-path"));
     assert!(input.jobs[0].steps[3].path_inputs.is_empty());
 }
+
+#[test]
+fn composite_private_output_delivers_only_the_selected_generation_across_runs() {
+    let inner = r#"    - id: emit
+      shell: bash
+      run: |
+        mkdir -p store
+        echo note > store/note.txt
+        echo "folder=store" >> "$GITHUB_OUTPUT"
+        echo "kind=blue" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: pkg-${{ steps.emit.outputs.kind }}
+        path: DIRECTORY/note.txt
+"#;
+    for (enabled, name, write, delivered) in [
+        (true, "pkg-blue", true, true),
+        (true, "pkg-blue", false, true),
+        (true, "pkg-", true, false),
+        (false, "pkg-blue", true, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", write);
+        let directory = if enabled {
+            "${{ steps.emit.outputs.folder }}"
+        } else {
+            "store"
+        };
+        let cfg = spec(&f, &inner.replace("DIRECTORY", directory));
+        let manifest = f.put("composite.json", &cfg.to_string());
+        let src = fs::read_to_string(&paths[0]).unwrap();
+        let (header, _) = src.split_once("      - run:").unwrap();
+        let caller = if enabled { "" } else { "        if: false\n" };
+        fs::write(
+            &paths[0],
+            format!("{header}      - uses: lab/example@v1\n{caller}"),
+        )
+        .unwrap();
+        fs::write(
+            &paths[1],
+            fs::read_to_string(&paths[1])
+                .unwrap()
+                .replace("name: result", &format!("name: {name}")),
+        )
+        .unwrap();
+        let model = parser::parse_workflows_with_actions(
+            &paths,
+            Some(4),
+            &Default::default(),
+            Some(&manifest),
+        )
+        .unwrap();
+        let mut r = fixed("pull_request");
+        r.runs[0].fork = Some(true);
+        r.runs[1].event = Some("workflow_run".into());
+        r.trace_run_pair = Some([0, 1]);
+        r.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        r.disable_cancel_input = true;
+        r.require_artifact_selection = true;
+        let c = compiler::compile(model, r).unwrap();
+        assert_eq!(c.manifest.primary_property, "no_pr_artifact_boundary");
+        assert_eq!(
+            !additional_property(&f, &c, "AG !pr_object_restored"),
+            delivered
+        );
+        assert_eq!(
+            !additional_property(&f, &c, "AG !pr_artifact_boundary"),
+            delivered && write
+        );
+    }
+}

@@ -93,6 +93,9 @@ def main():
     series = subprocess.check_output([sys.executable, "-B", V / "v333/count333.py"])
     check(series == (V / "v333/counts.json").read_bytes(), "independent counts")
     print("v333/count333 OK", flush=True)
+    history = subprocess.check_output([sys.executable, "-B", V / "v343/audit343.py"])
+    check(json.loads(history) == read("v343/results.json"), "projected observations")
+    print("v343/audit343 OK", flush=True)
     for key in (
         "v310/check310",
         "v310/cross310.rb",
@@ -123,6 +126,11 @@ def main():
         "v342/steps342",
         "v344/observe344",
         "v345/sender345",
+        "v346/parallel346",
+        "v347/recount347",
+        "v348/audit348",
+        "v350/replay350",
+        "v351/gaps351",
     ):
         cmd = (
             ["ruby", V / key]

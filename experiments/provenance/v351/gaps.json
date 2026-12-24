@@ -1,0 +1,12 @@
+{
+  "reasons": {
+    "changed-with-job-tolerance": 7,
+    "unsupported-job-failure-policy": 5
+  },
+  "tokens": {
+    "!= matrix": 1,
+    "== contains matrix ||": 1,
+    "== matrix": 2,
+    "== matrix ||": 1
+  }
+}

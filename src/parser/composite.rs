@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -156,11 +156,10 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         }
         for step in &steps {
             if step.as_object().is_none_or(|m| {
-                m.keys().any(|k| {
-                    !matches!(
-                        k.as_str(),
-                        "name" | "uses" | "with" | "run" | "shell" | "env" | "if"
-                    )
+                m.keys().any(|k| match k.as_str() {
+                    "name" | "uses" | "with" | "run" | "shell" | "env" | "if" => false,
+                    "working-directory" => !m.contains_key("run"),
+                    _ => true,
                 })
             }) || step.get("run").is_some() == step.get("uses").is_some()
                 || (step.get("run").is_some() && step["shell"].as_str().is_none())
@@ -351,21 +350,38 @@ fn arguments(def: &Definition, step: &Value) -> Result<expansion::Bindings, Stri
         .collect()
 }
 
-// 入力をshell本文に埋め戻さない．with/envの値全体が直接参照の場合だけ許す．
+// 入力をShell本文に埋め戻さない．引数全体が直接参照の場合だけ許す．
 fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), String> {
+    let bind = |value: &mut Value| {
+        if let Some(raw) = value.as_str()
+            && let Some(key) = raw
+                .trim()
+                .strip_prefix("${{")
+                .and_then(|s| s.strip_suffix("}}"))
+            && let Some(binding) = args.get(&key.trim().to_ascii_lowercase())
+        {
+            *value = Value::String(binding.text.clone());
+        }
+    };
     for field in ["with", "env"] {
         if let Some(map) = inner.get_mut(field).and_then(Value::as_object_mut) {
             for value in map.values_mut() {
-                if let Some(raw) = value.as_str()
-                    && let Some(key) = raw
-                        .trim()
-                        .strip_prefix("${{")
-                        .and_then(|s| s.strip_suffix("}}"))
-                    && let Some(binding) = args.get(&key.trim().to_ascii_lowercase())
-                {
-                    *value = Value::String(binding.text.clone());
-                }
+                bind(value);
             }
+        }
+    }
+    if let Some(dir) = inner.get_mut("working-directory") {
+        bind(dir);
+        if !dir.as_str().is_some_and(|s| {
+            s == s.trim()
+                && !s.is_empty()
+                && !s.starts_with('/')
+                && !s.contains(['\\', ':', '$', '\0'])
+                && super::workspace_path(s).is_some()
+        }) {
+            return Err(
+                "Composite内部runのworking-directoryは作業領域内の静的な相対パスに限ります".into(),
+            );
         }
     }
     static LOCAL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
@@ -412,6 +428,8 @@ fn stable_condition(value: &Value) -> bool {
 
 #[derive(Default)]
 pub(super) struct Expansion {
+    /// runnerの子スコープで動くため外側のrun既定値を継承しない．
+    pub embedded_runs: BTreeMap<String, BTreeSet<usize>>,
     pub positions: BTreeMap<String, Vec<String>>,
     pub guards: BTreeMap<String, BTreeMap<usize, usize>>,
 }
@@ -565,6 +583,13 @@ pub(super) fn expand(
                             .saturating_sub(inner.to_string().len()),
                     )
                     .ok_or("Composite展開量の上限超過")?;
+                if expanded_step.get("run").is_some() {
+                    origins
+                        .embedded_runs
+                        .entry(id.clone())
+                        .or_default()
+                        .insert(expanded.len());
+                }
                 expanded.push(expanded_step);
                 names.push(suffix);
             }

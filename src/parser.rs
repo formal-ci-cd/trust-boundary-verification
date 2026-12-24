@@ -2364,7 +2364,13 @@ pub fn parse_with_upload_roots(
                 }
                 // YAMLの優先順はstep→job→workflowで，usesのAction入力には適用しない．
                 let directory = if m.contains_key("run") {
-                    step.get("working-directory").or(job_directory)
+                    // Composite内部は別の実行スコープ．既定値がなければworkspace直下．
+                    let embedded = origins
+                        .embedded_runs
+                        .get(&original_id)
+                        .is_some_and(|v| v.contains(&si));
+                    step.get("working-directory")
+                        .or(if embedded { None } else { job_directory })
                 } else {
                     None
                 };

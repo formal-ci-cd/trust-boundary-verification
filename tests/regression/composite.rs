@@ -950,3 +950,78 @@ fn composite_private_output_delivers_only_the_selected_generation_across_runs() 
         );
     }
 }
+
+#[test]
+fn composite_run_does_not_inherit_caller_directories() {
+    let f = Fixture::new();
+    let body = "    - shell: bash\n      run: echo memo > note.txt\n    - uses: actions/upload-artifact@v4\n      with: {name: memo, path: note.txt}\n";
+    let actions = f.put("defs.json", &spec(&f, body).to_string());
+    let src = f.put(
+        "workflow.yml",
+        "on: push
+defaults:
+  run:
+    working-directory: caller
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: parent
+    steps:
+      - run: echo before
+      - uses: lab/example@v1
+      - run: echo after
+",
+    );
+    let ir =
+        parser::parse_workflows_with_actions(&[src], Some(4), &Default::default(), Some(&actions))
+            .unwrap();
+    let steps = &ir.jobs[0].steps;
+    assert_eq!(
+        steps[0].working_directory.as_deref(),
+        Some("/workspace/parent")
+    );
+    assert_eq!(steps[1].working_directory, None);
+    assert_eq!(steps[2].working_directory, None);
+    assert_eq!(
+        steps[3].working_directory.as_deref(),
+        Some("/workspace/parent")
+    );
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    let c = compiler::compile(ir, r).unwrap();
+    assert!(!additional_property(&f, &c, "AG !object_0"));
+}
+
+#[test]
+fn composite_working_directory_binds_per_call_and_never_to_uses() {
+    let f = Fixture::new();
+    let body = "inputs:\n  dir:\n    required: true\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      working-directory: ${{ inputs.dir }}\n      run: echo note > note.txt\n";
+    let cfg = wrapper(&f, body);
+    let x = parse(
+        &f,
+        &cfg,
+        "        with: {dir: left}\n      - uses: lab/example@v1\n        with: {dir: right}\n",
+    )
+    .unwrap();
+    let s = &x.jobs[0].steps;
+    assert_eq!(s[1].working_directory.as_deref(), Some("/workspace/left"));
+    assert_eq!(s[2].working_directory.as_deref(), Some("/workspace/right"));
+    for v in [
+        "../outside",
+        "/root",
+        "tmp:dir",
+        "dir/*",
+        "${{ env.DIR }}",
+        "tmp/../x",
+        " ",
+    ] {
+        assert!(
+            parse(&f, &cfg, &format!("        with: {{dir: '{v}'}}\n")).is_err(),
+            "{v}"
+        );
+    }
+    let bad = "    - uses: actions/upload-artifact@v4\n      working-directory: tmp\n      with: {name: note, path: note.txt}\n";
+    assert!(parse(&f, &spec(&f, bad), "").is_err());
+}

@@ -95,6 +95,8 @@ def cases():
         ],
         "composite": [{"id": "first", "uses": "lab/note@v1", "background": True}, b],
         "sync-composite": [{"id": "first", "uses": "lab/note@v1"}, b],
+        "bare-composite": [{"uses": "lab/note@v1"}, b],
+        "async-bare-composite": [{"uses": "lab/note@v1", "background": True}, b],
         "read": [a, b],
     }
     for k, arr in cases.items():
@@ -135,7 +137,12 @@ def cases():
                     ),
                 }
             )
-        yield k, files, k in {"plain", "off", "words", "fields", "sync-composite"}
+        yield (
+            k,
+            files,
+            k
+            in {"plain", "off", "words", "fields", "sync-composite", "bare-composite"},
+        )
 
 
 def registry():

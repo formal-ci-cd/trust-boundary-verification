@@ -12,7 +12,7 @@ V = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V / "v187"))
 from evaluate import dump, need, parse, read, run
 
-PIN = "0fe229f2ab5cf17b3d51233c71160fce35c465b02d4a4d57fe1b9d411951ac95"
+PIN = "9e7843da6a7b0d1e49555401630a8f4cfe501936864f2f7eee7e3a12b49fdbbc"
 KNOWN = "490a1491b484718862da4b82ee1d3188f654c393591c9418fcc573a0376a0997"
 SOLVER = "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
 
@@ -109,7 +109,9 @@ def check(out, mode):
     if mode == "after":
         need(out["binary"] != KNOWN, "revised")
     for k, r in out["rows"].items():
-        if ref[k]["sequential"]:
+        if k == "sync-composite":
+            need("呼出しid" in r.get("rejection", ""), k)
+        elif ref[k]["sequential"]:
             need(r.get("receipt") == [True, False], k)
         elif mode == "after":
             need("unsupported-step-scheduling" in r.get("rejection", ""), k)
@@ -153,8 +155,23 @@ if __name__ == "__main__":
         ]
         check(a, "before")
         check(b, "after")
+        old = read(Path(__file__).with_name("initial18.json").read_bytes())
+        subset = {k: r for k, r in registry().items() if "bare-composite" not in k}
+        need(
+            len(subset) == 18
+            and sha(encode(subset)) == old["pin"]
+            and {k: a["rows"][k] for k in subset} == old["rows"],
+            "initial controls",
+        )
         for k, r in registry().items():
-            if r["sequential"]:
+            if k == "off":
+                prior = a["rows"][k].copy()
+                prior.pop("map")
+                prior["diagnostics"].remove("step-key")
+                updated = b["rows"][k].copy()
+                updated.pop("map")
+                need(prior == updated, k)
+            elif r["sequential"]:
                 need(a["rows"][k] == b["rows"][k], k)
     else:
         main(

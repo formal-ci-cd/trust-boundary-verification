@@ -4872,3 +4872,6 @@ mod path_equivalence;
 
 #[path = "regression/scheduling.rs"]
 mod scheduling;
+
+#[path = "regression/job_result.rs"]
+mod job_result;

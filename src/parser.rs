@@ -2642,6 +2642,7 @@ pub fn parse_with_upload_roots(
                     "permissions",
                     "runs-on",
                     "strategy",
+                    "continue-on-error",
                     "env",
                     "cache-mode",
                     "defaults",
@@ -2653,12 +2654,25 @@ pub fn parse_with_upload_roots(
                 }
             }
             // 全体job配列に追加する直前の長さが，新しいjobの添字になる．
+            let continue_on_error = match job.get("continue-on-error") {
+                None => false,
+                Some(Value::Bool(v)) => *v,
+                // matrix展開済みのBooleanは文字列として得られる．
+                Some(Value::String(v)) if v.eq_ignore_ascii_case("true") => true,
+                Some(Value::String(v)) if v.eq_ignore_ascii_case("false") => false,
+                _ => {
+                    return Err(format!(
+                        "{js}.continue-on-error: unsupported-job-failure-policy: 固定Booleanが必要です"
+                    ));
+                }
+            };
             workflow.jobs.push(input.jobs.len());
             input.jobs.push(Job {
                 unresolved_call: context.unresolved_call,
                 source: js.clone(),
                 id: id.clone(),
                 original_id,
+                continue_on_error,
                 fail_fast: !matrix.is_empty() && job["strategy"]["fail-fast"] != false,
                 matrix: expansion::texts(matrix),
                 matrix_conditions,
@@ -2702,6 +2716,19 @@ pub fn parse_with_upload_roots(
             expanded.extend(matches);
         }
         job.needs = expanded;
+    }
+    // 公式のrun単位の規則に加え，needsから許容済み失敗を成功と見る仮定は別に記録する．
+    for i in 0..input.jobs.len() {
+        let job = &input.jobs[i];
+        if job.continue_on_error
+            && input
+                .jobs
+                .iter()
+                .any(|consumer| consumer.run == job.run && consumer.needs.contains(&job.id))
+        {
+            let source = job.source.clone();
+            input.diagnostic("assumed-tolerated-job-result",&source,"許容されたjob失敗をneedsと依存先のstatus条件からは成功として扱う仮定．生の失敗終端は保持する");
+        }
     }
     for pending in pending_paths.into_iter().rev() {
         pending.finish(&mut input);

@@ -1,0 +1,129 @@
+//! raw job failure vs. step toleration and run conclusion.
+use super::*;
+use workflow_smv::smv::atom;
+
+fn pair(job_soft: bool, step_soft: bool, second_failure: bool) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let extra = if second_failure {
+        "  strict:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with: {name: other, path: nowhere, if-no-files-found: error}\n"
+    } else {
+        ""
+    };
+    let src = f.put(
+        "notes.yml",
+        &format!(
+            "name: Notes
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    continue-on-error: {job_soft}
+    steps:
+      - uses: actions/upload-artifact@v4
+        continue-on-error: {step_soft}
+        with: {{name: absent, path: missing.txt, if-no-files-found: error}}
+      - run: echo normal
+{extra}"
+        ),
+    );
+    let dst = f.put(
+        "view.yml",
+        "on:
+  workflow_run:
+    workflows: [Notes]
+    types: [completed]
+jobs:
+  accept:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
+",
+    );
+    let mut r = fixed("push");
+    r.runs[1].event = Some("workflow_run".into());
+    r.disable_cancel_input = true;
+    let c = compiler::compile(parser::parse_workflows(&[src, dst]).unwrap(), r).unwrap();
+    (f, c)
+}
+
+#[test]
+fn only_step_tolerance_runs_the_next_step_but_both_allow_successful_upstream() {
+    for job in [false, true] {
+        for step in [false, true] {
+            let (f, c) = pair(job, step, false);
+            let state = if step { "done" } else { "failed" };
+            let next = atom(if step { "success" } else { "skipped" });
+            assert!(!additional_property(
+                &f,
+                &c,
+                &format!("AG !(pc_j0 = {state} & outcome_j0_s1 = {next})")
+            ));
+            assert_eq!(
+                !additional_property(&f, &c, "AG !(pc_j1 = done)"),
+                job || step
+            );
+            assert_eq!(
+                !additional_property(&f, &c, "AG !(pc_j1 = skipped)"),
+                !(job || step)
+            );
+        }
+    }
+}
+
+#[test]
+fn unrelated_strict_failure_is_still_visible() {
+    let (f, c) = pair(true, false, true);
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & pc_j1 = failed & pc_j2 = skipped)"
+    ));
+    assert!(additional_property(&f, &c, "AG !(pc_j2 = done)"));
+}
+
+#[test]
+fn downstream_job_result_is_an_explicit_model_assumption() {
+    let f = Fixture::new();
+    let src = f.put(
+        "jobs.yml",
+        "on: push
+jobs:
+  build:
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact@v4
+        with: {name: absent, path: nowhere, if-no-files-found: error}
+  next:
+    needs: build
+    if: success() && !failure() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
+",
+    );
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    r.disable_cancel_input = true;
+    let ir = parser::parse_workflows(&[src]).unwrap();
+    assert!(
+        ir.diagnostics
+            .iter()
+            .any(|d| d.code == "assumed-tolerated-job-result")
+    );
+    let c = compiler::compile(ir, r).unwrap();
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & pc_j1 = done)"
+    ));
+}
+
+#[test]
+fn unresolved_job_policy_is_not_silently_strict() {
+    let f = Fixture::new();
+    let src=f.put("dynamic.yml","on: push\njobs:\n  one:\n    runs-on: ubuntu-latest\n    continue-on-error: ${{ github.event_name == 'push' }}\n    steps:\n      - run: echo ok\n");
+    let msg = parser::parse_workflows(&[src]).err().unwrap();
+    assert!(msg.contains("unsupported-job-failure-policy"), "{msg}");
+}

@@ -230,6 +230,11 @@ fn visit(
     let Some(reference) = job["uses"].as_str().map(str::to_owned) else {
         return insert(jobs, contexts, id, job, context);
     };
+    if job.get("continue-on-error").is_some() {
+        return Err(format!(
+            "{id}: unsupported-job-failure-policy: 再利用workflow呼出し側のcontinue-on-errorには未対応です"
+        ));
+    }
     // 入れ子の呼出しやstatus関数を含む条件へ，この限定した事前評価を広げない．
     if context.gates.is_empty() {
         bind_needed_literals(&mut job, workflow);

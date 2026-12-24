@@ -6,6 +6,7 @@ mod boundary;
 mod cache_key;
 mod cache_kind;
 mod generations;
+mod job_result;
 pub use generations::{ArtifactBranch, ArtifactQueries};
 mod inventory;
 mod lineage;
@@ -2339,10 +2340,7 @@ impl Compiler {
                             .iter()
                             .map(|i| format!("{} = cancelled", pc(*i)))),
                         atom("cancelled"),
-                        or(self.input.workflows[u]
-                            .jobs
-                            .iter()
-                            .map(|i| format!("{} = failed", pc(*i)))),
+                        self.upstream_failure(u),
                         atom("failure"),
                         atom("success")
                     ),
@@ -2429,8 +2427,9 @@ impl Compiler {
                         && job.call_completion.is_none()
                 })?;
                 let state = pc(owner);
+                let success = self.job_success_for_needs(owner);
                 return Some(format!(
-                    "case {state} = done : {}; {state} = failed : {}; {state} = cancelled : {}; {state} = skipped : {}; TRUE : {}; esac",
+                    "case {success} : {}; {state} = failed : {}; {state} = cancelled : {}; {state} = skipped : {}; TRUE : {}; esac",
                     self.literal("success"),
                     self.literal("failure"),
                     self.literal("cancelled"),
@@ -2576,10 +2575,7 @@ impl Compiler {
                         .iter()
                         .map(|i| format!("{} = cancelled", pc(*i)))),
                     atom("cancelled"),
-                    or(self.input.workflows[u]
-                        .jobs
-                        .iter()
-                        .map(|i| format!("{} = failed", pc(*i)))),
+                    self.upstream_failure(u),
                     atom("failure"),
                     atom("success")
                 )
@@ -2874,11 +2870,11 @@ impl Compiler {
                             .iter()
                             .position(|n| n.run == self.input.jobs[j].run && n.id == *name)
                     })
-                    .map(|n| format!("{} = done", pc(n)))),
+                    .map(|n| self.job_success_for_needs(n))),
                 "failure" if self.evaluating_step.is_none() => {
                     let mut visited = BTreeSet::new();
                     self.ancestors(j, &mut visited);
-                    or(visited.iter().map(|n| format!("{} = failed", pc(*n))))
+                    self.propagated_failures(visited)
                 }
                 "success" => and([
                     not(&format!("had_failure_j{j}")),
@@ -5407,7 +5403,7 @@ impl Compiler {
             // 失敗やskipも完了として待機を解除するが，開始可能かは次の成功条件で別途判定する．
             let needs_done = and(needs.iter().map(|i| finished(*i)));
             // 通常のjobはneedsが全て成功した場合に限り開始する．always/failureなどの明示指定とは区別する．
-            let needs_success = and(needs.iter().map(|i| format!("{} = done", pc(*i))));
+            let needs_success = and(needs.iter().map(|i| self.job_success_for_needs(*i)));
             // 後続workflowは，上流runのpost処理も含む全jobが終端へ到達するまで待つ．
             let upstream_done = if let Some(u) = self.up[r] {
                 or([
@@ -5530,7 +5526,7 @@ impl Compiler {
                     })
                     .map(|(i, _)| i)
                     .collect();
-                let failed = or(children.iter().map(|i| format!("{} = failed", pc(*i))));
+                let failed = self.propagated_failures(children.iter().copied());
                 let cancelled = or(children.iter().map(|i| format!("{} = cancelled", pc(*i))));
                 // gateがskipなら呼出し全体もskip．子のskipだけではworkflow全体を失敗にしない．
                 let result = format!(
@@ -6094,7 +6090,7 @@ impl Compiler {
                 } else {
                     // step失敗後もPCを進め，通常stepをskipし，always()/failure()のstepは評価できる．
                     if !step.continue_on_error {
-                        if job.fail_fast {
+                        if job.fail_fast && !job.continue_on_error {
                             for (other, sibling) in self.input.jobs.iter().enumerate() {
                                 if other != j
                                     && sibling.run == r

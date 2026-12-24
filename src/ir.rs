@@ -357,6 +357,9 @@ pub struct Job {
     pub env: BTreeMap<String, String>,
     /// 明示modeがなければNoneとし，政策版とイベントから既定値を導出する．
     pub cache_mode: Option<String>,
+    /// job自身の失敗履歴は残し，依存先とrun全体に伝える失敗だけを抑制する．
+    #[serde(skip_serializing_if = "is_false")]
+    pub continue_on_error: bool,
     pub fail_fast: bool,
     pub max_parallel: Option<usize>,
     pub outputs: BTreeMap<String, String>,

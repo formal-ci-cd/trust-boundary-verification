@@ -18,6 +18,7 @@ mod receipt_windows;
 mod received;
 pub use received::{L2Target, ReceivedRead, ReceivedReads};
 mod overwrite;
+mod parallel;
 mod priority;
 mod programs;
 mod run_pair;
@@ -669,6 +670,7 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    parallel::validate(&input, &restrictions)?;
     if restrictions.compare_initial_outcomes
         && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
     {
@@ -5572,7 +5574,10 @@ impl Compiler {
                 legal.push(format!("{} = post{index}", pc(j)));
             }
             for (s, step) in job.steps.iter().enumerate() {
-                let at = format!("{} = s{s}", pc(j));
+                let at = match step.parallel {
+                    Some(g) => self.parallel_selection(g, j, s),
+                    None => format!("{} = s{s}", pc(j)),
+                };
                 legal.push(at.clone());
                 // actorと現在PCが一致するstepだけがこの遷移で進む．別jobのstep更新は起こさない．
                 let selected = and([choose.clone(), at]);
@@ -6079,39 +6084,48 @@ impl Compiler {
                         atom("skipped"),
                     );
                 }
-                // step失敗後もPCを進め，通常stepをskipし，always()/failure()のstepは評価できる．
-                if !step.continue_on_error {
-                    if job.fail_fast {
-                        for (other, sibling) in self.input.jobs.iter().enumerate() {
-                            if other != j
-                                && sibling.run == r
-                                && sibling.original_id == job.original_id
-                            {
-                                self.ts.latch(
-                                    &format!("cancelled_j{other}"),
-                                    and([failure.clone(), not(&finished(other))]),
-                                );
+                if let Some(group) = step.parallel {
+                    let propagated = if step.continue_on_error {
+                        "FALSE".to_owned()
+                    } else {
+                        failure
+                    };
+                    self.join_uploads(j, s, group, selected, propagated, has_post);
+                } else {
+                    // step失敗後もPCを進め，通常stepをskipし，always()/failure()のstepは評価できる．
+                    if !step.continue_on_error {
+                        if job.fail_fast {
+                            for (other, sibling) in self.input.jobs.iter().enumerate() {
+                                if other != j
+                                    && sibling.run == r
+                                    && sibling.original_id == job.original_id
+                                {
+                                    self.ts.latch(
+                                        &format!("cancelled_j{other}"),
+                                        and([failure.clone(), not(&finished(other))]),
+                                    );
+                                }
                             }
                         }
+                        self.ts.latch(&format!("had_failure_j{j}"), failure);
                     }
-                    self.ts.latch(&format!("had_failure_j{j}"), failure);
+                    // 最後でなければ次stepへ進み，最後なら失敗履歴とpost処理の有無から終端を決める．
+                    let next = if s + 1 < job.steps.len() {
+                        format!("s{}", s + 1)
+                    } else {
+                        format!(
+                            "case cancelled_j{j} : cancelled; had_failure_j{j} | ({} & !{}) : failed; TRUE : {}; esac",
+                            if step.continue_on_error {
+                                "FALSE"
+                            } else {
+                                &enabled
+                            },
+                            outcome,
+                            if has_post { "post0" } else { "done" }
+                        )
+                    };
+                    self.ts.update(&pc(j), selected, next);
                 }
-                // 最後でなければ次stepへ進み，最後なら失敗履歴とpost処理の有無から終端を決める．
-                let next = if s + 1 < job.steps.len() {
-                    format!("s{}", s + 1)
-                } else {
-                    format!(
-                        "case cancelled_j{j} : cancelled; had_failure_j{j} | ({} & !{}) : failed; TRUE : {}; esac",
-                        if step.continue_on_error {
-                            "FALSE"
-                        } else {
-                            &enabled
-                        },
-                        outcome,
-                        if has_post { "post0" } else { "done" }
-                    )
-                };
-                self.ts.update(&pc(j), selected, next);
                 // このstepに対応する操作へ，同じexecute/successの式を渡して更新規則を追加する．
                 // 失敗事象の自由入力は**操作単位**で割り当てる（TD-2: 同一 step の
                 // 主 Cache / wrapper / JDK で別事象を別 IVAR にする）．

@@ -9,6 +9,7 @@ mod matrix_domain;
 mod observations;
 mod path_inputs;
 mod reusable;
+mod scheduling;
 mod symbolic_paths;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PathModel {
@@ -97,37 +98,6 @@ fn closed_step_reference(token: &str) -> Option<(&str, &str)> {
 fn action_yaml(source: &str) -> Result<Value, String> {
     serde_saphyr::from_str_with_options(source, serde_saphyr::options! {strict_booleans:true})
         .map_err(|e| e.to_string())
-}
-
-// job内のPCは逐次実行を表す．非同期の呼出しを通常のstepとして展開すると，
-// 先に記載した保存が必ず先に完了することになり，復元可能な世代が欠落する．
-fn require_sequential_steps(raw: &mut Value, source: &str) -> Result<(), String> {
-    let Some(jobs) = raw["jobs"].as_object_mut() else {
-        return Ok(());
-    };
-    for (id, job) in jobs {
-        let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
-            continue;
-        };
-        for (index, step) in steps.iter_mut().enumerate() {
-            let Some(fields) = step.as_object_mut() else {
-                continue;
-            };
-            if fields.get("background").and_then(Value::as_bool) == Some(false) {
-                fields.remove("background");
-            }
-            if let Some(key) = fields.keys().find(|key| {
-                ["background", "parallel", "wait", "wait-all", "cancel"]
-                    .iter()
-                    .any(|name| key.eq_ignore_ascii_case(name))
-            }) {
-                return Err(format!(
-                    "{source}:jobs.{id}.steps[{index}].{key}: unsupported-step-scheduling: 同一job内の非同期実行・同期・取消しを逐次化できません"
-                ));
-            }
-        }
-    }
-    Ok(())
 }
 
 pub fn text(value: &Value) -> String {
@@ -1987,8 +1957,9 @@ pub fn parse_with_upload_roots(
         }
         let contexts = reusable::expand(path, &mut raw, sources, job_limit, control_only)?;
         // 再利用workflow内も対象．Composite呼出しのキーは内部展開の前に確認する．
-        require_sequential_steps(&mut raw, &source)?;
-        let origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
+        scheduling::screen(&mut raw, &source)?;
+        let mut origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
+        let groups = scheduling::expand(&mut raw, &source, &mut origins)?;
         let jobs = raw["jobs"]
             .as_object()
             .ok_or(format!("{source}: jobs mappingが必要です"))?;
@@ -2596,7 +2567,23 @@ pub fn parse_with_upload_roots(
                         }
                     }
                 }
+                let parallel = groups.get(&original_id).and_then(|g| g.get(&si)).copied();
+                if parallel.is_some()
+                    && (!matches!(
+                        operations.as_slice(),
+                        [Operation::Upload {
+                            overwrite: false,
+                            raw_file: false,
+                            ..
+                        }]
+                    ) || !path_inputs.is_empty())
+                {
+                    return Err(format!(
+                        "{ss}: unsupported-step-scheduling: 固定した通常のUploadとして解決できません"
+                    ));
+                }
                 steps.push(Step {
+                    parallel,
                     matrix_output_rows: vec![],
                     directory_hints: observations::directory_hints(&step, observed_dir),
                     shell_roots,
@@ -2626,6 +2613,7 @@ pub fn parse_with_upload_roots(
             }
             if context.unresolved_call.is_some() {
                 steps.push(Step {
+                    parallel: None,
                     matrix_output_rows: vec![],
                     directory_hints: Vec::new(),
                     shell_roots: BTreeMap::new(),

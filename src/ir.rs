@@ -272,8 +272,17 @@ pub enum PathSource {
     },
 }
 
+/// 同期する一群の展開済みstep番号は first..first+count．群内の順番は未決定．
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+pub struct ParallelUploads {
+    pub first: usize,
+    pub count: usize,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parallel: Option<ParallelUploads>,
     /// 明示した実験でのみ成功時に1行を同時出力する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub matrix_output_rows: Vec<BTreeMap<String, String>>,

@@ -73,7 +73,17 @@ impl Compiler {
         }
         let source = self.input.jobs[j].steps[s].source.clone();
         let stem = format!("upload_j{j}_s{s}");
-        let at = format!("(pc_j{j} = s{s} & {enabled})");
+        // 観測は未処理なら可能．存在を仮定するTRANSは実際に選んだ子だけに課す．
+        let (at, selected) = match self.input.jobs[j].steps[s].parallel {
+            Some(g) => (
+                and([g.active(j, s), enabled.to_owned()]),
+                and([format!("actor = {}", j + 1), g.picked(j, s)]),
+            ),
+            None => (
+                format!("(pc_j{j} = s{s} & {enabled})"),
+                format!("actor = {}", j + 1),
+            ),
+        };
         let mut selected = vec![];
         let mut errors = vec![];
         let mut found = vec![];
@@ -147,15 +157,11 @@ impl Compiler {
                 "対象のArtifact名が未解決のため存在を仮定しない．同じ式から同じ実行時の名前になるとは限らない");
         }
         if assumed && let Some(symbol) = &input_empty {
-            self.ts
-                .constraints
-                .push(format!("actor = {} -> !{symbol}", j + 1));
+            self.ts.constraints.push(format!("{selected} -> !{symbol}"));
             self.input.diagnostic("assumed-upload-input",&source,
                 "正の指定に一致する入力が実行時に存在すると仮定．隠しファイル等の除外後に空となり得る．内容，保存，取得は保証しない");
         } else if assumed {
-            self.ts
-                .constraints
-                .push(format!("actor = {} -> !{empty}", j + 1));
+            self.ts.constraints.push(format!("{selected} -> !{empty}"));
             self.input.diagnostic("assumed-upload-present", &source,
                 "対象を解決できたuploadの実行直前に，除外後の対象が1つ以上存在すると仮定．実行・保存成功・特定の子は保証しない．前提の成立と実行到達を別途確認する");
         }

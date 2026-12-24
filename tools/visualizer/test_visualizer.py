@@ -10,7 +10,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
-from model import ranges, source_location, enrich
+from model import build_view, ranges, source_location, enrich
 from server import Service, Handler, ThreadingHTTPServer, PREVIEW_BYTES
 
 PRODUCER = '''name: Producer
@@ -71,6 +71,91 @@ class PositionTests(unittest.TestCase):
         self.assertEqual(event['to'],'0:s1')
         self.assertEqual(event['location']['start'],9)
         self.assertEqual(event['kind'],'success')
+
+
+class ParallelTests(unittest.TestCase):
+    def setUp(self):
+        text = '''jobs:
+  build:
+    steps:
+      - run: echo start
+      - parallel:
+          - uses: actions/upload-artifact@v4
+            with: {name: one, path: a}
+          - uses: actions/upload-artifact@v4
+            with: {name: two, path: b}
+      - parallel:
+          - uses: actions/upload-artifact@v4
+            with: {name: three, path: c}
+      - {if: 'always()', run: echo end}
+'''
+        source = '/p.yml:jobs.build（caller outer）'
+        steps = []
+        for index, width in enumerate([0, 2, 1, 0]):
+            first = len(steps)
+            for offset in range(width or 1):
+                step = {'id': str(len(steps)), 'source': f'{source}.steps[{index}]',
+                        'operations': [{'kind': 'Upload' if width else 'Run'}]}
+                if width:
+                    step['source'] += f'.parallel[{offset}]'
+                    step['parallel'] = {'first': first, 'count': width}
+                steps.append(step)
+        job = {'id': 'build', 'original_id': 'build', 'run': 0, 'matrix': {}, 'needs': [], 'steps': steps}
+        manifest = {'ir': {'jobs': [job]}, 'variables': {'pc_j0': {'domain': '{s0,s1,s2,s3,s4,done}'}}}
+        self.view = build_view(manifest, {'updates': {}, 'job_sources': [source]},
+                               {'/p.yml': {'name': 'p.yml', 'text': text}})
+
+    def frame(self, pc, outcomes, choice=None, actor='1'):
+        values = {'pc_j0': pc}
+        for index, outcome in enumerate(outcomes, 1):
+            values[f'outcome_j0_s{index}'] = 'v' + outcome.encode().hex()
+        inputs = {'actor': actor}
+        if choice is not None:
+            inputs['parallel_choice_j0_s1'] = choice
+        return {'values': values, 'inputs': inputs}
+
+    def test_out_of_order_join_singleton_and_next_step(self):
+        states = [
+            self.frame('s1', ['pending', 'pending', 'pending'], '1'),
+            self.frame('s1', ['pending', 'failure', 'pending'], '0'),
+            self.frame('s3', ['success', 'failure', 'pending']),
+            self.frame('s4', ['success', 'failure', 'skipped']),
+            self.frame('done', ['success', 'failure', 'skipped'], actor='0'),
+        ]
+        states[-1]['values']['outcome_j0_s4'] = 'success'
+        enrich([{'states': states}], self.view)
+        first, join, single, ordinary = [s['event'] for s in states[1:]]
+        self.assertEqual((first['from'], first['to'], first['acted']), ('0:s1', '0:s1', '0:s2'))
+        self.assertEqual((join['from'], join['to'], join['acted']), ('0:s1', '0:s3', '0:s1'))
+        self.assertIn('parallel[1]', first['label'])
+        self.assertEqual(single['acted'], '0:s3')
+        for event, kind, start, end in [(first, 'failure', 8, 9), (join, 'success', 6, 7),
+                                        (single, 'skipped', 11, 12), (ordinary, 'success', 13, 13)]:
+            self.assertEqual(event['kind'], kind)
+            self.assertEqual((event['location']['start'], event['location']['end']), (start, end))
+
+    def test_join_uses_last_child_instead_of_stale_first_result(self):
+        states = [self.frame('s1', ['success', 'pending'], '1'),
+                  self.frame('s3', ['success', 'failure'], actor='0')]
+        event = enrich([{'states': states}], self.view)[0]['states'][1]['event']
+        self.assertEqual((event['from'], event['to'], event['acted']), ('0:s1', '0:s3', '0:s2'))
+        self.assertEqual(event['kind'], 'failure')
+        self.assertEqual(event['location']['start'], 8)
+
+    def test_inconsistent_choice_or_outcome_never_points_to_first_child(self):
+        pending = ['pending', 'pending']
+        done = ['pending', 'success']
+        for choice, before, after in [(None, pending, done), ('0', pending, done), ('2', pending, done),
+                                      ('-1', pending, done), ('0', ['pending'], ['success']),
+                                      ('1', done, done), ('1', [], done), ('1', pending, ['success', 'success'])]:
+            with self.subTest(choice=choice, before=before, after=after):
+                states = [self.frame('s1', before, choice), self.frame('s1', after)]
+                event = enrich([{'states': states}], self.view)[0]['states'][1]['event']
+                self.assertIsNone(event['acted'])
+                self.assertIsNone(event['location'])
+                self.assertEqual(event['kind'], 'unresolved')
+        idle = [self.frame('s1', pending, '1', '0'), self.frame('s1', done)]
+        self.assertEqual(enrich([{'states': idle}], self.view)[0]['states'][1]['event']['kind'], 'idle')
 
 
 @unittest.skipUnless(os.environ.get('VIZ_COMPILER') and os.environ.get('VIZ_NUSMV'), 'XeonのCLIを指定して実行')

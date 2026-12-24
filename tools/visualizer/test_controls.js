@@ -96,6 +96,7 @@ const add=async(name,text)=>{
   assert.equal(elements.generate.disabled,true); assert.equal(elements.next.disabled,true); assert.equal(elements['position-label'].textContent,'経路なし');
   detailed(true);assert.equal(elements['position-label'].textContent,'経路なし');assert.match(elements.graph.children[0].textContent,/経路を生成/);detailed(false);
   assert.equal(elements['file-count'].textContent,'3ファイル');
+  await testParallelChild();
   await testTransferGraph();
   if(process.env.VIZ_RESULTS)await testSavedTrace(process.env.VIZ_RESULTS);
   console.log('PASS: lower artifact viewer, lazy read, log selection, download link, missing/stale files; manual SMV view and existing controls');
@@ -108,6 +109,19 @@ const seek=position=>{elements.position.value=String(position);elements.position
 async function loadGraph(model,witness){
   Object.assign(view,model);Object.assign(result,{model_id:model.model_id,status:'completed-within-finite-model',witnesses:[witness]});
   elements.compile.click();await drain();elements.generate.click();await drain();
+}
+async function testParallelChild(){
+  const nodes=['s0','s1'].map((state,i)=>({id:'0:'+state,state,label:state,source:'producer',location:location('producer.yml',i+1)}));
+  const model={...view,jobs:[{...view.jobs[0],nodes}]};
+  const held={job:0,from:'0:s0',to:'0:s0'};
+  const trace={states:[frame(null),frame({...held,acted:'0:s1',kind:'failure',label:'parallel[1]',location:nodes[1].location}),
+    frame({...held,acted:null,kind:'unresolved',label:'未確定',location:null})]};
+  await loadGraph(model,trace);
+  const node=id=>elements.graph.children[0].children.find(e=>e['data-node']===id);
+  seek(1);assert.deepEqual(highlight(),[2]);assert.match(node('0:s0').class,/current/);
+  assert.doesNotMatch(node('0:s0').class,/acted/);assert.match(node('0:s1').class,/acted failure/);
+  detailed(true);assert.deepEqual(highlight(),[2]);detailed(false);
+  seek(2);assert.deepEqual(highlight(),[]);assert.doesNotMatch(node('0:s0').class,/acted/);
 }
 async function testTransferGraph(){
   const source='producer:save',sourceNode={id:'0:s0',state:'s0',label:'save',source};

@@ -45,13 +45,15 @@ def source_location(source, files, indices):
     filename, logical = source.split(':jobs.', 1)
     if filename not in files:
         return None
-    step = re.search(r'\.steps\[(\d+)\]$', logical)
+    step = re.search(r'\.steps\[(\d+)\](?:\.parallel\[(\d+)\])?$', logical)
     name = logical.split('（caller ', 1)[0].split(':', 1)[0]
     if step:
         name = name[:name.rfind('.steps[')] if '.steps[' in name else name
     path = ('jobs', name)
     if step:
         path += ('steps', int(step.group(1)))
+        if step.group(2) is not None:
+            path += ('parallel', int(step.group(2)))
     span = indices[filename].get(path)
     if not span:
         return None
@@ -61,6 +63,7 @@ def source_location(source, files, indices):
 def build_view(manifest, rules, files):
     indices = {p: ranges(value['text']) for p, value in files.items()}
     jobs, edges, unmapped = [], [], []
+    has_parallel = False
     for j, job in enumerate(manifest['ir']['jobs']):
         symbol = f'pc_j{j}'
         domain = manifest['variables'][symbol]['domain'].strip('{} ').replace(' ', '').split(',')
@@ -71,10 +74,14 @@ def build_view(manifest, rules, files):
             source_for_state = source
             label = state
             if match:
-                step = job['steps'][int(match.group(1))]
+                index = int(match.group(1))
+                step = job['steps'][index]
                 source_for_state = step['source']
                 ops = ', '.join(op['kind'] for op in step['operations'])
                 label = f'{step["id"]} · {ops}'
+                if group := step.get('parallel'):
+                    has_parallel = True
+                    label = f'parallel[{index - group["first"]}] · {label}'
             elif state.startswith('post'):
                 # 実際のpost規則が保存するobjectから，元のuses stepを選ぶ．
                 candidates = sorted({o['step'] for o in manifest['objects'] if o['job'] == j and o['post']}, reverse=True)
@@ -100,13 +107,53 @@ def build_view(manifest, rules, files):
         jobs.append({'index': j, 'id': job['id'], 'original_id': job['original_id'],
                      'run': job['run'], 'matrix': job['matrix'], 'nodes': nodes,
                      'needs': job['needs'], 'location': source_location(source, files, indices)})
+    projection = '制御位置の候補規則図．矢印の到達可能性は未検査です'
+    if has_parallel:
+        projection += '．parallelでは合流まで現在位置が先頭に残り，結果が決まった子のYAMLを強調します'
     return {'jobs': jobs, 'edges': edges, 'unprojected_rules': unmapped,
             'files': list(files.values()), 'manifest': manifest,
-            'projection': '制御位置の候補規則図．矢印の到達可能性は未検査です'}
+            'projection': projection}
+
+
+def step_outcome(state, actor, position):
+    value = state['values'].get(f'outcome_j{actor}_{position}', '')
+    if value.startswith('v'):
+        try:
+            return bytes.fromhex(value[1:]).decode()
+        except (ValueError, UnicodeError):
+            pass
+    return value
+
+
+def completed_child(steps, first, actor, previous, state):
+    """PCは合流まで群の先頭に留まる．入力で選んだ子だけが今回完了したかを確認する．"""
+    group = steps[first]['parallel']
+    count = group['count']
+    if group['first'] != first or not 1 <= count <= 10 or first + count > len(steps):
+        return None
+    try:
+        choice = 0 if count == 1 else int(previous['inputs'][f'parallel_choice_j{actor}_s{first}'])
+    except (KeyError, ValueError, TypeError):
+        return None
+    if not 0 <= choice < count:
+        return None
+    for offset in range(count):
+        if steps[first + offset].get('parallel') != group:
+            return None
+        position = f's{first + offset}'
+        old = step_outcome(previous, actor, position)
+        new = step_outcome(state, actor, position)
+        if offset == choice:
+            if old != 'pending' or new not in ('success', 'failure', 'skipped'):
+                return None
+        elif not old or old != new:
+            return None
+    return choice
 
 
 def enrich(witnesses, view):
     """Stateの後に付くInputは，そのStateから次への遷移を選ぶ入力である．"""
+    ir_jobs = view.get('manifest', {}).get('ir', {}).get('jobs', [])
     for witness in witnesses:
         states = witness['states']
         for i, state in enumerate(states):
@@ -124,15 +171,25 @@ def enrich(witnesses, view):
             job = view['jobs'][actor]
             before = previous['values'].get(f'pc_j{actor}')
             after = state['values'].get(f'pc_j{actor}')
-            node = next((n for n in job['nodes'] if n['state'] == before), None)
-            outcome = ''
+            event = state['event'] = {'job': actor, 'from': f'{actor}:{before}', 'to': f'{actor}:{after}',
+                                      'label': f'{job["id"]}: {before} → {after}'}
+            position = before
+            event['kind'] = 'post' if str(before).startswith('post') else 'control'
             if before and re.fullmatch(r's\d+', before):
-                outcome = state['values'].get(f'outcome_j{actor}_{before}', '')
-                if outcome.startswith('v'):
-                    try: outcome = bytes.fromhex(outcome[1:]).decode()
-                    except (ValueError, UnicodeError): pass
-            state['event'] = {'job': actor, 'from': f'{actor}:{before}', 'to': f'{actor}:{after}',
-                              'kind': outcome or ('post' if str(before).startswith('post') else 'control'),
-                              'location': node['location'] if node else job['location'],
-                              'label': f'{job["id"]}: {before} → {after}' + (f' ({outcome})' if outcome else '')}
+                steps = ir_jobs[actor]['steps'] if actor < len(ir_jobs) else []
+                index = int(before[1:])
+                if index < len(steps) and steps[index].get('parallel'):
+                    child = completed_child(steps, index, actor, previous, state)
+                    if child is None:
+                        event.update(acted=None, kind='unresolved', location=None)
+                        event['label'] += ' · parallelの子を特定できません'
+                        continue
+                    position = f's{index + child}'
+                    event['acted'] = f'{actor}:{position}'
+                    event['label'] += f' · parallel[{child}]'
+                if outcome := step_outcome(state, actor, position):
+                    event['kind'] = outcome
+                    event['label'] += f' ({outcome})'
+            node = next((n for n in job['nodes'] if n['state'] == position), None)
+            event['location'] = node['location'] if node else job['location']
     return witnesses

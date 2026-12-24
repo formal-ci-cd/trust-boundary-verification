@@ -14,7 +14,8 @@
 <details class="settings"><summary>解析条件と外部workflowの原本</summary><div class="settings-grid">
 <label>解析条件 JSON <textarea id="scenario" rows="7" spellcheck="false">{}</textarea></label>
 <label>外部参照（REF=選択したファイル名，1行に1件）<textarea id="references" rows="5" spellcheck="false"></textarea><span><input type="checkbox" id="no-limit"> job数・静的matrix数の上限を解除</span></label>
-<p>未指定の条件はモデルの候補として残ります．例の条件はPR・forkとI/O成功を固定します．YAMLのShellやActionは実行しません．</p>
+<p>未指定の条件はモデルの候補として残ります．例の条件はPR・forkとI/O成功を固定します．YAMLのShellやActionは実行しません．<br>
+対応する <code>parallel</code> の保存を調べる場合は，解析条件で <code>"disable_cancel_input":true</code> を指定して取消しを無効にします．</p>
 </div></details>
 <div id="status" class="status" role="status" aria-live="polite">YAMLを追加するか，例を開いてください．1つずつ追加することもできます．</div>
 <main>

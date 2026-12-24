@@ -123,6 +123,15 @@ def main():
         },
         "scheduling translation",
     )
+    check(
+        read("v374/totals.json")
+        == {
+            **latest,
+            "previous": latest["current"],
+            "current": "c5b3cc8aeb607b3db7635234f71fe3f1e4ce9417f5409a89ea90c0b25b72a020",
+        },
+        "revised coverage",
+    )
     for key in (
         "v310/check310",
         "v310/cross310.rb",
@@ -176,6 +185,12 @@ def main():
         "v366/test366",
         "v367/replay367",
         "v368/contrast368",
+        "v370/check370",
+        "v372/verify372",
+        "v373/contracts373",
+        "v373/retest373",
+        "v374/recheck374",
+        "v376/test376",
     ):
         cmd = (
             ["ruby", V / key]

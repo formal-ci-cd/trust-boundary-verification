@@ -2848,3 +2848,62 @@ fn workflow_origin_never_resolves_unrelated_fields_or_literal_names() {
         );
     }
 }
+
+#[test]
+fn workflow_origin_a_required_check_blocks_external_receipt_even_with_an_unknown_actor() {
+    let actor = "github.event.workflow_run.actor.login == 'example'";
+    for (op, possible) in [("&&", false), ("||", true)] {
+        let f = Fixture::new();
+        let p = origin_inputs(&f, "pull_request", &format!("{SAME_HEAD} {op} {actor}"));
+        let c = compiler::compile(parser::parse_workflows(&p).unwrap(), object_pair()).unwrap();
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "expression")
+        );
+        assert_eq!(
+            observe(&c, &f, &[&c.manifest.object_receipts[0].received]),
+            [possible]
+        );
+    }
+}
+
+#[test]
+fn workflow_origin_absent_event_differs_from_unknown_upstream() {
+    for (trigger, unknown) in [
+        ("push", false),
+        (
+            "\n  workflow_run:\n    workflows: [External]\n    types: [completed]",
+            true,
+        ),
+    ] {
+        let f = Fixture::new();
+        let raw = format!(
+            "on: {trigger}\njobs:\n  check:\n    if: {SAME_HEAD}\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done\n"
+        );
+        let input = parser::parse_workflows(&[f.put("reader.yml", &raw)]).unwrap();
+        let c = compiler::compile(
+            input,
+            Restrictions {
+                operation_outcome: Some(true),
+                disable_cancel_input: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "workflow-run-origin-unresolved"),
+            unknown
+        );
+        assert_eq!(
+            observe(&c, &f, &["(pc_j0 = done)", "(pc_j0 = skipped)"]),
+            [unknown, true]
+        );
+    }
+}

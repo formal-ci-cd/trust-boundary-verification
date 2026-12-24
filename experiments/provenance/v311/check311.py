@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from compare311 import P, need, read, summarize
+from compare311 import P, digest, encode, need, read, summarize
 
 
 def check():
@@ -19,6 +19,15 @@ def check():
         ]
         == [4, 3, 2],
         "policy contrasts",
+    )
+    integrated = deepcopy(observed)
+    integrated["tools"][0] = (
+        "2835fe0fde99ebcdc5dc2914b5829164c12be2fed383c47a1534a2490f8c8279"
+    )
+    need(
+        digest(encode(integrated))
+        == "14899a80d463b04762aa7e16412521f9ea80cf3ebb0537640a85428fe47772bf",
+        "integrated replay",
     )
     for fault in (
         "missing pair",

@@ -8,6 +8,16 @@ Horber・Sotiriadisの[Static validation for declarative service orchestration](
 
 この研究でのArtifactはデータセットや学習済み重み等のデータ依存を含む．GitHubの公式Actionで同名の保存物を上書きしたときに，どちらの世代が別runの取得先に届いたかを問う今回の履歴とは粒度が違う．比較先の「到達可能性」は実行グラフでの検査を含むので，「静的解析には到達性が分からない」とは書けない．同論文の実装に対して今回の入力を流した結果でもない．
 
+### 別runの復元，権限差，モデル検査を同時に扱う研究はあったか
+
+今回照合した一次資料の範囲では，**GitHub Actionsの異なるrun間で，同じArtifact世代の保存元と復元先の実効権限差をモデル検査した例は確認できなかった**．隣接する成果を次のように区別した．
+
+1. [Wangら，TaintAWI](https://arxiv.org/pdf/2605.07135#page=6)（プレプリント）の図3にはWorkflowを跨ぐ解析があり，13,392件のエージェント利用Workflowで評価している．論文が記述する再利用Workflowの呼出し側と呼出し先の値の受渡しは，先行runの保存状態を参照して後続runの公式取得操作に結び付ける規則と区別する．
+2. [CodeQLのArtifact poisoning規則](https://codeql.github.com/codeql-query-help/actions/actions-artifact-poisoning-critical/)は，先行Workflowで生成した成果物を受信する場面を既に検査対象にしている．[GitHub Security Labの公表事例](https://securitylab.github.com/advisories/GHSL-2026-225_actions_attest/)には別runの成果物と権限差が両方現れる．これらの資料に，世代別の復元履歴をCTLで検査した記載までは確認できなかった．
+3. [Armando・Ponta](https://doi.org/10.1016/j.cose.2013.10.002)はワークフローとアクセス制御の合成をモデル検査している．対象は業務プロセスである．単に権限と振る舞いを分けて記述する点には先例がある．
+
+追加検索では `workflow_run`，`cross-workflow`，`artifact`，`privileged`，`model checking`，`NuSMV` を組み合わせ，出版社，学会，arXivの公開資料を照合した．用語の一致だけで対象単位の一致を判断していない．
+
 ## 2．比較軸
 
 未確認は，参照した方法・評価から当該の検査を確認できなかったことを示す．機能が存在しないとの断定には用いない．

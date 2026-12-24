@@ -1215,7 +1215,11 @@ impl Compiler {
                             if crate::expression::literal_template(&expr).is_some() {
                                 continue;
                             }
+                            // ここから先は完了した依存先のjob出力を参照する．利用側の
+                            // step番号やCompositeの内部束縛を生成側の参照に適用しない．
+                            let caller = self.evaluating_step.take();
                             result.push(self.context_origin(owner, &expr, shared));
+                            self.evaluating_step = caller;
                             continue;
                         }
                     }

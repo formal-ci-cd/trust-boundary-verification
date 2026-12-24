@@ -51,7 +51,7 @@ def one(d, files, b, audit):
             "pr_artifact_boundary",
         )
     }
-    details = [(x["received"], x["destination"]) for x in m.get("member_receipts", [])]
+    details = [[x["received"], x["destination"]] for x in m.get("member_receipts", [])]
     slots = [k for k, dst in details if dst == "/workspace/inbox/note.txt"]
     row = {
         "model": digest(raw),
@@ -60,12 +60,12 @@ def one(d, files, b, audit):
     }
     if not slots:
         return {**row, "unknown": "missing-member"}
-    props["file"] = "AG !" + (
-        slots[0] if len(slots) == 1 else "(" + " | ".join(slots) + ")"
-    )
+    props["file"] = "AG !member_at_destination"
     core = raw.partition(b"CTLSPEC NAME ")[0]
+    need(b"member_at_destination" not in core, "fresh alias")
     probe = (
         core
+        + ("\nDEFINE member_at_destination := " + " | ".join(slots) + ";\n").encode()
         + b"CTLSPEC FALSE;\n"
         + b"".join(f"CTLSPEC {q};\n".encode() for q in props.values())
     )

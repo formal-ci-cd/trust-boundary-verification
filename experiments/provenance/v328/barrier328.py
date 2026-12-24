@@ -104,6 +104,10 @@ def eligible(m, cfg):
         "individual reception",
     )
     require(get["name"] == cfg["denied_artifact_route"]["name"], "observed name")
+    return _helpers(m, source, jobs, get["name"])
+
+
+def _helpers(m, source, jobs, observed):
     for job in jobs:
         require(
             not any(
@@ -153,9 +157,9 @@ def eligible(m, cfg):
         and {(o["job"], o["step"]): o["name"] for o in m["objects"]} == saved,
         "storage",
     )
-    core = {i for (i, _), n in saved.items() if n == get["name"]}
+    core = {i for (i, _), n in saved.items() if n == observed}
     require(
-        core and all(saved[i, s] == get["name"] for i, s in saved if i in core), "core"
+        core and all(saved[i, s] == observed for i, s in saved if i in core), "core"
     )
     helpers = set(source["jobs"]) - core
     require(helpers, "no helper")
@@ -216,6 +220,12 @@ def project(m, cfg, model, props):
         props and BARRIER not in text and props.items() <= allowed.items(),
         "unregistered formula",
     )
+    return _slice(m, text, props, helpers)
+
+
+def _slice(m, text, props, helpers):
+    # Internal only: eligibility, approved formulas and binding are checked by the caller.
+    require(props and BARRIER not in text and helpers, "projection inputs")
     core, sep, tail = text.partition("CTLSPEC NAME ")
     require(
         sep and all(line.startswith(sep) for line in (sep + tail).splitlines()), "tail"

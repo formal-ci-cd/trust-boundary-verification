@@ -1,7 +1,6 @@
 """Inspect complete states, input deltas and evaluated labels, not just digests."""
 
 import json
-import sys
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -111,6 +110,35 @@ def check(r):
     return result
 
 
+def controls(source):
+    refs = json.loads((P.parent / "v322/results.json").read_bytes())
+    need(refs["tools"] == source["tools"], "versions")
+    [(_, optional, success, fixed)] = [
+        r for r in refs["rows"] if r[0] == source["case"]
+    ]
+    other = json.loads((P / "arms.json").read_bytes())
+    need(set(other) == {"preselected", "success"}, "arms")
+    for arm, record in [("preselected", fixed), ("success", success)]:
+        row = other[arm]
+        need([row["bits"], row["queries"], row["ctl_log"]] == record, arm)
+        for key in ["keep", "replace"] if arm == "preselected" else ["replace"]:
+            x, u = deepcopy((source[key]["states"], source[key]["inputs"]))
+            for a in u:
+                if arm == "preselected":
+                    a.pop(DEL)
+                else:
+                    a[DEL] = "TRUE"
+            if arm == "preselected":
+                for state in x:
+                    state[DEL] = str(key == "replace").upper()
+            raw = (
+                json.dumps([x, u], sort_keys=True, separators=(",", ":")) + "\n"
+            ).encode()
+            need(sha256(raw).hexdigest() == row[key]["states_and_inputs"], key)
+    # In v322 the entry-branch predicate is at index 9 for boundary C.
+    need([r[0][9] for r in (optional, success, fixed)] == ["1", "0", "0"], "entry")
+
+
 if __name__ == "__main__":
     raw = (P / "results.json").read_bytes()
     need(
@@ -120,10 +148,8 @@ if __name__ == "__main__":
     )
     r = json.loads(raw)
     summary = check(r)
+    controls(r)
     p = P / "difference.json"
-    if sys.argv[1:] == ["--publish"]:
-        with p.open("x") as f:
-            print(json.dumps(summary, indent=2, sort_keys=True), file=f)
     need(json.loads(p.read_bytes()) == summary, "delta")
     for part, t, k in (
         ("states", 3, "pc_j2"),

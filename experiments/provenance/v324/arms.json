@@ -1,0 +1,27 @@
+{
+  "preselected": {
+    "bits": "111001111000111100111100011001010010010100",
+    "ctl_log": "456ab17e752f9e3270b371cab4e25353f7a30996179ae94f0e2e529211d2272a",
+    "keep": {
+      "log": "0b2322ef6a9396ba7d7f15d6b1105076f4b7ad56b9cce54a2d131b1b239dfab0",
+      "states_and_inputs": "b50ed8e23c36b608725dc282c9377fbf81a30b805e0412c003b21095056cdfbf",
+      "trace": "ca21f6a815b5b5617e6ee4ffe388e1e95707d30c883fb24878a1d17609829b73"
+    },
+    "queries": "de804c0ac9a29228bda32ac10d051c446f484f423c1c3eef4ce1011b50099768",
+    "replace": {
+      "log": "0b2322ef6a9396ba7d7f15d6b1105076f4b7ad56b9cce54a2d131b1b239dfab0",
+      "states_and_inputs": "30ff9dfcf33e911f609878271ec7a20cd0057f05cc664619708bde22a21d5e87",
+      "trace": "30c8e8532c6c4f446e59c2ae3535754e980bc61f457bce0955ae3bf6c5c0f1cd"
+    }
+  },
+  "success": {
+    "bits": "110001010000111000101000011001010010010100",
+    "ctl_log": "b897d589934f5fcb1e310d0f3e663b40c3214f017e2554f423f148957f180e54",
+    "queries": "3f43288d7f1bbfdbdd8fc62a0a52d4b5f406c502640ca6cba4fb3474fc9955a5",
+    "replace": {
+      "log": "0b2322ef6a9396ba7d7f15d6b1105076f4b7ad56b9cce54a2d131b1b239dfab0",
+      "states_and_inputs": "a7c50c9aacc27df3f452d826905543a393fe2068af0a45143d24df2bc9c1841b",
+      "trace": "8f28a85af91c77751b0351fd93adca996cfd2b138b7b27ca0e8d1461966a5bd9"
+    }
+  }
+}

@@ -10,8 +10,9 @@ V = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(V / "v322"), str(V / "v264")]
 from both322 import PIN, data, encode, need, probe, registry, sha, vector
 from check301 import parse
-from check324 import check
 from traces264 import complete_log, completion, dump, frames, preserves, read, run, xml
+
+from check324 import check
 
 CASE = "left-010000110"
 NAMES = ("hazel", "willow", "onpass", "onfail")

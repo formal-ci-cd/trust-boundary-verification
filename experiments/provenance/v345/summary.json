@@ -1,0 +1,433 @@
+{
+  "added": 8,
+  "before_cancel": {
+    "D": [
+      "start A",
+      "claim A"
+    ],
+    "F": [
+      "start A",
+      "claim A",
+      "finish A"
+    ],
+    "R": [
+      "start A"
+    ]
+  },
+  "examples": {
+    "deferred_failure": [
+      "start A",
+      "fail A",
+      "finish A",
+      "start B",
+      "claim B",
+      "finish B",
+      "wait B"
+    ],
+    "either_reservation": {
+      "A/failure": [
+        "start A",
+        "start B",
+        "claim A",
+        "fail B",
+        "finish A",
+        "finish B",
+        "wait AB",
+        "end"
+      ],
+      "B/failure": [
+        "start A",
+        "start B",
+        "claim B",
+        "fail A",
+        "finish A",
+        "finish B",
+        "wait AB",
+        "end"
+      ]
+    },
+    "only_A_published": [
+      "start A",
+      "start B",
+      "claim A",
+      "claim B",
+      "finish A",
+      "finish B",
+      "wait A"
+    ],
+    "only_B_finished": [
+      "start A",
+      "start B",
+      "claim B",
+      "finish B"
+    ]
+  },
+  "lost": 12,
+  "rows": {
+    "first-distinct-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 17
+    },
+    "first-distinct-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 17
+    },
+    "first-distinct-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 17
+    },
+    "first-distinct-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "AB/success"
+      ],
+      "states": 17
+    },
+    "first-same-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 17
+    },
+    "first-same-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 17
+    },
+    "first-same-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 17
+    },
+    "first-same-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "A/failure",
+        "B/failure"
+      ],
+      "states": 24
+    },
+    "foreground-distinct-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 18
+    },
+    "foreground-distinct-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 18
+    },
+    "foreground-distinct-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 18
+    },
+    "foreground-distinct-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "AB/success"
+      ],
+      "states": 18
+    },
+    "foreground-same-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 18
+    },
+    "foreground-same-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 18
+    },
+    "foreground-same-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 18
+    },
+    "foreground-same-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "A/failure",
+        "B/failure"
+      ],
+      "states": 26
+    },
+    "group-distinct-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 15
+    },
+    "group-distinct-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 15
+    },
+    "group-distinct-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 15
+    },
+    "group-distinct-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "AB/success"
+      ],
+      "states": 15
+    },
+    "group-same-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 15
+    },
+    "group-same-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 15
+    },
+    "group-same-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 15
+    },
+    "group-same-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "A/failure",
+        "B/failure"
+      ],
+      "states": 21
+    },
+    "implicit-distinct-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 14
+    },
+    "implicit-distinct-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 14
+    },
+    "implicit-distinct-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 14
+    },
+    "implicit-distinct-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "AB/success"
+      ],
+      "states": 14
+    },
+    "implicit-same-A": {
+      "added_if_ordered": [
+        "-/failure"
+      ],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "B/failure"
+      ],
+      "states": 14
+    },
+    "implicit-same-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 14
+    },
+    "implicit-same-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 14
+    },
+    "implicit-same-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [
+        "B/failure"
+      ],
+      "outcomes": [
+        "A/failure",
+        "B/failure"
+      ],
+      "states": 19
+    },
+    "ordered-distinct-A": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 8
+    },
+    "ordered-distinct-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 8
+    },
+    "ordered-distinct-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 10
+    },
+    "ordered-distinct-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "AB/success"
+      ],
+      "states": 10
+    },
+    "ordered-same-A": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 8
+    },
+    "ordered-same-AB": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "-/failure"
+      ],
+      "states": 8
+    },
+    "ordered-same-B": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 10
+    },
+    "ordered-same-none": {
+      "added_if_ordered": [],
+      "lost_if_ordered": [],
+      "outcomes": [
+        "A/failure"
+      ],
+      "states": 10
+    }
+  },
+  "settings": 40
+}

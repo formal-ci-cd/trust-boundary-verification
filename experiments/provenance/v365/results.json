@@ -1,0 +1,113 @@
+{
+  "ablations": {
+    "base_order_cut": {
+      "changes": {
+        "7->3": 24
+      },
+      "count": 24,
+      "example": {
+        "approximate": 7,
+        "edges": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "exact": 3,
+        "joint_winners_min_max_masks": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            9,
+            9,
+            9
+          ],
+          [
+            6,
+            2,
+            6
+          ],
+          [
+            10,
+            2,
+            10
+          ]
+        ],
+        "locally_allowed_winner_masks": [
+          5,
+          9,
+          6,
+          10
+        ],
+        "relation": 1536,
+        "tolerance": 6
+      },
+      "orders": 12
+    },
+    "ignore_joint_feasibility": {
+      "changes": {
+        "3->2": 76
+      },
+      "count": 76,
+      "example": {
+        "approximate": 3,
+        "edges": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "exact": 2,
+        "joint_winners_min_max_masks": [
+          [
+            5,
+            0,
+            5
+          ],
+          [
+            6,
+            0,
+            6
+          ],
+          [
+            10,
+            0,
+            10
+          ]
+        ],
+        "locally_allowed_winner_masks": [
+          5,
+          9,
+          6,
+          10
+        ],
+        "relation": 1280,
+        "tolerance": 6
+      },
+      "orders": 76
+    }
+  },
+  "masks": {
+    "1": 10547,
+    "2": 42961,
+    "3": 5284,
+    "4": 1800,
+    "5": 1576,
+    "6": 2396,
+    "7": 3132
+  },
+  "orders": 4231,
+  "rows": 67696,
+  "sha256": "914ffca9b3ee0a4d9cdd36a4b4463f350a3003327919775c307de9f812a98af9"
+}

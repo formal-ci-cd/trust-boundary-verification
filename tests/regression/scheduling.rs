@@ -87,10 +87,16 @@ fn group(two: &str) -> String {
     format!("parallel:\n        - {UPLOAD}\n        - {two}")
 }
 
+fn one_push() -> Restrictions {
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    r
+}
+
 fn build_group(f: &Fixture, step: &str, present: bool) -> compiler::Compiled {
     let p = f.put("parallel.yml", &pipeline(step));
     let ir = parser::parse_workflows(&[p]).unwrap();
-    let mut r = fixed("push");
+    let mut r = one_push();
     r.disable_cancel_input = true;
     r.trace_upload_presence = true;
     r.assume_upload_present = present;
@@ -242,12 +248,12 @@ fn parallel_group_limits_and_assumptions_are_enforced() {
         } else {
             let ir = parsed.unwrap();
             assert!(
-                compiler::compile(ir.clone(), fixed("push"))
+                compiler::compile(ir.clone(), one_push())
                     .err()
                     .unwrap()
                     .contains("unsupported-step-scheduling")
             );
-            let mut opts = fixed("push");
+            let mut opts = one_push();
             opts.disable_cancel_input = true;
             assert!(compiler::compile(ir, opts).is_ok());
         }

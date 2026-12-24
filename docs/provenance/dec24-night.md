@@ -67,7 +67,9 @@ Cを保存済みかつ受信側がまだ待機中，Eを両run終了，Bを当�
 
 ### 送信に失敗する実行で，受信対象が存在したか
 
-[第370回の例](../../experiments/provenance/v370/README.md)では，helperを2回，reportを最後に1回保存する．最初のhelperは背景で失敗を許容し，2番目のhelperは通常の保存で失敗を許容しない．最後は背景のreportである．
+[1行だけを変えて試す例](../../examples/receipt-on-failure/README.md) ／ [同じ状態からの4本の経路](../../experiments/provenance/v379/README.md)
+
+[第370回の例](../../experiments/provenance/v370/README.md)では，helperを2回，reportを最後に1回保存する．最初のhelperは背景で失敗を許容し，2番目のhelperは通常の保存で失敗を許容しない．最後はreportを保存する．
 
 - 最初が先着したとき，2番目が失敗してreportは保存されない．失敗時に動く受信jobには何も届かない．
 - 2番目が先着したとき，最初の遅れた保存の失敗は許容される．reportは保存され，成功時の受信jobに届く．

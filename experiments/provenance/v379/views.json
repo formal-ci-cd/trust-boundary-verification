@@ -1,0 +1,72 @@
+{
+  "background": {
+    "failed_received": {
+      "boundary": true,
+      "job": "failed",
+      "order": [
+        1,
+        2,
+        3
+      ],
+      "outcomes": [
+        "success",
+        "failure",
+        "success"
+      ],
+      "restored": [
+        "onfailure"
+      ]
+    },
+    "passed_received": {
+      "boundary": false,
+      "job": "done",
+      "order": [
+        2,
+        1,
+        3
+      ],
+      "outcomes": [
+        "failure",
+        "success",
+        "success"
+      ],
+      "restored": [
+        "onsuccess"
+      ]
+    }
+  },
+  "foreground": {
+    "failed_empty": {
+      "boundary": false,
+      "job": "failed",
+      "order": [
+        1,
+        2,
+        3
+      ],
+      "outcomes": [
+        "success",
+        "failure",
+        "skipped"
+      ],
+      "restored": []
+    },
+    "passed_received": {
+      "boundary": false,
+      "job": "done",
+      "order": [
+        2,
+        1,
+        3
+      ],
+      "outcomes": [
+        "failure",
+        "success",
+        "success"
+      ],
+      "restored": [
+        "onsuccess"
+      ]
+    }
+  }
+}

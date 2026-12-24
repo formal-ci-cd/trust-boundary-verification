@@ -1,0 +1,98 @@
+{
+  "topologically_numbered": [
+    {
+      "graphs": 1,
+      "max": 1,
+      "min": 1,
+      "reachable_vectors_summed": 1
+    },
+    {
+      "graphs": 1,
+      "max": 4,
+      "min": 4,
+      "reachable_vectors_summed": 4
+    },
+    {
+      "graphs": 2,
+      "max": 16,
+      "min": 7,
+      "reachable_vectors_summed": 23
+    },
+    {
+      "graphs": 8,
+      "max": 64,
+      "min": 10,
+      "reachable_vectors_summed": 206
+    },
+    {
+      "graphs": 64,
+      "max": 256,
+      "min": 13,
+      "reachable_vectors_summed": 3064
+    },
+    {
+      "graphs": 1024,
+      "max": 1024,
+      "min": 16,
+      "reachable_vectors_summed": 79456
+    }
+  ],
+  "toy_robdd": [
+    {
+      "grouped": 4,
+      "pairs": 1,
+      "separated": 4,
+      "vectors": 7
+    },
+    {
+      "grouped": 8,
+      "pairs": 2,
+      "separated": 12,
+      "vectors": 49
+    },
+    {
+      "grouped": 12,
+      "pairs": 3,
+      "separated": 28,
+      "vectors": 343
+    },
+    {
+      "grouped": 16,
+      "pairs": 4,
+      "separated": 60,
+      "vectors": 2401
+    }
+  ],
+  "v316": [
+    {
+      "chain": 28,
+      "helpers": 9,
+      "source_jobs": 10,
+      "wide_exact": "262144"
+    },
+    {
+      "chain": 64,
+      "helpers": 21,
+      "source_jobs": 22,
+      "wide_exact": "4398046511104"
+    },
+    {
+      "chain": 91,
+      "helpers": 30,
+      "source_jobs": 31,
+      "wide_exact": "1152921504606846976"
+    },
+    {
+      "chain": 118,
+      "helpers": 39,
+      "source_jobs": 40,
+      "wide_exact": "302231454903657293676544"
+    },
+    {
+      "chain": 142,
+      "helpers": 47,
+      "source_jobs": 48,
+      "wide_exact": "19807040628566084398385987584"
+    }
+  ]
+}

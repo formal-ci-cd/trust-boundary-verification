@@ -10,9 +10,8 @@ V = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(V / "v322"), str(V / "v264")]
 from both322 import PIN, data, encode, need, probe, registry, sha, vector
 from check301 import parse
-from traces264 import complete_log, completion, dump, frames, preserves, read, run, xml
-
 from check324 import check
+from traces264 import complete_log, completion, dump, frames, preserves, read, run, xml
 
 CASE = "left-010000110"
 NAMES = ("hazel", "willow", "onpass", "onfail")
@@ -167,11 +166,12 @@ def replay(d, m, key, replace, prefix, audit):
     }
 
 
-def main(d, b, audit):
-    def tools():
-        return [sha(x.read_bytes()) for x in [b, Path(shutil.which("NuSMV"))]]
+def tools(b):
+    return [sha(x.read_bytes()) for x in [b, Path(shutil.which("NuSMV"))]]
 
-    need(tools() == TOOLS, "version")
+
+def main(d, b, audit):
+    need(tools(b) == TOOLS, "version")
     if not audit:
         d.mkdir()
     m, smv = model(d, b, audit)
@@ -181,7 +181,7 @@ def main(d, b, audit):
     )
     first = replay(d, m, "keep", False, None, audit)
     second = replay(d, m, "replace", True, first["states"], audit)
-    need(tools() == TOOLS, "version")
+    need(tools(b) == TOOLS, "version")
     result = {
         "case": CASE,
         "tools": TOOLS,

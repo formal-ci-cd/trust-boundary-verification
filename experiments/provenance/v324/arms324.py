@@ -18,6 +18,7 @@ from replay324 import (
     preserves,
     read,
     run_once,
+    tools,
     sha,
     xml,
 )
@@ -126,13 +127,14 @@ def main(d, b, audit):
     source = read((d / "results.json").read_bytes())
     need(source == read(Path(__file__).with_name("results.json").read_bytes()), "base")
     ref = read((V / "v322/results.json").read_bytes())
-    need(ref["tools"] == TOOLS and sha(b.read_bytes()) == TOOLS[0], "versions")
+    need(ref["tools"] == tools(b) == TOOLS, "versions")
     [(_, *arms)] = [r for r in ref["rows"] if r[0] == CASE]
     result = {
         a: trial(d, source, b, a, row, audit)
         for a, row in zip(ARMS, arms, strict=True)
         if a != "optional"
     }
+    need(tools(b) == TOOLS, "final versions")
     p = d / "arms.json"
     if not audit:
         dump(p, result)

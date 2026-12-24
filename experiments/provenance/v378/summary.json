@@ -1,0 +1,922 @@
+{
+  "counts": {
+    "additional obstacles/no other reference/no working directory": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "additional obstacles/other reference/no working directory": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 2
+    },
+    "additional obstacles/other reference/working directory": {
+      "documents": 3,
+      "roots": 7,
+      "sites": 12,
+      "unique_sites": 4,
+      "upload": 11
+    },
+    "affected arguments/embedded": {
+      "documents": 1,
+      "roots": 5,
+      "sites": 5,
+      "unique_sites": 1,
+      "upload": 5
+    },
+    "affected arguments/embedded+multiple": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "affected arguments/multiple": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "affected arguments/no step": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 2
+    },
+    "affected arguments/single": {
+      "documents": 2,
+      "roots": 6,
+      "sites": 6,
+      "unique_sites": 2,
+      "upload": 5
+    },
+    "argument/empty candidates/single": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "argument/quoted/multiple": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "argument/reserved environment/multiple": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "argument/shell notation/literal": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "argument/unresolved name/multiple": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "catalog/absent": {
+      "documents": 6,
+      "roots": 7,
+      "sites": 10,
+      "unique_sites": 9,
+      "upload": 7
+    },
+    "catalog/bundle": {
+      "documents": 2,
+      "roots": 6,
+      "sites": 11,
+      "unique_sites": 3,
+      "upload": 11
+    },
+    "catalog/single": {
+      "documents": 6,
+      "roots": 7,
+      "sites": 10,
+      "unique_sites": 9,
+      "upload": 8
+    },
+    "feature/empty candidates/conditional run": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/empty candidates/name uses steps": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/empty candidates/one direct output": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/empty candidates/output marker": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/empty candidates/run source": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/empty candidates/substitution near output": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/quoted/all quoted": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/quoted/many lines": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/quoted/name uses matrix": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/quoted/path uses github": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/quoted/path uses workspace": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/quoted/pattern marker": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/reserved environment/name uses env": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/name uses matrix": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/name uses reserved environment": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/one line": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/path uses env": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/path uses matrix": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/reserved environment/pattern marker": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/shell notation/one line": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "feature/unresolved name/action source": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/unresolved name/name uses github": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/unresolved name/name uses run metadata": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/unresolved name/name uses runner": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 2
+    },
+    "feature/unresolved name/name uses steps": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "feature/unresolved name/one direct output": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/caller/caller guard": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "inside/caller/caller label": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "inside/caller/has local label": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/caller/input reference": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/caller/published": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/internal reference/caller guard": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 2
+    },
+    "inside/internal reference/caller label": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 4,
+      "unique_sites": 4,
+      "upload": 3
+    },
+    "inside/internal reference/dot reference to caller": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 0
+    },
+    "inside/internal reference/expression in call input": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 1
+    },
+    "inside/internal reference/has local label": {
+      "documents": 6,
+      "roots": 10,
+      "sites": 16,
+      "unique_sites": 8,
+      "upload": 14
+    },
+    "inside/internal reference/input reference": {
+      "documents": 6,
+      "roots": 10,
+      "sites": 16,
+      "unique_sites": 8,
+      "upload": 14
+    },
+    "inside/internal reference/other caller key": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 0
+    },
+    "inside/internal reference/published": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 5,
+      "unique_sites": 5,
+      "upload": 4
+    },
+    "inside/internal reference/step reference in artifact arguments": {
+      "documents": 3,
+      "roots": 7,
+      "sites": 13,
+      "unique_sites": 5,
+      "upload": 12
+    },
+    "inside/internal reference/step reference in env": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 4,
+      "unique_sites": 4,
+      "upload": 2
+    },
+    "inside/internal reference/step reference in if": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 2
+    },
+    "inside/internal reference/step reference in other arguments": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 1
+    },
+    "inside/internal reference/step reference in run": {
+      "documents": 2,
+      "roots": 6,
+      "sites": 11,
+      "unique_sites": 3,
+      "upload": 11
+    },
+    "inside/internal reference/step reference in with": {
+      "documents": 4,
+      "roots": 8,
+      "sites": 14,
+      "unique_sites": 6,
+      "upload": 13
+    },
+    "inside/internal reference/working directory": {
+      "documents": 3,
+      "roots": 7,
+      "sites": 12,
+      "unique_sites": 4,
+      "upload": 11
+    },
+    "inside/no trial/caller label": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 0
+    },
+    "inside/no trial/dot reference to caller": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 0
+    },
+    "inside/no trial/expression in call input": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 7,
+      "unique_sites": 7,
+      "upload": 4
+    },
+    "inside/no trial/has local label": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 6,
+      "unique_sites": 6,
+      "upload": 3
+    },
+    "inside/no trial/input reference": {
+      "documents": 5,
+      "roots": 5,
+      "sites": 8,
+      "unique_sites": 8,
+      "upload": 5
+    },
+    "inside/no trial/published": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 1
+    },
+    "inside/no trial/repeated call sites": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 4,
+      "unique_sites": 4,
+      "upload": 3
+    },
+    "inside/no trial/step reference in artifact arguments": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "inside/no trial/step reference in if": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 2,
+      "unique_sites": 2,
+      "upload": 0
+    },
+    "inside/no trial/step reference in other arguments": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "inside/no trial/step reference in with": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "inside/no trial/step tolerance": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 4,
+      "unique_sites": 4,
+      "upload": 2
+    },
+    "inside/other/caller guard": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/caller label": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/expression in call input": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/has local label": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/input reference": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/step reference in env": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/other/step reference in if": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "inside/published expression/expression in call input": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/input reference": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/non-direct publication": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/publication logic": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/publication single": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/published": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "inside/published expression/repeated call sites": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "retried/absent": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "retried/bundle": {
+      "documents": 2,
+      "roots": 6,
+      "sites": 11,
+      "unique_sites": 3,
+      "upload": 11
+    },
+    "retried/single": {
+      "documents": 6,
+      "roots": 7,
+      "sites": 10,
+      "unique_sites": 9,
+      "upload": 8
+    },
+    "route/inner-external/absent": {
+      "documents": 2,
+      "roots": 3,
+      "sites": 3,
+      "unique_sites": 2,
+      "upload": 3
+    },
+    "route/reused-external/bundle": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "route/reused-external/single": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 0
+    },
+    "route/root-external/bundle": {
+      "documents": 1,
+      "roots": 5,
+      "sites": 10,
+      "unique_sites": 2,
+      "upload": 10
+    },
+    "route/root-external/single": {
+      "documents": 5,
+      "roots": 6,
+      "sites": 9,
+      "unique_sites": 8,
+      "upload": 8
+    },
+    "route/root-local/absent": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 7,
+      "unique_sites": 7,
+      "upload": 4
+    },
+    "run output obstacles/other reference/no working directory": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 2
+    },
+    "run output obstacles/other reference/working directory": {
+      "documents": 1,
+      "roots": 5,
+      "sites": 10,
+      "unique_sites": 2,
+      "upload": 10
+    },
+    "selected/all": {
+      "documents": 18,
+      "roots": 24,
+      "sites": 40,
+      "unique_sites": 29,
+      "upload": 35
+    },
+    "selected/name": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 4,
+      "unique_sites": 4,
+      "upload": 4
+    },
+    "selected/path": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 5,
+      "unique_sites": 5,
+      "upload": 5
+    },
+    "source/caller/no step in name or path": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "source/internal reference/name+path from run": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "source/internal reference/no step in name or path": {
+      "documents": 3,
+      "roots": 3,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 2
+    },
+    "source/internal reference/path from run": {
+      "documents": 3,
+      "roots": 7,
+      "sites": 12,
+      "unique_sites": 4,
+      "upload": 11
+    },
+    "source/no trial/name+path from run": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "source/no trial/no step in name or path": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 7,
+      "unique_sites": 7,
+      "upload": 4
+    },
+    "source/other/no step in name or path": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "source/published expression/no step in name or path": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "trial/caller/single": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "trial/internal reference/bundle": {
+      "documents": 2,
+      "roots": 6,
+      "sites": 11,
+      "unique_sites": 3,
+      "upload": 11
+    },
+    "trial/internal reference/single": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 5,
+      "unique_sites": 5,
+      "upload": 3
+    },
+    "trial/no trial/absent": {
+      "documents": 5,
+      "roots": 5,
+      "sites": 8,
+      "unique_sites": 8,
+      "upload": 5
+    },
+    "trial/other/absent": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    },
+    "trial/published expression/single": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "unmapped/composite": {
+      "documents": 13,
+      "roots": 20,
+      "sites": 31,
+      "unique_sites": 20,
+      "upload": 26
+    },
+    "unmapped/contract": {
+      "documents": 11,
+      "roots": 11,
+      "sites": 21,
+      "unique_sites": 21,
+      "upload": 16
+    },
+    "unmapped/empty candidates": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "unmapped/format": {
+      "documents": 2,
+      "roots": 2,
+      "sites": 8,
+      "unique_sites": 8,
+      "upload": 8
+    },
+    "unmapped/quoted": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "unmapped/reserved environment": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "unmapped/shell notation": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "unmapped/unresolved name": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 3,
+      "unique_sites": 3,
+      "upload": 3
+    },
+    "unsupplied/no trial/inner-external": {
+      "documents": 1,
+      "roots": 1,
+      "sites": 1,
+      "unique_sites": 1,
+      "upload": 1
+    },
+    "unsupplied/no trial/root-local": {
+      "documents": 4,
+      "roots": 4,
+      "sites": 7,
+      "unique_sites": 7,
+      "upload": 4
+    },
+    "unsupplied/other trial/inner-external": {
+      "documents": 1,
+      "roots": 2,
+      "sites": 2,
+      "unique_sites": 1,
+      "upload": 2
+    }
+  },
+  "grades": {
+    "composite": 31,
+    "contract": 21,
+    "empty candidates": 1,
+    "format": 8,
+    "mapped": 673,
+    "quoted": 3,
+    "rejected": 83,
+    "reserved environment": 1,
+    "shell notation": 1,
+    "unresolved name": 3
+  },
+  "missing_per_root": {
+    "composite": 18,
+    "composite+contract": 1,
+    "composite+empty candidates": 1,
+    "contract": 10,
+    "format": 2,
+    "quoted": 1,
+    "reserved environment": 1,
+    "shell notation": 1,
+    "unresolved name": 1
+  },
+  "roots": {
+    "complete": 219,
+    "missing": 30,
+    "partial": 6,
+    "rejected": 17
+  }
+}

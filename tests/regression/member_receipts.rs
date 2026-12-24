@@ -2651,7 +2651,7 @@ fn nonarchive_file_rejects_unverified_formats_and_missing_type() {
         );
         let raw = fs::read_to_string(&p[0]).unwrap();
         for path in [
-            "*.txt",
+            "'*.txt'",
             "folder/",
             "result.ZIP",
             "result.txt\n          overwrite: true",
@@ -2662,7 +2662,21 @@ fn nonarchive_file_rejects_unverified_formats_and_missing_type() {
                 raw.replace("path: result.txt", &format!("path: {path}")),
             )
             .unwrap();
-            let ir = parse_regular(&p).unwrap();
+            let mut roots = regular_upload();
+            if path == "result.ZIP" {
+                roots[0].path = "/workspace/result.ZIP".into();
+            }
+            let ir = parser::parse_with_upload_roots(
+                &p,
+                Some(16),
+                &Default::default(),
+                None,
+                false,
+                None,
+                false,
+                &roots,
+            )
+            .unwrap();
             assert!(
                 ir.diagnostics.iter().any(|d| d.code == "artifact-format"),
                 "{path}"

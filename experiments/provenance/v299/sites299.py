@@ -1,6 +1,7 @@
 """Measure matched-site changes against the original registry, not security findings."""
 
 import csv
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -35,9 +36,8 @@ def indices(c, base, rows, k, ops):
     for job in data["ir"]["jobs"]:
         for step in job["steps"]:
             if step.get("path_inputs"):
-                symbolic.add(
-                    step["source"].removeprefix(str(sub) + "/").removeprefix("./")
-                )
+                source = step["source"].removeprefix(str(sub) + "/").removeprefix("./")
+                symbolic.add(re.sub(r"（caller [^）]*）(?=\.steps\[)", "", source))
     return (
         arm,
         scores(c, ops, sub, True),

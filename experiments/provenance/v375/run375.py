@@ -74,15 +74,20 @@ def questions(k, m, raw, want):
     return wrapper + new.encode() + b"CTLSPEC FALSE;\n" + tail, props
 
 
-def observation(scratch, b, k, prediction, labels, audit):
+def observation(scratch, b, k, prediction, labels, audit, *, source=inputs):
     bits, stamp = prediction
-    y = inputs(k)
+    y = source(k)
     need(
         digest(template.encode({n: digest(v) for n, v in y.items()})) == stamp, "inputs"
     )
     want = dict(zip(labels, [v == "1" for v in bits], strict=True))
     raw, mapping = original(scratch / "source", b, y, audit)
     m = read(mapping)
+    flag = "require_successful_ancestors"
+    need(
+        m.get(flag, False) is read(y["settings.json"]).get(flag, False),
+        "condition scope",
+    )
     model, props = questions(k, m, raw, want)
     record = run(scratch / "full", model, props, want, m, 43200, audit)
     out = scratch / "observation.json"
@@ -105,7 +110,7 @@ def observation(scratch, b, k, prediction, labels, audit):
     ]
 
 
-def one(root, b, k, prediction, labels, audit):
+def one(root, b, k, prediction, labels, audit, *, source=inputs):
     # Only this call's ephemeral files are released. The case packet remains on disk.
     proof = root / (k + ".json.gz")
     with TemporaryDirectory(dir=root) as tmp:
@@ -123,7 +128,7 @@ def one(root, b, k, prediction, labels, audit):
                 (wd / rel).parent.mkdir(exist_ok=True)
                 (wd / rel).write_bytes(data.encode())
         try:
-            observed = observation(wd, b, k, prediction, labels, audit)
+            observed = observation(wd, b, k, prediction, labels, audit, source=source)
         finally:
             if not audit:
                 contents = {
@@ -140,10 +145,10 @@ def one(root, b, k, prediction, labels, audit):
         return observed + [digest(proof.read_bytes())]
 
 
-def check(data, keys, reg, summary, complete=False):
+def check(data, keys, reg, summary, complete=False, *, tools=TOOLS):
     need(
-        data["tools"] == TOOLS
-        and data["pin"] == PIN
+        data["tools"] == tools
+        and data["pin"] == summary["digest"]
         and set(keys) == data["rows"].keys(),
         "coverage",
     )
@@ -200,26 +205,26 @@ def save(path, data, audit):
     need(read(gzip.decompress(path.read_bytes())) == data, "readback")
 
 
-def main(root, b, mode, audit):
+def main(root, b, mode, audit, *, registry=frozen, tools=TOOLS, source=inputs):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
 
     def identity():
         return [digest(p.read_bytes()) for p in (b, Path(shutil.which("NuSMV")))]
 
-    need(mode in ["pilot", "main"] and identity() == TOOLS, "version")
-    summary, reg = frozen()
+    need(mode in ["pilot", "main"] and identity() == tools, "version")
+    summary, reg = registry()
     pilot = set(summary["pilot"])
-    data = {"tools": TOOLS, "pin": PIN, "rows": {}}
+    data = {"tools": tools, "pin": summary["digest"], "rows": {}}
     if mode == "main":
         data = read(gzip.decompress((root / "pilot/results.json.gz").read_bytes()))
-        check(data, pilot, reg, summary)
+        check(data, pilot, reg, summary, tools=tools)
     parent = root / mode
     if not audit:
         parent.mkdir()
     selected = [k for k in reg if (k in pilot) == (mode == "pilot")]
 
     def task(k):
-        return one(path, b, k, reg[k], summary["labels"], audit)
+        return one(path, b, k, reg[k], summary["labels"], audit, source=source)
 
     with ThreadPoolExecutor(5) as pool:
         for n in range(0, len(selected), 240):
@@ -229,17 +234,24 @@ def main(root, b, mode, audit):
                 need(shutil.disk_usage(root).free > 50 * 1024**3, "free disk")
                 path.mkdir()
             block = {
-                "tools": TOOLS,
-                "pin": PIN,
+                "tools": tools,
+                "pin": summary["digest"],
                 "rows": dict(zip(part, pool.map(task, part), strict=True)),
             }
             save(path / "block.json.gz", block, audit)
-            check(block, part, reg, summary)
+            check(block, part, reg, summary, tools=tools)
             data["rows"].update(block["rows"])
             if n % 2400 == 0:
                 print(mode, len(data["rows"]), flush=True)
-    need(identity() == TOOLS, "changed version")
-    check(data, reg if mode == "main" else pilot, reg, summary, mode == "main")
+    need(identity() == tools, "changed version")
+    check(
+        data,
+        reg if mode == "main" else pilot,
+        reg,
+        summary,
+        mode == "main",
+        tools=tools,
+    )
     save(parent / "results.json.gz", data, audit)
 
 

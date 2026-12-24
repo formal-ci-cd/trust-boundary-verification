@@ -197,6 +197,27 @@ jobとstepは展開後の0始まりの番号です．同じjobで受信より後
 
 未知処理の影響を調べるには，新規出力先で `--no-opaque-reads` を外した場合も検査します．その場合だけ到達する結果は仮定に依存します．未表現，検査エラー，時間切れは不達に数えません．[99例での照合](../experiments/provenance/v41/README.md)も参照してください．
 
+### 同じjob内の並行保存を検査する
+
+1つの `parallel` にまとめた，固定の名前とパスを持つ1〜10個の通常の公式Uploadを扱えます．例えば以下を，2ファイルを作成したstepの後に置きます．
+
+```yaml
+- parallel:
+    - uses: actions/upload-artifact@v4
+      with: {name: report, path: note0.txt}
+    - uses: actions/upload-artifact@v4
+      continue-on-error: true
+      with: {name: report, path: note1.txt}
+```
+
+この範囲では `--disable-cancel-input` またはシナリオの `"disable_cancel_input": true` が必要です．通常操作成功で同じ名前への後着は失敗するという仮定では，どちらが先に完了したかでjobの成否が変わります．モデルは未完了の子を遷移ごとに選択し，最後の子で失敗を反映します．`parallel_choice_j0_s1` がある場合，値は群の先頭を0とする子の番号で，jobのPCは合流まで群の先頭にとどまります．`map.json` の `steps[].parallel` に展開後の先頭番号firstと子数count，`source` に元のYAMLの位置を記録します．
+
+子のif，動的なパスや名前，同期前の出力依存，上書き，外部取消し，個々の非同期stepを使う一般のbackgroundやwaitは範囲に含みません．未対応の入力には `unsupported-step-scheduling` を返します．[検証した入力とモデルの制限](../experiments/provenance/v346/README.md)を確認してください．
+
+### どの失敗を許容したか
+
+step単位の `continue-on-error` はそのstepの失敗を許容し，通常の後続stepも実行できます．job単位ではjob内部の失敗を残し，run全体の失敗に含めません．依存先が許容した失敗を成功として扱う場合，診断に `assumed-tolerated-job-result` を残します．[固定値または展開済みのmatrixだけで決まる条件](../experiments/provenance/v352/README.md)を扱い，それ以外は `unsupported-job-failure-policy` で区別します．[同じ実行から復元先が変わるかを比較する例](../examples/branch-at-save/README.md)も参照してください．
+
 ### 保存した外部Composite Actionを指定する
 
 `compile --composite-sources FILE` で[参照と原本の対応](../experiments/public-cases/tanstack/composite-contracts.json)を指定できます．JSONのキーは呼出し参照，値の `path` は作業ディレクトリから読む原本，`sha256` はそのダイジェストです．自動のネットワーク取得は行いません．[対応範囲](implementation.md#外部composite-actionの部分展開)を確認してください．

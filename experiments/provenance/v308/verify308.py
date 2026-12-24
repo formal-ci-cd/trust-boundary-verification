@@ -131,6 +131,8 @@ def main():
         "v348/audit348",
         "v350/replay350",
         "v351/gaps351",
+        "v353/public353",
+        "v354/check354",
     ):
         cmd = (
             ["ruby", V / key]

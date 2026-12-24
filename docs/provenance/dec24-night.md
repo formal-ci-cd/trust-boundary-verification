@@ -49,13 +49,13 @@ Cを保存済みかつ受信側がまだ待機中，Eを両run終了，Bを当�
 |[既存ツール](../../experiments/provenance/v311/README.md)|8対照のうち主判定が切り替わった4対照中3対照で，CodeQL・zizmorの警告規則，対象ファイル，件数が不変|警告とポリシー判定で問いが異なる．3件を検出漏れとは数えない|
 |[上書きの仮定](../../experiments/provenance/v322/README.md)|960設定で削除の成否を決める時点を変えても違反可能は398のまま．同じ保存状態での分岐は176から0へ|成否の事前固定は実験上の対照．サービス内部の仕様を示す結果ではない|
 |[同一job内の並行保存](../../experiments/provenance/v346/README.md)|別の480設定，違反可能289，同じ保存直後から分岐52．18,400問の期待と一致|静的な公式Uploadを2〜4個含む合成例．全ての非同期処理への対応を意味しない|
-|[OSSでの適用範囲](../../experiments/provenance/v351/README.md)|第351回の途中版で主YAML 1,000件中966件の階層展開を確認．Artifactを含む272件中219件で全操作位置に対応|参照先は補助入力．YAMLの対応位置を調べたもので，違反の検出数や精度ではない|
+|[OSSでの適用範囲](../../experiments/provenance/v354/README.md)|主YAML 1,000件中971件の階層展開を確認．Artifactを含む272件中219件で全操作位置に対応|参照先は補助入力．YAMLの対応位置を調べたもので，違反の検出数や精度ではない|
 
 各行は別の問いを検査した．1つのYAMLを複数の設定や複数の実験で使っており，独立の事例として単純には合算できない．実OSSで修正の前後を独立採点できた組はこの実験で増えていない．
 
 ## 5．実装で直したことと未解決のこと
 
-- [Composite内部の出力](../../experiments/provenance/v309/README.md)と[局所変数経由のmatrix](../../experiments/provenance/v317/README.md)に対応した．[異なるシェルでの誤解釈](../../experiments/provenance/v325/README.md)も修正した．これらだけでは固定OSSの全対応件数は増えなかった．
+- [Composite内部の出力](../../experiments/provenance/v309/README.md)と[局所変数経由のmatrix](../../experiments/provenance/v317/README.md)に対応した．[異なるシェルでの誤解釈](../../experiments/provenance/v325/README.md)も修正した．さらに[静的なmatrixでの失敗許容](../../experiments/provenance/v352/README.md)を処理し，途中で拒否するようになった5件を含む971件を再び変換できた．固定OSSでのArtifactの全位置対応件数は増えていない．
 - 合成例の全問一致後も[追加レビュー](../../experiments/provenance/v348/README.md)で，jobとstepの失敗許容の混同と，stepの内部名と明示IDの衝突を発見した．[成否の処理](../../experiments/provenance/v349/README.md)と[IDの解決](../../experiments/provenance/v350/README.md)を修正した．
 - [縮約](../../experiments/provenance/v338/README.md)は中立な補助jobに限り，140設定・4,060組の照合で一致した．上の3組のように受信先の成否を変える補助jobには使わない．[長時間の比較](../../experiments/provenance/v332/README.md)は別の実験で，未完了は不達に数えない．
 - [実際の受入れが意図されたものか](../../experiments/provenance/v277/README.md)，未対応の外部処理がどう動くか，公式サービスで競合時にどの経路が起こるかは，現在の合成対照だけからは決まらない．

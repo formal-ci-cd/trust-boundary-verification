@@ -17,6 +17,7 @@ from parallel346 import SOLVER, stimuli
 from scale316 import run
 from trial340 import digest, dump, encode, read, require
 
+ARCHIVED = "8b23c253d7d60b4e5a2f4bd628e21d6667c9fa4c0dd3c98a40835fe0bb41a02f"
 FIRST = {
     "011101",
     "010101",
@@ -183,7 +184,9 @@ def trial(d, b, key, case, audit):
     )
     count = len(read(meta)["ir"]["jobs"])
     defs = re.findall(rb"^  visual_write_j([0-9]+) := [^;\n]+;\n", raw, re.MULTILINE)
-    stripped = re.sub(rb"^  visual_write_j[0-9]+ := [^;\n]+;\n", b"", raw, flags=re.MULTILINE)
+    stripped = re.sub(
+        rb"^  visual_write_j[0-9]+ := [^;\n]+;\n", b"", raw, flags=re.MULTILINE
+    )
     require(
         sorted(map(int, defs)) == list(range(count))
         and raw.count(b"visual_write_j") == count
@@ -329,7 +332,21 @@ def main(d, b, group, audit):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        summary(read(Path(__file__).with_name("results.json").read_bytes()), "combined")
+        data = read(Path(__file__).with_name("results.json").read_bytes())
+        require(data["tools"] == [ARCHIVED, SOLVER], "registered build")
+        total = summary(data, "combined")
+        require(
+            total
+            == {
+                "actions": 23727,
+                "paths": 8759,
+                "nonascending": 5141,
+                "later_first": 5483,
+                "cases": 480,
+                "reverse_cases": 460,
+            },
+            "saved counts",
+        )
     else:
         main(
             Path(sys.argv[1]).resolve(),

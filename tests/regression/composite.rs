@@ -513,6 +513,8 @@ fn composite_private_condition_rejects_unbound_or_ambiguous_steps() {
         "      - id: Index1\n        run: echo clash\n",
         "      - id: ${{ matrix.label }}\n        run: echo unresolved\n",
         "      - if: steps.index1.outcome == 'success'\n        run: echo clash\n",
+        "      - if: steps.index2.outcome == 'success'\n        run: echo private_reader\n",
+        "      - if: steps['index3'].conclusion == 'success'\n        run: echo private_tail\n",
     ] {
         assert!(parse(&f, &cfg, caller).is_err());
     }

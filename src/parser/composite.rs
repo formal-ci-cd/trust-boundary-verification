@@ -452,6 +452,13 @@ pub(super) fn expand(
                 .checked_sub(def.bytes)
                 .ok_or("Composite展開量の上限超過")?;
             let start = expanded.len();
+            if reserved
+                .range(start..start + def.steps.len())
+                .next()
+                .is_some()
+            {
+                return Err("Composite内部ifの匿名位置名が呼出し側と衝突します".into());
+            }
             for (k, inner) in def.steps.iter().enumerate() {
                 if inner["uses"]
                     .as_str()
@@ -471,9 +478,6 @@ pub(super) fn expand(
                 bind_inputs(&mut expanded_step, &args)?;
                 if let Some(guard) = def.guards.get(&k) {
                     let owner = start + guard.owner;
-                    if reserved.contains(&owner) {
-                        return Err("Composite内部ifの匿名位置名が呼出し側と衝突します".into());
-                    }
                     let condition = format!("steps.index{owner}.{}", guard.comparison);
                     expanded_step["if"] = Value::String(match step.get("if") {
                         Some(caller) => {

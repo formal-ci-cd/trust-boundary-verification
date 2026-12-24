@@ -399,6 +399,8 @@ pub struct Manifest {
     #[serde(skip_serializing_if = "is_false")]
     pub split_artifact_overwrite: bool,
     #[serde(skip_serializing_if = "is_false")]
+    pub assume_overwrite_delete: bool,
+    #[serde(skip_serializing_if = "is_false")]
     pub match_cache_demands: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub group_opaque_edges: bool,
@@ -1169,6 +1171,7 @@ fn compile_pass(
         require_artifact_selection: c.restrictions.require_artifact_selection,
         disable_cancel_input: c.restrictions.disable_cancel_input,
         split_artifact_overwrite: c.restrictions.split_artifact_overwrite,
+        assume_overwrite_delete: c.restrictions.assume_overwrite_delete,
         opaque_reads,
         cache_residual_windows,
         receipt_windows,
@@ -4489,8 +4492,7 @@ impl Compiler {
                 for (object, selection) in self.artifact_save_candidates(j, s, name) {
                     if *overwrite && !self.restrictions.split_artifact_overwrite {
                         let present = self.save_present(j, &object);
-                        let deletion = format!("artifact_delete_j{j}_s{s}");
-                        self.ts.input(&deletion, "boolean");
+                        let deletion = self.overwrite_delete_input(j, s);
                         let guard = and([execute.into(), present, deletion]
                             .into_iter()
                             .chain(selection.clone()));
@@ -5793,8 +5795,7 @@ impl Compiler {
                                     let collision = if *overwrite
                                         && !self.restrictions.split_artifact_overwrite
                                     {
-                                        let deletion = format!("artifact_delete_j{j}_s{s}");
-                                        self.ts.input(&deletion, "boolean");
+                                        let deletion = self.overwrite_delete_input(j, s);
                                         or([not(&duplicates), deletion])
                                     } else {
                                         not(&duplicates)

@@ -2,6 +2,18 @@
 use super::{Compiler, Operation, Step, and, not, or, symbolic};
 
 impl Compiler {
+    /// 同一step内の全ての候補・削除・作成準備で同じ削除結果を参照する．
+    pub(super) fn overwrite_delete_input(&mut self, j: usize, s: usize) -> String {
+        let deletion = format!("artifact_delete_j{j}_s{s}");
+        if !self.ts.variables.contains_key(&deletion) {
+            self.ts.input(&deletion, "boolean");
+            if self.restrictions.assume_overwrite_delete {
+                self.ts.constraints.push(deletion.clone());
+            }
+        }
+        deletion
+    }
+
     pub(super) fn delete_artifact(&mut self, j: usize, s: usize, name: &str, guard: String) {
         let overwritten: Vec<_> = self
             .objects
@@ -71,9 +83,8 @@ impl Compiler {
             return Err(unsupported());
         }
         let pending = format!("artifact_pending_j{j}_s{s}");
-        let deletion = format!("artifact_delete_j{j}_s{s}");
+        let deletion = self.overwrite_delete_input(j, s);
         self.ts.boolean(&pending, false, &step.source);
-        self.ts.input(&deletion, "boolean");
         // 対象がない場合には通常の空入力の経路だけを使う．
         let begin = format!("artifact_begin_j{j}_s{s}");
         self.ts.defines.insert(

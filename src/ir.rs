@@ -651,6 +651,9 @@ pub struct Restrictions {
     /// 固定名のArtifact上書きで削除と作成の間に他のjobを許す対照モデル．
     #[serde(default, skip_serializing_if = "is_false")]
     pub split_artifact_overwrite: bool,
+    /// 上書きで実行する削除が成功する条件に限る感度比較．作成成功は別に判定する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub assume_overwrite_delete: bool,
     /// 名前指定のArtifact取得で，通常成功・認可済み・候補ありなら未選択を認めない対照．
     #[serde(default, skip_serializing_if = "is_false")]
     pub require_artifact_selection: bool,

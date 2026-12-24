@@ -133,6 +133,16 @@ def main():
         },
         "revised coverage",
     )
+    previous = read("v374/totals.json")
+    check(
+        read("v383/totals.json")
+        == {
+            **previous,
+            "previous": previous["current"],
+            "current": "4050f8e22c8b9333c9335644e8eeffe1574a05310ea807a24469921fb752e1f5",
+        },
+        "composite coverage",
+    )
     for key in (
         "v310/check310",
         "v310/cross310.rb",
@@ -160,6 +170,7 @@ def main():
         "v338/recount338",
         "v339/check339",
         "v340/recount340",
+        "v341/check341",
         "v342/steps342",
         "v344/observe344",
         "v345/sender345",
@@ -192,6 +203,12 @@ def main():
         "v373/retest373",
         "v374/recheck374",
         "v376/test376",
+        "v377/test377",
+        "v378/check378",
+        "v380/explicit380",
+        "v381/dirs381",
+        "v382/panel382",
+        "v383/local383",
     ):
         cmd = (
             ["ruby", V / key]

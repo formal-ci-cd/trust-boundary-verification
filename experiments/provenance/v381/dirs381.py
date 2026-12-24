@@ -86,7 +86,7 @@ def score(data):
         and data["rows"].keys() == reg.keys(),
         "identity",
     )
-    rejected = diff = positive = 0
+    rejected = diff = positive = extra = missed = 0
     for k, v in data["rows"].items():
         if "rejection" in v:
             rejected += 1
@@ -100,6 +100,8 @@ def score(data):
         need(v["sites"] == [1] and len(v["receipt"]) == 1, k)
         positive += int(v["receipt"][0])
         diff += int(v["receipt"][0] != reg[k][2])
+        extra += int(v["receipt"][0] and not reg[k][2])
+        missed += int(not v["receipt"][0] and reg[k][2])
     print(
         "rejected",
         rejected,
@@ -111,7 +113,7 @@ def score(data):
         len(reg),
     )
     if data["bin"] == OLD:
-        need((rejected, diff, positive) == (64, 12, 12), "before")
+        need((rejected, diff, positive, extra, missed) == (64, 12, 12, 6, 6), "before")
     else:
         need(not rejected and not diff and positive == 28, "new")
 

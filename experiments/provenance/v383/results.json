@@ -1,0 +1,2495 @@
+{
+  "bin": "4050f8e22c8b9333c9335644e8eeffe1574a05310ea807a24469921fb752e1f5",
+  "pin": "4459e188593825b7b17309b531e97b595f9092acfd32b8661a9ce0cfee01bf40",
+  "rows": {
+    "E-000": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "1bd7039d08f5603ab867505d939e69f9727e324e02e819beeda2f405bf427e0a",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-001": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2d0ce24778cd8f3ebe52286ef8a9fb338821e17010373287bb9797a3d56f83c3",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-010": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "92efc173a601c763423ef6c19eae24674408bab0e434506873a00fee1006df2a",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-011": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5cb81beb4150858e597ca5ab50064b40035459bfd8aa36c7ce8295542cde021b",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-100": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "bee97b618dc4d87217c6f9387fc2edb6f6085108d6c7f6bad34cd278d3a15e6b",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-101": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "dd5e33e8854e4a61be2809b958316ee4fdac3c3cf89ad0485d0c1f2ccd3b7af2",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-110": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "c47fa0194c08350c814003f4cbd2dbb22e41bf3916816fab488a94178d646f78",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "E-111": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1cb44565b75e348325e95fffa13e2cff57f9c5d08cf955c3c1e8be808c9d5e09",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-000": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "9931426535b028c3638e8598a869e66d79c0474f2b016157d6adb864c082bb5e",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-001": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e7f5ce91e1d4829ec10169cef408d637888432ec114a1befadaebeb002c6e2a9",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-010": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "b7be997e45ff0cc247dff2c5ac38017e5addcf954a16097c7ec7108497663405",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-011": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "3458c22b092b4fc053ec4674f6094df8ae4053cd6bffb9354dc5a45c39e641ef",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-100": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e68afe7eef22b12ba99fa83ba93b79b1a80b15159b6573d27ad60e492ae97bc3",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-101": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2755ccc5c619f4dadcaf9d5b8460791708be3fae8e11c24574278fe28d775ff9",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-110": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "e825c7d05387335069cd99aea5c2e762b8426b56b7c1c39b55d4d5b23f6d524a",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EE-111": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "be5149f0dacd0f9bdaf0daf3a657157b4c3c2c0acb5b6950f5b16004e5a3aa66",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-000": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "54608625e1e157ac205f01f9fdd4aa5cd1aa5d75967616082c9e8d63e1f0f8b7",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-001": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "515c8f74c6fbb5b1660a29069240ed05915886fe31fd57fb77c4eebb08b86150",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-010": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e2b5601570e91799b23cfcb8bd5ae441d104a687ecb043c31439f87dda417a87",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-011": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "02bc6e1f4995a7df6d83ef7f7ee68c123092fd02db55eb99df0e5f12197b2134",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-100": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0e7d835c11464eea454ee19c9aa0278a5400fb678d01f0c1fba444c0fb24b9eb",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-101": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "339809c1f239f5bea52d7b9d21cfb92d75369262c1a1e09dc866bd8b8d986e06",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-110": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "a0dc25cc989a8e62d021ec3bca64baf211b94910a7932fdcb94841e706c9b2ec",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEE-111": {
+      "assumptions": 0,
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "033bd36782f0b83ee3ff22c0ab0b22c174bfc5e5c8f067abfdf2152874ddf41e",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "40e44c12c307f781036c277878f3c16374777bdf9437dc6e92e2abc3dba95b99",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "4b6a8cd2cc1ce77bc792dfec0725ed3099a9a4503e10ee33a9cfa0e2a7e21fae",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a76d997f69d240e6127d5c9396e0eeb0d25ff1eabea992aaa4d5476d19582f6f",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2491a7b85963cda4900e7266c9c4a7c2d92b4f571cb3265417985693004eca08",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "de316080b1dd2639ecc46110bf4d55d38695edc5c09656d526f067d957f26d57",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ceebbde698df4fb75f313f7d21ba3225b7d55d6755a685c3f80cfc0e587c5e4f",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "099632096dc61e7585d225391f3a60386b4f7ccbdcfa6f0aafb2e599dc9719e9",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EEL-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "0ce4f0f0cec0b65847319d09eb62065cceadabe3635fc9e6df75efc6c948ac33",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e5a5855591c7acbcfdee769efdd447f00ffd57f72b12b71a919543a4bb5d9cad",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "825bbe364e0cb1215e0c00ef336226540611b1082080464ee6ebd2e22ec47065",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "83380fcb8fef012425c2c1811772be5d3bc778a829fa4ad1b4f4cfe7c9f95ddc",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "690ab9966382659f3f98138d7b163078528fb216e43e8530f9b1a40f5ded7b0f",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0f80864d0c76bded929bb81dda5a2b14c5570b46b82fab4b8d034af25e5c37fd",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "b154e1104f7c2fc08f798d28c79761b4e759961a6418218b548b911b990fc0a0",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "9bd5b75d7ec6960876fd0d36b1faf9e4876e39651762bb59b13ff34195181e43",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "EL-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "10bbf8305747e637b2fdd2664e100e6a696f138106f34a496a2d6fbcd582e4e4",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "d61e1ad0ada3a3ff224128aaac94613ab35fe5431949aa3c4c187f4fdd57d1d5",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a727ac6356f4f989d273109f621e3b29d44e2aeb236f0604d19e2a40d5fac9d0",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "3128632e8bb9428dbfa2439fc960f8040b76702f9a6548086ec303d55b5698b2",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "87314ccf2db7da29eb9414bb423762a69b34dd02c261bf03d9cc855a0cd810dd",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0f854284dff33489bd79adfdad8deacf9759950125458f34e3bcbda566a2e9ce",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5b5d2efda7048dc132728edf20d2c2c26653434969c1b30c3ec39013f794229c",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "7f896899198ad541bb2301c506c3f7fa0790a68046c4923e8f2e50bdaacf3769",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELE-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "4eb358692a668dfe10b3809bcd449c4039a7f55b2c7cddcde090d7760867dbe5",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-000": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "6f3a820b6b85a050d6a130d03a1fe025f87b75ec8ea295464d91811c6db6b61b",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-001": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "215b7de055041382bf1473277c5c680dd57fe59c9c857778db53304ab6308461",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-010": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "cc52bca69ee63cbc1bd6576771de854224b7dc2c399e7e82491eeb7c0af9bc8f",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-011": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "1952ff4f6ed95db66b324a210555f3732b0e0db6640d9a41f35fcb346f6e2a5f",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-100": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "263a19b22850e98a460c998c75270f78afb119c179d7b680cf9c0fa043640830",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-101": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2e0d1342fe94fbe45d3f225d2d6d8a78dc82f9d9c63073da60fcc3b927814e68",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-110": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "fc7fd8c235083a094396b33e94a08ffd2a67f95f660e23872aaa2d577c13242d",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "ELL-111": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "cc8efe293d1774583df4c4280501408f35fb32ff88a0f8cfc841f3544ee2fe0e",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "fb04e2e374c4e4e940cafa81ce96fbf78efff5450405e62b6944d8b1f05e0b79",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a9cf07d20fa7f372528a82e377300b87c91f26b430c71ed0fc018331f9606446",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "fb7b750905f1d736a51fc78153f27eba9ac99f43a94374d4165022c7dfc4f2e4",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "fcc602f630b350effc9eb469403c49df720f01c897da809ba7bf10fc78c03fe9",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "b1ec6f35e1424b2081185a5008fae1f38988c571396f07c55a28b3a01ea2a9ae",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a52133ba6807e8ad030db9c5895a479927ed89405200bb3ad2c397506e76bb36",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "33e8bb518f36ed4f0b2353b3df1baa2a83b789d7059cbac99f34a4c58f4845aa",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "L-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "d61bf85a790e9c6b789468e7395b79f2321dea6860faab2f5c9c563506e44ee0",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "57cfe387a94c2199b03be889efee93e2a1a3d1c3a55a2e56c5435b4657f85483",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "7f08fcf1f5bbddc7ab13e1b0e288a7261c106dca8b20ba2789664c6686997ca7",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "c19203c23edbb9b4b8b3ca0664c2613027a3341f9a7eab4141f749afb17c5ae5",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ec20c56c44090f06fef5ab62ae91e09257281c9713ce08e095698112a4643fa5",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "d69606ab9adb00920235ee3fc7637f4afcc75707c25766c1c0aa6332b4a33791",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0b39a439de0e55e3be3fc82197efbef95050b184c0d6a335ef58962b7df924b2",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "39aae6942d7729846686809b11039589978f7346ab8a2882f1187511ff621a32",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LE-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "fe833844b5c9cdb5b0a7847896bbb66e11e3559e5804c8ede31a823b58d99d0d",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-000": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ce3bff253e6cdd6d2b2faf4bd5627ae28874bcf6032d3d8081f389f1b6f789df",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-001": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5272ff007af9c57351adc56eb34cb56a84d3c4c4f837d0579a56bae6d36b4f5b",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-010": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "8cd0ea46c6cdc45c9c41b10d77da5de88715ac26da2a9220381ff1316de18ae8",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-011": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "c756aa34a919449731e8e87e6e21612b2415986a7c5c6b137db4555e7a6ad551",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-100": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "195cdbf4745a134263afef112862158a94f215fc93c354faf971c11e36cab02e",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-101": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "c953bac01caca8120d27a2c6d646b5053b9f0b599dadb0511c53c17c8c2d5d0d",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-110": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "bd53f6f0d80cec0b6f562896f248b54914a469bb28030e83fe17fc4d1cb72926",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEE-111": {
+      "assumptions": 1,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "56e827150b986646e0174c1b393f620ff37ea1444bab34dfa18c41c560fbbb55",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-000": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e72140c715568c3f29bb97da0657191a7a40724d219f6c9f9e7108d7fc9fb991",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-001": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "f49a48f1198141fbac6c4a06f8c1a5fbd461130c3082964c396c42adef5034f5",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-010": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "b4c7b1344871d00010807bf504d76489632ed71d04f038f18814627057ee7265",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-011": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "4a3cf48a9d02ae7f5586cca7a116e8df2d30343f48a4b18317956e66c2148bc1",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-100": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "1e86c11b517899612d0631acbdf0c25da6eb612b3f7f6fc71499c4dd770bea9d",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-101": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "4b871c21659d3363f83fe5eb9be8e6b93ee9083062ac5c6ca9ee3b8a02eacf23",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-110": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "c08f7481befd119d41e9e47974c7f17f2bbef5a8c46e44aa2bd2c87663d9c2ae",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LEL-111": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "6e560c7851779813e7b381cc36767b8c85916ed3cbac940a02cf4511273c5127",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-000": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5d98d71386d5e9fd413b9e81768484e311dd812c2393078e8e9013e1979203ac",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-001": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "26d71008e7fa21d4448028ff15019521bc6ec2b6f4651024d546fe2ee070f029",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-010": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "aea5933b29ca233e1992b06475fdc0549111919a8d5803abe2125261d7f2f873",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-011": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ff08cafdb4c3b418e4740ba3b8faa7b901d67e6a80de616142e48c77be74b622",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-100": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "346bf31190e46ad30197599e5007e7b1ccf0c0a808dfe2858d61fb0791fdd460",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-101": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "8531a8e3ef81419da0bf4dec4981a088a0c114e3c446cb86105cb75a5d1bcbfc",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-110": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "b5c14d650072f8515f9b7b239df98c91d974393eb5bdaed4f0db6174963f1c97",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LL-111": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "5154fbd3012160e3046e855f9bcb6aafdfa5eee1c4a152c8d071ff8420a65232",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-000": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "d892d64295faf0e86e0849f020615f20c40b8684eda0e12702cd9bd1005ce9a9",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-001": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "7f011c2374d0ee5844369a238c72271620fa1ed32419c4f93e858bfe93406eb8",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-010": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "24adf0eadb323ad8a76f7078b3b900193b5aaf25939831adc4e3e52d7f0920e8",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-011": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ecdcc6689e4ca2db71a5ce7f76cdfa9a26dc60de5be3ec491d08ba45ee3b9fc7",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-100": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5241d0fb95a418d2b872c93638af938f2be903c7686547812fa88284247daefe",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-101": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "9fb0662accf0e20ac424bf85e8522964dea737c7e7680808a97c0def058ddcf9",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-110": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1e63e431e6827b79d801d3210616f714e66cef4a0fadbd6b9d6a65813201a1bb",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLE-111": {
+      "assumptions": 2,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "afaad1b4031981ecedd10e1af3a053ae0d6da0d2687af1ce46fcd54ef042cc66",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-000": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a392f38735bfb37b0d8826a976c6abc05cdce8d761b8dcca64de738f2b36a632",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-001": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a24c07f6d35a44b023c66171a469fff92425c45459fcaa54f1fccb3d2dec8a8e",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-010": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0b339499deab802a3374375480838c13accdeb3cfebb46f82ed46f5383e95dbc",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-011": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "86b225530828934f81e69509266e74ee1093e3072bc686e5e7202476ac4fb632",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-100": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "00a9c06ece33334733fdd3a89ba2eb3a89c97cd082219f40d17f00d15dae92eb",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-101": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "b3918167490a80358e6d0dd9f3d57fd1716e48bf4a979a6b8c8bc1dace0a8ad6",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "policy": false,
+      "policy_log": "46d4bebc45dd789afa0fd215815b6ecb9832f78f549920d545ce2046a17bca63",
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-110": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "747f62df74a8b1d327f34d4c870cc645deadca5290151f5b0bf3142a4d78cf7b",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "LLL-111": {
+      "assumptions": 3,
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "e9f040d5577886e39e73816909c99abc6d212754b9a533df536c7798c9f6ea0b",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "policy": true,
+      "policy_log": "006b37bf9368bac429dcb2adfdb9162c3f4a22dc2843baefc2c045067e18c07a",
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

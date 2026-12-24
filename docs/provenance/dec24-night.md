@@ -86,6 +86,10 @@ Cを保存済みかつ受信側がまだ待機中，Eを両run終了，Bを当�
 
 ## 6．実装で直したことと未解決のこと
 
+[Compositeの作業場所の対照](../../experiments/provenance/v381/README.md)で，呼出し側の既定値が内部に及んでいたことで，6件の余分な受信と6件の見落としを確認した．修正後は静的な内部指定を含む112設定で一致した．[多段呼出し](../../experiments/provenance/v382/README.md)と[手元の定義の同一性を仮定した試行](../../experiments/provenance/v383/README.md)にも対応した．[固定OSSの未対応箇所](../../experiments/provenance/v378/README.md)には，内部のrunや環境変数にも先行stepの出力を使う入力があり，呼出し先を展開するだけでは解決できない．
+
+また，途中のjobが失敗を越えて動く場合は，[直接の依存先の成功のみを求めるか，祖先まで求めるか](../../experiments/provenance/v380/README.md)を区別した．同じYAMLでもこの条件で受信できる経路が変わる例があるため，実験で選んだ条件を併記する．
+
 - [Composite内部の出力](../../experiments/provenance/v309/README.md)と[局所変数経由のmatrix](../../experiments/provenance/v317/README.md)に対応した．[異なるシェルでの誤解釈](../../experiments/provenance/v325/README.md)も修正した．さらに[静的なmatrixでの失敗許容](../../experiments/provenance/v352/README.md)を処理し，途中で拒否するようになった5件を含む971件を再び変換できた．固定OSSでのArtifactの全位置対応件数は増えていない．
 - 合成例の全問一致後も[追加レビュー](../../experiments/provenance/v348/README.md)で，jobとstepの失敗許容の混同と，stepの内部名と明示IDの衝突を発見した．[成否の処理](../../experiments/provenance/v349/README.md)と[IDの解決](../../experiments/provenance/v350/README.md)を修正した．
 - [全件の完了を待つ保存](../../experiments/provenance/v361/README.md)は，事前に決めた480設定で3種類の待ち方からそれぞれparallelと同一のSMVを得た．さらに[前景と背景の混在](../../experiments/provenance/v366/README.md)にも対応した．部分待ちや取消しは含まない．

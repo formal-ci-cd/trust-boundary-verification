@@ -237,9 +237,15 @@ jobとstepは展開後の0始まりの番号です．同じjobで受信より後
 
 step単位の `continue-on-error` はそのstepの失敗を許容し，通常の後続stepも実行できます．job単位ではjob内部の失敗を残し，run全体の失敗に含めません．依存先が許容した失敗を成功として扱う場合，診断に `assumed-tolerated-job-result` を残します．[固定値または展開済みのmatrixだけで決まる条件](../experiments/provenance/v352/README.md)を扱い，それ以外は `unsupported-job-failure-policy` で区別します．[同じ実行から復元先が変わるかを比較する例](../examples/branch-at-save/README.md)も参照してください．
 
+### 依存先の成功をどこまで要求するか
+
+既定ではjobの暗黙の成功条件と明示的な `success()` は，直接の依存先を調べます．`--require-successful-ancestors` またはシナリオの `"require_successful_ancestors": true` を指定すると，その前の依存先も含めて全員の成功を要求します．この条件を付けた場合は対応表にも記録します．途中のjobが `always()` で実行される場合などの[前提を比較するための設定](../experiments/provenance/v380/README.md)です．`needs` の値を読める範囲自体，job内のstepの成功条件，別のrunの成否の判定は変更しません．
+
 ### 保存した外部Composite Actionを指定する
 
 `compile --composite-sources FILE` で[参照と原本の対応](../experiments/public-cases/tanstack/composite-contracts.json)を指定できます．JSONのキーは呼出し参照，値の `path` は作業ディレクトリから読む原本，`sha256` はそのダイジェストです．自動のネットワーク取得は行いません．[対応範囲](implementation.md#外部composite-actionの部分展開)を確認してください．
+
+[複数階層の呼出し](../experiments/provenance/v382/README.md)は呼出す各原本を同じ対応表へ登録します．[相対パスを使うローカルのAction](../experiments/provenance/v383/README.md)は，例えば `./.github/actions/note` をキーにし，その値に `path`，`sha256` のほか `"assume_workspace_snapshot": true` を付けます．参照と同じ文字列を使用してください．この指定は，呼出し時点で同一内容の定義が存在するという仮定を置きます．実行中のcheckoutや原本の書換えは確認しません．仮定の診断 `composite-workspace-snapshot` を確認してください．
 
 `python3 experiments/stage4/composite/check.py` で[固定事例の対策前後](../experiments/stage4/composite/README.md)を検査できます．この例では別途，保存領域とhashFiles結果，scenarioの `assume_pr_merge_checkout` を仮定しています．
 

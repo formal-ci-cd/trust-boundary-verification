@@ -96,6 +96,10 @@ def main():
     history = subprocess.check_output([sys.executable, "-B", V / "v343/audit343.py"])
     check(json.loads(history) == read("v343/results.json"), "projected observations")
     print("v343/audit343 OK", flush=True)
+    for label, filename in (("predict", "predictions"), ("score", "results")):
+        actual = subprocess.check_output([sys.executable, "-B", V / f"v363/{label}363.py"])
+        check(actual == (V / f"v363/{filename}.json").read_bytes(), label)
+        print(f"v363/{label}363 OK", flush=True)
     for key in (
         "v310/check310",
         "v310/cross310.rb",

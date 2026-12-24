@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "completion": {
+      "integrated": "b6d64ac8d3dcca0abd201a59683d040d154ad926919dc7ea8c9ed6b79bb7ce35",
+      "prior": "7d44b716bf6da1741dc65844e2ad4c5910a3198f41f0d9c92282396693f67f87",
+      "rows": 2880
+    },
+    "deletion": {
+      "integrated": "2e3e54f78d19c1073cd8d7879812ca623bb180b0211602d7a60b12277b3d9bf5",
+      "prior": "bd218594741d2da266774ca6e24dd8dd8cccbff3b80c6c92b4490163c383e83c",
+      "rows": 96
+    },
+    "dev": {
+      "integrated": "46c02a8acc4ad2d237f9dee66002fa23d420738cac53b297d6a21f90cb038459",
+      "prior": "7459ba741047147a9337acc52e0b173a841a572d625b7c2e5e8d47d1f3129a4e",
+      "rows": 36
+    },
+    "errors": {
+      "integrated": "8d820b21d3877b186696b8e74a460b019420acf1650c015ba803f2cee96c2c5d",
+      "prior": "62a8e0777189201b175a57452f3914867d4c391529bb6e6224b1ff62a38f4202",
+      "rows": 72
+    },
+    "origin": {
+      "integrated": "a37055e0127baa785115891d6b0e3fecd438463f753aaebeced837beea8d07ba",
+      "prior": "2a76a43469b4614873a11b322e8c676cb0881fa102fc303340aca829773df272",
+      "rows": 84
+    },
+    "parallel": {
+      "integrated": "8f2a654ab5fa5fb8c8754db247f77da98466eadbd66c8aca95f05d85ce081c5c",
+      "prior": "deb3e7f2ec088d388a433773bb4c8a092ee6e26f3be9c0d493e8678e738b4b12",
+      "rows": 480
+    },
+    "sensitivity": {
+      "integrated": "74a958fc6cc16ede3114af7bbd6db6ae505ba386b3ddcec2515e01d435ca1005",
+      "prior": "e24ba945bb27ed9fb62e774b22c4f603ed03c21239f8f6e3d903859a0de77a11",
+      "rows": 24
+    },
+    "shell": {
+      "integrated": "69eb1e767df67f29dfce343ba9ab5ccf1832522133315fcc59946729918dae0e",
+      "prior": "3859ca11178e3913a356433d99e06a47db96734b5856f9426518b77147e47584",
+      "rows": 174
+    },
+    "test": {
+      "integrated": "6eedb0c9504f278221123ab116c4056212da97f8459d662d7b3a0c5b3a4afb83",
+      "prior": "fd9343e1369fb00a9a37c6f90029b9c88b0f2f269ac8f535835516d1ebe27153",
+      "rows": 480
+    },
+    "typed": {
+      "integrated": "806fd91c0c0624c36175fce5b4cb1e3f5a77c128d19542975f8c339eb48d1d9b",
+      "prior": "27d0b63ef0a6e72c7bd42d5b3b9521b21880d605058ebaff5b1d04441b5b3da7",
+      "rows": 29
+    }
+  },
+  "tools": [
+    "8b23c253d7d60b4e5a2f4bd628e21d6667c9fa4c0dd3c98a40835fe0bb41a02f",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

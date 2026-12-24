@@ -1,0 +1,274 @@
+{
+  "definitions": {
+    "9": {
+      "boundary_outcome_no": [
+        "TRUE",
+        "FALSE"
+      ],
+      "boundary_outcome_yes": [
+        "FALSE",
+        "TRUE"
+      ],
+      "pr_artifact_boundary": [
+        "FALSE",
+        "TRUE"
+      ]
+    }
+  },
+  "inputs": {
+    "5": {
+      "artifact_delete_j1_s1": [
+        "FALSE",
+        "TRUE"
+      ]
+    },
+    "8": {
+      "actor": [
+        "3",
+        "4"
+      ]
+    }
+  },
+  "states": {
+    "6": {
+      "conclusion_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "had_failure_j1": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_0": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_1": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_present": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "outcome_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "pc_j1": [
+        "failed",
+        "done"
+      ]
+    },
+    "7": {
+      "conclusion_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "had_failure_j1": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_0": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_1": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_present": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "outcome_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "pc_j1": [
+        "failed",
+        "done"
+      ],
+      "pc_j3": [
+        "skipped",
+        "s0"
+      ]
+    },
+    "8": {
+      "conclusion_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "had_failure_j1": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_0": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_1": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_present": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "outcome_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "pc_j1": [
+        "failed",
+        "done"
+      ],
+      "pc_j2": [
+        "s0",
+        "skipped"
+      ],
+      "pc_j3": [
+        "skipped",
+        "s0"
+      ]
+    },
+    "9": {
+      "conclusion_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "conclusion_j2_s0": [
+        "v73756363657373",
+        "v70656e64696e67"
+      ],
+      "conclusion_j3_s0": [
+        "v70656e64696e67",
+        "v73756363657373"
+      ],
+      "file_j2_v2f776f726b73706163652f696e626f78": [
+        "TRUE",
+        "FALSE"
+      ],
+      "file_j2_v2f776f726b73706163652f696e626f78_shared": [
+        "TRUE",
+        "FALSE"
+      ],
+      "file_j2_v2f776f726b73706163652f696e626f78_untrusted": [
+        "TRUE",
+        "FALSE"
+      ],
+      "file_j3_v2f776f726b73706163652f696e626f78": [
+        "FALSE",
+        "TRUE"
+      ],
+      "file_j3_v2f776f726b73706163652f696e626f78_shared": [
+        "FALSE",
+        "TRUE"
+      ],
+      "file_j3_v2f776f726b73706163652f696e626f78_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "had_failure_j1": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_0": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_1": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_present": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_member_v7265706f72742e747874_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_1_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_receipt_0": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_receipt_0_pr_restored": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_receipt_0_untrusted": [
+        "TRUE",
+        "FALSE"
+      ],
+      "object_receipt_3": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_receipt_3_pr_restored": [
+        "FALSE",
+        "TRUE"
+      ],
+      "object_receipt_3_untrusted": [
+        "FALSE",
+        "TRUE"
+      ],
+      "outcome_j1_s1": [
+        "v6661696c757265",
+        "v73756363657373"
+      ],
+      "outcome_j2_s0": [
+        "v73756363657373",
+        "v70656e64696e67"
+      ],
+      "outcome_j3_s0": [
+        "v70656e64696e67",
+        "v73756363657373"
+      ],
+      "pc_j1": [
+        "failed",
+        "done"
+      ],
+      "pc_j2": [
+        "done",
+        "skipped"
+      ],
+      "pc_j3": [
+        "skipped",
+        "done"
+      ],
+      "privileged_untrusted_download": [
+        "FALSE",
+        "TRUE"
+      ]
+    }
+  }
+}

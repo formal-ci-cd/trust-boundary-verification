@@ -1,0 +1,28 @@
+name: Read
+on:
+  workflow_run:
+    workflows: [Notes]
+    types: [completed]
+jobs:
+  onsuccess:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions: {actions: read, contents: read}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+          path: inbox
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+  onfailure:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'failure'
+    permissions: {actions: read, contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+          path: inbox
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}

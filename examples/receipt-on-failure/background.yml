@@ -1,0 +1,29 @@
+name: Notes
+on: pull_request
+permissions: {contents: read}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo note0 > note0.txt
+          echo note1 > note1.txt
+          echo note2 > note2.txt
+      - uses: actions/upload-artifact@v4
+        background: true
+        continue-on-error: true
+        with:
+          name: helper
+          path: note0.txt
+      - uses: actions/upload-artifact@v4
+        background: true
+        continue-on-error: false
+        with:
+          name: helper
+          path: note1.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: report
+          path: note2.txt
+      - wait-all:

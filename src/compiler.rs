@@ -2687,6 +2687,70 @@ impl Compiler {
         }
         draft
     }
+    /// workflow_run の起動元と現在のリポジトリが同じか．リポジトリ名そのものは生成しない．
+    /// 上流の選択は取得元の選択と共有し，外部PRかどうかも同じ上流runの値を使う．
+    fn same_head_repository(&mut self, r: usize) -> String {
+        if !self.input.workflows[r]
+            .triggers
+            .iter()
+            .any(|t| t.event == "workflow_run")
+        {
+            // workflow_run payloadの欠損は空でないgithub.repositoryと一致しない．
+            return b(false);
+        }
+        let sources = self.up_candidates[r].clone();
+        let mut arms = Vec::new();
+        for &u in &sources {
+            let fixed = self.restrict(u);
+            let known_pr = fixed.event.as_deref().map_or_else(
+                || {
+                    self.input.workflows[u]
+                        .triggers
+                        .iter()
+                        .all(|t| t.event == "pull_request")
+                },
+                |e| e == "pull_request",
+            );
+            let local = if known_pr {
+                format!("!fork_r{u}")
+            } else {
+                // push等でfork_rが偽に固定されても，起動元の同一性まで保証しない．
+                let other = self.unresolved_head_repository(r, Some(u));
+                format!(
+                    "case event_r{u} = {} : !fork_r{u}; TRUE : {other}; esac",
+                    atom("pull_request")
+                )
+            };
+            arms.push(if sources.len() == 1 {
+                local
+            } else {
+                and([format!("upstream_r{r} = {u}"), local])
+            });
+        }
+        if sources.is_empty() {
+            arms.push(self.unresolved_head_repository(r, None));
+        }
+        and([format!("event_r{r} = {}", atom("workflow_run")), or(arms)])
+    }
+
+    fn unresolved_head_repository(&mut self, r: usize, upstream: Option<usize>) -> String {
+        // 同じ上流の等値・不等値や別jobでの比較で異なる値を引かない．
+        let name = match upstream {
+            Some(u) => format!("local_head_r{u}"),
+            None => format!("external_local_head_r{r}"),
+        };
+        let source = self.input.workflows[r].source.clone();
+        if !self.ts.variables.contains_key(&name) {
+            self.ts.frozen(&name, "boolean", &source);
+        }
+        self.input.diagnostic(
+            "workflow-run-origin-unresolved",
+            &source,
+            "上流が入力外またはpull_request以外の場合はリポジトリの同一性が未確定",
+        );
+        name
+    }
+
     /// 式の構文木を再帰的に走査し，SMVのBoolean式または列挙値へ変換する．
     fn expr(&mut self, j: usize, e: &Expr) -> String {
         match e {
@@ -2705,6 +2769,17 @@ impl Compiler {
             }
             Expr::Not(a) => not(&self.truth(j, a)),
             Expr::Equal(a, c, eq) => {
+                for (head, here) in [(&**a, &**c), (&**c, &**a)] {
+                    if let (Expr::Reference(head), Expr::Reference(here)) = (head, here)
+                        && head.eq_ignore_ascii_case(
+                            "github.event.workflow_run.head_repository.full_name",
+                        )
+                        && here.eq_ignore_ascii_case("github.repository")
+                    {
+                        let local = self.same_head_repository(self.input.jobs[j].run);
+                        return if *eq { local } else { not(&local) };
+                    }
+                }
                 // 欠損のnullとBooleanは緩い等値比較で数値になり，null == falseが成立する．
                 for (reference, literal) in [(&**a, &**c), (&**c, &**a)] {
                     if let (Expr::Reference(name), Expr::Bool(value)) = (reference, literal) {

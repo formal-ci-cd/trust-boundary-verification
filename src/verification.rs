@@ -1,6 +1,8 @@
 //! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
+mod completions;
 pub mod decision;
+pub use completions::{Checkpoint, CompletionClasses};
 pub mod safety;
 use crate::trace;
 use serde::Serialize;
@@ -24,6 +26,9 @@ pub struct CheckResult {
     /// CTLプローブに反例があるか．行き止まりや公平性のため初期集合とは区別する．
     pub ctl_initial_states_nonempty: Option<bool>,
     pub properties: Vec<PropertyResult>,
+    /// --classify-completionsで生成した全問を検査できた場合にのみ付ける．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub completions: Option<std::collections::BTreeMap<String, Checkpoint>>,
     pub witnesses: Vec<trace::Witness>,
 }
 #[derive(Debug, Serialize)]
@@ -261,6 +266,9 @@ pub fn verify_with_options(
         seconds,
         initial_states_nonempty,
         ctl_initial_states_nonempty,
+        completions: manifest
+            .as_ref()
+            .and_then(|m| completions::summarize(status, m, &properties)),
         properties,
         witnesses,
     };

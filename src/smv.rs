@@ -48,6 +48,42 @@ pub(crate) fn initial_outcome(name: &str) -> Option<String> {
     ))
 }
 
+/// 検査時にも同じ式名と本文を照合する．終端に至る経路が一つ以上あるときだけ
+/// 「終了するなら一方だけ」が成立する．entryは !at からatに入る遷移の直後．
+pub(crate) fn outcome_queries(
+    prefix: &str,
+    at: &str,
+    classify: bool,
+) -> Vec<(&'static str, String)> {
+    let yes = format!("{prefix}_yes");
+    let no = format!("{prefix}_no");
+    let end = format!("{prefix}_end");
+    let branch = format!("(({at} & EF {yes}) & EF {no})");
+    let stuck = format!("({at} & !(EF {end}))");
+    let mut queries = vec![
+        ("", format!("AG !{at}")),
+        ("_yes", format!("AG !({at} & EF {yes})")),
+        ("_no", format!("AG !({at} & EF {no})")),
+        ("_branch", format!("AG !{branch}")),
+        ("_stuck", format!("AG !{stuck}")),
+    ];
+    if classify {
+        let y = format!("(({at} & EF {yes}) & !(EF {no}))");
+        let n = format!("(({at} & EF {no}) & !(EF {yes}))");
+        queries.extend([
+            ("_entry_only_yes", format!("AG !(!{at} & EX {y})")),
+            ("_entry_only_no", format!("AG !(!{at} & EX {n})")),
+            ("_entry_branch", format!("AG !(!{at} & EX {branch})")),
+            ("_entry_stuck", format!("AG !(!{at} & EX {stuck})")),
+            ("_only_yes", format!("AG !{y}")),
+            ("_only_no", format!("AG !{n}")),
+            ("_may_block", format!("AG !({at} & EF !(EF {end}))")),
+            ("_may_diverge", format!("AG !({at} & EG !{end})")),
+        ]);
+    }
+    queries
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Variable {
     pub kind: String,

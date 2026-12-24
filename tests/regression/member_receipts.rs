@@ -2946,6 +2946,19 @@ fn classify_completions_distinguishes_boundary_from_receipt_and_idle() {
         opt.classify_completions = true;
         let (c, r) = f.check(&p, opt);
         assert!(r.status.starts_with("completed-"), "{}", r.status);
+        let checkpoints = r.completions.as_ref().unwrap();
+        assert_eq!(checkpoints.len(), 2);
+        for q in checkpoints.values() {
+            assert_eq!(q.reachable, enabled);
+            assert_eq!(q.on_entry.branch, enabled && write && !required);
+            assert_eq!(
+                q.yes_required_on_completion,
+                enabled.then_some(write && required)
+            );
+            assert_eq!(q.no_required_on_completion, enabled.then_some(!write));
+            assert_eq!(q.may_run_forever, enabled);
+            assert!(!q.may_lose_completion);
+        }
         assert!(
             c.smv
                 .lines()
@@ -3007,6 +3020,13 @@ fn classify_completions_only_adds_properties_for_denied_outcomes() {
         })
     });
     assert!(old.eq(base.smv.lines()));
+    let summaries = r.completions.as_ref().unwrap();
+    assert_eq!(summaries.len(), 4);
+    assert!(
+        summaries
+            .values()
+            .all(|s| s.yes_required_on_completion == Some(true))
+    );
     for name in [
         "denied_outcome_saved_entry_only_yes",
         "pr_outcome_saved_may_diverge",

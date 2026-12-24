@@ -1,0 +1,35 @@
+{
+  "counted": {
+    "nonclosed": 56400,
+    "trace": 8919,
+    "v365": 73431
+  },
+  "formula_rows_sha256": "3c5dced2ccc913c35ed7ba0833ae838c81cb2aae3ce379cb6a6bd0c302e492aa",
+  "mismatches": [],
+  "n6_to_10": {
+    "1": 2748,
+    "2": 53938,
+    "3": 1542,
+    "4": 362,
+    "5": 203,
+    "6": 863,
+    "7": 3832
+  },
+  "post_hoc": {
+    "ignore_singleton_tolerance": {
+      "1": 2719,
+      "2": 40761,
+      "3": 1014,
+      "4": 275,
+      "5": 202,
+      "6": 660,
+      "7": 2076
+    },
+    "mask_two": {
+      "collective": 67,
+      "forced_late": 8625,
+      "two_strict_in_group": 49202
+    }
+  },
+  "state_rows_sha256": "3c5dced2ccc913c35ed7ba0833ae838c81cb2aae3ce379cb6a6bd0c302e492aa"
+}

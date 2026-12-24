@@ -80,3 +80,207 @@ fn reusable_workflow_cannot_hide_a_background_step() {
         "{msg}"
     );
 }
+
+const UPLOAD: &str =
+    "uses: actions/upload-artifact@v4\n          with: {name: report, path: note.txt}";
+fn group(two: &str) -> String {
+    format!("parallel:\n        - {UPLOAD}\n        - {two}")
+}
+
+fn build_group(f: &Fixture, step: &str, present: bool) -> compiler::Compiled {
+    let p = f.put("parallel.yml", &pipeline(step));
+    let ir = parser::parse_workflows(&[p]).unwrap();
+    let mut r = fixed("push");
+    r.disable_cancel_input = true;
+    r.trace_upload_presence = true;
+    r.assume_upload_present = present;
+    compiler::compile(ir, r).unwrap()
+}
+
+#[test]
+fn same_name_winner_is_the_selected_child_and_job_fails_only_at_join() {
+    let f = Fixture::new();
+    let c = build_group(&f, &group(UPLOAD), true);
+    let children = &c.manifest.ir.jobs[0].steps;
+    assert_eq!(children.len(), 3);
+    for (i, child) in children[1..].iter().enumerate() {
+        assert!(child.source.ends_with(&format!(".steps[1].parallel[{i}]")));
+        let g = child.parallel.unwrap();
+        assert_eq!((g.first, g.count), (1, 2));
+    }
+    for (won, other) in [(0, 1), (1, 0)] {
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !(object_{won} & !object_{other} & pc_j0 = failed)")
+        ));
+    }
+    assert!(additional_property(&f, &c, "AG !(object_0 & object_1)"));
+    assert!(additional_property(&f, &c, "AG !(pc_j0 = done)"));
+    assert!(additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = s1 & had_failure_j0)"
+    ));
+}
+
+#[test]
+fn join_respects_earlier_failure_and_runs_remaining_children_before_normal_steps() {
+    let f = Fixture::new();
+    let third = UPLOAD.replace("report", "other");
+    let step = format!(
+        "{}\n        - {third}\n      - run: echo normal\n      - if: always()\n        run: echo after",
+        &group(UPLOAD)
+    );
+    let c = build_group(&f, &step, true);
+    let steps = &c.manifest.ir.jobs[0].steps;
+    assert!(steps[4].source.ends_with(".steps[2]"));
+    assert!(steps[5].source.ends_with(".steps[3]"));
+    let value = workflow_smv::smv::atom;
+    // 2件目の衝突が先に確定していても，3件目を必ず試行できる．
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(pc_j0 = s1 & outcome_j0_s2 = {} & outcome_j0_s3 = {})",
+            value("failure"),
+            value("pending")
+        )
+    ));
+    assert!(additional_property(
+        &f,
+        &c,
+        "AG (pc_j0 = s4 -> (object_2 & had_failure_j0))"
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(pc_j0 = failed & object_2 & outcome_j0_s4 = {} & outcome_j0_s5 = {})",
+            value("skipped"),
+            value("success")
+        )
+    ));
+    assert!(additional_property(
+        &f,
+        &c,
+        "AG (pc_j0 = failed -> object_2)"
+    ));
+}
+
+#[test]
+fn soft_failure_keeps_raw_result_and_the_final_step_can_change_job_status() {
+    let f = Fixture::new();
+    let step = group(&format!("{UPLOAD}\n          continue-on-error: true"));
+    let c = build_group(&f, &step, true);
+    let value = workflow_smv::smv::atom;
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(pc_j0 = done & object_0 & outcome_j0_s2 = {} & conclusion_j0_s2 = {})",
+            value("failure"),
+            value("success")
+        )
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_1)"
+    ));
+    assert!(additional_property(&f, &c, "AG !(pc_j0 = done & object_1)"));
+}
+
+#[test]
+fn previous_failure_skips_the_entire_group() {
+    let f = Fixture::new();
+    let step = format!(
+        "uses: actions/upload-artifact@v4\n        with: {{name: absent, path: missing.txt, if-no-files-found: error}}\n      - {}",
+        group(UPLOAD)
+    );
+    let c = build_group(&f, &step, false);
+    let skipped = workflow_smv::smv::atom("skipped");
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !(pc_j0 = failed & outcome_j0_s2 = {skipped} & outcome_j0_s3 = {skipped})")
+    ));
+    assert!(additional_property(&f, &c, "AG !(object_1 | object_2)"));
+}
+
+#[test]
+fn missing_group_member_does_not_prevent_an_independent_member_from_saving_first() {
+    let f = Fixture::new();
+    let step = group(
+        &UPLOAD
+            .replace("note.txt", "missing.txt")
+            .replace("report", "missing"),
+    );
+    let c = build_group(&f, &step, true);
+    assert!(!additional_property(&f, &c, "AG !object_0"));
+    assert!(additional_property(&f, &c, "AG !object_1"));
+    assert!(additional_property(&f, &c, "AG !(pc_j0 = done)"));
+}
+
+#[test]
+fn parallel_group_limits_and_assumptions_are_enforced() {
+    let f = Fixture::new();
+    for width in [1, 10, 11] {
+        let step = format!(
+            "parallel:\n{}",
+            format!("        - {UPLOAD}\n").repeat(width)
+        );
+        let p = f.put(&format!("width{width}.yml"), &pipeline(&step));
+        let parsed = parser::parse_workflows(&[p]);
+        if width > 10 {
+            assert!(
+                parsed
+                    .err()
+                    .unwrap()
+                    .contains("unsupported-step-scheduling")
+            );
+        } else {
+            let ir = parsed.unwrap();
+            assert!(
+                compiler::compile(ir.clone(), fixed("push"))
+                    .err()
+                    .unwrap()
+                    .contains("unsupported-step-scheduling")
+            );
+            let mut opts = fixed("push");
+            opts.disable_cancel_input = true;
+            assert!(compiler::compile(ir, opts).is_ok());
+        }
+    }
+    for suffix in [
+        "\n          if: true",
+        "\n          background: true",
+        "\n          continue-on-error: '${{ true }}'",
+    ] {
+        let p = f.put(
+            "dynamic.yml",
+            &pipeline(&group(&format!("{UPLOAD}{suffix}"))),
+        );
+        assert!(
+            parser::parse_workflows(&[p])
+                .err()
+                .unwrap()
+                .contains("unsupported-step-scheduling")
+        );
+    }
+    for bad in [
+        "name: report, overwrite: true",
+        "name: '${{ matrix.name }}'",
+    ] {
+        let p = f.put(
+            "other.yml",
+            &pipeline(&group(&UPLOAD.replace("name: report", bad))),
+        );
+        assert!(
+            parser::parse_workflows(&[p])
+                .err()
+                .unwrap()
+                .contains("unsupported-step-scheduling")
+        );
+    }
+}

@@ -560,3 +560,102 @@ jobs:
             .any(|d| d.code == "workspace-path")
     );
 }
+
+const COMPOSED: &str = r#"on: push
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo demo > note.txt
+      - id: label
+        run: echo "flavor=blue" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ steps.label.outputs.flavor }}-x
+          path: note.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pkg-${{ steps.label.outputs.flavor }}-x
+          path: out
+"#;
+#[test]
+fn composed_name_keeps_the_step_value_in_both_directions() {
+    let full = "pkg-${{ steps.label.outputs.flavor }}-x";
+    for (source, reader, expected) in [
+        (full, full, true),
+        ("pkg-blue-x", full, true),
+        (full, "pkg-blue-x", true),
+        (full, "pkg--x", false),
+        (full, "blue", false),
+        ("blue", full, false),
+        (full, "other-blue-x", false),
+        ("pkg--x", full, false),
+    ] {
+        let f = Fixture::new();
+        let text = COMPOSED
+            .split_once("      - uses: actions/download-artifact")
+            .unwrap();
+        let text = format!(
+            "{}      - uses: actions/download-artifact{}",
+            text.0.replace(full, source),
+            text.1.replace(full, reader)
+        );
+        let c = compile(&f, &text, None);
+        let receipts = c
+            .manifest
+            .object_receipts
+            .iter()
+            .map(|r| r.received.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            !receipts.is_empty() && reaches(&f, &c, &receipts.join(" | ")),
+            expected,
+            "{source} -> {reader}"
+        );
+        assert!(c.manifest.objects.iter().all(|o| !o.name.contains("${{")));
+    }
+}
+#[test]
+fn composed_name_keeps_empty_and_whitespace_distinct() {
+    let raw = "pkg-${{ steps.label.outputs.flavor }}-x";
+    for (value, name) in [("skipped", "pkg--x"), ("spaces", "pkg- blue -x")] {
+        let f = Fixture::new();
+        let text = if value == "skipped" {
+            COMPOSED.replace("id: label", "id: label\n        if: false")
+        } else {
+            COMPOSED.replace("flavor=blue", "flavor= blue ")
+        };
+        let c = compile(&f, &text, None);
+        let obj = c
+            .manifest
+            .objects
+            .iter()
+            .find(|o| o.name == name)
+            .unwrap_or_else(|| panic!("missing {name}"));
+        let r = c
+            .manifest
+            .object_receipts
+            .iter()
+            .find(|r| r.key.object == obj.id)
+            .unwrap();
+        assert!(reaches(&f, &c, &r.received));
+        assert!(!c.smv.contains(raw));
+    }
+}
+#[test]
+fn composed_name_only_opaque_assumption_is_not_a_literal() {
+    let text = INPUT.replace("dist/${{ steps.pack.outputs.label }}.zip", "note.txt");
+    let f = Fixture::new();
+    assert!(compile(&f, &text, None).manifest.objects.is_empty());
+    let c = compile(&f, &text, Some(Producer));
+    assert_eq!(c.manifest.objects.len(), 1);
+    assert!(c.manifest.objects[0].name.starts_with("package-__tbv_"));
+    assert!(reaches(&f, &c, "object_0"));
+    let g = Fixture::new();
+    let skip = compile(
+        &g,
+        &text.replace("id: pack", "id: pack\n        if: false"),
+        Some(Producer),
+    );
+    assert!(!reaches(&g, &skip, "object_0"));
+}

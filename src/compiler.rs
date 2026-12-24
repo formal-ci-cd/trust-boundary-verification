@@ -1919,7 +1919,7 @@ impl Compiler {
                             let root = artifact_path::artifact_root(paths)
                                 .expect("parser が解決した upload root");
                             self.file(j, &root);
-                            for (name, _) in self.save_selectors(j, s, name) {
+                            for (name, _) in self.artifact_save_selectors(j, s, name) {
                                 self.object(j, s, &name, &root, paths, false, None, false);
                             }
                         }
@@ -3318,7 +3318,8 @@ impl Compiler {
         name: &str,
         source: &[(usize, Option<String>)],
     ) -> Vec<(usize, SharedObject, Option<String>)> {
-        let slot = self.selector_output(j, s, name);
+        let selected = expression::ArtifactOutput::parse(name)
+            .and_then(|t| self.selector_output(j, s, t.slot).map(|slot| (t, slot)));
         self.objects
             .iter()
             .enumerate()
@@ -3331,20 +3332,20 @@ impl Compiler {
                     (Some(a), Some(b)) => Some(and([a, b])),
                     (a, b) => a.or(b),
                 };
-                if let Some(slot) = slot {
+                if let Some((template, slot)) = selected {
                     // Action入力は公式の getInput と同じ文字集合で前後を除く（U+0085 は残り U+FEFF は
                     // 落ちる）．空名・未列挙値は名前付き取得に含めない．
                     let guards = self
                         .scalars
                         .iter()
                         .filter_map(|value| {
-                            let requested = crate::parser::official_trim(value.as_str());
+                            let requested = template.render(value);
                             if value.as_str() == programs::OTHER || requested.is_empty() {
                                 return None;
                             }
                             Some(symbolic::guard(
                                 format!("{slot} = {}", atom(value)),
-                                self.names.equal(requested, &obj.name)?,
+                                self.names.equal(&requested, &obj.name)?,
                             ))
                         })
                         .collect::<Vec<_>>();
@@ -3506,14 +3507,16 @@ impl Compiler {
                 }
             };
         }
-        if let Some(_slot) = self.selector_output(j, s, name) {
+        if let Some(template) = expression::ArtifactOutput::parse(name)
+            && self.selector_output(j, s, template.slot).is_some()
+        {
             // 取得側は「step 出力の取り得る scalar 値 == obj.name」で named 取得を選ぶ
             // （artifact_candidates の guards と同じ述語）。その値域が空でなければ候補を立てる。
             return self.scalars.iter().any(|value| {
-                let requested = crate::parser::official_trim(value.as_str());
+                let requested = template.render(value);
                 value.as_str() != programs::OTHER
                     && !requested.is_empty()
-                    && self.names.equal(requested, &obj.name).is_some()
+                    && self.names.equal(&requested, &obj.name).is_some()
             });
         }
         if name.contains("${{") {
@@ -3551,21 +3554,44 @@ impl Compiler {
         (!key.is_empty() && !key.contains("${{")).then_some((owner, key))
     }
     fn save_selectors(&self, j: usize, s: usize, selector: &str) -> Vec<(String, Option<String>)> {
-        fn literals(items: &[shell::Instruction], key: &str, values: &mut BTreeSet<String>) {
+        self.output_candidates(j, s, selector, None)
+    }
+    fn artifact_save_selectors(
+        &self,
+        j: usize,
+        s: usize,
+        name: &str,
+    ) -> Vec<(String, Option<String>)> {
+        let t = expression::ArtifactOutput::parse(name).filter(|t| t.decorated());
+        self.output_candidates(j, s, t.map_or(name, |t| t.slot), t)
+    }
+    fn output_candidates(
+        &self,
+        j: usize,
+        s: usize,
+        selector: &str,
+        template: Option<expression::ArtifactOutput<'_>>,
+    ) -> Vec<(String, Option<String>)> {
+        fn literals(
+            items: &[shell::Instruction],
+            key: &str,
+            values: &mut BTreeSet<String>,
+            decorated: bool,
+        ) {
             for item in items {
                 match item {
                     shell::Instruction::Output {
                         key: written,
                         value: shell::Value::Literal(value),
                     } if written == key
-                        && !crate::parser::official_trim(value).is_empty()
+                        && (decorated || !crate::parser::official_trim(value).is_empty())
                         && value != programs::OTHER =>
                     {
                         values.insert(value.clone());
                     }
                     shell::Instruction::Branch { yes, no, .. } => {
-                        literals(yes, key, values);
-                        literals(no, key, values);
+                        literals(yes, key, values, decorated);
+                        literals(no, key, values, decorated);
                     }
                     _ => {}
                 }
@@ -3589,14 +3615,22 @@ impl Compiler {
             return vec![];
         };
         let mut values = BTreeSet::new();
-        literals(&program.instructions, key, &mut values);
+        literals(&program.instructions, key, &mut values, template.is_some());
+        if template.is_some() {
+            // 未発行時はslotの初期値．固定部があるため空文字を有効な結合にできる．
+            values.insert(String::new());
+        }
         let mut names: BTreeMap<String, Vec<String>> = BTreeMap::new();
         // 候補は分岐のliteralから集め，実際にoutputへ残った値だけで保存を選ぶ。
         // 展開された name 入力は core.getInput が既定で JavaScript の trim をかけるので、候補名も
         // 同じ文字集合で正規化する（Rust の str::trim とは U+0085 と U+FEFF が逆）。
         for value in values {
+            let name = template.map_or_else(
+                || crate::parser::official_trim(&value).to_owned(),
+                |t| t.render(&value),
+            );
             names
-                .entry(crate::parser::official_trim(&value).into())
+                .entry(name)
                 .or_default()
                 .push(format!("{slot} = {}", atom(&value)));
         }
@@ -3636,7 +3670,7 @@ impl Compiler {
                 })
                 .collect();
         }
-        self.save_selectors(j, s, name)
+        self.artifact_save_selectors(j, s, name)
             .into_iter()
             .map(|(name, selection)| {
                 let object = self

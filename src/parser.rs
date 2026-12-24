@@ -1057,6 +1057,24 @@ fn operation(
     // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
     // nameはArtifact object名そのものなので，matrixのstatic解決と限定的な式評価まで行う．
     let supplied_name = expansion::selector_text(&text(&with["name"]), selector_bindings, matrix);
+    // 既知の同一jobの出力だけを結合する．不透明な生成元には別の明示的な仮定が必要．
+    let decorated = expression::ArtifactOutput::parse(&supplied_name)
+        .filter(|t| t.decorated())
+        .is_some_and(|t| {
+            let Some((id, key)) = expression::step_output_template(t.slot) else {
+                return false;
+            };
+            let mut steps = prior_steps
+                .iter()
+                .filter(|s| s.explicit_id && s.id.eq_ignore_ascii_case(id));
+            let Some(owner) = steps.next() else {
+                return false;
+            };
+            steps.next().is_none()
+                && owner.id == id
+                && matches!(owner.operations.as_slice(),
+                [Operation::Program { program }] if program.slots().0.contains(key))
+        });
     let matrix = matrix.filter(|_| name.starts_with("actions/cache"));
     let cache_key = expansion::cache_key_template(&text(&with["key"]), selector_bindings, matrix);
     let cache_prefixes =
@@ -1067,6 +1085,18 @@ fn operation(
         ("restore-keys", &cache_prefixes),
     ] {
         if key == "name"
+            && decorated
+            && matches!(
+                name,
+                "actions/upload-artifact" | "actions/download-artifact"
+            )
+        {
+            input.diagnostic(
+                "artifact-name-composition",
+                source,
+                "固定部と先行step出力を連結して照合．未発行は空文字．未列挙の出力値は範囲外",
+            );
+        } else if key == "name"
             && name == "actions/upload-artifact"
             && expression::step_output_template(value).is_some()
         {
@@ -1148,16 +1178,8 @@ fn operation(
         &supplied_name
     })
     .to_owned();
-    // 名前の式が `${{ steps.<ID>.outputs.<out> }}` の単独参照ではなく、前後に文字が残る形
-    // （先頭に U+0085 のように公式が落とさない文字を付けた指定）は、公式は展開値と前後の文字列を
-    // 結んだ名前で保存する。候補名は列挙できても文字列と結ぶ建模をしていないので、別名を捏造せず
-    // 呼出し全体を未対応にする（Codex 5 ラウンド目の指摘1）。
-    // 判定は式の中の `steps` context 参照（括弧で囲んだ形・`format(...)` 経由・context 名の大文字
-    // 表記を含む）で行う。`expr.starts_with("steps.")` だけの照合だと `Raw${{ (steps.e.outputs.name) }}`
-    // を見落とし、公式が `Rawpart-a` にする名前で展開されない原文を登録してしまう（Codex 6 ラウンド目の
-    // 指摘1）。steps を参照しない式（`matrix.*` など静的に列挙できる値）は従来どおり dynamic-selector 診断。
-    // 単独でも括弧・`format`・大文字表記（`${{ STEPS.e.outputs.name }}`）は解かない。公式は解くので
-    // 過小評価として残件に載せる。
+    // 単独参照と，上で所有者を確認した結合以外のsteps式は未対応．
+    // 未展開の式の文字列を保存物名とすると取得や上書きの判定が変わってしまう．
     // runner は式全体を字句解析してから評価するので、`||` の短絡で値に使わない右辺の不正識別子でも式全体が
     // 失敗する（`Tokens/LexicalAnalyzer.cs` L154-209）。`expansion::selector_text` は短絡評価で右辺を落とすため、
     // 简约後の文字列だけを見ると `${{ true || steps.0.outputs.artifact-id }}` の `steps` 参照が消えて無診断となり、
@@ -1173,6 +1195,7 @@ fn operation(
         name,
         "actions/upload-artifact" | "actions/download-artifact"
     ) && !with["name"].is_null()
+        && !decorated
         && expression::step_output_template(&supplied_name).is_none()
         && (reaches_steps(&raw_name)
             || (supplied_name.contains("${{") && reaches_steps(&supplied_name)))
@@ -1180,7 +1203,7 @@ fn operation(
         input.diagnostic(
             "artifact-name-expression-unresolved",
             source,
-            "名前の式は ${{ steps.<ID>.outputs.<out> }} 単独のみ対応（括弧・format・大文字表記や前后の文字列と結ぶ形は展開値と結ぶため未移植）",
+            "先行step出力の単独参照または固定部との結合に解決できない名前の式",
         );
         return vec![Operation::Unsupported { action: reference }];
     }

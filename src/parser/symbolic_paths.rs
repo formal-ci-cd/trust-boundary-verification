@@ -373,10 +373,16 @@ fn attempt(
         let selected = expansion::selector_text(name, &site.selectors, site.matrix.as_ref());
         raw["with"]["name"] = Value::String(scope.render(&selected, true)?);
     }
-    if let Some(used) = used
-        && (scope.inputs.is_empty() || !scope.inputs.iter().all(|arg| used.contains(&arg.value)))
-    {
-        return None;
+    if let Some(used) = used {
+        // 名前だけに現れる未解決step出力にも，同じ所有者・出力名の記号を使う．
+        // 既に正確に解釈できた操作を追加の仮定で置き換えない．
+        let name_only = step.operations.iter().all(|o|matches!(o,Operation::Unsupported { .. }))
+            && scope.inputs.iter().all(|arg| matches!(&arg.source,PathSource::Symbolic{step:Some(_),origin,..} if origin=="output"));
+        if scope.inputs.is_empty()
+            || (!name_only && !scope.inputs.iter().all(|arg| used.contains(&arg.value)))
+        {
+            return None;
+        }
     }
     // selectorがstep参照のみで構成される場合は，各出力の発行条件を追加する．
     for key in ["pattern", "key", "restore-keys"] {

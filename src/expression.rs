@@ -573,6 +573,45 @@ pub fn step_output_template(raw: &str) -> Option<(&str, &str)> {
     // 識別子は runner の `IsLegalKeyword` を満たす形だけ解く（数字始まりと `-` 始まりは公式の式エラー）．
     (is_legal_keyword(step) && is_legal_keyword(output)).then_some((step, output))
 }
+
+/// Artifact名のうち単独のstep出力を固定文字列で囲んだ形．Cacheのキー構文とは独立．
+#[derive(Clone, Copy)]
+pub(crate) struct ArtifactOutput<'a> {
+    pub slot: &'a str,
+    before: &'a str,
+    after: &'a str,
+}
+
+impl<'a> ArtifactOutput<'a> {
+    pub fn parse(text: &'a str) -> Option<Self> {
+        let text = crate::parser::official_trim(text);
+        let i = text.find("${{")?;
+        let end = text[i..].find("}}")? + i + 2;
+        let slot = &text[i..end];
+        step_output_template(slot)?;
+        let (before, after) = (&text[..i], &text[end..]);
+        if after.contains("${{")
+            || [before, after]
+                .iter()
+                .any(|s| s.contains("__tbv_") || s.contains(char::is_control))
+        {
+            return None;
+        }
+        Some(Self {
+            slot,
+            before,
+            after,
+        })
+    }
+
+    pub fn decorated(self) -> bool {
+        !self.before.is_empty() || !self.after.is_empty()
+    }
+
+    pub fn render(self, value: &str) -> String {
+        crate::parser::official_trim(&format!("{}{value}{}", self.before, self.after)).to_owned()
+    }
+}
 /// 式のなかに `steps` context への参照が含まれるか（文字列ではなく式として）。
 ///
 /// [`step_output_template`] は閉じた単独参照だけを解くが、名前の指定では runner が式をすべて展開して

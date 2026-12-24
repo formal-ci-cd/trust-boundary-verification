@@ -672,6 +672,17 @@ fn compile_internal(
     {
         return Err("compare_initial_outcomes には trace-pr-placement outcomes が必要です".into());
     }
+    if restrictions.classify_completions
+        && !matches!(
+            restrictions.trace_pr_placement,
+            Some(PrPlacement::Outcomes | PrPlacement::Boundary)
+        )
+    {
+        return Err(
+            "classify_completions には trace-pr-placement outcomes または boundary が必要です"
+                .into(),
+        );
+    }
     if restrictions.denied_artifact_route.is_some()
         && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
     {
@@ -758,6 +769,7 @@ fn compile_internal(
     base.trace_run_pair = None;
     base.trace_pr_placement = None;
     base.compare_initial_outcomes = false;
+    base.classify_completions = false;
     base.denied_artifact_route = None;
     let keys = |c: &Compiled| {
         c.manifest

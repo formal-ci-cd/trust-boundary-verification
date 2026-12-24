@@ -638,6 +638,9 @@ pub struct Restrictions {
     /// outcomesの追加照会．同じ初期状態で復元あり・なし双方が選べるかを調べる．
     #[serde(default, skip_serializing_if = "is_false")]
     pub compare_initial_outcomes: bool,
+    /// 到達可能な各時点と，その時点に入る遷移の直後を区別して終端を分類する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub classify_completions: bool,
     /// 設定時だけ，指定したArtifact受渡しの禁止を主検査式にする．
     #[serde(
         default,

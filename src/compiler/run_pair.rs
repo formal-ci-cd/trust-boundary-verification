@@ -374,6 +374,30 @@ impl Compiler {
             (no.clone(), format!("({end} & !{restored})")),
         ]);
         for at in [saved, sent] {
+            if self.restrictions.classify_completions {
+                // 「終了するなら一方だけ」には，少なくとも一つは終端に進めることが必要．
+                // !at から EX で at に入る遷移を見る．at が継続した後の状態とは区別する．
+                let y = format!("(({at} & EF {yes}) & !(EF {no}))");
+                let n = format!("(({at} & EF {no}) & !(EF {yes}))");
+                for (suffix, condition) in [
+                    ("entry_only_yes", format!("(!{at} & EX {y})")),
+                    ("entry_only_no", format!("(!{at} & EX {n})")),
+                    (
+                        "entry_branch",
+                        format!("(!{at} & EX (({at} & EF {yes}) & EF {no}))"),
+                    ),
+                    ("entry_stuck", format!("(!{at} & EX ({at} & !(EF {end})))")),
+                    ("only_yes", y),
+                    ("only_no", n),
+                    // 有限の実行後に終端が不可能になる場合と，idleを含め終了を避け続けられる場合．
+                    ("may_block", format!("({at} & EF !(EF {end}))")),
+                    ("may_diverge", format!("({at} & EG !{end})")),
+                ] {
+                    self.ts
+                        .properties
+                        .insert(format!("no_{at}_{suffix}"), format!("AG !{condition}"));
+                }
+            }
             if self.restrictions.compare_initial_outcomes {
                 // 2つのEFを一つの初期状態で評価する．atに至るまでの履歴は異なってよい．
                 let name = format!("no_{at}_same_initial");
@@ -636,6 +660,15 @@ impl Compiler {
                 "no_pr_artifact_boundary".into(),
                 "AG !pr_artifact_boundary".into(),
             );
+            if self.restrictions.classify_completions {
+                self.receipt_outcomes(
+                    from,
+                    to,
+                    "boundary_outcome",
+                    "pr_object_available",
+                    "pr_artifact_boundary",
+                );
+            }
         }
         for name in [
             "pr_placement_context",

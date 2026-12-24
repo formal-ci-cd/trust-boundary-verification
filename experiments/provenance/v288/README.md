@@ -44,3 +44,11 @@ cargo test --test regression --locked probe_an_upload_that_fails_after_creating_
 ```
 
 この小例で「保存物の存在と当該uploadの失敗が同時に成立するか」は不達．実サービスで作成後に失敗したときに何が取得可能かは未確認である．このテストの通過は，現行モデルで未表現のままであることを確認した結果である．
+
+### 時間と状態数も検算する
+
+```sh
+python3 -B experiments/provenance/v288/review.py --timings
+```
+
+[第286回](../v286/README.md)の4条件の照合，[第289回](../v289/README.md)の表示精度での状態数の点検，[第290〜292回](../v292/README.md)の前提確認の違いを含める．共通の4時間以内に回答した数を，個別の上限と実測時間に照らして検査する．長時間の検査自体は再実行しない．

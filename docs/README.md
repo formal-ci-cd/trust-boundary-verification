@@ -1,5 +1,7 @@
 # 研究の現状
 
+**[12月24日　どの世代が届くか，保存後にも結果が分かれるか](provenance/dec24.md)**　形式化規則，合成例の期待と実測，実OSSでの変換範囲，計算時間の比較をまとめた．
+
 **[外部PR由来の復元に関する再評価とデータの数え方](provenance/placement-evidence.md)**　合成した2,192組のYAMLを使い，6,688種類の観測を検査した．このうち232件で対象の復元が可能だった．
 
 **[外部PRに由来する生成物の保存と別runへの復元](provenance/pr-placement.md)**　今回の目標は，外部PRで生成側の定義を変更できる場合に，管理者の固定した受信側へ同じメンバーが届くかを検査することである．以前のOSS標本と，今回の合成したrun対の評価を区別した．[4段階の検査例](../experiments/provenance/v117/README.md) ・ [集計の点検と再現](../experiments/provenance/v141/README.md)

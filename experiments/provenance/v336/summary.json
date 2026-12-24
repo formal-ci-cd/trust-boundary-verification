@@ -1,0 +1,143 @@
+{
+  "by_role": {
+    "receive": {
+      "complete": 4,
+      "gaps_in_incomplete": 1,
+      "incomplete": 2,
+      "missing": 1,
+      "partial": 0,
+      "rejected": 1
+    },
+    "receive+save": {
+      "complete": 79,
+      "gaps_in_incomplete": 1,
+      "incomplete": 15,
+      "missing": 4,
+      "partial": 3,
+      "rejected": 8
+    },
+    "save": {
+      "complete": 136,
+      "gaps_in_incomplete": 2,
+      "incomplete": 36,
+      "missing": 25,
+      "partial": 3,
+      "rejected": 8
+    }
+  },
+  "composite_inputs_with_rejected_extra_trial": [
+    12,
+    19
+  ],
+  "composite_inputs_without_extra_trial": [
+    1,
+    8
+  ],
+  "composite_position_breakdown": {
+    "not_supplied": 8,
+    "rejected": 23
+  },
+  "contract_breakdown": {
+    "remaining": 7,
+    "v1_v2_v3": 14
+  },
+  "expanded_incomplete_overlaps": {
+    "at_least_two": [
+      1,
+      2
+    ],
+    "per_reason": {
+      "no_object": 1,
+      "no_operation": 17,
+      "no_step": 20
+    },
+    "possible_partitions_by_marginals": [
+      {
+        "A": 19,
+        "AB": 0,
+        "ABC": 1,
+        "AC": 0,
+        "B": 16,
+        "BC": 0,
+        "C": 0
+      },
+      {
+        "A": 19,
+        "AB": 1,
+        "ABC": 0,
+        "AC": 0,
+        "B": 15,
+        "BC": 1,
+        "C": 0
+      },
+      {
+        "A": 18,
+        "AB": 1,
+        "ABC": 0,
+        "AC": 1,
+        "B": 16,
+        "BC": 0,
+        "C": 0
+      },
+      {
+        "A": 18,
+        "AB": 2,
+        "ABC": 0,
+        "AC": 0,
+        "B": 15,
+        "BC": 0,
+        "C": 1
+      }
+    ],
+    "root_only_deficits": 16
+  },
+  "inputs": {
+    "complete": 219,
+    "expanded_incomplete": 36,
+    "incomplete": 53,
+    "missing": 30,
+    "partial": 6,
+    "rejected": 17,
+    "total": 272
+  },
+  "missing_by_position": {
+    "composite_step": 31,
+    "contract": 21,
+    "format": 8,
+    "name": 3,
+    "no_candidate": 1,
+    "path": 5
+  },
+  "positions": {
+    "mapped": 673,
+    "missing": 69,
+    "rejected": 83
+  },
+  "references": {
+    "any_gap": 23,
+    "complete_gaps": 19,
+    "expanded_incomplete_without_gap_at_least": 32,
+    "incomplete_gaps": 4,
+    "incomplete_gaps_also_cache": 0,
+    "incomplete_gaps_by_layer": {
+      "reference": 2,
+      "reference+root": 0,
+      "root": 2
+    },
+    "incomplete_without_recorded_gap": 49
+  },
+  "rejection_first_reason_at_v303": {
+    "external-workflow": 3,
+    "matrix-other": 4,
+    "matrix-shell": 9,
+    "other": 1
+  },
+  "source_sha256": {
+    "v284/summary": "56d0cff41a7418f30de282d548a6a1ff84e3894a210bf670123ecc6834f0ac68",
+    "v299/summary": "9da7a056fa2a22b3ba2f922d95baca20f5853b5a00fcdfce9df595817ba69a18",
+    "v303/summary": "424ae6814392127d95593743008db19a264b60ef3fc323a00dc044f60a86ab02",
+    "v321/composite": "e6e5079241ba3dddf175d5bc13b80ea6b29756b0c3ece9350b8841b50af1109e",
+    "v321/matrix": "e6721a46cbd7879a7fad80feae56b55cf0aa2d01fdf0d2cb5a6d19a0f67f2871",
+    "v321/shell": "18f953983a2682cef9522815b2ee88006dd66c2a0571ce450641c120631a55ee"
+  }
+}

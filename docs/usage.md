@@ -5,6 +5,24 @@
 
 外部forkのPRから別runへの復元は，`compile` に `--trace-run-pair 0:1 --trace-pr-placement objects` を指定すると，[保存物単位](../experiments/provenance/v154/README.md)で確認できます．具体的なファイルの配置を調べる場合は，`objects` を [`stages`](../experiments/provenance/v117/README.md) に変えます．どちらも `verify` で `--safety-only bdd-stages` を指定すると，初期状態と4式だけを検査します．全域性や他の性質は通常の検査で確認してください．
 
+## 同じArtifactの受渡しで権限差を確認する
+
+[標準ポリシー](provenance/boundary-policy.md)では，外部PR，対象の保存，別runでの復元，受信jobの書込み権限，その書込み権限が保存jobにはないこと，の5段階を検査します．対象の権限は実効 `contents: write` です．
+
+次の例は `workflow-smv` とNuSMV 2.7.0がPATH上にある環境で実行します．[シナリオ](../examples/receipt-boundary/settings.json)にrun対とモードを指定済みです．コマンドで指定する場合は `--trace-run-pair 0:1 --trace-pr-placement boundary` を使います．両方に重ねて指定しません．
+
+```sh
+set -eu
+D=$(mktemp -d)
+E=examples/receipt-boundary
+workflow-smv compile "$E/sender-read.yml" "$E/reader.yml" --scenario "$E/settings.json" --output "$D/pair.smv"
+workflow-smv verify "$D/pair.smv" --ctl-decision no_pr_artifact_boundary --ctl-forward --ctl-static-domain --timeout 120 --log "$D/check.log"
+```
+
+この例は `formula_value: false` で，検査した有限モデルでは禁止した受渡しが可能です．実行時の `completed-with-unknown-coverage` は対応範囲に留保があることを示します．この例の診断は初期Cacheを閉じた仮定の `cache-inventory-closed` だけです．一般には対応表の診断・前提条件を必ず確認してください．単独判定は反例を出力しません．
+
+5段階を一覧にする場合は単独判定用の `--ctl-*` を外し，`--safety-only bdd-stages` を使います．全域性を含む通常検査と照合する[実行例](../examples/receipt-boundary/README.md)もあります．特定の1経路の禁止と初期状態からの分岐の検査は従来の `outcomes` を使います．
+
 ## 変換と検証
 
 ```sh
@@ -35,7 +53,7 @@ docker compose exec model workflow-smv verify /out/demo-001/model.smv \
 
 ### 先に復元判定だけを残す
 
-生成時に `--trace-run-pair 0:1 --trace-pr-placement generations`，`objects` または `outcomes` を指定したモデルでは，次のコマンドで復元だけを判定できます．実行済みの出力先を再利用せず，ログごとに新しいファイル名を指定します．
+生成時に `--trace-run-pair 0:1 --trace-pr-placement generations`，`objects`，`boundary` または `outcomes` を指定したモデルでは，次のコマンドで復元だけを判定できます．実行済みの出力先を再利用せず，ログごとに新しいファイル名を指定します．
 
 ~~~sh
 workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --log restore.log --timeout 1800

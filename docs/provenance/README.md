@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[標準ポリシーと最新の評価　同じ実行でも，違う成果物の権限を混ぜると誤る](dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．
+
 **[12月24日　受渡しの形式化，既存ツールとの比較，実OSSでの変換範囲と計算時間](dec24.md)** ／ [5例の再実行と全体の検算](../../experiments/provenance/v288/README.md)
 
 **[対象経路の形式化規則と実装の対応](route-contract.md)** ／ [3種類の初期状態・保存状態の比較](../../experiments/provenance/v269/README.md) ／ [主入力と参照先の変換評価](../../experiments/provenance/v270/README.md) ／ [世代別判定と警告の比較](../../experiments/provenance/v273/README.md)

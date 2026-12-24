@@ -19,7 +19,7 @@
 |Hᵢⱼ|その世代をその箇所で未信頼な生成物として復元した履歴|[attach_object_restorations](../../src/compiler/run_pair.rs)|
 |Wⱼ|取得jobがモデル内でcontentsへの書込みを許されるか|[permission](../../src/compiler.rs)|
 
-処理できる再利用定義とCompositeを展開してstepの位置を確定する．[Compositeの内部ID](../../src/parser/composite.rs)は呼出し元のIDとして公開しない．同じIDを内部で参照する場合など，安全に展開できる条件に入らないものは保留する．各stepを実行するかはPC，needs，if，それまでの成否等が決める．独立なjob間の実行順を一つに固定しない．
+処理できる再利用定義とCompositeを展開してstepの位置を確定する．[Compositeの内部ID](../../src/parser/composite.rs)は呼出し元のIDとして公開しない．[先行する内部IDを使った条件比較の一部](../../experiments/provenance/v296/README.md)は展開先の位置へ束縛し，それ以外は保留する．各stepを実行するかはPC，needs，if，それまでの成否等が決める．独立なjob間の実行順を一つに固定しない．
 
 ## 3．観測と照会
 
@@ -38,6 +38,8 @@ Hᵢⱼ' = Hᵢⱼ ∨ (A ∧ Rᵢⱼ)
 |P2w　`AG !(H & W)`|その取得jobにcontents書込み権限がある．実際の書込みを示さない|
 
 Wはここでの固定されたjobと実行条件に依存する．時点によって権限が変わるシステムに適用する場合は，復元時点の権限も履歴に記録する必要がある．P2の違反判定には当該経路の禁止というポリシーが必要である．
+
+[標準ポリシー](boundary-policy.md)では，さらに当該世代を保存したjobの実効権限と照合する．
 
 ## 4．異なる実行を混同しない
 

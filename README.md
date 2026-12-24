@@ -1,12 +1,14 @@
 # GitHub Actions YAML→SMV変換器
 
+**[標準ポリシーと最新の評価　同じ実行でも，違う成果物の権限を混ぜると誤る](docs/provenance/dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．
+
 **[12月24日　どの世代が届くか，保存後にも結果が分かれるか](docs/provenance/dec24.md)**　形式化規則，合成例の期待と実測，実OSSでの変換範囲，計算時間の比較をまとめた．
 
 **[12月23日の研究結果　受け取らない成果物の名前で，なぜ復元結果が変わるのか](docs/provenance/dec23.md)**
 
 **[外部PR由来の復元に関する再評価とデータの数え方](docs/provenance/placement-evidence.md)**　合成した2,192組のYAMLを使い，6,688種類の観測を検査した．このうち232件で対象の復元が可能だった．
 
-PR由来のArtifact／Cacheを，write権限を持つjobが取得・利用する経路を調べます．
+外部PR由来のArtifactを別runで復元する経路を調べます．復元後の利用とCacheは補助評価です．
 Rustで有限状態モデルを生成し，NuSMVで探索します．入力workflowは実行しません．
 
 **研究の現状と次の課題は，[docs/README.md](docs/README.md)にまとめています．**

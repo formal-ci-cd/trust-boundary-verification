@@ -186,6 +186,29 @@ impl Compiler {
         regular: &mut std::collections::BTreeSet<(usize, String)>,
     ) -> Result<(), String> {
         use super::artifact_path;
+        // ライブラリからparse時と異なる制約を渡しても型の根拠を失わない．
+        for (j, job) in self.input.jobs.iter().enumerate() {
+            for (s, step) in job.steps.iter().enumerate() {
+                for op in &step.operations {
+                    if let crate::ir::Operation::Upload {
+                        raw_file: true,
+                        paths,
+                        ..
+                    } = op
+                        && !self.restrictions.upload_file_roots.iter().any(|r| {
+                            r.job == j
+                                && r.step == s
+                                && paths.as_slice() == std::slice::from_ref(&r.path)
+                        })
+                    {
+                        return Err(
+                            "raw-artifact-single-file: upload_file_roots の型指定が一致しません"
+                                .into(),
+                        );
+                    }
+                }
+            }
+        }
         let mut seen = std::collections::BTreeSet::new();
         for item in &self.restrictions.upload_file_roots {
             let path = &item.path;

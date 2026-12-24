@@ -626,7 +626,7 @@ fn run() -> Result<(), String> {
         }
     }
     // YAML読込みとIR→SMV変換を共通libraryへ委ね，CLI内へ変換規則を重複実装しない．
-    let model = parser::parse_with_path_options(
+    let model = parser::parse_with_upload_roots(
         &inputs,
         job_limit,
         &workflow_sources,
@@ -637,6 +637,7 @@ fn run() -> Result<(), String> {
             abstract_cache_dirs,
             path_model,
         },
+        &restrictions.upload_file_roots,
     )?;
     let compiled = if export_transitions {
         compiler::compile_with_transitions(model, restrictions, job_limit)?

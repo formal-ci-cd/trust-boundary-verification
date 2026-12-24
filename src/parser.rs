@@ -497,6 +497,55 @@ fn rooted_env_path(
     changed.then_some(result)
 }
 
+// 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
+// 既存の固定表と追加検査した契約を分離し，未照合のタグへは広げない．
+static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLock::new(|| {
+    let mut catalog: Value = serde_json::from_str(include_str!("../assets/action-references.json"))
+        .expect("同梱catalogのJSONが不正です");
+    let mut entries: BTreeMap<String, Value> =
+        serde_json::from_value(catalog["references"].take()).unwrap();
+    let variants: Vec<Value> =
+        serde_json::from_str(include_str!("../assets/artifact-variants.json")).unwrap();
+    for entry in variants {
+        let tag = entry["reference"].as_str().unwrap();
+        let (action, _) = tag.split_once('@').unwrap();
+        let sha = entry["revision"].as_str().unwrap();
+        for key in [tag.to_owned(), format!("{action}@{sha}")] {
+            assert!(entries.insert(key, entry.clone()).is_none());
+        }
+    }
+    entries
+});
+
+fn supports(reference: &str, feature: &str) -> bool {
+    CATALOG
+        .get(contract_ref(reference))
+        .and_then(|entry| entry["features"].as_array())
+        .is_some_and(|features| features.iter().any(|item| item == feature))
+}
+
+/// 非圧縮で受け取るのは，型を別に宣言した単一の通常ファイルに限定する．
+/// 型指定は存在保証を兼ねない．実行時の保存可否は同じファイルの状態から求める．
+fn raw_file_name<'a>(raw: &Value, declared: &'a str) -> Option<&'a str> {
+    let path = raw["path"].as_str()?;
+    if raw["name"].as_str().is_some_and(|s| s.contains("${{"))
+        || artifact_boolean(&raw["overwrite"], false) != Some(false)
+        || !path.split('/').all(|s| {
+            !s.is_empty()
+                && !s.starts_with('.')
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        })
+        || workspace_path(path).as_deref() != Some(declared)
+        || !declared.starts_with("/workspace/")
+        || declared.contains("__tbv_")
+    {
+        return None;
+    }
+    let file = declared.rsplit('/').next()?;
+    (!file.to_ascii_lowercase().ends_with(".zip")).then_some(file)
+}
+
 // 実行Shellの契約・selector展開・step解決・閉じた IDs 参照の対照・展開前原文の式検査を
 // 呼出し箇所で明示するため、引数は束ねない（`#[allow]` の根拠はこの方針）。
 #[allow(clippy::too_many_arguments)]
@@ -512,6 +561,7 @@ fn operation(
     // 式検査は展開前の原文で行った結果だけをここで使う（[`unverifiable_action_expression`]）。
     offender: Option<(String, &'static str)>,
     directory_query: Option<&PathInput>,
+    declared_file: Option<&str>,
     isolated_roots: bool,
     input: &mut ModelInput,
 ) -> Vec<Operation> {
@@ -595,33 +645,9 @@ fn operation(
             "外部repoの履歴と取得候補の対応が入力に無い．ローカル保存物には接続しない",
         );
     }
-    // 原本を確認した参照だけを許し，版固有の入力も契約表の機能に従って解釈する．
-    // 既存の固定表と追加検査した契約を分離し，未照合のタグへは広げない．
-    static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLock::new(|| {
-        let mut catalog: Value =
-            serde_json::from_str(include_str!("../assets/action-references.json"))
-                .expect("同梱catalogのJSONが不正です");
-        let mut entries: BTreeMap<String, Value> =
-            serde_json::from_value(catalog["references"].take()).unwrap();
-        let variants: Vec<Value> =
-            serde_json::from_str(include_str!("../assets/artifact-variants.json")).unwrap();
-        for entry in variants {
-            let tag = entry["reference"].as_str().unwrap();
-            let (action, _) = tag.split_once('@').unwrap();
-            let sha = entry["revision"].as_str().unwrap();
-            for key in [tag.to_owned(), format!("{action}@{sha}")] {
-                assert!(entries.insert(key, entry.clone()).is_none());
-            }
-        }
-        entries
-    });
     let contract = contract_ref(&reference);
     let supported = CATALOG.contains_key(contract);
-    let has_feature = |feature: &str| {
-        CATALOG[contract]["features"]
-            .as_array()
-            .is_some_and(|features| features.iter().any(|item| item == feature))
-    };
+    let has_feature = |feature: &str| supports(&reference, feature);
     // 共有物の受渡しを追う公式Actionとcheckoutだけを登録し，第三者Actionを同じ契約で代用しない．
     let recognized = [
         "actions/upload-artifact",
@@ -743,7 +769,14 @@ fn operation(
         );
         return vec![Operation::Unsupported { action: reference }];
     }
-    // 非圧縮保存は名前とファイル配置が変わるため，zipの既存規則で代用しない．
+    let raw_name_override = declared_file
+        .filter(|_| {
+            name == "actions/upload-artifact"
+                && has_feature("archive-input")
+                && artifact_boolean(&with["archive"], true) == Some(false)
+        })
+        .and_then(|file| raw_file_name(with, file));
+    // 旧版の取得や明示的なskip-decompressまで一般化しない．
     for (action, key, feature, allowed) in [
         ("actions/upload-artifact", "archive", "archive-input", true),
         (
@@ -755,6 +788,7 @@ fn operation(
     ] {
         if name == action
             && has_feature(feature)
+            && raw_name_override.is_none()
             && artifact_boolean(&with[key], allowed) != Some(allowed)
         {
             input.diagnostic(
@@ -1056,7 +1090,10 @@ fn operation(
     };
     // 同じjob内で確定するcontextだけを展開し，実行ごとに変わり得る式は診断へ渡す．
     // nameはArtifact object名そのものなので，matrixのstatic解決と限定的な式評価まで行う．
-    let supplied_name = expansion::selector_text(&text(&with["name"]), selector_bindings, matrix);
+    let supplied_name = raw_name_override.map_or_else(
+        || expansion::selector_text(&text(&with["name"]), selector_bindings, matrix),
+        str::to_owned,
+    );
     // 既知の同一jobの出力だけを結合する．不透明な生成元には別の明示的な仮定が必要．
     let decorated = expression::ArtifactOutput::parse(&supplied_name)
         .filter(|t| t.decorated())
@@ -1172,7 +1209,7 @@ fn operation(
     // core.getInput は既定で入力の前後を ECMAScript の WhiteSpace と LineTerminator から除くので、
     // 保存名と照合名は正規化後の値を使う（Rust の str::trim は U+0085 を落とし U+FEFF を残すため
     // `name: "\ufeffpart-a"` を公式と違う別名にしてしまう）。
-    let artifact_name = official_trim(if with["name"].is_null() {
+    let artifact_name = official_trim(if with["name"].is_null() && raw_name_override.is_none() {
         "artifact"
     } else {
         &supplied_name
@@ -1349,7 +1386,11 @@ fn operation(
                 );
                 return vec![Operation::Unsupported { action: reference }];
             }
+            if raw_name_override.is_some() {
+                input.diagnostic("raw-artifact-single-file",source,"型指定付き単一ファイル．保存名はbasename．同名の非ZIPファイルとしてサービスが返すと仮定");
+            }
             vec![Operation::Upload {
+                raw_file: raw_name_override.is_some(),
                 name: artifact_name,
                 paths: upload_paths,
                 absent_artifact_digest: has_feature("absent-artifact-digest"),
@@ -1839,6 +1880,32 @@ pub fn parse_with_path_options(
     domain_path: Option<&Path>,
     options: impl Into<PathOptions>,
 ) -> Result<ModelInput, String> {
+    parse_with_upload_roots(
+        paths,
+        job_limit,
+        sources,
+        actions,
+        control_only,
+        domain_path,
+        options,
+        &[],
+    )
+}
+
+/// 名前を決める前に，呼出し側が明示した通常ファイルの型を照合する．
+#[allow(clippy::too_many_arguments)]
+pub fn parse_with_upload_roots(
+    paths: &[impl AsRef<Path>],
+    job_limit: Option<usize>,
+    sources: &BTreeMap<String, std::path::PathBuf>,
+    actions: Option<&Path>,
+    control_only: bool,
+    domain_path: Option<&Path>,
+    options: impl Into<PathOptions>,
+    file_roots: &[UploadFileRoot],
+) -> Result<ModelInput, String> {
+    let mut incompatible_receiver = false;
+    let mut has_raw = false;
     let PathOptions {
         abstract_cache_dirs,
         path_model,
@@ -2346,6 +2413,14 @@ pub fn parse_with_path_options(
                     jobs: vec![],
                     diagnostics: vec![],
                 };
+                if let Some(reference) = step["uses"].as_str() {
+                    let action = reference.split_once('@').map(|(a, _)| a);
+                    incompatible_receiver |= action == Some("actions/upload-artifact/merge")
+                        || (action == Some("actions/download-artifact")
+                            && (!supports(reference, "skip-decompress-input")
+                                || artifact_boolean(&step["with"]["skip-decompress"], false)
+                                    != Some(false)));
+                }
                 let mut operations = operation(
                     &step,
                     &step_hash,
@@ -2364,9 +2439,16 @@ pub fn parse_with_path_options(
                     // 展開前の原文で求めた式検査の結果（この先で展開された値は見ない）。
                     offender,
                     query.as_ref(),
+                    file_roots
+                        .iter()
+                        .find(|x| x.job == input.jobs.len() && x.step == si)
+                        .map(|x| x.path.as_str()),
                     false,
                     &mut local,
                 );
+                has_raw |= operations
+                    .iter()
+                    .any(|o| matches!(o, Operation::Upload { raw_file: true, .. }));
                 // 同じYAML位置から作った各matrixインスタンスを独立に再試行する．
                 // 表示用の診断重複除去が後続インスタンスの選択に影響しないようにする．
                 let path_problem = local.diagnostics.iter().any(|d| d.code == "workspace-path");
@@ -2647,6 +2729,9 @@ pub fn parse_with_path_options(
     let mut colors = vec![0; input.jobs.len()];
     for i in 0..input.jobs.len() {
         visit(&input, i, &mut colors)?;
+    }
+    if has_raw && incompatible_receiver {
+        return Err("raw-artifact-single-file: 非圧縮の取得は対応するv8の通常配置のみ．旧版・合成・skip-decompressの併用は未判定".into());
     }
     Ok(input)
 }

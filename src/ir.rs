@@ -92,6 +92,9 @@ pub enum Operation {
     Checkout,
     Upload {
         name: String,
+        /// 非圧縮のファイルは指定された通常ファイル型と同じ位置でだけ扱う．
+        #[serde(skip_serializing_if = "is_false")]
+        raw_file: bool,
         /// 解決済みの検索 pattern 列。指定順を保ち，先頭 `!` は除外を表す。
         /// 1 回の upload は pattern 数にかかわらず 1 つの Artifact とする。
         paths: Vec<String>,

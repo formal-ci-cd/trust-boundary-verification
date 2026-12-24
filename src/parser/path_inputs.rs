@@ -477,6 +477,7 @@ impl Pending {
                 prior,
                 None,
                 None,
+                None,
                 false,
                 &mut fresh,
             );

@@ -2530,3 +2530,143 @@ fn artifact_boundary_rejects_absent_receipts_and_ambiguous_configuration() {
     fs::write(&p[0], source).unwrap();
     assert!(compile(opt).contains("no-object-candidate"));
 }
+
+fn nonarchive_pair(f: &Fixture, prepare: &str, target: &str, format: &str) -> Vec<PathBuf> {
+    let p = f.pair("pull_request", "echo done", true);
+    let src = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", prepare)
+        .replace("upload-artifact@v4", "upload-artifact@v7")
+        .replace("name: result", "name: ignored\n          archive: false");
+    let dst = fs::read_to_string(&p[1])
+        .unwrap()
+        .replace("download-artifact@v4", format)
+        .replace("name: result", &format!("name: {target}"));
+    fs::write(&p[0], src).unwrap();
+    fs::write(&p[1], dst).unwrap();
+    p
+}
+
+fn regular_upload() -> Vec<workflow_smv::ir::UploadFileRoot> {
+    vec![workflow_smv::ir::UploadFileRoot {
+        job: 0,
+        step: 1,
+        path: "/workspace/result.txt".into(),
+    }]
+}
+
+fn parse_regular(p: &[PathBuf]) -> Result<workflow_smv::ir::ModelInput, String> {
+    parser::parse_with_upload_roots(
+        p,
+        Some(16),
+        &Default::default(),
+        None,
+        false,
+        None,
+        false,
+        &regular_upload(),
+    )
+}
+
+#[test]
+fn nonarchive_file_matches_basename_but_does_not_force_creation() {
+    for (setup, skip, expected) in [
+        ("echo ok > result.txt", false, true),
+        ("echo ok > different.txt", false, false),
+        ("echo ok > result.txt", true, false),
+    ] {
+        let f = Fixture::new();
+        let p = nonarchive_pair(&f, setup, "result.txt", "download-artifact@v8");
+        if skip {
+            let raw = fs::read_to_string(&p[0]).unwrap();
+            fs::write(
+                &p[0],
+                raw.replace("      - uses:", "      - if: false\n        uses:"),
+            )
+            .unwrap();
+        }
+        let mut opt = object_pair();
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        opt.upload_file_roots = regular_upload();
+        opt.send_write_tokens = Some(false);
+        let c = compiler::compile(parse_regular(&p).unwrap(), opt).unwrap();
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "raw-artifact-single-file")
+        );
+        assert_eq!(c.manifest.objects[0].name, "result.txt");
+        assert_eq!(
+            observe(
+                &c,
+                &f,
+                &[
+                    "pr_object_available",
+                    "pr_object_restored",
+                    "pr_artifact_boundary"
+                ]
+            ),
+            [expected; 3]
+        );
+    }
+}
+#[test]
+fn nonarchive_file_rejects_unverified_formats_and_missing_type() {
+    for dl in ["download-artifact@v8", "download-artifact@v4"] {
+        let f = Fixture::new();
+        let p = nonarchive_pair(&f, "echo ok > result.txt", "ignored", dl);
+        let legacy = parser::parse_workflows(&p).unwrap();
+        assert!(
+            legacy
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "artifact-format")
+        );
+        if dl.ends_with("v4") {
+            assert!(
+                parse_regular(&p)
+                    .err()
+                    .unwrap()
+                    .contains("raw-artifact-single-file")
+            );
+            continue;
+        }
+        let mut opt = object_pair();
+        opt.upload_file_roots = regular_upload();
+        assert!(
+            compiler::compile(parse_regular(&p).unwrap(), opt.clone())
+                .err()
+                .unwrap()
+                .contains("no-object-candidate")
+        );
+        let p = nonarchive_pair(&f, "echo ok > result.txt", "result.txt", dl);
+        opt.upload_file_roots.clear();
+        assert!(
+            compiler::compile(parse_regular(&p).unwrap(), opt)
+                .err()
+                .unwrap()
+                .contains("upload_file_roots")
+        );
+        let raw = fs::read_to_string(&p[0]).unwrap();
+        for path in [
+            "*.txt",
+            "folder/",
+            "result.ZIP",
+            "result.txt\n          overwrite: true",
+            "other.txt",
+        ] {
+            fs::write(
+                &p[0],
+                raw.replace("path: result.txt", &format!("path: {path}")),
+            )
+            .unwrap();
+            let ir = parse_regular(&p).unwrap();
+            assert!(
+                ir.diagnostics.iter().any(|d| d.code == "artifact-format"),
+                "{path}"
+            );
+        }
+    }
+}

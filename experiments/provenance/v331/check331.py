@@ -54,7 +54,7 @@ def prior(key):
     return V / (SETS[key][0] + ".json")
 
 
-def strict(d, b, key, audit):
+def strict(d, b, key, audit, stamp):
     sys.path[:0] = [str(V / "v311"), str(V / "v325")]
     if not audit:
         d.mkdir()
@@ -66,7 +66,7 @@ def strict(d, b, key, audit):
         with ThreadPoolExecutor(5) as pool:
             tasks = {k: pool.submit(one, d, b, k, f, audit) for k, f, _ in workflows()}
             raw = {
-                "tools": STAMP,
+                "tools": stamp,
                 "registry": digest(info),
                 "rows": {k: j.result() for k, j in tasks.items()},
             }
@@ -77,7 +77,7 @@ def strict(d, b, key, audit):
         with ThreadPoolExecutor(5) as pool:
             tasks = {k: pool.submit(one, d, b, k, f, t, audit) for k, f, t in panel()}
             raw = {
-                "tools": STAMP,
+                "tools": stamp,
                 "pin": PIN,
                 "rows": {k: j.result() for k, j in tasks.items()},
             }
@@ -87,12 +87,12 @@ def strict(d, b, key, audit):
     need(raw == read(d / "results.json"), key)
 
 
-def compare(d, key):
+def compare(d, key, stamp=STAMP):
     base = read(prior(key))
     previous = base["tools"]
-    need(previous[1] == STAMP[1], "solver")
+    need(previous[1] == stamp[1], "solver")
     new = read(d / key / "results.json")
-    need(new == {**base, "tools": STAMP}, key + " record mismatch")
+    need(new == {**base, "tools": stamp}, key + " record mismatch")
     if key == "completion":
         n = len(new["rows"]) * 3
     elif key == "deletion":
@@ -102,21 +102,21 @@ def compare(d, key):
     need(n == SETS[key][2], "inventory")
     return {
         "original": sha(prior(key).read_bytes()),
-        "solver": STAMP[1],
-        "binary": STAMP[0],
+        "solver": stamp[1],
+        "binary": stamp[0],
         "replay": sha((d / key / "results.json").read_bytes()),
         "n": n,
     }
 
 
-def verify(d, b, key):
+def verify(d, b, key, stamp=STAMP):
     def identifiers():
         return [sha(p.read_bytes()) for p in (b, Path(shutil.which("NuSMV")))]
 
-    need(identifiers() == STAMP, "binary or solver")
+    need(identifiers() == stamp, "binary or solver")
     for audit in (False, True):
         if key in ("origin", "shell"):
-            strict(d / key, b, key, audit)
+            strict(d / key, b, key, audit, stamp)
         else:
             cmd = [sys.executable, "-B", V / (SETS[key][1] + ".py"), d / key, b]
             if key in ("dev", "test", "sensitivity"):
@@ -124,8 +124,8 @@ def verify(d, b, key):
             if audit:
                 cmd.append("--audit")
             subprocess.run(cmd, check=True)
-        need(identifiers() == STAMP, "executable")
-        print(key, audit, compare(d, key), flush=True)
+        need(identifiers() == stamp, "executable")
+        print(key, audit, compare(d, key, stamp), flush=True)
 
 
 if __name__ == "__main__":

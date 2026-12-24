@@ -220,14 +220,14 @@ def compare(old, new):
     print("answer changes", changed, flush=True)
 
 
-def run(d, b, audit):
+def run(d, b, audit, target=NEW):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     cases = frozen()
     s = Path(shutil.which("NuSMV")).resolve()
 
     def verify():
         check(
-            digest(s.read_bytes()) == SOLVER and digest(b.read_bytes()) == NEW,
+            digest(s.read_bytes()) == SOLVER and digest(b.read_bytes()) == target,
             "pinned tools",
         )
 
@@ -238,7 +238,7 @@ def run(d, b, audit):
         jobs = {k: pool.submit(trial, d / k, c, b, s, audit) for k, c in cases.items()}
         rows = {k: t.result() for k, t in jobs.items()}
     verify()
-    data = {"bin": NEW, "solver": SOLVER, "rows": rows}
+    data = {"bin": target, "solver": SOLVER, "rows": rows}
     if not audit:
         dump(d / "results.json", data)
     check(read(d / "results.json") == data, "archive")

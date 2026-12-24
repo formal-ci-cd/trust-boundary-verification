@@ -215,7 +215,13 @@ def main(root, b, group, audit):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        check(read(Path(__file__).with_name("results.json").read_bytes()), stimuli())
+        archived = read(Path(__file__).with_name("results.json").read_bytes())
+        require(
+            archived["binary"]
+            == "00c5e86460ad649a30771ee4b901859670103d38a1dfcfdb9f262c9b85ea450a",
+            "archived version",
+        )
+        check(archived, stimuli())
     else:
         main(
             Path(sys.argv[1]).resolve(),

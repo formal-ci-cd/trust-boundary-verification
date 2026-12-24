@@ -3,6 +3,7 @@
 import resource
 import shutil
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -189,8 +190,41 @@ def solve(path, info, mode, b, audit, cap):
     return {**r, "reachable": not d["formula_value"]}
 
 
-def trial(d, b, pilot, audit):
+def worker_limits():
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
+    # Keep the inherited stack limit for the solver. Only shrink Python threads.
+    threading.stack_size(2 << 20)
+
+
+def check_slots():
+    worker_limits()
+    count = 2 * len(registry())
+    gate = threading.Barrier(count, timeout=15)
+
+    def worker():
+        gate.wait()
+        return (threading.get_ident(), resource.getrlimit(resource.RLIMIT_STACK))
+
+    with ThreadPoolExecutor(count) as pool:
+        futures = [pool.submit(worker) for _ in range(count)]
+        rows = [f.result() for f in futures]
+    require(
+        len({ident for ident, _ in rows}) == count
+        and {stack for _, stack in rows} == {resource.getrlimit(resource.RLIMIT_STACK)},
+        "worker capacity",
+    )
+    print(
+        "workers",
+        count,
+        "stack limit",
+        rows[0][1],
+        "thread stack",
+        threading.stack_size(),
+    )
+
+
+def trial(d, b, pilot, audit):
+    worker_limits()
     reg = registry()
     require(sha(frozen(reg)) == PIN, "registry")
     if pilot:
@@ -238,7 +272,9 @@ def trial(d, b, pilot, audit):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
+    if sys.argv[1:] == ["--check-workers"]:
+        check_slots()
+    elif len(sys.argv) == 1:
         print(sha(frozen(registry())))
     else:
         trial(

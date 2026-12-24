@@ -1,0 +1,12 @@
+cohort,id,source,medium,scope,reason,before,after,p2w_before,p2w_after,review
+registry,tanstack,https://tanstack.com/blog/npm-supply-chain-compromise-postmortem,Cache,outside,cache,事後報告ではCache経由の復元．変更前の起点にpull_request_targetがある,変更後の起点にpull_requestがある．当時のCache共有条件と外部定義には仮定が残る,na,na,unreviewed
+registry,ultralytics,https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/,Cache,outside,cache,初回にCacheが関与したとPyPIが報告,後続の別経路と対策版を混同しない．前後入力は未固定,na,na,unreviewed
+registry,cline,https://cline.ghost.io/post-mortem-unauthorized-cline-cli-npm/,Cache,outside,cache,事後報告の経路はissue起点とCacheを含む,前後入力は未固定．パッケージ発行資格をcontents権限に換算しない,na,na,unreviewed
+registry,cilium,https://securitylab.github.com/advisories/GHSL-2024-226_GHSL-2024-227_Cilium/,Cache,outside,cache,GHSL-2024-227はCacheへの波及可能性を指摘,保存と復元の両端を確認できる入力は揃わない,na,na,unreviewed
+registry,rsshub,https://securitylab.github.com/advisories/GHSL-2024-178_RSSHub/,Artifact,outside,external_receiver,報告に受信側のcontents書込みと復元の記載あり．第三者Actionが取得,展開先を変更．保存物の復元が消えることは要求しない,na,na,unreviewed
+registry,spire,https://securitylab.github.com/advisories/GHSL-2026-204_spiffe_spire_repository/,Artifact,outside,review_event,生成側はpull_request_review．報告中の取得jobはcontents読取りと他権限の書込み,展開先を変更．取り込みの有無と後続処理への影響を区別する,na,na,unreviewed
+registry,rust-gcc,https://www.legitsecurity.com/blog/artifact-poisoning-vulnerability-discovered-in-rust,Artifact,outside,cross_repository,別リポジトリから第三者Actionで取得．生成側は固定入力に含まれない,取得元の選択を変更．実際の取得結果は未確認,na,na,unreviewed
+registry,attest,https://securitylab.github.com/advisories/GHSL-2026-225_actions_attest/,Artifact,pending,producer_scenario,報告は外部PRが生成定義を変更する場合と管理側の受信を説明．固定入力の生成条件とは異なる,メタデータの取得元が変わった．共通の保存物の復元まで止まったかは未確定,unknown,unknown,unreviewed
+registry,quarkus,https://securitylab.github.com/advisories/GHSL-2024-124_GHSL-2024-125_quarkus/,Artifact,pending,no_pair,GHSL-2024-125だけが対象．同時報告の別の問題は除外,該当する修正と前後入力が未固定,unknown,unknown,unreviewed
+supplement,arduino-esp32,https://github.com/espressif/arduino-esp32/security/advisories/GHSA-h52q-xhg2-6jw8,Artifact,outside,external_receiver,受信側のcontents書込みは報告に記載．取得は第三者Action,報告のPatched versions欄に修正コミットあり．前後の入力対は未固定,na,na,unreviewed
+supplement,docker-mailserver,https://securitylab.github.com/advisories/GHSL-2024-255_docker-mailserver/,Artifact,pending,no_pair,報告にPR起点の受渡しと受信側のcontents書込みの記載あり．固定シナリオは未確定,2024年10月30日付の修正記載あり．前後の入力対は未固定,unknown,unknown,unreviewed

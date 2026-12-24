@@ -272,9 +272,20 @@ pub enum PathSource {
     },
 }
 
+/// 全件待ちを保存群の最終遷移にまとめた場合の元の同期点．
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum UploadJoin {
+    Wait { step: usize },
+    WaitAll { step: usize },
+    Implicit,
+}
+
 /// 同期する一群の展開済みstep番号は first..first+count．群内の順番は未決定．
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct ParallelUploads {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub join: Option<UploadJoin>,
     pub first: usize,
     pub count: usize,
 }

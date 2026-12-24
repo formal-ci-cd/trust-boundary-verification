@@ -290,3 +290,139 @@ fn parallel_group_limits_and_assumptions_are_enforced() {
         );
     }
 }
+
+fn bg(id: &str) -> String {
+    format!(
+        "id: {id}\n        background: true\n        uses: actions/upload-artifact@v4\n        with: {{name: report, path: note.txt}}"
+    )
+}
+
+#[test]
+fn implicit_all_and_reverse_wait_are_the_same_race() {
+    use workflow_smv::ir::UploadJoin::*;
+    let f = Fixture::new();
+    let first = bg("a");
+    let second = bg("b");
+    let ordinary = build_group(&f, &group(UPLOAD), true);
+    for (suffix, join) in [
+        ("", Implicit),
+        ("\n      - wait-all:", WaitAll { step: 3 }),
+        (
+            "\n      - name: finish\n        wait: [b, a]",
+            Wait { step: 3 },
+        ),
+    ] {
+        let c = build_group(&f, &format!("{first}\n      - {second}{suffix}"), true);
+        let steps = &c.manifest.ir.jobs[0].steps;
+        assert_eq!(steps.len(), 3);
+        for (i, s) in steps.iter().enumerate().skip(1) {
+            assert!(s.source.ends_with(&format!(".steps[{i}]")));
+            assert_eq!(s.parallel.unwrap().join, Some(join));
+        }
+        assert_eq!(ordinary.smv, c.smv);
+    }
+}
+
+#[test]
+fn two_waits_retain_original_positions_and_explicit_ids_after_a_barrier() {
+    let f = Fixture::new();
+    let step = format!(
+        "{}\n      - wait: a\n      - {}\n      - wait-all:\n      - run: echo skipped\n      - if: always() && steps.b.outcome == 'failure'\n        run: echo after",
+        bg("a"),
+        bg("b")
+    );
+    let c = build_group(&f, &step, true);
+    let steps = &c.manifest.ir.jobs[0].steps;
+    assert_eq!(steps.len(), 5);
+    for (s, i) in steps.iter().zip([0, 1, 3, 5, 6]) {
+        assert!(s.source.ends_with(&format!(".steps[{i}]")));
+    }
+    assert_eq!(steps[2].parallel.unwrap().first, 2);
+    let value = workflow_smv::smv::atom;
+    assert!(additional_property(&f, &c, "AG !object_1"));
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(pc_j0 = failed & object_0 & outcome_j0_s3 = {} & outcome_j0_s4 = {})",
+            value("skipped"),
+            value("success")
+        )
+    ));
+}
+
+#[test]
+fn explicit_wait_does_not_mask_or_create_failure() {
+    let f = Fixture::new();
+    let pair = format!(
+        "{}\n      - {}\n        continue-on-error: true\n      - wait: [a,b]",
+        bg("a"),
+        bg("b")
+    );
+    let c = build_group(&f, &pair, true);
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = done & object_0)"
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_1)"
+    ));
+    let missing = format!(
+        "uses: actions/upload-artifact@v4\n        with: {{name: absent, path: missing.txt, if-no-files-found: error}}\n      - {pair}"
+    );
+    let d = build_group(&f, &missing, false);
+    assert!(additional_property(&f, &d, "AG !(object_1 | object_2)"));
+    assert!(!additional_property(&f, &d, "AG !(pc_j0 = failed)"));
+}
+
+#[test]
+fn background_controls_preserve_unsupported_cases() {
+    let f = Fixture::new();
+    let pair = format!("{}\n      - {}", bg("one"), bg("two"));
+    let mut rows = vec![
+        pair.replace("id: two", "id: ONE"),
+        pair.replace("id: two", "id: '${{ matrix.name }}'"),
+        pair.replace("id: two", "if: true"),
+        pair.replace("path: note.txt", "path: note.txt, overwrite: true"),
+        pair.replace("note.txt", "'${{ matrix.file }}'"),
+        format!("{}\n      - wait: one", pair.replace("id: two", "name: x")),
+        (0..11)
+            .map(|i| bg(&format!("s{i}")))
+            .collect::<Vec<_>>()
+            .join("\n      - "),
+    ];
+    for barrier in [
+        "wait: one",
+        "wait: [one, one]",
+        "wait: [two, other]",
+        "wait: [two, one, three]",
+        "wait: []",
+        "wait: [one,two]\n        if: true",
+        "wait-all: yes",
+        "wait-all:\n        id: seen",
+        "wait-all:\n        continue-on-error: true",
+        "wait-all:\n      - wait: two",
+        "cancel: one",
+        "run: echo meanwhile\n      - wait-all:",
+    ] {
+        rows.push(format!("{pair}\n      - {barrier}"));
+    }
+    for row in rows {
+        let p = f.put("neg.yml", &pipeline(&row));
+        let e = parser::parse_workflows(&[p])
+            .err()
+            .unwrap_or_else(|| panic!("{row}"));
+        assert!(e.contains("unsupported-step-scheduling"), "{e}");
+    }
+    let p = f.put("normal.yml", &pipeline(&pair));
+    let ir = parser::parse_workflows(&[p]).unwrap();
+    assert!(
+        compiler::compile(ir, one_push())
+            .err()
+            .unwrap()
+            .contains("unsupported-step-scheduling")
+    );
+}

@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 V = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(V / "v290"))
+sys.path[:0] = [str(V / "v290"), str(V / "v276")]
 from run276 import run_process
 from single290 import TARGETS, dump, read, require, sha
 
@@ -38,7 +38,10 @@ def run(d, key, blob, args, end, audit):
     if r["timeout"] or r["exit"]:
         return r, None
     body = raw.decode()
-    require(not re.search(r"\b(error|undefined|fatal|aborting)\b", body, re.IGNORECASE), "diag")
+    require(
+        not re.search(r"\b(error|undefined|fatal|aborting)\b", body, re.IGNORECASE),
+        "diag",
+    )
     return r, body
 
 
@@ -73,7 +76,9 @@ def one(d, base, k, r, name, cutoff, audit):
     require(
         t.count("The transition relation is total: No deadlock state exists") == 1
         and re.findall(
-            r"^-- (?:invariant|specification) (.+?)\s+is (true|false)\s*$", t, re.MULTILINE
+            r"^-- (?:invariant|specification) (.+?)\s+is (true|false)\s*$",
+            t,
+            re.MULTILINE,
         )
         == [("FALSE", "false")] * 2
         and t.count("-- invariant ") == t.count("-- specification ") == 1,
@@ -83,7 +88,9 @@ def one(d, base, k, r, name, cutoff, audit):
     out["decision"] = b
     if t is None:
         return {**out, "unknown": "decision"}
-    answers = re.findall(r"^-- specification (.+?)\s+is (true|false)\s*$", t, re.MULTILINE)
+    answers = re.findall(
+        r"^-- specification (.+?)\s+is (true|false)\s*$", t, re.MULTILINE
+    )
     require(
         len(answers) == 2 and ("FALSE", "false") in answers and target in dict(answers),
         k,

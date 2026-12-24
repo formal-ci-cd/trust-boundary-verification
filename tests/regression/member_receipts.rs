@@ -2047,6 +2047,15 @@ fn explicit_rule_common_initial_only_adds_ctl_questions() {
         for phase in ["saved", "sent"] {
             let name = format!("no_{target}_outcome_{phase}_same_initial");
             let q = &c.manifest.properties[&name];
+            let single = verification::decision::verify(
+                &f.root.join("model.smv"),
+                &f.root.join(format!("{name}.log")),
+                40,
+                &name,
+            )
+            .unwrap();
+            assert_eq!(single.formula_value, Some(true));
+            assert_eq!(single.expression, *q);
             assert!(
                 check
                     .properties

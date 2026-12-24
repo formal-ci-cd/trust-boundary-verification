@@ -36,6 +36,18 @@ pub fn not(value: &str) -> String {
     format!("!({value})")
 }
 
+/// 同一初期状態を問う4式はAGを付けずに出力し，単独検査でも同じ表記と照合する．
+pub(crate) fn initial_outcome(name: &str) -> Option<String> {
+    let at = name.strip_prefix("no_")?.strip_suffix("_same_initial")?;
+    let (prefix, phase) = at.rsplit_once('_')?;
+    if !matches!(prefix, "pr_outcome" | "denied_outcome") || !matches!(phase, "saved" | "sent") {
+        return None;
+    }
+    Some(format!(
+        "!(EF ({at} & EF {prefix}_yes) & EF ({at} & EF {prefix}_no))"
+    ))
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Variable {
     pub kind: String,

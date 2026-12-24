@@ -47,7 +47,11 @@ fn select(text: &str, map: &Value, name: &str) -> Result<(String, String), Strin
     let target = map["properties"][name]
         .as_str()
         .ok_or("ctl-decision: 指定した式名がありません")?;
-    if !target.starts_with("AG !") || target.contains([';', '\n', '\r']) || target.contains("--") {
+    let supported = match crate::smv::initial_outcome(name) {
+        Some(formula) => target == formula,
+        None => target.starts_with("AG !"),
+    };
+    if !supported || target.contains([';', '\n', '\r']) || target.contains("--") {
         return Err(invalid());
     }
     // Keep constraints anywhere in the file, including TRANS clauses after
@@ -115,6 +119,22 @@ fn answers(raw: &str, invariant: bool) -> Result<Vec<(&str, bool)>, ()> {
         }
     }
     Ok(values)
+}
+
+#[test]
+fn single_ctl_requires_matching_initial_outcome_name_and_body() {
+    let name = "no_pr_outcome_saved_same_initial";
+    let formula = crate::smv::initial_outcome(name).unwrap();
+    let allowed = |n: &str, q: &str| {
+        let input = format!("MODULE main\nCTLSPEC NAME {n} := {q};\n");
+        let map = serde_json::json!({"properties":{(n):q}});
+        select(&input, &map, n).is_ok()
+    };
+    assert!(allowed(name, &formula));
+    assert!(!allowed("unknown", &formula));
+    assert!(!allowed("no_pr_outcome_sent_same_initial", &formula));
+    assert!(!allowed(name, "AG !p"));
+    assert!(!allowed(name, &formula.replace("_no)", "_yes)")));
 }
 
 fn totality_report(raw: &str) -> Option<bool> {

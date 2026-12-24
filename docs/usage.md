@@ -212,7 +212,24 @@ jobとstepは展開後の0始まりの番号です．同じjobで受信より後
 
 この範囲では `--disable-cancel-input` またはシナリオの `"disable_cancel_input": true` が必要です．通常操作成功で同じ名前への後着は失敗するという仮定では，どちらが先に完了したかでjobの成否が変わります．モデルは未完了の子を遷移ごとに選択し，最後の子で失敗を反映します．`parallel_choice_j0_s1` がある場合，値は群の先頭を0とする子の番号で，jobのPCは合流まで群の先頭にとどまります．`map.json` の `steps[].parallel` に展開後の先頭番号firstと子数count，`source` に元のYAMLの位置を記録します．
 
-子のif，動的なパスや名前，同期前の出力依存，上書き，外部取消し，個々の非同期stepを使う一般のbackgroundやwaitは範囲に含みません．未対応の入力には `unsupported-step-scheduling` を返します．[検証した入力とモデルの制限](../experiments/provenance/v346/README.md)を確認してください．
+同じ制約の保存が連続し，その全件を待つ場合も扱えます．例えば次のwaitで指定した順序は，保存に成功する順序を固定しません．
+
+```yaml
+- uses: actions/upload-artifact@v4
+  id: first
+  background: true
+  with: {name: report, path: first.txt}
+- uses: actions/upload-artifact@v4
+  id: second
+  background: true
+  continue-on-error: true
+  with: {name: report, path: second.txt}
+- wait: [second, first]
+```
+
+待ち先のidは全件を一度ずつ同じ表記で指定してください．1件なら `wait: first` でも構いません．代わりに引数なしの `- wait-all:` を置くか，この群がjobの末尾であれば暗黙の待ち合わせも使えます．明示した待ち合わせは最後の子の遷移で扱います．`steps[].parallel.join` に種別と明示した場合の元のstep番号（0始まり）を残します．以降のSMVのstep番号には待機専用stepを含めません．[全件待ちの対照](../experiments/provenance/v361/README.md)を参照してください．
+
+子のif，動的なパスや名前，同期前の出力依存，上書き，外部取消し，部分待ちや同期待ちの前に別の処理を挟む場合は範囲に含みません．未対応の入力には `unsupported-step-scheduling` を返します．[検証した入力とモデルの制限](../experiments/provenance/v346/README.md)を確認してください．
 
 ### どの失敗を許容したか
 

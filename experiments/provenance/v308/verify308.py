@@ -134,9 +134,17 @@ def main():
         "v353/public353",
         "v354/check354",
         "v355/replay355",
+        "v356/design356",
+        "v356/compare356",
+        "v356/check356",
         "v357/test357",
         "v357/recount357",
         "v358/threshold358",
+        "v360/test360",
+        "v361/waits361",
+        "v361/trace361",
+        "v362/constants362",
+        "v362/check362",
     ):
         cmd = (
             ["ruby", V / key]

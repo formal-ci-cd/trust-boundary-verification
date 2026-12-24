@@ -1,5 +1,6 @@
 """Join common CTL answers, CLI classification, and source locations from real counterexamples."""
 
+import re
 import resource
 import shutil
 import sys
@@ -160,7 +161,36 @@ def trial(d, b, key, case, audit):
     )
     raw = (d / "pair.smv").read_bytes()
     meta = (d / "pair.smv.map.json").read_bytes()
-    require(digest(raw) == model and digest(meta) == mapping, (key, "model identity"))
+    call(
+        [
+            str(b),
+            "compile",
+            "source.yml",
+            "reader.yml",
+            "--scenario",
+            "settings.json",
+            "--output",
+            "base.smv",
+        ],
+        "baseline",
+    )
+    uninstrumented = (d / "base.smv").read_bytes()
+    require(
+        digest(uninstrumented) == model
+        and digest(meta) == mapping
+        and (d / "base.smv.map.json").read_bytes() == meta,
+        (key, "plain model identity"),
+    )
+    count = len(read(meta)["ir"]["jobs"])
+    defs = re.findall(rb"^  visual_write_j([0-9]+) := [^;\n]+;\n", raw, re.MULTILINE)
+    stripped = re.sub(rb"^  visual_write_j[0-9]+ := [^;\n]+;\n", b"", raw, flags=re.MULTILINE)
+    require(
+        sorted(map(int, defs)) == list(range(count))
+        and raw.count(b"visual_write_j") == count
+        and stripped == uninstrumented,
+        (key, "observation only"),
+    )
+
     call(
         [
             str(b),

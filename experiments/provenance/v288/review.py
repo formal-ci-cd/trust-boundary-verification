@@ -152,6 +152,31 @@ def coverage(d, g):
     )
 
 
+def times():
+    for n, counts in [(276, (18, 26)), (286, (17, 20))]:
+        rows = load(f"v{n}/results")["rows"]
+        for mode, count in zip(("dynamic", "grouped"), counts, strict=True):
+            attempts = [x[mode] for x in rows.values()]
+            need(
+                len(attempts) == 26 and all(t["limit"] >= 14400 for t in attempts),
+                "4-hour window",
+            )
+            need(
+                sum("answers" in t and t["elapsed_ms"] <= 14400000 for t in attempts)
+                == count,
+                "completed",
+            )
+    control = load("v276/results")["rows"]
+    states = load("v289/summary")
+    need(set(states) == set(control), "state inventory")
+    timeouts = {k for k, v in control.items() if "unknown" in v["dynamic"]}
+    need(
+        len(timeouts) == 8
+        and all(control[k]["dynamic"]["unknown"] == "timeout" for k in timeouts),
+        "selection",
+    )
+
+
 def main():
     scripts = [
         "v268/recount268",
@@ -166,7 +191,8 @@ def main():
         "v287/disjoint287",
     ]
     if "--timings" in sys.argv:
-        scripts.append("v286/recount286")
+        scripts.extend(["v286/recount286", "v289/recount289"])
+        times()
     for s in scripts:
         subprocess.run(
             [sys.executable, "-B", V / (s + ".py")],

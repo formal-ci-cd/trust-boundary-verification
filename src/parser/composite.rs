@@ -33,9 +33,14 @@ struct Assumption {
 pub(super) struct Definition {
     defaults: BTreeMap<String, Option<String>>,
     steps: Vec<Value>,
+    guards: BTreeMap<usize, PrivateGuard>,
     hash: String,
     notes: BTreeMap<usize, String>,
     bytes: usize,
+}
+struct PrivateGuard {
+    owner: usize,
+    comparison: String,
 }
 type Catalog = BTreeMap<String, Definition>;
 
@@ -129,7 +134,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
             .ok_or("Compositeは1〜128 stepのみ対応")?
             .clone();
         let defaults = inputs(&raw)?;
-        private_ids(&raw, &mut steps)?;
+        let guards = private_ids(&raw, &mut steps)?;
         let mut notes = BTreeMap::new();
         for a in spec.cache_assumptions {
             let step = steps.get_mut(a.step).ok_or("Compositeのstepが範囲外")?;
@@ -165,6 +170,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
             Definition {
                 defaults,
                 steps,
+                guards,
                 hash,
                 notes,
                 bytes: data.len(),
@@ -176,14 +182,40 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
 
 /// 呼出し元にidがない場合，未参照のIDと出力公開専用のIDは除去できる．
 /// 内部の参照先を呼出し元の名前空間に移してはいけない．
-fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
+fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, PrivateGuard>, String> {
     static ID: std::sync::LazyLock<regex::Regex> =
         std::sync::LazyLock::new(|| regex::Regex::new(r"^[a-zA-Z_][a-zA-Z_0-9-]*$").unwrap());
-    let mut ids = std::collections::BTreeSet::new();
-    for step in steps.iter_mut() {
+    static LOCAL_IF: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i-u)^steps\.([a-z_][a-z0-9_-]*)\.(outcome|conclusion|outputs\.cache-hit)\s*(==|!=)\s*'(success|skipped|cancelled|failure|true|false|)'$").unwrap()
+    });
+    let mut guards = BTreeMap::new();
+    let mut ids = BTreeMap::<String, usize>::new();
+    for (i, step) in steps.iter_mut().enumerate() {
+        if let Some(c) = step["if"].as_str().and_then(|s| LOCAL_IF.captures(body(s))) {
+            let owner = *ids
+                .get(&c[1].to_ascii_lowercase())
+                .ok_or("Composite内部ifは先行する内部idのみ参照できます")?;
+            let field = c[2].to_ascii_lowercase();
+            let value = c[4].to_ascii_lowercase();
+            let cache = field == "outputs.cache-hit";
+            if cache != matches!(value.as_str(), "true" | "false" | "")
+                || (cache
+                    && !matches!(
+                        raw["runs"]["steps"][owner]["uses"]
+                            .as_str()
+                            .and_then(|s| s.split_once('@')),
+                        Some(("actions/cache" | "actions/cache/restore", _))
+                    ))
+            {
+                return Err("Composite内部ifの参照元または比較値に未対応".into());
+            }
+            let comparison = format!("{field} {} '{value}'", &c[3]);
+            guards.insert(i, PrivateGuard { owner, comparison });
+            step.as_object_mut().unwrap().remove("if");
+        }
         if let Some(id) = step.as_object_mut().and_then(|s| s.remove("id")) {
             let id = id.as_str().ok_or("Compositeのidが不正です")?;
-            if !ID.is_match(id) || !ids.insert(id.to_ascii_lowercase()) {
+            if !ID.is_match(id) || ids.insert(id.to_ascii_lowercase(), i).is_some() {
                 return Err("Compositeのidが不正です".into());
             }
         }
@@ -198,7 +230,7 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
                 .as_str()
                 .and_then(crate::expression::step_output_template)
                 .ok_or("Compositeの出力は内部stepの直接参照のみ対応")?;
-            if !ids.contains(&id.to_ascii_lowercase()) {
+            if !ids.contains_key(&id.to_ascii_lowercase()) {
                 return Err("Compositeの出力元が不正です".into());
             }
         }
@@ -218,7 +250,7 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<(), String> {
             return Err("Compositeの内部idやstep文脈を参照する処理は未対応".into());
         }
     }
-    Ok(())
+    Ok(guards)
 }
 
 fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
@@ -306,17 +338,19 @@ fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), Stri
     Ok(())
 }
 
+fn body(raw: &str) -> &str {
+    let raw = raw.trim();
+    raw.strip_prefix("${{")
+        .and_then(|s| s.strip_suffix("}}"))
+        .unwrap_or(raw)
+        .trim()
+}
+
 fn os_condition(value: &Value) -> Result<&str, String> {
     static OS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"^runner\.os\s*==\s*'(Linux|macOS|Windows)'$").unwrap()
     });
-    let raw = value.as_str().unwrap_or_default().trim();
-    let expr = raw
-        .strip_prefix("${{")
-        .and_then(|s| s.strip_suffix("}}"))
-        .unwrap_or(raw)
-        .trim();
-    OS.captures(expr)
+    OS.captures(body(value.as_str().unwrap_or_default()))
         .and_then(|c| c.get(1))
         .map(|m| m.as_str())
         .ok_or("Composite内部ifはrunner.osの固定比較のみ対応".into())
@@ -326,12 +360,7 @@ fn os_condition(value: &Value) -> Result<&str, String> {
 /// Booleanだけを伝播する．出力やenvのように条件が途中で変わる呼出しは拒否する．
 fn stable_condition(value: &Value) -> bool {
     let raw = super::text(value);
-    let raw = raw.trim();
-    let body = raw
-        .strip_prefix("${{")
-        .and_then(|s| s.strip_suffix("}}"))
-        .unwrap_or(raw)
-        .trim();
+    let body = body(&raw);
     // parse() は空のifを恒真にする．ここでは省略と明示された空式を区別する．
     if body.is_empty() || body.len() > 256 {
         return false;
@@ -355,6 +384,8 @@ pub(super) fn expand(
     }
     let mut budget = 4096usize;
     let mut byte_budget = 16 * 1024 * 1024usize;
+    static INDEX: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"(?i-u)index([0-9]+)").unwrap());
     for (id, job) in raw["jobs"]
         .as_object_mut()
         .ok_or("jobs mappingが必要です")?
@@ -363,6 +394,28 @@ pub(super) fn expand(
             .as_str()
             .filter(|s| !s.contains("${{"))
             .and_then(super::runner_os);
+        // 匿名位置名を参照するとき，呼出し元に同名のidや式があれば結び付けない．
+        let mut reserved = std::collections::BTreeSet::new();
+        if let Some(calls) = job["steps"].as_array()
+            && calls.iter().any(|s| {
+                s["uses"]
+                    .as_str()
+                    .and_then(|n| catalog.get(n))
+                    .is_some_and(|d| !d.guards.is_empty())
+            })
+        {
+            if calls
+                .iter()
+                .any(|s| s["id"].as_str().is_some_and(|id| id.contains("${{")))
+            {
+                return Err("Composite内部ifと動的なstep idを併用できません".into());
+            }
+            reserved.extend(
+                INDEX
+                    .captures_iter(&job.to_string())
+                    .filter_map(|c| c[1].parse::<usize>().ok()),
+            );
+        }
         let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
             continue;
         };
@@ -393,6 +446,7 @@ pub(super) fn expand(
             byte_budget = byte_budget
                 .checked_sub(def.bytes)
                 .ok_or("Composite展開量の上限超過")?;
+            let start = expanded.len();
             for (k, inner) in def.steps.iter().enumerate() {
                 if inner["uses"]
                     .as_str()
@@ -410,7 +464,19 @@ pub(super) fn expand(
                 }
                 let mut expanded_step = inner.clone();
                 bind_inputs(&mut expanded_step, &args)?;
-                if let Some(test) = inner.get("if") {
+                if let Some(guard) = def.guards.get(&k) {
+                    let owner = start + guard.owner;
+                    if reserved.contains(&owner) {
+                        return Err("Composite内部ifの匿名位置名が呼出し側と衝突します".into());
+                    }
+                    let condition = format!("steps.index{owner}.{}", guard.comparison);
+                    expanded_step["if"] = Value::String(match step.get("if") {
+                        Some(caller) => {
+                            format!("({}) && ({condition})", body(&super::text(caller)))
+                        }
+                        None => condition,
+                    });
+                } else if let Some(test) = inner.get("if") {
                     let enabled =
                         os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?;
                     expanded_step["if"] = if enabled {

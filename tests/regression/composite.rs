@@ -381,3 +381,137 @@ fn composite_private_id_observations_are_not_bound_to_the_caller() {
     );
     assert!(parse(&f, &wrapper(&f, &body), "        with: {path: x}\n").is_ok());
 }
+
+#[test]
+fn composite_private_condition_uses_the_local_step_of_each_call() {
+    let f = Fixture::new();
+    let inner = r#"    - id: Emit
+      shell: bash
+      run: echo ready > result.txt
+    - if: ${{ steps.emit.outcome == 'success' }}
+      uses: actions/upload-artifact@v4
+      with: {name: bundle, path: result.txt}
+"#;
+    let cfg = spec(&f, inner);
+    let src = f.put(
+        "calls.yml",
+        r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: emit
+        if: false
+        run: echo outer
+      - uses: lab/example@v1
+        if: false
+      - uses: lab/example@v1
+"#,
+    );
+    let manifest = f.put("calls.json", &cfg.to_string());
+    let input =
+        parser::parse_workflows_with_actions(&[src], Some(4), &Default::default(), Some(&manifest))
+            .unwrap();
+    let steps = &input.jobs[0].steps;
+    assert!(steps[2].condition.contains("steps.index1.outcome"));
+    assert!(steps[4].condition.contains("steps.index3.outcome"));
+    assert!(!steps[1].explicit_id && !steps[3].explicit_id);
+    let c = compiler::compile(input, Restrictions::default()).unwrap();
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(additional_property(&f, &c, "AG !object_0"));
+    assert!(!additional_property(&f, &c, "AG !object_1"));
+}
+
+#[test]
+fn composite_private_skipped_condition_respects_the_outer_guard() {
+    let f = Fixture::new();
+    let inner = r#"    - id: first
+      if: runner.os == 'Windows'
+      shell: bash
+      run: echo windows
+    - shell: bash
+      run: echo ready > result.txt
+    - if: steps.first.conclusion == 'skipped'
+      uses: actions/upload-artifact@v4
+      with: {name: bundle, path: result.txt}
+"#;
+    let cfg = spec(&f, inner);
+    for (caller, expected) in [("", true), ("        if: ${{ false }}\n", false)] {
+        let input = parse(&f, &cfg, caller).unwrap();
+        let c = compiler::compile(input, Restrictions::default()).unwrap();
+        assert_eq!(!additional_property(&f, &c, "AG !object_0"), expected);
+        // Even with no file, executing the upload would expose a lost caller guard.
+        let skipped = workflow_smv::smv::atom("skipped");
+        assert_eq!(
+            additional_property(
+                &f,
+                &c,
+                &format!("AG !(pc_j0 = done & outcome_j0_s3 != {skipped})")
+            ),
+            !expected
+        );
+    }
+}
+
+#[test]
+fn composite_cache_hit_condition_matches_direct_steps_on_a_miss() {
+    for (test, expected) in [
+        ("== 'true'", false),
+        ("!= 'true'", true),
+        ("== 'false'", false),
+        ("== ''", true),
+    ] {
+        let f = Fixture::new();
+        let inner = format!(
+            "    - id: cached\n      uses: actions/cache/restore@v4\n      with: {{key: fixed, path: store}}\n    - shell: bash\n      run: echo ready > result.txt\n    - if: steps.cached.outputs.cache-hit {test}\n      uses: actions/upload-artifact@v4\n      with: {{name: bundle, path: result.txt}}\n"
+        );
+        let input = parse(&f, &spec(&f, &inner), "").unwrap();
+        let plain = f.put("plain.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo before\n{}      - run: echo after\n",inner.lines().map(|l|format!("  {l}\n")).collect::<String>()));
+        let opts = Restrictions {
+            operation_outcome: Some(true),
+            disable_cancel_input: true,
+            cache_inventory_complete: true,
+            ..Default::default()
+        };
+        let c = compiler::compile(input, opts.clone()).unwrap();
+        let direct = compiler::compile(parser::parse_workflows(&[plain]).unwrap(), opts).unwrap();
+        assert_eq!(c.smv, direct.smv, "{test}");
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|r| r.code.contains("expression"))
+        );
+        assert_eq!(
+            !additional_property(&f, &c, "AG !object_0"),
+            expected,
+            "{test}"
+        );
+    }
+}
+
+#[test]
+fn composite_private_condition_rejects_unbound_or_ambiguous_steps() {
+    let f = Fixture::new();
+    let body = "    - id: first\n      shell: bash\n      run: echo ready\n    - if: steps.first.outcome == 'success'\n      id: second\n      shell: bash\n      run: echo next\n    - id: third\n      shell: bash\n      run: echo done\n";
+    for expr in [
+        "steps.second.outcome",
+        "steps.third.outcome",
+        "steps.unknown.outcome",
+        "steps.first.outputs.cache-hit",
+        "steps.first.outputs.other",
+        "steps['first'].outcome",
+        "steps[env.Which].outcome",
+    ] {
+        let src = body.replace("steps.first.outcome", expr);
+        assert!(parse(&f, &spec(&f, &src), "").is_err(), "{expr}");
+    }
+    let cfg = spec(&f, body);
+    for caller in [
+        "      - id: index1\n        run: echo clash\n",
+        "      - if: steps.index1.outcome == 'success'\n        run: echo clash\n",
+    ] {
+        assert!(parse(&f, &cfg, caller).is_err());
+    }
+}

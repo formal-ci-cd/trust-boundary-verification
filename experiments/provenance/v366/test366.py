@@ -40,7 +40,7 @@ def panel():
     return set(PROBES) | set(first.values()), r
 
 
-def queries(k, raw, m, labels):
+def queries(k, raw, m, labels, *, control=None):
     layout, soft, rights, order = k.split("-")
     jobs = m["ir"]["jobs"]
     require(
@@ -61,23 +61,31 @@ def queries(k, raw, m, labels):
     }
     size = len(layout)
     mask = sum(1 << i for i, v in enumerate(order) if v == "F")
-    require(
-        len(jobs[0]["steps"]) == size + 1
-        and len(m["objects"]) == size
-        and m["variables"]["parallel_choice_j0_s1"]["kind"] == "IVAR",
-        "size",
-    )
-    for i, s in enumerate(jobs[0]["steps"][1:]):
+    require(control in (None, "sequential", "parallel"), "unknown form")
+    require(len(jobs[0]["steps"]) == size + 1 and len(m["objects"]) == size, "size")
+    if control == "sequential":
         require(
-            s["source"].endswith(f".steps[{i + 1}]")
+            set(order) == {"F"} and "parallel_choice_j0_s1" not in m["variables"],
+            "no races",
+        )
+        grouping = None
+    else:
+        require(m["variables"]["parallel_choice_j0_s1"]["kind"] == "IVAR", "selection")
+        grouping = {"first": 1, "count": size}
+        if control is None:
+            grouping.update(
+                join={"kind": "wait-all", "step": size + 1}, foreground_mask=mask
+            )
+        else:
+            require(set(order) == {"B"}, "parallel control")
+    for i, s in enumerate(jobs[0]["steps"][1:]):
+        origin = (
+            f".steps[1].parallel[{i}]" if control == "parallel" else f".steps[{i + 1}]"
+        )
+        require(
+            s["source"].endswith(origin)
             and s["continue_on_error"] == (soft[i] == "1")
-            and s["parallel"]
-            == {
-                "first": 1,
-                "count": size,
-                "join": {"kind": "wait-all", "step": size + 1},
-                "foreground_mask": mask,
-            },
+            and s.get("parallel") == grouping,
             "positions",
         )
         extras[f"child{i}_skipped"] = f"outcome_j0_s{i + 1} = v736b6970706564"
@@ -139,15 +147,16 @@ def queries(k, raw, m, labels):
     ).encode(), props
 
 
-def one(root, b, k, row, audit):
+def one(root, b, k, row, audit, *, control=None, files=None):
     d = root / k
     if not audit:
         d.mkdir()
-    y = reference.inputs(k)
+    require((control is None) == (files is None), "controlled input")
+    y = reference.inputs(k) if files is None else files
     require({n: digest(v) for n, v in y.items()} == row["inputs"], "inputs")
     raw, mapping = original(d / "source", b, y, audit)
     m = read(mapping)
-    model, props = queries(k, raw, m, row["expected"])
+    model, props = queries(k, raw, m, row["expected"], control=control)
     obs = run(d / "full", model, props, row["expected"], m, 43200, audit)
     if not audit:
         dump(d / "observation.json", obs)

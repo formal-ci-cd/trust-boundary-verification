@@ -1,0 +1,602 @@
+{
+  "examples": {
+    "010101": {
+      "connected": {
+        "branch": true,
+        "main": true
+      },
+      "cut": {
+        "branch": true,
+        "entry": "mixed",
+        "main": true
+      },
+      "explicit": {
+        "branch": true,
+        "entry": "mixed",
+        "main": true
+      },
+      "orders": 4,
+      "prefixes": 2,
+      "terminal": {
+        "branch": true,
+        "main": true
+      }
+    },
+    "011101": {
+      "connected": {
+        "branch": true,
+        "main": true
+      },
+      "cut": {
+        "branch": false,
+        "entry": "none",
+        "main": true
+      },
+      "explicit": {
+        "branch": false,
+        "entry": "none",
+        "main": true
+      },
+      "orders": 4,
+      "prefixes": 2,
+      "terminal": {
+        "branch": true,
+        "main": true
+      }
+    },
+    "110101": {
+      "connected": {
+        "branch": true,
+        "main": true
+      },
+      "cut": {
+        "branch": true,
+        "entry": "all",
+        "main": true
+      },
+      "explicit": {
+        "branch": true,
+        "entry": "all",
+        "main": true
+      },
+      "orders": 4,
+      "prefixes": 2,
+      "terminal": {
+        "branch": true,
+        "main": true
+      }
+    }
+  },
+  "orders": 256,
+  "pairs": {
+    "one_line": 192,
+    "rights": 64,
+    "sender": 128,
+    "v343": 16
+  },
+  "posthoc_minimum_disagreements": {
+    "plus_reachable_conclusions": {
+      "branch": 4,
+      "classes": 12,
+      "entry": 8,
+      "main": 0
+    },
+    "without_tolerance": {
+      "branch": 12,
+      "classes": 4,
+      "entry": 12,
+      "main": 8
+    }
+  },
+  "predictions": "08898b7623a5b54e93a80f4f098327003dc92b419a034bf40646e5fe4113c18c",
+  "prefixes": 128,
+  "questions": {
+    "branch": {
+      "changes": {
+        "one_line": 56,
+        "rights": 24,
+        "sender": 32,
+        "v343": 8
+      },
+      "methods": {
+        "connected": {
+          "different": [
+            "000001",
+            "000010",
+            "000101",
+            "000110",
+            "001001",
+            "001010",
+            "001101",
+            "001110",
+            "010001",
+            "010010",
+            "011101",
+            "011110",
+            "100001",
+            "100010",
+            "101101",
+            "101110",
+            "110001",
+            "110010",
+            "111101",
+            "111110"
+          ],
+          "extra": 20,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 96,
+              "both_stable": 96,
+              "different_direction": 0,
+              "extra_change": 40,
+              "missed_change": 32,
+              "same_direction": 24
+            },
+            "rights": {
+              "both_endpoints_equal": 24,
+              "both_stable": 0,
+              "different_direction": 0,
+              "extra_change": 40,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 72,
+              "both_stable": 96,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 32,
+              "same_direction": 0
+            },
+            "v343": {
+              "both_endpoints_equal": 8,
+              "both_stable": 8,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 8,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 32,
+            "1": 32
+          }
+        },
+        "cut": {
+          "different": [],
+          "extra": 0,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 136,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 56
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 40,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 96,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 32
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 8,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 8
+            }
+          },
+          "predicted": {
+            "0": 52,
+            "1": 12
+          }
+        },
+        "explicit": {
+          "different": [],
+          "extra": 0,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 136,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 56
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 40,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 96,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 32
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 8,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 8
+            }
+          },
+          "predicted": {
+            "0": 52,
+            "1": 12
+          }
+        },
+        "terminal": {
+          "different": [
+            "011101",
+            "011110",
+            "101101",
+            "101110"
+          ],
+          "extra": 4,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 168,
+              "both_stable": 120,
+              "different_direction": 0,
+              "extra_change": 16,
+              "missed_change": 8,
+              "same_direction": 48
+            },
+            "rights": {
+              "both_endpoints_equal": 56,
+              "both_stable": 32,
+              "different_direction": 0,
+              "extra_change": 8,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 112,
+              "both_stable": 88,
+              "different_direction": 0,
+              "extra_change": 8,
+              "missed_change": 8,
+              "same_direction": 24
+            },
+            "v343": {
+              "both_endpoints_equal": 8,
+              "both_stable": 8,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 8,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 48,
+            "1": 16
+          }
+        }
+      },
+      "observed": {
+        "0": 52,
+        "1": 12
+      }
+    },
+    "entry": {
+      "changes": {
+        "one_line": 64,
+        "rights": 24,
+        "sender": 40,
+        "v343": 16
+      },
+      "methods": {
+        "cut": {
+          "different": [],
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 128,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 64
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 40,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 88,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 40
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 0,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 16
+            }
+          },
+          "predicted": {
+            "all": 4,
+            "mixed": 8,
+            "none": 52
+          }
+        },
+        "explicit": {
+          "different": [],
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 128,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 64
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 40,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 88,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 40
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 0,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 16
+            }
+          },
+          "predicted": {
+            "all": 4,
+            "mixed": 8,
+            "none": 52
+          }
+        }
+      },
+      "observed": {
+        "all": 4,
+        "mixed": 8,
+        "none": 52
+      }
+    },
+    "main": {
+      "changes": {
+        "one_line": 48,
+        "rights": 32,
+        "sender": 16,
+        "v343": 0
+      },
+      "methods": {
+        "connected": {
+          "different": [
+            "000010",
+            "000110",
+            "001010",
+            "001110",
+            "010010",
+            "100010",
+            "110010",
+            "111101"
+          ],
+          "extra": 8,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 152,
+              "both_stable": 136,
+              "different_direction": 0,
+              "extra_change": 8,
+              "missed_change": 24,
+              "same_direction": 24
+            },
+            "rights": {
+              "both_endpoints_equal": 48,
+              "both_stable": 24,
+              "different_direction": 0,
+              "extra_change": 8,
+              "missed_change": 8,
+              "same_direction": 24
+            },
+            "sender": {
+              "both_endpoints_equal": 104,
+              "both_stable": 112,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 16,
+              "same_direction": 0
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 16,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 16,
+            "1": 48
+          }
+        },
+        "cut": {
+          "different": [],
+          "extra": 0,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 144,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 48
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 32,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 32
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 112,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 16
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 16,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 24,
+            "1": 40
+          }
+        },
+        "explicit": {
+          "different": [],
+          "extra": 0,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 144,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 48
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 32,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 32
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 112,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 16
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 16,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 24,
+            "1": 40
+          }
+        },
+        "terminal": {
+          "different": [],
+          "extra": 0,
+          "missed": 0,
+          "pair_results": {
+            "one_line": {
+              "both_endpoints_equal": 192,
+              "both_stable": 144,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 48
+            },
+            "rights": {
+              "both_endpoints_equal": 64,
+              "both_stable": 32,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 32
+            },
+            "sender": {
+              "both_endpoints_equal": 128,
+              "both_stable": 112,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 16
+            },
+            "v343": {
+              "both_endpoints_equal": 16,
+              "both_stable": 16,
+              "different_direction": 0,
+              "extra_change": 0,
+              "missed_change": 0,
+              "same_direction": 0
+            }
+          },
+          "predicted": {
+            "0": 24,
+            "1": 40
+          }
+        }
+      },
+      "observed": {
+        "0": 24,
+        "1": 40
+      }
+    }
+  },
+  "settings": 64
+}

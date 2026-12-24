@@ -1,0 +1,105 @@
+{
+  "controls": {
+    "frozen": 3,
+    "independent_failure": 4,
+    "late": 4,
+    "ordinary": 1,
+    "traces": [
+      "Puv",
+      "Pvu"
+    ]
+  },
+  "masks": {
+    "1": 7201,
+    "2": 57894,
+    "3": 2149,
+    "4": 529,
+    "5": 399,
+    "6": 1075,
+    "7": 4184
+  },
+  "panel_sha256": "f83a3cf59c721b9b0b64cb0b86fb7e3ebe64d61321b97c2feac4744342dcbb24",
+  "rows_sha256": "3c5dced2ccc913c35ed7ba0833ae838c81cb2aae3ce379cb6a6bd0c302e492aa",
+  "sizes": {
+    "1": {
+      "assignments": 1,
+      "entries": 1,
+      "graphs": 1,
+      "largest_group": 1,
+      "most_collisions": 0,
+      "states": 2
+    },
+    "2": {
+      "assignments": 6,
+      "entries": 4,
+      "graphs": 3,
+      "largest_group": 1,
+      "most_collisions": 0,
+      "states": 10
+    },
+    "3": {
+      "assignments": 152,
+      "entries": 72,
+      "graphs": 38,
+      "largest_group": 2,
+      "most_collisions": 1,
+      "states": 207
+    },
+    "4": {
+      "assignments": 8760,
+      "entries": 2973,
+      "graphs": 1095,
+      "largest_group": 3,
+      "most_collisions": 1,
+      "states": 9438
+    },
+    "5": {
+      "assignments": 1024,
+      "entries": 555,
+      "graphs": 64,
+      "largest_group": 4,
+      "most_collisions": 2,
+      "states": 1463
+    },
+    "6": {
+      "assignments": 2048,
+      "entries": 1034,
+      "graphs": 64,
+      "largest_group": 5,
+      "most_collisions": 2,
+      "states": 2561
+    },
+    "7": {
+      "assignments": 4096,
+      "entries": 1356,
+      "graphs": 64,
+      "largest_group": 6,
+      "most_collisions": 3,
+      "states": 3867
+    },
+    "8": {
+      "assignments": 8192,
+      "entries": 2348,
+      "graphs": 64,
+      "largest_group": 7,
+      "most_collisions": 3,
+      "states": 6393
+    },
+    "9": {
+      "assignments": 16384,
+      "entries": 3701,
+      "graphs": 64,
+      "largest_group": 8,
+      "most_collisions": 4,
+      "states": 10000
+    },
+    "10": {
+      "assignments": 32768,
+      "entries": 5014,
+      "graphs": 64,
+      "largest_group": 9,
+      "most_collisions": 4,
+      "states": 13979
+    }
+  }
+}

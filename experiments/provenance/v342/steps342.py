@@ -55,7 +55,7 @@ def labels(k, obs):
             ("" if val == "1" else "!") + n for val, n in zip(t + b, names, strict=True)
         )
     form["v342_outside"] = "!(" + " | ".join(form) + ")"
-    props = {"initial": "v342_p0", "outside": "AG !v342_outside"}
+    props = {"start_label": "v342_p0", "outside": "AG !v342_outside"}
     for i, adj in enumerate(NEXT):
         a = f"v342_p{i}"
         form[f"v342_d{i}"] = "!" + a
@@ -146,7 +146,7 @@ def verify(out, refs):
     print("projected tests", 27 * len(refs), "all matched")
 
 
-def main(base, d, audit):
+def main(base, d, audit, unpacked):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     ref = references()
     solver = Path(shutil.which("NuSMV"))
@@ -157,6 +157,10 @@ def main(base, d, audit):
         work = {k: pool.submit(test, base, d, k, r, audit) for k, r in ref.items()}
         out = {"solver": STAMP[1], "rows": {k: j.result() for k, j in work.items()}}
     require(digest(solver.read_bytes()) == STAMP[1], "solver")
+    if unpacked:
+        require(audit, "read only")
+        verify(out, ref)
+        return
     if not audit:
         dump(d / "results.json", out)
     require(read((d / "results.json").read_bytes()) == out, "archive")
@@ -173,4 +177,5 @@ if __name__ == "__main__":
             Path(sys.argv[1]).resolve(),
             Path(sys.argv[2]).resolve(),
             "--audit" in sys.argv,
+            "--unpacked" in sys.argv,
         )

@@ -27,7 +27,11 @@ from shapes378 import (
     verified,
 )
 
-COMPILER = "4050f8e22c8b9333c9335644e8eeffe1574a05310ea807a24469921fb752e1f5"
+# Only the candidate may change. Keep cohort selection anchored to the original maps.
+COMPILER = os.environ.get(
+    "TBV384_COMPILER_SHA256",
+    "4050f8e22c8b9333c9335644e8eeffe1574a05310ea807a24469921fb752e1f5",
+)
 ARMS = ("none", "previous", "augmented", "route_only")
 WORKFLOWS = "70003d413c4e1218f3673584e83ccf17760d203f79f55edb680efc1b68d34608"
 SOLVER = "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"

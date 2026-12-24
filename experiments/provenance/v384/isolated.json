@@ -1,0 +1,130 @@
+{
+  "arguments": {
+    "nested intermediate internal condition": {
+      "calls": 7,
+      "empty": 7
+    },
+    "nested intermediate unresolved input or step": {
+      "calls": 1,
+      "has fixed text": 1,
+      "only fixed text": 1,
+      "values fixed text": 2
+    },
+    "nested target flat": {
+      "calls": 1,
+      "has input expression": 1,
+      "values input expression": 1
+    },
+    "nested target internal step reference": {
+      "calls": 2,
+      "has fixed text": 2,
+      "has input expression": 2,
+      "has other expression": 2,
+      "values fixed text": 12,
+      "values input expression": 2,
+      "values other expression": 2
+    },
+    "workspace target input value": {
+      "calls": 4,
+      "has fixed text": 4,
+      "has other expression": 4,
+      "values fixed text": 4,
+      "values other expression": 13
+    },
+    "workspace target internal step reference": {
+      "calls": 1,
+      "has fixed text": 1,
+      "only fixed text": 1,
+      "values fixed text": 1
+    },
+    "workspace target step structure": {
+      "calls": 3,
+      "has fixed text": 2,
+      "has other expression": 3,
+      "has single input": 1,
+      "values fixed text": 8,
+      "values other expression": 5,
+      "values single input": 1
+    }
+  },
+  "definitions": {
+    "nested intermediate internal condition": {
+      "dot output in env": 2,
+      "dot output in if": 2,
+      "dot output in other argument": 2,
+      "input context in env": 2,
+      "input context in if": 2,
+      "input context in other argument": 2,
+      "roots": 2,
+      "step context in env": 2,
+      "step context in if": 2,
+      "step context in other argument": 2
+    },
+    "nested intermediate unresolved input or step": {
+      "directory": 1,
+      "directory single input": 1,
+      "input context in env": 1,
+      "input context in other": 1,
+      "input context in other argument": 1,
+      "roots": 1
+    },
+    "nested target flat": {
+      "input context in artifact name or path": 1,
+      "input context in env": 1,
+      "input context in other argument": 1,
+      "roots": 1
+    },
+    "nested target internal step reference": {
+      "dot output in env": 2,
+      "dot output in if": 2,
+      "input context in artifact name or path": 2,
+      "input context in env": 2,
+      "input context in if": 2,
+      "input context in other argument": 2,
+      "roots": 2,
+      "step context in env": 2,
+      "step context in if": 2
+    },
+    "workspace target input value": {
+      "input context in artifact name or path": 1,
+      "input context in env": 1,
+      "input context in if": 1,
+      "input context in run": 1,
+      "roots": 1
+    },
+    "workspace target internal step reference": {
+      "dot output in artifact name or path": 1,
+      "dot output in other argument": 1,
+      "input context in if": 1,
+      "input context in run": 1,
+      "roots": 1,
+      "step context in artifact name or path": 1,
+      "step context in other argument": 1
+    },
+    "workspace target step structure": {
+      "fixed boolean": 2,
+      "input context in artifact name or path": 2,
+      "input context in other": 1,
+      "input context in other argument": 1,
+      "input context in run": 2,
+      "other context marker": 1,
+      "roots": 2,
+      "step context in if": 1,
+      "tolerance": 2
+    }
+  },
+  "first_diagnosis": {
+    "nested / flat / unresolved input or step / unresolved input or step": 1,
+    "nested / internal step reference / internal condition / internal step reference": 2,
+    "workspace / input value / absent / input value": 1,
+    "workspace / internal step reference / absent / internal step reference": 1,
+    "workspace / step structure / absent / step structure": 2
+  },
+  "tag_order": "family / target / intermediate / combined",
+  "totals": {
+    "compile attempts": 13,
+    "flat roots with any target step": 0,
+    "positions": 10,
+    "roots": 7
+  }
+}

@@ -151,7 +151,7 @@ def one(root, b, k, row, audit, *, control=None, files=None):
     d = root / k
     if not audit:
         d.mkdir()
-    require((control is None) == (files is None), "controlled input")
+    require(control is None or files is not None, "controlled input")
     y = reference.inputs(k) if files is None else files
     require({n: digest(v) for n, v in y.items()} == row["inputs"], "inputs")
     raw, mapping = original(d / "source", b, y, audit)

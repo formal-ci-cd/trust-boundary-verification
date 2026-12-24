@@ -51,4 +51,4 @@ cargo test --test regression --locked probe_an_upload_that_fails_after_creating_
 python3 -B experiments/provenance/v288/review.py --timings
 ```
 
-[第286回](../v286/README.md)の4条件の照合，[第289回](../v289/README.md)の表示精度での状態数の点検，[第290〜292回](../v292/README.md)の前提確認の違いを含める．共通の4時間以内に回答した数を，個別の上限と実測時間に照らして検査する．長時間の検査自体は再実行しない．
+[第286回](../v286/README.md)の4条件の照合，[第289回](../v289/README.md)の表示精度での状態数の点検，[第290〜292回](../v292/README.md)の前提確認の違いと[第293回](../v293/README.md)の同一上限での再測定を含める．共通の4時間以内に回答した数を，個別の上限と実測時間に照らして検査する．長時間の検査自体は再実行しない．

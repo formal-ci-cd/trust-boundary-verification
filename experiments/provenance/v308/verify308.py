@@ -1,0 +1,109 @@
+"""Offline checks for the first integrated packet. No solvers, CI runners or network."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+V = Path(__file__).resolve().parents[1]
+
+
+def read(name):
+    def unique(entries):
+        obj = dict(entries)
+        if len(obj) != len(entries):
+            raise ValueError("duplicate key")
+        return obj
+
+    return json.loads((V / name).read_bytes(), object_pairs_hook=unique)
+
+
+def check(cond, part):
+    if not cond:
+        raise ValueError(part)
+
+
+def structural():
+    source = read("v299/summary.json")
+    a, b = map(read, ("v321/composite.json", "v321/matrix.json"))
+    check(
+        a["previous"] == source["now"] and b["previous"] == a["current"],
+        "translation chain",
+    )
+    check(
+        a["current"] == read("v315/results.json")["tools"][0]
+        and b["current"] == read("v322/results.json")["tools"][0],
+        "build identity",
+    )
+    for record in (a, b):
+        check(
+            source["solver"] == record["solver"] and record["total"] == source["all"],
+            "scope",
+        )
+        check(record["delta"] == {"changed_arm": 0}, "byte identity")
+        d = record["details"]
+        for section in ("arm-plain", "arm-composite", "sites-artifact", "sites-cache"):
+            check(
+                all(k.split("-")[0] == k.split("-")[1] for k in d[section]),
+                "unchanged positions",
+            )
+        check(
+            d["sites-artifact"]
+            == {"all-all": 673, "missing-missing": 69, "rejected-rejected": 83},
+            "mapping",
+        )
+        x = d["after-artifact"]
+        check(
+            x == d["before-artifact"] == a["details"]["after-artifact"],
+            "stage equality",
+        )
+        check(
+            [
+                x[k]
+                for k in (
+                    "total",
+                    "complete",
+                    "all_refs",
+                    "no_symbolic_sites",
+                    "no_expression_diag",
+                )
+            ]
+            == [272, 219, 200, 178, 103],
+            "subsets",
+        )
+        check(
+            d["before-roles"] == d["after-roles"]
+            and sum(d["after-roles"].values()) == 272
+            and d["after-roles"]["receive+save/complete"] == 79,
+            "roles",
+        )
+        check(record["missing"] == read("v303/summary.json")["missing"], "residuals")
+    print("fixed structural assessments and compiler identities OK", flush=True)
+
+
+def main():
+    structural()
+    for key in (
+        "v310/check310",
+        "v310/cross310.rb",
+        "v311/check311",
+        "v312/pack312",
+        "v314/finite314",
+        "v318/compare318",
+        "v319/audit319",
+        "v320/check320",
+        "v320/cross320.rb",
+        "v322/summary322",
+        "v323/strict323",
+    ):
+        cmd = (
+            ["ruby", V / key]
+            if key.endswith(".rb")
+            else [sys.executable, "-B", V / (key + ".py")]
+        )
+        subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)
+        print(key, "OK", flush=True)
+
+
+if __name__ == "__main__":
+    main()

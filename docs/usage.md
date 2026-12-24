@@ -124,6 +124,31 @@ workflow-smv verify pair.smv --dynamic-reordering --timeout 1800 --log outcomes.
 
 `--disable-cancel-input` は全jobの外部取消し入力を0に固定します．`--require-artifact-selection` は通常操作成功・認可済みの単一名取得時に，有効な候補があれば選択を要求します．両方とも既定は無効で，シナリオJSONではそれぞれ `disable_cancel_input`，`require_artifact_selection` です．[仮定を変えた場合の比較](../experiments/provenance/v230/README.md)
 
+#### 保存直後に結果が確定したか
+
+`compile` の `--classify-completions` で検査式を追加します．シナリオJSONでは `"classify_completions": true` を指定します．標準の `boundary` では，違反の有無を `boundary_outcome` で検査します．`outcomes` では，復元の有無を全候補の `pr_outcome` と個別禁止の `denied_outcome` に分けて検査します．
+
+保存中は `saved`，生成側終了後は `sent` を選びます．次は `boundary` の例で，最初に挙げたシナリオを用います．
+
+```sh
+D=$(mktemp -d)
+E=examples/receipt-boundary
+workflow-smv compile "$E/sender-read.yml" "$E/reader.yml" --scenario "$E/settings.json" --classify-completions --output "$D/pair.smv"
+workflow-smv verify "$D/pair.smv" --ctl-decision no_boundary_outcome_saved_entry_only_yes --ctl-forward --ctl-static-domain --timeout 120 --log "$D/entry.log"
+```
+
+`formula_value: false` は，対象の保存状態に入った直後に，終了でき，かつ全ての終了で違反となる状態が一つ以上あることを示します．全ての保存状態がそうなるとは限りません．単独式では前提検査を含むこと，対応表の診断を確認してください．
+
+|末尾|禁止式が偽のときに存在するもの|
+|---|---|
+|`_only_yes`，`_only_no`|終了でき，終了時の結果は片方だけになる状態|
+|`_entry_only_yes`，`_entry_only_no`|対象条件が偽から真になった直後の，片方の終了だけに進める状態|
+|`_entry_branch`，`_entry_stuck`|進入直後から両方の終了に進める状態，またはどちらにも進めない状態|
+|`_may_block`|以後終了に進めない状態に至る経路|
+|`_may_diverge`|終了せずに続く無限の経路．idleによる待機も含む|
+
+`--assume-overwrite-delete` （JSONの `assume_overwrite_delete`）は上書き時の削除成功だけを仮定する感度比較です．保存stepの実行や新規作成を強制しません．[同一世代の復元](../experiments/provenance/v312/README.md)と[権限差まで含む検査](../experiments/provenance/v322/README.md)の実験結果を分けています．
+
 ### 指定した世代の受渡しを一つだけ禁止する
 
 [同じ名前の世代を区別する例](../examples/receipt-policy/README.md)は，次のコマンドで試せます．

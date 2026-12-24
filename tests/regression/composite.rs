@@ -1025,3 +1025,133 @@ fn composite_working_directory_binds_per_call_and_never_to_uses() {
     let bad = "    - uses: actions/upload-artifact@v4\n      working-directory: tmp\n      with: {name: note, path: note.txt}\n";
     assert!(parse(&f, &spec(&f, bad), "").is_err());
 }
+
+fn chained(f: &Fixture, inner: &str, depth: usize, cycle: bool) -> Value {
+    let names: Vec<_> = (0..depth)
+        .map(|i| {
+            if i == 0 {
+                "lab/example@v1".to_owned()
+            } else {
+                format!("lab/wrapper{i}@v1")
+            }
+        })
+        .collect();
+    let mut result = json!({});
+    for (i, name) in names.iter().enumerate() {
+        let child = if let Some(next) = names.get(i + 1) {
+            format!("    - uses: {next}\n")
+        } else if cycle {
+            "    - uses: lab/example@v1\n".into()
+        } else {
+            inner.into()
+        };
+        let text =
+            format!("name: Test\ndescription: memo\nruns:\n  using: composite\n  steps:\n{child}");
+        let path = f.put(&format!("wrapped{i}.yml"), &text);
+        result[name] =
+            json!({"path":path,"sha256":format!("{:x}",Sha256::digest(text.as_bytes()))});
+    }
+    result
+}
+
+#[test]
+fn nested_definitions_preserve_source_and_check_depth_hash_and_cycles() {
+    let body = "    - shell: bash\n      run: echo created > note.txt\n    - uses: actions/upload-artifact@v4\n      with: {name: note, path: note.txt}\n";
+    let f = Fixture::new();
+    for depth in [1, 2, 3, 9] {
+        let cfg = chained(&f, body, depth, false);
+        let ir = parse(&f, &cfg, "").unwrap();
+        let steps = &ir.jobs[0].steps;
+        assert_eq!(steps.len(), 4);
+        assert_eq!(steps[2].source.matches(" -> lab/").count(), depth);
+        assert!(steps[2].source.ends_with(".runs.steps[1]"));
+        assert!(steps[3].source.ends_with(".steps[2]"));
+        assert!(
+            cfg.as_object()
+                .unwrap()
+                .values()
+                .all(|v| steps[2].source.contains(v["sha256"].as_str().unwrap()))
+        );
+        let mut r = fixed("push");
+        r.runs.truncate(1);
+        let c = compiler::compile(ir, r).unwrap();
+        assert!(!additional_property(&f, &c, "AG !object_0"));
+    }
+    assert!(
+        parse(&f, &chained(&f, body, 10, false), "")
+            .unwrap_err()
+            .contains("9階層")
+    );
+    assert!(
+        parse(&f, &chained(&f, body, 3, true), "")
+            .unwrap_err()
+            .contains("循環")
+    );
+    let mut cfg = chained(&f, body, 2, false);
+    cfg["lab/wrapper1@v1"]["sha256"] = json!("0".repeat(64));
+    assert!(parse(&f, &cfg, "").unwrap_err().contains("SHA-256"));
+    cfg.as_object_mut().unwrap().remove("lab/wrapper1@v1");
+    let absent = parse(&f, &cfg, "").unwrap();
+    assert!(matches!(
+        &absent.jobs[0].steps[1].operations[0],
+        Operation::Unsupported { .. }
+    ));
+}
+
+fn combine(f: &Fixture, outer: &str, inner: &str) -> Value {
+    let mut cfg = spec(f, outer);
+    let path = f.put("inner.yml", inner);
+    cfg["lab/inner@v1"] =
+        json!({"path":path,"sha256":format!("{:x}",Sha256::digest(inner.as_bytes()))});
+    cfg
+}
+
+#[test]
+fn nested_outputs_keep_their_owner_even_after_non_unit_expansion() {
+    let f = Fixture::new();
+    let child = "name: Internal\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: echo one\n    - shell: bash\n      run: echo two\n";
+    let outer = r#"    - uses: lab/inner@v1
+    - id: label
+      shell: bash
+      run: |
+        echo value=note >> "$GITHUB_OUTPUT"
+        echo created > note.txt
+    - uses: actions/upload-artifact@v4
+      if: steps.label.outcome == 'success'
+      with:
+        name: ${{ steps.label.outputs.value }}
+        path: note.txt
+"#;
+    let cfg = combine(&f, outer, child);
+    let ir = parse(&f, &cfg, "      - uses: lab/example@v1\n").unwrap();
+    let steps = &ir.jobs[0].steps;
+    for s in [4, 8] {
+        assert_eq!(steps[s].private_guard_owner, Some(s - 1));
+        assert!(
+            matches!(&steps[s].operations[0],Operation::Upload{name,..} if name.contains(&format!("steps.index{}.outputs.value",s-1)))
+        );
+        assert!(steps[s].source.ends_with(".runs.steps[2]"));
+    }
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    let c = compiler::compile(ir, r).unwrap();
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_0 & !object_1)"
+    ));
+    let cfg = combine(&f, outer, child);
+    assert!(parse(&f, &cfg, "      - id: index3\n        run: echo conflict\n").is_err());
+}
+
+#[test]
+fn nested_wrapper_does_not_expose_inner_termination_as_call_result() {
+    let f = Fixture::new();
+    let child = "name: Internal\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: echo one\n    - shell: bash\n      run: echo two\n";
+    for body in [
+        "    - id: wrap\n      uses: lab/inner@v1\n    - if: steps.wrap.outcome == 'success'\n      shell: bash\n      run: echo misuse\n",
+        "    - shell: bash\n      id: condition\n      run: echo ok\n    - if: steps.condition.conclusion == 'success'\n      uses: lab/inner@v1\n",
+    ] {
+        assert!(parse(&f, &combine(&f, body, child), "").is_err());
+    }
+}

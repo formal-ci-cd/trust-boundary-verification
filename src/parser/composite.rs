@@ -434,6 +434,166 @@ pub(super) struct Expansion {
     pub guards: BTreeMap<String, BTreeMap<usize, usize>>,
 }
 
+/// 呼出し先の内部参照も，展開後の同じjobに位置を割り当てる．
+fn uses_private_owners<'a>(steps: &'a [Value], catalog: &'a Catalog) -> bool {
+    let mut todo = vec![steps];
+    let mut seen = BTreeSet::new();
+    while let Some(group) = todo.pop() {
+        for name in group.iter().filter_map(|s| s["uses"].as_str()) {
+            if let Some(def) = catalog.get(name)
+                && seen.insert(name)
+            {
+                if !def.refs.is_empty() {
+                    return true;
+                }
+                todo.push(&def.steps);
+            }
+        }
+    }
+    false
+}
+
+struct Limits {
+    steps: usize,
+    bytes: usize,
+}
+
+struct JobExpansion<'a> {
+    catalog: &'a Catalog,
+    source: &'a str,
+    input: &'a mut ModelInput,
+    id: &'a str,
+    os: Option<&'static str>,
+    reserved: BTreeSet<usize>,
+    limits: &'a mut Limits,
+    origins: &'a mut Expansion,
+    stack: Vec<String>,
+    flat: Vec<Value>,
+    locations: Vec<String>,
+}
+
+impl JobExpansion<'_> {
+    /// 一つの原ステップが葉なら展開後の位置を返す．呼出し全体の成否を
+    /// 内部の一つのstepの成否に置き換えないよう，呼出しはNoneとする．
+    fn insert(&mut self, step: Value, location: String) -> Result<Option<usize>, String> {
+        let name = step["uses"].as_str().unwrap_or_default();
+        let Some(def) = self.catalog.get(name) else {
+            let index = self.flat.len();
+            if !self.stack.is_empty() {
+                if self.reserved.contains(&index) {
+                    return Err("Composite内部参照の匿名位置名が呼出し側と衝突します".into());
+                }
+                if step.get("run").is_some() {
+                    self.origins
+                        .embedded_runs
+                        .entry(self.id.to_owned())
+                        .or_default()
+                        .insert(index);
+                }
+            }
+            self.flat.push(step);
+            self.locations.push(location);
+            return Ok(Some(index));
+        };
+        if self.stack.iter().any(|v| v == name) {
+            return Err(format!("{name}: Compositeの循環参照です"));
+        }
+        if self.stack.len() >= 9 {
+            return Err("Compositeの展開は9階層までです".into());
+        }
+        if step
+            .as_object()
+            .unwrap()
+            .keys()
+            .any(|k| !matches!(k.as_str(), "name" | "uses" | "if" | "with"))
+            || step.get("if").is_some_and(|v| !stable_condition(v))
+        {
+            return Err(format!(
+                "{name}: 呼出し条件は固定Boolean・PR draftのみ．呼出しid・env等は未対応"
+            ));
+        }
+        let args = arguments(def, &step)?;
+        self.limits.steps = self
+            .limits
+            .steps
+            .checked_sub(def.steps.len())
+            .ok_or("Composite展開数の上限超過")?;
+        self.limits.bytes = self
+            .limits
+            .bytes
+            .checked_sub(def.bytes)
+            .ok_or("Composite展開量の上限超過")?;
+        self.stack.push(name.into());
+        // 内部呼出しを複数stepに展開すると，start + owner は正しい位置を指さない．
+        let mut owners: Vec<Option<usize>> = Vec::with_capacity(def.steps.len());
+        for (k, inner) in def.steps.iter().enumerate() {
+            let suffix = format!("{location} -> {name}#{}.runs.steps[{k}]", def.hash);
+            if let Some(note) = def.notes.get(&k) {
+                self.input.diagnostic(
+                    "composite-cache-assumption",
+                    &format!("{}:jobs.{}.steps{suffix}", self.source, self.id),
+                    note,
+                );
+            }
+            let mut child = inner.clone();
+            bind_inputs(&mut child, &args)?;
+            let refs = def.refs.get(&k);
+            for arg in refs.into_iter().flat_map(|v| &v.inputs) {
+                let owner = owners[arg.owner].ok_or("Composite呼出しの出力参照は未対応です")?;
+                self.flat[owner]["id"] = Value::String(format!("index{owner}"));
+                child["with"][arg.field] = Value::String(format!(
+                    "{}${{{{ steps.index{owner}.outputs.{} }}}}{}",
+                    arg.prefix, arg.output, arg.suffix
+                ));
+            }
+            if let Some(guard) = refs.and_then(|v| v.guard.as_ref()) {
+                if inner["uses"]
+                    .as_str()
+                    .is_some_and(|n| self.catalog.contains_key(n))
+                {
+                    return Err(
+                        "Compositeの内部結果を参照する入れ子の呼出し条件は未対応です".into(),
+                    );
+                }
+                let owner =
+                    owners[guard.owner].ok_or("Composite呼出し全体の結果参照は未対応です")?;
+                self.origins
+                    .guards
+                    .entry(self.id.to_owned())
+                    .or_default()
+                    .insert(self.flat.len(), owner);
+                let condition = format!("steps.index{owner}.{}", guard.comparison);
+                child["if"] = Value::String(match step.get("if") {
+                    Some(caller) => format!("({}) && ({condition})", body(&super::text(caller))),
+                    None => condition,
+                });
+            } else if let Some(test) = inner.get("if") {
+                let enabled =
+                    self.os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?;
+                child["if"] = if enabled {
+                    step.get("if").cloned().unwrap_or(Value::Bool(true))
+                } else {
+                    Value::Bool(false)
+                };
+            } else if let Some(condition) = step.get("if") {
+                child["if"] = condition.clone();
+            }
+            let growth = child
+                .to_string()
+                .len()
+                .saturating_sub(inner.to_string().len());
+            self.limits.bytes = self
+                .limits
+                .bytes
+                .checked_sub(growth + suffix.len())
+                .ok_or("Composite展開量の上限超過")?;
+            owners.push(self.insert(child, suffix)?);
+        }
+        self.stack.pop();
+        Ok(None)
+    }
+}
+
 /// jobの順序と，呼出し元・内部step双方の位置を保持．未登録参照は通常のparserに渡す．
 pub(super) fn expand(
     raw: &mut Value,
@@ -445,8 +605,10 @@ pub(super) fn expand(
     if catalog.is_empty() {
         return Ok(origins);
     }
-    let mut budget = 4096usize;
-    let mut byte_budget = 16 * 1024 * 1024usize;
+    let mut limits = Limits {
+        steps: 4096,
+        bytes: 16 * 1024 * 1024,
+    };
     static INDEX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?i-u)steps\s*(?:\.\s*|\[\s*')index([0-9]+)\b").unwrap()
     });
@@ -461,12 +623,7 @@ pub(super) fn expand(
         // 匿名位置名を参照するとき，呼出し元に同名のidや式があれば結び付けない．
         let mut reserved = std::collections::BTreeSet::new();
         if let Some(calls) = job["steps"].as_array()
-            && calls.iter().any(|s| {
-                s["uses"]
-                    .as_str()
-                    .and_then(|n| catalog.get(n))
-                    .is_some_and(|d| !d.refs.is_empty())
-            })
+            && uses_private_owners(calls, catalog)
         {
             for id in calls.iter().filter_map(|s| s["id"].as_str()) {
                 if id.contains("${{") {
@@ -487,115 +644,27 @@ pub(super) fn expand(
         let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
             continue;
         };
-        let mut expanded = vec![];
-        let mut names = vec![];
+        let mut call = JobExpansion {
+            catalog,
+            source,
+            input,
+            id,
+            os,
+            reserved,
+            limits: &mut limits,
+            origins: &mut origins,
+            stack: Vec::new(),
+            flat: Vec::new(),
+            locations: Vec::new(),
+        };
         for (i, step) in std::mem::take(steps).into_iter().enumerate() {
-            let name = step["uses"].as_str().unwrap_or_default();
-            let Some(def) = catalog.get(name) else {
-                names.push(format!("[{i}]"));
-                expanded.push(step);
-                continue;
-            };
-            if step
-                .as_object()
-                .unwrap()
-                .keys()
-                .any(|k| !matches!(k.as_str(), "name" | "uses" | "if" | "with"))
-                || step.get("if").is_some_and(|v| !stable_condition(v))
-            {
-                return Err(format!(
-                    "{name}: 呼出し条件は固定Boolean・PR draftのみ．呼出しid・env等は未対応"
-                ));
-            }
-            let args = arguments(def, &step)?;
-            budget = budget
-                .checked_sub(def.steps.len())
-                .ok_or("Composite展開数の上限超過")?;
-            byte_budget = byte_budget
-                .checked_sub(def.bytes)
-                .ok_or("Composite展開量の上限超過")?;
-            let start = expanded.len();
-            if reserved
-                .range(start..start + def.steps.len())
-                .next()
-                .is_some()
-            {
-                return Err("Composite内部参照の匿名位置名が呼出し側と衝突します".into());
-            }
-            for (k, inner) in def.steps.iter().enumerate() {
-                if inner["uses"]
-                    .as_str()
-                    .is_some_and(|r| catalog.contains_key(r))
-                {
-                    return Err(format!("{name}: Compositeの入れ子・再帰は未対応"));
-                }
-                let suffix = format!("[{i}] -> {name}#{}.runs.steps[{k}]", def.hash);
-                if let Some(note) = def.notes.get(&k) {
-                    input.diagnostic(
-                        "composite-cache-assumption",
-                        &format!("{source}:jobs.{id}.steps{suffix}"),
-                        note,
-                    );
-                }
-                let mut expanded_step = inner.clone();
-                bind_inputs(&mut expanded_step, &args)?;
-                let refs = def.refs.get(&k);
-                for arg in refs.into_iter().flat_map(|v| &v.inputs) {
-                    let owner = start + arg.owner;
-                    // 直接記述と同じ明示IDの出力スロットを使い，呼出し間で共有しない．
-                    expanded[owner]["id"] = Value::String(format!("index{owner}"));
-                    expanded_step["with"][arg.field] = Value::String(format!(
-                        "{}${{{{ steps.index{owner}.outputs.{} }}}}{}",
-                        arg.prefix, arg.output, arg.suffix
-                    ));
-                }
-                if let Some(guard) = refs.and_then(|v| v.guard.as_ref()) {
-                    let owner = start + guard.owner;
-                    // index番号は内部表示にだけ使う．呼出し元のsteps contextへ公開しない．
-                    origins
-                        .guards
-                        .entry(id.clone())
-                        .or_default()
-                        .insert(expanded.len(), owner);
-                    let condition = format!("steps.index{owner}.{}", guard.comparison);
-                    expanded_step["if"] = Value::String(match step.get("if") {
-                        Some(caller) => {
-                            format!("({}) && ({condition})", body(&super::text(caller)))
-                        }
-                        None => condition,
-                    });
-                } else if let Some(test) = inner.get("if") {
-                    let enabled =
-                        os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?;
-                    expanded_step["if"] = if enabled {
-                        step.get("if").cloned().unwrap_or(Value::Bool(true))
-                    } else {
-                        Value::Bool(false)
-                    };
-                } else if let Some(condition) = step.get("if") {
-                    expanded_step["if"] = condition.clone();
-                }
-                byte_budget = byte_budget
-                    .checked_sub(
-                        expanded_step
-                            .to_string()
-                            .len()
-                            .saturating_sub(inner.to_string().len()),
-                    )
-                    .ok_or("Composite展開量の上限超過")?;
-                if expanded_step.get("run").is_some() {
-                    origins
-                        .embedded_runs
-                        .entry(id.clone())
-                        .or_default()
-                        .insert(expanded.len());
-                }
-                expanded.push(expanded_step);
-                names.push(suffix);
-            }
+            call.insert(step, format!("[{i}]"))?;
         }
-        *steps = expanded;
-        origins.positions.insert(id.clone(), names);
+        let JobExpansion {
+            flat, locations, ..
+        } = call;
+        *steps = flat;
+        origins.positions.insert(id.clone(), locations);
     }
     Ok(origins)
 }

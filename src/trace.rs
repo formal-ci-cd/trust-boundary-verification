@@ -198,8 +198,10 @@ fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec
                         .strip_prefix('s')
                         .and_then(|s| s.parse::<usize>().ok()),
                 ) {
-                    if let Some(source) =
-                        manifest["ir"]["jobs"][job]["steps"][step]["source"].as_str()
+                    let site = &manifest["ir"]["jobs"][job]["steps"][step];
+                    // 並行群の先頭PCだけではどの子を処理したか決まらない．
+                    if site["parallel"].is_null()
+                        && let Some(source) = site["source"].as_str()
                     {
                         state.source_locations.push(source.into());
                     }
@@ -210,7 +212,71 @@ fn decode_inner(output: &str, manifest: Option<&Value>, simulation: bool) -> Vec
     if let Some(w) = current {
         witnesses.push(w);
     }
+    if let Some(m) = manifest {
+        for witness in &mut witnesses {
+            for i in 1..witness.states.len() {
+                let (prefix, rest) = witness.states.split_at_mut(i);
+                let prev = &mut prefix[i - 1];
+                if let Some(location) = parallel_source(prev, &rest[0], m) {
+                    prev.source_locations.push(location.to_owned());
+                }
+            }
+        }
+    }
     witnesses
+}
+
+// 前状態に付いた入力と次状態のoutcomeを突き合わせる．入力や結果の見えない
+// 射影，idle，待ち合わせだけを見て群の先頭の子を実行したとは記録しない．
+fn parallel_source<'a>(prev: &TraceState, next: &TraceState, m: &'a Value) -> Option<&'a str> {
+    let j = prev
+        .inputs
+        .get("actor")?
+        .parse::<usize>()
+        .ok()?
+        .checked_sub(1)?;
+    let first = prev
+        .values
+        .get(&format!("pc_j{j}"))?
+        .strip_prefix('s')?
+        .parse::<usize>()
+        .ok()?;
+    let steps = m["ir"]["jobs"].get(j)?["steps"].as_array()?;
+    let group = steps.get(first)?.get("parallel")?;
+    let count = usize::try_from(group.get("count")?.as_u64()?).ok()?;
+    if !(1..=10).contains(&count) || group.get("first")?.as_u64()? != first as u64 {
+        return None;
+    }
+    let idx = if count == 1 {
+        0
+    } else {
+        prev.inputs
+            .get(&format!("parallel_choice_j{j}_s{first}"))?
+            .parse::<usize>()
+            .ok()?
+    };
+    let members = steps.get(first..first.checked_add(count)?)?;
+    let child = members.get(idx)?;
+    let pending = atom("pending");
+    for (i, member) in members.iter().enumerate() {
+        if member.get("parallel")? != group {
+            return None;
+        }
+        let outcome = format!("outcome_j{j}_s{}", first + i);
+        let (a, b) = (prev.values.get(&outcome)?, next.values.get(&outcome)?);
+        if i == idx {
+            if a != &pending
+                || !["success", "failure", "skipped"]
+                    .iter()
+                    .any(|s| atom(s) == *b)
+            {
+                return None;
+            }
+        } else if a != b {
+            return None;
+        }
+    }
+    child.get("source")?.as_str()
 }
 
 #[cfg(test)]
@@ -254,5 +320,40 @@ mod tests {
             "false"
         );
         assert_eq!(w[1].observed_model_assumptions.len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod parallel_tests {
+    use super::*;
+
+    #[test]
+    fn group_pc_is_not_a_child_observation() {
+        let group = serde_json::json!({"first":0,"count":2});
+        let m = serde_json::json!({"ir":{"jobs":[{"steps":[
+            {"parallel":group,"source":"first"},
+            {"parallel":group,"source":"second"}
+        ]}]}});
+        let data = format!(
+            "-- specification AG !x is false\n-> State: 1.1 <-\n pc_j0 = s0\n outcome_j0_s0 = {0}\n outcome_j0_s1 = {0}\n-> Input: 1.2 <-\n actor = 1\n parallel_choice_j0_s0 = 1\n-> State: 1.2 <-\n outcome_j0_s1 = {1}\n-> Input: 1.3 <-\n parallel_choice_j0_s0 = 0\n-> State: 1.3 <-\n outcome_j0_s0 = {2}\n pc_j0 = failed\n",
+            atom("pending"),
+            atom("success"),
+            atom("failure")
+        );
+        let w = decode(&data, Some(&m));
+        assert_eq!(w[0].states[0].source_locations, ["second"]);
+        assert_eq!(w[0].states[1].source_locations, ["first"]);
+        assert!(w[0].states[2].source_locations.is_empty());
+        for change in [
+            "",
+            " parallel_choice_j0_s0 = 0\n",
+            " parallel_choice_j0_s0 = 2\n",
+        ] {
+            let other = decode(
+                &data.replace(" parallel_choice_j0_s0 = 1\n", change),
+                Some(&m),
+            );
+            assert!(other[0].states[0].source_locations.is_empty());
+        }
     }
 }

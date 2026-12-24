@@ -1,0 +1,394 @@
+{
+  "changes_order": [
+    "count",
+    "rule_and_file_multiset",
+    "also_start_and_end_lines"
+  ],
+  "examples": {
+    "010101": {
+      "branch": 1,
+      "entry": "mixed",
+      "failure": 1,
+      "main": 1,
+      "only_no": 0,
+      "only_yes": 1,
+      "signature": "4ccfb804c5620623",
+      "success": 1
+    },
+    "011101": {
+      "branch": 0,
+      "entry": "none",
+      "failure": 1,
+      "main": 1,
+      "only_no": 1,
+      "only_yes": 1,
+      "signature": "4ccfb804c5620623",
+      "success": 1
+    },
+    "110101": {
+      "branch": 1,
+      "entry": "all",
+      "failure": 1,
+      "main": 1,
+      "only_no": 0,
+      "only_yes": 0,
+      "signature": "4ccfb804c5620623",
+      "success": 1
+    }
+  },
+  "groups": {
+    "all": {
+      "branch_changed": 624,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 656,
+      "main_0_to_1": 561,
+      "main_1_to_0": 399,
+      "pairs": 2016
+    },
+    "all_main_flip": {
+      "branch_changed": 288,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 288,
+      "main_0_to_1": 561,
+      "main_1_to_0": 399,
+      "pairs": 960
+    },
+    "all_rights_only": {
+      "branch_changed": 24,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 24,
+      "main_0_to_1": 49,
+      "main_1_to_0": 7,
+      "pairs": 96
+    },
+    "all_rights_only_main_flip": {
+      "branch_changed": 12,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 12,
+      "main_0_to_1": 49,
+      "main_1_to_0": 7,
+      "pairs": 56
+    },
+    "one_line": {
+      "branch_changed": 56,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 64,
+      "main_0_to_1": 44,
+      "main_1_to_0": 4,
+      "pairs": 192
+    },
+    "one_line_main_flip": {
+      "branch_changed": 24,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 24,
+      "main_0_to_1": 44,
+      "main_1_to_0": 4,
+      "pairs": 48
+    },
+    "rights": {
+      "branch_changed": 24,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 24,
+      "main_0_to_1": 32,
+      "main_1_to_0": 0,
+      "pairs": 64
+    },
+    "rights_main_flip": {
+      "branch_changed": 12,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 12,
+      "main_0_to_1": 32,
+      "main_1_to_0": 0,
+      "pairs": 32
+    },
+    "sender": {
+      "branch_changed": 32,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 40,
+      "main_0_to_1": 12,
+      "main_1_to_0": 4,
+      "pairs": 128
+    },
+    "sender_main_flip": {
+      "branch_changed": 12,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 12,
+      "main_0_to_1": 12,
+      "main_1_to_0": 4,
+      "pairs": 16
+    },
+    "v343": {
+      "branch_changed": 8,
+      "changes": {
+        "any": [
+          0,
+          0,
+          0
+        ],
+        "broad": [
+          0,
+          0,
+          0
+        ],
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "zizmor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry_changed": 16,
+      "main_0_to_1": 0,
+      "main_1_to_0": 0,
+      "pairs": 16
+    }
+  },
+  "main_positive": 40,
+  "posthoc_one_line_main_vs_entry": {
+    "both": 24,
+    "main_only": 24,
+    "neither": 104,
+    "only_branch_existence": 32,
+    "only_mixed_vs_all": 8
+  },
+  "tools": {
+    "broad": {
+      "by_rule": {},
+      "complete": 64,
+      "total_alerts": 0,
+      "unique_location_sets": 1,
+      "with_alerts": 0
+    },
+    "default": {
+      "by_rule": {},
+      "complete": 64,
+      "total_alerts": 0,
+      "unique_location_sets": 1,
+      "with_alerts": 0
+    },
+    "zizmor": {
+      "by_rule": {
+        "zizmor/dangerous-triggers": 64,
+        "zizmor/unpinned-uses": 448
+      },
+      "complete": 64,
+      "total_alerts": 512,
+      "unique_location_sets": 1,
+      "with_alerts": 64
+    }
+  }
+}

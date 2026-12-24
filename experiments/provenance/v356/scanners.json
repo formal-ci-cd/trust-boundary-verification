@@ -1,0 +1,209 @@
+{
+  "classes": {
+    "4ccfb804c5620623": {
+      "broad": [],
+      "default": [],
+      "zizmor": [
+        [
+          "zizmor/dangerous-triggers",
+          [
+            [
+              "reader.yml",
+              3,
+              3
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "reader.yml",
+              12,
+              12
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "reader.yml",
+              23,
+              23
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              10,
+              10
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              20,
+              20
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              31,
+              31
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              42,
+              42
+            ]
+          ]
+        ],
+        [
+          "zizmor/unpinned-uses",
+          [
+            [
+              "source.yml",
+              53,
+              53
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "pack": "codeql/actions-queries/0.6.41/",
+  "panel": "8fa9a18ea8da8f4fd26d188c6058bd484473d06e85ae4cade30c83f5c53546d8",
+  "records": {
+    "000000": "4ccfb804c5620623",
+    "000001": "4ccfb804c5620623",
+    "000010": "4ccfb804c5620623",
+    "000011": "4ccfb804c5620623",
+    "000100": "4ccfb804c5620623",
+    "000101": "4ccfb804c5620623",
+    "000110": "4ccfb804c5620623",
+    "000111": "4ccfb804c5620623",
+    "001000": "4ccfb804c5620623",
+    "001001": "4ccfb804c5620623",
+    "001010": "4ccfb804c5620623",
+    "001011": "4ccfb804c5620623",
+    "001100": "4ccfb804c5620623",
+    "001101": "4ccfb804c5620623",
+    "001110": "4ccfb804c5620623",
+    "001111": "4ccfb804c5620623",
+    "010000": "4ccfb804c5620623",
+    "010001": "4ccfb804c5620623",
+    "010010": "4ccfb804c5620623",
+    "010011": "4ccfb804c5620623",
+    "010100": "4ccfb804c5620623",
+    "010101": "4ccfb804c5620623",
+    "010110": "4ccfb804c5620623",
+    "010111": "4ccfb804c5620623",
+    "011000": "4ccfb804c5620623",
+    "011001": "4ccfb804c5620623",
+    "011010": "4ccfb804c5620623",
+    "011011": "4ccfb804c5620623",
+    "011100": "4ccfb804c5620623",
+    "011101": "4ccfb804c5620623",
+    "011110": "4ccfb804c5620623",
+    "011111": "4ccfb804c5620623",
+    "100000": "4ccfb804c5620623",
+    "100001": "4ccfb804c5620623",
+    "100010": "4ccfb804c5620623",
+    "100011": "4ccfb804c5620623",
+    "100100": "4ccfb804c5620623",
+    "100101": "4ccfb804c5620623",
+    "100110": "4ccfb804c5620623",
+    "100111": "4ccfb804c5620623",
+    "101000": "4ccfb804c5620623",
+    "101001": "4ccfb804c5620623",
+    "101010": "4ccfb804c5620623",
+    "101011": "4ccfb804c5620623",
+    "101100": "4ccfb804c5620623",
+    "101101": "4ccfb804c5620623",
+    "101110": "4ccfb804c5620623",
+    "101111": "4ccfb804c5620623",
+    "110000": "4ccfb804c5620623",
+    "110001": "4ccfb804c5620623",
+    "110010": "4ccfb804c5620623",
+    "110011": "4ccfb804c5620623",
+    "110100": "4ccfb804c5620623",
+    "110101": "4ccfb804c5620623",
+    "110110": "4ccfb804c5620623",
+    "110111": "4ccfb804c5620623",
+    "111000": "4ccfb804c5620623",
+    "111001": "4ccfb804c5620623",
+    "111010": "4ccfb804c5620623",
+    "111011": "4ccfb804c5620623",
+    "111100": "4ccfb804c5620623",
+    "111101": "4ccfb804c5620623",
+    "111110": "4ccfb804c5620623",
+    "111111": "4ccfb804c5620623"
+  },
+  "rules": {
+    "broad": [
+      "actions/artifact-poisoning/critical",
+      "actions/artifact-poisoning/medium",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/code-injection/medium",
+      "actions/envpath-injection/critical",
+      "actions/envpath-injection/medium",
+      "actions/envvar-injection/critical",
+      "actions/envvar-injection/medium",
+      "actions/excessive-secrets-exposure",
+      "actions/if-expression-always-true/critical",
+      "actions/if-expression-always-true/high",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/syntax-error",
+      "actions/unmasked-secret-exposure",
+      "actions/unnecessary-use-of-advanced-config",
+      "actions/unpinned-tag",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/untrusted-checkout/medium",
+      "actions/vulnerable-action"
+    ],
+    "default": [
+      "actions/artifact-poisoning/critical",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/envpath-injection/critical",
+      "actions/envvar-injection/critical",
+      "actions/excessive-secrets-exposure",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/unmasked-secret-exposure",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/vulnerable-action"
+    ]
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

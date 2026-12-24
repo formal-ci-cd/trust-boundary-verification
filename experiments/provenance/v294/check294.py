@@ -183,7 +183,7 @@ def one(item, out, b, audit, small):
         need(
             stage["status"] == "completed-safety-only"
             and stage["property"] == TARGET
-            and stage["property_value"] is not vals[-1]
+            and stage["property_value"] is (not vals[-1])
             and stage["pr_stages"]
             == {
                 t: "reachable" if x else "unreachable"

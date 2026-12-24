@@ -92,14 +92,20 @@ def recount(record):
         and ref.keys() == record["rows"].keys(),
         "cases",
     )
+    valid = True
     for tag in ("raw", "names"):
         rows = {k: r for k, r in record["rows"].items() if k.startswith(tag)}
         unknown = [k for k, v in rows.items() if "unknown" in v]
         wrong = [
             k
             for k, v in rows.items()
-            if "answers" in v and v["answers"] != ref[k]["expected"]
+            if "unknown" not in v
+            and (
+                v.get("answers") != ref[k]["expected"]
+                or not all(type(x) is bool for x in v["answers"])
+            )
         ]
+        valid = valid and not (unknown or wrong) and len(rows) == 12
         print(
             tag,
             len(rows),
@@ -116,6 +122,7 @@ def recount(record):
                 )
             ],
         )
+    need(valid, "missing, unknown or unexpected result")
 
 
 def main(d, b, audit):

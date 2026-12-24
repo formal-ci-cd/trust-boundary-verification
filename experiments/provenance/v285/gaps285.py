@@ -11,7 +11,7 @@ from audit import check, digest, keys, layer, read, scores, target, write
 from compare import best
 
 
-def report(store, base):
+def missing_positions(store, base):
     for name, want in read(V / "v71/lock.json")["entries"].items():
         check(digest(store / name) == want, name)
     results = read(base / "results.json")
@@ -102,7 +102,6 @@ def report(store, base):
                 diagnostics[
                     layer_id + "/" + kind + "/" + ("+".join(local) or "none")
                 ] += 1
-    check(counts == {"root": 45, "workflow": 1, "action": 31}, "prior")
     return {
         "layers": counts,
         "versions": versions,
@@ -112,6 +111,12 @@ def report(store, base):
         "observed": groups,
         "diagnostics": diagnostics,
     }
+
+
+def report(store, base):
+    out = missing_positions(store, base)
+    check(out["layers"] == {"root": 45, "workflow": 1, "action": 31}, "prior")
+    return out
 
 
 if __name__ == "__main__":

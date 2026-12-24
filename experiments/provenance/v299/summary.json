@@ -1,0 +1,109 @@
+{
+  "all": {
+    "distinct_root_hashes": 998,
+    "mapping": {
+      "absent": 604,
+      "complete": 281,
+      "missing": 62,
+      "partial": 33,
+      "rejected": 20
+    },
+    "media": {
+      "artifact": 182,
+      "artifact+cache": 90,
+      "cache": 124,
+      "none": 604
+    },
+    "positions": {
+      "all": 1000,
+      "missing": 201,
+      "partial": 1,
+      "rejected": 132
+    },
+    "references": {
+      "action_gaps": 34,
+      "any_gap": 38,
+      "workflow_gaps": 6
+    },
+    "repositories": 1000,
+    "translation": {
+      "flat": 971,
+      "rejected": 29
+    }
+  },
+  "arms": {
+    "composite-composite": 18,
+    "plain-plain": 378
+  },
+  "by_root": {
+    "artifact": {
+      "complete-complete": 214,
+      "missing-complete": 2,
+      "missing-missing": 30,
+      "partial-complete": 3,
+      "partial-partial": 6,
+      "rejected-rejected": 17
+    },
+    "cache": {
+      "complete-complete": 134,
+      "missing-missing": 61,
+      "partial-partial": 10,
+      "rejected-rejected": 9
+    },
+    "union": {
+      "complete-complete": 276,
+      "missing-complete": 1,
+      "missing-missing": 62,
+      "partial-complete": 4,
+      "partial-partial": 33,
+      "rejected-rejected": 20
+    }
+  },
+  "changed_sites": {
+    "root/actions/download-artifact": {
+      "missing-all": 3
+    },
+    "root/actions/upload-artifact": {
+      "missing-all": 4
+    },
+    "workflow/actions/upload-artifact": {
+      "missing-all": 1
+    }
+  },
+  "counts": {
+    "artifact": {
+      "complete": 219,
+      "gap": 19,
+      "missing": 30,
+      "n": 272,
+      "partial": 6,
+      "rejected": 17
+    },
+    "cache": {
+      "complete": 134,
+      "gap": 5,
+      "missing": 61,
+      "n": 214,
+      "partial": 10,
+      "rejected": 9
+    },
+    "union": {
+      "complete": 281,
+      "gap": 18,
+      "missing": 62,
+      "n": 396,
+      "partial": 33,
+      "rejected": 20
+    }
+  },
+  "deltas": {
+    "changed_sites": 8,
+    "changed_with_path_input": 8
+  },
+  "diagnostics_on_changed_roots": {
+    "producer-path-assumption": 5
+  },
+  "now": "30d1f2e591528b4a09c346629ac9dcd9a3c76843f8f5ba0783425e4f39a1a697",
+  "previous": "afba156124d5ff29ddfb54934c680b79f6fdeb682b6b11f80914c9c558dc58f7",
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

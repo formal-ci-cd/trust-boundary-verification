@@ -1,0 +1,29 @@
+{
+  "columns": [
+    "mask",
+    "sent_failure",
+    "no_receipt",
+    "success_receipt",
+    "failure_receipt"
+  ],
+  "differences_by_field": {
+    "failure_receipt": 0,
+    "mask": 0,
+    "no_receipt": 0,
+    "sent_failure": 0,
+    "success_receipt": 0
+  },
+  "differences_by_rule": {
+    "AAAAA": 0,
+    "AAAAD": 0,
+    "AAAAF": 0,
+    "DDDDA": 0,
+    "DDDDD": 0,
+    "DDDDF": 0
+  },
+  "first": {},
+  "oracle": "e8b1bb385881fd3a39bf0d599c6ec0ca6a1d6b43ba57447a8c4e8d2343783ac6",
+  "registered": "e8b1bb385881fd3a39bf0d599c6ec0ca6a1d6b43ba57447a8c4e8d2343783ac6",
+  "rows": 53760,
+  "rows_different": 0
+}

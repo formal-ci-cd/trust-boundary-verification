@@ -206,8 +206,14 @@ def queries(m):
 def project(m, cfg, model, props):
     helpers = eligible(m, cfg)
     text = model.decode()
+    allowed = queries(m)
+    for key in (
+        "no_denied_artifact_available",
+        "no_denied_artifact_restored_contents_write",
+    ):
+        allowed[key] = m["properties"][key]
     require(
-        BARRIER not in text and props.items() <= queries(m).items(),
+        props and BARRIER not in text and props.items() <= allowed.items(),
         "unregistered formula",
     )
     core, sep, tail = text.partition("CTLSPEC NAME ")

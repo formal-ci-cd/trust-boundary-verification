@@ -1,0 +1,1450 @@
+{
+  "bin": "b1d9a25214054869274157f1d74c88dd7b7cda70c9ef266b852ad709b2a72281",
+  "rows": {
+    "assume-hard-free": {
+      "answers": {
+        "both_skipped": 1,
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "forward_skip": 1,
+        "last_saved": 0,
+        "late_attempted": 0,
+        "late_empty": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "missing_late_attempted": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 1,
+        "saved": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 1
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "f07c5d1b783c3615875df6ad59578b7e5ea7128fe8293215fb3ffc2abe374db1",
+      "log": "fa6c023bcf7402eb3a0daf2a79a3664a3dd70223c8ff67a6479e759907ece172",
+      "map": "9cfbc7c0dea462835c29c8f931da0dc5b2006d1582556166f7c3fd9fbfbf4a89",
+      "model": "45df9a355504f4cea23de90cbdc7520265104034499bc1435500496134bc0e82",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "7b5db487f116b1f3db5aff588b97088da4bd1d6f70c1e97f916bc0ab3182496f"
+    },
+    "assume-hard-front": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 0,
+        "ended": 0,
+        "failed": 0,
+        "forward_skip": 0,
+        "last_saved": 0,
+        "late_attempted": 0,
+        "late_empty": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "missing_late_attempted": 0,
+        "no_restore": 0,
+        "pending_first": 0,
+        "preempt": 0,
+        "restored": 0,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 0,
+        "unpropagated_failure": 0,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed",
+        "assumed-upload-input"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "0304c6bd88dde3af09cc428f2d5e3f249017b45c60b0d9a2aa614185acbedbd5",
+      "log": "9b36aefb40d5b5d2f8bd83623f8aac88625330ae5e649bcca46adb76449e525c",
+      "map": "d988d2e7b030f8af3f15b8fbe7458f5bdac11bf733292beb33743669fa5d26d5",
+      "model": "a218f5c0de3a948c6be4764cafaa7d7adfaa729e5c4d2f81e286334f376b29be",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "18344f83f29b5053f7e2556405ae305a1e8dd57746cb2bf225bcc7a9873148c4"
+    },
+    "assume-hard-late": {
+      "answers": {
+        "both_skipped": 1,
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "forward_skip": 1,
+        "last_saved": 0,
+        "late_attempted": 0,
+        "late_empty": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "missing_late_attempted": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 1,
+        "saved": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 1
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed",
+        "assumed-upload-input"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "1c1c9303e10b4e2a6334320e5f6bbc25fee2c079017bde107f29ab4a95edba72",
+      "log": "fa6c023bcf7402eb3a0daf2a79a3664a3dd70223c8ff67a6479e759907ece172",
+      "map": "95b601d34ab21a324abf1d04996c3fee6e62255b0e80cd21402e7039b310763d",
+      "model": "a7b7ef4b414ac5479440c5c3d40103e3a408c4b0c1b837963e4e93b8046e3b97",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "53487a90dd8f0869e4a38b5bfa5afad553390f8e370760a9be91bd7f4fac31e5"
+    },
+    "assume-soft-free": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "forward_skip": 0,
+        "last_saved": 1,
+        "late_attempted": 1,
+        "late_empty": 1,
+        "late_ready": 1,
+        "late_saved": 1,
+        "missing_late_attempted": 1,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "unpropagated_failure": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "41cd071bc794bc04c4ecb24f16fb73c91f946b01e064396773cf8bff1057e807",
+      "log": "7054c42ea23f837ce8bd77aa048500e40edc0dbd343d76975814025a20b15e15",
+      "map": "1ddeff5701bff7b04a089f3362b48b6fe5a1d4e6169fdd89bad4670d11fb9d54",
+      "model": "a31100ffae926046fa0a5f36bf0c9b174656429b032eaff1aa8d773314077e4d",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "667aeb280434486f659c19edb91d6add73b78a148ad63ba429e900c44760affd"
+    },
+    "assume-soft-front": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 0,
+        "ended": 0,
+        "failed": 0,
+        "forward_skip": 0,
+        "last_saved": 0,
+        "late_attempted": 0,
+        "late_empty": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "missing_late_attempted": 0,
+        "no_restore": 0,
+        "pending_first": 0,
+        "preempt": 0,
+        "restored": 0,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 0,
+        "unpropagated_failure": 0,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed",
+        "assumed-upload-input"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "f2aa87bd2d7dcd2941def3a0cdd81ac087d8e5c1c75e64bf7986697e4a72e15b",
+      "log": "9b36aefb40d5b5d2f8bd83623f8aac88625330ae5e649bcca46adb76449e525c",
+      "map": "a224082de3150ecb7eb6cb1527314b7565362ca7d68f82487cc6a11cd0237784",
+      "model": "fec151b459de5f16e082fcea584e6a0001f995f0374485e07162ced9480ae294",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "ef8d4c5ada4c639dc9a07ba44f7c71bebc0ea8752e5da2d08396f749f06dfc44"
+    },
+    "assume-soft-late": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 0,
+        "ended": 0,
+        "failed": 0,
+        "forward_skip": 0,
+        "last_saved": 1,
+        "late_attempted": 1,
+        "late_empty": 1,
+        "late_ready": 1,
+        "late_saved": 1,
+        "missing_late_attempted": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 0,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed",
+        "assumed-upload-input"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "9c002ae8bead4322a429f25d895baeb923b580cdeb2a5e78e58f07e611f4d000",
+      "log": "efe8770bbfb1579f4c31252b4e6cd435664b9e8c1ba5696f96073df74f084ae9",
+      "map": "032a99388dc23c72686f44ac8caca44e324d8627c382cc34e497ba41f47de49d",
+      "model": "3e6a604a2ae398d2c635b2a01ba6278152b11a4c759e317b0c0efbea4000baa7",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "05a8aa10782cf701829ef6692cacd1dd0e44906a84782d243634612048847244"
+    },
+    "ids-hard-all": {
+      "answers": {
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "issued_before_join": 1,
+        "late_id": 0,
+        "no_restore": 0,
+        "not_issued_after_join": 0,
+        "read_after_wait": 1,
+        "restored": 1,
+        "saved": 1,
+        "skipped_not_seen": 0,
+        "skipped_seen": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "writer": 1,
+        "wrong_late_id": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "dd2d65cae62e321ffa1c5ccf3d14b056a9ad112212e236ddbc2dd4861959a0cb",
+      "log": "6b2d1d94d9063a07afb87ed86722033f134a9bbff925bdd8475a40f48964816a",
+      "map": "13f852cb12fb911756e99baad8139c703f2f739e6f4dd07974e882db232dccd8",
+      "model": "a5bed32b7c5811768ad0fcaa9730645dd858c1c31a1371174b4a814d6428f524",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]",
+        "[7]"
+      ],
+      "probe": "2e8fced964384e2f128aeac55ef091be64ff2816ed48f54b261c101b4d98581e"
+    },
+    "ids-hard-reverse": {
+      "answers": {
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "issued_before_join": 1,
+        "late_id": 0,
+        "no_restore": 0,
+        "not_issued_after_join": 0,
+        "read_after_wait": 1,
+        "restored": 1,
+        "saved": 1,
+        "skipped_not_seen": 0,
+        "skipped_seen": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "writer": 1,
+        "wrong_late_id": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 5
+        }
+      },
+      "input": "f33209bfcfe7e19a0691a7f5a9099da02c72131ab2671e1fc593ea9d988a4dcd",
+      "log": "6b2d1d94d9063a07afb87ed86722033f134a9bbff925bdd8475a40f48964816a",
+      "map": "6cd0237f585453ebf4bf90d36cc637943a774950d85594efb121884803dd41c6",
+      "model": "a5bed32b7c5811768ad0fcaa9730645dd858c1c31a1371174b4a814d6428f524",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]",
+        "[7]"
+      ],
+      "probe": "2e8fced964384e2f128aeac55ef091be64ff2816ed48f54b261c101b4d98581e"
+    },
+    "ids-soft-all": {
+      "answers": {
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "issued_before_join": 1,
+        "late_id": 1,
+        "no_restore": 0,
+        "not_issued_after_join": 0,
+        "read_after_wait": 1,
+        "restored": 1,
+        "saved": 1,
+        "skipped_not_seen": 1,
+        "skipped_seen": 0,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "wrong_late_id": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "6478f58a962015754e506a035df3c550fdad38d33ea7de150fe96905aa46aec9",
+      "log": "6582ab4cd00cbd687e8ffbf4564bf672a96e9146247d8f20b63819954da01299",
+      "map": "74b8072bae78fe4de8b16ce4d240407f29ba2af2063d35cf15f783b179e06b47",
+      "model": "f088685ad124a271cce3dcd5473d8a01bec6c7b1afe0ab4c3264314e4c6cbe4f",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]",
+        "[7]"
+      ],
+      "probe": "998bbe2bad558038703f7c80927e8aa85b0abdc716fa4f0be7368d4a3e068b32"
+    },
+    "ids-soft-reverse": {
+      "answers": {
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "issued_before_join": 1,
+        "late_id": 1,
+        "no_restore": 0,
+        "not_issued_after_join": 0,
+        "read_after_wait": 1,
+        "restored": 1,
+        "saved": 1,
+        "skipped_not_seen": 1,
+        "skipped_seen": 0,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "wrong_late_id": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 5
+        }
+      },
+      "input": "522b6ebe0f0082ec9093004652c634a829f71cf9923ad303329239e347f5d87b",
+      "log": "6582ab4cd00cbd687e8ffbf4564bf672a96e9146247d8f20b63819954da01299",
+      "map": "f884b68e5653b0ffa6e56253f4cd42afb2d7782ac529a531e056920f29602188",
+      "model": "f088685ad124a271cce3dcd5473d8a01bec6c7b1afe0ab4c3264314e4c6cbe4f",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]",
+        "[7]"
+      ],
+      "probe": "998bbe2bad558038703f7c80927e8aa85b0abdc716fa4f0be7368d4a3e068b32"
+    },
+    "late-hard-all": {
+      "answers": {
+        "both_skipped": 1,
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "forward_skip": 1,
+        "late_attempted": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 1,
+        "saved": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 1
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "4c3378f49ffcc48924a17d7cb76a7ab166267f49b7015e52cdc1e303342b4a88",
+      "log": "49d08570beb28217ccde9faad826ff44bef00173ae9ca6881ed1f2a97c69ffe6",
+      "map": "2013f1e5f3d2b4a51caa20c686664d7b3060171542fd85079a1a2486b9a8a559",
+      "model": "36740aa29adfbca174af7cedeaa5ef83453d93ec02a62e11008c3973e5bb9445",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "0d230f7fd0d9231af730273eeddd7feda131346c3f5f6dc5f66eef70330d1e34"
+    },
+    "late-hard-implicit": {
+      "answers": {
+        "both_skipped": 1,
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "forward_skip": 1,
+        "late_attempted": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 1,
+        "saved": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 1
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "759cdf8f7471d6269e849e2a576121d667abbc2411de9cdc5f178aa97f14149b",
+      "log": "49d08570beb28217ccde9faad826ff44bef00173ae9ca6881ed1f2a97c69ffe6",
+      "map": "f90a3d50d4c9caf3ecd8f77f91f4d12b9a179a47775956e783d2dcc0f464c47a",
+      "model": "36740aa29adfbca174af7cedeaa5ef83453d93ec02a62e11008c3973e5bb9445",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "0d230f7fd0d9231af730273eeddd7feda131346c3f5f6dc5f66eef70330d1e34"
+    },
+    "late-hard-reverse": {
+      "answers": {
+        "both_skipped": 1,
+        "done": 0,
+        "ended": 1,
+        "failed": 1,
+        "forward_skip": 1,
+        "late_attempted": 0,
+        "late_ready": 0,
+        "late_saved": 0,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 1,
+        "saved": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "unpropagated_failure": 1,
+        "writer": 1
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 5
+        }
+      },
+      "input": "3c6f48f1aa105f05c897fbc1cf999a1cece10ea117ec5240a7ec4b5eda5a4831",
+      "log": "49d08570beb28217ccde9faad826ff44bef00173ae9ca6881ed1f2a97c69ffe6",
+      "map": "b0f68fe9a290d7330ce3781b54d8cb5ea92f03b2e36fbbb05585130dc770ba23",
+      "model": "36740aa29adfbca174af7cedeaa5ef83453d93ec02a62e11008c3973e5bb9445",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "0d230f7fd0d9231af730273eeddd7feda131346c3f5f6dc5f66eef70330d1e34"
+    },
+    "late-soft-all": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "forward_skip": 0,
+        "late_attempted": 1,
+        "late_ready": 1,
+        "late_saved": 1,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "unpropagated_failure": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "30ea7adce6b1c91ceac018163d6bd43df7862ad11ba9f93cb762f85a04a74e5e",
+      "log": "f342ae3f5587e2a30bc56836f39cac8e3ec7f234b295197eeba2b040530d8327",
+      "map": "afad1a73c610455c1ec32efd6fd0f90d0cdf121cfadba12eadadc6924d2ee721",
+      "model": "41f1826fef9b4ad68ba25986f44525f105d8d3da6a87a47bd9075eccb4aebc1a",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "9e1c8358b629c588281a651f01963c15531dc23d540a4de519709ff752f5d72f"
+    },
+    "late-soft-implicit": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "forward_skip": 0,
+        "late_attempted": 1,
+        "late_ready": 1,
+        "late_saved": 1,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "unpropagated_failure": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "c8bb3a4b69b840b658e0c71bb023d9a21e39f2f9a9df82669b69d46b2a2b714b",
+      "log": "f342ae3f5587e2a30bc56836f39cac8e3ec7f234b295197eeba2b040530d8327",
+      "map": "783b2aac3a2181ccbd32556b0e9b96abca53395385b41f363e283cecd929f7b2",
+      "model": "41f1826fef9b4ad68ba25986f44525f105d8d3da6a87a47bd9075eccb4aebc1a",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "9e1c8358b629c588281a651f01963c15531dc23d540a4de519709ff752f5d72f"
+    },
+    "late-soft-reverse": {
+      "answers": {
+        "both_skipped": 0,
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "forward_skip": 0,
+        "late_attempted": 1,
+        "late_ready": 1,
+        "late_saved": 1,
+        "no_restore": 0,
+        "pending_first": 1,
+        "preempt": 0,
+        "restored": 1,
+        "reverse_skip": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "unpropagated_failure": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 5
+        }
+      },
+      "input": "0207d1ffa01077603658e057b4b34845367d317c9724cb1df995d564c1432560",
+      "log": "f342ae3f5587e2a30bc56836f39cac8e3ec7f234b295197eeba2b040530d8327",
+      "map": "80d7e9de98cafacc93730317a60dd18be4cfceda1bd4766f261cc2070a894e2a",
+      "model": "41f1826fef9b4ad68ba25986f44525f105d8d3da6a87a47bd9075eccb4aebc1a",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "probe": "9e1c8358b629c588281a651f01963c15531dc23d540a4de519709ff752f5d72f"
+    },
+    "race-00-all": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 0,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 4
+        }
+      },
+      "input": "ec99c7446d44ef860327cf7b23ddc3b9f902a88b3fdc15e20120ba0579a7cad6",
+      "log": "5c13e797cb2d699bcbda4281d782bae6280417967baba1ffbf30b3ff98d17f41",
+      "map": "0cb3ce362f813daff4e71c5de6e41aefd66cb7e284b962ee2ccb5b68fa3b3abf",
+      "model": "eb776b9feab83360f2f0ccb87fb043556bee6c6b247c16fc6ff08f5b95e847dd",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "4bd2fcf1b9505dca8315e47400810c296e3cf80ff04666ee0a499f663cbb4049"
+    },
+    "race-00-implicit": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 0,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "60c93641a1fbd82b45833c9f58e54e8aeeaf78b61c444c18eacbb23239eb79d0",
+      "log": "5c13e797cb2d699bcbda4281d782bae6280417967baba1ffbf30b3ff98d17f41",
+      "map": "fd7661951fa74fd5f91a3f476e423540664df64dff5206c348d477425ebc5994",
+      "model": "eb776b9feab83360f2f0ccb87fb043556bee6c6b247c16fc6ff08f5b95e847dd",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "4bd2fcf1b9505dca8315e47400810c296e3cf80ff04666ee0a499f663cbb4049"
+    },
+    "race-00-reverse": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 0,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 1,
+        "to_success": 0,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 4
+        }
+      },
+      "input": "e545223c862629b605d1c9ee932c570bc88b0396a22f30d0ee4f5b37adb5cb25",
+      "log": "5c13e797cb2d699bcbda4281d782bae6280417967baba1ffbf30b3ff98d17f41",
+      "map": "a8c68ee8efac04d6fabaa7a6e147cb9aa91715131a829c8582632eaca2e4d026",
+      "model": "eb776b9feab83360f2f0ccb87fb043556bee6c6b247c16fc6ff08f5b95e847dd",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "4bd2fcf1b9505dca8315e47400810c296e3cf80ff04666ee0a499f663cbb4049"
+    },
+    "race-01-all": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 1,
+        "to_success": 1,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 4
+        }
+      },
+      "input": "7d37fef0f80e2e7fbf227b5b1b2fc70ad7ad89ff8cb9ee14068a1702f8483de2",
+      "log": "9f77a1ef19003674fb833061515b0e11a1c9c37e6307a21f16ccf8e63971b485",
+      "map": "097c4e5f687e5773aad556c5f7d52bdde499197ff972341e5c140f937785e89f",
+      "model": "394a33651b19b29b79e575cded4c5675aaaf5b077440193d11b72cb74ce350ce",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "32f998ae1484fa91358072c1475ffb5394c6fce14369b7255dd2f299340206d9"
+    },
+    "race-01-implicit": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 1,
+        "to_success": 1,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "9811f7277a31812f9dc06d2f05ee0c716c0423ca37b2a9c1cbef2a47d2bded61",
+      "log": "9f77a1ef19003674fb833061515b0e11a1c9c37e6307a21f16ccf8e63971b485",
+      "map": "0f3457f9ac4214c4f8920d81b41a8de80ba645b093ddad364cdb6480a579e73a",
+      "model": "394a33651b19b29b79e575cded4c5675aaaf5b077440193d11b72cb74ce350ce",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "32f998ae1484fa91358072c1475ffb5394c6fce14369b7255dd2f299340206d9"
+    },
+    "race-01-reverse": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 1,
+        "to_success": 1,
+        "writer": 1,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 4
+        }
+      },
+      "input": "b25fde1706a4d565581c503613529dab55adeca51e85999fdb77f0489cdbbdc5",
+      "log": "9f77a1ef19003674fb833061515b0e11a1c9c37e6307a21f16ccf8e63971b485",
+      "map": "4a930eb0dfe25628c46fbd2d9f503c5d3d0af72a7cb1d814d21cc8097f31e0cb",
+      "model": "394a33651b19b29b79e575cded4c5675aaaf5b077440193d11b72cb74ce350ce",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "32f998ae1484fa91358072c1475ffb5394c6fce14369b7255dd2f299340206d9"
+    },
+    "race-10-all": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 4
+        }
+      },
+      "input": "0880bdfe13495b9c23e9c07c9674cb67bde7d606c971975d8b54bc4c954ba4a3",
+      "log": "06bcb596c4bf9a1c37d1d376c05a89c0a9de567983a9a47229210fa2e7fd839c",
+      "map": "678364341f3cd854f0cf49ff9547f6575bdb3e44c0393b9b65d09a2fb696bdda",
+      "model": "2db048333eba70e852e6c3949295e31a028d0b4ded1958e288c6a3a8dd57d519",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "cbd284576c919d1312c13fe1bbbe1286ee73ef301d69a972ce026ca1b29d76bc"
+    },
+    "race-10-implicit": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "6bc036903f8ea7109aac64adb6fe548b7d80d2b04753b897fe5d4d261f5c5d7b",
+      "log": "06bcb596c4bf9a1c37d1d376c05a89c0a9de567983a9a47229210fa2e7fd839c",
+      "map": "1927363f72d27a0e1ac798d86e336a316f586e3c7391c066ebffcf7b6b8d0a27",
+      "model": "2db048333eba70e852e6c3949295e31a028d0b4ded1958e288c6a3a8dd57d519",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "cbd284576c919d1312c13fe1bbbe1286ee73ef301d69a972ce026ca1b29d76bc"
+    },
+    "race-10-reverse": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 1,
+        "front_then_save": 1,
+        "no_restore": 1,
+        "old_then_save": 0,
+        "old_then_skip": 1,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 4
+        }
+      },
+      "input": "7bca8df4b92381c77d9f43d026c0cb58c472a076b38d742137f62e053cc6e12c",
+      "log": "06bcb596c4bf9a1c37d1d376c05a89c0a9de567983a9a47229210fa2e7fd839c",
+      "map": "3e3e60c6c5288727ddaba968f274d96037abbc709cb62acc826be21d7af710ec",
+      "model": "2db048333eba70e852e6c3949295e31a028d0b4ded1958e288c6a3a8dd57d519",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "cbd284576c919d1312c13fe1bbbe1286ee73ef301d69a972ce026ca1b29d76bc"
+    },
+    "race-11-all": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 0,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 4
+        }
+      },
+      "input": "a50188814bc0aec03cfa466a49ad38b242757e057a5bc8801db52b23169ffd2f",
+      "log": "a25391e31f295733d3d6f4b43c43286b9471b045f026f94ecd99aefabdc069f5",
+      "map": "28c4948bba96c6a8476dd1f33991cece7598c2b5d1cdbf95736b1b950b6a4b95",
+      "model": "663951211b2459b4fbf1c55983542ee8a5193ebc0b82c9cc7f6245359323db8f",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "146dfd49f27209c3cf29d39f78c9e02f66d7f3599cd51ddf5e6f6a1354ce3a0d"
+    },
+    "race-11-implicit": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 0,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "implicit"
+        }
+      },
+      "input": "7f632dc0ffa78ff37ecdfce07041d1a775bc0c7d9b6c7bed365fc3364c9457a9",
+      "log": "a25391e31f295733d3d6f4b43c43286b9471b045f026f94ecd99aefabdc069f5",
+      "map": "47af34165dd3f6dcee81ec4f883a3ced4dbfc0ee8749aeea3457c059b1ffe2cd",
+      "model": "663951211b2459b4fbf1c55983542ee8a5193ebc0b82c9cc7f6245359323db8f",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "146dfd49f27209c3cf29d39f78c9e02f66d7f3599cd51ddf5e6f6a1354ce3a0d"
+    },
+    "race-11-reverse": {
+      "answers": {
+        "both_helpers": 0,
+        "done": 1,
+        "early_effect": 0,
+        "ended": 1,
+        "failed": 0,
+        "front_then_save": 1,
+        "no_restore": 0,
+        "old_then_save": 1,
+        "old_then_skip": 0,
+        "raw_failure_before_late": 1,
+        "restored": 1,
+        "saved": 1,
+        "sender_failure_without_report": 0,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0,
+        "writer_without_report": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 3,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait",
+          "step": 4
+        }
+      },
+      "input": "4fe46e76944548bd7cfff9a79558a12e234760b98e4678cc57ed50ecd5a6d9ea",
+      "log": "a25391e31f295733d3d6f4b43c43286b9471b045f026f94ecd99aefabdc069f5",
+      "map": "f153ec18ab83656d63f1e28aa6d5dad292c1960a7c3d09b097e440f35d63d660",
+      "model": "663951211b2459b4fbf1c55983542ee8a5193ebc0b82c9cc7f6245359323db8f",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "probe": "146dfd49f27209c3cf29d39f78c9e02f66d7f3599cd51ddf5e6f6a1354ce3a0d"
+    },
+    "reject-condition": {
+      "code": 1,
+      "input": "028edcb42b0dc5673f1fd3ea19c498ab6d658c923f34bd4886278f292898a51f",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[2]\uff09"
+    },
+    "reject-dynamic": {
+      "code": 1,
+      "input": "9a2c444a0586f7215a30f2564d08fd916ca63c4c919c223437dc0ccbab2d4e4c",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[2]\uff09"
+    },
+    "reject-other": {
+      "code": 1,
+      "input": "3c4b3d541208ae859ad28bac7db89cbb58378fef65cc004b725f72c37b8e5998",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[2]\uff09"
+    },
+    "reject-overwrite": {
+      "code": 1,
+      "input": "8dc37222d6913c03689fffb636e0f89028ea661e39f6ea84e8724065c0737530",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[2]\uff09"
+    },
+    "reject-partial": {
+      "code": 1,
+      "input": "122723f47e99f42d887561c32cab019331fee060fce0bbb5a9a0c8bd0949de7b",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[5]\uff09"
+    },
+    "reject-repeat-id-after": {
+      "code": 1,
+      "input": "0a8082aa328eb9377d4e0a99a024e4afa8ac2b90b4b4ceaeb9c54f93c4fcc4ff",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[6].id: unsupported-step-scheduling: \u5168\u4ef6\u5f85\u3061\u306ejob\u3067\u306f\u4e00\u610f\u306a\u56fa\u5b9aid\u304c\u5fc5\u8981\u3067\u3059"
+    },
+    "reject-repeated": {
+      "code": 1,
+      "input": "547ba8ca95da7d9917290fb28a2cbe843ffda3f24f410de542541c0688cdd94a",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[5]\uff09"
+    },
+    "reject-unresolved": {
+      "code": 1,
+      "input": "5afa4d200bb64d833869711a3069198c9255bc0512c8d57d81db815a6e7c7d96",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1]: unsupported-step-scheduling: \u56fa\u5b9a\u3057\u305f\u901a\u5e38\u306eUpload\u3068\u3057\u3066\u89e3\u6c7a\u3067\u304d\u307e\u305b\u3093"
+    },
+    "reject-with-foreground": {
+      "code": 1,
+      "input": "6c3cc0c362b0070f9ab74300f478c774ba8f203f36737404fc2b3ac341dcb42b",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[5]\uff09"
+    },
+    "reject-wrong-case": {
+      "code": 1,
+      "input": "23a02b2d75bbd90e9a9a85703f688a10b15ca4cdefe152ada07d67abe653e4a7",
+      "reason": "\u30a8\u30e9\u30fc: source.yml:jobs.publish.steps[1].background: unsupported-step-scheduling: \u5168\u54e1\u306e\u5b8c\u4e86\u3092\u5f85\u3064\u524d\u306b\u5225\u306e\u64cd\u4f5c\u304c\u3042\u308a\u307e\u3059\uff08source.yml:jobs.publish.steps[5]\uff09"
+    },
+    "tail-actual": {
+      "answers": {
+        "at_tail": 1,
+        "done": 0,
+        "ended": 0,
+        "failed": 0,
+        "no_restore": 0,
+        "restored": 0,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 0,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed",
+        "assumed-upload-input"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "e0020a6f3d9533a27409e459aef168d4bac29454669580dca3f3a5692ef3833d",
+      "log": "e7830e5585c7dfbff9a6de8c50034bf5bba23aeedca2e927ec8517f52e3ed42e",
+      "map": "678ca2a58fbe4dddb1f4a273e66abbb4c960cf1055ed300cb1047a88b66384bb",
+      "model": "8d4d8a602f40abe40d512d144633610f9f6090a15130af74269b65f19d273a37",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]"
+      ],
+      "probe": "d7b5b18e25ee8678da4061eb418cb157cf79b665ff1760f317a366778243619c"
+    },
+    "tail-compressed": {
+      "code": 1,
+      "input": "ad3f97c6619885778c55f1942e016a5a1a7cecd03bc060d64b88b7562c78c1de",
+      "reason": "\u30a8\u30e9\u30fc: assume_upload_input_at: \u5b9f\u52b9\u5bfe\u8c61\u3092\u6301\u3064upload\u306b\u4e00\u610f\u306b\u5bfe\u5fdc\u3057\u306a\u3044\u304b\uff0c\u6307\u5b9a\u304c\u91cd\u8907\u3057\u3066\u3044\u307e\u3059 \"source.yml:jobs.publish.steps[5]\""
+    },
+    "tail-free": {
+      "answers": {
+        "at_tail": 1,
+        "done": 1,
+        "ended": 1,
+        "failed": 0,
+        "no_restore": 0,
+        "restored": 1,
+        "saved": 1,
+        "to_failure": 0,
+        "to_success": 1,
+        "writer": 0
+      },
+      "code": 0,
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "group": {
+        "count": 4,
+        "first": 1,
+        "foreground_mask": 2,
+        "join": {
+          "kind": "wait-all",
+          "step": 5
+        }
+      },
+      "input": "7969b320aa99570c31ea0a1019aed846630bd806e731299af035409715522405",
+      "log": "012a6b1a83db54d692635bc9bc8582b08d1b3bcac16330f62fa4fbe0c6ce0c27",
+      "map": "3e63f9bc72706efc1c192998dd0b3f071da966409b64f022c6959a77286d4426",
+      "model": "7f61f96468b1a033233a8b6cc55784e6e634718293b39462a8d21cd79c87513b",
+      "origin": [
+        "[0]",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[6]"
+      ],
+      "probe": "8a4ceca2806409355a1d23dafe909bed088fb8a5a9cb0a8a54b61447ce13d1e6"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

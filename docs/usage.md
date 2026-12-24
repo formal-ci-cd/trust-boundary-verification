@@ -55,6 +55,16 @@ workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --ctl-forward 
 
 長い依存関係で時間切れになった場合に比較できます．[合成26設定での計測](../experiments/provenance/v237/README.md)で速さが入力と式に依存しました．このオプションは `--ctl-decision` と併用するときだけ指定できます．
 
+#### 単独検査の前提確認だけ初期の変数順を固定する
+
+```sh
+workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --ctl-static-domain --ctl-forward --log static-domain.log --timeout 1800
+```
+
+`--ctl-static-domain` は，初期状態と全域性を確認する間だけ，NuSMVの初期の変数順を維持します．通常の動的な並べ替えをこの段階だけ止めます．job順への並べ直しは行いません．前提確認は全変数を使い，非空性や全域性を確認できない場合は後段の判定を行いません．対象式の検査中は従来どおり動的な並べ替えを使います．
+
+`--ctl-decision` と併用してください．`--ctl-forward` の指定は任意です．指定しない場合も前提確認の条件と後段での変数順の扱いは同じです．処理時間はモデルによって異なります．[4条件と正常・異常時の照合](../experiments/provenance/v292/plan.md)．
+
 ### 保存後に結果が変わり得るかを調べる
 
 [1行だけ違う2例](../examples/receipt-timing/README.md)を検査する場合は，次のコマンドを使います．

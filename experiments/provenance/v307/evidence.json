@@ -1,0 +1,48 @@
+{
+  "attest": {
+    "advisory": "GHSL-2026-225",
+    "published_fix_date": "2026-09-14",
+    "relation": "linked_by_report",
+    "pr": {
+      "html_url": "https://github.com/actions/attest/pull/488",
+      "created_at": "2026-09-11T13:50:55Z",
+      "merged_at": "2026-09-14T16:46:26Z",
+      "merge_commit_sha": "df58aac46d81704f082eb59b10ad9eb894077126",
+      "base_sha": "60c80190bb1a4fb35e5724ede753db5656412b68",
+      "changed_files": 2,
+      "description_sha256": "7f2fc842001bc1a8b8c775cdbb5ffdcfe73c6d11bf9f0329ef8bd18adb04f22f"
+    },
+    "documented_change": ["source_repository_gate","metadata_channel"],
+    "conditional_result": "fork_excluded_by_required_equality",
+    "before": "unknown",
+    "after": "unknown"
+  },
+  "quarkus": {
+    "advisory": "GHSL-2024-125",
+    "published_fix_date": null,
+    "relation": "no_link",
+    "pr": null,
+    "documented_change": [],
+    "conditional_result": null,
+    "before": "unknown",
+    "after": "unknown"
+  },
+  "docker-mailserver": {
+    "advisory": "GHSL-2024-255",
+    "published_fix_date": "2024-10-30",
+    "relation": "candidate_only",
+    "pr": {
+      "html_url": "https://github.com/docker-mailserver/docker-mailserver/pull/4244",
+      "created_at": "2024-11-01T01:09:34Z",
+      "merged_at": "2024-11-01T01:11:33Z",
+      "merge_commit_sha": "e6bd0b0a0932f11c60541322e769f3d10b711552",
+      "base_sha": "662afec1d115ad694acbaf869bdb6e24cc98e96c",
+      "changed_files": 2,
+      "description_sha256": "cd01ff2798a982231a61b33805b02dd4fd9364357484f27461234e3509b82d16"
+    },
+    "documented_change": ["metadata_channel"],
+    "conditional_result": null,
+    "before": "unknown",
+    "after": "unknown"
+  }
+}

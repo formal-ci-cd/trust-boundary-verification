@@ -2,12 +2,12 @@
 
 import json
 import sys
+from hashlib import sha256
 from itertools import product
 from pathlib import Path
 
 V = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V / "v297"))
-from hashlib import sha256
 
 from panel297 import encode, inputs
 

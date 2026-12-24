@@ -118,6 +118,58 @@ def counts(record, strict):
     return totals
 
 
+def compare(old, new, invalid):
+    need(
+        old["tools"] == invalid["tools"]
+        and old["tools"][1] == new["tools"][1]
+        and old["tools"][0] != new["tools"][0],
+        "comparison",
+    )
+    need(
+        invalid["pin"]
+        == "b48ba31182b7d11100b2d93f3ef8f2b43e4b27832bec54f3be2a9acdf0ddce2e"
+        and invalid["rows"].keys() == old["rows"].keys(),
+        "first attempt",
+    )
+    before = counts(old, False)
+    counts(new, True)
+    need(
+        [
+            before[x]
+            for x in (
+                "unknown",
+                "conditional",
+                "different_rows",
+                "different_answers",
+                "different_policy",
+                "different_receipt",
+            )
+        ]
+        == [0, 48, 20, 52, 8, 20],
+        "prior observations",
+    )
+    for k, row in old["rows"].items():
+        need(
+            invalid["rows"][k]
+            == ({"unknown": "build"} if k.endswith("-negated") else row),
+            k,
+        )
+        control = k.split("-")[-1] in ("base", "moved", "stopped")
+        later = new["rows"][k]
+        need(
+            row["diagnostics"]
+            == ["cache-inventory-closed"] + ([] if control else ["expression"]),
+            k,
+        )
+        need((row["model"] == later["model"]) == control, k)
+        need(
+            all(
+                x or not y for x, y in zip(row["values"], later["values"], strict=True)
+            ),
+            k,
+        )
+
+
 def main(d, b, audit):
     need(sha256(encode(registry())).hexdigest() == PIN, "pin")
     if not audit:
@@ -138,16 +190,11 @@ def main(d, b, audit):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        old, new = [
+        old, new, invalid = [
             read(Path(__file__).with_name(n + ".json").read_bytes())
-            for n in ("before", "after")
+            for n in ("before", "after", "invalid")
         ]
-        need(
-            old["tools"][1] == new["tools"][1] and old["tools"][0] != new["tools"][0],
-            "comparison",
-        )
-        counts(old, False)
-        counts(new, True)
+        compare(old, new, invalid)
     else:
         resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
         main(

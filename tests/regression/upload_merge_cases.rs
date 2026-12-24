@@ -1435,3 +1435,30 @@ fn sibling_names_sharing_a_prefix_are_not_a_collision() {
         codes(&compiled)
     );
 }
+
+#[test]
+fn invalid_merge_name_keeps_the_original_generations() {
+    let f = Fixture::new();
+    let yaml = workflow(
+        &puts(),
+        &merge_with("bad/name", "part-*", "          delete-merged: 'true'\n"),
+        "",
+        "          echo done > after.txt\n",
+    );
+    let c = compile(&f, &yaml);
+    assert!(reachable(
+        &c.smv,
+        &f,
+        "invalid-merge-name.smv",
+        &format!(
+            "pc_j0 = failed & object_0 & object_1 & !object_2 & outcome_j0_s3 = {}",
+            atom("failure")
+        )
+    ));
+    assert!(!reachable(
+        &c.smv,
+        &f,
+        "invalid-merge-object.smv",
+        "object_2"
+    ));
+}

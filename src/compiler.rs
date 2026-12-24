@@ -5571,13 +5571,6 @@ impl Compiler {
                 legal.push(format!("{} = post{index}", pc(j)));
             }
             for (s, step) in job.steps.iter().enumerate() {
-                let at = match step.parallel {
-                    Some(g) => self.parallel_selection(g, j, s),
-                    None => format!("{} = s{s}", pc(j)),
-                };
-                legal.push(at.clone());
-                // actorと現在PCが一致するstepだけがこの遷移で進む．別jobのstep更新は起こさない．
-                let selected = and([choose.clone(), at]);
                 self.evaluating_step = Some(s);
                 // このstepのenvと，それまでに保存されたoutput/statusでifを評価する．
                 let condition = self.guard(j, &step.condition);
@@ -5597,6 +5590,13 @@ impl Compiler {
                     Some(g) => g.enabled(j, s, enabled),
                     None => enabled,
                 };
+                let at = match step.parallel {
+                    Some(g) => self.parallel_selection(g, j, s, &enabled),
+                    None => format!("{} = s{s}", pc(j)),
+                };
+                legal.push(at.clone());
+                // actorと現在PCが一致するstepだけがこの遷移で進む．別jobのstep更新は起こさない．
+                let selected = and([choose.clone(), at]);
                 // 実行される条件と，さらに成功する条件を分離し，skipを実行失敗と混同しない．
                 let (selected, enabled) = self.overwrite_phases(j, s, step, selected, enabled)?;
                 let execute = and([selected.clone(), enabled.clone()]);
@@ -5806,7 +5806,14 @@ impl Compiler {
                                     } else {
                                         not(&duplicates)
                                     };
-                                    let found = and([present.clone(), collision]);
+                                    // 検索0件ならToolkitの名前検査には進まない．
+                                    // 解決済みの候補単位で拒否し，他の選択肢は保存可能なまま残す．
+                                    let found = if artifact_name::forbidden_in_upload(&object.name)
+                                    {
+                                        "FALSE".to_owned()
+                                    } else {
+                                        and([present.clone(), collision])
+                                    };
                                     let ready = if if_no_files_found == "error" {
                                         found
                                     } else {
@@ -5857,6 +5864,10 @@ impl Compiler {
                             // （merge-artifacts.ts L81-87）なので、候補自身や前 step の同名 object はこの時点で
                             // 消えていない。
                             if let Some((object, _)) = &plan {
+                                if artifact_name::forbidden_in_upload(&object.name) {
+                                    // Mergeは作成成功後にだけ元のArtifactを削除する．
+                                    success_condition.push("FALSE".into());
+                                }
                                 let duplicates = or(self
                                     .objects
                                     .iter()

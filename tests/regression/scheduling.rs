@@ -558,3 +558,101 @@ fn a_single_foreground_can_finish_before_an_earlier_background_upload() {
         "AG !(object_0 & object_1)"
     ));
 }
+
+#[test]
+fn failed_foreground_skips_in_source_order_while_an_old_background_is_pending() {
+    let f = Fixture::new();
+    let step = mixed(
+        &[
+            bg("old"),
+            fg("err").replace(
+                "path: note.txt",
+                "path: absent.txt, if-no-files-found: error",
+            ),
+            bg("third"),
+            bg("fourth"),
+        ],
+        "wait-all:",
+    );
+    let c = build_group(&f, &step, false);
+    let v = workflow_smv::smv::atom;
+    let skipped = v("skipped");
+    let pending = v("pending");
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!("AG !(outcome_j0_s4 = {skipped} & outcome_j0_s3 = {pending})")
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(outcome_j0_s4 = {skipped} & outcome_j0_s3 = {skipped} & outcome_j0_s1 = {pending})"
+        )
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_0)"
+    ));
+}
+
+#[test]
+fn upload_name_validation_is_after_the_no_files_branch() {
+    let f = Fixture::new();
+    let invalid = fg("target").replace("name: report", "name: 'note/part'");
+    let v = workflow_smv::smv::atom;
+    for (path, policy, end) in [
+        ("note.txt", "warn", "failed"),
+        ("absent.txt", "warn", "done"),
+        ("absent.txt", "ignore", "done"),
+        ("absent.txt", "error", "failed"),
+    ] {
+        let row = invalid.replace(
+            "path: note.txt",
+            &format!("path: {path}, if-no-files-found: {policy}"),
+        );
+        let c = build_group(&f, &row, false);
+        assert!(additional_property(&f, &c, "AG !object_0"));
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !(pc_j0 = {end})")
+        ));
+    }
+    let mixed = mixed(
+        &[bg("normal"), invalid + "\n        continue-on-error: true"],
+        "wait-all:",
+    );
+    let c = build_group(&f, &mixed, true);
+    assert!(additional_property(&f, &c, "AG !object_1"));
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(pc_j0 = done & object_0 & outcome_j0_s2 = {} & conclusion_j0_s2 = {})",
+            v("failure"),
+            v("success")
+        )
+    ));
+}
+
+#[test]
+fn invalid_name_does_not_issue_an_artifact_id() {
+    let f = Fixture::new();
+    let raw = fg("part")
+        + "\n        continue-on-error: true\n      - uses: actions/download-artifact@v8\n        with:\n          artifact-ids: '${{ steps.part.outputs.artifact-id }}'\n          path: inbox";
+    for (name, issued) in [("part-a", true), ("part/a", false)] {
+        let c = build_group(
+            &f,
+            &raw.replace("name: report", &format!("name: {name}")),
+            true,
+        );
+        assert!(c.smv.contains("artifact_id_issued_j0_s1"));
+        assert_eq!(
+            !additional_property(&f, &c, "AG !artifact_id_issued_j0_s1"),
+            issued
+        );
+        assert_eq!(!additional_property(&f, &c, "AG !object_0"), issued);
+    }
+}

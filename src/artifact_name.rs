@@ -9,8 +9,16 @@
 //! `\` escape は未移植なので [`unsupported`] が理由を返し、呼び出し側は診断を残す
 //! （後続増分に残し、対応完了とは書かない）。name の厳密一致は glob の特殊形ではないので、
 //! 単一 name 取得では使わない（[`crate::compiler`] 側の `obj.name == name` を維持）。
-//! artifact 名に `/` が含まれる場合の公式挙動は未確認なので、`**` を使わない限り
-//! segment 単位で照合する。
+//! パターン照合と，新規保存時の名前検査は分ける．照合候補を削るだけではstepの
+//! 失敗を表現できないため，作成側で名前の成否を処理する．
+
+/// @actions/artifact の validateArtifactName．空名は構文処理側で診断する．
+/// 未解決の式に含まれる演算子を展開済みの名前として検査しない．
+/// 入力パスやdownloadのpattern，Cacheのkeyには適用しない．
+pub(crate) fn forbidden_in_upload(name: &str) -> bool {
+    !name.contains("${{")
+        && name.contains(['"', ':', '<', '>', '|', '*', '?', '\r', '\n', '\\', '/'])
+}
 
 /// pattern を今回実装した意味だけで解釈できるかを確かめる。
 /// 解釈しきれない構文は理由を返し、呼び出し側は対応済み診断を消さずに未対応のまま残す。
@@ -343,5 +351,23 @@ mod tests {
         assert_eq!(matches("a[b]", "ab"), Some(true));
         assert_eq!(matches("a[bc]b", "a[b]b"), Some(false));
         assert_eq!(matches("a[bc]b", "abb"), Some(true));
+    }
+}
+
+#[cfg(test)]
+mod upload_validation {
+    use super::forbidden_in_upload;
+
+    #[test]
+    fn upload_rejects_exactly_the_toolkit_character_set_for_resolved_ascii() {
+        for c in 0u8..128 {
+            let name = format!("part{}note", char::from(c));
+            assert_eq!(
+                forbidden_in_upload(&name),
+                [10, 13, 34, 42, 47, 58, 60, 62, 63, 92, 124].contains(&c)
+            );
+        }
+        assert!(!forbidden_in_upload("出力（試験）.zip"));
+        assert!(!forbidden_in_upload("${{ matrix.a || matrix.b }}"));
     }
 }

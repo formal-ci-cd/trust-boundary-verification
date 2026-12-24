@@ -90,12 +90,25 @@ impl ParallelUploads {
 }
 
 impl Compiler {
-    pub(super) fn parallel_selection(&mut self, g: ParallelUploads, j: usize, s: usize) -> String {
+    pub(super) fn parallel_selection(
+        &mut self,
+        g: ParallelUploads,
+        j: usize,
+        s: usize,
+        enabled: &str,
+    ) -> String {
         if s == g.first && g.count > 1 {
             self.ts
                 .input(&g.selector(j), &format!("0..{}", g.count - 1));
         }
-        and([g.active(j, s), g.picked(j, s)])
+        let selected = and([g.active(j, s), g.picked(j, s)]);
+        if s == g.first {
+            return selected;
+        }
+        // 起動済みの子の完了順は自由だが，未起動の後続をスキップする順番は
+        // YAMLの記載順．失敗した前景より前の背景はまだ処理中でもよい．
+        let previous = format!("outcome_j{j}_s{} != {}", s - 1, atom("pending"));
+        and([selected, or([enabled.to_owned(), previous])])
     }
 
     pub(super) fn join_uploads(

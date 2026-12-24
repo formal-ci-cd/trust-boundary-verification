@@ -110,7 +110,9 @@ def score(data):
         "total",
         len(reg),
     )
-    if data["bin"] != OLD:
+    if data["bin"] == OLD:
+        need((rejected,diff,positive)==(64,12,12),"before")
+    else:
         need(not rejected and not diff and positive == 28, "new")
 
 

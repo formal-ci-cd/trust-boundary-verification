@@ -633,3 +633,183 @@ fn composite_cache_hit_can_enable_the_successor() {
         &format!("AG !(pc_j0 = done & cache_hit_j0_s3 = {hit} & outcome_j0_s4 = {ok})")
     ));
 }
+
+const PRIVATE_NAME: &str = r#"    - id: emit
+      shell: bash
+      run: echo "kind=blue" >> "$GITHUB_OUTPUT"
+    - shell: bash
+      run: echo ready > note.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: SAVE
+        path: note.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: FETCH
+        path: inbox
+"#;
+
+#[test]
+fn composite_private_name_matches_direct_delivery() {
+    let bare = "${{ steps.emit.outputs.kind }}";
+    let full = "pkg-${{ steps.emit.outputs.kind }}-out";
+    for (save, fetch, expected) in [
+        (bare, "blue", true),
+        ("blue", bare, true),
+        (bare, bare, true),
+        (full, "pkg-blue-out", true),
+        ("pkg-blue-out", full, true),
+        (full, full, true),
+        (full, "pkg--out", false),
+        ("pkg--out", full, false),
+    ] {
+        let f = Fixture::new();
+        let body = PRIVATE_NAME.replace("SAVE", save).replace("FETCH", fetch);
+        let input = parse(&f, &spec(&f, &body), "").unwrap();
+        let direct=f.put("direct.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo before\n{}      - run: echo after\n",body.lines().map(|l|format!("  {l}\n")).collect::<String>()));
+        let options = Restrictions {
+            operation_outcome: Some(true),
+            disable_cancel_input: true,
+            require_artifact_selection: true,
+            trace_object_receipts: true,
+            ..Default::default()
+        };
+        let c = compiler::compile(input, options.clone()).unwrap();
+        let plain =
+            compiler::compile(parser::parse_workflows(&[direct]).unwrap(), options).unwrap();
+        assert_eq!(c.smv, plain.smv, "{save} -> {fetch}");
+        let receipts = c
+            .manifest
+            .object_receipts
+            .iter()
+            .map(|r| r.received.as_str())
+            .collect::<Vec<_>>();
+        assert!(!receipts.is_empty());
+        assert_eq!(
+            !additional_property(&f, &c, &format!("AG !({})", receipts.join(" | "))),
+            expected,
+            "{save} -> {fetch}"
+        );
+    }
+}
+
+#[test]
+fn composite_private_name_keeps_call_and_guard_ownership() {
+    let f = Fixture::new();
+    let body = PRIVATE_NAME
+        .replace("SAVE", "${{ steps.EMIT.outputs.kind }}")
+        .replace("FETCH", "blue")
+        .replace(
+            "- uses: actions/upload",
+            "- if: steps.emit.outcome == 'success'\n      uses: actions/upload",
+        );
+    let config = spec(&f, &body);
+    let caller = f.put(
+        "calls.yml",
+        r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: emit
+        run: echo "kind=outer" >> "$GITHUB_OUTPUT"
+      - uses: lab/example@v1
+        if: false
+      - uses: lab/example@v1
+"#,
+    );
+    let specfile = f.put("calls.json", &config.to_string());
+    let input = parser::parse_workflows_with_actions(
+        &[caller],
+        Some(4),
+        &Default::default(),
+        Some(&specfile),
+    )
+    .unwrap();
+    let steps = &input.jobs[0].steps;
+    for start in [1, 5] {
+        assert!(
+            steps[start + 2]
+                .condition
+                .contains(&format!("steps.index{start}.outcome"))
+        );
+        assert!(
+            matches!(&steps[start+2].operations[0],Operation::Upload{name,..} if name.contains(&format!("steps.index{start}.outputs.kind")))
+        );
+    }
+    let c = compiler::compile(input, Restrictions::default()).unwrap();
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(c.manifest.objects.iter().all(|o| o.name == "blue"));
+    assert!(additional_property(&f, &c, "AG !object_0"));
+    assert!(!additional_property(&f, &c, "AG !object_1"));
+}
+
+#[test]
+fn composite_private_name_skips_the_unpublished_value() {
+    let f = Fixture::new();
+    let body = PRIVATE_NAME
+        .replace("id: emit", "id: emit\n      if: runner.os == 'Windows'")
+        .replace("SAVE", "pkg-${{ steps.emit.outputs.kind }}-out")
+        .replace("FETCH", "pkg--out");
+    let input = parse(&f, &spec(&f, &body), "").unwrap();
+    let c = compiler::compile(
+        input,
+        Restrictions {
+            trace_object_receipts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let [rec] = c.manifest.object_receipts.as_slice() else {
+        panic!("one matching delivery")
+    };
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !{}", rec.received)
+    ));
+    let omitted = c
+        .manifest
+        .objects
+        .iter()
+        .find(|o| o.name == "pkg-blue-out")
+        .unwrap();
+    assert!(additional_property(&f, &c, &format!("AG !{}", omitted.id)));
+}
+
+#[test]
+fn composite_private_name_refuses_unknown_or_out_of_scope_producers() {
+    let f = Fixture::new();
+    let body = PRIVATE_NAME
+        .replace("FETCH", "blue")
+        .replace("SAVE", "${{ steps.emit.outputs.kind }}");
+    for rejected in [
+        body.replace("steps.emit", "steps.outside"),
+        body.replace("steps.emit", "steps['emit']"),
+        body.replace("name: ${{", "name: ${{ steps.emit.outputs.kind }}-${{"),
+        body.replace("name: ${{", "other: ${{"),
+        body.replace("actions/upload-artifact", "lab/third-party"),
+        body.replace("id: emit", "id: other").replace(
+            "- uses: actions/upload",
+            "- id: emit\n      uses: actions/upload",
+        ),
+        body.replace("id: emit", "id: other").replace(
+            "- uses: actions/download",
+            "- id: emit\n      uses: actions/download",
+        ),
+        body.replace("    - shell: bash", "    - id: EMIT\n      shell: bash"),
+        body.replace("id: emit", "id: other").replace(
+            "- uses: actions/upload",
+            "- id: emit\n      uses: lab/another@v1\n    - uses: actions/upload",
+        ),
+    ] {
+        assert!(parse(&f, &spec(&f, &rejected), "").is_err(), "{rejected}");
+    }
+    let cfg = spec(&f, &body);
+    for extra in [
+        "      - id: index1\n        run: echo clash\n",
+        "      - run: echo ${{ steps.index1.outputs.kind }}\n",
+    ] {
+        assert!(parse(&f, &cfg, extra).is_err(), "{extra}");
+    }
+}

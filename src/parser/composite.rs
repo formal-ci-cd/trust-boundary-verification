@@ -1,6 +1,6 @@
 //! SHA固定の外部Composite Actionのうち，呼出し境界に状態を持たない直列部分を展開．
 use super::{expansion, unverifiable_action_expression};
-use crate::ir::ModelInput;
+use crate::{expression, ir::ModelInput};
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -33,14 +33,25 @@ struct Assumption {
 pub(super) struct Definition {
     defaults: BTreeMap<String, Option<String>>,
     steps: Vec<Value>,
-    guards: BTreeMap<usize, PrivateGuard>,
+    refs: BTreeMap<usize, PrivateRefs>,
     hash: String,
     notes: BTreeMap<usize, String>,
     bytes: usize,
 }
+#[derive(Default)]
+struct PrivateRefs {
+    guard: Option<PrivateGuard>,
+    name: Option<PrivateName>,
+}
 struct PrivateGuard {
     owner: usize,
     comparison: String,
+}
+struct PrivateName {
+    owner: usize,
+    prefix: String,
+    output: String,
+    suffix: String,
 }
 type Catalog = BTreeMap<String, Definition>;
 
@@ -134,7 +145,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
             .ok_or("Compositeは1〜128 stepのみ対応")?
             .clone();
         let defaults = inputs(&raw)?;
-        let guards = private_ids(&raw, &mut steps)?;
+        let refs = private_ids(&raw, &mut steps)?;
         let mut notes = BTreeMap::new();
         for a in spec.cache_assumptions {
             let step = steps.get_mut(a.step).ok_or("Compositeのstepが範囲外")?;
@@ -170,7 +181,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
             Definition {
                 defaults,
                 steps,
-                guards,
+                refs,
                 hash,
                 notes,
                 bytes: data.len(),
@@ -182,13 +193,13 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
 
 /// 先行IDを内部位置に束縛した後，内部IDの綴りは全て除去する．
 /// 内部の参照先を呼出し元の名前空間に移してはいけない．
-fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, PrivateGuard>, String> {
+fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, PrivateRefs>, String> {
     static ID: std::sync::LazyLock<regex::Regex> =
         std::sync::LazyLock::new(|| regex::Regex::new(r"^[a-zA-Z_][a-zA-Z_0-9-]*$").unwrap());
     static LOCAL_IF: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?i-u)^steps\.([a-z_][a-z0-9_-]*)\.(outcome|conclusion|outputs\.cache-hit)\s*(==|!=)\s*'(success|skipped|cancelled|failure|true|false|)'$").unwrap()
     });
-    let mut guards = BTreeMap::new();
+    let mut refs = BTreeMap::<usize, PrivateRefs>::new();
     let mut ids = BTreeMap::<String, usize>::new();
     for (i, step) in steps.iter_mut().enumerate() {
         if let Some(c) = step["if"].as_str().and_then(|s| LOCAL_IF.captures(body(s))) {
@@ -210,8 +221,28 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, Priva
                 return Err("Composite内部ifの参照元または比較値に未対応".into());
             }
             let comparison = format!("{field} {} '{value}'", &c[3]);
-            guards.insert(i, PrivateGuard { owner, comparison });
+            refs.entry(i).or_default().guard = Some(PrivateGuard { owner, comparison });
             step.as_object_mut().unwrap().remove("if");
+        }
+        if matches!(
+            step["uses"].as_str().and_then(|s| s.split_once('@')),
+            Some(("actions/upload-artifact" | "actions/download-artifact", _))
+        ) && let Some(name) = step["with"]["name"].as_str()
+            && let Some(template) = expression::ArtifactOutput::parse(name)
+            && let Some((id, output)) = expression::step_output_template(template.slot)
+        {
+            let owner = *ids
+                .get(&id.to_ascii_lowercase())
+                .filter(|&&i| raw["runs"]["steps"][i]["run"].is_string())
+                .ok_or("CompositeのArtifact名は先行する内部runの出力のみ参照できます")?;
+            let (prefix, suffix) = name.split_once(template.slot).unwrap();
+            refs.entry(i).or_default().name = Some(PrivateName {
+                owner,
+                prefix: prefix.into(),
+                output: output.into(),
+                suffix: suffix.into(),
+            });
+            step["with"]["name"] = Value::Null;
         }
         if let Some(id) = step.as_object_mut().and_then(|s| s.remove("id")) {
             let id = id.as_str().ok_or("Compositeのidが不正です")?;
@@ -250,7 +281,7 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, Priva
             return Err("Compositeの内部idやstep文脈を参照する処理は未対応".into());
         }
     }
-    Ok(guards)
+    Ok(refs)
 }
 
 fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
@@ -402,12 +433,12 @@ pub(super) fn expand(
                 s["uses"]
                     .as_str()
                     .and_then(|n| catalog.get(n))
-                    .is_some_and(|d| !d.guards.is_empty())
+                    .is_some_and(|d| !d.refs.is_empty())
             })
         {
             for id in calls.iter().filter_map(|s| s["id"].as_str()) {
                 if id.contains("${{") {
-                    return Err("Composite内部ifと動的なstep idを併用できません".into());
+                    return Err("Composite内部参照と動的なstep idを併用できません".into());
                 }
                 if let Some(n) = id.to_ascii_lowercase().strip_prefix("index")
                     && let Ok(n) = n.parse::<usize>()
@@ -457,7 +488,7 @@ pub(super) fn expand(
                 .next()
                 .is_some()
             {
-                return Err("Composite内部ifの匿名位置名が呼出し側と衝突します".into());
+                return Err("Composite内部参照の匿名位置名が呼出し側と衝突します".into());
             }
             for (k, inner) in def.steps.iter().enumerate() {
                 if inner["uses"]
@@ -476,7 +507,17 @@ pub(super) fn expand(
                 }
                 let mut expanded_step = inner.clone();
                 bind_inputs(&mut expanded_step, &args)?;
-                if let Some(guard) = def.guards.get(&k) {
+                let refs = def.refs.get(&k);
+                if let Some(name) = refs.and_then(|v| v.name.as_ref()) {
+                    let owner = start + name.owner;
+                    // 直接記述と同じ明示IDの出力スロットを使い，呼出し間で共有しない．
+                    expanded[owner]["id"] = Value::String(format!("index{owner}"));
+                    expanded_step["with"]["name"] = Value::String(format!(
+                        "{}${{{{ steps.index{owner}.outputs.{} }}}}{}",
+                        name.prefix, name.output, name.suffix
+                    ));
+                }
+                if let Some(guard) = refs.and_then(|v| v.guard.as_ref()) {
                     let owner = start + guard.owner;
                     let condition = format!("steps.index{owner}.{}", guard.comparison);
                     expanded_step["if"] = Value::String(match step.get("if") {

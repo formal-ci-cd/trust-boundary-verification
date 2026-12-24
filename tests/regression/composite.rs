@@ -1135,6 +1135,8 @@ fn nested_outputs_keep_their_owner_even_after_non_unit_expansion() {
     let mut r = fixed("push");
     r.runs.truncate(1);
     let c = compiler::compile(ir, r).unwrap();
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(c.manifest.objects.iter().all(|o| o.name == "note"));
     assert!(!additional_property(
         &f,
         &c,

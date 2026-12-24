@@ -817,7 +817,16 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
             }
             if let Some(c)=re(r#"^printf '([A-Za-z_][A-Za-z0-9_-]*)=%s\\n' (.+) >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#).captures(line){let key=c[1].into();let v=value(&c[2]);result.push(if &c[3]=="GITHUB_OUTPUT"{Instruction::Output{key,value:v}}else{Instruction::Environment{key,value:v}});continue;}
             // 単一引用符内のJSONに含まれる二重引用符を，Shellの引用終了と誤認しない．
-            let output = if line.starts_with("echo '") {
+            // 引用外は展開，空白，制御演算子を持たない固定の一語だけ．
+            // cmdや未知のShellでこのリダイレクトが同義だとは仮定しない．
+            let bare = fail_fast == FailFast::Enabled
+                && !line.starts_with("echo '")
+                && !line.starts_with("echo \"");
+            let output = if bare {
+                re(
+                    r#"^echo ([A-Za-z_][A-Za-z0-9_-]*)=([A-Za-z0-9_./:+,@%-]+) >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#,
+                )
+            } else if line.starts_with("echo '") {
                 re(
                     r#"^echo '([A-Za-z_][A-Za-z0-9_-]*)=([^']*)' >> "\$(GITHUB_OUTPUT|GITHUB_ENV)"$"#,
                 )
@@ -828,7 +837,7 @@ pub fn parse_with(script: &str, fail_fast: FailFast) -> Result<Program, Reject> 
             };
             if let Some(c) = output.captures(line) {
                 let key = c[1].into();
-                let value = if line.starts_with("echo '") {
+                let value = if bare || line.starts_with("echo '") {
                     Value::Literal(c[2].into())
                 } else {
                     Value::Template(c[2].into())
@@ -1209,6 +1218,34 @@ mod literal_print_tests {
             r"printf '%s\n' a > out.txt 2>&1",
         ] {
             assert!(parse_with(script, FailFast::Enabled).is_err(), "{script}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod constant_assignment_tests {
+    use super::*;
+
+    #[test]
+    fn simple_command_file_words_are_literal_only_in_supported_shells() {
+        for target in ["GITHUB_OUTPUT", "GITHUB_ENV"] {
+            for v in ["note", "x.y-z", "sub/name", "A_2,+5%:test@tag"] {
+                let raw = format!(r#"echo field={v} >> "${target}""#);
+                let single = format!(r#"echo 'field={v}' >> "${target}""#);
+                let ir = |s: &str| {
+                    serde_json::to_value(parse_with(s, FailFast::Enabled).unwrap()).unwrap()
+                };
+                assert_eq!(ir(&raw), ir(&single));
+                for state in [FailFast::Unknown, FailFast::Disabled] {
+                    assert!(parse_with(&raw, state).is_err(), "{raw}");
+                }
+            }
+            for v in [
+                "$INPUT", "a b", "~", "*", "a?b", "a;b", "a|b", "{a,b}", "a\\b", "a&&b",
+            ] {
+                let raw = format!(r#"echo field={v} >> "${target}""#);
+                assert!(parse_with(&raw, FailFast::Enabled).is_err(), "{raw}");
+            }
         }
     }
 }

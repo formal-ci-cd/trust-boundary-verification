@@ -17,6 +17,9 @@ pub struct Decision {
     pub expression: String,
     /// 真の場合は選択した式でのみ前向き到達集合の計算を許す．
     pub ctl_forward: bool,
+    /// 単独検査の前提確認でのみ，NuSMVの初期変数順を維持する．
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ctl_static_domain: bool,
     pub formula_value: Option<bool>,
     pub initial_states_nonempty: Option<bool>,
     pub ctl_initial_states_nonempty: Option<bool>,
@@ -228,6 +231,34 @@ pub fn verify_with_forward(
     name: &str,
     ctl_forward: bool,
 ) -> Result<Decision, String> {
+    verify_with_options(
+        model,
+        log,
+        timeout,
+        name,
+        Options {
+            ctl_forward,
+            ..Options::default()
+        },
+    )
+}
+
+#[derive(Default)]
+pub struct Options {
+    pub ctl_forward: bool,
+    pub ctl_static_domain: bool,
+}
+
+pub fn verify_with_options(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    name: &str,
+    Options {
+        ctl_forward,
+        ctl_static_domain,
+    }: Options,
+) -> Result<Decision, String> {
     if timeout == 0 {
         return Err("timeoutは正の秒数で指定してください".into());
     }
@@ -240,6 +271,7 @@ pub fn verify_with_forward(
         status: "verification-failed".into(),
         property: name.to_owned(),
         ctl_forward,
+        ctl_static_domain,
         expression,
         formula_value: None,
         initial_states_nonempty: None,
@@ -265,7 +297,11 @@ pub fn verify_with_forward(
         &mut file,
         "domain",
         &pre,
-        &["-dynamic", "-df", "-dcx", "-ctt"],
+        if ctl_static_domain {
+            &["-df", "-dcx", "-ctt"]
+        } else {
+            &["-dynamic", "-df", "-dcx", "-ctt"]
+        },
         budget,
     )?;
     d.domain_seconds = seconds;

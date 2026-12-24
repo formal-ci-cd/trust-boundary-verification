@@ -248,34 +248,54 @@ fn single_ctl_forward_changes_the_decision_only() {
         "forward.smv.map.json",
         r#"{"properties":{"a":"AG !(!z & EF z)"},"ir":{"diagnostics":[]}}"#,
     );
-    for mode in [true, false] {
-        let log = f.root.join(format!("{mode}.log"));
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_workflow-smv"));
-        cmd.arg("verify")
-            .arg(&smv)
-            .args(["--ctl-decision", "a", "--log"])
-            .arg(&log);
-        if mode {
-            cmd.arg("--ctl-forward");
+    for fixed in [true, false] {
+        for mode in [true, false] {
+            let log = f.root.join(format!("{mode}-{fixed}.log"));
+            let mut cmd = Command::new(env!("CARGO_BIN_EXE_workflow-smv"));
+            cmd.arg("verify")
+                .arg(&smv)
+                .args(["--ctl-decision", "a", "--log"])
+                .arg(&log);
+            if mode {
+                cmd.arg("--ctl-forward");
+            }
+            if fixed {
+                cmd.arg("--ctl-static-domain");
+            }
+            let out = cmd.output().unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let r: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(r["formula_value"], false);
+            assert_eq!(r["ctl_forward"], mode);
+            let text = fs::read_to_string(log).unwrap();
+            assert_eq!(
+                r.get("ctl_static_domain"),
+                fixed.then_some(&serde_json::Value::Bool(true))
+            );
+            assert_eq!(
+                text.contains("NuSMV -dynamic -df -dcx -ctt domain.smv"),
+                !fixed
+            );
+            assert_eq!(text.contains("NuSMV -df -dcx -ctt domain.smv"), fixed);
+            assert_eq!(text.contains("NuSMV -dynamic -dcx -coi decision.smv"), mode);
+            assert_eq!(
+                text.contains("NuSMV -dynamic -df -dcx -coi decision.smv"),
+                !mode
+            );
         }
-        let out = cmd.output().unwrap();
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let r: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-        assert_eq!(r["formula_value"], false);
-        assert_eq!(r["ctl_forward"], mode);
-        let text = fs::read_to_string(log).unwrap();
-        assert!(text.contains("NuSMV -dynamic -df -dcx -ctt domain.smv"));
-        assert_eq!(text.contains("NuSMV -dynamic -dcx -coi decision.smv"), mode);
-        assert_eq!(
-            text.contains("NuSMV -dynamic -df -dcx -coi decision.smv"),
-            !mode
-        );
     }
     for args in [
+        vec!["--ctl-static-domain"],
+        vec![
+            "--ctl-decision",
+            "a",
+            "--ctl-static-domain",
+            "--ctl-static-domain",
+        ],
         vec!["--ctl-forward"],
         vec!["--ctl-decision", "a", "--ctl-forward", "--ctl-forward"],
         vec!["--ctl-decision", "a", "--ctl-forward", "--no-forward"],

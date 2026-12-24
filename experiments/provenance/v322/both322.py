@@ -28,7 +28,20 @@ LABELS = [
 ]
 
 
-def probe(arm, who, m, smv):
+def deletion_inputs(m, writers):
+    jobs = m["ir"]["jobs"]
+    need(
+        len(jobs) == 4
+        and {(j["run"], j["id"]) for j in jobs}
+        == {(r, n) for r, names in enumerate((WRITERS, READERS)) for n in names},
+        "job identities",
+    )
+    return {
+        f"artifact_delete_j{i}_s1" for i, j in enumerate(jobs) if j["id"] in writers
+    }
+
+
+def probe(arm, writers, m, smv):
     need(
         m["primary_property"] == "no_pr_artifact_boundary"
         and m["disable_cancel_input"]
@@ -37,7 +50,7 @@ def probe(arm, who, m, smv):
         "config",
     )
     jobs = m["ir"]["jobs"]
-    need([j["id"] for j in jobs] == list(WRITERS + READERS), "job identities")
+    who = deletion_inputs(m, writers)
     owners = {o["id"]: o for o in m["objects"]}
     observed = set()
     for rec in m["object_receipts"]:
@@ -49,9 +62,9 @@ def probe(arm, who, m, smv):
             and rec["step"] == 0,
             "transfer",
         )
-        observed.add((o["job"], rec["job"]))
+        observed.add((jobs[o["job"]]["id"], jobs[rec["job"]]["id"]))
     need(
-        observed == {(i, j) for i in (0, 1) for j in (2, 3)}
+        observed == {(i, j) for i in WRITERS for j in READERS}
         and len(m["object_receipts"]) == 4,
         "origins",
     )
@@ -138,8 +151,8 @@ def vector(ref):
 
 def sample(d, b, audit, case):
     key, raw, r = case
-    who = {
-        f"artifact_delete_j{i}_s1"
+    writers = {
+        WRITERS[i]
         for i, section in enumerate(raw["source.yml"].split(b"      - uses:")[1:])
         if b"overwrite: true" in section
     }
@@ -153,9 +166,12 @@ def sample(d, b, audit, case):
             files["settings.json"] = encode(cfg)
             hashes["settings.json"] = r["success_config"]
         k = key + "-" + arm
-        v = measure(k, {"hashes": hashes}, d, b, audit, files, partial(probe, arm, who))
+        v = measure(
+            k, {"hashes": hashes}, d, b, audit, files, partial(probe, arm, writers)
+        )
         with ZipFile(d / (k + ".zip")) as z:
             model = z.read("pair.smv")
+            who = deletion_inputs(read(z.read("pair.smv.map.json")), writers)
         if arm == "optional":
             original = model
         elif arm == "success":

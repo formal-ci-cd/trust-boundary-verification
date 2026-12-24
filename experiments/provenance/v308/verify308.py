@@ -111,7 +111,13 @@ def main():
         "v327/replay327",
         "v328/recount328",
         "v331/check331",
+        "v332/summarize332",
+        "v332/test332",
         "v334/probe334",
+        "v335/check335",
+        "v336/recount336",
+        "v337/check337",
+        "v338/recount338",
     ):
         cmd = (
             ["ruby", V / key]

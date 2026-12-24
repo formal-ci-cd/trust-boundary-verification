@@ -97,9 +97,30 @@ def main():
     check(json.loads(history) == read("v343/results.json"), "projected observations")
     print("v343/audit343 OK", flush=True)
     for label, filename in (("predict", "predictions"), ("score", "results")):
-        actual = subprocess.check_output([sys.executable, "-B", V / f"v363/{label}363.py"])
+        actual = subprocess.check_output(
+            [sys.executable, "-B", V / f"v363/{label}363.py"]
+        )
         check(actual == (V / f"v363/{filename}.json").read_bytes(), label)
         print(f"v363/{label}363 OK", flush=True)
+    for cmd, record in (
+        ("v365/cut365", "v365/results.json"),
+        ("v365/obligations365", "v365/extra-results.json"),
+        ("v368/recount368", "v368/compared.json"),
+    ):
+        actual = subprocess.check_output([sys.executable, "-B", V / (cmd + ".py")])
+        check(actual == (V / record).read_bytes(), record)
+        print(cmd, "OK", flush=True)
+    base, latest = read("v354/original.json"), read("v371/totals.json")
+    check(
+        latest
+        == {
+            **base,
+            "previous": base["current"],
+            "current": "b1d9a25214054869274157f1d74c88dd7b7cda70c9ef266b852ad709b2a72281",
+            "delta": {"changed_arm": 0},
+        },
+        "scheduling translation",
+    )
     for key in (
         "v310/check310",
         "v310/cross310.rb",
@@ -149,6 +170,9 @@ def main():
         "v361/trace361",
         "v362/constants362",
         "v362/check362",
+        "v366/test366",
+        "v367/replay367",
+        "v368/contrast368",
     ):
         cmd = (
             ["ruby", V / key]

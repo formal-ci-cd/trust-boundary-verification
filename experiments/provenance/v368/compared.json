@@ -1,0 +1,291 @@
+{
+  "comparisons": {
+    "parallel": {
+      "cells": {
+        "no_boundary_outcome_saved_entry_branch": {
+          "00": 2356,
+          "10": 144,
+          "11": 156
+        },
+        "no_boundary_outcome_saved_entry_only_no": {
+          "00": 1057,
+          "10": 128,
+          "11": 1471
+        },
+        "no_boundary_outcome_saved_entry_only_yes": {
+          "00": 1057,
+          "10": 128,
+          "11": 1471
+        },
+        "no_pr_artifact_boundary": {
+          "00": 1057,
+          "10": 88,
+          "11": 1511
+        },
+        "sender_failed": {
+          "00": 300,
+          "10": 80,
+          "11": 2276
+        },
+        "to_failure": {
+          "00": 300,
+          "10": 80,
+          "11": 2276
+        },
+        "to_success": {
+          "00": 1272,
+          "10": 272,
+          "11": 1112
+        }
+      },
+      "changes": {
+        "control_only:child0_failure": 80,
+        "control_only:child0_success": 128,
+        "control_only:child1_failure": 32,
+        "control_only:child1_success": 32,
+        "control_only:child2_failure": 464,
+        "control_only:child2_success": 112,
+        "control_only:child3_failure": 576,
+        "control_only:child3_success": 144,
+        "control_only:no_boundary_outcome_saved_branch": 144,
+        "control_only:no_boundary_outcome_saved_entry_branch": 144,
+        "control_only:no_boundary_outcome_saved_entry_only_no": 128,
+        "control_only:no_boundary_outcome_saved_entry_only_yes": 128,
+        "control_only:no_boundary_outcome_saved_no": 88,
+        "control_only:no_boundary_outcome_saved_only_no": 88,
+        "control_only:no_boundary_outcome_saved_only_yes": 88,
+        "control_only:no_boundary_outcome_saved_yes": 88,
+        "control_only:no_boundary_outcome_sent_entry_only_no": 88,
+        "control_only:no_boundary_outcome_sent_entry_only_yes": 88,
+        "control_only:no_boundary_outcome_sent_no": 88,
+        "control_only:no_boundary_outcome_sent_only_no": 88,
+        "control_only:no_boundary_outcome_sent_only_yes": 88,
+        "control_only:no_boundary_outcome_sent_yes": 88,
+        "control_only:no_pr_artifact_boundary": 88,
+        "control_only:sender_failed": 80,
+        "control_only:to_failure": 80,
+        "control_only:to_success": 272,
+        "mixed_only:child2_skipped": 448,
+        "mixed_only:child3_skipped": 832,
+        "pairs_with_any_change": 1620
+      },
+      "pairs": 2656,
+      "unique": 480
+    },
+    "sequential": {
+      "cells": {
+        "no_boundary_outcome_saved_entry_branch": {
+          "00": 2500,
+          "01": 156
+        },
+        "no_boundary_outcome_saved_entry_only_no": {
+          "00": 1179,
+          "01": 149,
+          "10": 6,
+          "11": 1322
+        },
+        "no_boundary_outcome_saved_entry_only_yes": {
+          "00": 1179,
+          "01": 149,
+          "10": 6,
+          "11": 1322
+        },
+        "no_pr_artifact_boundary": {
+          "00": 1145,
+          "01": 183,
+          "11": 1328
+        },
+        "sender_failed": {
+          "00": 380,
+          "01": 316,
+          "11": 1960
+        },
+        "to_failure": {
+          "00": 380,
+          "01": 316,
+          "11": 1960
+        },
+        "to_success": {
+          "00": 1544,
+          "01": 416,
+          "11": 696
+        }
+      },
+      "changes": {
+        "control_only:child2_skipped": 320,
+        "control_only:child3_skipped": 512,
+        "control_only:no_boundary_outcome_saved_entry_only_no": 6,
+        "control_only:no_boundary_outcome_saved_entry_only_yes": 6,
+        "mixed_only:child0_failure": 56,
+        "mixed_only:child0_success": 64,
+        "mixed_only:child1_failure": 1296,
+        "mixed_only:child1_success": 464,
+        "mixed_only:child2_failure": 336,
+        "mixed_only:child2_success": 80,
+        "mixed_only:child3_failure": 208,
+        "mixed_only:child3_success": 80,
+        "mixed_only:no_boundary_outcome_saved_branch": 156,
+        "mixed_only:no_boundary_outcome_saved_entry_branch": 156,
+        "mixed_only:no_boundary_outcome_saved_entry_only_no": 149,
+        "mixed_only:no_boundary_outcome_saved_entry_only_yes": 149,
+        "mixed_only:no_boundary_outcome_saved_no": 183,
+        "mixed_only:no_boundary_outcome_saved_only_no": 183,
+        "mixed_only:no_boundary_outcome_saved_only_yes": 183,
+        "mixed_only:no_boundary_outcome_saved_yes": 183,
+        "mixed_only:no_boundary_outcome_sent_entry_only_no": 183,
+        "mixed_only:no_boundary_outcome_sent_entry_only_yes": 183,
+        "mixed_only:no_boundary_outcome_sent_no": 183,
+        "mixed_only:no_boundary_outcome_sent_only_no": 183,
+        "mixed_only:no_boundary_outcome_sent_only_yes": 183,
+        "mixed_only:no_boundary_outcome_sent_yes": 183,
+        "mixed_only:no_pr_artifact_boundary": 183,
+        "mixed_only:sender_failed": 316,
+        "mixed_only:to_failure": 316,
+        "mixed_only:to_success": 416,
+        "pairs_with_any_change": 2064
+      },
+      "pairs": 2656,
+      "unique": 480
+    }
+  },
+  "examples": {
+    "RHH-101-01-BBF": {
+      "mixed": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": true,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": true
+      },
+      "parallel": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": true,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": true
+      },
+      "serial": {
+        "child0_failure": false,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": false,
+        "no_pr_artifact_boundary": false,
+        "sender_failed": false,
+        "to_failure": false,
+        "to_success": true
+      }
+    },
+    "RHH-101-01-BFF": {
+      "mixed": {
+        "child0_failure": false,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": false,
+        "no_pr_artifact_boundary": false,
+        "sender_failed": false,
+        "to_failure": false,
+        "to_success": true
+      },
+      "parallel": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": true,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": true
+      },
+      "serial": {
+        "child0_failure": false,
+        "child0_skipped": false,
+        "child0_success": true,
+        "child1_skipped": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": true,
+        "no_boundary_outcome_saved_entry_only_yes": false,
+        "no_pr_artifact_boundary": false,
+        "sender_failed": false,
+        "to_failure": false,
+        "to_success": true
+      }
+    },
+    "RRH-001-01-BFB": {
+      "mixed": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": false,
+        "child1_failure": true,
+        "child1_skipped": false,
+        "child1_success": false,
+        "child2_skipped": true,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": false,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": false
+      },
+      "parallel": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": false,
+        "child1_failure": true,
+        "child1_skipped": false,
+        "child1_success": false,
+        "child2_skipped": false,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": false,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": false
+      },
+      "serial": {
+        "child0_failure": true,
+        "child0_skipped": false,
+        "child0_success": false,
+        "child1_failure": false,
+        "child1_skipped": false,
+        "child1_success": false,
+        "child2_skipped": true,
+        "no_boundary_outcome_saved_entry_branch": false,
+        "no_boundary_outcome_saved_entry_only_no": false,
+        "no_boundary_outcome_saved_entry_only_yes": true,
+        "no_pr_artifact_boundary": true,
+        "sender_failed": true,
+        "to_failure": true,
+        "to_success": false
+      }
+    }
+  }
+}

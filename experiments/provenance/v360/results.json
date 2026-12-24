@@ -1,0 +1,1075 @@
+{
+  "graph_sha256": "8f176e43aa0306bee5aa2faacbbdd6b42c30201a4b272fc9ca0cc125d262389c",
+  "rows": {
+    "10-chain-K": {
+      "aliases": 20,
+      "bits": 329,
+      "bits_without_node": 12,
+      "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+      "fields": 242,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 2466,
+      "nontrivial_union_pairs": 0,
+      "projection": "d9405a91b1d25ff56b4d11f690d0bf34ac680871cbbe7c603db25d7148b01617",
+      "reachable": "92160",
+      "reachable_bitstrings": "1244086272",
+      "without_free_fields": [
+        "3",
+        "1536"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "9216"
+      ]
+    },
+    "10-chain-R": {
+      "aliases": 20,
+      "bits": 329,
+      "bits_without_node": 12,
+      "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+      "fields": 242,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 2460,
+      "nontrivial_union_pairs": 0,
+      "projection": "b021df5c3368897787a2a35e97444bd96be0d5f4b9931f08b5618296acceeba3",
+      "reachable": "92340",
+      "reachable_bitstrings": "1269252096",
+      "without_free_fields": [
+        "3",
+        "1539"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "9234"
+      ]
+    },
+    "10-wide-K": {
+      "aliases": 20,
+      "bits": 329,
+      "bits_without_node": 12,
+      "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+      "fields": 242,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 2730,
+      "nontrivial_union_pairs": 0,
+      "projection": "80c2a3ef62ddf527502a98acc06941ef2655de6bfc56b9689681d4c23766a73a",
+      "reachable": "849348000",
+      "reachable_bitstrings": "1056138412032",
+      "without_free_fields": [
+        "3",
+        "14155800"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "84934800"
+      ]
+    },
+    "10-wide-R": {
+      "aliases": 20,
+      "bits": 329,
+      "bits_without_node": 12,
+      "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+      "fields": 242,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 2724,
+      "nontrivial_union_pairs": 0,
+      "projection": "94080fc287df2c85778f9536deed188c03098b3fb99a53ea1ff84b222478ca60",
+      "reachable": "849348180",
+      "reachable_bitstrings": "1056163577856",
+      "without_free_fields": [
+        "3",
+        "14155803"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "84934818"
+      ]
+    },
+    "31-chain-K": {
+      "aliases": 41,
+      "bits": 791,
+      "bits_without_node": 12,
+      "domain": "9041134257397933894720499172030840097617472471737840597567115592303580619993336034677532486895524627807105462330112934952452305625704608183178016744845541657384048830888294180704912366226693222713785295467987397307187030823420590817280",
+      "fields": 578,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 6751,
+      "nontrivial_union_pairs": 0,
+      "projection": "3b0488e3431b44e7afb3236aab525f31eca3dcc23963b68642a648cbc1838844",
+      "reachable": "296280",
+      "reachable_bitstrings": "2612439625973760",
+      "without_free_fields": [
+        "3",
+        "4938"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "29628"
+      ]
+    },
+    "31-chain-R": {
+      "aliases": 41,
+      "bits": 791,
+      "bits_without_node": 12,
+      "domain": "9041134257397933894720499172030840097617472471737840597567115592303580619993336034677532486895524627807105462330112934952452305625704608183178016744845541657384048830888294180704912366226693222713785295467987397307187030823420590817280",
+      "fields": 578,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 6745,
+      "nontrivial_union_pairs": 0,
+      "projection": "d5372a00e8d29f9c15f88fc4c803c05b71fbe6ab59b3e49aa121b2fee3667a58",
+      "reachable": "296460",
+      "reachable_bitstrings": "2665216184107008",
+      "without_free_fields": [
+        "3",
+        "4941"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "29646"
+      ]
+    },
+    "40-chain-K": {
+      "aliases": 50,
+      "bits": 989,
+      "bits_without_node": 12,
+      "domain": "1092029918771826395459358298515743309025690859304247325911121120039096365877895092519676281895804894707069508226234922300029937314811598807112657839886047229342655286925312493467348387765434759926281924499983610498583437768552281728479886624936072417344298978655001286632591892878152341473198080",
+      "fields": 722,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 8515,
+      "nontrivial_union_pairs": 0,
+      "projection": "2215009ca6ca41218e006f6adf6267b08c74b5cab0f5f4ad8ca1fe4bb342eea8",
+      "reachable": "383760",
+      "reachable_bitstrings": "1337569089327415296",
+      "without_free_fields": [
+        "3",
+        "6396"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "38376"
+      ]
+    },
+    "40-chain-R": {
+      "aliases": 50,
+      "bits": 989,
+      "bits_without_node": 12,
+      "domain": "1092029918771826395459358298515743309025690859304247325911121120039096365877895092519676281895804894707069508226234922300029937314811598807112657839886047229342655286925312493467348387765434759926281924499983610498583437768552281728479886624936072417344298978655001286632591892878152341473198080",
+      "fields": 722,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 8509,
+      "nontrivial_union_pairs": 0,
+      "projection": "2d1f8f53ba1af9560a4008d25ec80daddf1655f999b8c47a9979bf08a82a894b",
+      "reachable": "383940",
+      "reachable_bitstrings": "1364590687091638272",
+      "without_free_fields": [
+        "3",
+        "6399"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "38394"
+      ]
+    },
+    "48-chain-K": {
+      "aliases": 58,
+      "bits": 1165,
+      "bits_without_node": 12,
+      "domain": "35940010372017377529186307640626824120998445206843644716319097551125549730109426010889242046555173252442531897070054388108562970900543883005441100996448898173626853825955845331982384293203916968828150330471067388591210985926714461140601266837453614167252874281908755789268360372157644142041231511188083561567284176850733283643809208668924862791680",
+      "fields": 850,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 10102,
+      "nontrivial_union_pairs": 0,
+      "projection": "cd45afb86d3a123b1d8e7fd01e0dddb1a8cd8e5ce77f8fdc57a7240bb8b45192",
+      "reachable": "461520",
+      "reachable_bitstrings": "342417686868231929856",
+      "without_free_fields": [
+        "3",
+        "7692"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "46152"
+      ]
+    },
+    "48-chain-R": {
+      "aliases": 58,
+      "bits": 1165,
+      "bits_without_node": 12,
+      "domain": "35940010372017377529186307640626824120998445206843644716319097551125549730109426010889242046555173252442531897070054388108562970900543883005441100996448898173626853825955845331982384293203916968828150330471067388591210985926714461140601266837453614167252874281908755789268360372157644142041231511188083561567284176850733283643809208668924862791680",
+      "fields": 850,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 10096,
+      "nontrivial_union_pairs": 0,
+      "projection": "5f6a2380e7a1ea040821909be6d85cec0fb0e639278ecb44688a95d8bb812083",
+      "reachable": "461700",
+      "reachable_bitstrings": "349335215895873011712",
+      "without_free_fields": [
+        "3",
+        "7695"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "46170"
+      ]
+    },
+    "closure-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1686,
+      "nontrivial_union_pairs": 0,
+      "projection": "141004dcdbe345e3483a801e84f539dadf6b1f4fe346f3017ee0eb6b8d7f1613",
+      "reachable": "43560",
+      "reachable_bitstrings": "37306368",
+      "without_free_fields": [
+        "3",
+        "726"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4356"
+      ]
+    },
+    "closure-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1680,
+      "nontrivial_union_pairs": 0,
+      "projection": "137a7bd6321f21ae1a0dec1d2d64b876654c82e3d6b687e846e359fb1b2e59cf",
+      "reachable": "43740",
+      "reachable_bitstrings": "38092800",
+      "without_free_fields": [
+        "3",
+        "729"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4374"
+      ]
+    },
+    "diamond-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1723,
+      "nontrivial_union_pairs": 0,
+      "projection": "69bd88069de4c1c14f8776417626c246293f32b4805742e288c0383ffa9964a4",
+      "reachable": "72720",
+      "reachable_bitstrings": "50282496",
+      "without_free_fields": [
+        "3",
+        "1212"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "7272"
+      ]
+    },
+    "diamond-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1717,
+      "nontrivial_union_pairs": 0,
+      "projection": "f31ef72d41854639158d78ab2d670442d84b9c1d83b5a5899deddeca7db9a3f5",
+      "reachable": "72900",
+      "reachable_bitstrings": "51068928",
+      "without_free_fields": [
+        "3",
+        "1215"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "7290"
+      ]
+    },
+    "fork-K-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1548,
+      "nontrivial_union_pairs": 0,
+      "projection": "6264080699989aa3034c9290bd728ad06a410532d3def0b85b0754ebea8db342",
+      "reachable": "63000",
+      "reachable_bitstrings": "30818304",
+      "without_free_fields": [
+        "3",
+        "1050"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "6300"
+      ]
+    },
+    "fork-R-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1542,
+      "nontrivial_union_pairs": 0,
+      "projection": "9cc00279fe0b530d83d9b4e262b47f20b091453443a9588e0427926672d9ad6d",
+      "reachable": "63180",
+      "reachable_bitstrings": "31211520",
+      "without_free_fields": [
+        "3",
+        "1053"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "6318"
+      ]
+    },
+    "free1-K-normal": {
+      "aliases": 12,
+      "bits": 153,
+      "bits_without_node": 12,
+      "domain": "380936113973462307279883636390771204533780480",
+      "fields": 114,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1218,
+      "nontrivial_union_pairs": 0,
+      "projection": "cf0518e061b1e9220bd97fa09b0bee756a47bbf3f8370593c6dc73d3875c615d",
+      "reachable": "14400",
+      "reachable_bitstrings": "3244032",
+      "without_free_fields": [
+        "3",
+        "240"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "1440"
+      ]
+    },
+    "free1-R-normal": {
+      "aliases": 12,
+      "bits": 153,
+      "bits_without_node": 12,
+      "domain": "380936113973462307279883636390771204533780480",
+      "fields": 114,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1212,
+      "nontrivial_union_pairs": 0,
+      "projection": "c072cb6cc8d895e72105c012efba0970852f40cc05fdf4e74374e9616d652203",
+      "reachable": "14580",
+      "reachable_bitstrings": "3342336",
+      "without_free_fields": [
+        "3",
+        "243"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "1458"
+      ]
+    },
+    "free2-K-normal": {
+      "aliases": 13,
+      "bits": 175,
+      "bits_without_node": 12,
+      "domain": "1398041633260430243114089423692312572978246902087680",
+      "fields": 130,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1407,
+      "nontrivial_union_pairs": 0,
+      "projection": "6711ab2bb0582fb95d0b97810eac260faca938eca384da017afe00e3085586e0",
+      "reachable": "53280",
+      "reachable_bitstrings": "14598144",
+      "without_free_fields": [
+        "3",
+        "888"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "5328"
+      ]
+    },
+    "free2-R-normal": {
+      "aliases": 13,
+      "bits": 175,
+      "bits_without_node": 12,
+      "domain": "1398041633260430243114089423692312572978246902087680",
+      "fields": 130,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1401,
+      "nontrivial_union_pairs": 0,
+      "projection": "d834191dc1044fa018a478e19b0160ba180708dcbbe862689d4b16a4fb9e970e",
+      "reachable": "53460",
+      "reachable_bitstrings": "14794752",
+      "without_free_fields": [
+        "3",
+        "891"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "5346"
+      ]
+    },
+    "free3-K-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1596,
+      "nontrivial_union_pairs": 0,
+      "projection": "85e6e75d2503e4bba506b0535b7db0591e95eb636dccdaf74af79c68153cfe3b",
+      "reachable": "208800",
+      "reachable_bitstrings": "69746688",
+      "without_free_fields": [
+        "3",
+        "3480"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "20880"
+      ]
+    },
+    "free3-R-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1590,
+      "nontrivial_union_pairs": 0,
+      "projection": "50a17dcd1c47d49bd88adb6798b2fe48d90aae620279c074c82d283afdfa6c86",
+      "reachable": "208980",
+      "reachable_bitstrings": "70139904",
+      "without_free_fields": [
+        "3",
+        "3483"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "20898"
+      ]
+    },
+    "free4-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1785,
+      "nontrivial_union_pairs": 0,
+      "projection": "9b9f6a513ed37e19ee990de164a2a63ff769975b3b3402ce08996173cb211356",
+      "reachable": "830880",
+      "reachable_bitstrings": "342245376",
+      "without_free_fields": [
+        "3",
+        "13848"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "83088"
+      ]
+    },
+    "free4-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1779,
+      "nontrivial_union_pairs": 0,
+      "projection": "d90e827e6bd676647d8b2a803d1313c989793050928ef10ac252ac6f86143abf",
+      "reachable": "831060",
+      "reachable_bitstrings": "343031808",
+      "without_free_fields": [
+        "3",
+        "13851"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "83106"
+      ]
+    },
+    "join-K-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1582,
+      "nontrivial_union_pairs": 0,
+      "projection": "960d6451e3f24a196f15335f8f5d7d52acc62695ddcb05f9b8f162c1bb9c005f",
+      "reachable": "63000",
+      "reachable_bitstrings": "24330240",
+      "without_free_fields": [
+        "3",
+        "1050"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "6300"
+      ]
+    },
+    "join-R-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1576,
+      "nontrivial_union_pairs": 0,
+      "projection": "3f35563fc1cce8abcb45bc4fa938d6b00511d8cd58ae8584c9a560f8ccc546e6",
+      "reachable": "63180",
+      "reachable_bitstrings": "24723456",
+      "without_free_fields": [
+        "3",
+        "1053"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "6318"
+      ]
+    },
+    "reverse-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1800,
+      "nontrivial_union_pairs": 0,
+      "projection": "79e09b9661ba386d770c53e96354f4b88699a319ea46d755aa23ebb0705dcbee",
+      "reachable": "43560",
+      "reachable_bitstrings": "37306368",
+      "without_free_fields": [
+        "3",
+        "726"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4356"
+      ]
+    },
+    "reverse-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1794,
+      "nontrivial_union_pairs": 0,
+      "projection": "c7aec65c04d0e85bedd4baae09a122cea0e4d9296b64299c57ef7631a2f0b9c2",
+      "reachable": "43740",
+      "reachable_bitstrings": "38092800",
+      "without_free_fields": [
+        "3",
+        "729"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4374"
+      ]
+    },
+    "series2-K-normal": {
+      "aliases": 13,
+      "bits": 175,
+      "bits_without_node": 12,
+      "domain": "1398041633260430243114089423692312572978246902087680",
+      "fields": 130,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1374,
+      "nontrivial_union_pairs": 0,
+      "projection": "2bb6e375c83dd3e0621b53acc7d58bf274c94b5c26e55136d139ccc2498d4605",
+      "reachable": "24120",
+      "reachable_bitstrings": "8110080",
+      "without_free_fields": [
+        "3",
+        "402"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "2412"
+      ]
+    },
+    "series2-R-normal": {
+      "aliases": 13,
+      "bits": 175,
+      "bits_without_node": 12,
+      "domain": "1398041633260430243114089423692312572978246902087680",
+      "fields": 130,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1368,
+      "nontrivial_union_pairs": 0,
+      "projection": "5c9e0aabf121de7a032f415a4736db183c20d3d5a68b5d522b8907fd33978dae",
+      "reachable": "24300",
+      "reachable_bitstrings": "8306688",
+      "without_free_fields": [
+        "3",
+        "405"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "2430"
+      ]
+    },
+    "series3-K-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1530,
+      "nontrivial_union_pairs": 0,
+      "projection": "6aa9b1e179e9cd246173c2fff4025373bb6ac305f5235b587eacfc80402f1f5a",
+      "reachable": "33840",
+      "reachable_bitstrings": "17842176",
+      "without_free_fields": [
+        "3",
+        "564"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "3384"
+      ]
+    },
+    "series3-R-normal": {
+      "aliases": 14,
+      "bits": 197,
+      "bits_without_node": 12,
+      "domain": "5130835162731911159112598010381566219831333782612219002880",
+      "fields": 146,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1524,
+      "nontrivial_union_pairs": 0,
+      "projection": "a86b61a152f4890e2c5e6654c08454ecf3afb7feac63fc77837beeb7539b3607",
+      "reachable": "34020",
+      "reachable_bitstrings": "18235392",
+      "without_free_fields": [
+        "3",
+        "567"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "3402"
+      ]
+    },
+    "series4-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1686,
+      "nontrivial_union_pairs": 0,
+      "projection": "141004dcdbe345e3483a801e84f539dadf6b1f4fe346f3017ee0eb6b8d7f1613",
+      "reachable": "43560",
+      "reachable_bitstrings": "37306368",
+      "without_free_fields": [
+        "3",
+        "726"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4356"
+      ]
+    },
+    "series4-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1680,
+      "nontrivial_union_pairs": 0,
+      "projection": "137a7bd6321f21ae1a0dec1d2d64b876654c82e3d6b687e846e359fb1b2e59cf",
+      "reachable": "43740",
+      "reachable_bitstrings": "38092800",
+      "without_free_fields": [
+        "3",
+        "729"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "4374"
+      ]
+    },
+    "toy": {
+      "aliases": 2,
+      "bits": 6,
+      "bits_without_node": 2,
+      "domain": "30",
+      "fields": 3,
+      "free_fields": {
+        "q": 3
+      },
+      "initial": "3",
+      "initial_bitstrings": "4",
+      "interleaved": 0,
+      "nodes": 8,
+      "nontrivial_union_pairs": 0,
+      "projection": "897a0509f58420f9112174673f90862606046e5d265c732583ea47b4e072b6fe",
+      "reachable": "12",
+      "reachable_bitstrings": "28",
+      "without_free_fields": [
+        "1",
+        "4"
+      ],
+      "without_literal_helpers": [
+        "3",
+        "12"
+      ]
+    },
+    "two-K-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1739,
+      "nontrivial_union_pairs": 0,
+      "projection": "1287a7237f1384d917f021bacddb37fe39a242ca5fdb23a95af5ddf2c2d0610d",
+      "reachable": "160200",
+      "reachable_bitstrings": "95698944",
+      "without_free_fields": [
+        "3",
+        "2670"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "16020"
+      ]
+    },
+    "two-R-normal": {
+      "aliases": 15,
+      "bits": 219,
+      "bits_without_node": 12,
+      "domain": "18830247140588717664521780499668514131840512283527365536073646080",
+      "fields": 162,
+      "free_fields": {
+        "activity_r0": 3,
+        "conclusion_literals": 2,
+        "event_literals": 5,
+        "repository_default_write": 2
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "interleaved": 6,
+      "nodes": 1733,
+      "nontrivial_union_pairs": 0,
+      "projection": "91342aaa4e50bd8e939c7beeb37664cb7ab2c09a5aeb79140092288644110e29",
+      "reachable": "160380",
+      "reachable_bitstrings": "96485376",
+      "without_free_fields": [
+        "3",
+        "2673"
+      ],
+      "without_literal_helpers": [
+        "18",
+        "16038"
+      ]
+    }
+  }
+}

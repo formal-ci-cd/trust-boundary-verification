@@ -84,11 +84,11 @@ def parse(log):
     traces = {}
     for kind, block in zip(pieces[3:-2:2], pieces[4:-2:2], strict=True):
         [(expr, value)] = re.findall(
-            r"^-- specification (.*) is (true|false)\s*$", block, re.MULTILINE
+            r"^(?:NuSMV > )*-- specification (.*) is (true|false)\s*$", block, re.MULTILINE
         )
         allowed = {properties()[kind]}
         if kind == "separate":
-            allowed.add("!(EF (prepared & EF ended_f & EF ended_r))")
+            allowed.add("!(EF ((prepared & EF ended_f) & EF ended_r))")
             allowed.add("!EF (prepared & EF ended_f & EF ended_r)")
         check(expr.strip() in allowed, (kind, expr))
         obs[kind] = value == "false"

@@ -42,9 +42,9 @@ def frozen():
     return summary, reg
 
 
-def questions(k, m, raw, want):
+def questions(k, m, raw, want, *, edges=None):
     c, t, guards = k.split("-")
-    deps = orders.covers(int(c, 16))
+    deps = orders.covers(int(c, 16)) if edges is None else edges
     common = {n: v for n, v in want.items() if not n.startswith("j") or n == "joint"}
     smv, props = probe(m, raw, common)
     jobs = m["ir"]["jobs"]

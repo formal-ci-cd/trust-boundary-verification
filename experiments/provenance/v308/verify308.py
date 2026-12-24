@@ -35,7 +35,14 @@ def structural():
         and b["current"] == read("v322/results.json")["tools"][0],
         "build identity",
     )
-    for record in (a, b):
+    c = read("v321/shell.json")
+    check(
+        c["previous"] == b["current"]
+        and c["current"]
+        == "490a1491b484718862da4b82ee1d3188f654c393591c9418fcc573a0376a0997",
+        "integrated shell",
+    )
+    for record in (a, b, c):
         check(
             source["solver"] == record["solver"] and record["total"] == source["all"],
             "scope",
@@ -95,6 +102,12 @@ def main():
         "v320/cross320.rb",
         "v322/summary322",
         "v323/strict323",
+        "v324/check324",
+        "v325/check325",
+        "v326/auxiliary326",
+        "v327/replay327",
+        "v328/recount328",
+        "v331/check331",
     ):
         cmd = (
             ["ruby", V / key]

@@ -137,7 +137,7 @@ workflow-smv compile "$E/sender-read.yml" "$E/reader.yml" --scenario "$E/setting
 workflow-smv verify "$D/pair.smv" --ctl-decision no_boundary_outcome_saved_entry_only_yes --ctl-forward --ctl-static-domain --timeout 120 --log "$D/entry.log"
 ```
 
-`formula_value: false` は，対象の保存状態に入った直後に，終了でき，かつ全ての終了で違反となる状態が一つ以上あることを示します．全ての保存状態がそうなるとは限りません．単独式では前提検査を含むこと，対応表の診断を確認してください．
+`formula_value: false` は，対象の保存状態に入った直後に，終了でき，かつ全ての終了で違反となる状態が一つ以上あることを示します．全ての保存状態がそうなるとは限りません．単独検査の前提と，対応表の診断も確認してください．全件検査では，[JSONのcompletions欄](../experiments/provenance/v327/README.md)に，進入直後の分類，一つでも該当する状態があるか，全ての状態で結果が確定しているかを分けて出力します．
 
 |末尾|禁止式が偽のときに存在するもの|
 |---|---|

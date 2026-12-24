@@ -129,7 +129,8 @@ def verify(d, b, key):
 
 
 if __name__ == "__main__":
-    resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
+    if len(sys.argv) > 1:
+        resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     dest = Path(__file__).with_name("replay.json")
     if len(sys.argv) == 1:
         data = read(dest)

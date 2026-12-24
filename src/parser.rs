@@ -99,6 +99,37 @@ fn action_yaml(source: &str) -> Result<Value, String> {
         .map_err(|e| e.to_string())
 }
 
+// job内のPCは逐次実行を表す．非同期の呼出しを通常のstepとして展開すると，
+// 先に記載した保存が必ず先に完了することになり，復元可能な世代が欠落する．
+fn require_sequential_steps(raw: &mut Value, source: &str) -> Result<(), String> {
+    let Some(jobs) = raw["jobs"].as_object_mut() else {
+        return Ok(());
+    };
+    for (id, job) in jobs {
+        let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for (index, step) in steps.iter_mut().enumerate() {
+            let Some(fields) = step.as_object_mut() else {
+                continue;
+            };
+            if fields.get("background").and_then(Value::as_bool) == Some(false) {
+                fields.remove("background");
+            }
+            if let Some(key) = fields.keys().find(|key| {
+                ["background", "parallel", "wait", "wait-all", "cancel"]
+                    .iter()
+                    .any(|name| key.eq_ignore_ascii_case(name))
+            }) {
+                return Err(format!(
+                    "{source}:jobs.{id}.steps[{index}].{key}: unsupported-step-scheduling: 同一job内の非同期実行・同期・取消しを逐次化できません"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn text(value: &Value) -> String {
     // YAMLのscalarだけを文字列へそろえる．配列やmappingはこの関数の対象にしない．
     match value {
@@ -1955,6 +1986,8 @@ pub fn parse_with_upload_roots(
             continue;
         }
         let contexts = reusable::expand(path, &mut raw, sources, job_limit, control_only)?;
+        // 再利用workflow内も対象．Composite呼出しのキーは内部展開の前に確認する．
+        require_sequential_steps(&mut raw, &source)?;
         let origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
         let jobs = raw["jobs"]
             .as_object()

@@ -4869,3 +4869,6 @@ mod symbolic_paths;
 
 #[path = "regression/path_equivalence.rs"]
 mod path_equivalence;
+
+#[path = "regression/scheduling.rs"]
+mod scheduling;

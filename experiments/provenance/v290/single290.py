@@ -16,7 +16,8 @@ LIMIT = 8400
 TARGETS = {"no_denied_artifact_restored": 1, "no_denied_outcome_saved_branch": 5}
 
 
-def one(root, base, b, k, r, name, audit):
+def one(root, base, b, k, r, name, audit, static_domain):
+    limit = 4920 if static_domain else LIMIT
     path = base / k
     d = root / (k + "-" + name)
     m = path / "pair.smv"
@@ -32,8 +33,9 @@ def one(root, base, b, k, r, name, audit):
         "--ctl-decision",
         name,
         "--ctl-forward",
+        *(["--ctl-static-domain"] if static_domain else []),
         "--timeout",
-        str(LIMIT),
+        str(limit),
         "--log",
         "solver.log",
     ]
@@ -46,7 +48,7 @@ def one(root, base, b, k, r, name, audit):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             check=False,
-            timeout=LIMIT + 120,
+            timeout=limit + 120,
         )
         (d / "response.json").write_bytes(p.stdout)
         (d / "err.log").write_bytes(p.stderr)
@@ -84,7 +86,8 @@ def one(root, base, b, k, r, name, audit):
         and data["expression"] == expected
         and data["model_sha256"] == h
         and data["map_sha256"] == sha(raw)
-        and data["ctl_forward"] is True,
+        and data["ctl_forward"] is True
+        and data.get("ctl_static_domain", False) is static_domain,
         k,
     )
     out.update(
@@ -104,7 +107,7 @@ def one(root, base, b, k, r, name, audit):
     return {**out, "reachable": not data["formula_value"]}
 
 
-def main(root, base, b, audit, pilot):
+def main(root, base, b, audit, pilot, static_domain=False):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     panel = design()
     prior = read((V / "v276/results.json").read_bytes())
@@ -127,7 +130,9 @@ def main(root, base, b, audit, pilot):
     rows = {k: {} for k in keys}
     with ThreadPoolExecutor(16) as pool:
         jobs = {
-            pool.submit(one, root, base, b, k, prior["rows"][k], q, audit): (k, q)
+            pool.submit(
+                one, root, base, b, k, prior["rows"][k], q, audit, static_domain
+            ): (k, q)
             for k in keys
             for q in TARGETS
         }
@@ -167,4 +172,5 @@ if __name__ == "__main__":
         *(Path(x).resolve() for x in sys.argv[1:4]),
         "--audit" in sys.argv,
         "--pilot" in sys.argv,
+        "--static-domain" in sys.argv,
     )

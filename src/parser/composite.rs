@@ -410,14 +410,20 @@ fn stable_condition(value: &Value) -> bool {
     FIXED.is_match(body)
 }
 
+#[derive(Default)]
+pub(super) struct Expansion {
+    pub positions: BTreeMap<String, Vec<String>>,
+    pub guards: BTreeMap<String, BTreeMap<usize, usize>>,
+}
+
 /// jobの順序と，呼出し元・内部step双方の位置を保持．未登録参照は通常のparserに渡す．
 pub(super) fn expand(
     raw: &mut Value,
     catalog: &Catalog,
     source: &str,
     input: &mut ModelInput,
-) -> Result<BTreeMap<String, Vec<String>>, String> {
-    let mut origins = BTreeMap::new();
+) -> Result<Expansion, String> {
+    let mut origins = Expansion::default();
     if catalog.is_empty() {
         return Ok(origins);
     }
@@ -527,6 +533,12 @@ pub(super) fn expand(
                 }
                 if let Some(guard) = refs.and_then(|v| v.guard.as_ref()) {
                     let owner = start + guard.owner;
+                    // index番号は内部表示にだけ使う．呼出し元のsteps contextへ公開しない．
+                    origins
+                        .guards
+                        .entry(id.clone())
+                        .or_default()
+                        .insert(expanded.len(), owner);
                     let condition = format!("steps.index{owner}.{}", guard.comparison);
                     expanded_step["if"] = Value::String(match step.get("if") {
                         Some(caller) => {
@@ -558,7 +570,7 @@ pub(super) fn expand(
             }
         }
         *steps = expanded;
-        origins.insert(id.clone(), names);
+        origins.positions.insert(id.clone(), names);
     }
     Ok(origins)
 }

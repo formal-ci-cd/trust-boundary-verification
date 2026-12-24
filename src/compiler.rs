@@ -2383,31 +2383,39 @@ impl Compiler {
             }
         }
         if let Some(rest) = value.strip_prefix("steps.") {
-            if let Some((id, key)) = rest.split_once(".outputs.") {
-                if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
-                    if let Some(slot) = self.slots.get(&(j, s, key.into())) {
-                        return Some(slot.clone());
-                    }
+            let job = &self.input.jobs[j];
+            let owner = |id: &str| {
+                // Composite展開が記録した参照元だけを特例とし，利用者のindexNは
+                // 通常の明示IDとして扱う．参照元は評価中のstepに束縛する．
+                if let Some(site) = self.evaluating_step
+                    && let Some(n) = job.steps.get(site).and_then(|t| t.private_guard_owner)
+                    && n < site
+                    && job.steps[n].id == id
+                {
+                    return Some(n);
                 }
-                if key == "cache-hit" {
-                    if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
-                        if self.input.jobs[j].steps[s]
-                            .operations
-                            .iter()
-                            .any(|op| matches!(op, Operation::Cache { .. }))
-                        {
-                            return Some(format!("cache_hit_j{j}_s{s}"));
-                        }
-                    }
+                job.named_step(id, self.evaluating_step)
+            };
+            if let Some((id, key)) = rest.split_once(".outputs.")
+                && let Some(s) = owner(id)
+            {
+                if let Some(slot) = self.slots.get(&(j, s, key.into())) {
+                    return Some(slot.clone());
+                }
+                if key == "cache-hit"
+                    && job.steps[s]
+                        .operations
+                        .iter()
+                        .any(|op| matches!(op, Operation::Cache { .. }))
+                {
+                    return Some(format!("cache_hit_j{j}_s{s}"));
                 }
             }
-        }
-        if let Some(rest) = value.strip_prefix("steps.") {
             for suffix in ["outcome", "conclusion"] {
-                if let Some(id) = rest.strip_suffix(&format!(".{suffix}")) {
-                    if let Some(s) = self.input.jobs[j].steps.iter().position(|s| s.id == id) {
-                        return Some(format!("{suffix}_j{j}_s{s}"));
-                    }
+                if let Some(id) = rest.strip_suffix(&format!(".{suffix}"))
+                    && let Some(s) = owner(id)
+                {
+                    return Some(format!("{suffix}_j{j}_s{s}"));
                 }
             }
         }
@@ -3552,9 +3560,7 @@ impl Compiler {
     fn selector_output(&self, j: usize, s: usize, template: &str) -> Option<&String> {
         let (id, key) = expression::step_output_template(template)?;
         // selectorには同じjobの先行stepが残した値だけを使う．
-        let owner = self.input.jobs[j].steps[..s]
-            .iter()
-            .position(|step| step.id == id)?;
+        let owner = self.input.jobs[j].named_step(id, Some(s))?;
         self.slots.get(&(j, owner, key.into()))
     }
     /// 候補列挙用の静的判定: step `(j, s)` の Download が obj を取得し得るか。
@@ -3623,9 +3629,7 @@ impl Compiler {
         if output != "cache-primary-key" {
             return None;
         }
-        let owner = self.input.jobs[j].steps[..s]
-            .iter()
-            .position(|step| step.id == id)?;
+        let owner = self.input.jobs[j].named_step(id, Some(s))?;
         let [
             Operation::Cache {
                 key,
@@ -3700,10 +3704,7 @@ impl Compiler {
         let Some((id, key)) = expression::step_output_template(selector) else {
             return vec![(selector.into(), None)];
         };
-        let Some(owner) = self.input.jobs[j].steps[..s]
-            .iter()
-            .position(|step| step.id == id)
-        else {
+        let Some(owner) = self.input.jobs[j].named_step(id, Some(s)) else {
             return vec![];
         };
         let Some(slot) = self.slots.get(&(j, owner, key.into())) else {

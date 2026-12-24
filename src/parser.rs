@@ -1959,7 +1959,7 @@ pub fn parse_with_upload_roots(
         // 再利用workflow内も対象．Composite呼出しのキーは内部展開の前に確認する．
         scheduling::screen(&mut raw, &source)?;
         let mut origins = composite::expand(&mut raw, &catalog, &source, &mut input)?;
-        let groups = scheduling::expand(&mut raw, &source, &mut origins)?;
+        let groups = scheduling::expand(&mut raw, &source, &mut origins.positions)?;
         let jobs = raw["jobs"]
             .as_object()
             .ok_or(format!("{source}: jobs mappingが必要です"))?;
@@ -2320,7 +2320,7 @@ pub fn parse_with_upload_roots(
                     step["if"] = raw_step["if"].clone();
                 }
                 step["env"] = serde_json::to_value(&step_env).map_err(|e| e.to_string())?;
-                let origin = origins.get(&original_id).and_then(|o| o.get(si));
+                let origin = origins.positions.get(&original_id).and_then(|o| o.get(si));
                 let ss = match origin {
                     Some(suffix) => format!("{js}.steps{suffix}"),
                     None => format!("{js}.steps[{si}]"),
@@ -2584,6 +2584,11 @@ pub fn parse_with_upload_roots(
                 }
                 steps.push(Step {
                     parallel,
+                    private_guard_owner: origins
+                        .guards
+                        .get(&original_id)
+                        .and_then(|g| g.get(&si))
+                        .copied(),
                     matrix_output_rows: vec![],
                     directory_hints: observations::directory_hints(&step, observed_dir),
                     shell_roots,
@@ -2611,9 +2616,20 @@ pub fn parse_with_upload_roots(
                     operations,
                 });
             }
+            let mut step_ids = std::collections::BTreeSet::new();
+            for step in steps.iter().filter(|s| s.explicit_id) {
+                if !step_ids.insert(step.id.to_ascii_lowercase()) {
+                    input.diagnostic(
+                        "duplicate-step-id",
+                        &step.source,
+                        "同じjobに同じstep idが複数あり，steps参照を一意に解決できない",
+                    );
+                }
+            }
             if context.unresolved_call.is_some() {
                 steps.push(Step {
                     parallel: None,
+                    private_guard_owner: None,
                     matrix_output_rows: vec![],
                     directory_hints: Vec::new(),
                     shell_roots: BTreeMap::new(),

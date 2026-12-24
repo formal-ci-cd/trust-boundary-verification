@@ -283,6 +283,9 @@ pub struct ParallelUploads {
 pub struct Step {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parallel: Option<ParallelUploads>,
+    /// 同一Composite呼出しの内部ifだけに有効な匿名step位置．
+    #[serde(skip)]
+    pub private_guard_owner: Option<usize>,
     /// 明示した実験でのみ成功時に1行を同時出力する．
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub matrix_output_rows: Vec<BTreeMap<String, String>>,
@@ -958,4 +961,18 @@ pub struct FileRestriction {
     pub run: String,
     pub path: String,
     pub contents: Vec<String>,
+}
+
+impl Job {
+    /// steps contextのidはjob内で明示し，一意に特定できるものだけを使う．
+    /// 匿名stepに付けた表示名が同じでも，参照候補には加えない．
+    pub(crate) fn named_step(&self, id: &str, before: Option<usize>) -> Option<usize> {
+        let mut sites = self
+            .steps
+            .iter()
+            .enumerate()
+            .filter(|(_, step)| step.explicit_id && step.id.eq_ignore_ascii_case(id));
+        let (n, _) = sites.next()?;
+        (sites.next().is_none() && before.is_none_or(|s| n < s)).then_some(n)
+    }
 }

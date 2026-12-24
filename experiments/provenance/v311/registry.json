@@ -1,0 +1,1346 @@
+{
+  "00-job-alternative": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7a4da0bf5552048b940f03e49fcff6790f38d11234478204fddf9992af8e05fb",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "fd0e25012a19867e",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-base": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "ec9c41d1ec9a1118c1dff1eb7045c8cf7ea62b420cb206390de7b7aea0b2b985",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "361c813a72b2c2bc",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-base-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "aa5b55f77e3c9555e5d6d5db3fd16b945f0fc07a94626893c403140b4e8de9b9",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "987c8af87bac7bcd",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-base-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "03c1eb2a4f0fb35b5ed2e705ad1d95b2285a3edd8bace816ff8822a3cd8d7f9f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "e95818d8bc206fcd",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-conjunct": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "12a55d89ed3e4e1375ef2a1a09c31f7fed8e0379dcf08b64417fd4ddc9aea4af",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "25cf85389e5ccaff",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-different": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "0063e66e07368cf71d751d61712ab5441bb83da1180f81db3b8dfbe158bca3ef",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "e586bf3ffa03b94a",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-different-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "0e104f4928a8c3eae8685cf70e2b0bbce81fb065f65879c5f10860858ab091df",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "9f891d3372ff7ac2",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-different-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "20bf693fd7c4e317e15f230c6bdcc5273826541905f68c8cc5b269c48c4a7442",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5625dba730ba431b",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-identity": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "86aa9444cc0eee807c06b9d5695321a1a3b8de1c26eb8631eb565c702d367883",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "44bfc61ab8b0cc88",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-identity-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "33748646d1047e84b0e865f642e2bb765a02fc26f55471ec4583d769c448adde",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "f135f9438f95082f",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-identity-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "abafcb1375c380f327fc6ad0eab93b70687c0c5c4f687b0087abf647a57cf535",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "c2279004fee990c8",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-moved": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "192c1a3eb81f22cf93217840fd2fa760b704b39312e78f9e40e696710e730ec6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "9eb035598a739c13",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-negated": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "3099c2fc95934e17808aa04f4439abd74909ae1b442d6bb23fbc1817b5b08103",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "c84dbe883189f8b5",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-reverse": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "1014f5add161d16c7cf6f906ae771bca7adae43446099e95a42a11af81af1f5f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "080c79d2d4a8d26f",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-job-stopped": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "58d7da7787091f75e216194b08d2e8a47f5e7be09879a73b823ffac2aac9f2aa",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "50aa615af3faa0d9",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-alternative": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "a66cc648331d22e4f8079014c7c88ad05fddaa3ca54ee1cbfb75b0bc5a7f0220",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "7b23f0463b95c4e3",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-conjunct": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "196330cdafb85ed200d840930f50047da2a615b363a065db2bf4881fb9c6b0b8",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "a7977c9da362441f",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-different": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "8fcc96e9c0652a057e4e40452dbe0204f05a3457d56332881104b25e7517946d",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "d652f1fec41981d4",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-identity": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "1d4d7e2e179f94aae714e6dc07631108ee6053dd2dc0b34fe5df5cf1f5852d9d",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "6e76a956f1929c19",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-negated": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "eb05fbc35d58cc97eabdaa92db98d86cc00295e90c1fb1efc45e6bb3243e36dd",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "1145542768e4a5ec",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "00-step-reverse": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "11310c2a8b0b84a95e3b48d4ec720a329a002eaf83a42c6da4307f4737892e15",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "78ecabea12780325",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-alternative": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "cedd12b6e67e41ac1ab51085e79c05b13a240d47d594da5bb024c107461af27b",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "f611ec37bdc4f69c",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-base": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "aabec423374eb33337358b7b0022ccb79066abdb167c6b1f8b3452e3409f87cd",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "279c24803aecfb56",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-base-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "3ac3544f54840100fe9d409dabd1c65e283b012eab5fb6e46494ce00a579be85",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "75c534f3cfe94587",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-base-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "8e45c0f3335f8fb20de509e4c3308a9d7989a46764c080040a157154c8b7dc1f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "745d83bdf0a7fd65",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-conjunct": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "4606f75af1df6da62b5aa2b8626b0af106cbda7751bbc91875004d405be310e9",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "1d3c8e34edbc4ff9",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-different": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "d65df1325cf3b111432e7e9401a794d49062d1971fc0ca61d9a65fef01755a1f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "85b2de049397b402",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-different-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "1c9694551e53388b2002375706190d4f9b7240cad4042c93b38a00576ccdfec1",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "38f2cf6e6e7c85e8",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-different-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "9c1e139b720d550bdf61b691ebd32194ccba8eedadbcc70ef24a3174e3d0d370",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "3b0d65ae7bb8a789",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-identity": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7f248d6c8e27244c50fc222de56ec0ebbdf939bf0a7db0a208ab14d914974cc2",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "168d155377446afb",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-identity-constant": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "5601a7f6bd67461d124715ae1604ee7db05247a22d35774bc062ca66bff1ba25",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "86a32e3f076429a1",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-identity-read": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "e0d13621264341381cf37a77b48703850babc42278f5719079297775d9119467",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "52399e321acf7ce3",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-moved": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "233e09038d146cf36c31ea3ecd2915cdb60d27da8ab56650ed600b8ebe23651a",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "eec20440d60ea410",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-negated": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "8b3092d5ebebe0049c07e5c5e058e99cb1ac11e3b56f07dfb35b922074469431",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "02da70aedc3bcf0a",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-reverse": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "b57f81269bdc285f93ac01747704d1a750bc0809b68f8ea3f0a6512b466ed638",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "b39d24c3f141e44d",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-job-stopped": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "f3ab3cb66a1a9336ac4eb3731653686152f44b1d7a2f52194754fa35f44456c6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5f257bb211234e3a",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-alternative": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7f20acabfc94ae5d2f17fdbc7e496cece00facfdcfd2fe899357e7cb8a97f35a",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "aa07e6fdf2ad1c77",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-conjunct": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7b63deb28f600e221da33755f29994d71391f828a18c46fff9fe7a16a94510eb",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "ccad3b7a320f849f",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-different": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "0c774bc2cd84714bfd5d4235ff938bc94b8c67ea4453ff3da1fe4652eccb6e50",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5f6766cbfd715364",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-identity": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "e1a4eda2533e857f4636fecb6dab320f9c0be5dfdbf781e2eb41182480fa62e3",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "231a570def2b0698",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-negated": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "e76966097686422bdb09316f2fc9987c02541aa3aa35761fd8e5e9ef49820de6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "3bcccb69f6129a91",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "01-step-reverse": {
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "18044abcee8aacc354928d6ef7bbf62b3837e02dc68df4b5310e8e11688316e3",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "b84f2f8ee8df0682",
+    "settings": "9c578d5e5101028a94bc0337c81a5b518a7da7cd26a6871f2a9b5513a9bd599e"
+  },
+  "10-job-alternative": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7a4da0bf5552048b940f03e49fcff6790f38d11234478204fddf9992af8e05fb",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "fd0e25012a19867e",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-base": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "ec9c41d1ec9a1118c1dff1eb7045c8cf7ea62b420cb206390de7b7aea0b2b985",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "361c813a72b2c2bc",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-base-constant": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "aa5b55f77e3c9555e5d6d5db3fd16b945f0fc07a94626893c403140b4e8de9b9",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "987c8af87bac7bcd",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-base-read": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "03c1eb2a4f0fb35b5ed2e705ad1d95b2285a3edd8bace816ff8822a3cd8d7f9f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "e95818d8bc206fcd",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-conjunct": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "12a55d89ed3e4e1375ef2a1a09c31f7fed8e0379dcf08b64417fd4ddc9aea4af",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "25cf85389e5ccaff",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-different": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "0063e66e07368cf71d751d61712ab5441bb83da1180f81db3b8dfbe158bca3ef",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "e586bf3ffa03b94a",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-different-constant": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "0e104f4928a8c3eae8685cf70e2b0bbce81fb065f65879c5f10860858ab091df",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "9f891d3372ff7ac2",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-different-read": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "20bf693fd7c4e317e15f230c6bdcc5273826541905f68c8cc5b269c48c4a7442",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5625dba730ba431b",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-identity": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "86aa9444cc0eee807c06b9d5695321a1a3b8de1c26eb8631eb565c702d367883",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "44bfc61ab8b0cc88",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-identity-constant": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "33748646d1047e84b0e865f642e2bb765a02fc26f55471ec4583d769c448adde",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "f135f9438f95082f",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-identity-read": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "abafcb1375c380f327fc6ad0eab93b70687c0c5c4f687b0087abf647a57cf535",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "c2279004fee990c8",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-moved": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "192c1a3eb81f22cf93217840fd2fa760b704b39312e78f9e40e696710e730ec6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "9eb035598a739c13",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-negated": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "3099c2fc95934e17808aa04f4439abd74909ae1b442d6bb23fbc1817b5b08103",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "c84dbe883189f8b5",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-reverse": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "1014f5add161d16c7cf6f906ae771bca7adae43446099e95a42a11af81af1f5f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "080c79d2d4a8d26f",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-job-stopped": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "58d7da7787091f75e216194b08d2e8a47f5e7be09879a73b823ffac2aac9f2aa",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "50aa615af3faa0d9",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-alternative": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "a66cc648331d22e4f8079014c7c88ad05fddaa3ca54ee1cbfb75b0bc5a7f0220",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "7b23f0463b95c4e3",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-conjunct": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "196330cdafb85ed200d840930f50047da2a615b363a065db2bf4881fb9c6b0b8",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "a7977c9da362441f",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-different": {
+    "expected": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "8fcc96e9c0652a057e4e40452dbe0204f05a3457d56332881104b25e7517946d",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "d652f1fec41981d4",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-identity": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "1d4d7e2e179f94aae714e6dc07631108ee6053dd2dc0b34fe5df5cf1f5852d9d",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "6e76a956f1929c19",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-negated": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "eb05fbc35d58cc97eabdaa92db98d86cc00295e90c1fb1efc45e6bb3243e36dd",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "1145542768e4a5ec",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "10-step-reverse": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "11310c2a8b0b84a95e3b48d4ec720a329a002eaf83a42c6da4307f4737892e15",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "78ecabea12780325",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-alternative": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "cedd12b6e67e41ac1ab51085e79c05b13a240d47d594da5bb024c107461af27b",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "f611ec37bdc4f69c",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-base": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "aabec423374eb33337358b7b0022ccb79066abdb167c6b1f8b3452e3409f87cd",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "279c24803aecfb56",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-base-constant": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "3ac3544f54840100fe9d409dabd1c65e283b012eab5fb6e46494ce00a579be85",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "75c534f3cfe94587",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-base-read": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "8e45c0f3335f8fb20de509e4c3308a9d7989a46764c080040a157154c8b7dc1f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "745d83bdf0a7fd65",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-conjunct": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "4606f75af1df6da62b5aa2b8626b0af106cbda7751bbc91875004d405be310e9",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "1d3c8e34edbc4ff9",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-different": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "d65df1325cf3b111432e7e9401a794d49062d1971fc0ca61d9a65fef01755a1f",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "85b2de049397b402",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-different-constant": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "1c9694551e53388b2002375706190d4f9b7240cad4042c93b38a00576ccdfec1",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "38f2cf6e6e7c85e8",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-different-read": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "9c1e139b720d550bdf61b691ebd32194ccba8eedadbcc70ef24a3174e3d0d370",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "3b0d65ae7bb8a789",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-identity": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "7f248d6c8e27244c50fc222de56ec0ebbdf939bf0a7db0a208ab14d914974cc2",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "168d155377446afb",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-identity-constant": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "5601a7f6bd67461d124715ae1604ee7db05247a22d35774bc062ca66bff1ba25",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "86a32e3f076429a1",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-identity-read": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "e0d13621264341381cf37a77b48703850babc42278f5719079297775d9119467",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "52399e321acf7ce3",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-moved": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "233e09038d146cf36c31ea3ecd2915cdb60d27da8ab56650ed600b8ebe23651a",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "eec20440d60ea410",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-negated": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "8b3092d5ebebe0049c07e5c5e058e99cb1ac11e3b56f07dfb35b922074469431",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "02da70aedc3bcf0a",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-reverse": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "b57f81269bdc285f93ac01747704d1a750bc0809b68f8ea3f0a6512b466ed638",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "b39d24c3f141e44d",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-job-stopped": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "f3ab3cb66a1a9336ac4eb3731653686152f44b1d7a2f52194754fa35f44456c6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5f257bb211234e3a",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-alternative": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "7f20acabfc94ae5d2f17fdbc7e496cece00facfdcfd2fe899357e7cb8a97f35a",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "aa07e6fdf2ad1c77",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-conjunct": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "7b63deb28f600e221da33755f29994d71391f828a18c46fff9fe7a16a94510eb",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "ccad3b7a320f849f",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-different": {
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "hashes": {
+      "reader.yml": "0c774bc2cd84714bfd5d4235ff938bc94b8c67ea4453ff3da1fe4652eccb6e50",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "5f6766cbfd715364",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-identity": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "e1a4eda2533e857f4636fecb6dab320f9c0be5dfdbf781e2eb41182480fa62e3",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "231a570def2b0698",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-negated": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "e76966097686422bdb09316f2fc9987c02541aa3aa35761fd8e5e9ef49820de6",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "3bcccb69f6129a91",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  },
+  "11-step-reverse": {
+    "expected": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hashes": {
+      "reader.yml": "18044abcee8aacc354928d6ef7bbf62b3837e02dc68df4b5310e8e11688316e3",
+      "source.yml": "379c8a87ee5ad09aa17f57337a27ef4a23069e4c364e84109806ff19043180af"
+    },
+    "scanner": "b84f2f8ee8df0682",
+    "settings": "cccebef9bff9f3902d8bf07d56442e10dd32761e4cb0b0b3b8eb49427983da1b"
+  }
+}

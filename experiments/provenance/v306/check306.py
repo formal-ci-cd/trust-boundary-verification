@@ -14,7 +14,7 @@ sys.path.insert(0, str(V / "v187"))
 from evaluate import digest, dump, need, parse, read, run
 from panel297 import SYMBOLS
 
-PIN = "b48ba31182b7d11100b2d93f3ef8f2b43e4b27832bec54f3be2a9acdf0ddce2e"
+PIN = "a72ac4f86804e59404989dc741750dfc40b26fa849f10794a6c3ab3d86694574"
 
 
 def one(d, b, k, files, audit):

@@ -18,7 +18,7 @@ GUARDS = {
     "identity": (EQUAL, "local"),
     "reverse": (LOCAL + " == " + ORIGIN, "local"),
     "different": (ORIGIN + " != " + LOCAL, "fork"),
-    "negated": ("!(" + LOCAL + " != " + ORIGIN + ")", "local"),
+    "negated": ("${{ !(" + LOCAL + " != " + ORIGIN + ") }}", "local"),
     "conjunct": (
         "github.event.workflow_run.event == 'pull_request' && "
         + EQUAL

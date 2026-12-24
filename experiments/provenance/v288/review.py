@@ -191,7 +191,7 @@ def main():
         "v287/disjoint287",
     ]
     if "--timings" in sys.argv:
-        scripts.extend(["v286/recount286", "v289/recount289"])
+        scripts.extend(["v286/recount286", "v289/recount289", "v292/compare292"])
         times()
     for s in scripts:
         subprocess.run(

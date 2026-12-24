@@ -1,0 +1,39 @@
+{
+  "dynamic": {
+    "answered": 8,
+    "attempted": 16,
+    "combined_completed_max_s": 920.0626,
+    "combined_completed_median_s": 161.2789,
+    "domain_completed_max_s": 43.7526,
+    "domain_completed_median_s": 21.4876,
+    "no_denied_artifact_restored_positive": 4,
+    "no_denied_outcome_saved_branch_positive": 2,
+    "query_completed_max_s": 901.4834,
+    "query_completed_median_s": 133.9952,
+    "unknown_domain": 8
+  },
+  "grouped": {
+    "answered": 16,
+    "attempted": 16,
+    "combined_completed_max_s": 1311.3555,
+    "combined_completed_median_s": 116.6885,
+    "domain_completed_max_s": 0.5522,
+    "domain_completed_median_s": 0.5078,
+    "no_denied_artifact_restored_positive": 8,
+    "no_denied_outcome_saved_branch_positive": 4,
+    "query_completed_max_s": 1310.8304,
+    "query_completed_median_s": 116.2695
+  },
+  "static": {
+    "answered": 16,
+    "attempted": 16,
+    "combined_completed_max_s": 1236.3038,
+    "combined_completed_median_s": 131.5558,
+    "domain_completed_max_s": 0.6272,
+    "domain_completed_median_s": 0.602,
+    "no_denied_artifact_restored_positive": 8,
+    "no_denied_outcome_saved_branch_positive": 4,
+    "query_completed_max_s": 1235.7262,
+    "query_completed_median_s": 131.0534
+  }
+}

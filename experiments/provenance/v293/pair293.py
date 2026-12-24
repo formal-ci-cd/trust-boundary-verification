@@ -30,10 +30,10 @@ def check(out):
         counts = Counter()
         for k in sorted(keys):
             for name, i in TARGETS.items():
-                r = out["rows"]["/".join([flag, k, name])]
+                r = out["rows"][f"{flag}/{k}/{name}"]
                 require(
                     r["model"] == base["rows"][k]["model"]
-                    and r["map"] == out["rows"]["/".join(["static", k, name])]["map"],
+                    and r["map"] == out["rows"][f"static/{k}/{name}"]["map"],
                     "input",
                 )
                 if "unknown" in r:
@@ -67,7 +67,7 @@ def main(d, prior, b, audit):
         tasks = {
             pool.submit(
                 one, d / tag, prior, b, k, base[k], q, audit, tag == "static", CAP
-            ): "/".join([tag, k, q])
+            ): f"{tag}/{k}/{q}"
             for k in keys
             for q in TARGETS
             for tag in ["default", "static"]

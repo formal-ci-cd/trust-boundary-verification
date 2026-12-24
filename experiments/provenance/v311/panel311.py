@@ -75,7 +75,7 @@ def prepare(root, audit=False):
             for n in NAMES:
                 (d / n).write_bytes(files[n])
         need(
-            set(p.name for p in d.iterdir()) == set(NAMES)
+            {p.name for p in d.iterdir()} == set(NAMES)
             and all((d / n).read_bytes() == files[n] for n in NAMES),
             key,
         )

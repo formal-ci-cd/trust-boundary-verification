@@ -510,8 +510,124 @@ fn composite_private_condition_rejects_unbound_or_ambiguous_steps() {
     let cfg = spec(&f, body);
     for caller in [
         "      - id: index1\n        run: echo clash\n",
+        "      - id: Index1\n        run: echo clash\n",
+        "      - id: ${{ matrix.label }}\n        run: echo unresolved\n",
         "      - if: steps.index1.outcome == 'success'\n        run: echo clash\n",
     ] {
         assert!(parse(&f, &cfg, caller).is_err());
     }
+    assert!(parse(&f, &cfg, "      - run: echo ok > index1.txt\n").is_ok());
+    let anonymous = body
+        .replace("id: first\n      ", "")
+        .replace("steps.first", "steps.index0");
+    assert!(parse(&f, &spec(&f, &anonymous), "").is_err());
+}
+
+#[test]
+fn composite_private_condition_keeps_offsets_in_each_matrix_job() {
+    let f = Fixture::new();
+    let cfg = spec(
+        &f,
+        r#"    - id: local
+      shell: bash
+      run: echo ready
+    - if: steps.local.outcome == 'success'
+      shell: bash
+      run: echo checked
+"#,
+    );
+    let caller = f.put(
+        "matrix.yml",
+        r#"on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        build: [alpha, beta]
+    steps:
+      - uses: lab/example@v1
+        if: false
+      - uses: lab/example@v1
+"#,
+    );
+    let path = f.put("manifest.json", &cfg.to_string());
+    let input =
+        parser::parse_workflows_with_actions(&[caller], Some(4), &Default::default(), Some(&path))
+            .unwrap();
+    assert_eq!(input.jobs.len(), 2);
+    for job in &input.jobs {
+        assert_eq!(job.steps.len(), 4);
+        assert_eq!(job.steps[3].condition, "steps.index2.outcome == 'success'");
+    }
+    let c = compiler::compile(input, Restrictions::default()).unwrap();
+    let ok = workflow_smv::smv::atom("success");
+    for (j, other) in [(0, 1), (1, 0)] {
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !(pc_j{j} = done & pc_j{other} = waiting & outcome_j{j}_s3 = {ok})")
+        ));
+    }
+}
+
+#[test]
+fn composite_private_failure_check_preserves_implicit_success() {
+    let f = Fixture::new();
+    let cfg = spec(
+        &f,
+        r#"    - id: first
+      shell: bash
+      run: exit 1
+    - if: steps.first.outcome == 'failure'
+      shell: bash
+      run: echo skipped
+"#,
+    );
+    let c = compiler::compile(parse(&f, &cfg, "").unwrap(), Restrictions::default()).unwrap();
+    let failure = workflow_smv::smv::atom("failure");
+    let skipped = workflow_smv::smv::atom("skipped");
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !(pc_j0 = failed & outcome_j0_s1 = {failure} & outcome_j0_s2 = {skipped})")
+    ));
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!("AG !(pc_j0 = failed & outcome_j0_s1 = {failure} & outcome_j0_s2 != {skipped})")
+    ));
+}
+
+#[test]
+fn composite_cache_hit_can_enable_the_successor() {
+    let f = Fixture::new();
+    let cfg = spec(
+        &f,
+        r#"    - shell: bash
+      run: echo data > store
+    - uses: actions/cache/save@v4
+      with: {key: fixed, path: store, version: one}
+    - id: restored
+      uses: actions/cache/restore@v4
+      with: {key: fixed, path: store, version: one}
+    - if: steps.restored.outputs.cache-hit == 'true'
+      shell: bash
+      run: echo exact
+"#,
+    );
+    let opts = Restrictions {
+        operation_outcome: Some(true),
+        disable_cancel_input: true,
+        cache_inventory_complete: true,
+        ..Default::default()
+    };
+    let c = compiler::compile(parse(&f, &cfg, "").unwrap(), opts).unwrap();
+    let hit = workflow_smv::smv::atom("true");
+    let ok = workflow_smv::smv::atom("success");
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !(pc_j0 = done & cache_hit_j0_s3 = {hit} & outcome_j0_s4 = {ok})")
+    ));
 }

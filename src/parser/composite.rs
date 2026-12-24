@@ -180,7 +180,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
     Ok(out)
 }
 
-/// 呼出し元にidがない場合，未参照のIDと出力公開専用のIDは除去できる．
+/// 先行IDを内部位置に束縛した後，内部IDの綴りは全て除去する．
 /// 内部の参照先を呼出し元の名前空間に移してはいけない．
 fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, PrivateGuard>, String> {
     static ID: std::sync::LazyLock<regex::Regex> =
@@ -384,8 +384,9 @@ pub(super) fn expand(
     }
     let mut budget = 4096usize;
     let mut byte_budget = 16 * 1024 * 1024usize;
-    static INDEX: std::sync::LazyLock<regex::Regex> =
-        std::sync::LazyLock::new(|| regex::Regex::new(r"(?i-u)index([0-9]+)").unwrap());
+    static INDEX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i-u)steps\s*(?:\.\s*|\[\s*')index([0-9]+)\b").unwrap()
+    });
     for (id, job) in raw["jobs"]
         .as_object_mut()
         .ok_or("jobs mappingが必要です")?
@@ -404,11 +405,15 @@ pub(super) fn expand(
                     .is_some_and(|d| !d.guards.is_empty())
             })
         {
-            if calls
-                .iter()
-                .any(|s| s["id"].as_str().is_some_and(|id| id.contains("${{")))
-            {
-                return Err("Composite内部ifと動的なstep idを併用できません".into());
+            for id in calls.iter().filter_map(|s| s["id"].as_str()) {
+                if id.contains("${{") {
+                    return Err("Composite内部ifと動的なstep idを併用できません".into());
+                }
+                if let Some(n) = id.to_ascii_lowercase().strip_prefix("index")
+                    && let Ok(n) = n.parse::<usize>()
+                {
+                    reserved.insert(n);
+                }
             }
             reserved.extend(
                 INDEX

@@ -90,6 +90,9 @@ def structural():
 
 def main():
     structural()
+    series = subprocess.check_output([sys.executable, "-B", V / "v333/count333.py"])
+    check(series == (V / "v333/counts.json").read_bytes(), "independent counts")
+    print("v333/count333 OK", flush=True)
     for key in (
         "v310/check310",
         "v310/cross310.rb",
@@ -108,6 +111,7 @@ def main():
         "v327/replay327",
         "v328/recount328",
         "v331/check331",
+        "v334/probe334",
     ):
         cmd = (
             ["ruby", V / key]

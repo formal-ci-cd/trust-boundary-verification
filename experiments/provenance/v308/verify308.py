@@ -106,6 +106,8 @@ def main():
         ("v365/cut365", "v365/results.json"),
         ("v365/obligations365", "v365/extra-results.json"),
         ("v368/recount368", "v368/compared.json"),
+        ("v369/states369", "v369/states.json"),
+        ("v369/check369", "v369/comparison.json"),
     ):
         actual = subprocess.check_output([sys.executable, "-B", V / (cmd + ".py")])
         check(actual == (V / record).read_bytes(), record)
@@ -170,6 +172,7 @@ def main():
         "v361/trace361",
         "v362/constants362",
         "v362/check362",
+        "v364/expand364",
         "v366/test366",
         "v367/replay367",
         "v368/contrast368",

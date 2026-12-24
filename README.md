@@ -1,6 +1,8 @@
 # GitHub Actions YAML→SMV変換器
 
-**[標準ポリシーと最新の評価　同じ実行でも，違う成果物の権限を混ぜると誤る](docs/provenance/dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．
+**[保存した時点で，復元先は決まっていたか](docs/provenance/dec24-night.md)**　YAMLの1行の違いと，同じ保存状態からの分岐を3例で比較する．
+
+**[標準ポリシーの評価　同じ実行でも，違う成果物の権限を混ぜると誤る](docs/provenance/dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．
 
 **[12月24日　どの世代が届くか，保存後にも結果が分かれるか](docs/provenance/dec24.md)**　形式化規則，合成例の期待と実測，実OSSでの変換範囲，計算時間の比較をまとめた．
 

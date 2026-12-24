@@ -1,0 +1,101 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保存した時点で，行き先は決まっていたか</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6fa;color:#172342;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans",Meiryo,sans-serif;margin:0}main{max-width:1080px;margin:auto;padding:28px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3.45vw,36px);letter-spacing:.02em;line-height:1.36}h2{font-size:19px}p{margin-top:8px}.kicker,small{color:#546381;font-size:12px;font-weight:600}.kicker{letter-spacing:.12em;color:#214ead;margin-bottom:9px}header{border-top:4px solid #1d4595;padding:21px 0 18px}.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}.flow,.tabs,.result,.settings,.metrics{display:grid;gap:10px}.flow{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;margin:10px 0 24px;background:#142b58;color:#fff;border-radius:11px;padding:17px;text-align:center}.flow small{display:block;color:#cbdafa;font-weight:400}.flow i{font-style:normal;color:#a7c5ef}.flow strong{color:#82edd7}
+.tabs{grid-template-columns:repeat(3,1fr);margin:12px 0}button{font:inherit;background:white;color:#173669;border:1px solid #b9c5dc;border-radius:8px;padding:11px 12px;cursor:pointer;line-height:1.42;text-align:left}button b{display:block;font-size:16px}button span{font-size:12px}button[aria-pressed=true]{background:#e7edff;border-color:#2b58b8;box-shadow:inset 0 0 0 1px #2b58b8}button:hover{border-color:#264d99}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #df9127;outline-offset:3px}
+.panel,.aside,details{padding:20px;background:white;border:1px solid #dde3ee;border-radius:11px;min-width:0}.result{grid-template-columns:1.8fr 1fr;gap:14px}.aside{background:#eef2fb;border-color:#d3ddf3;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.aside b#classification{font-size:26px;color:#154195;display:block;margin:4px 0}.aside hr{border:0;border-top:1px solid #ccd6eb;width:100%;margin:0}.matrix{display:grid;grid-template-columns:1.18fr 1fr 1fr;align-items:stretch;gap:5px;margin:13px 0 0;text-align:center}.matrix>div{padding:11px 3px;border-radius:7px;display:flex;justify-content:center;flex-direction:column}.matrix .side{background:#f3f5fa}.matrix b,.matrix .title{font-weight:650}.matrix small{display:block;color:inherit;font-size:12px}.matrix .col{padding:3px 0;color:#545f77;font-size:13px}.cross{background:#fceae5;color:#912f22}.quiet{background:#dff3ed;color:#145948}.tag{font-size:12px;font-weight:bold;white-space:nowrap}.on{color:#254fb8}.cardnote{color:#546381;font-size:13px}.metrics{grid-template-columns:1fr 1fr;gap:5px}.metrics span{font-size:12px}.metrics b{padding-left:4px;color:#244e96}.cond{font-size:13px;margin:12px 0 17px;padding-left:12px;border-left:3px solid #a5b7db}summary{font-weight:650;cursor:pointer;color:#173669}details{margin-top:12px;padding:15px 18px}details[open] summary{margin-bottom:14px}.settings{grid-template-columns:repeat(3,1fr)}fieldset{margin:0;border:1px solid #cdd6e6;border-radius:7px;padding:10px;min-width:0}legend{padding:0 5px;font-size:13px}label{display:block;padding:5px 0;font-size:14px;cursor:pointer}input{margin-right:8px;accent-color:#214ead}pre{font:13px/1.65 ui-monospace,monospace;background:#172442;color:#f2f5fd;padding:14px;max-height:380px;overflow:auto;border-radius:6px;tab-size:2}pre span{color:#a8bad9;user-select:none}mark{background:#314e85;color:#fff}code{font-size:13px;overflow-wrap:anywhere}footer{font-size:12px;color:#576782;margin-top:20px}select{font:inherit;max-width:100%;padding:5px;background:white;border:1px solid #b9c5dc;border-radius:4px}
+@media(max-width:740px){main{padding:14px}.result,.settings{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;padding:12px;gap:8px;font-size:13px}.flow i{display:none}.flow div{padding:6px 0;border:1px solid #29497c;border-radius:5px}.tabs{gap:5px}.tabs button{padding:8px 5px;text-align:center}.tabs button b{font-size:14px}.tabs button span{font-size:10px}.matrix{font-size:13px;gap:3px}.matrix small,.matrix .col{font-size:11px}.panel,.aside,details{padding:13px}.matrix .side{font-size:12px}.matrix .tag{font-size:11px}h2{font-size:17px}.aside b#classification{font-size:23px}header{padding-top:14px}}
+</style>
+<main>
+<header><div class="kicker">信頼境界違反の形式的検証　／　合成例</div>
+<h1>保存した時点で，行き先は決まっていたか</h1>
+<p>外部PRで作成した <code>report</code> を，別のワークフローが復元する．送信元にない書込み権限を持つジョブが受け取れば，ここでは違反と判定する．</p></header>
+<div class="flow">
+<div>① 前半の2ジョブ<small>同じ名前 before に保存</small></div><i>→</i>
+<div><strong>② report を保存</strong><small>この直後の状態に注目</small></div><i>→</i>
+<div>③ 後半の2ジョブ<small>同じ名前 after に保存</small></div><i>→</i>
+<div>④ 別のrunで復元<small>成否で受信先が変わる</small></div>
+</div>
+<div class="flex"><h2>失敗を許す設定を1行ずつ変更する</h2><small>隣の例を選ぶと差が分かります</small></div>
+<div class="tabs" role="group" aria-label="3種類の設定">
+<button data-key="011101"><b>① 前半で決定</b><span>最初の設定</span></button>
+<button data-key="010101"><b>② 一部が未定</b><span>①の43行目を変更</span></button>
+<button data-key="110101"><b>③ 後半で決定</b><span>②の11行目を変更</span></button>
+</div>
+<p class="cond" id="rule"></p>
+<div class="result">
+<section class="panel">
+<h2>前半と後半で，どちらが先に保存したか</h2>
+<p class="cardnote">A，Bが同名で保存を試み，後から保存する方だけが失敗する．失敗を許容しないジョブが失敗すると，生成runは失敗する．</p>
+<div id="table" class="matrix" role="table" aria-label="前半と後半の順序の組合せ"></div>
+<p class="cardnote">同じ行の左右は，保存までの実行が共通．判定の色が変わる行では，後半の順序で違反の有無が決まる．</p>
+</section>
+<aside class="aside" aria-live="polite">
+<div><small>違反あり・なしの両方に進める保存直後の状態</small><b id="classification"></b><div id="desc"></div></div>
+<hr><div><b>保存直後に可能な結末（NuSMV）</b><div class="metrics" id="metrics"></div><p class="cardnote" id="key"></p></div>
+</aside></div>
+<p class="cond" id="trace"></p>
+<details><summary>設定を自分で切り替える（64通り）</summary>
+<div class="settings" id="controls"></div><p class="cardnote">チェックすると，失敗を許容する，または受信側に書込みを許可する．事前に検査した全64設定から該当する結果を表示する．</p></details>
+<details><summary>YAMLと実験条件を見る</summary>
+<select id="file" aria-label="表示するファイル"><option>source.yml</option><option>reader.yml</option><option>settings.json</option></select>
+<pre id="source"></pre><small>青色が切替対象の行．行番号は1から数える．</small></details>
+<details><summary>どのような式を検査したか</summary>
+<p>保存済みで受信側がまだ待機中の状態をC，終了して違反ありをY，終了して違反なしをZとする．</p>
+<pre>EF (¬C ∧ EX (C ∧ EF Y ∧ EF Z))</pre>
+<p>この例では，初めてCへ入る遷移の直後から，両方の結末へ進めるかを問う．実際の検査では否定形の性質に対する反例の有無を使う．全ての保存直後に分岐があるかは，Cへの進入があって，Yだけ，Zだけ，終了不能のいずれの進入先もないことから確認する．</p>
+<p>表は保存の順序と失敗許容から別計算した説明図．右の結果は同じ入力をRustでSMVに変換して得た検査記録で，表示時には両者を照合済み．</p>
+<p>生成SMVのSHA-256<br><code id="model"></code></p>
+<p>検査ログのSHA-256<br><code id="log"></code></p>
+</details>
+<footer>第340・342・343回の合成実験．取消しなし，通常操作成功，取得対象の選択を必須とした．無限待機も許すため，全実行が終了する保証はない．この判定は復元後の実行や侵害を意味しない．</footer>
+</main>
+<script>
+const ref=__RECORDS__;
+const $=id=>document.getElementById(id), buttons=[...document.querySelectorAll('button')], controls=$('controls');
+const fields=[['前半の失敗を許容','preA（11行目）','preB（21行目）'],['後半の失敗を許容','postA（43行目）','postB（54行目）'],['受信側に書込みを許可','生成成功時','生成失敗時']];
+controls.innerHTML=fields.map(([name,a,b])=>'<fieldset><legend>'+name+'</legend>'+[a,b].map(t=>'<label><input type="checkbox">'+t+'</label>').join('')+'</fieldset>').join('');
+const boxes=[...controls.querySelectorAll('input')];
+const text=(id,s)=>$(id).textContent=s;
+let active;
+function showSource(){
+ const i=$('file').selectedIndex;
+ const labels=i===0?[10,20,42,53]:i===1?ref.ids:[];
+ const lines=i===0?ref.source:i===1?ref.reader:JSON.stringify(ref.settings,null,2).split('\n');
+ const pre=$('source');pre.replaceChildren();
+ lines.forEach((line,n)=>{
+ const pos=labels.indexOf(n);
+ if(pos>=0){const yes=active[pos+i*4]==='1';line=line.slice(0,line.lastIndexOf(' ')+1)+(i===0?(yes?'true':'false'):(yes?'write}':'read}'))}
+ const span=document.createElement('span');span.textContent=String(n+1).padStart(2,' ')+'   ';pre.append(span);
+ const node=document.createElement(pos>=0?'mark':'code');node.textContent=line+'\n';pre.append(node)
+ })
+}
+function show(k){
+ active=k;const r=ref.rows[k],a=r.answers;
+ boxes.forEach((e,n)=>e.checked=k[n]==='1');
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===k));
+ const tolerate=(s)=>({'01':'Bだけ','10':'Aだけ','00':'どちらも許容しない','11':'両方'})[s];
+ text('rule','失敗を許すジョブ　前半　'+tolerate(k.slice(0,2))+'　／　後半　'+tolerate(k.slice(2,4)));
+ let html='<div class="col">前半 ↓　後半 →</div><div class="col">A が先</div><div class="col">B が先</div>';
+ const branches=[];
+ for(let i=0;i<2;i++){
+ const change=r.table[2*i][1]!==r.table[2*i+1][1];branches.push(change);
+ html+='<div class="side"><b>前半 '+(i?'B':'A')+' が先</b><span class="tag '+(change?'on':'')+'">'+(change?'分岐あり':'判定は確定')+'</span></div>';
+ for(const [fail,cross] of r.table.slice(2*i,2*i+2)){
+ html+='<div class="'+(cross?'cross':'quiet')+'"><small>'+(fail?'失敗':'成功')+'時の受信先</small><b>'+(cross?'違反あり':'違反なし')+'</b></div>';
+ }
+ }
+ $('table').innerHTML=html;
+ const answer=!a.branch?'該当なし':(a.only_yes||a.only_no||a.stuck)?'一部の状態で分岐':'全ての状態で分岐';
+ text('classification',answer);
+ text('desc',!a.branch?(a.only_yes&&a.only_no?'保存前の順序で結果が決まる．異なる保存状態からは，異なる結果に進める．':'後半にどちらが先に動いても，違反の判定は変わらない．'):branches.every(Boolean)?'前半の順序がどちらでも，保存した後に違反あり・なしの両方を選べる．':'前半で'+(branches[0]?'A':'B')+'が先のときだけ，後半で判定が変わる．');
+ $('metrics').innerHTML=[['違反ありだけ',a.only_yes],['違反なしだけ',a.only_no],['両方が可能',a.branch],['終了できない',a.stuck]].map(([t,c])=>'<span><b>'+(c?'✓':'—')+'</b> '+t+'</span>').join('');
+ text('key','✓ は該当する状態あり　／　'+k);
+ text('trace',r.same?'違反あり・なしの両方に進める設定のうち，同じ受信権限の8設定では，保存・復元・終了等の7項目の観測列がすべて一致した．同じ値の連続をまとめた場合に限る．':'観測列の比較対象は，違反あり・なしの両方に到達できた16設定．現在の設定はその比較には含めていない．');
+ for(const name of ['model','log'])text(name,r[name]);showSource();
+}
+for(const el of buttons)el.onclick=()=>show(el.dataset.key);
+for(const el of boxes)el.onchange=()=>show(boxes.map(x=>Number(x.checked)).join(''));
+$('file').onchange=showSource;show('011101');
+</script></html>

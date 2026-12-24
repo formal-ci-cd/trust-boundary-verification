@@ -454,6 +454,8 @@ pub enum PrPlacement {
     Stages,
     /// 指定した別run間で，ファイルを含む保存物の復元を4段階で観測する．
     Objects,
+    /// 外部PRのArtifactを，送信側にないcontents書込み権限で受け取る経路を禁止する．
+    Boundary,
     /// objectsと同じ状態遷移に，Artifactの生成箇所と受信先ごとのCTL式を追加する．
     Generations,
     /// objectsと同じ遷移で，保存後と生成側終了後に復元あり・なしの終了経路を問う．
@@ -462,7 +464,10 @@ pub enum PrPlacement {
 
 impl PrPlacement {
     pub(crate) fn observes_objects(self) -> bool {
-        matches!(self, Self::Objects | Self::Generations | Self::Outcomes)
+        matches!(
+            self,
+            Self::Objects | Self::Boundary | Self::Generations | Self::Outcomes
+        )
     }
 }
 

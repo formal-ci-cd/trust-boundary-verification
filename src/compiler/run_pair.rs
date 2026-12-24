@@ -96,9 +96,12 @@ impl Compiler {
         let Some([from, to]) = self.restrictions.trace_run_pair else {
             return Ok(None);
         };
+        let artifact_only =
+            self.restrictions.trace_pr_placement == Some(super::PrPlacement::Boundary);
         let sources: BTreeSet<_> = self
             .objects
             .iter()
+            .filter(|o| !artifact_only || !o.cache)
             .filter(|o| !o.initial && !o.saturation_rep && self.object_run(o) == Some(from))
             .map(|o| o.id.as_str())
             .collect();
@@ -547,6 +550,8 @@ impl Compiler {
         let named: BTreeSet<_> = self.members.iter().map(|m| m.object.as_str()).collect();
         let mut histories = BTreeMap::new();
         let mut writes = Vec::new();
+        let mut crossings = Vec::new();
+        let boundary = self.restrictions.trace_pr_placement == Some(super::PrPlacement::Boundary);
         for r in receipts {
             let id = &r.key.object;
             let obj = self
@@ -599,10 +604,19 @@ impl Compiler {
                 .ok_or("trace-run-pair: 保存物の受信遷移がありません")?;
             let restore = or(effects.iter().map(|(guard, _)| guard.clone()));
             self.ts.latch(&history, and([saved, restore]));
-            writes.push(and([
-                history.clone(),
-                self.privilege(r.key.job, "contents"),
-            ]));
+            let with_write = and([history.clone(), self.privilege(r.key.job, "contents")]);
+            if boundary {
+                // 権限はrunの初期値とjobの定義に依存し，このモデルの実行中に変化しない．
+                // 送信元の権限を別の保存物から持ってこないように，選言を取る前に束縛する．
+                let src = obj
+                    .job
+                    .ok_or("boundary: 生成jobのないArtifactは未判定です")?;
+                crossings.push(and([
+                    with_write.clone(),
+                    crate::smv::not(&self.privilege(src, "contents")),
+                ]));
+            }
+            writes.push(with_write);
             histories.insert(r.received.clone(), history);
         }
         self.ts
@@ -614,6 +628,15 @@ impl Compiler {
         self.ts
             .defines
             .insert("pr_object_restored_contents_write".into(), or(writes));
+        if boundary {
+            self.ts
+                .defines
+                .insert("pr_artifact_boundary".into(), or(crossings));
+            self.ts.properties.insert(
+                "no_pr_artifact_boundary".into(),
+                "AG !pr_artifact_boundary".into(),
+            );
+        }
         for name in [
             "pr_placement_context",
             "pr_object_available",

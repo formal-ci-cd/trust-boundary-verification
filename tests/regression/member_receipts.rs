@@ -2459,3 +2459,74 @@ fn explicit_rule_reports_unrepresented_alternative_even_with_a_valid_upstream() 
             .any(|d| d.code == "partial-workflow-run")
     );
 }
+
+#[test]
+fn artifact_boundary_compares_actual_source_and_receiver_contents_rights() {
+    for (ask_write, send, receiver, gain) in [
+        (false, true, true, true),
+        (true, true, true, false),
+        (true, false, true, true),
+        (false, false, false, false),
+    ] {
+        let f = Fixture::new();
+        let paths = f.pair("pull_request", "echo done", receiver);
+        let mut producer = fs::read_to_string(&paths[0])
+            .unwrap()
+            .replace("python build.py", "echo demo > result.txt");
+        if ask_write {
+            producer = producer.replace("contents: read", "contents: write");
+        }
+        fs::write(&paths[0], producer).unwrap();
+        let mut opt = object_pair();
+        opt.send_write_tokens = Some(send);
+        opt.require_artifact_selection = true;
+        opt.disable_cancel_input = true;
+        let old = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt.clone()).unwrap();
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        let (c, r) = f.check(&paths, opt);
+        assert!(r.status.starts_with("completed-"), "{}", r.status);
+        assert_eq!(c.manifest.primary_property, "no_pr_artifact_boundary");
+        assert!(!property(&r, "pr_object_restored"));
+        assert_eq!(!property(&r, "pr_object_restored_contents_write"), receiver);
+        assert_eq!(!property(&r, "pr_artifact_boundary"), gain);
+        assert!(
+            c.smv
+                .lines()
+                .filter(|l| !l.contains("pr_artifact_boundary"))
+                .eq(old.smv.lines())
+        );
+        let staged = verification::safety::verify(
+            &f.root.join("model.smv"),
+            &f.root.join("stages.log"),
+            40,
+            "bdd-stages",
+        )
+        .unwrap();
+        assert_eq!(staged["property_value"], !gain);
+        assert_eq!(staged["pr_stages"]["pr_object_restored"], "reachable");
+        assert_eq!(
+            staged["pr_stages"]["pr_artifact_boundary"],
+            staged["reachability"]
+        );
+    }
+}
+
+#[test]
+fn artifact_boundary_rejects_absent_receipts_and_ambiguous_configuration() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = explicit_denial("use", 1);
+    opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+    let compile = |r| {
+        compiler::compile(parser::parse_workflows(&p).unwrap(), r)
+            .err()
+            .unwrap()
+    };
+    assert!(compile(opt.clone()).contains("denied_artifact_route"));
+    opt.denied_artifact_route = None;
+    let source = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("name: result", "name: unrelated");
+    fs::write(&p[0], source).unwrap();
+    assert!(compile(opt).contains("no-object-candidate"));
+}

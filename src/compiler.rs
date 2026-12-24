@@ -1077,6 +1077,7 @@ fn compile_pass(
                 "no_pr_object_restored"
             }
             PrPlacement::ContentsWrite => "no_pr_placement_contents_write",
+            PrPlacement::Boundary => "no_pr_artifact_boundary",
         }
     } else if run_pair.as_ref().is_some_and(|p| p.selected.is_some()) {
         "no_run_pair_selected"

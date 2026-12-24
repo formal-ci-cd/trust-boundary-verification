@@ -27,6 +27,14 @@ const OBJECT_STAGES: &[(&str, &str)] = &[
     ("TARGET", "pr_object_restored"),
     ("WRITE", "pr_object_restored_contents_write"),
 ];
+const BOUNDARY_STAGES: &[(&str, &str)] = &[
+    ("INITIAL", PROBE),
+    ("CONTEXT", "pr_placement_context"),
+    ("SAVED", "pr_object_available"),
+    ("RESTORED", "pr_object_restored"),
+    ("WRITE", "pr_object_restored_contents_write"),
+    ("TARGET", "pr_artifact_boundary"),
+];
 const DENIED_ROUTE_STAGES: &[(&str, &str)] = &[
     ("INITIAL", PROBE),
     ("CONTEXT", "pr_placement_context"),
@@ -116,20 +124,17 @@ fn decode(output: &str) -> Result<(bool, Option<bool>), ()> {
 }
 
 // 途中終了した検査列や別の記号の回答を，いずれの段階にも流用しない．
-fn decode_stages(output: &str, queries: &[(&str, &str)]) -> Result<(bool, Option<[bool; 4]>), ()> {
+fn decode_stages(output: &str, queries: &[(&str, &str)]) -> Result<(bool, Option<Vec<bool>>), ()> {
     let results = windows(output, queries)?;
-    let [
-        Some(empty),
-        Some(context),
-        Some(saved),
-        Some(placed),
-        Some(write),
-    ] = results[..]
-    else {
+    let (Some(empty), stages) = results.split_first().ok_or(())? else {
         return Err(());
     };
-    let values = [context, saved, placed, write];
-    if empty {
+    let values = stages
+        .iter()
+        .copied()
+        .collect::<Option<Vec<_>>>()
+        .ok_or(())?;
+    if *empty {
         return Ok((false, None));
     }
     // AG !p が真（不達）なら，同じ対象について後段だけ到達はしない．
@@ -192,10 +197,11 @@ pub fn verify_with_bound(
         let stages = match (name, state) {
             ("no_pr_placement", "pr_placement") => STAGES,
             ("no_pr_object_restored", "pr_object_restored") => OBJECT_STAGES,
+            ("no_pr_artifact_boundary", "pr_artifact_boundary") => BOUNDARY_STAGES,
             ("no_denied_artifact_restored", "denied_artifact_restored") => DENIED_ROUTE_STAGES,
             _ => {
                 return Err(
-                    "bdd-stagesには --trace-pr-placement stages または objects が必要です".into(),
+                    "bdd-stagesには --trace-pr-placement stages, objects, boundary などの段階式が必要です".into(),
                 );
             }
         };
@@ -204,7 +210,7 @@ pub fn verify_with_bound(
             .any(|(_, s)| map["properties"][format!("no_{s}")] != format!("AG !{s}"))
         {
             return Err(
-                "bdd-stagesには --trace-pr-placement stages または objects で生成した4式が必要です"
+                "bdd-stagesには --trace-pr-placement stages, objects, boundary などで生成した段階式が必要です"
                     .into(),
             );
         }
@@ -262,8 +268,10 @@ pub fn verify_with_bound(
     } else {
         let decoded = if staged {
             decode_stages(&raw, queries).map(|(live, answers)| {
+                let target = queries[1..].iter().position(|(_, symbol)| *symbol == state);
+                let answer = target.and_then(|i| answers.as_ref().map(|a| a[i]));
                 facts = answers;
-                (live, answers.map(|a| a[2]))
+                (live, answer)
             })
         } else {
             decode(&raw)
@@ -286,7 +294,7 @@ pub fn verify_with_bound(
     if staged {
         let mut stages = json!({});
         for (i, (_, symbol)) in queries[1..].iter().enumerate() {
-            stages[*symbol] = json!(reachability(facts.map(|a| a[i])));
+            stages[*symbol] = json!(reachability(facts.as_ref().map(|a| a[i])));
         }
         summary["pr_stages"] = stages;
     }
@@ -313,7 +321,7 @@ mod tests {
         raw.push_str("NuSMV > TBV_WINDOW_DONE\n");
         assert_eq!(
             decode_stages(&raw, STAGES),
-            Ok((true, Some([false, false, false, true])))
+            Ok((true, Some(vec![false, false, false, true])))
         );
         assert_eq!(
             decode_stages(&raw.replacen("is false", "is true", 1), STAGES),

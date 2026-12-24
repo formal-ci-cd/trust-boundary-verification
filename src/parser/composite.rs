@@ -1,4 +1,4 @@
-//! SHA固定の外部Composite Actionのうち，呼出し境界に状態を持たない直列部分を展開．
+//! SHA固定のComposite Actionのうち，呼出し境界に状態を持たない直列部分を展開．
 use super::{expansion, unverifiable_action_expression};
 use crate::{expression, ir::ModelInput};
 use serde::Deserialize;
@@ -16,6 +16,8 @@ struct Spec {
     path: PathBuf,
     sha256: String,
     #[serde(default)]
+    assume_workspace_snapshot: bool,
+    #[serde(default)]
     cache_assumptions: Vec<Assumption>,
 }
 
@@ -31,6 +33,7 @@ struct Assumption {
 }
 
 pub(super) struct Definition {
+    workspace_snapshot: bool,
     defaults: BTreeMap<String, Option<String>>,
     steps: Vec<Value>,
     refs: BTreeMap<usize, PrivateRefs>,
@@ -113,6 +116,17 @@ fn bind(step: &mut Value, a: &Assumption) -> Result<String, String> {
     ))
 }
 
+fn workspace_reference(name: &str) -> bool {
+    name.strip_prefix("./").is_some_and(|path| {
+        path.split('/').all(|part| {
+            !matches!(part, "" | "." | "..")
+                && part
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"-._".contains(&c))
+        })
+    })
+}
+
 pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
     let mut out = Catalog::new();
     let Some(path) = manifest else { return Ok(out) };
@@ -122,7 +136,13 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         return Err("Composite定義が空です".into());
     }
     for (name, spec) in specs {
-        if !matches!(name.split_once('@'),Some((n,v)) if n.contains('/') && !v.is_empty() && !v.contains('@'))
+        if name.starts_with('.') || spec.assume_workspace_snapshot {
+            if !(spec.assume_workspace_snapshot && workspace_reference(&name)) {
+                return Err(format!(
+                    "{name}: ローカルの固定相対参照に限り assume_workspace_snapshot: true と原本が必要です"
+                ));
+            }
+        } else if !matches!(name.split_once('@'),Some((n,v)) if n.contains('/') && !v.is_empty() && !v.contains('@'))
             || name.contains("${{")
         {
             return Err(format!("{name}: 固定参照が必要です"));
@@ -179,6 +199,7 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
         out.insert(
             name,
             Definition {
+                workspace_snapshot: spec.assume_workspace_snapshot,
                 defaults,
                 steps,
                 refs,
@@ -513,6 +534,13 @@ impl JobExpansion<'_> {
             ));
         }
         let args = arguments(def, &step)?;
+        if def.workspace_snapshot {
+            self.input.diagnostic(
+                "composite-workspace-snapshot",
+                &format!("{}:jobs.{}.steps{location} -> {name}#{}", self.source, self.id, def.hash),
+                "呼出し時の作業領域に指定した原本と同じローカル定義が存在すると仮定．取得元や途中の変更は未確認",
+            );
+        }
         self.limits.steps = self
             .limits
             .steps

@@ -1157,3 +1157,77 @@ fn nested_wrapper_does_not_expose_inner_termination_as_call_result() {
         assert!(parse(&f, &combine(&f, body, child), "").is_err());
     }
 }
+
+fn local_cfg(f: &Fixture, name: &str, assume: bool) -> Value {
+    let body = "name: Local\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: echo ready > note.txt\n    - uses: actions/upload-artifact@v4\n      with: {name: memo, path: note.txt}\n";
+    let path = f.put("snapshot.yml", body);
+    let mut v = json!({});
+    v[name] = json!({"path":path,"sha256":format!("{:x}",Sha256::digest(body.as_bytes()))});
+    if assume {
+        v[name]["assume_workspace_snapshot"] = json!(true);
+    }
+    v
+}
+
+#[test]
+fn local_definition_is_explicit_and_never_discovered_from_checkout() {
+    let f = Fixture::new();
+    let caller=f.put("caller.yml","on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ./.github/actions/store\n      - uses: ./.github/actions/store\n        if: false\n");
+    let def = "./.github/actions/store";
+    let manifest = f.put("pinned.json", &local_cfg(&f, def, true).to_string());
+    let ir = parser::parse_workflows_with_actions(
+        std::slice::from_ref(&caller),
+        Some(8),
+        &Default::default(),
+        Some(&manifest),
+    )
+    .unwrap();
+    let diag = ir
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "composite-workspace-snapshot")
+        .count();
+    assert_eq!(diag, 2);
+    assert!(
+        ir.jobs[0].steps[1]
+            .source
+            .contains("./.github/actions/store#")
+    );
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    let c = compiler::compile(ir, r).unwrap();
+    assert_eq!(c.manifest.objects.len(), 2);
+    assert!(!additional_property(&f, &c, "AG !object_0"));
+    assert!(additional_property(&f, &c, "AG !object_1"));
+    let normal = parser::parse_workflows(&[caller]).unwrap();
+    assert!(matches!(
+        &normal.jobs[0].steps[0].operations[0],
+        Operation::Unsupported { .. }
+    ));
+}
+
+#[test]
+fn snapshot_flag_is_specific_to_a_workspace_reference() {
+    let f = Fixture::new();
+    for id in [
+        "lab/example@v1",
+        "..",
+        "../src",
+        "./",
+        "./.",
+        "./a/../b",
+        "./a//b",
+        "./a/",
+        "./a@ref",
+        "./${{ inputs.action }}",
+        "./sub\\dir",
+    ] {
+        let err = parse(&f, &local_cfg(&f, id, true), "").unwrap_err();
+        assert!(err.contains("assume_workspace_snapshot"), "{id} {err}");
+    }
+    let err = parse(&f, &local_cfg(&f, "./pkg", false), "").unwrap_err();
+    assert!(err.contains("assume_workspace_snapshot"));
+    let mut bad = local_cfg(&f, "./pkg", true);
+    bad["./pkg"]["sha256"] = json!("0".repeat(64));
+    assert!(parse(&f, &bad, "").unwrap_err().contains("SHA-256"));
+}

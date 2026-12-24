@@ -1,0 +1,132 @@
+{
+  "columns": [
+    "key",
+    "mask",
+    "sent_failure",
+    "no_receipt",
+    "success_receipt",
+    "failure_receipt"
+  ],
+  "first_separation": {
+    "AAAAD": "0000010-e-AAAAD",
+    "DDDDD": "0000010-e-DDDDD"
+  },
+  "masks": {
+    "AAAAA": {
+      "1": 1427,
+      "2": 5710,
+      "3": 681,
+      "4": 232,
+      "5": 204,
+      "6": 306,
+      "7": 400
+    },
+    "AAAAD": {
+      "0": 776,
+      "1": 1758,
+      "2": 4934,
+      "3": 350,
+      "4": 237,
+      "5": 217,
+      "6": 301,
+      "7": 387
+    },
+    "AAAAF": {
+      "0": 6803,
+      "2": 2157
+    },
+    "DDDDA": {
+      "1": 1427,
+      "2": 5710,
+      "3": 681,
+      "4": 232,
+      "5": 204,
+      "6": 306,
+      "7": 400
+    },
+    "DDDDD": {
+      "0": 941,
+      "1": 1863,
+      "2": 4769,
+      "3": 245,
+      "4": 237,
+      "5": 217,
+      "6": 301,
+      "7": 387
+    },
+    "DDDDF": {
+      "0": 6817,
+      "2": 2143
+    }
+  },
+  "sha256": "e8b1bb385881fd3a39bf0d599c6ec0ca6a1d6b43ba57447a8c4e8d2343783ac6",
+  "summary": {
+    "AAAAA": {
+      "branches": 1142,
+      "count": 8960,
+      "extra": 0,
+      "failure_receipt": 7533,
+      "no_receipt": 0,
+      "saved": 8960,
+      "sent_failure": 7533,
+      "separate": 7533,
+      "success_receipt": 3250
+    },
+    "AAAAD": {
+      "branches": 1142,
+      "count": 8960,
+      "extra": 331,
+      "failure_receipt": 6426,
+      "no_receipt": 1924,
+      "saved": 8184,
+      "sent_failure": 7533,
+      "separate": 6757,
+      "success_receipt": 3250
+    },
+    "AAAAF": {
+      "branches": 0,
+      "count": 8960,
+      "extra": 0,
+      "failure_receipt": 2157,
+      "no_receipt": 8019,
+      "saved": 2157,
+      "sent_failure": 7533,
+      "separate": 2157,
+      "success_receipt": 0
+    },
+    "DDDDA": {
+      "branches": 1142,
+      "count": 8960,
+      "extra": 0,
+      "failure_receipt": 7533,
+      "no_receipt": 0,
+      "saved": 8960,
+      "sent_failure": 7533,
+      "separate": 7533,
+      "success_receipt": 3250
+    },
+    "DDDDD": {
+      "branches": 1142,
+      "count": 8960,
+      "extra": 436,
+      "failure_receipt": 6156,
+      "no_receipt": 2143,
+      "saved": 8019,
+      "sent_failure": 7533,
+      "separate": 6592,
+      "success_receipt": 3250
+    },
+    "DDDDF": {
+      "branches": 0,
+      "count": 8960,
+      "extra": 0,
+      "failure_receipt": 2143,
+      "no_receipt": 8019,
+      "saved": 2143,
+      "sent_failure": 4793,
+      "separate": 2143,
+      "success_receipt": 0
+    }
+  },
+  "total_rows": 53760
+}

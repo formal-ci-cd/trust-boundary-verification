@@ -1,0 +1,108 @@
+{
+  "counterexamples": {
+    "divergence": {
+      "C_may_diverge": [
+        true,
+        false
+      ]
+    },
+    "hidden": {
+      "C_branch": [
+        false,
+        true
+      ],
+      "C_entry_branch": [
+        false,
+        true
+      ],
+      "C_entry_only_no": [
+        true,
+        false
+      ],
+      "C_entry_only_yes": [
+        true,
+        false
+      ]
+    },
+    "initial": {
+      "C_entry_only_no": [
+        true,
+        false
+      ],
+      "C_no": [
+        true,
+        false
+      ],
+      "C_only_no": [
+        true,
+        false
+      ],
+      "D_entry_only_no": [
+        true,
+        false
+      ],
+      "D_no": [
+        true,
+        false
+      ],
+      "D_only_no": [
+        true,
+        false
+      ]
+    },
+    "nested_EX": [
+      false,
+      true
+    ],
+    "permission": {
+      "restored_contents_write": [
+        true,
+        false
+      ]
+    },
+    "weak": {
+      "C_entry_only_yes": [
+        false,
+        true
+      ]
+    }
+  },
+  "sweep": {
+    "positive": {
+      "C": 704,
+      "C_branch": 132,
+      "C_entry_branch": 132,
+      "C_entry_only_no": 308,
+      "C_entry_only_yes": 44,
+      "C_entry_stuck": 220,
+      "C_may_block": 264,
+      "C_may_diverge": 704,
+      "C_no": 440,
+      "C_only_no": 308,
+      "C_only_yes": 88,
+      "C_stuck": 264,
+      "C_yes": 176,
+      "D": 352,
+      "D_branch": 88,
+      "D_entry_branch": 88,
+      "D_entry_only_no": 88,
+      "D_entry_only_yes": 88,
+      "D_entry_stuck": 88,
+      "D_may_block": 88,
+      "D_may_diverge": 352,
+      "D_no": 176,
+      "D_only_no": 88,
+      "D_only_yes": 88,
+      "D_stuck": 88,
+      "D_yes": 176,
+      "available": 704,
+      "restored": 176,
+      "restored_contents_write": 88
+    },
+    "totals": {
+      "pairs": 1408,
+      "questions": 40832,
+      "reachable_states": 72064
+    }
+  }
+}

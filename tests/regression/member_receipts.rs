@@ -2684,3 +2684,167 @@ fn nonarchive_file_rejects_unverified_formats_and_missing_type() {
         }
     }
 }
+
+const SAME_HEAD: &str = "github.event.workflow_run.head_repository.full_name == github.repository";
+
+fn origin_inputs(f: &Fixture, event: &str, guard: &str) -> Vec<PathBuf> {
+    let p = f.pair(event, "echo done", true);
+    fs::write(
+        &p[0],
+        fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo note > result.txt"),
+    )
+    .unwrap();
+    fs::write(
+        &p[1],
+        fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("  use:\n", &format!("  use:\n    if: {guard}\n")),
+    )
+    .unwrap();
+    p
+}
+
+#[test]
+fn workflow_origin_same_receipt_is_local_only_even_when_fork_is_free() {
+    for (guard, local, external) in [
+        (SAME_HEAD, true, false),
+        (
+            "github.repository != github.event.workflow_run.head_repository.full_name",
+            false,
+            true,
+        ),
+        (
+            "github.event.workflow_run.head_repository.full_name == github.repository || github.event.workflow_run.event == 'pull_request'",
+            true,
+            true,
+        ),
+    ] {
+        let f = Fixture::new();
+        let p = origin_inputs(&f, "pull_request", guard);
+        let mut opt = object_pair();
+        opt.runs[0].fork = None;
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        let mut compiled = compiler::compile(parser::parse_workflows(&p).unwrap(), opt).unwrap();
+        let [rec] = compiled.manifest.object_receipts.as_slice() else {
+            panic!("one receipt")
+        };
+        assert!(!compiled.manifest.ir.diagnostics.iter().any(|d| matches!(
+            d.code.as_str(),
+            "expression" | "workflow-run-origin-unresolved"
+        )));
+        compiled.smv += &format!(
+            "\nDEFINE\n  local_delivery := !fork_r0 & {};\n  foreign_delivery := fork_r0 & {};\n",
+            rec.received, rec.received
+        );
+        assert_eq!(
+            observe(
+                &compiled,
+                &f,
+                &["local_delivery", "foreign_delivery", "pr_artifact_boundary"]
+            ),
+            [local, external, external],
+            "{guard}"
+        );
+    }
+}
+
+#[test]
+fn workflow_origin_compares_only_the_selected_parent() {
+    let f = Fixture::new();
+    let p = origin_inputs(&f, "pull_request", SAME_HEAD);
+    let other = f.put(
+        "second.yml",
+        &fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("name: Producer", "name: Other"),
+    );
+    fs::write(
+        &p[1],
+        fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("[Producer]", "[Producer, Other]"),
+    )
+    .unwrap();
+    for first_fork in [false, true] {
+        let mut opt = fixed("pull_request");
+        opt.runs[0].fork = Some(first_fork);
+        opt.runs[1].fork = Some(!first_fork);
+        opt.runs.push(RunRestriction {
+            run: "run2".into(),
+            workflow_present: Some(true),
+            ..Default::default()
+        });
+        opt.trace_run_pair = Some([0, 2]);
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Objects);
+        let c = compiler::compile(
+            parser::parse_workflows(&[&p[0], &other, &p[1]]).unwrap(),
+            opt,
+        )
+        .unwrap();
+        let mut rec = c
+            .manifest
+            .object_receipts
+            .iter()
+            .filter(|r| r.key.job == 2)
+            .collect::<Vec<_>>();
+        rec.sort_by_key(|r| &r.key.object);
+        assert_eq!(rec.len(), 2);
+        assert_eq!(
+            observe(&c, &Fixture::new(), &[&rec[0].received, &rec[1].received]),
+            [!first_fork, first_fork]
+        );
+    }
+}
+
+#[test]
+fn workflow_origin_non_pr_is_unknown_but_cannot_disagree_with_itself() {
+    for (guard, possible) in [
+        (SAME_HEAD, true),
+        (
+            "github.repository != github.event.workflow_run.head_repository.full_name",
+            true,
+        ),
+        (
+            "github.event.workflow_run.head_repository.full_name == github.repository && github.repository != github.event.workflow_run.head_repository.full_name",
+            false,
+        ),
+    ] {
+        let f = Fixture::new();
+        let p = origin_inputs(&f, "push", guard);
+        let mut opt = fixed("push");
+        opt.trace_run_pair = Some([0, 1]);
+        let c = compiler::compile(parser::parse_workflows(&p).unwrap(), opt).unwrap();
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "workflow-run-origin-unresolved")
+        );
+        assert_eq!(
+            observe(&c, &f, &[&c.manifest.object_receipts[0].received]),
+            [possible]
+        );
+    }
+}
+
+#[test]
+fn workflow_origin_never_resolves_unrelated_fields_or_literal_names() {
+    for raw in [
+        "github.event.workflow_run.head_repository.name == github.repository",
+        "github.event.workflow_run.head_repository.full_name == 'owner/example'",
+    ] {
+        let f = Fixture::new();
+        let p = origin_inputs(&f, "pull_request", raw);
+        let c = compiler::compile(parser::parse_workflows(&p).unwrap(), object_pair()).unwrap();
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "expression")
+        );
+    }
+}

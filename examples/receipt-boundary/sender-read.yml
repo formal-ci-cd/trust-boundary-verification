@@ -1,0 +1,25 @@
+name: Produce
+on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo a > report.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: shared
+          path: report.txt
+          overwrite: false
+  b:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo b > report.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: shared
+          path: report.txt
+          overwrite: false

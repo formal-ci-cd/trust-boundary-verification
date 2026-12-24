@@ -1,0 +1,134 @@
+{
+  "certificate": "6ac9cf933efab61306891327f52131feedad4b0b08d969704e1495101dc47689",
+  "compiler": "8b23c253d7d60b4e5a2f4bd628e21d6667c9fa4c0dd3c98a40835fe0bb41a02f",
+  "rejected": [
+    "guard",
+    "init",
+    "constraint",
+    "definition",
+    "property",
+    "collision",
+    "wrong_kind",
+    "changed_domain",
+    "duplicate",
+    "second_module"
+  ],
+  "rows": {
+    "counterexample": {
+      "changed": [
+        "both_later",
+        "both_next"
+      ],
+      "original": {
+        "answers": {
+          "both_later": false,
+          "both_next": false,
+          "unchanging": false
+        },
+        "bits_including_inputs": 5,
+        "sha256": "03c32399d735e76be99fbf4f7be667c00763d63d81044de7b40e875b2c5dd94d",
+        "states": 20
+      },
+      "projected": {
+        "answers": {
+          "both_later": true,
+          "both_next": true,
+          "unchanging": false
+        },
+        "bits_including_inputs": 1,
+        "sha256": "5924919b65ebc77e0e63f2805012881d6e5debff764fd629d3d1023f22528def",
+        "states": 2
+      }
+    },
+    "receive": {
+      "changed": [],
+      "original": {
+        "answers": {
+          "no_possible_privileged_untrusted_use": true,
+          "no_privileged_untrusted_download": true,
+          "no_privileged_untrusted_use": true,
+          "no_transfer": false,
+          "no_untrusted_saved": true,
+          "no_untrusted_transfer": true,
+          "no_untrusted_use": true,
+          "observed_transfer": true
+        },
+        "bits_including_inputs": 69,
+        "sha256": "3cab605fcea9ca37a83806b4533c3236fcaf740f3ef137b1e819cabfd50d7824",
+        "states": 630
+      },
+      "projected": {
+        "answers": {
+          "no_possible_privileged_untrusted_use": true,
+          "no_privileged_untrusted_download": true,
+          "no_privileged_untrusted_use": true,
+          "no_transfer": false,
+          "no_untrusted_saved": true,
+          "no_untrusted_transfer": true,
+          "no_untrusted_use": true,
+          "observed_transfer": true
+        },
+        "bits_including_inputs": 65,
+        "sha256": "ebaec4a23bffa9aab9b8fb5e70c567e8eb5b03be5486c7854e9113483de9ac34",
+        "states": 63
+      }
+    },
+    "skip": {
+      "changed": [],
+      "original": {
+        "answers": {
+          "no_possible_privileged_untrusted_use": true,
+          "no_privileged_untrusted_download": true,
+          "no_privileged_untrusted_use": true,
+          "no_transfer": true,
+          "no_untrusted_saved": true,
+          "no_untrusted_transfer": true,
+          "no_untrusted_use": true,
+          "observed_transfer": false
+        },
+        "bits_including_inputs": 69,
+        "sha256": "7c9d2ff0ebba47f752c0556cc8218af2da5a49750e9b10f2654269434b4af604",
+        "states": 540
+      },
+      "projected": {
+        "answers": {
+          "no_possible_privileged_untrusted_use": true,
+          "no_privileged_untrusted_download": true,
+          "no_privileged_untrusted_use": true,
+          "no_transfer": true,
+          "no_untrusted_saved": true,
+          "no_untrusted_transfer": true,
+          "no_untrusted_use": true,
+          "observed_transfer": false
+        },
+        "bits_including_inputs": 65,
+        "sha256": "0dfbdc3b69bad5b3e3d4190535d7995706405d10db36953d6f78374360543770",
+        "states": 54
+      }
+    },
+    "toggle": {
+      "changed": [],
+      "original": {
+        "answers": {
+          "both_later": true,
+          "both_next": false,
+          "unchanging": false
+        },
+        "bits_including_inputs": 5,
+        "sha256": "d04ac4bec9c5a7b8ce1649627969d551d8e2f2142589922e506f7555dbf12ffe",
+        "states": 20
+      },
+      "projected": {
+        "answers": {
+          "both_later": true,
+          "both_next": false,
+          "unchanging": false
+        },
+        "bits_including_inputs": 1,
+        "sha256": "95e753fc81d0cf3eec4f4a35e6161c8712e5137cc9dae7ec2b7e92704aac39a7",
+        "states": 2
+      }
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

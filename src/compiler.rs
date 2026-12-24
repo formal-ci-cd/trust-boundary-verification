@@ -399,6 +399,8 @@ pub struct UpstreamDownload {
 #[derive(Serialize)]
 pub struct Manifest {
     #[serde(skip_serializing_if = "is_false")]
+    pub require_successful_ancestors: bool,
+    #[serde(skip_serializing_if = "is_false")]
     pub split_artifact_overwrite: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub assume_overwrite_delete: bool,
@@ -1173,6 +1175,7 @@ fn compile_pass(
         denied_route_binding: None,
         require_artifact_selection: c.restrictions.require_artifact_selection,
         disable_cancel_input: c.restrictions.disable_cancel_input,
+        require_successful_ancestors: c.restrictions.require_successful_ancestors,
         split_artifact_overwrite: c.restrictions.split_artifact_overwrite,
         assume_overwrite_delete: c.restrictions.assume_overwrite_delete,
         opaque_reads,
@@ -2869,16 +2872,9 @@ impl Compiler {
             }
             Expr::Function(name) => match name.as_str() {
                 "always" => "TRUE".into(),
-                "success" if self.evaluating_step.is_none() => and(self.input.jobs[j]
-                    .needs
-                    .iter()
-                    .filter_map(|name| {
-                        self.input
-                            .jobs
-                            .iter()
-                            .position(|n| n.run == self.input.jobs[j].run && n.id == *name)
-                    })
-                    .map(|n| self.job_success_for_needs(n))),
+                "success" if self.evaluating_step.is_none() => {
+                    self.job_success_condition(j, &self.direct_needs(j))
+                }
                 "failure" if self.evaluating_step.is_none() => {
                     let mut visited = BTreeSet::new();
                     self.ancestors(j, &mut visited);
@@ -5391,20 +5387,11 @@ impl Compiler {
             // actor=0はidleとして残し，job jを動かす入力にはj+1を割り当てる．
             let choose = format!("actor = {}", j + 1);
             // needsのjob IDを全体配列の添字へ解決し，同じrunに属する依存先だけを参照する．
-            let needs: Vec<_> = job
-                .needs
-                .iter()
-                .filter_map(|name| {
-                    self.input
-                        .jobs
-                        .iter()
-                        .position(|n| n.run == r && n.id == *name)
-                })
-                .collect();
+            let needs = self.direct_needs(j);
             // 失敗やskipも完了として待機を解除するが，開始可能かは次の成功条件で別途判定する．
             let needs_done = and(needs.iter().map(|i| finished(*i)));
             // 通常のjobはneedsが全て成功した場合に限り開始する．always/failureなどの明示指定とは区別する．
-            let needs_success = and(needs.iter().map(|i| self.job_success_for_needs(*i)));
+            let needs_success = self.job_success_condition(j, &needs);
             // 後続workflowは，上流runのpost処理も含む全jobが終端へ到達するまで待つ．
             let upstream_done = if let Some(u) = self.up[r] {
                 or([

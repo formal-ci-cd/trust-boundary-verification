@@ -291,3 +291,100 @@ jobs:
         }
     }
 }
+
+fn bridge(
+    first: &str,
+    last: &str,
+    successors: &str,
+    ancestors: bool,
+) -> (Fixture, compiler::Compiled) {
+    let f = Fixture::new();
+    let src = f.put(
+        "chain.yml",
+        &format!(
+            "on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    {first}
+    steps:
+      - uses: actions/upload-artifact@v4
+        with: {{name: draft, path: absent, if-no-files-found: error}}
+  b:
+    needs: a
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - if: success()
+        run: echo ready
+  c:
+    needs: {successors}
+    {last}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo selected
+"
+        ),
+    );
+    let mut r = fixed("push");
+    r.runs.truncate(1);
+    r.disable_cancel_input = true;
+    r.require_successful_ancestors = ancestors;
+    let c = compiler::compile(parser::parse_workflows(&[src]).unwrap(), r).unwrap();
+    assert_eq!(c.manifest.require_successful_ancestors, ancestors);
+    (f, c)
+}
+
+#[test]
+fn indirect_scope_only_changes_job_success_guards() {
+    for (first, state) in [("", "failed"), ("if: false", "skipped")] {
+        for ancestors in [false, true] {
+            for (last, ok) in [
+                ("", !ancestors),
+                ("if: success()", !ancestors),
+                ("if: failure()", state == "failed"),
+                ("if: always() && needs.b.result == 'success'", true),
+            ] {
+                let (f, c) = bridge(first, last, "b", ancestors);
+                let end = if ok { "done" } else { "skipped" };
+                let expected = format!(
+                    "pc_j0 = {state} & pc_j1 = done & outcome_j1_s0 = {} & pc_j2 = {end}",
+                    atom("success")
+                );
+                assert!(
+                    !additional_property(&f, &c, &format!("AG !({expected})")),
+                    "{first} {last} {ancestors}"
+                );
+                assert!(additional_property(
+                    &f,
+                    &c,
+                    if ok {
+                        "AG !(pc_j2 = skipped)"
+                    } else {
+                        "AG !(pc_j2 = done)"
+                    }
+                ));
+            }
+        }
+    }
+}
+
+#[test]
+fn listing_the_grandparent_explicitly_differs_only_under_direct_checks() {
+    for ancestors in [false, true] {
+        for (first, end) in [("", "skipped"), ("continue-on-error: true", "done")] {
+            let (f, c) = bridge(first, "", "[a, b]", ancestors);
+            assert!(!additional_property(
+                &f,
+                &c,
+                &format!("AG !(pc_j0 = failed & pc_j1 = done & pc_j2 = {end})")
+            ));
+        }
+        let (f, c) = bridge("continue-on-error: true", "if: success()", "b", ancestors);
+        assert!(!additional_property(
+            &f,
+            &c,
+            "AG !(pc_j0 = failed & pc_j1 = done & pc_j2 = done)"
+        ));
+    }
+}

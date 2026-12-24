@@ -677,6 +677,9 @@ pub struct Restrictions {
         skip_serializing_if = "Option::is_none"
     )]
     pub denied_artifact_route: Option<DeniedArtifactRoute>,
+    /// jobの暗黙の成功条件とsuccess()を直接の依存先から全祖先へ広げる感度比較．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_successful_ancestors: bool,
     /// 固定名のArtifact上書きで削除と作成の間に他のjobを許す対照モデル．
     #[serde(default, skip_serializing_if = "is_false")]
     pub split_artifact_overwrite: bool,

@@ -2907,3 +2907,158 @@ fn workflow_origin_absent_event_differs_from_unknown_upstream() {
         );
     }
 }
+
+fn possible_completion(
+    c: &compiler::Compiled,
+    check: &verification::CheckResult,
+    name: &str,
+) -> bool {
+    let q = &c.manifest.properties[&format!("no_{name}")];
+    let mut answers = check.properties.iter().filter(|p| p.expression == *q);
+    let answer = answers.next().expect("missing classification");
+    assert!(answers.next().is_none());
+    !answer.value
+}
+
+#[test]
+fn classify_completions_distinguishes_boundary_from_receipt_and_idle() {
+    for (write, enabled, required) in [
+        (true, true, true),
+        (false, true, true),
+        (true, false, true),
+        (true, true, false),
+    ] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", write);
+        let s = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo note > result.txt")
+            .replace(
+                "      - uses:",
+                &format!("      - if: {enabled}\n        uses:"),
+            );
+        fs::write(&p[0], s).unwrap();
+        let mut opt = object_pair();
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        opt.disable_cancel_input = true;
+        opt.require_artifact_selection = required;
+        let prior = compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+        opt.classify_completions = true;
+        let (c, r) = f.check(&p, opt);
+        assert!(r.status.starts_with("completed-"), "{}", r.status);
+        assert!(
+            c.smv
+                .lines()
+                .filter(|l| !l.starts_with("  boundary_outcome_")
+                    && !l.starts_with("CTLSPEC NAME no_boundary_outcome_"))
+                .eq(prior.smv.lines())
+        );
+        assert_eq!(c.manifest.primary_property, "no_pr_artifact_boundary");
+        assert_eq!(!property(&r, "pr_object_restored"), enabled);
+        for phase in ["saved", "sent"] {
+            for (suffix, want) in [
+                ("", enabled),
+                ("_only_yes", enabled && write && required),
+                ("_only_no", enabled && !write),
+                ("_entry_only_yes", enabled && write && required),
+                ("_entry_only_no", enabled && !write),
+                ("_entry_branch", enabled && write && !required),
+                ("_entry_stuck", false),
+                ("_may_block", false),
+                ("_may_diverge", enabled),
+            ] {
+                let name = format!("boundary_outcome_{phase}{suffix}");
+                assert_eq!(
+                    possible_completion(&c, &r, &name),
+                    want,
+                    "{name}: {write}/{enabled}/{required}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn classify_completions_only_adds_properties_for_denied_outcomes() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    fs::write(
+        &p[0],
+        fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo value > result.txt"),
+    )
+    .unwrap();
+    let mut opt = explicit_denial("use", 1);
+    opt.compare_initial_outcomes = true;
+    let base = compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+    opt.classify_completions = true;
+    let (c, r) = f.check(&p, opt);
+    assert!(r.status.starts_with("completed-"), "{}", r.status);
+    assert_eq!(
+        c.manifest.properties.len(),
+        base.manifest.properties.len() + 32
+    );
+    let old = c.smv.lines().filter(|l| {
+        l.strip_prefix("CTLSPEC NAME ").is_none_or(|s| {
+            base.manifest
+                .properties
+                .contains_key(s.split_whitespace().next().unwrap())
+        })
+    });
+    assert!(old.eq(base.smv.lines()));
+    for name in [
+        "denied_outcome_saved_entry_only_yes",
+        "pr_outcome_saved_may_diverge",
+        "pr_outcome_sent_may_block",
+    ] {
+        let result = verification::decision::verify(
+            &f.root.join("model.smv"),
+            &f.root.join(format!("{name}.log")),
+            40,
+            &format!("no_{name}"),
+        )
+        .unwrap();
+        assert_eq!(
+            result.formula_value,
+            Some(!possible_completion(&c, &r, name))
+        );
+    }
+    let mut bad = object_pair();
+    bad.classify_completions = true;
+    assert!(
+        compiler::compile(parser::parse_workflows(&p).unwrap(), bad)
+            .err()
+            .unwrap()
+            .contains("classify_completions")
+    );
+}
+
+#[test]
+fn overwrite_delete_assumption_only_removes_failed_deletions() {
+    for split in [false, true] {
+        for enabled in [true, false] {
+            let f = Fixture::new();
+            let p = f.pair("pull_request", "echo done", true);
+            let mut src = fs::read_to_string(&p[0])
+                .unwrap()
+                .replace("python build.py", "echo first > result.txt");
+            src += &format!(
+                "      - uses: actions/upload-artifact@v4\n        if: {enabled}\n        continue-on-error: true\n        with: {{name: result, path: result.txt, overwrite: true}}\n"
+            );
+            fs::write(&p[0], src).unwrap();
+            let mut opt = explicit_denial("use", 1);
+            opt.split_artifact_overwrite = split;
+            let base =
+                compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+            assert!(!base.manifest.assume_overwrite_delete);
+            opt.assume_overwrite_delete = true;
+            let (c, r) = f.check(&p, opt);
+            let rule = "TRANS artifact_delete_j0_s2";
+            assert_eq!(c.smv.lines().filter(|l| *l == rule).count(), 1);
+            assert!(c.smv.lines().filter(|l| *l != rule).eq(base.smv.lines()));
+            assert_eq!(!property(&r, "denied_artifact_restored"), !enabled);
+            assert!(!property(&r, "pr_object_restored"));
+        }
+    }
+}

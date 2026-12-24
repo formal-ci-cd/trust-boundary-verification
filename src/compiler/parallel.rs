@@ -19,6 +19,8 @@ pub(super) fn validate(input: &ModelInput, settings: &Restrictions) -> Result<()
                 || job.fail_fast
                 || settings.trace_pr_placement == Some(PrPlacement::Generations)
                 || !(1..=10).contains(&g.count)
+                || g.foreground_mask
+                    .is_some_and(|m| g.join.is_none() || m == 0 || m & 1 != 0 || m >> g.count != 0)
                 || !step.condition.is_empty()
                 || !step.path_inputs.is_empty()
                 || !step.path_cases.is_empty()
@@ -45,13 +47,39 @@ impl ParallelUploads {
     fn selector(self, j: usize) -> String {
         format!("parallel_choice_j{j}_s{}", self.first)
     }
-    pub(super) fn active(self, j: usize, s: usize) -> String {
-        format!(
-            "(pc_j{j} = s{} & outcome_j{j}_s{s} = {})",
-            self.first,
-            atom("pending")
-        )
+    // 前景は完了後にだけ後続を起動する．背景はここでは待たない．
+    fn preceding_foreground(self, s: usize) -> impl Iterator<Item = usize> {
+        let mask = self.foreground_mask.unwrap_or(0);
+        (self.first..s).filter(move |i| mask & (1 << (i - self.first)) != 0)
     }
+
+    pub(super) fn active(self, j: usize, s: usize) -> String {
+        let pending = atom("pending");
+        let current = format!(
+            "(pc_j{j} = s{} & outcome_j{j}_s{s} = {pending})",
+            self.first
+        );
+        if self.foreground_mask.is_none() {
+            return current;
+        }
+        and(std::iter::once(current).chain(
+            self.preceding_foreground(s)
+                .map(|i| format!("outcome_j{j}_s{i} != {pending}")),
+        ))
+    }
+
+    // failureはcontinue-on-error反映後のもの．前景の失敗時に起動済みの
+    // 背景まで停止させないため，job全体の履歴は従来通り同期時に更新する．
+    pub(super) fn enabled(self, j: usize, s: usize, enabled: String) -> String {
+        if self.foreground_mask.is_none() {
+            return enabled;
+        }
+        and(std::iter::once(enabled).chain(
+            self.preceding_foreground(s)
+                .map(|i| format!("conclusion_j{j}_s{i} != {}", atom("failure"))),
+        ))
+    }
+
     pub(super) fn picked(self, j: usize, s: usize) -> String {
         if self.count == 1 {
             "TRUE".into()

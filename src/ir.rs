@@ -281,11 +281,14 @@ pub enum UploadJoin {
     Implicit,
 }
 
-/// 同期する一群の展開済みstep番号は first..first+count．群内の順番は未決定．
+/// 同期する一群の展開済みstep番号は first..first+count．先行する前景操作は追い越せない．
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct ParallelUploads {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub join: Option<UploadJoin>,
+    /// 下位ビットから順に，完了して初めて次の子を起動できる位置を示す．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub foreground_mask: Option<u16>,
     pub first: usize,
     pub count: usize,
 }

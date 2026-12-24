@@ -104,9 +104,10 @@ fn waits_for_all(wait: &Value, members: &[Value]) -> bool {
         Value::String(_) => std::slice::from_ref(wait),
         _ => return false,
     };
-    let mut names: BTreeSet<_> = members.iter().filter_map(|s| s["id"].as_str()).collect();
-    names.len() == members.len()
-        && entries.len() == members.len()
+    let children = members.iter().filter(|s| s["background"] == true);
+    let mut names: BTreeSet<_> = children.clone().filter_map(|s| s["id"].as_str()).collect();
+    names.len() == children.count()
+        && entries.len() == names.len()
         && entries
             .iter()
             .all(|id| id.as_str().is_some_and(|s| names.remove(s)))
@@ -120,17 +121,24 @@ fn background(
 ) -> Result<ParallelUploads, String> {
     let count = remaining
         .iter()
-        .take_while(|s| s.get("background").is_some())
+        .take(11)
+        .take_while(|s| literal_upload(s, true))
         .count();
     let (members, rest) = remaining.split_at(count);
     if !(1..=10).contains(&count)
         || members
             .iter()
-            .any(|s| s["background"] != true || !literal_upload(s, true))
+            .any(|s| s.get("background").is_some_and(|b| b != true))
     {
         return Err(format!(
             "{frame}[{index}].background: unsupported-step-scheduling: 固定の保存1〜10件が必要です"
         ));
+    }
+    let mut foreground_mask = 0u16;
+    for (i, child) in members.iter().enumerate() {
+        if child.get("background").is_none() {
+            foreground_mask |= 1 << i;
+        }
     }
     let step = index + count;
     let join = match rest.first() {
@@ -149,6 +157,7 @@ fn background(
         first,
         count,
         join: Some(join),
+        foreground_mask: (foreground_mask != 0).then_some(foreground_mask),
     })
 }
 
@@ -226,6 +235,7 @@ pub(super) fn expand(
                 first: steps.len(),
                 count: members.len(),
                 join: None,
+                foreground_mask: None,
             };
             for (child, member) in std::mem::take(members).into_iter().enumerate() {
                 if !literal_upload(&member, false) {

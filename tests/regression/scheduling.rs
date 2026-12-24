@@ -426,3 +426,135 @@ fn background_controls_preserve_unsupported_cases() {
             .contains("unsupported-step-scheduling")
     );
 }
+
+fn fg(id: &str) -> String {
+    bg(id).replace("        background: true\n", "")
+}
+
+fn mixed(members: &[String], wait: &str) -> String {
+    format!("{}\n      - {wait}", members.join("\n      - "))
+}
+
+#[test]
+fn mixed_group_waits_only_for_the_started_background_members() {
+    let f = Fixture::new();
+    let members = [bg("a"), fg("b"), bg("c"), fg("d")];
+    let c = build_group(&f, &mixed(&members, "wait: [c,a]"), true);
+    let g = c.manifest.ir.jobs[0].steps[4].parallel.unwrap();
+    assert_eq!(g.foreground_mask, Some(0b1010));
+    assert_eq!(g.count, 4);
+    let value = workflow_smv::smv::atom;
+    for later in [3, 4] {
+        // cとdはbに先着できない．bが失敗した場合は両方とも起動しない．
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!(
+                "AG (outcome_j0_s2 = {} -> outcome_j0_s{later} = {})",
+                value("pending"),
+                value("pending")
+            )
+        ));
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!(
+                "AG !(pc_j0 = failed & object_0 & outcome_j0_s{later} != {})",
+                value("skipped")
+            )
+        ));
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!("AG !object_{}", later - 1)
+        ));
+    }
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_0)"
+    ));
+    assert!(!additional_property(
+        &f,
+        &c,
+        "AG !(pc_j0 = failed & object_1)"
+    ));
+    for wait in ["wait: [a,b,c,d]", "wait: b", "wait: [a,b]", "wait: c"] {
+        let p = f.put("invalid.yml", &pipeline(&mixed(&members, wait)));
+        assert!(
+            parser::parse_workflows(&[p])
+                .err()
+                .unwrap()
+                .contains("unsupported-step-scheduling")
+        );
+    }
+}
+
+#[test]
+fn failing_foreground_skips_unstarted_uploads_but_keeps_in_flight_background() {
+    let f = Fixture::new();
+    let group = |soft: &str| {
+        mixed(
+            &[
+                bg("slow").replace("report", "older"),
+                bg("blocker"),
+                fg("now") + soft,
+                bg("new").replace("report", "later"),
+            ],
+            "wait-all:",
+        )
+    };
+    let hard = build_group(&f, &group(""), true);
+    let v = workflow_smv::smv::atom;
+    assert!(!additional_property(
+        &f,
+        &hard,
+        &format!(
+            "AG !(outcome_j0_s1 = {} & outcome_j0_s3 = {})",
+            v("pending"),
+            v("failure")
+        )
+    ));
+    assert!(!additional_property(
+        &f,
+        &hard,
+        &format!(
+            "AG !(pc_j0 = failed & object_1 & object_0 & outcome_j0_s4 = {})",
+            v("skipped")
+        )
+    ));
+    assert!(additional_property(&f, &hard, "AG !(object_1 & object_3)"));
+    // 前景が先着していれば背景の失敗は待ちまで伝播せず，新しい保存は起動する．
+    assert!(!additional_property(
+        &f,
+        &hard,
+        "AG !(pc_j0 = failed & object_2 & object_3)"
+    ));
+    let soft = build_group(&f, &group("\n        continue-on-error: true"), true);
+    assert!(!additional_property(
+        &f,
+        &soft,
+        "AG !(pc_j0 = done & object_0 & object_1 & object_3)"
+    ));
+    assert!(additional_property(
+        &f,
+        &soft,
+        "AG (pc_j0 = done -> object_3)"
+    ));
+}
+
+#[test]
+fn a_single_foreground_can_finish_before_an_earlier_background_upload() {
+    let f = Fixture::new();
+    let members = [bg("one"), fg("two")];
+    let implicit = build_group(&f, &members.join("\n      - "), true);
+    let explicit = build_group(&f, &mixed(&members, "wait: one"), true);
+    assert_eq!(implicit.smv, explicit.smv);
+    assert!(!additional_property(&f, &implicit, "AG !object_0"));
+    assert!(!additional_property(&f, &implicit, "AG !object_1"));
+    assert!(additional_property(
+        &f,
+        &implicit,
+        "AG !(object_0 & object_1)"
+    ));
+}

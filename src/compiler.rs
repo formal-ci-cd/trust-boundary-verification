@@ -5593,6 +5593,10 @@ impl Compiler {
                         ])
                     },
                 ]);
+                let enabled = match step.parallel {
+                    Some(g) => g.enabled(j, s, enabled),
+                    None => enabled,
+                };
                 // 実行される条件と，さらに成功する条件を分離し，skipを実行失敗と混同しない．
                 let (selected, enabled) = self.overwrite_phases(j, s, step, selected, enabled)?;
                 let execute = and([selected.clone(), enabled.clone()]);

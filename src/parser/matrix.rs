@@ -91,12 +91,8 @@ pub(super) fn variants(
             // runs-onが解決できないjobはUnknownとし，従来どおり閉じた形だけを受理する。
             let os =
                 super::runner_os(owner_job["runs-on"].as_str().unwrap_or("")).unwrap_or("Unknown");
-            let fail_fast = super::run_fail_fast(
-                producer_step,
-                Some(owner_job),
-                workflow_defaults.get(owner).copied().flatten(),
-                os,
-            );
+            let defaults = workflow_defaults.get(owner).copied().flatten();
+            let fail_fast = super::run_fail_fast(producer_step, Some(owner_job), defaults, os);
             let program = shell::parse_with(producer, fail_fast)
                 .map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
             let mut values = BTreeSet::new();
@@ -109,6 +105,11 @@ pub(super) fn variants(
                 &mut local,
             )?;
             if !local.is_empty() {
+                // 末尾の出力や本文の set -e だけでは，局所変数の構文を保証できない．
+                let shell = super::explicit_run_shell(producer_step, Some(owner_job), defaults);
+                if !super::uses_sh_syntax(shell, os) {
+                    return Err("matrix生成Shellでの局所変数はbash/shのみ対応します".into());
+                }
                 let direct = needs == owner
                     || needs
                         .as_array()

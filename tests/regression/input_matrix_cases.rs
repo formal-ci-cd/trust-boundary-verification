@@ -886,3 +886,66 @@ echo 'kind=["small"]' >> "$GITHUB_OUTPUT""#
         invalid(&s);
     }
 }
+
+#[test]
+fn local_matrix_uses_the_producers_shell_even_when_output_is_last() {
+    for (runner, workflow, job, step, accepted) in [
+        ("ubuntu-latest", "", "", "", true),
+        ("macos-latest", "", "", "", true),
+        ("windows-latest", "", "", "", false),
+        ("self-hosted", "", "", "", false),
+        ("windows-latest", "", "", "bash", true),
+        ("ubuntu-latest", "", "", "cmd", false),
+        ("ubuntu-latest", "", "", "pwsh", false),
+        ("ubuntu-latest", "", "", "python", false),
+        ("ubuntu-latest", "", "", "bash {0}", false),
+        ("ubuntu-latest", "python", "", "", false),
+        ("ubuntu-latest", "python", "sh", "", true),
+        ("ubuntu-latest", "bash", "python", "", false),
+        ("ubuntu-latest", "bash", "python", "bash", true),
+        ("ubuntu-latest", "python", "bash", "python", false),
+    ] {
+        for strict in ["", "set -e\n"] {
+            let f = Fixture::new();
+            let mut yaml = local_matrix(&format!(
+                "{strict}ROWS='[\"blue\"]'\necho \"os=$ROWS\" >> \"$GITHUB_OUTPUT\""
+            ))
+            .replace(
+                "        flavor: ${{ fromJSON(needs.prepare.outputs.flavors) }}\n",
+                "",
+            )
+            .replace("      flavors: ${{ steps.generate.outputs.kind }}\n", "")
+            .replace("-${{ matrix.flavor }}", "")
+            .replacen("runs-on: ubuntu-latest", &format!("runs-on: {runner}"), 1);
+            if !workflow.is_empty() {
+                yaml = format!("defaults:\n  run:\n    shell: {workflow}\n{yaml}");
+            }
+            if !job.is_empty() {
+                yaml = yaml.replace(
+                    "  prepare:\n",
+                    &format!("  prepare:\n    defaults:\n      run:\n        shell: {job}\n"),
+                );
+            }
+            if !step.is_empty() {
+                yaml = yaml.replace(
+                    "- id: generate",
+                    &format!("- id: generate\n        shell: {step}"),
+                );
+            }
+            let parsed = parser::parse_workflows(&[f.put("producer.yml", &yaml)]);
+            if accepted {
+                assert!(
+                    parsed
+                        .unwrap()
+                        .jobs
+                        .iter()
+                        .any(|j| j.matrix.get("platform").is_some_and(|v| v == "blue")),
+                    "{yaml}"
+                );
+            } else {
+                let error = parsed.unwrap_err();
+                assert!(error.contains("matrix生成Shell"), "{error}\n{yaml}");
+            }
+        }
+    }
+}

@@ -331,25 +331,40 @@ pub(crate) fn declared_run_shell(definition: &Value) -> Option<&Value> {
         .find(|shell| !shell.is_null())
 }
 
-/// 解決した実行Shellの来歴を診断用のラベルにする（レビュー R1-IMP-3: 閉じたformの受理根拠は
-/// runner が既定bashへ適用する `set -e` に依存するので、どの実行環境で受理したかを残す）。
-/// 優先順は `run_fail_fast` と同じ（step指定 → job defaults → 対象workflow defaults → runner OS既定）。
+// 診断と構文・fail-fastの判定で，呼出し先を含む同じ優先順を使う．
+fn explicit_run_shell<'a>(
+    step: &'a Value,
+    job_defaults: Option<&'a Value>,
+    workflow_defaults: Option<&'a Value>,
+) -> Option<(&'static str, &'a Value)> {
+    if let Some(raw) = step.get("shell").filter(|value| !value.is_null()) {
+        return Some(("step指定 shell", raw));
+    }
+    if let Some(raw) = job_defaults.and_then(declared_run_shell) {
+        return Some(("job defaults.run.shell", raw));
+    }
+    workflow_defaults
+        .and_then(declared_run_shell)
+        .map(|raw| ("workflow defaults.run.shell", raw))
+}
+
 pub(crate) fn run_shell_source(
     step: &Value,
     job_defaults: Option<&Value>,
     workflow_defaults: Option<&Value>,
     os: &str,
 ) -> String {
-    if let Some(raw) = step.get("shell").filter(|value| !value.is_null()) {
-        return format!("step指定 shell: {}", shell_label(raw));
+    match explicit_run_shell(step, job_defaults, workflow_defaults) {
+        Some((label, raw)) => format!("{label}: {}", shell_label(raw)),
+        None => format!("{os} の既定Shell"),
     }
-    if let Some(raw) = job_defaults.and_then(declared_run_shell) {
-        return format!("job defaults.run.shell: {}", shell_label(raw));
+}
+
+fn uses_sh_syntax(shell: Option<(&str, &Value)>, os: &str) -> bool {
+    match shell {
+        Some((_, raw)) => matches!(raw.as_str().map(str::trim), Some("bash" | "sh")),
+        None => matches!(os, "Linux" | "macOS"),
     }
-    if let Some(raw) = workflow_defaults.and_then(declared_run_shell) {
-        return format!("workflow defaults.run.shell: {}", shell_label(raw));
-    }
-    format!("{os} の既定Shell")
 }
 
 fn shell_label(value: &Value) -> String {
@@ -366,37 +381,20 @@ fn shell_label(value: &Value) -> String {
 /// "when possible"，`cmd`はfail-fast不可なので，いずれも本契約では確定できない（`originals-2026-12-04-round4/workflow-syntax.md:978-986`）．
 /// 優先順はstepの`shell` → job `defaults.run.shell` → 対象workflow `defaults.run.shell` → runner OSの既定Shell
 /// （レビュー RCI-2: job と workflow の defaults を接続し、解決できない値を Enabled にしない）。
-/// 解釈できない値と非Linux既定は`Unknown`とし，閉じた契約の受理根拠にしない。
+/// 解釈できない値とLinux・macOS以外の既定は`Unknown`とし，閉じた契約の受理根拠にしない。
 pub(crate) fn run_fail_fast(
     step: &Value,
     job_defaults: Option<&Value>,
     workflow_defaults: Option<&Value>,
     os: &str,
 ) -> structured::FailFast {
-    // step指定 → job defaults → 対象workflow defaults の順で、最初に見つかった宣言を使う。
-    let explicit = step
-        .get("shell")
-        .filter(|value| !value.is_null())
-        .or_else(|| job_defaults.and_then(declared_run_shell))
-        .or_else(|| workflow_defaults.and_then(declared_run_shell));
-    if let Some(raw) = explicit {
-        let Some(text) = raw.as_str().map(str::trim) else {
-            return structured::FailFast::Unknown;
-        };
-        // 引数を足した形（`bash {0}`など）はrunnerが渡すflagを確定できない．
-        if text == "bash" || text == "sh" {
-            return structured::FailFast::Enabled;
-        }
-        return if text == "cmd" {
-            structured::FailFast::Disabled
-        } else {
-            structured::FailFast::Unknown
-        };
-    }
-    // 既定Shell: Linux/macOSは`bash`，Windowsは`pwsh`（docs上は可能性側の記述）．
-    match os {
-        "Linux" | "macOS" => structured::FailFast::Enabled,
-        _ => structured::FailFast::Unknown,
+    let shell = explicit_run_shell(step, job_defaults, workflow_defaults);
+    if uses_sh_syntax(shell, os) {
+        structured::FailFast::Enabled
+    } else if shell.and_then(|(_, v)| v.as_str()).map(str::trim) == Some("cmd") {
+        structured::FailFast::Disabled
+    } else {
+        structured::FailFast::Unknown
     }
 }
 

@@ -18,6 +18,7 @@ TOOLS = [
     "b7cce09378aec41cc35e7ef5ab55a7aeb226d4bb083abd4ee22589af673eda93",
     "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f",
 ]
+FIXED = ["1a2b03ceaa2b08926daaf0bb162b5e50f24eadebd1eb7fae8df06812d3496375", TOOLS[1]]
 
 
 def one(d, b, k, files, spec, audit):
@@ -103,8 +104,8 @@ def analyze(record):
     counts = defaultdict(Counter)
     groups = defaultdict(list)
     wrong = []
-    for k, v in record["rows"].items():
-        spec = ref[k]
+    for k, spec in ref.items():
+        v = record["rows"][k]
         exp = spec["expected"]
         cat = k.split("-")[0]
         if v["status"] == "ok":
@@ -139,14 +140,15 @@ def main(d, b, audit):
     if not audit:
         d.mkdir()
     tools = [b, Path(shutil.which("NuSMV"))]
-    need([sha(t.read_bytes()) for t in tools] == TOOLS, "tools")
+    stamp = [sha(t.read_bytes()) for t in tools]
+    need(stamp in (TOOLS, FIXED), "tools")
     with ThreadPoolExecutor(max_workers=6) as workers:
         tasks = {
             k: workers.submit(one, d, b, k, f, spec, audit) for k, f, spec in panel()
         }
         rows = {k: t.result() for k, t in tasks.items()}
-    need([sha(t.read_bytes()) for t in tools] == TOOLS, "changed tools")
-    x = {"pin": PIN, "tools": TOOLS, "rows": rows}
+    need([sha(t.read_bytes()) for t in tools] == stamp, "changed tools")
+    x = {"pin": PIN, "tools": stamp, "rows": rows}
     x["results"] = analyze(x)
     p = d / "record.json"
     if not audit:
@@ -154,10 +156,57 @@ def main(d, b, audit):
     need(read(p.read_bytes()) == x, "archive")
 
 
+def compare(before, after):
+    for x, stamp in [(before, TOOLS), (after, FIXED)]:
+        need(
+            x["tools"] == stamp
+            and analyze(x) == x["results"]
+            and not x["results"]["different"],
+            "archive",
+        )
+    ref = registry()
+    failures = {
+        k
+        for k, v in ref.items()
+        if k.startswith("shell-") and v["expected"] == "reject"
+    }
+    need(
+        len(failures) == 13
+        and failures == set(before["results"]["exceptions"])
+        and not after["results"]["exceptions"],
+        "scope",
+    )
+    untouched = 0
+    for k, spec in ref.items():
+        old = before["rows"][k]
+        new = after["rows"][k]
+        if k in failures:
+            need(old["status"] == "ok" and old["reachable"] == ["blue"], k)
+            need(new["status"] == "reject" and "matrix生成Shell" in new["reason"], k)
+        else:
+            need(old == new, k)
+            untouched += 1
+        if spec["expected"] == "conditional":
+            need(new["status"] in ("no_objects", "ok"), k)
+            if new["status"] == "no_objects":
+                need("NoModeledSharedObject" in new["diagnostics"], k)
+            else:
+                need(
+                    bool(
+                        {"producer-path-assumption", "external-path-assumption"}
+                        & set(new["diagnostics"])
+                    ),
+                    k,
+                )
+    print("new rejections", len(failures), "unchanged", untouched)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        x = read((P / "record.json").read_bytes())
-        need(x["tools"] == TOOLS and analyze(x) == x["results"], "report")
+        compare(
+            read((P / "record.json").read_bytes()),
+            read((P / "after.json").read_bytes()),
+        )
     else:
         resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
         main(

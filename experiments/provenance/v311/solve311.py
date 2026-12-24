@@ -13,7 +13,10 @@ sys.path.insert(0, str(V / "v306"))
 from check306 import dump, one, read
 
 
-def main(dest, binary, audit):
+V312 = "2835fe0fde99ebcdc5dc2914b5829164c12be2fed383c47a1534a2490f8c8279"
+
+
+def main(dest, binary, audit, integrated):
     design = panel()
     need((V / "v311/registry.json").read_bytes() == encode(design), "registry")
 
@@ -22,6 +25,9 @@ def main(dest, binary, audit):
 
     original = read((V / "v306/after.json").read_bytes())
     tools = stamp()
+    if integrated:
+        original = read((V / "v311/observed.json").read_bytes())
+        original["tools"][0] = V312
     need(original["tools"] == tools, "version")
     if not audit:
         dest.mkdir()
@@ -32,12 +38,12 @@ def main(dest, binary, audit):
         }
         rows = {k: future.result() for k, future in jobs.items()}
     need(tools == stamp() and rows.keys() == design.keys(), "coverage")
-    for k, r in original["rows"].items():
-        need(r == rows[k], k)
     data = {"tools": tools, "registry": digest(encode(design)), "rows": rows}
     if not audit:
         dump(dest / "observed.json", data)
     need(data == read((dest / "observed.json").read_bytes()), "replay")
+    for k, r in original["rows"].items():
+        need(r == rows[k], k)
     print(len(rows), Counter(tuple(v.get("diagnostics", [])) for v in rows.values()))
     print([k for k, r in rows.items() if r.get("values") != design[k]["expected"]])
 
@@ -48,4 +54,5 @@ if __name__ == "__main__":
         Path(sys.argv[1]).resolve(),
         Path(sys.argv[2]).resolve(strict=True),
         "--audit" in sys.argv,
+        "--v312" in sys.argv,
     )

@@ -1,0 +1,2235 @@
+{
+  "rows": {
+    "10-chain-K": {
+      "diameter": 39,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "group": "overlap",
+      "h": 9,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "66679e57447fd6a54d2b77461ac072312f33c7fe0764cca9849a6c703a042bde"
+      },
+      "kind": "K",
+      "mapping": "51eda2cc6bff4245c2a861d1969fab89bd3d3df07d6a6747da6717643fbcc73b",
+      "model": "1ffa78513816f1d9239f0cc8a313cef0ee46f60d349ffaa509eb22469b7d0dd1",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "pc": "28",
+      "pool": "large",
+      "prior": "10-chain-K",
+      "states": "92160"
+    },
+    "10-chain-R": {
+      "diameter": 39,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "group": "overlap",
+      "h": 9,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "b4f9084c18b7d227f5c67f3a4e2dd50ef7850435103bdb7e4203a9fabca76ac6"
+      },
+      "kind": "R",
+      "mapping": "d862f5553955a6d687d50716e2c866894cac69ebbf9dab2dc18a4c9ff843284c",
+      "model": "432bdbb38e908686b9414b432bea0b55aca4f3d55f9dc1129c9068e799e9306b",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "pc": "28",
+      "pool": "large",
+      "prior": "10-chain-R",
+      "states": "92340"
+    },
+    "10-wide-K": {
+      "diameter": 39,
+      "edges": [],
+      "group": "overlap",
+      "h": 9,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "3f0b75f3b1f072cc3376eb09f0914a13501e1ca45427ce60e0e9b30b9fd4d840"
+      },
+      "kind": "K",
+      "mapping": "83c0613acd34941672e45ec3c33697a2f7a68a2e3d6712ca6ce077eda24274a2",
+      "model": "5d49a7c86625838f386bfc7143cd25fa7b37e100601f9f3b2abad12601be23e0",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "pc": "262144",
+      "pool": "large",
+      "prior": "10-wide-K",
+      "states": "849348000"
+    },
+    "10-wide-R": {
+      "diameter": 39,
+      "edges": [],
+      "group": "overlap",
+      "h": 9,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "d378662fe3ab292bdf94a445fe18ff49cd47bd81652b2ccf98f87f88a524e363"
+      },
+      "kind": "R",
+      "mapping": "aa7053d684099dda82402ea249b2721c5d248507bbdc77ff51f0ec7118072b49",
+      "model": "a2644193101bef716b32d0a3cff583d07ad1c5180a58aab1d7a6f47c9c0087ff",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "pc": "262144",
+      "pool": "large",
+      "prior": "10-wide-R",
+      "states": "849348180"
+    },
+    "22-chain-K": {
+      "diameter": 75,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ]
+      ],
+      "group": "overlap",
+      "h": 21,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "89509d1a1e6493baa40a77080420922e6a6f42babafc21c844f16371e490d137"
+      },
+      "kind": "K",
+      "mapping": "f912fa41591ab98f12607e6b6732e6a49e19eb53a77d20cf0c3f68a00c1b631c",
+      "model": "857096d4327ea78a73daa98746850608a6f70f56ecf74a54f6df3f185ab2a849",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "pc": "64",
+      "pool": "large",
+      "prior": "22-chain-K",
+      "states": "208800"
+    },
+    "22-chain-R": {
+      "diameter": 75,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ]
+      ],
+      "group": "overlap",
+      "h": 21,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "17398657146a29a6c3ae9ec1bcaeb1dc44238dfca0d859cad3ef32e83b881477"
+      },
+      "kind": "R",
+      "mapping": "8d0340686c2442aa4dc258807cea79bcb0201e739115e7088f31b162bd196be6",
+      "model": "4634975e00e8ac88ac4f8bbc7da912d9a92dd45eacf8a4234519ca3868c103dc",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "pc": "64",
+      "pool": "large",
+      "prior": "22-chain-R",
+      "states": "208980"
+    },
+    "22-wide-K": {
+      "diameter": 75,
+      "edges": [],
+      "group": "overlap",
+      "h": 21,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "322ce771235252aa0a85fbc61e81541fd5b59e68ca749df45fab342f6b43332d"
+      },
+      "kind": "K",
+      "mapping": "37349e9fa9b914bd7b6fd1770c326dcbd4ad0f8346ddcd69766ac601337e671f",
+      "model": "37b1ce6f670195177cfdbd189a8ade9182895f689ba4501987465ff0b037450b",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "pc": "4398046511104",
+      "pool": "large",
+      "prior": "22-wide-K",
+      "states": "14249670695978400"
+    },
+    "22-wide-R": {
+      "diameter": 75,
+      "edges": [],
+      "group": "overlap",
+      "h": 21,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "b3e7d053b8281a28cba380706e42e64e3cc89f07ed8fe684fcd32b38509b2ae3"
+      },
+      "kind": "R",
+      "mapping": "80c425278b52c41b6e94f86da80cdf9a8218bbc7ca028744d6f53cf60de78f72",
+      "model": "aaaa7a078885bcfa3acfa0996240a8908326dfcb7cb918354ad4209a0e29dfe0",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "pc": "4398046511104",
+      "pool": "large",
+      "prior": "22-wide-R",
+      "states": "14249670695978580"
+    },
+    "31-chain-K": {
+      "diameter": 102,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "group": "overlap",
+      "h": 30,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "0cb59ee854ef1163fcb456d039d22aaa74eb179c4773e4018a1d1bb307107790"
+      },
+      "kind": "K",
+      "mapping": "9b61e9115daf3efd83febc3fd0fa5661c014e393dbf98d5d1f6cdb7492f82431",
+      "model": "38e4e0d17e57472ee3904f447266b9dbc7e767f590c36e15bfad0b99d6952af2",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "pc": "91",
+      "pool": "large",
+      "prior": "31-chain-K",
+      "states": "296280"
+    },
+    "31-chain-R": {
+      "diameter": 102,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "group": "overlap",
+      "h": 30,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "cfcec2b21d1df4a5c23086ce76f8f4cae2cd86852bbeeb0f3de9a6fdee26ddc7"
+      },
+      "kind": "R",
+      "mapping": "a57a7d158c6c6aee3679f3d0d49683c5e659930910a5ff0dbbf27f9ee3bd8651",
+      "model": "bdb6f2180aba05a1d2578657de645f81e9c55fefd1122fe6961da7572e178888",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "pc": "91",
+      "pool": "large",
+      "prior": "31-chain-R",
+      "states": "296460"
+    },
+    "31-wide-K": {
+      "diameter": 102,
+      "edges": [],
+      "group": "overlap",
+      "h": 30,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "07343b58ce05c43d70aed86357fb0e339dfb1349cd6773439a4216c3371f12b2"
+      },
+      "kind": "K",
+      "mapping": "5a1a7edf2d59e3253d72c3527a4128317f78716a305edd63db422fe187756b9b",
+      "model": "4132701cd2c7e82047fd5e59b0024b2a301f6f5424278a0ec835921b7cdc63e2",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "pc": "1152921504606846976",
+      "pool": "large",
+      "prior": "31-wide-K",
+      "states": "3735465674926184203680"
+    },
+    "31-wide-R": {
+      "diameter": 102,
+      "edges": [],
+      "group": "overlap",
+      "h": 30,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "828e1e2ccd160bffc37c2841f7dd3577dc24a67d8fe3fb1dfb9520924b632c99"
+      },
+      "kind": "R",
+      "mapping": "0f586d62b2d15f26748f0097fba5f3d95dcd3fc17286d52d74c9c0dda9544cf3",
+      "model": "f1d4e1cfe70c478d4222c18d39d96a5be7c3f4cdb1aeb5152e2a8f89ff211857",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "pc": "1152921504606846976",
+      "pool": "large",
+      "prior": "31-wide-R",
+      "states": "3735465674926184203860"
+    },
+    "40-chain-K": {
+      "diameter": 129,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          36,
+          37
+        ],
+        [
+          37,
+          38
+        ]
+      ],
+      "group": "size",
+      "h": 39,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "25851a7c96362c8ce92ef226e7f35c550ce68d94062e9280c9095589d2d77469"
+      },
+      "kind": "K",
+      "mapping": "40f1522ac6f9bcf7ca011592aa18bb657cfa3072c6c76a9c802d07858bc2992c",
+      "model": "3406233cdef73ecbac27f591f75c2d5a6d49ac49d0c0c80f861ff245f3c2d6ec",
+      "order": "51c1e10f62b16f88f497d9b61b662391d71fab676a2070c42b34111473441c7d",
+      "pc": "118",
+      "pool": "large",
+      "prior": null,
+      "states": "383760"
+    },
+    "40-chain-R": {
+      "diameter": 129,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          36,
+          37
+        ],
+        [
+          37,
+          38
+        ]
+      ],
+      "group": "size",
+      "h": 39,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "2c6441a74f4b17f912abf454521f49f032330b04bf99d6ee2e772d4690459647"
+      },
+      "kind": "R",
+      "mapping": "f38a5877534db055a4040172d9abb4197021a9801b2ca39c47f5b29c3452f868",
+      "model": "75c08b5b2f64ab6e3b06ae5359ee0f6c894419a2bdcab28c78bd6007fa7801eb",
+      "order": "51c1e10f62b16f88f497d9b61b662391d71fab676a2070c42b34111473441c7d",
+      "pc": "118",
+      "pool": "large",
+      "prior": null,
+      "states": "383940"
+    },
+    "40-wide-K": {
+      "diameter": 129,
+      "edges": [],
+      "group": "size",
+      "h": 39,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "191a776e2dcf05970aec7892c83d554aabaf14d8f887b58eef4dffb76788576b"
+      },
+      "kind": "K",
+      "mapping": "ff26bdd23f2e86237f9df4c817d1fba6e34dee523378222c8768100c1f047d76",
+      "model": "0c67bac89546d57effbdb3c5bb97e3fff4492dd3572d889556e91370c0f9f38f",
+      "order": "51c1e10f62b16f88f497d9b61b662391d71fab676a2070c42b34111473441c7d",
+      "pc": "302231454903657293676544",
+      "pool": "large",
+      "prior": null,
+      "states": "979229913887849631512004000"
+    },
+    "40-wide-R": {
+      "diameter": 129,
+      "edges": [],
+      "group": "size",
+      "h": 39,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "ae7f233ecea417c855d7c4baaf19918603fdb0d822ec43d929c5a389bc9072dd"
+      },
+      "kind": "R",
+      "mapping": "7f63877cce11d5dad149c3facd3c01280a650df533c9ac3a1ab60ea0c8d79292",
+      "model": "a3de7e87e6fc1a1f9989c504c0c00b68ee541d5082a8f43218101102c01e89f2",
+      "order": "51c1e10f62b16f88f497d9b61b662391d71fab676a2070c42b34111473441c7d",
+      "pc": "302231454903657293676544",
+      "pool": "large",
+      "prior": null,
+      "states": "979229913887849631512004180"
+    },
+    "48-chain-K": {
+      "diameter": 153,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          36,
+          37
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          40,
+          41
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          42,
+          43
+        ],
+        [
+          43,
+          44
+        ],
+        [
+          44,
+          45
+        ],
+        [
+          45,
+          46
+        ]
+      ],
+      "group": "size",
+      "h": 47,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "1d0dc175a01880f23e49315073b330c8c7e5e37eeafe02c3edf3d31a5cd6189b"
+      },
+      "kind": "K",
+      "mapping": "340e99dee64c11abd2b298cda16a1c04fdd3d0130c8b66c2dcbc8ad033d7c3a0",
+      "model": "1e9808e30dd709443741289b23bf8ed6f65c63f9935930badf1490e3f624d936",
+      "order": "6280ad13ab22bd2f0e59f85b1d9997ce834a28c3552ced0e749988a0a8d40646",
+      "pc": "142",
+      "pool": "large",
+      "prior": null,
+      "states": "461520"
+    },
+    "48-chain-R": {
+      "diameter": 153,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          36,
+          37
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          40,
+          41
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          42,
+          43
+        ],
+        [
+          43,
+          44
+        ],
+        [
+          44,
+          45
+        ],
+        [
+          45,
+          46
+        ]
+      ],
+      "group": "size",
+      "h": 47,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "e260ded1ccf3f6bc3677621756372ce6bca689d29b85b22283ed1c69349640a1"
+      },
+      "kind": "R",
+      "mapping": "1172118adc263b6c02ac5211213f17fb0b98577ae52185d4ddedf0fc24250d23",
+      "model": "a0469b1c2b824e7d32cd70f89e0b18f03a350291dcd43d81483b6518d5451799",
+      "order": "6280ad13ab22bd2f0e59f85b1d9997ce834a28c3552ced0e749988a0a8d40646",
+      "pc": "142",
+      "pool": "large",
+      "prior": null,
+      "states": "461700"
+    },
+    "48-wide-K": {
+      "diameter": 153,
+      "edges": [],
+      "group": "size",
+      "h": 47,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "537099d09048819ebdeda0754153a74c2ab6683720060bc6200ad27a2959c528"
+      },
+      "kind": "K",
+      "mapping": "49b936d11f37d2797e80a1b5fe12b37d3a10954477403d3b91822f27792603b7",
+      "model": "2b7929fcbe6e817b56ec750c54cc29616a420cf8f3e74c1b0d633241536c24c4",
+      "order": "6280ad13ab22bd2f0e59f85b1d9997ce834a28c3552ced0e749988a0a8d40646",
+      "pc": "19807040628566084398385987584",
+      "pool": "large",
+      "prior": null,
+      "states": "64174811636554113450770599773600"
+    },
+    "48-wide-R": {
+      "diameter": 153,
+      "edges": [],
+      "group": "size",
+      "h": 47,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "edd57b3f9844fb32c480b0c39f3a381ebfeafe9e7332b4adc17c2879204f5b0a"
+      },
+      "kind": "R",
+      "mapping": "7adabd234ebd23efc267eb981ee9752f8acb9b9f5683cf80763c16d0deccb3c2",
+      "model": "2148e3e432185afe683a26da54d6bf8e797833c964d72e7f482df146efeae267",
+      "order": "6280ad13ab22bd2f0e59f85b1d9997ce834a28c3552ced0e749988a0a8d40646",
+      "pc": "19807040628566084398385987584",
+      "pool": "large",
+      "prior": null,
+      "states": "64174811636554113450770599773780"
+    },
+    "closure-K-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "aa6d3aaef0e662e40f863b096b0c7a82f0885342deabfb11b551f8f66ddfdb42"
+      },
+      "kind": "K",
+      "mapping": "dee2a088e839617947f54fb7ecdb11c5b8e4c5bf31714646e5acd89c53ab6a75",
+      "model": "1c6f8d5d70bfd79e2c1055f5428625fdfd22b7ff95717d87fe73ab3165d8cc37",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43560"
+    },
+    "closure-R-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "c22d5d17bf6aabfcb6443b8d24191f005b85385a93325339c9b22ab4a073b8b0"
+      },
+      "kind": "R",
+      "mapping": "87bb55e25fcc553d4c6ffd59345cda27e0ee2abb057b6ba0543d0a005b3501f0",
+      "model": "c37af8226f5f05aaa8f8745abb25158eb642a9af6a420d80796d2b49608331ea",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43740"
+    },
+    "diamond-K-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "other-dag",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "914f4fe9966f61b110f8de22492dc6e76193cc7032b8a1b8b83bffc68ff854c0"
+      },
+      "kind": "K",
+      "mapping": "de27fa44d1aa1198537c97e9648d71f9e295b4077bb7df5b0187add71b116dc7",
+      "model": "dca0a505809fcaadca47012ab5f0a82e38c23feb17f3dc5d540c7b146ceb4f58",
+      "order": null,
+      "pc": "22",
+      "pool": "small",
+      "prior": null,
+      "states": "72720"
+    },
+    "diamond-R-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "other-dag",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "8fc386084be415f96ee919b5433d665cd6b3555be076890c02f446b66dc3d924"
+      },
+      "kind": "R",
+      "mapping": "aad133347a924689489a1aa1730fc73cd858c2e5a35139617a454e4ce6957d2e",
+      "model": "f1e5a1299ace456227c21ffd27cb7b0d5b283b056cabdb7288d19ca70f8c3e00",
+      "order": null,
+      "pc": "22",
+      "pool": "small",
+      "prior": null,
+      "states": "72900"
+    },
+    "fork-K-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "group": "other-dag",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "95609c14f806ce7a3b4e012085450305995b3b77f5738c2d3776a913fbb63fd9"
+      },
+      "kind": "K",
+      "mapping": "bd659a2f97f3735032441f98ecf3e83566d1d4883739811355d298744c3ffb25",
+      "model": "d6ad3ce3dbeb546d2e9da91d12526edd107960292d6b010784942e549b795015",
+      "order": null,
+      "pc": "19",
+      "pool": "small",
+      "prior": null,
+      "states": "63000"
+    },
+    "fork-R-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "group": "other-dag",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "9739aaed6cccb5059dc0a60b049c17aee951a968b00bfaafed818f103aa67201"
+      },
+      "kind": "R",
+      "mapping": "2d5e2ea0b1316a1e1e54b5846387def4c6e73a2dd5fabfa1c572683a9e09fc06",
+      "model": "b960781ad74c45b88f7ba096360dc55d911acfd4b416ae20c1f198ddaa6770fb",
+      "order": null,
+      "pc": "19",
+      "pool": "small",
+      "prior": null,
+      "states": "63180"
+    },
+    "free1-K-normal": {
+      "diameter": 15,
+      "edges": [],
+      "group": "size",
+      "h": 1,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "6f1a808954d186a170c2033c4520bf27c812c781bf8cf5ff503e93b6ae072f1f"
+      },
+      "kind": "K",
+      "mapping": "d7eaf3dbbbbdcf5a16c864665a3892bed7e12f232350a51b5e53eb333c913f11",
+      "model": "d3ea9db917dbae320fcde12292f55102d758a5badbb67633b668bccd10b98cda",
+      "order": null,
+      "pc": "4",
+      "pool": "small",
+      "prior": null,
+      "states": "14400"
+    },
+    "free1-R-normal": {
+      "diameter": 15,
+      "edges": [],
+      "group": "size",
+      "h": 1,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "ee8948b5eb9a34a0759ed5465b31a14a555e70e9aae5538438d5520e25b43ec7"
+      },
+      "kind": "R",
+      "mapping": "f7a1e5d22f48fde7b064f42288b60e20818db1912d02bd7ee585740c8fd43b5e",
+      "model": "81f3b3e2ef9b84a7e1e70646702bb048efd12d65148eb2e4441dfb72a86be68d",
+      "order": null,
+      "pc": "4",
+      "pool": "small",
+      "prior": null,
+      "states": "14580"
+    },
+    "free2-K-normal": {
+      "diameter": 18,
+      "edges": [],
+      "group": "size",
+      "h": 2,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "aabb82aabb0e5ddc504a9fed271c9b70376595a7c621add50ea4b301af22ec68"
+      },
+      "kind": "K",
+      "mapping": "6c9657c54c71818f945a7f2ad0ded2c6aba9dea95c0bf45eda5e6c47f4dc046d",
+      "model": "9ac262b8ee79fc9f81ea64d789058c83353cb8f1db10fc92388ce095aba0c3fb",
+      "order": null,
+      "pc": "16",
+      "pool": "small",
+      "prior": null,
+      "states": "53280"
+    },
+    "free2-R-normal": {
+      "diameter": 18,
+      "edges": [],
+      "group": "size",
+      "h": 2,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "08c231d8155d184d0310577c900b24eb2fb2aeb7b831d3e21870393ad2dbd417"
+      },
+      "kind": "R",
+      "mapping": "79e0a4917f912b08be7580a2eec4ae08374b81167045c19b7c7c2628446b837e",
+      "model": "029dead14994bbe27dffb829152aaa14504a8e8200f4affec196bb00b7c1d7fd",
+      "order": null,
+      "pc": "16",
+      "pool": "small",
+      "prior": null,
+      "states": "53460"
+    },
+    "free3-K-normal": {
+      "diameter": 21,
+      "edges": [],
+      "group": "overlap",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "0ec1b7ee661a4f8cb83d961ff353a360eede7d5b4fe03b909f5097d72f83eb19"
+      },
+      "kind": "K",
+      "mapping": "568bcbbdaec6e92e9fa3866a842ad6b25dce86752d43c9805a637af5761ba93a",
+      "model": "54d948f23cf04246c9dfa79bfb7d0bc031212af82b6098d262e051b79c6861e5",
+      "order": null,
+      "pc": "64",
+      "pool": "small",
+      "prior": "04-wide-K",
+      "states": "208800"
+    },
+    "free3-R-normal": {
+      "diameter": 21,
+      "edges": [],
+      "group": "overlap",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "e0d9d855127163dde8d3247d5d6bc5444364c85e859c736870f8da447ae071db"
+      },
+      "kind": "R",
+      "mapping": "1cca57a8c99701cb04d5b3fe5950f27958fa92ffab378e9e5e4b59bf34b0e55f",
+      "model": "f1d8426b4962f66a2f4306056885c0f981cca78919f37cc2140967968588621a",
+      "order": null,
+      "pc": "64",
+      "pool": "small",
+      "prior": "04-wide-R",
+      "states": "208980"
+    },
+    "free4-K-normal": {
+      "diameter": 24,
+      "edges": [],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "6e048b15c5735ea997f40acb6215cf2467f36ead15269b6ce196d77cd8d35bff"
+      },
+      "kind": "K",
+      "mapping": "cc9ff9ef255736e764f46a5e4b521098a5fde17e6d707a87e970e0fb906aeb58",
+      "model": "a20bf467e26b322bf7f9eb161b9a8f5ecebe5b107bc5f9a6dba3cacef31f6b66",
+      "order": null,
+      "pc": "256",
+      "pool": "small",
+      "prior": null,
+      "states": "830880"
+    },
+    "free4-R-normal": {
+      "diameter": 24,
+      "edges": [],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "9b593fe00e0a8cdd6d1eef58ec6c1a52b6338b560e8a7adf4961b9a5be0de44c"
+      },
+      "kind": "R",
+      "mapping": "ae16c8d0a44620a558a5c9cbd92dfb86deec691ec9e37fa3d749aeeb2ca1ee80",
+      "model": "adc305c98d3d6015b7609e42c8a3b8339ee53ccba20d158a1e64cd3d51102bc0",
+      "order": null,
+      "pc": "256",
+      "pool": "small",
+      "prior": null,
+      "states": "831060"
+    },
+    "join-K-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "group": "other-dag",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "3427e4b1e150aba3d948075e4f7c11d442f76d7f6e0057c85cd7bce77305e07c"
+      },
+      "kind": "K",
+      "mapping": "1d43c5874c8280e0219818bfa03fce891087a590252c8e201e182cf336cbbe39",
+      "model": "b38234b20a098af8fa5809ba9d2e34eb93c9011cd81efc447bc6f9245546246d",
+      "order": null,
+      "pc": "19",
+      "pool": "small",
+      "prior": null,
+      "states": "63000"
+    },
+    "join-R-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "group": "other-dag",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "8e2c649d60d38dd3fb38d660b4860331994963b4eea9a16a99cce0e8669a2bc2"
+      },
+      "kind": "R",
+      "mapping": "68dfb59118b79f8d9cc36bf36ac8adb7afef78b706d963a9d2cb0f39ed512d06",
+      "model": "924613978f645a07a3e8f84d6d05f11c15cc95bb9aa025bb698102cfe249cacd",
+      "order": null,
+      "pc": "19",
+      "pool": "small",
+      "prior": null,
+      "states": "63180"
+    },
+    "reverse-K-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "403e3513d125d1a2ee30168ac9bdad97cfad04479148f5544f1c4fff37e9c93b"
+      },
+      "kind": "K",
+      "mapping": "afc1c04b47d77535a22867b14988df5913d53e930a5a57b8028fb1c135b94aaf",
+      "model": "b788d40d640ffebce5205fd63702c700386532da52cfc49a3c1416665cb2c874",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43560"
+    },
+    "reverse-R-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "39b6b4003796c71be4575ea9e11cc765c70d198fc1964f754f196e434a482b58"
+      },
+      "kind": "R",
+      "mapping": "3640e9ef5809e2a053979c4ccbd67f32febb13941a257c2a2e56e5e5f15cee58",
+      "model": "668f36e5cbd98a8fd9b93b726531291fbb456411e47e3ff7e9aea46044cb7056",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43740"
+    },
+    "series2-K-normal": {
+      "diameter": 18,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "group": "size",
+      "h": 2,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "863ff4621601eae0adb7820152cf2c98f2b672864eea285302f7e054710b2c93"
+      },
+      "kind": "K",
+      "mapping": "c6d85ad2f2fc88033edd3ed3e022bf82dc90ae58b4bdfda4a9e33d7f7a56c81a",
+      "model": "48c17931be1b08a6235480531b40ea4feea15057d849d7c1570b58ea6625d9b8",
+      "order": null,
+      "pc": "7",
+      "pool": "small",
+      "prior": null,
+      "states": "24120"
+    },
+    "series2-R-normal": {
+      "diameter": 18,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "group": "size",
+      "h": 2,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "62dcb8d8c7ccbef563c24d3699bac47a83fa75edf37d3b377e96a78dce855f52"
+      },
+      "kind": "R",
+      "mapping": "1331bc5a7fd2959d8b695ac354e6e6c48528ffdae0dab1aa186d88322918d719",
+      "model": "d5fc1e729ca5ccc915a5b9b7ee4c374418e1ebb7412605ef83dc414672a11fea",
+      "order": null,
+      "pc": "7",
+      "pool": "small",
+      "prior": null,
+      "states": "24300"
+    },
+    "series3-K-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "group": "overlap",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "4451c9ddfc3b261466a1db3c19f351a987303d01eec6bfb164b532e72acaeb96"
+      },
+      "kind": "K",
+      "mapping": "64f60b25bb5c714ac8999583136a9fca8756ebe996065d2b7b44840eda4a0f6f",
+      "model": "04f0b260c5f8d159079f0af69281be6a3282856cbb6ef777c98f299cf603c822",
+      "order": null,
+      "pc": "10",
+      "pool": "small",
+      "prior": "04-chain-K",
+      "states": "33840"
+    },
+    "series3-R-normal": {
+      "diameter": 21,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "group": "overlap",
+      "h": 3,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "6d8195b17ca5d94b6cbbca926d8f8ad78715d29526599329e6025d9f1b2152fc"
+      },
+      "kind": "R",
+      "mapping": "101647dd999487e45833be04563085de485fbd403fed3e8741c4408a655dba13",
+      "model": "1d9c6eafa24528c6c026d74e1eb8aa77ddf4e9639059d40f9edec8490e72ea02",
+      "order": null,
+      "pc": "10",
+      "pool": "small",
+      "prior": "04-chain-R",
+      "states": "34020"
+    },
+    "series4-K-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "16b1b5ae4eab8d6bcf5058271c8ac7f072919ee9c9e1d3e1eb34b397fe9b0feb"
+      },
+      "kind": "K",
+      "mapping": "34b6d8bc359e563a030e6885e9bf69b3068ce12b0bb48ab71bb048774a26efeb",
+      "model": "96ca4cc5392519fe3a322fa46350da7dcde8622c33119c60be6a95429b8083dc",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43560"
+    },
+    "series4-R-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "size",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "0d0095068306c44a7f856d11e5bd95de9096b1d9751dd00984d457f1e9537457"
+      },
+      "kind": "R",
+      "mapping": "e6d0964b2592002741c9d0db1a9dfcba506c6d346cfc1533c21f8071787275b5",
+      "model": "5f0b1d59a4d2217ce4e16be403dee141805ac60832d91c790f855df504fac137",
+      "order": null,
+      "pc": "13",
+      "pool": "small",
+      "prior": null,
+      "states": "43740"
+    },
+    "two-K-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "other-dag",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "0350ec19e524172372aab4cefc10887e514ca1db98e5243fdc6f42ba852080db"
+      },
+      "kind": "K",
+      "mapping": "f2e03a5028b71024cc580b09023ab4791b071b57f2f176c2ab24402a9e36ad7e",
+      "model": "6b9a62f4469736cc9fad91fe2de60e15616ff7217a58ee6e7115e0a2ba6e94de",
+      "order": null,
+      "pc": "49",
+      "pool": "small",
+      "prior": null,
+      "states": "160200"
+    },
+    "two-R-normal": {
+      "diameter": 24,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "group": "other-dag",
+      "h": 4,
+      "hashes": {
+        "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+        "settings.json": "c835b8cb0e06d4f83d2bc947f178526aa8d22037347cf044ed547a1de971f83c",
+        "source.yml": "03fce4131e5fd49e7cbcdca0b5eea994b301259f4e69c702d584336471ae6611"
+      },
+      "kind": "R",
+      "mapping": "a2a4d54ba85b751b69de44e72abe866ae1bb1d419937f73536141580f00a20ef",
+      "model": "a1d457f56bfdd59fd2fd231dac0d41ce21d0d5d4962d307c1ad482ed417b5f08",
+      "order": null,
+      "pc": "49",
+      "pool": "small",
+      "prior": null,
+      "states": "160380"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

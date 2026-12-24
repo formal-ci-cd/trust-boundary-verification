@@ -690,3 +690,199 @@ jobs:
         assert_eq!(got, expected);
     }
 }
+
+fn local_matrix(script: &str) -> String {
+    GENERATED
+        .replace("on: push", "on: [push, pull_request]")
+        .replace(
+            "run: python generate.py",
+            &format!(
+                "env:\n          EVENT: ${{{{ github.event_name }}}}\n        run: |\n{}",
+                script
+                    .lines()
+                    .map(|s| format!("          {s}\n"))
+                    .collect::<String>()
+            ),
+        )
+}
+
+#[test]
+fn local_matrix_last_assignment_sets_the_whole_object() {
+    let f = Fixture::new();
+    let json = r#"{"include":[{"platform":"linux","flavor":"small"},{"platform":"mac","flavor":"large"}]}"#;
+    let direct = format!(r#"echo 'os={json}' >> "$GITHUB_OUTPUT""#);
+    let local = format!(
+        r#"DATA='{{"include":[{{"platform":"old"}}]}}'
+DATA='{json}'
+echo "os=$DATA" >> "$GITHUB_OUTPUT""#
+    );
+    let mut expansion = Vec::new();
+    for script in [direct, local] {
+        let workflow=local_matrix(&script)
+            .replace("      flavors: ${{ steps.generate.outputs.kind }}\n","")
+            .replace("matrix:\n        platform: ${{ fromJSON(needs.prepare.outputs.platforms) }}\n        flavor: ${{ fromJSON(needs.prepare.outputs.flavors) }}","matrix: ${{ fromJSON(needs.prepare.outputs.platforms) }}");
+        let file = f.put("whole.yml", &workflow);
+        let model = parser::parse_workflows(&[&file]).unwrap();
+        assert!(parser::parse_workflows_with_job_limit(&[&file], Some(2)).is_err());
+        let builds = model
+            .jobs
+            .into_iter()
+            .filter(|j| j.original_id == "consume")
+            .map(|j| {
+                (
+                    j.matrix["platform"].clone(),
+                    j.matrix["flavor"].clone(),
+                    j.matrix_conditions,
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(builds.len(), 2);
+        assert!(
+            builds.iter().all(|(_, _, guards)| guards
+                == &[("needs.prepare.outputs.platforms".into(), json.into())])
+        );
+        expansion.push(builds);
+    }
+    assert_eq!(expansion[0], expansion[1]);
+}
+
+const LOCAL_AXES: &str = r#"PLATFORM='["linux"]'
+if [ "$EVENT" = 'push' ]; then
+  FLAVOR='["small"]'
+else
+  PLATFORM='["mac"]'
+  FLAVOR='["large"]'
+fi
+echo "os=$PLATFORM" >> "$GITHUB_OUTPUT"
+printf 'kind=%s\n' "${FLAVOR}" >> "$GITHUB_OUTPUT""#;
+
+#[test]
+fn local_matrix_axes_share_actual_branch_and_emission() {
+    let direct = r#"if [ "$EVENT" = 'push' ]; then
+  echo 'os=["linux"]' >> "$GITHUB_OUTPUT"
+  echo 'kind=["small"]' >> "$GITHUB_OUTPUT"
+else
+  echo 'os=["mac"]' >> "$GITHUB_OUTPUT"
+  echo 'kind=["large"]' >> "$GITHUB_OUTPUT"
+fi"#;
+    for (script, enabled) in [(direct, true), (LOCAL_AXES, true), (LOCAL_AXES, false)] {
+        let f = Fixture::new();
+        let workflow = local_matrix(script).replace("if: true", &format!("if: {enabled}"));
+        let ir = parser::parse_workflows(&[f.put("paired.yml", &workflow)]).unwrap();
+        assert!(ir.diagnostics.iter().any(|d| d.code == "runtime-matrix"));
+        assert!(!ir.diagnostics.iter().any(|d| matches!(
+            d.code.as_str(),
+            "matrix-output-assumption" | "expression" | "shell-contract"
+        )));
+        let c = compiler::compile(
+            ir,
+            Restrictions {
+                operation_outcome: Some(true),
+                disable_cancel_input: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(c.manifest.objects.len(), 4);
+        for o in &c.manifest.objects {
+            let event = match o.name.as_str() {
+                "linux-small" => Some("push"),
+                "mac-large" => Some("pull_request"),
+                "linux-large" | "mac-small" => None,
+                name => panic!("{name}"),
+            };
+            assert_eq!(
+                !additional_property(&f, &c, &format!("AG !{}", o.id)),
+                enabled && event.is_some(),
+                "{} enabled={enabled}",
+                o.name
+            );
+            if let Some(event) = event {
+                assert!(additional_property(
+                    &f,
+                    &c,
+                    &format!(
+                        "AG ({} -> event_r0 = {})",
+                        o.id,
+                        workflow_smv::smv::atom(event)
+                    )
+                ));
+            }
+        }
+    }
+}
+
+#[test]
+fn local_matrix_rechecks_the_actual_output_after_reassignment() {
+    let f = Fixture::new();
+    let src = local_matrix(
+        r#"X='["old"]'
+echo "os=$X" >> "$GITHUB_OUTPUT"
+X='["new"]'
+echo "os=$X" >> "$GITHUB_OUTPUT"
+echo 'kind=["small"]' >> "$GITHUB_OUTPUT""#,
+    );
+    let ir = parser::parse_workflows(&[f.put("reassigned.yml", &src)]).unwrap();
+    let c = compiler::compile(
+        ir,
+        Restrictions {
+            operation_outcome: Some(true),
+            disable_cancel_input: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(c.manifest.objects.len(), 2);
+    for o in &c.manifest.objects {
+        assert_eq!(
+            !additional_property(&f, &c, &format!("AG !{}", o.id)),
+            o.name == "new-small"
+        );
+    }
+}
+
+#[test]
+fn local_matrix_does_not_guess_unknown_values_or_missing_owners() {
+    let f = Fixture::new();
+    let invalid = |s: &str| {
+        assert!(
+            parser::parse_workflows(&[f.put("invalid.yml", s)]).is_err(),
+            "{s}"
+        )
+    };
+    for line in [
+        "echo local",
+        "X='not-json'",
+        r#"X=["linux"]"#,
+        r#"X="["linux"]""#,
+        "X='[1]'\nGITHUB_OUTPUT=somewhere",
+        "X='[1]'\necho 'OS=[2]' >> \"$GITHUB_OUTPUT\"",
+        "X=\"$DYNAMIC\"",
+        "X='[1]'\nX=$(cat list.txt)",
+        "X='[1]'\nX=\"$DYNAMIC\"",
+        "if [ \"$EVENT\" = 'push' ]; then\n  X='[1]'\nfi",
+        "X='[1]'\nif [ \"$EVENT\" = 'push' ]; then\n  X=$(cat list.txt)\nfi",
+    ] {
+        invalid(&local_matrix(&format!(
+            r#"{line}
+echo "os=$X" >> "$GITHUB_OUTPUT"
+echo 'kind=["small"]' >> "$GITHUB_OUTPUT""#
+        )));
+    }
+    for s in [
+        local_matrix(LOCAL_AXES).replace("os=$PLATFORM", "os=$PLATFORM-extra"),
+        local_matrix(LOCAL_AXES).replace("\"${FLAVOR}\"", "${FLAVOR}"),
+        local_matrix(LOCAL_AXES).replace("needs: prepare", ""),
+        local_matrix(LOCAL_AXES).replace(
+            "  prepare:\n",
+            "  prepare:\n    strategy:\n      matrix: {axis: [one, two]}\n",
+        ),
+        local_matrix(LOCAL_AXES).replace(
+            "      - id: generate",
+            "      - id: generate\n        run: echo ok\n      - id: generate",
+        ),
+        GENERATED.to_owned(),
+    ] {
+        invalid(&s);
+    }
+}

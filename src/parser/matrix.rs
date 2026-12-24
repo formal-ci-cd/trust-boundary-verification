@@ -74,21 +74,25 @@ pub(super) fn variants(
                     })
                     .collect();
             }
-            let producer_step = workflow["jobs"][owner]["steps"]
+            let owner_job = &workflow["jobs"][owner];
+            let steps = owner_job["steps"]
                 .as_array()
-                .and_then(|steps| steps.iter().find(|item| item["id"] == step));
-            let producer = producer_step
-                .and_then(|item| item["run"].as_str())
+                .ok_or("matrixを生成するrun stepがありません")?;
+            let producer_step = steps
+                .iter()
+                .find(|item| item["id"] == step)
+                .ok_or("matrixを生成するrun stepがありません")?;
+            let producer = producer_step["run"]
+                .as_str()
                 .ok_or("matrixを生成するrun stepがありません")?;
             // 生成Shellの候補確定も，そのstepの実効fail-fastを使う（RC2-A: 暗黙にEnabledを渡さない）。
             // 優先順は producer step の shell → producer job の defaults → producer が属する
             // workflow の defaults（再利用 inline job は呼出し先 defaults）で、通常 job と揃える（RCI-2）。
             // runs-onが解決できないjobはUnknownとし，従来どおり閉じた形だけを受理する。
-            let owner_job = &workflow["jobs"][owner];
             let os =
                 super::runner_os(owner_job["runs-on"].as_str().unwrap_or("")).unwrap_or("Unknown");
             let fail_fast = super::run_fail_fast(
-                producer_step.unwrap_or(&Value::Null),
+                producer_step,
                 Some(owner_job),
                 workflow_defaults.get(owner).copied().flatten(),
                 os,
@@ -96,7 +100,31 @@ pub(super) fn variants(
             let program = shell::parse_with(producer, fail_fast)
                 .map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
             let mut values = BTreeSet::new();
-            collect(&program.instructions, slot, &mut values)?;
+            let mut local = BTreeSet::new();
+            collect(
+                &program.instructions,
+                slot,
+                &mut values,
+                &mut BTreeMap::new(),
+                &mut local,
+            )?;
+            if !local.is_empty() {
+                let direct = needs == owner
+                    || needs
+                        .as_array()
+                        .is_some_and(|a| a.iter().any(|n| n == owner));
+                let matches = steps
+                    .iter()
+                    .filter_map(|s| s["id"].as_str())
+                    .filter(|id| id.eq_ignore_ascii_case(step))
+                    .count();
+                if owner_job["strategy"].get("matrix").is_some() || !direct || matches != 1 {
+                    return Err(
+                        "局所変数のmatrixは直接needsにある単一jobの一意な出力stepが必要です".into(),
+                    );
+                }
+                validate_local_source(producer, slot, &local)?;
+            }
             if values.is_empty() {
                 return Err("matrixを生成するoutput候補がありません".into());
             }
@@ -191,9 +219,60 @@ fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bo
     })
 }
 
-fn collect(items: &[Instruction], slot: &str, values: &mut BTreeSet<String>) -> Result<(), String> {
+// ShellのASTでは単一引用のJSONと無引用の式が同じLiteralになり得る．
+fn validate_local_source(script: &str, slot: &str, used: &BTreeSet<&str>) -> Result<(), String> {
+    for line in script.lines().map(str::trim) {
+        let Some((lhs, rhs)) = line.split_once('=') else {
+            continue;
+        };
+        if lhs == "GITHUB_OUTPUT" {
+            return Err("matrix生成中のGITHUB_OUTPUT再代入は未対応です".into());
+        }
+        if used.contains(lhs)
+            && !rhs
+                .strip_prefix('\'')
+                .and_then(|s| s.strip_suffix('\''))
+                .is_some_and(|s| !s.contains('\'') && !s.contains("${{"))
+        {
+            return Err("matrix生成変数は単一引用の固定値のみ対応します".into());
+        }
+        if let Some(key) = lhs
+            .strip_prefix("echo \"")
+            .or_else(|| lhs.strip_prefix("echo '"))
+            .or_else(|| lhs.strip_prefix("printf '"))
+            && key.eq_ignore_ascii_case(slot)
+            && (key != slot
+                || (lhs.starts_with("printf ")
+                    && !rhs
+                        .strip_prefix("%s\\n' ")
+                        .is_some_and(|v| v.starts_with(['\'', '"']))))
+        {
+            return Err("matrix生成outputの表記または引数の引用が不正です".into());
+        }
+    }
+    Ok(())
+}
+
+// Shell内の候補だけを計算する．実際の分岐と出力はSMVのslotで照合する．
+fn collect<'a>(
+    items: &'a [Instruction],
+    slot: &str,
+    values: &mut BTreeSet<String>,
+    locals: &mut BTreeMap<&'a str, BTreeSet<&'a str>>,
+    used: &mut BTreeSet<&'a str>,
+) -> Result<(), String> {
     for item in items {
         match item {
+            Instruction::Assign { variable, value } => {
+                if let Some(text) = value.constant().filter(|s| !s.contains("${{")) {
+                    locals.insert(variable, BTreeSet::from([text]));
+                } else {
+                    locals.remove(variable.as_str());
+                }
+            }
+            Instruction::Read { variable, .. } | Instruction::Digest { variable, .. } => {
+                locals.remove(variable.as_str());
+            }
             Instruction::Output { key, value } if key == slot => match value {
                 ShellValue::Literal(value) => {
                     values.insert(value.clone());
@@ -201,11 +280,31 @@ fn collect(items: &[Instruction], slot: &str, values: &mut BTreeSet<String>) -> 
                 ShellValue::Template(value) if !value.contains('$') => {
                     values.insert(value.clone());
                 }
-                _ => return Err("matrix生成outputの値は有限のliteral候補のみ対応します".into()),
+                ShellValue::Template(text) => {
+                    let key = text
+                        .strip_prefix("${")
+                        .and_then(|s| s.strip_suffix('}'))
+                        .or_else(|| text.strip_prefix('$'));
+                    let (variable, choices) = key
+                        .and_then(|k| locals.get_key_value(k))
+                        .ok_or("matrix生成outputの値は有限のliteral候補のみ対応します")?;
+                    values.extend(choices.iter().map(|s| (*s).to_owned()));
+                    used.insert(variable);
+                }
             },
             Instruction::Branch { yes, no, .. } => {
-                collect(yes, slot, values)?;
-                collect(no, slot, values)?;
+                let mut left = locals.clone();
+                collect(yes, slot, values, &mut left, used)?;
+                collect(no, slot, values, locals, used)?;
+                // 片方で未定義・未解決の値をもう片方のliteralで埋めない．
+                locals.retain(|k, v| {
+                    if let Some(a) = left.remove(k) {
+                        v.extend(a);
+                        true
+                    } else {
+                        false
+                    }
+                });
             }
             _ => {}
         }

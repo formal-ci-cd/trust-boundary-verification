@@ -179,6 +179,8 @@ pub(super) fn load(manifest: Option<&Path>) -> Result<Catalog, String> {
                 m.keys().any(|k| match k.as_str() {
                     "name" | "uses" | "with" | "run" | "shell" | "env" | "if" => false,
                     "working-directory" => !m.contains_key("run"),
+                    // 葉の許容だけは通常stepと同じ．呼出し全体の許容は展開時に拒否する．
+                    "continue-on-error" => !step[k].is_boolean(),
                     _ => true,
                 })
             }) || step.get("run").is_some() == step.get("uses").is_some()

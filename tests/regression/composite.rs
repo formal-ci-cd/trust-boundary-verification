@@ -1231,3 +1231,72 @@ fn snapshot_flag_is_specific_to_a_workspace_reference() {
     bad["./pkg"]["sha256"] = json!("0".repeat(64));
     assert!(parse(&f, &bad, "").unwrap_err().contains("SHA-256"));
 }
+
+#[test]
+fn inner_tolerance_allows_following_steps_without_inventing_the_missing_upload() {
+    for (soft, guard, hit) in [
+        (true, "steps.err.outcome == 'failure'", true),
+        (true, "steps.err.conclusion == 'success'", true),
+        (true, "steps.err.outcome == 'success'", false),
+        (true, "steps.err.conclusion == 'failure'", false),
+        (false, "steps.err.outcome == 'failure'", false),
+    ] {
+        let f = Fixture::new();
+        let body = format!(
+            "    - id: err
+      uses: actions/upload-artifact@v4
+      continue-on-error: {soft}
+      with: {{name: empty, path: missing.txt, if-no-files-found: error}}
+    - shell: bash
+      run: echo written > note.txt
+    - uses: actions/upload-artifact@v4
+      if: {guard}
+      with: {{name: report, path: note.txt}}
+"
+        );
+        let ir = parse(&f, &spec(&f, &body), "").unwrap();
+        assert_eq!(ir.jobs[0].steps[1].continue_on_error, soft);
+        let mut r = fixed("push");
+        r.runs.truncate(1);
+        let c = compiler::compile(ir, r).unwrap();
+        let v = workflow_smv::smv::atom;
+        let conclusion = if soft { "success" } else { "failure" };
+        let end = if soft { "done" } else { "failed" };
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!(
+                "AG !(pc_j0 = {end} & outcome_j0_s1 = {} & conclusion_j0_s1 = {})",
+                v("failure"),
+                v(conclusion)
+            )
+        ));
+        assert!(additional_property(&f, &c, "AG !object_0"));
+        assert_eq!(
+            !additional_property(&f, &c, "AG !object_1"),
+            hit,
+            "{soft} {guard}"
+        );
+    }
+}
+
+#[test]
+fn only_literal_leaf_tolerance_is_transferred() {
+    let f = Fixture::new();
+    for flag in ["false", "true"] {
+        let inner = format!(
+            "    - shell: bash\n      continue-on-error: {flag}\n      run: echo message\n"
+        );
+        let c = parse(&f, &chained(&f, &inner, 3, false), "").unwrap();
+        assert_eq!(c.jobs[0].steps[1].continue_on_error, flag == "true");
+    }
+    for flag in ["null", "'true'", "${{ github.event.pull_request.draft }}"] {
+        let inner = format!(
+            "    - shell: bash\n      continue-on-error: {flag}\n      run: echo message\n"
+        );
+        assert!(parse(&f, &spec(&f, &inner), "").is_err());
+    }
+    let outer = "    - uses: lab/inner@v1\n      continue-on-error: true\n";
+    let child = "name: Inner\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: echo done\n";
+    assert!(parse(&f, &combine(&f, outer, child), "").is_err());
+}

@@ -107,10 +107,11 @@ def summarize(pool, results):
             record["old_core"] += overlap
             if verdict != "unknown":
                 record["diameter_agree"] += x["diameter"] == r["diameter"]
-        if overlap != bool(r["prior"]) or (
-            r["prior"] and x["core"] != prior[r["prior"]]["core"]
-        ):
-            print("overlap differs from input group", k)
+        require(
+            overlap == bool(r["prior"])
+            and (not overlap or x["core"] == prior[r["prior"]]["core"]),
+            f"overlap differs from input group {k}",
+        )
         if verdict in ("different", "unknown") or x.get("diameter") != r["diameter"]:
             print(
                 "review",
@@ -135,6 +136,7 @@ def controls():
         sample + "fatal",
         sample.replace("No deadlock", "Deadlock"),
         sample.replace("123", "nan"),
+        sample.replace("123", "inf"),
     ):
         try:
             extract(text)
@@ -143,15 +145,67 @@ def controls():
         raise ValueError("mutant accepted")
 
 
+def audit_orders(records, evidence):
+    f = plan()["rows"]
+    require(records.keys() == evidence.keys() == f.keys(), "order records")
+    totals = Counter()
+    by_size = {}
+    for k, r in records.items():
+        note = evidence[k]
+        fields = {"core", "probe", "order", "log", "bits"}
+        if "readout" in note:
+            fields.update({"diameter", "readout"})
+        require(set(note) == fields, "evidence fields")
+        require(
+            all(note[a] == r[a] for a in ("core", "probe", "order", "log")), "archive"
+        )
+        bits = note["bits"]
+        require(
+            set(bits) == {"state", "frozen", "input"}
+            and all(type(x) is int and x > 0 for x in bits.values()),
+            "bits",
+        )
+        n = f[k]["h"] + 1
+        same_size = (bits, note["order"])
+        require(by_size.setdefault(n, same_size) == same_size, "order by size")
+        diameter = r.get("diameter")
+        if "readout" in note:
+            require(
+                note["readout"] == "inf (2^inf) out of inf (2^inf)"
+                and r.get("unknown") == "response"
+                and not r["exit"]
+                and not r["timeout"],
+                "non-finite readout",
+            )
+            diameter = note["diameter"]
+            totals["inf"] += 1
+        if diameter is not None:
+            totals["reported_diameter"] += 1
+            require(diameter == f[k]["diameter"], k)
+    require(totals["reported_diameter"] == len(f), "missing archived diameter")
+    for n, (bits, _) in sorted(by_size.items()):
+        print(
+            n,
+            bits,
+            "state+frozen",
+            bits["state"] + bits["frozen"],
+            "order rows",
+            sum(bits.values()),
+        )
+    print(dict(totals))
+
+
 if __name__ == "__main__":
     import json
 
     require(json.loads(json.dumps(forecast())) == plan(), "registration mismatch")
     controls()
     require(sys.argv[1:] in ([], ["--small"]), "expected --small or no options")
+    combined = {}
     for pool in ("small",) if len(sys.argv) > 1 else ("small", "large"):
         rows = read((HERE / (pool + ".json")).read_bytes())
         report = summarize(pool, rows)
+        combined.update(rows["rows"])
         print(pool, report)
         require(
             not report["total"].get("different")
@@ -159,3 +213,5 @@ if __name__ == "__main__":
             == len(rows["rows"]) - report["total"].get("unknown", 0),
             "mismatch",
         )
+    if len(sys.argv) == 1:
+        audit_orders(combined, read((HERE / "evidence.json").read_bytes()))

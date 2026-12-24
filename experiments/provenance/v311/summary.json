@@ -1,0 +1,226 @@
+{
+  "contrasts": [
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base",
+        "11-job-identity"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base",
+        "11-step-identity"
+      ],
+      "positions_changed": [
+        "zizmor"
+      ],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base",
+        "11-job-stopped"
+      ],
+      "positions_changed": [
+        "zizmor"
+      ],
+      "signature_changed": [
+        "zizmor"
+      ],
+      "to": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base",
+        "10-job-base"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base",
+        "11-job-moved"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-base-read",
+        "11-job-base-constant"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pair": [
+        "11-job-identity-read",
+        "11-job-identity-constant"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "from": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pair": [
+        "11-job-different-read",
+        "11-job-different-constant"
+      ],
+      "positions_changed": [],
+      "signature_changed": [],
+      "to": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "counts": [
+    42,
+    42,
+    20,
+    10,
+    10,
+    52
+  ],
+  "models": 84,
+  "pairs": 42,
+  "unmatched": [],
+  "warning_pairs": {
+    "broad": 0,
+    "default": 0,
+    "zizmor": 42
+  },
+  "warnings": {
+    "broad": {},
+    "default": {},
+    "zizmor": {
+      "zizmor/dangerous-triggers": 42,
+      "zizmor/unpinned-uses": 82
+    }
+  }
+}

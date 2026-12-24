@@ -1,0 +1,1353 @@
+{
+  "registry": "29b9b53bbeb287f0090473499776821f8e33d444be963e0ba7665b0f021b9b53",
+  "rows": {
+    "00-job-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "6d0409444819aff33202dacae586c373f2dbcd42d0b2f4ff1686ca435296a311",
+      "probe": "0212d6ed7ff89943bc766de13619f0de4b46d19b91d3b4995de3507341074744",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-base": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "923da6d95811f3e106a77b2eaf8d4d36cefa7173a8a7151d1680bd1cb266464c",
+      "probe": "a6c698b2bcb659c7728d760f19e2bcc6d22aa989534e6d5c41899082de076213",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-base-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "cc8c27b5ec08b3b47a60f9c4b3e26f9344987978a6d8c2b9198e53c7df504c17",
+      "probe": "231e54742043d34bcba273f807b1102b83c9e1525d48e78baf365bdab536ad4e",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-base-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "f8ede5e0801409c843d8fe16f708d0937de9524e09668448bd6bdf0aac1cccf2",
+      "probe": "28d8194a5c3945d3d81885114228b141ef2087ff7fbe80229a3d839144d1c8dc",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "35b9eca8d9aba1d3a3a2c6309a135365cf65fc990f3e7d16f1b35e30d5afaad2",
+      "probe": "fc08b5a276c7f14d1ee163bca635af01277ecc406d85b715d7bcdc5aac8baf83",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "1a1bf3ab4cf019135e9146e5b6d6776404fa4967c8969ae491c85eb9551aa458",
+      "probe": "c4d4718c8a43140a9900720dab069354a57ccd5d342c1d63eb2793ff37a5bca4",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "00-job-different-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "7f994185688c0aa9254c40f29699f42a1302fbeb901a6cd9a7481e340ff0d6b5",
+      "probe": "0b8b8f3701b45243904c8a8efe865f7542f731d1654e9aec2b03295fea679a66",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "00-job-different-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "e7ef645775e73a6b556b14bf0ff0c92aad7d85c97c1accbe185fc7685836e4b7",
+      "probe": "d1aa0dba6b048a744581074934678953e4d8b41159ac65c2e3029cd87eab8c38",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "00-job-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "a3f0d9ba62aeeea5822a5b0a7464817020861bd166a69fcb039fcb4f493d0e4c",
+      "probe": "bbde730e38a462f394696e814378bdb3fa062525238a62f65d51a3e40853547d",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-identity-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "09526e9fa661fd683e884ba8d20044ebea15e31e75ed5ea94fa8a53aed172396",
+      "probe": "55a4c464105ace5d79b90243e711748170f99a26a8bd796f771c73be18fb875c",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-identity-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "aba77b9088f9ae46ac0e82eec8b1e9d3cfc7e1c82129128f5fdd38a23a4f0474",
+      "probe": "38513168962092127452dac711c442ca63ac0b80781127d81a79deb485710e76",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-moved": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "fea2532c2b1ca665c9543974196105751cdb28e9c651845d8a901f97ed562daf",
+      "probe": "95d70b4dbb8bd2d944c3d9ae5ea30bb4fb8a1f06b36c6739e9ddd05575110644",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "90e82fbedb96a9af4d8d0631405c0026e34a080bdcd0d44c1e76ea26f04f87b7",
+      "probe": "0ac9981a38e83ce869cb18ead33e1142c19b41e9454a921005cbeaa77003f30a",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "a3f0d9ba62aeeea5822a5b0a7464817020861bd166a69fcb039fcb4f493d0e4c",
+      "probe": "bbde730e38a462f394696e814378bdb3fa062525238a62f65d51a3e40853547d",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-job-stopped": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "cfbed03f0a4315df2fde4ab347fdcf0d07983510f1297d95212d92440f75e7ce",
+      "probe": "f4b56e92020eb48e3f5b3b2b7be30b5f7e0e175a15b0741e60320bc8d03ae9bb",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "00-step-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "2061072e5b35d5b6f14fbcb8631e8b9cac54f074db400f0aabf308ae0738c1e8",
+      "probe": "8ddf7465960878fa8423fb09b72d23467e1bde227d29755ba42f22ac6b9cd5d8",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-step-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "03ba06032632741c1492d62ff56e0f2cbb1154b419e2319dead6477882bf680e",
+      "probe": "d212d5057bcaaafaee58ff4bb5a61c52c515cfa71dcc7655fb93250ca0032944",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-step-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "168b1c3c0ed8a6a837053166f63531bbd3bc6ac0924c3283518af491a6d113fe",
+      "probe": "948b0b8677f7d9b72b42a272fa5879066522d894e15c3916dd12944806f05430",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "00-step-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "f504cb532dac2d08be054a8c99cba7314d7ff526a6aa72a0d6dc9ede495344d3",
+      "probe": "dff8ddf2b696739f5abe3c512b0bfea5d5b8b85e5f9f4ba716d3f2ee1723562c",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-step-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "8a45aa700c2715c9bb8126f9a2a5aee9697315f5e3e118d844dc7efd4784f97d",
+      "probe": "26ccf53eda2a1f1202465e4fa0cb368f048d3d31e2c86a159d14ea0741147918",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "00-step-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "f504cb532dac2d08be054a8c99cba7314d7ff526a6aa72a0d6dc9ede495344d3",
+      "probe": "dff8ddf2b696739f5abe3c512b0bfea5d5b8b85e5f9f4ba716d3f2ee1723562c",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "6629961f5df6745c5508dc0810452437f86307ff586882af1bbc5f93c7f4be05",
+      "probe": "31f92549e22925a562f837683cb7a54269bd05f95729e6a8b9a74ce069c70220",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-base": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "8c77faaa985641106eed12b5d8f739d572f23e170bd9def969de7415d04c7176",
+      "probe": "8648d195c8efb1d2a90771858ddc4c9b3e23788cd6a55499cc1b4493b9c8c897",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-base-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "c35985e09e5c5b57c62a9cc9cc5ebc37a764f69f983280254db611a93a550ebf",
+      "probe": "3a87d49c41850a21564d0384a20d5c1b1b192f9f1b4893c1b5ee835aa8bd4aee",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-base-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "a22dc7f483bfa0fcc1fdf86b0570a973f80aab27a3b580032dc5c5137d995925",
+      "probe": "24489a211346f438ca8152d98d49141d617083127112c5e9380cd63c8aeec2b6",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "a898e12d19dd7a6046f68b998275a4afb72f57dd0e8c7885d5944b0bad92255b",
+      "probe": "b12c49b345eac44af88cd8ffcfe071834cd21d298c1770003310ec1e034de037",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "bc5f6d7d6b7ccb0b256dd844a089591aea54f0b6aa5b6438144a8290b7f62c9e",
+      "probe": "1e81018fc78b17e894e124b284625c69bbd422297c3fb97ef2cd2c4e39d6d184",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "01-job-different-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "5167988639cad09ae550d4490ed7600a4435a50da34a950031dcf812e0e20759",
+      "probe": "908bdf197c2329768f34e7ff58ab28fc21b710d2a68dcb1c5db9b9ea57524bba",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "01-job-different-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "87022e7665e7cb8835aec13cd7b1aabe15242fa695210e1de42ecdac1305c4b9",
+      "probe": "c842d28f2e38b47b11db078b805755958b4e4c573604b03ab01fc26f4a668bfb",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "01-job-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "de0710eb28c5129daeba455588ae7b74903bdd37a5b2ae7ad3e44d55c3f09a90",
+      "probe": "50de68555145fd88a65178b936374eaafa1015cb59e8e663246e647d6f40ee3f",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-identity-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "8c6554199586e089bf98c6b153514b99f1366ab6768e33ee40f6698fb0f44514",
+      "probe": "f87053e711ad3dffca40a8478b713c0a92ad33c9112d0c5d3f25795743a9cf74",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-identity-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "f23334c7c510cf678f840a3686cebb1043c362e7057c3cb265d87a037649915d",
+      "probe": "0ae26e8599d8e1eaa4e2cac96643e1387eaf2fd857bd595df1652893f10c025e",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-moved": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "d15a2b82a4eab5d5038a51aae2647407bbfb14c3c454092dc89746464fc8d97f",
+      "probe": "c4d9952b603c019f087286fcd677bf50fbe64207ff630fd41022f442f7c8fc86",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "c1f7ff5a6c6cfbafa022b3d56d1a0b0829f25bf11642b640d529e20c377f38f8",
+      "probe": "9c1173a0383390a8286d2a10fae5da4cfe954cd191de850662aead6667ac25ff",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "de0710eb28c5129daeba455588ae7b74903bdd37a5b2ae7ad3e44d55c3f09a90",
+      "probe": "50de68555145fd88a65178b936374eaafa1015cb59e8e663246e647d6f40ee3f",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-job-stopped": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "8ac6dcd5e11960563be2a959a26bbffb7fea865677e1c32b1b762d55a7ed90c6",
+      "probe": "3524dc538a59240ada7736a6240d8d66765175b84962d89695e5014ac7736915",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "01-step-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "9aa24fee91c5cfef398af3a0fe42abe02bdbfd716ac9d30f3b93c72e28c8dc41",
+      "probe": "f2b10de28d0d192a90b25ef939ee639b5386c9dbe5f41631ce567fb713f695db",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-step-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "fb2a905b9850d10bd4c28c2ddacfa5e0fca3d57502c3aeef7cdc2d63199417b7",
+      "probe": "bccdf9ce1c6f74a0b29b5304310ea08e90f17dd34287d39145922cea106df497",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-step-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "1fa65ae7e10794ac00cff96c299df2df3e0c10f3424e1a46ca592ae0d58b0e9d",
+      "model": "d9e02e0e7e22164e38adfb56098cb293e6653866e3ba0c0370be82e3a17b21a8",
+      "probe": "17835eee561c0582d71546bcbbd5bd632cf21bbfa6b6196ea0f2e8f6ecd4fce9",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "01-step-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "537a9b033a7195d7f7d81e3d0b5d721a435032565f2b482ef01b1c7cc6ef1947",
+      "probe": "8dcf074b11f64e68d898ca9347ffb7e5600d50da6fb77e19e8bc93716e5dc7d1",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-step-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "a263c4f22f9e7131f6bfb7f942ae715f531122095ccf6d4420f88d9ded54ddfa",
+      "probe": "f2b318b5342ee624bf3b21b1a79196ade1aef5e9277b2c491bfe8d170f4afd2b",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "01-step-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "592439a877ded573649357de321f90a0c5c948d41e1c5bdab6a153d766132939",
+      "model": "537a9b033a7195d7f7d81e3d0b5d721a435032565f2b482ef01b1c7cc6ef1947",
+      "probe": "8dcf074b11f64e68d898ca9347ffb7e5600d50da6fb77e19e8bc93716e5dc7d1",
+      "values": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "ac11a3c4af9f41c970ae40f81dabc6ea436336ecb914a402cb6a74bc42cf900f",
+      "probe": "0896b44efc69021b4ece359215406c23dec536621cfb2dd01943f7c375144a90",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-base": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "e6f4bd388f417fb8dae9a6e9e19ecb6998d89c606b50ffdb6c9a794eb174a848",
+      "probe": "b0924915514f5e0a7d047d68c592f8cbfebe34514d51752d5844a2070291745f",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-base-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "cafc46e976dda6390dba4d7627ea7d20ce49333d04dabca07b7ed86b193f20e7",
+      "probe": "b3a87fee15f7a270b03bc0123b4897fdc4447bbfce27f5219a502bb78d4077c4",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-base-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "e1de29128dd965a81f99790291332afdcce6856d9167330c9b20d5f5506abdc8",
+      "probe": "d55bbf922e0c2e5679548391dee1c50c02761e29f2c2698cc6a94a35d882c3e6",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "0261c9e90bf2a020640a52334fc7afeea64487805f50a847a04a26097552d97f",
+      "probe": "913821d281c2e7d24d84cb42a888bbac60281c6c8667f2dbb45008fa4967d773",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "5a350650eb24dd68f7e3c066be41abf79203aa89d375a96d1284f5b95a98f1bf",
+      "probe": "0fdbfcd8ba4e4814cd57b188d21914bc42ff2a0e51d33f774d6c204c3ca6326f",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-different-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "48d816c6877c7103fcf03c5280ecc30c8017c306a8b9d0f07169cf788b7cc4b2",
+      "probe": "67d672b59792e5f78793096f55ba8ab003e8e651602101e2f08f0e4c46c4285f",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-different-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "13ac375b114900bd07e09395d3b8796a2a9cbf54c0ea3f3fb3542c5297cb2c23",
+      "probe": "2e8092bd9111f935ae25a5179097ea6bbaed974a3c3f9733e1b5b6460e9d7103",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "09f3efd9367c84a2b35a483584798035262e77fb0cdb4371da75802a7c1c14a7",
+      "probe": "33037a90a31a5c4a3e174850de3f9ee5c648f9b340f30abe455b5f8538aebcc7",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-identity-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "39feb180764f413d9e737074a845d3d5a37b97d72cfbd275783f4c0f20b0df4e",
+      "probe": "4a01ed289d07369f04f33a820ac71e659fc8c77673ecf94f2e1d065b9a8779a9",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-identity-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "c6e6c02ae59183a566ee78162b8f403ecac660013446686fa47c1804a850f717",
+      "probe": "1be6b64f957df0443e73c194416b9bb68fd8c6a14f3089d0af7cb24d6431d3c9",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-moved": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "c34e798781443614b3b7714c97f365343466d1ea0f69641f4b680055c6d8fc0e",
+      "probe": "f712beb83ecd6d1446b304351f8cd2848a6422b4482ba80e23811bc7de4997c5",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-job-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "727faa3efd3aa4eb2eba2e9c5b1246994feea3b5fd609d486c57acf9e2100391",
+      "probe": "8178e014cc07086cf2ee939e80a6ded738a5296eb172673973b2cfce0e85ee41",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "09f3efd9367c84a2b35a483584798035262e77fb0cdb4371da75802a7c1c14a7",
+      "probe": "33037a90a31a5c4a3e174850de3f9ee5c648f9b340f30abe455b5f8538aebcc7",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-job-stopped": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "0c706835806612687b9c47f4a9c03b5075a22c9c05731cd8087557db97dbff84",
+      "probe": "8159e9f7425e5baf81e9a582dbe3b7a496c4027137091ffbf2025ef0bbea0412",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-step-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "061f45c1d20003ba5952474703693715d09db91d3703d72c5b0c01a157eab678",
+      "probe": "9312381fd8b176d8f3626aace7ac4c314cf811595c6b9f24c5675de9cf29933c",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-step-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "710508d7d16d7ca1e6aa7977471fed5b138182da7b606c79325c7956d6b8ac87",
+      "probe": "f557a962a861be035f413df1b9c7ef278b3af059e021131ffea726a7304863a4",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-step-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "92f5d7c9827b305b1767b6871666cf8b2f4aab9f5a5796d03bcd09ede25ebd0e",
+      "model": "9eb7928342d5210702a928ad4b783c97adde8c7ba0c4e96e76af5a907e4fa5dc",
+      "probe": "bd61f9f0a81ae4d68bdd84c3a148fb1bded8107fb7794124b3066583f22276fe",
+      "values": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "10-step-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "a0e24f5efd2d9b762174200b25b5ed6bd2fb11d02cdfa4108a3f82187eb99607",
+      "probe": "6b2a01f531ab1a3be7b409d88bbbaa510714d7716286b478f58f0a83180a09ca",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-step-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "17008141818fcc24f9d0f46460c8445948f12d172ab99ffe709b79202b27ccf1",
+      "probe": "686f2215654f94e30e4e671d1782fa3ba4e70d6bf9eeffb1e1b3ed546da817f0",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "10-step-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "a0e24f5efd2d9b762174200b25b5ed6bd2fb11d02cdfa4108a3f82187eb99607",
+      "probe": "6b2a01f531ab1a3be7b409d88bbbaa510714d7716286b478f58f0a83180a09ca",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "6713cc2d503f99c93e7cc16ba29239c556338d2b02978ec62625174eb369df83",
+      "probe": "12d68eaaade8c0123e277fe49c3cc4bcadd94237d8a27b643e68cb06df4024fb",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-base": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "372ff51d1688b8393da948d264a4a25a21924debfab8be3da35b48d679731bf9",
+      "probe": "34ae5289b1a3f77e919fcf838943f83f6b9b0d763f921f24d605667e020300d7",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-base-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "ae70a26ea2b1b7f5cc5cb6d077042ed0aa3d073aa508a5a4d1604c78186b51cc",
+      "probe": "461daa904a6ba8a088967e0395b4a7468bdd6dbabcacfadacf241395b2248fc4",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-base-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "4fcdc2b990e0bc49c9ecc522dc138e563326cc76b2b2e19cc16730edf6108f3a",
+      "probe": "970d8e7acc7e488603010b9a9aa85a204c4084f91e4dd301481e5c423e215b06",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "9c56132d305e3303c79314a38abcfbf5f7ea37c7463ab20c18d90792ea97c0d5",
+      "probe": "ab7d3d33a902c8c5ed88da83ebb71c4e2cd9478e540cd2e92106e3a6bb963dde",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "05fc0a1bc388f87b4c82b80e3593f2f7d2b059d5455dd77b7c8cebaad89217ad",
+      "probe": "f3b20f690936be98ee71f436e4ca3f02bf44363a9c26e52f474794ead7165241",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-different-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "94997f82c5875de3d4f3a1617df3d34fcd93f3c8203ee13f2d2431155fe0061e",
+      "probe": "539f8e12c87ad97fcfc2964aea507713724a9f8b362bb504bf1fd2d2f6b9b86e",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-different-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "4367c2b80123a722cbc9257aad51586c9b7e631ca2ae7c90026cd82c7916c5b6",
+      "probe": "79e9d6a75249944745eb4cb56f18ad8da8cc386ef19a5a85bbcaeac682346419",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "67fe1b8ddc48734b917c2c4780891109b0965f7354bcd08ecbc071e455ff6985",
+      "probe": "d907d60788fbbc3c4e5b2643d30a8e1b9ac7ba2a0418451f8d9520d863a3f4bd",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-identity-constant": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "5167840ee6883439cdda079bbfb276452190ce5cf17433c889a5ec0e39dff8a5",
+      "probe": "66ac4b7fc22891d9f0b22a7a8602d5ab85a4f67c09a70a21a2f96d21aafa8e1d",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-identity-read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "df394df465cdaf1b6ef4109a99b9e82a660fc206cc580eb30852d922e843f64b",
+      "probe": "5599041f7693378337c44e7b67e80dc09db90babc928dae231a78dac9fb650fc",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-moved": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "dfa51704bf177c55a0894c0cd4716c5035729c63c03bcab9da34dd745ba2addf",
+      "probe": "966826f3b2614fe5ceb86c230a3c17186d8f19235f7ca9245c14595cc95596cc",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-job-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "0b1fb5d69c9f67c11ce988aa23d4801e7406f4f5bd49c7ec1639632ab47991dd",
+      "probe": "b494236d827cb00ef3cd33860ebf85a7dddd5fe513747bc3c191d13ac47c1a3a",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "67fe1b8ddc48734b917c2c4780891109b0965f7354bcd08ecbc071e455ff6985",
+      "probe": "d907d60788fbbc3c4e5b2643d30a8e1b9ac7ba2a0418451f8d9520d863a3f4bd",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-job-stopped": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "d39ba2f35bc7ad093dd07dad2faceab38c78c1e66dd5f81d2f5f77e7f8ced220",
+      "probe": "76ef6cff574a81802bed7a217ba97f49407d929c33bc23be8c9031853539bfa8",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-step-alternative": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "ffdef4ba6a6d055be5d065c67a039f2cfe539d15950c32071f9a1e71929be6e3",
+      "probe": "fe288fb56465f52563e9f4045c82c5af954a50a3439ecdc9c68c9f93164f6a15",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-step-conjunct": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "87053d1103277684a8479d8f98ccabfb702574d04339aacfa137839bd605ff32",
+      "probe": "582d460938e0c6ce0ab922e0f476d18bce6662eb9e3c3f89073e1cd5f5b75cb2",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-step-different": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "436fae64f40df1bbbe080fa81ebcbe9133c7762ac1037b0b50ac2262de7a93db",
+      "model": "3eba6bd2f5bebdc234e819567d2a7c9d93d42ab86e3db46210263c39a028c48b",
+      "probe": "36853ed4a4f8dc427d4068875ec3cfc81557625050d7016716602093897008ae",
+      "values": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "11-step-identity": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "0937532cc5c4d3bedd8c677ac3a43be8151011dacbc57e08f0bf97fbc439c6f0",
+      "probe": "f1902c4319acc41f88187440109d031b55d7d70a341ebb0b210617826b4024cb",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-step-negated": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "863d5dfcb55db50c8dc96a5b53e8c1de1625ac19b181ad6f2809c125537273e0",
+      "probe": "c66ecd4baeb4d6561467147b72bd8dcc383cf8ab818ebf90bea8b393f6ebec38",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "11-step-reverse": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "log": "4a1410c66f9d11f6ca402a94594f4c20d597f8ee3141394d55ccf66a0524fc1c",
+      "model": "0937532cc5c4d3bedd8c677ac3a43be8151011dacbc57e08f0bf97fbc439c6f0",
+      "probe": "f1902c4319acc41f88187440109d031b55d7d70a341ebb0b210617826b4024cb",
+      "values": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "tools": [
+    "0f5a44a6c9d9b185ac545d73cfd9e34da435bf7583a823deba3dbaccc3d15281",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

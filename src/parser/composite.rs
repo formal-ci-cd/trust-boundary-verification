@@ -41,13 +41,14 @@ pub(super) struct Definition {
 #[derive(Default)]
 struct PrivateRefs {
     guard: Option<PrivateGuard>,
-    name: Option<PrivateName>,
+    inputs: Vec<PrivateInput>,
 }
 struct PrivateGuard {
     owner: usize,
     comparison: String,
 }
-struct PrivateName {
+struct PrivateInput {
+    field: &'static str,
     owner: usize,
     prefix: String,
     output: String,
@@ -227,22 +228,29 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, Priva
         if matches!(
             step["uses"].as_str().and_then(|s| s.split_once('@')),
             Some(("actions/upload-artifact" | "actions/download-artifact", _))
-        ) && let Some(name) = step["with"]["name"].as_str()
-            && let Some(template) = expression::ArtifactOutput::parse(name)
-            && let Some((id, output)) = expression::step_output_template(template.slot)
-        {
-            let owner = *ids
-                .get(&id.to_ascii_lowercase())
-                .filter(|&&i| raw["runs"]["steps"][i]["run"].is_string())
-                .ok_or("CompositeのArtifact名は先行する内部runの出力のみ参照できます")?;
-            let (prefix, suffix) = name.split_once(template.slot).unwrap();
-            refs.entry(i).or_default().name = Some(PrivateName {
-                owner,
-                prefix: prefix.into(),
-                output: output.into(),
-                suffix: suffix.into(),
-            });
-            step["with"]["name"] = Value::Null;
+        ) {
+            for field in ["name", "path"] {
+                let Some(value) = step["with"][field].as_str() else {
+                    continue;
+                };
+                let Some(t) = expression::ArtifactOutput::parse(value) else {
+                    continue;
+                };
+                let (id, output) = expression::step_output_template(t.slot).unwrap();
+                let owner = *ids
+                    .get(&id.to_ascii_lowercase())
+                    .filter(|&&i| raw["runs"]["steps"][i]["run"].is_string())
+                    .ok_or("CompositeのArtifact名とパスは先行する内部runの出力のみ参照できます")?;
+                let (prefix, suffix) = value.split_once(t.slot).unwrap();
+                refs.entry(i).or_default().inputs.push(PrivateInput {
+                    field,
+                    owner,
+                    prefix: prefix.into(),
+                    output: output.into(),
+                    suffix: suffix.into(),
+                });
+                step["with"][field] = Value::Null;
+            }
         }
         if let Some(id) = step.as_object_mut().and_then(|s| s.remove("id")) {
             let id = id.as_str().ok_or("Compositeのidが不正です")?;
@@ -508,13 +516,13 @@ pub(super) fn expand(
                 let mut expanded_step = inner.clone();
                 bind_inputs(&mut expanded_step, &args)?;
                 let refs = def.refs.get(&k);
-                if let Some(name) = refs.and_then(|v| v.name.as_ref()) {
-                    let owner = start + name.owner;
+                for arg in refs.into_iter().flat_map(|v| &v.inputs) {
+                    let owner = start + arg.owner;
                     // 直接記述と同じ明示IDの出力スロットを使い，呼出し間で共有しない．
                     expanded[owner]["id"] = Value::String(format!("index{owner}"));
-                    expanded_step["with"]["name"] = Value::String(format!(
+                    expanded_step["with"][arg.field] = Value::String(format!(
                         "{}${{{{ steps.index{owner}.outputs.{} }}}}{}",
-                        name.prefix, name.output, name.suffix
+                        arg.prefix, arg.output, arg.suffix
                     ));
                 }
                 if let Some(guard) = refs.and_then(|v| v.guard.as_ref()) {

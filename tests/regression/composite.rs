@@ -649,6 +649,26 @@ const PRIVATE_NAME: &str = r#"    - id: emit
         path: inbox
 "#;
 
+fn equivalent_transfer(f: &Fixture, body: &str) -> compiler::Compiled {
+    let input = parse(f, &spec(f, body), "").unwrap();
+    let direct=f.put("direct.yml",&format!(
+        "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo before\n{}      - run: echo after\n",
+        body.lines().map(|l|format!("  {l}\n")).collect::<String>()
+    ));
+    let options = Restrictions {
+        operation_outcome: Some(true),
+        disable_cancel_input: true,
+        require_artifact_selection: true,
+        trace_object_receipts: true,
+        trace_member_receipts: true,
+        ..Default::default()
+    };
+    let c = compiler::compile(input, options.clone()).unwrap();
+    let plain = compiler::compile(parser::parse_workflows(&[direct]).unwrap(), options).unwrap();
+    assert_eq!(c.smv, plain.smv, "{body}");
+    c
+}
+
 #[test]
 fn composite_private_name_matches_direct_delivery() {
     let bare = "${{ steps.emit.outputs.kind }}";
@@ -665,19 +685,7 @@ fn composite_private_name_matches_direct_delivery() {
     ] {
         let f = Fixture::new();
         let body = PRIVATE_NAME.replace("SAVE", save).replace("FETCH", fetch);
-        let input = parse(&f, &spec(&f, &body), "").unwrap();
-        let direct=f.put("direct.yml",&format!("on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo before\n{}      - run: echo after\n",body.lines().map(|l|format!("  {l}\n")).collect::<String>()));
-        let options = Restrictions {
-            operation_outcome: Some(true),
-            disable_cancel_input: true,
-            require_artifact_selection: true,
-            trace_object_receipts: true,
-            ..Default::default()
-        };
-        let c = compiler::compile(input, options.clone()).unwrap();
-        let plain =
-            compiler::compile(parser::parse_workflows(&[direct]).unwrap(), options).unwrap();
-        assert_eq!(c.smv, plain.smv, "{save} -> {fetch}");
+        let c = equivalent_transfer(&f, &body);
         let receipts = c
             .manifest
             .object_receipts
@@ -812,4 +820,62 @@ fn composite_private_name_refuses_unknown_or_out_of_scope_producers() {
     ] {
         assert!(parse(&f, &cfg, extra).is_err(), "{extra}");
     }
+}
+
+#[test]
+fn composite_private_paths_keep_the_output_owner_and_destination() {
+    let body = r#"    - id: label
+      shell: bash
+      run: echo "value=blue" >> "$GITHUB_OUTPUT"
+    - id: dirs
+      shell: bash
+      run: |
+        mkdir -p store
+        echo ready > store/note.txt
+        echo "value=old" >> "$GITHUB_OUTPUT"
+        echo "value=store" >> "$GITHUB_OUTPUT"
+        echo "target=inbox" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.label.outputs.value }}
+        path: SAVE/note.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: blue
+        path: FETCH
+"#;
+    let save = "${{ steps.dirs.outputs.value }}";
+    let load = "${{ steps.dirs.outputs.target }}";
+    for (src, dst) in [(save, "inbox"), ("store", load), (save, load)] {
+        let f = Fixture::new();
+        let c = equivalent_transfer(&f, &body.replace("SAVE", src).replace("FETCH", dst));
+        assert_eq!(
+            c.manifest.objects[0].patterns,
+            ["/workspace/store/note.txt"]
+        );
+        let [rec] = c.manifest.member_receipts.as_slice() else {
+            panic!("one file receipt")
+        };
+        assert_eq!(rec.key.destination, "/workspace/inbox/note.txt");
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !{}", rec.received)
+        ));
+    }
+    let f = Fixture::new();
+    for bad in [
+        "${{ steps.unknown.outputs.value }}",
+        "${{ steps.dirs.outputs.value }}-${{ steps.label.outputs.value }}",
+    ] {
+        let invalid = body.replace("SAVE", bad).replace("FETCH", "inbox");
+        assert!(parse(&f, &spec(&f, &invalid), "").is_err());
+    }
+    let parent = body
+        .replace("SAVE", save)
+        .replace("FETCH", "inbox")
+        .replace("value=store", "value=../store");
+    let input = parse(&f, &spec(&f, &parent), "").unwrap();
+    assert!(input.diagnostics.iter().any(|d| d.code == "workspace-path"));
+    assert!(input.jobs[0].steps[3].path_inputs.is_empty());
 }

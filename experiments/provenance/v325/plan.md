@@ -11,3 +11,13 @@
 5. 生成側のShell指定範囲3種×6種類とWindowsの2種類．局所変数の規則はbash/shを対象とし，Python，cmd，pwsh，任意のtemplate，Windows既定で同じ意味を与えない．7設定は保存可，13設定は拒否を期待する．
 
 空集合・無回答・実行エラーは不達としない．単なる未対応の診断があっても対象外の保存候補が生成された場合は，その候補の到達性を別に点検する．
+
+## 追加対照
+
+最初の174設定で解釈系が不適合な13設定にも保存物が生じた．修正前に次の追加テストを固定する．既存の `shell::parse_with` は後続命令のある失敗時の処理を判定しており，命令が失敗しないとみなされる代入と末尾出力だけならfail-fast条件を課さない．`set -e` という行があっても，そのテキストを実行する解釈系の根拠にはならない．
+
+- [GitHubのShell選択](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell)の優先順を確認する．明示のbash/sh，既定のLinux/macOSでは受理．Windowsの既定，OS不明の既定，cmd，pwsh，Python，テンプレートは拒否．Windowsで明示されたbashは受理する．
+- workflow，job，stepで設定が異なるときは，step，job，workflow順で決める．生成jobの式に適用し，消費jobが別のShellかどうかは関係しない．`set -e` を含む合成入力も比較する．
+- 修正対象は第317回で追加した局所変数から生成したmatrixに限る．全Shellの検証を意味しない．
+
+恒久対照を追加した実装前の tests/regression/input_matrix_cases.rs のSHA-256は `00d1d30c2bf47ac125b46e3bd37e5906f24475844c61ba258f08fed12000f8b0`．

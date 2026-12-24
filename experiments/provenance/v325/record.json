@@ -1,0 +1,2763 @@
+{
+  "pin": "c1f9d3d512ce3b40b6d4d15f4134a4ade466ba11e542b043418c196cd52d3478",
+  "results": {
+    "counts": {
+      "guard": {
+        "rejected": 14
+      },
+      "local": {
+        "agreement": 72
+      },
+      "matrix": {
+        "agreement": 22
+      },
+      "reject": {
+        "rejected": 10
+      },
+      "shell": {
+        "accepted": 13,
+        "agreement": 7
+      },
+      "symbolic": {
+        "no_objects": 30,
+        "ok": 6
+      }
+    },
+    "different": {},
+    "exceptions": [
+      "shell-cmd-step",
+      "shell-cmd-job",
+      "shell-cmd-workflow",
+      "shell-pwsh-step",
+      "shell-pwsh-job",
+      "shell-pwsh-workflow",
+      "shell-python-step",
+      "shell-python-job",
+      "shell-python-workflow",
+      "shell-custom-step",
+      "shell-custom-job",
+      "shell-custom-workflow",
+      "shell-windows-default"
+    ]
+  },
+  "rows": {
+    "guard-altered": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-broken": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210\u5909\u6570\u306f\u5358\u4e00\u5f15\u7528\u306e\u56fa\u5b9a\u5024\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-concat": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-merge_read": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-mixedcase": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u8868\u8a18\u307e\u305f\u306f\u5f15\u6570\u306e\u5f15\u7528\u304c\u4e0d\u6b63\u3067\u3059",
+      "status": "reject"
+    },
+    "guard-non_json": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix JSON: expected value at line 1 column 1",
+      "status": "reject"
+    },
+    "guard-opaque": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210Shell\u306e\u6709\u9650\u5019\u88dc\u3092\u78ba\u5b9a\u3067\u304d\u307e\u305b\u3093",
+      "status": "reject"
+    },
+    "guard-override_file": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210\u4e2d\u306eGITHUB_OUTPUT\u518d\u4ee3\u5165\u306f\u672a\u5bfe\u5fdc\u3067\u3059",
+      "status": "reject"
+    },
+    "guard-partial": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-printf_unquoted": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u8868\u8a18\u307e\u305f\u306f\u5f15\u6570\u306e\u5f15\u7528\u304c\u4e0d\u6b63\u3067\u3059",
+      "status": "reject"
+    },
+    "guard-read": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-unknown": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-unquoted": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210\u5909\u6570\u306f\u5358\u4e00\u5f15\u7528\u306e\u56fa\u5b9a\u5024\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "guard-unset": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: matrix\u751f\u6210output\u306e\u5024\u306f\u6709\u9650\u306eliteral\u5019\u88dc\u306e\u307f\u5bfe\u5fdc\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "local-000-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-000-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "dbea7d33e9d59d545493da4f6c0e3fcbcbc38740a8c73ba16a3cbde1f841da96",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0094698d8c7136b1f24c53d7ab1e4772f96ecd867a669ae41297ab4c30063be7",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "688c9f9394e49462f58549ead1dd46735d84f357f4a4303cc11938bff0ec5f68",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "af7c7214a84de03a0291c34323c5e720f11e8395f1fa10bde6affc067e932d9f",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-001-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "b3ac66c1349e28e6e0e556edf6870e53e6d9f69af5f4f046848fee96d39e08c6",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "2f00664cc7b3fdab01bc438bdd1a0b4c27d6cdaebe7d822440416fc796d7e373",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-010-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "c495096b2a4fa142b27372f3c0b3868670c3a86a770ecd203ef75e8d6c9ff079",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "da493b5729a7cc7a44a1a06fef9553f01ae441fc2e37b253acf114d2fea45452",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "c495096b2a4fa142b27372f3c0b3868670c3a86a770ecd203ef75e8d6c9ff079",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "da493b5729a7cc7a44a1a06fef9553f01ae441fc2e37b253acf114d2fea45452",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "c495096b2a4fa142b27372f3c0b3868670c3a86a770ecd203ef75e8d6c9ff079",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "da493b5729a7cc7a44a1a06fef9553f01ae441fc2e37b253acf114d2fea45452",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "120278aefc512c25581de15a22a18270a627ab1f52287a39a35eb85850437bc5",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9baaa0fcf8454e15a0e2aad8decd1f567b712ded33c2ea46a033d2edbb005286",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "120278aefc512c25581de15a22a18270a627ab1f52287a39a35eb85850437bc5",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9baaa0fcf8454e15a0e2aad8decd1f567b712ded33c2ea46a033d2edbb005286",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "56387ca4e0ffc5fb929eaca5091629c6f8b273ba01056176919a3b993007e2c5",
+      "model": "120278aefc512c25581de15a22a18270a627ab1f52287a39a35eb85850437bc5",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9baaa0fcf8454e15a0e2aad8decd1f567b712ded33c2ea46a033d2edbb005286",
+      "reachable": [
+        "6:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-010-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "94ee1a8256994fb33296ae5b894a2337dd35ff1b88f6b5c7ab40a64aa8cc2f91",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "df8d0851d3d5419fd611f8108ac3b6f93129c87f2e42aa107d0f5ea6c06844db",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-010-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "94ee1a8256994fb33296ae5b894a2337dd35ff1b88f6b5c7ab40a64aa8cc2f91",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "df8d0851d3d5419fd611f8108ac3b6f93129c87f2e42aa107d0f5ea6c06844db",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-010-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "94ee1a8256994fb33296ae5b894a2337dd35ff1b88f6b5c7ab40a64aa8cc2f91",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "df8d0851d3d5419fd611f8108ac3b6f93129c87f2e42aa107d0f5ea6c06844db",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-011-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "6d1f0ca10bf48466b98bf07ee7b4b64f5dbb2242e16b41c4c9826fcd86050d9e",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9188c2200c2e37e9c82873ffc827810c6f4d30b7a02f6de37b57995e6b169204",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-011-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "6d1f0ca10bf48466b98bf07ee7b4b64f5dbb2242e16b41c4c9826fcd86050d9e",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9188c2200c2e37e9c82873ffc827810c6f4d30b7a02f6de37b57995e6b169204",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-011-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "6d1f0ca10bf48466b98bf07ee7b4b64f5dbb2242e16b41c4c9826fcd86050d9e",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "9188c2200c2e37e9c82873ffc827810c6f4d30b7a02f6de37b57995e6b169204",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-011-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ab065b464f64cc94b759e4378fd399469c4607e969882316017befd738a052cd",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "221df51905263cf3bff9ad41340abe7f838ead26f2fce72439a17e61e80d30b9",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-011-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ab065b464f64cc94b759e4378fd399469c4607e969882316017befd738a052cd",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "221df51905263cf3bff9ad41340abe7f838ead26f2fce72439a17e61e80d30b9",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-011-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ab065b464f64cc94b759e4378fd399469c4607e969882316017befd738a052cd",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "221df51905263cf3bff9ad41340abe7f838ead26f2fce72439a17e61e80d30b9",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-011-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "f4ff85aed7bd8e89dca6e8b631a973fe02ec0fa87a70e924bd0384d337c54e82",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "506a07092755a556ff6b912687a7df1f1b9418bb8105792360cc17e1f6e3ec7d",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-011-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "f4ff85aed7bd8e89dca6e8b631a973fe02ec0fa87a70e924bd0384d337c54e82",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "506a07092755a556ff6b912687a7df1f1b9418bb8105792360cc17e1f6e3ec7d",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-011-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "3fdd8153942c004496308832e7145880f13f77588a65d0fc4fc8bb99a25039ea",
+      "model": "f4ff85aed7bd8e89dca6e8b631a973fe02ec0fa87a70e924bd0384d337c54e82",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "506a07092755a556ff6b912687a7df1f1b9418bb8105792360cc17e1f6e3ec7d",
+      "reachable": [
+        "6:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-100-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "da6dc86284976a22190a59f4725105474b820d3954d7f26f2f8a7a4d4a33db2a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0e59520921a6deaacf83087f1d7a2d2d50154bbec95699ac966271f737963402",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "da6dc86284976a22190a59f4725105474b820d3954d7f26f2f8a7a4d4a33db2a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0e59520921a6deaacf83087f1d7a2d2d50154bbec95699ac966271f737963402",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "da6dc86284976a22190a59f4725105474b820d3954d7f26f2f8a7a4d4a33db2a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "0e59520921a6deaacf83087f1d7a2d2d50154bbec95699ac966271f737963402",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "9b6f98ade2a1bc699a49bbdb3cfb9ce777b1fe6c19a6415cf0e9ce37cd434c3b",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "ed198a5d79ae62a885440721a345ee6e40801718d1b20dda498ac31f8ef66189",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "9b6f98ade2a1bc699a49bbdb3cfb9ce777b1fe6c19a6415cf0e9ce37cd434c3b",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "ed198a5d79ae62a885440721a345ee6e40801718d1b20dda498ac31f8ef66189",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "9b6f98ade2a1bc699a49bbdb3cfb9ce777b1fe6c19a6415cf0e9ce37cd434c3b",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "ed198a5d79ae62a885440721a345ee6e40801718d1b20dda498ac31f8ef66189",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-100-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ebe8de0a94e9d63856130a6b3da4ad259e48f7a7c30a53cc8b7ea66e428639ed",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "1f5ea93e283d7a193caa6941b5ed8036e5842848428ce3be97a415529adf84a1",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-100-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ebe8de0a94e9d63856130a6b3da4ad259e48f7a7c30a53cc8b7ea66e428639ed",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "1f5ea93e283d7a193caa6941b5ed8036e5842848428ce3be97a415529adf84a1",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-100-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "ebe8de0a94e9d63856130a6b3da4ad259e48f7a7c30a53cc8b7ea66e428639ed",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "1f5ea93e283d7a193caa6941b5ed8036e5842848428ce3be97a415529adf84a1",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-101-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "6578ce7c610177d999aa1eade929bbd0ed6f96ad29f2b63f0647f9289f259744",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f2fc2892cbcf9f27fee47aac2dff5c46a7d8ea28635bc18b45ff15713a1dec7a",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-101-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "6578ce7c610177d999aa1eade929bbd0ed6f96ad29f2b63f0647f9289f259744",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f2fc2892cbcf9f27fee47aac2dff5c46a7d8ea28635bc18b45ff15713a1dec7a",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-101-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "6578ce7c610177d999aa1eade929bbd0ed6f96ad29f2b63f0647f9289f259744",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f2fc2892cbcf9f27fee47aac2dff5c46a7d8ea28635bc18b45ff15713a1dec7a",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-101-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "cd1a713cc3c44ecf4b16e43abed9013d37bbc9452ee46a02e71455f64f364a8a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "74815c04add582feeecdca334b3616cdda955f4f85a5e2b9f22d9f5bb6729896",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-101-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "cd1a713cc3c44ecf4b16e43abed9013d37bbc9452ee46a02e71455f64f364a8a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "74815c04add582feeecdca334b3616cdda955f4f85a5e2b9f22d9f5bb6729896",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-101-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "cd1a713cc3c44ecf4b16e43abed9013d37bbc9452ee46a02e71455f64f364a8a",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "74815c04add582feeecdca334b3616cdda955f4f85a5e2b9f22d9f5bb6729896",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-101-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "964edcc42eb46d92e309d78c9ba91e83872b01e0f664ab7a97c4eb63adc314ef",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "b7cd2f3bc73807e9fa86482d7b2bf91dd758ced968c824e657c0ad491f8027e8",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-101-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "964edcc42eb46d92e309d78c9ba91e83872b01e0f664ab7a97c4eb63adc314ef",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "b7cd2f3bc73807e9fa86482d7b2bf91dd758ced968c824e657c0ad491f8027e8",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-101-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "964edcc42eb46d92e309d78c9ba91e83872b01e0f664ab7a97c4eb63adc314ef",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "b7cd2f3bc73807e9fa86482d7b2bf91dd758ced968c824e657c0ad491f8027e8",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-110-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "1187c9161ce74c4ce29d226f1b46f24dc937e7cdc1d738576108a72bae4aaf9c",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "cd44d2c2e87bfa8736fe14e1dbea78e2cd5a6d1dc98575250aa588c88e22ea29",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "1187c9161ce74c4ce29d226f1b46f24dc937e7cdc1d738576108a72bae4aaf9c",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "cd44d2c2e87bfa8736fe14e1dbea78e2cd5a6d1dc98575250aa588c88e22ea29",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "1187c9161ce74c4ce29d226f1b46f24dc937e7cdc1d738576108a72bae4aaf9c",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "cd44d2c2e87bfa8736fe14e1dbea78e2cd5a6d1dc98575250aa588c88e22ea29",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "509a8ddc75dea1d79b97c1dd58f6a9861c9fc8b1291a25ced7c77d41b24e5e41",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "6f01f2d109fa165428173e21c94422fe6f06d6a02faec87a828e60a6aa05cce7",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "509a8ddc75dea1d79b97c1dd58f6a9861c9fc8b1291a25ced7c77d41b24e5e41",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "6f01f2d109fa165428173e21c94422fe6f06d6a02faec87a828e60a6aa05cce7",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "5b982f6dcd5cc4d79706470f54560003471989ee605c4cbaee15b96ff16c2614",
+      "model": "509a8ddc75dea1d79b97c1dd58f6a9861c9fc8b1291a25ced7c77d41b24e5e41",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "6f01f2d109fa165428173e21c94422fe6f06d6a02faec87a828e60a6aa05cce7",
+      "reachable": [
+        "3:pkg-"
+      ],
+      "status": "ok"
+    },
+    "local-110-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "60ba6c1577806690894af5a89d038e494adf9c7ac4f8a35924e7f3c7dbfefd47",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d867edf27bc123e4fb8695949632929aa4d5604c3da41b6a84ee175be986b87a",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-110-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "60ba6c1577806690894af5a89d038e494adf9c7ac4f8a35924e7f3c7dbfefd47",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d867edf27bc123e4fb8695949632929aa4d5604c3da41b6a84ee175be986b87a",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-110-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "60ba6c1577806690894af5a89d038e494adf9c7ac4f8a35924e7f3c7dbfefd47",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d867edf27bc123e4fb8695949632929aa4d5604c3da41b6a84ee175be986b87a",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-111-all-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "ca0388359b15e9869ce4cc70a742740a91d70cd78e61b3469ef62e5fd11533fc",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d0f9e6b418cacc6f7e060ee67ee9546340fe41b20a6c49f11466df3471833a7c",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-111-all-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "ca0388359b15e9869ce4cc70a742740a91d70cd78e61b3469ef62e5fd11533fc",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d0f9e6b418cacc6f7e060ee67ee9546340fe41b20a6c49f11466df3471833a7c",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-111-all-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "ca0388359b15e9869ce4cc70a742740a91d70cd78e61b3469ef62e5fd11533fc",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "d0f9e6b418cacc6f7e060ee67ee9546340fe41b20a6c49f11466df3471833a7c",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-111-skipped-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "43b856e12d4e269c99eafc4418e33ef62fd739aa1fd823feb07b92f8d805a004",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "19aed5b2159015f9be27d05eecfe3bf9ed7a8d6d4ab8cbf6ba0b29dcbdd8a151",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-111-skipped-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "43b856e12d4e269c99eafc4418e33ef62fd739aa1fd823feb07b92f8d805a004",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "19aed5b2159015f9be27d05eecfe3bf9ed7a8d6d4ab8cbf6ba0b29dcbdd8a151",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-111-skipped-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "038ff915b2d44df4241ce17ed08d9466be48a936fc4d55d2dd91cbae6853782d",
+      "model": "43b856e12d4e269c99eafc4418e33ef62fd739aa1fd823feb07b92f8d805a004",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "19aed5b2159015f9be27d05eecfe3bf9ed7a8d6d4ab8cbf6ba0b29dcbdd8a151",
+      "reachable": [],
+      "status": "ok"
+    },
+    "local-111-success-copy": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "c72e14a95523334ee3168a42379c22dfc046a8f14457beb6b675cc598a5befcb",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f937a7b463d08c2f80e4462e7417ec88160a4d2df697011012f30bcb9901f57f",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-111-success-plain": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "c72e14a95523334ee3168a42379c22dfc046a8f14457beb6b675cc598a5befcb",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f937a7b463d08c2f80e4462e7417ec88160a4d2df697011012f30bcb9901f57f",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "local-111-success-renamed": {
+      "diagnostics": [
+        "artifact-name-composition",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "log": "6f6fa4af600104582df3879eaf3f36b309a9ee8ded724a05e55c1a1c151b304c",
+      "model": "c72e14a95523334ee3168a42379c22dfc046a8f14457beb6b675cc598a5befcb",
+      "objects": [
+        "3:pkg-",
+        "3:pkg-blue",
+        "6:pkg-",
+        "6:pkg-blue"
+      ],
+      "probe": "f937a7b463d08c2f80e4462e7417ec88160a4d2df697011012f30bcb9901f57f",
+      "reachable": [
+        "3:pkg-blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-braces": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "32eedd414e8c935c1525061295a580d7ee2c793a239770280cd7beb680d74c36",
+      "objects": [
+        "blue"
+      ],
+      "probe": "6bc782b6400c2afbd9c98e7de5cd42bd858d8dd00054ff1350b5c31ca0079ef2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-branches": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "a5635334fe08c683b5e8e92db1524518b9e26fce4636513dc52311fb7e179386",
+      "model": "ae0ef19eeaf2d11885810e841ec6e973bf4f186bbf55cdfb98cae23c1d23c1d6",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "e5e15c74f758331e0bd6d5890cc72c7bc88650d40034a96ab569fd1e22ad9d51",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-default": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "a5635334fe08c683b5e8e92db1524518b9e26fce4636513dc52311fb7e179386",
+      "model": "2c08764172227282889526ee61bd6faa9628535a3cc5b26a5205e3d911c4780b",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "89bb3bd53b9e7039f90f9c59c692a00a06f898787ac5b664cacf6e594888a11a",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-direct": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "402f9d479f295784843a1919a1633c0a3aba1e0d413641376ccccf88c5bdd544",
+      "objects": [
+        "blue"
+      ],
+      "probe": "1bd9de5087259b67f150ef14ed9bed12be5af040e85e0bc1ac13a8b14fffa4ad",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-issued_inside": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "a5635334fe08c683b5e8e92db1524518b9e26fce4636513dc52311fb7e179386",
+      "model": "4eda43acd59c21d21b33badb941543bf83fcb3a102b0b488a4640703c658d794",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "aa8299e9f8b0c26a106392881089a6aa9a067651ec5ecdc636f46f79aeeb0a4d",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-later": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "9fb60871d764e1be8ff904402cab755f014b3e1897b0a45bad3241291af19d95",
+      "objects": [
+        "blue"
+      ],
+      "probe": "f08e932883c20dada2cc4f3b4860a74a72bf59e5f9f1fe47436995353e5b68f2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-override": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "33f76f67eb73810fbf6e744e89fbfe1beddbb8a4e0eb87212fce48139efba9b4",
+      "objects": [
+        "blue"
+      ],
+      "probe": "b50839f156c31baeaa857094dc2f538a8814ca1fe753a97e53ba7f26a513c554",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-printf": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "32eedd414e8c935c1525061295a580d7ee2c793a239770280cd7beb680d74c36",
+      "objects": [
+        "blue"
+      ],
+      "probe": "6bc782b6400c2afbd9c98e7de5cd42bd858d8dd00054ff1350b5c31ca0079ef2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-reassigned": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "0ccdf06ae5124960eb17e799666681eb3c0b85896d0767b1985ab37b4fce94db",
+      "objects": [
+        "red"
+      ],
+      "probe": "7efb4365f4ef21723eefbf27ac03c5eabc9daa353a9fbd31e4f0567a4fd46fff",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-reissued": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "a5635334fe08c683b5e8e92db1524518b9e26fce4636513dc52311fb7e179386",
+      "model": "ee351cf0676d5a58c5b640299430714ad77dca6a8c25ce02389720ab35ec904a",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "ca6d4346d0cb4b449f6daebf9c2ba931cf1838b76b20a0aabfe5af8472e1e241",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-pull_request-var": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "944fd1d25f481540d98d37d80663a0465231dbf1268286fb350771a2e4d4233e",
+      "model": "32eedd414e8c935c1525061295a580d7ee2c793a239770280cd7beb680d74c36",
+      "objects": [
+        "blue"
+      ],
+      "probe": "6bc782b6400c2afbd9c98e7de5cd42bd858d8dd00054ff1350b5c31ca0079ef2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-braces": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-branches": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "b9787fed5ab3e27a27c8806d7a6da9c9fe35ecf0b70bdd3703289a182810dde4",
+      "model": "d50af56e00556c88c2cc46192a038df928c3acab3b062fd82981a8f1898a43a1",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "554f18ee94871022bbedb34824e85b5960b5696d0019b53ceeb378726795a109",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-default": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "b9787fed5ab3e27a27c8806d7a6da9c9fe35ecf0b70bdd3703289a182810dde4",
+      "model": "287a460c7171eefb4eb11f8b448509dd73402229527185382c3462b78cd05fd1",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "dcae4ad3d8f21cd35fbe316ce751cc14c839bd01ff469f3f85069754029c0a40",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-direct": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "3f50d81342025d939a6bdeb95a2b6423b6eacc698ab831b3926e7e99566428e2",
+      "objects": [
+        "blue"
+      ],
+      "probe": "8bd8be07638b4f27ab06d4a232e976faf71b1b5ef6bd3d10fa9459361525182a",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-issued_inside": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "b9787fed5ab3e27a27c8806d7a6da9c9fe35ecf0b70bdd3703289a182810dde4",
+      "model": "df40a4154378f4f16545d84203d70f159e17870064f2a754faae61fe982f7939",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "7b55ef28dbb2af6bdff8412c653d4efd46d72cc20e6f96f47afcc50e8139af9b",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-later": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "7c8a33241941c34fbc06ab13e68a4dffd4f7d4800722ed88fce806bc8061f69b",
+      "objects": [
+        "blue"
+      ],
+      "probe": "86a4f3e96fd290c43072933f52de2bb33b5d83c2b62020d255a60dbd884f3035",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-override": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "0b9532a7eddbb0ddca81ed9af265b97cdf9c0352809e6d5623a64eeecd376183",
+      "objects": [
+        "blue"
+      ],
+      "probe": "7a72d28afab01b6859eb7345b22341c5fa6f1e30936ab2ce6e3c3ad74bdc97b1",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-printf": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-reassigned": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "f8e02d67dae476f087f9ce031810cf58dc69499567c05b43cb4c75c47e172684",
+      "objects": [
+        "red"
+      ],
+      "probe": "29c25450b56f985eea12dd0f1530689802a7de49436bb4f809ccbdaffde101d3",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-reissued": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "98f7ca204811f6ffc256bd9fc75250144e1b7727a536601eb32a4468d5cbb562",
+      "model": "6fd798fd95de0443f428f09eb4e4745887e7a29ed2e7e61ccc36216f11e68bff",
+      "objects": [
+        "blue",
+        "red"
+      ],
+      "probe": "575bc07622002bee2c123167a99b7d59617a9c3a761cf59f23b297a1539e0e8e",
+      "reachable": [
+        "red"
+      ],
+      "status": "ok"
+    },
+    "matrix-push-var": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "reject-absent": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306eArtifact\u540d\u3068\u30d1\u30b9\u306f\u5148\u884c\u3059\u308b\u5185\u90e8run\u306e\u51fa\u529b\u306e\u307f\u53c2\u7167\u3067\u304d\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-clash": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8\u53c2\u7167\u306e\u533f\u540d\u4f4d\u7f6e\u540d\u304c\u547c\u51fa\u3057\u5074\u3068\u885d\u7a81\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-dynamic": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8\u53c2\u7167\u3068\u52d5\u7684\u306astep id\u3092\u4f75\u7528\u3067\u304d\u307e\u305b\u3093",
+      "status": "reject"
+    },
+    "reject-forward": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306eArtifact\u540d\u3068\u30d1\u30b9\u306f\u5148\u884c\u3059\u308b\u5185\u90e8run\u306e\u51fa\u529b\u306e\u307f\u53c2\u7167\u3067\u304d\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-index": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306e\u5185\u90e8id\u3084step\u6587\u8108\u3092\u53c2\u7167\u3059\u308b\u51e6\u7406\u306f\u672a\u5bfe\u5fdc",
+      "status": "reject"
+    },
+    "reject-self": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306eArtifact\u540d\u3068\u30d1\u30b9\u306f\u5148\u884c\u3059\u308b\u5185\u90e8run\u306e\u51fa\u529b\u306e\u307f\u53c2\u7167\u3067\u304d\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-tap": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8\u53c2\u7167\u306e\u533f\u540d\u4f4d\u7f6e\u540d\u304c\u547c\u51fa\u3057\u5074\u3068\u885d\u7a81\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-tap-index": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8\u53c2\u7167\u306e\u533f\u540d\u4f4d\u7f6e\u540d\u304c\u547c\u51fa\u3057\u5074\u3068\u885d\u7a81\u3057\u307e\u3059",
+      "status": "reject"
+    },
+    "reject-two": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306e\u5185\u90e8id\u3084step\u6587\u8108\u3092\u53c2\u7167\u3059\u308b\u51e6\u7406\u306f\u672a\u5bfe\u5fdc",
+      "status": "reject"
+    },
+    "reject-upper": {
+      "code": 1,
+      "reason": "\u30a8\u30e9\u30fc: Composite\u306e\u5185\u90e8id\u3084step\u6587\u8108\u3092\u53c2\u7167\u3059\u308b\u51e6\u7406\u306f\u672a\u5bfe\u5fdc",
+      "status": "reject"
+    },
+    "shell-bash-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-bash-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-bash-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-cmd-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-cmd-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-cmd-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-custom-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-custom-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-custom-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-pwsh-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-pwsh-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-pwsh-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-python-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-python-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-python-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-sh-job": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-sh-step": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-sh-workflow": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "run-defaults",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "2cdb51d96fea329f240dc8eb8fd7154c7452c3f234553e301a27d8c714fb0fd8",
+      "objects": [
+        "blue"
+      ],
+      "probe": "56ae13bfffa72be256cbba9a2f0ad2d9b52c121a16db4609863c336ced736ac4",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-windows-bash": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "f413895380411f66f773d334bce8345a56d6e983a6aefa9235ff22d062d12366",
+      "objects": [
+        "blue"
+      ],
+      "probe": "fe52d6db50ad5c4ee46648a9089c8f2e963753296668b8d7a4876d6b2dfaacb2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "shell-windows-default": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "runtime-matrix",
+        "step-key"
+      ],
+      "log": "5060bd4fe8e44a93f151906d035a58cc9b538d8e81b358e6498bed0d1590c533",
+      "model": "f413895380411f66f773d334bce8345a56d6e983a6aefa9235ff22d062d12366",
+      "objects": [
+        "blue"
+      ],
+      "probe": "fe52d6db50ad5c4ee46648a9089c8f2e963753296668b8d7a4876d6b2dfaacb2",
+      "reachable": [
+        "blue"
+      ],
+      "status": "ok"
+    },
+    "symbolic-bare-default-marked-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-default-marked-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-default-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-default-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-default-opaque-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-default-opaque-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-marked-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-marked-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-opaque-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-external-opaque-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-marked-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-marked-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "step-key"
+      ],
+      "model": "1255967f8cc68e5635c8d110acf45ae9e3342537615b96e877897d01d5eeba6a",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-opaque-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-bare-producer-opaque-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-upload-selector-domain",
+        "cache-inventory-closed",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "06250d376f9fed3674ecdb9988dd7b480519351a236ca924b05abf643a6691d8",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-marked-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-marked-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-opaque-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-default-opaque-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-external-marked-copy": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "producer-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-external-marked-plain": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "producer-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-external-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-external-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-external-opaque-copy": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "external-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-external-opaque-plain": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "external-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-producer-marked-copy": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "producer-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-producer-marked-plain": {
+      "diagnostics": [
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-command-file",
+        "dynamic-selector",
+        "producer-path-assumption",
+        "shell-contract",
+        "step-key"
+      ],
+      "log": "b0dba22f347ac62e61d5ca3a2c97bd87b9c8a44560de47ff5bec160a0224eb00",
+      "model": "2a7135d8a21f8efa81e6ba5ddca1bfc17307e10f1ef137d4e96d794faea24afa",
+      "objects": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "probe": "cf8682197005deb98041d4c5b89598ab0c1a4093c40ac399fa05850ef8ef6b73",
+      "reachable": [
+        "2:pkg-__tbv_302abb2dc4afafa0795391deb3b44f1fee8a4d4be15e382cc8cc014e7dcd544a__"
+      ],
+      "status": "ok"
+    },
+    "symbolic-decorated-producer-missing-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-producer-missing-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "step-key"
+      ],
+      "model": "775b121b514833b908414643cf3b0cbd0d9b44bbdf5ce210179d99a60c11d5d1",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-producer-opaque-copy": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    },
+    "symbolic-decorated-producer-opaque-plain": {
+      "diagnostics": [
+        "NoModeledSharedObject",
+        "artifact-name-expression-unresolved",
+        "cache-inventory-closed",
+        "dynamic-selector",
+        "shell-contract",
+        "step-key"
+      ],
+      "model": "adf35d2dac72f2052e7e3a5608ce61f2b71592c366260a9fd4a8efd6388ed3b0",
+      "objects": [],
+      "status": "no_objects"
+    }
+  },
+  "tools": [
+    "b7cce09378aec41cc35e7ef5ab55a7aeb226d4bb083abd4ee22589af673eda93",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

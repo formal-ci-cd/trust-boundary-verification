@@ -16,8 +16,9 @@ LIMIT = 8400
 TARGETS = {"no_denied_artifact_restored": 1, "no_denied_outcome_saved_branch": 5}
 
 
-def one(root, base, b, k, r, name, audit, static_domain):
-    limit = 4920 if static_domain else LIMIT
+def one(root, base, b, k, r, name, audit, static_domain, limit=None):
+    if limit is None:
+        limit = 4920 if static_domain else LIMIT
     path = base / k
     d = root / (k + "-" + name)
     m = path / "pair.smv"

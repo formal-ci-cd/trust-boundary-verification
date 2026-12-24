@@ -1,0 +1,152 @@
+{
+  "deletion_delta": [
+    [
+      "sensitivity-0086",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0087",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0088",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0089",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0266",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0267",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0268",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0269",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0446",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0447",
+      [
+        4,
+        5
+      ]
+    ],
+    [
+      "sensitivity-0448",
+      [
+        5
+      ]
+    ],
+    [
+      "sensitivity-0449",
+      [
+        5
+      ]
+    ]
+  ],
+  "mutation_function_returned_normally": {
+    "report313_missing_case": false,
+    "report313_missing_hashes": true,
+    "report313_wrong_binary": true,
+    "report313_wrong_bits": false,
+    "summarize315_skip_unknown": true,
+    "summarize315_zeroed_answer": true
+  },
+  "panels": {
+    "dev": {
+      "answer_patterns": 9,
+      "reachable_edges": 24,
+      "settings": 36,
+      "stage_patterns": {
+        "00000": 12,
+        "11000": 8,
+        "11100": 8,
+        "11110": 2,
+        "11111": 6
+      },
+      "unpaired_only": [],
+      "yaml_pairs": 6
+    },
+    "sensitivity": {
+      "answer_patterns": 7,
+      "reachable_edges": 36,
+      "settings": 24,
+      "stage_patterns": {
+        "00000": 8,
+        "11100": 8,
+        "11110": 1,
+        "11111": 7
+      },
+      "unpaired_only": [],
+      "yaml_pairs": 4
+    },
+    "test": {
+      "answer_patterns": 21,
+      "reachable_edges": 544,
+      "settings": 480,
+      "stage_patterns": {
+        "00000": 160,
+        "11000": 64,
+        "11100": 112,
+        "11110": 34,
+        "11111": 110
+      },
+      "unpaired_only": [
+        "test-0391",
+        "test-0436",
+        "test-0466",
+        "test-0501"
+      ],
+      "yaml_pairs": 80
+    }
+  },
+  "serial": {
+    "after_aggregate_dedup": 190944,
+    "all_y": 968,
+    "cross_checked": 303264,
+    "entry_yes_no_among_branch": {
+      "00": 1492,
+      "01": 4,
+      "10": 204,
+      "11": 4
+    },
+    "examples": {
+      "00": "SR-failure-0-0",
+      "01": "RAK-success-0-2",
+      "10": "ST-success-0-0",
+      "11": "RAT-success-0-2"
+    },
+    "only_after_entry": 1496,
+    "write_twin_pairs": 2916
+  }
+}

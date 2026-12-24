@@ -118,6 +118,9 @@ def main():
         "v336/recount336",
         "v337/check337",
         "v338/recount338",
+        "v339/check339",
+        "v340/recount340",
+        "v342/steps342",
     ):
         cmd = (
             ["ruby", V / key]

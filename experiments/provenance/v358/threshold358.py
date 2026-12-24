@@ -32,14 +32,33 @@ def generate(n, kind):
 
 def trial(p, size, kind, audit):
     body, names = generate(size, kind)
-    cmd = ["NuSMV", "-ctt", "-dcx", "-r", "-o", "order.txt", "trial.smv"]
+    cmd = ["NuSMV", "-ctt", "-dcx", "-r", "-i", "order.txt", "trial.smv"]
+    setup = ["NuSMV", "-int"]
+    query = b"read_model -i trial.smv\nflatten_hierarchy\nencode_variables\nwrite_order -o order.txt\nquit -x\n"
     if not audit:
         p.mkdir()
         (p / "trial.smv").write_bytes(body)
+        (p / "order.cmd").write_bytes(query)
+        dump(
+            p / "prep.json",
+            {
+                "cmd": setup,
+                **run_process(setup, p, p / "order.log", p / "order.cmd", limit=40),
+            },
+        )
         dump(
             p / "meta.json",
             {"cmd": cmd, **run_process(cmd, p, p / "solver.log", limit=900)},
         )
+    info = read((p / "prep.json").read_bytes())
+    require(
+        info["cmd"] == setup
+        and info["exit"] == 0
+        and not info["timeout"]
+        and (p / "order.cmd").read_bytes() == query
+        and info["log"] == sha((p / "order.log").read_bytes()),
+        "preparation",
+    )
     rec = read((p / "meta.json").read_bytes())
     raw = (p / "solver.log").read_bytes()
     require(

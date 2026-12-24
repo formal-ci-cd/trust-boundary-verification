@@ -4,6 +4,7 @@
 //! workflow→matrix展開→step操作抽出→needs参照解決の順で，compilerが使うIRを組み立てる．
 mod cache_directory;
 mod composite;
+mod job_policy;
 mod matrix;
 mod matrix_domain;
 mod observations;
@@ -2110,8 +2111,10 @@ pub fn parse_with_upload_roots(
             let has_matrix = !definition["strategy"]["matrix"].is_null();
             let mut mi = 0;
             for (value, conditions) in alternatives {
-                let choices = expansion::matrix_with_limit(&value, job_limit)?;
-                for matrix in choices {
+                for row in expansion::matrix_rows(&value, job_limit)? {
+                    let matrix = expansion::matrix_bindings(&row)?;
+                    // 値の型を失う前に，元の式をこの行の定数だけで解く．
+                    let tolerance = job_policy::resolve(definition.get("continue-on-error"), &row);
                     let id = if has_matrix {
                         format!("{original}[{mi}]")
                     } else {
@@ -2136,6 +2139,7 @@ pub fn parse_with_upload_roots(
                         job,
                         has_matrix,
                         conditions.clone(),
+                        tolerance,
                     ));
                     if let Some(limit) =
                         job_limit.filter(|limit| input.jobs.len() + instances.len() > *limit)
@@ -2145,8 +2149,16 @@ pub fn parse_with_upload_roots(
                 }
             }
         }
-        for (id, original_id, matrix, pre_matrix_steps, job, has_matrix, matrix_conditions) in
-            instances
+        for (
+            id,
+            original_id,
+            matrix,
+            pre_matrix_steps,
+            job,
+            has_matrix,
+            matrix_conditions,
+            tolerance,
+        ) in instances
         {
             // envの上書き順はworkflowよりjobを優先する．
             let context = contexts.get(&original_id).cloned().unwrap_or_default();
@@ -2670,18 +2682,11 @@ pub fn parse_with_upload_roots(
                 }
             }
             // 全体job配列に追加する直前の長さが，新しいjobの添字になる．
-            let continue_on_error = match job.get("continue-on-error") {
-                None => false,
-                Some(Value::Bool(v)) => *v,
-                // matrix展開済みのBooleanは文字列として得られる．
-                Some(Value::String(v)) if v.eq_ignore_ascii_case("true") => true,
-                Some(Value::String(v)) if v.eq_ignore_ascii_case("false") => false,
-                _ => {
-                    return Err(format!(
-                        "{js}.continue-on-error: unsupported-job-failure-policy: 固定Booleanが必要です"
-                    ));
-                }
-            };
+            let continue_on_error = tolerance.ok_or_else(|| {
+                format!(
+                    "{js}.continue-on-error: unsupported-job-failure-policy: 固定Booleanが必要です"
+                )
+            })?;
             workflow.jobs.push(input.jobs.len());
             input.jobs.push(Job {
                 unresolved_call: context.unresolved_call,

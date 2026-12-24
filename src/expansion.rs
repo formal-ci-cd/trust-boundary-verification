@@ -79,9 +79,20 @@ pub fn matrix(value: &Value) -> Result<Vec<Bindings>, String> {
 
 /// job数の制限を解除した場合は，静的matrixも全候補を保持して展開する．
 pub fn matrix_with_limit(value: &Value, limit: Option<usize>) -> Result<Vec<Bindings>, String> {
+    matrix_rows(value, limit)?
+        .iter()
+        .map(matrix_bindings)
+        .collect()
+}
+
+/// 型の区別が必要なjob式は，文字列描画の前に同じ展開行を読む．
+pub(crate) fn matrix_rows(
+    value: &Value,
+    limit: Option<usize>,
+) -> Result<Vec<Map<String, Value>>, String> {
     // matrixがないjobも，空の割当てを持つ1つのjobとして後段へ渡す．
     if value.is_null() {
-        return Ok(vec![Bindings::new()]);
+        return Ok(vec![Map::new()]);
     }
     let map = value
         .as_object()
@@ -159,17 +170,16 @@ pub fn matrix_with_limit(value: &Value, limit: Option<usize>) -> Result<Vec<Bind
     if result.is_empty() {
         return Err("matrix展開後の候補が空です".into());
     }
-    result
-        .iter()
-        .map(|candidate| {
-            let mut bindings = Bindings::new();
-            matrix_bindings(candidate, "", &mut bindings)?;
-            Ok(bindings)
-        })
-        .collect()
+    Ok(result)
 }
 
-fn matrix_bindings(
+pub(crate) fn matrix_bindings(row: &Map<String, Value>) -> Result<Bindings, String> {
+    let mut bindings = Bindings::new();
+    flatten_matrix(row, "", &mut bindings)?;
+    Ok(bindings)
+}
+
+fn flatten_matrix(
     values: &Map<String, Value>,
     prefix: &str,
     bindings: &mut Bindings,
@@ -189,7 +199,7 @@ fn matrix_bindings(
             if object.is_empty() {
                 return Err(format!("空のmatrixオブジェクトは未対応: {name}"));
             }
-            matrix_bindings(object, &format!("{name}."), bindings)?;
+            flatten_matrix(object, &format!("{name}."), bindings)?;
         } else if let Some(items) = value.as_array() {
             // 軸の各候補がタプルのとき，組を崩さず定数添字の参照だけを束縛する．
             if items.is_empty() {

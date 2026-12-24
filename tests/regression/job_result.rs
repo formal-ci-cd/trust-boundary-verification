@@ -127,3 +127,167 @@ fn unresolved_job_policy_is_not_silently_strict() {
     let msg = parser::parse_workflows(&[src]).err().unwrap();
     assert!(msg.contains("unsupported-job-failure-policy"), "{msg}");
 }
+
+fn policies(matrix: &str, expr: &str) -> Result<Vec<bool>, String> {
+    let f = Fixture::new();
+    let yaml = format!(
+        "on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {matrix}
+    continue-on-error: ${{{{ {expr} }}}}
+    steps:
+      - run: echo hello
+"
+    );
+    Ok(parser::parse_workflows(&[f.put("matrix.yml", &yaml)])?
+        .jobs
+        .into_iter()
+        .map(|job| job.continue_on_error)
+        .collect())
+}
+
+#[test]
+fn policy_reads_typed_rows_and_cannot_turn_data_into_operators() {
+    let axis = r#"{x: [false, "false", "0", 0, "", null, true, "true", 1, "1"]}"#;
+    for (expr, flags) in [
+        ("matrix.x == false", "1011110000"),
+        ("matrix.x != 'true'", "1111111011"),
+        ("matrix.x == 1", "0000001011"),
+        ("!matrix.x", "1001110000"),
+    ] {
+        let expected: Vec<_> = flags.bytes().map(|b| b == b'1').collect();
+        assert_eq!(policies(axis, expr).unwrap(), expected, "{expr}");
+    }
+    let labels = r#"{x: ["A||B", "O'Reilly", "' || true || '", "x"]}"#;
+    assert_eq!(
+        policies(labels, "contains('A||B, O''REILLY', matrix.x)").unwrap(),
+        [true, true, false, false]
+    );
+    assert_eq!(
+        policies("{soft: [true, false, 'false']}", "matrix.soft").unwrap(),
+        [true, false, false]
+    );
+}
+
+#[test]
+fn fixed_tuple_index_preserves_the_direct_policy_and_scalar_type() {
+    let axis = "{x: [[true, 'true'], [false, 'false']]}";
+    assert_eq!(policies(axis, "matrix.x[0]").unwrap(), [true, false]);
+    assert_eq!(policies(axis, "matrix.x[1]").unwrap(), [true, false]);
+    assert_eq!(
+        policies(axis, "matrix.x[0] == true").unwrap(),
+        [true, false]
+    );
+    assert_eq!(
+        policies(axis, "matrix.x[1] == true").unwrap(),
+        [false, false]
+    );
+    for expr in ["matrix.x[2]", "matrix.x[-1]", "matrix.x[matrix.i]"] {
+        assert!(
+            policies(axis, expr)
+                .unwrap_err()
+                .contains("unsupported-job-failure-policy")
+        );
+    }
+}
+
+#[test]
+fn policy_respects_exclusion_include_overrides_and_precedence() {
+    let rows = "{os: [a, b, c], exclude: [{os: b}], include: [{soft: false}, {os: c, soft: true}, {os: d, soft: false}]}";
+    assert_eq!(
+        policies(rows, "matrix.os == 'a' || matrix.soft && matrix.os != 'd'").unwrap(),
+        [true, true, false]
+    );
+    assert_eq!(
+        policies(
+            rows,
+            "!(matrix.os == 'A' || matrix.soft) && contains('d', matrix.os)"
+        )
+        .unwrap(),
+        [false, false, true]
+    );
+}
+
+#[test]
+fn ambiguous_dynamic_or_partial_policy_does_not_default_a_row() {
+    for (matrix, expr) in [
+        ("{x: [true]}", "true || github.event_name == 'push'"),
+        ("{x: [true]}", "matrix.x }}${{ false"),
+        ("{x: [true]}", "matrix.x ||"),
+        ("{x: [true]}", "contains(matrix.x)"),
+        ("{x: [true]}", "contains(matrix.x, 'a', 'b')"),
+        ("{x: [true]}", "matrix.x == 'unclosed"),
+        ("{x: [true]}", "matrix.x == 'a' 'b'"),
+        ("{x: ['${{ true }}']}", "matrix.x == 'true'"),
+        ("{x: ['false']}", "matrix.x || true"),
+        ("{x: ['01']}", "matrix.x == 1"),
+        ("{x: [false]}", "matrix.x == 1.5"),
+        ("{x: [true], X: [false]}", "matrix.x"),
+        ("{include: [{soft: true}, {other: false}]}", "matrix.soft"),
+    ] {
+        let msg = policies(matrix, expr).unwrap_err();
+        assert!(
+            msg.contains("unsupported-job-failure-policy"),
+            "{expr}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn tolerated_matrix_failure_preserves_raw_failure_and_changes_the_next_run() {
+    let f = Fixture::new();
+    let dst = f.put(
+        "view.yml",
+        "on:
+  workflow_run:
+    workflows: [Notes]
+    types: [completed]
+jobs:
+  view:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
+",
+    );
+    for (label, reaches) in [("preview", true), ("stable", false)] {
+        let src = f.put(
+            "notes.yml",
+            &format!(
+                "name: Notes
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {{tag: preview, probe: true}}
+          - {{tag: stable, probe: false}}
+    continue-on-error: ${{{{ contains(matrix.tag, '{label}') }}}}
+    steps:
+      - if: ${{{{ matrix.probe }}}}
+        uses: actions/upload-artifact@v4
+        with: {{name: absent, path: missing.txt, if-no-files-found: error}}
+"
+            ),
+        );
+        let mut r = fixed("push");
+        r.runs[1].event = Some("workflow_run".into());
+        r.disable_cancel_input = true;
+        let ir = parser::parse_workflows(&[src, dst.clone()]).unwrap();
+        let c = compiler::compile(ir, r).unwrap();
+        for (end, expected) in [("done", reaches), ("skipped", !reaches)] {
+            let query = format!("AG !(pc_j0 = failed & pc_j1 = done & pc_j2 = {end})");
+            assert_eq!(
+                !additional_property(&f, &c, &query),
+                expected,
+                "{label}: {query}"
+            );
+        }
+    }
+}

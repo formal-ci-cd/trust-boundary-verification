@@ -1,0 +1,147 @@
+{
+  "ambiguous": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "badcall": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "badquote": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "collection": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "data": {
+    "after": "01",
+    "before": null,
+    "expected": "01"
+  },
+  "direct": {
+    "after": "10",
+    "before": "10",
+    "expected": "10"
+  },
+  "group": {
+    "after": "001",
+    "before": null,
+    "expected": "001"
+  },
+  "literal": {
+    "after": "0",
+    "before": null,
+    "expected": "0"
+  },
+  "logic": {
+    "after": "100",
+    "before": null,
+    "expected": "100"
+  },
+  "malformed": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "multi": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "neg": {
+    "after": "010",
+    "before": null,
+    "expected": "010"
+  },
+  "nested": {
+    "after": "10",
+    "before": null,
+    "expected": "10"
+  },
+  "nonbool": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "numbers": {
+    "after": "00101",
+    "before": null,
+    "expected": "00101"
+  },
+  "object": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "overflow": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "partial": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "primitive": {
+    "after": "101",
+    "before": null,
+    "expected": "101"
+  },
+  "quote": {
+    "after": "1110",
+    "before": null,
+    "expected": "1110"
+  },
+  "runtime": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "strings": {
+    "after": "01100",
+    "before": null,
+    "expected": "01100"
+  },
+  "substr": {
+    "after": "1100",
+    "before": null,
+    "expected": "1100"
+  },
+  "template": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "text": {
+    "after": "110",
+    "before": null,
+    "expected": "110"
+  },
+  "truth": {
+    "after": "1010110",
+    "before": null,
+    "expected": "1010110"
+  },
+  "types": {
+    "after": "1111010",
+    "before": null,
+    "expected": "1111010"
+  },
+  "unicode": {
+    "after": null,
+    "before": null,
+    "expected": null
+  },
+  "unselected": {
+    "after": null,
+    "before": null,
+    "expected": null
+  }
+}

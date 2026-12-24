@@ -1,0 +1,47 @@
+{
+  "from": "0d230f7fd0d9231af730273eeddd7feda131346c3f5f6dc5f66eef70330d1e34",
+  "log": "ce187937d9288aafd183d72e0c55e2346fb07f0c44dcc164bcc6e2d20d714a58",
+  "states": [
+    {
+      "had_failure_j0": "FALSE",
+      "outcome_j0_s1": "pending",
+      "outcome_j0_s2": "pending",
+      "outcome_j0_s3": "pending",
+      "outcome_j0_s4": "pending",
+      "pc_j0": "waiting"
+    },
+    {
+      "had_failure_j0": "FALSE",
+      "outcome_j0_s1": "pending",
+      "outcome_j0_s2": "pending",
+      "outcome_j0_s3": "pending",
+      "outcome_j0_s4": "pending",
+      "pc_j0": "s0"
+    },
+    {
+      "had_failure_j0": "FALSE",
+      "outcome_j0_s1": "pending",
+      "outcome_j0_s2": "pending",
+      "outcome_j0_s3": "pending",
+      "outcome_j0_s4": "pending",
+      "pc_j0": "s1"
+    },
+    {
+      "had_failure_j0": "FALSE",
+      "outcome_j0_s1": "pending",
+      "outcome_j0_s2": "failure",
+      "outcome_j0_s3": "pending",
+      "outcome_j0_s4": "pending",
+      "pc_j0": "s1"
+    },
+    {
+      "had_failure_j0": "FALSE",
+      "outcome_j0_s1": "pending",
+      "outcome_j0_s2": "failure",
+      "outcome_j0_s3": "pending",
+      "outcome_j0_s4": "skipped",
+      "pc_j0": "s1"
+    }
+  ],
+  "test": "368fcdbfb571ff54047fd6e058cd593801c43a2546aeeecc3034f7fd2911e1be"
+}

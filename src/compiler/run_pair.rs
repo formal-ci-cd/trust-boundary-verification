@@ -571,7 +571,6 @@ impl Compiler {
         receipts: &[&ObjectReceipt],
     ) -> Result<RunPair, String> {
         let mut available = BTreeSet::new();
-        let named: BTreeSet<_> = self.members.iter().map(|m| m.object.as_str()).collect();
         let mut histories = BTreeMap::new();
         let mut writes = Vec::new();
         let mut crossings = Vec::new();
@@ -680,6 +679,7 @@ impl Compiler {
                 .properties
                 .insert(format!("no_{name}"), format!("AG !{name}"));
         }
+        let named: BTreeSet<_> = self.members.iter().map(|m| m.object.as_str()).collect();
         let without_named_member = receipts
             .iter()
             .filter(|r| !named.contains(r.key.object.as_str()))

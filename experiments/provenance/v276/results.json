@@ -1,0 +1,1541 @@
+{
+  "meta": {
+    "binary": "afba156124d5ff29ddfb54934c680b79f6fdeb682b6b11f80914c9c558dc58f7",
+    "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  },
+  "pin": "48ba80113263d45b0537123bd2c378a3e4f1d0343788af7dc8d30bace2cf2777",
+  "rows": {
+    "01-wide-K": {
+      "compile_ms": 7.91,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 1212.77,
+        "elapsed_ms": 1214.73,
+        "exit": 0,
+        "limit": 43200,
+        "log": "1b86b383c51a5a4be6bb13d7dc80b218d244445c9b33c1cea50fedbb1a838085",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 201.35,
+        "elapsed_ms": 204.63,
+        "exit": 0,
+        "limit": 43200,
+        "log": "1b86b383c51a5a4be6bb13d7dc80b218d244445c9b33c1cea50fedbb1a838085",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "5aa04983e60b917139fa37dc5efe44d6dd1dc35e99889c03005567c66ea3d371",
+      "order": "2f39783765a7179202e66c37ccda71375fa61344322b079f477e561eb0a5c605",
+      "probe": "0bbc421b7ba13fb4ad32d77218825fdfbd78cad98a729a343100a22147c984aa",
+      "variables": 112
+    },
+    "01-wide-R": {
+      "compile_ms": 16.15,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 712.94,
+        "elapsed_ms": 716.74,
+        "exit": 0,
+        "limit": 43200,
+        "log": "9ff380ecc598cf2e0a1830e5716b19cc6e1d038560ec3e3d4f32cac0b9df0078",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 197.9,
+        "elapsed_ms": 200.76,
+        "exit": 0,
+        "limit": 43200,
+        "log": "9ff380ecc598cf2e0a1830e5716b19cc6e1d038560ec3e3d4f32cac0b9df0078",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "c6b26c9bf55a78cb4dc3569a1bedbdb5debb19d7a3247b533234dec72197c742",
+      "order": "2f39783765a7179202e66c37ccda71375fa61344322b079f477e561eb0a5c605",
+      "probe": "c6f3a86fe3ed5fc125f6c4e7015d97eb0a4b5952750d485834e3ee42c0626c9f",
+      "variables": 112
+    },
+    "04-chain-K": {
+      "compile_ms": 16.08,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 7358.57,
+        "elapsed_ms": 7360.72,
+        "exit": 0,
+        "limit": 43200,
+        "log": "7bbb32de1e643ae1aff3b7e707ac1ae30a4cd47ba761c1e6a4a3f649081fa06c",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 895.8,
+        "elapsed_ms": 899.07,
+        "exit": 0,
+        "limit": 43200,
+        "log": "7bbb32de1e643ae1aff3b7e707ac1ae30a4cd47ba761c1e6a4a3f649081fa06c",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "bf2e3f52297f7757ba03599594bfd7c8af75c0ff9fe8a762e4c40d467509629b",
+      "order": "e5e1edaa0a2848ac8d226ce10b6254c028b723b5fbc226c7ad2447c66fc312c1",
+      "probe": "0d7844d004f0b6f10eb7b5c0be7a622099dc69adf8f9db20ff68f26e0450a49f",
+      "variables": 163
+    },
+    "04-chain-R": {
+      "compile_ms": 16.19,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 11658.91,
+        "elapsed_ms": 11662.93,
+        "exit": 0,
+        "limit": 43200,
+        "log": "f049758f080d35d333202e75fb7dd3b0b562ff9594ce1c500123453ec320c1ff",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 871.33,
+        "elapsed_ms": 873.81,
+        "exit": 0,
+        "limit": 43200,
+        "log": "f049758f080d35d333202e75fb7dd3b0b562ff9594ce1c500123453ec320c1ff",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "51317d3430fcaf64cf6ad3f1bb118f929feb6e776f866e3ee7ab7575d23e0f5a",
+      "order": "e5e1edaa0a2848ac8d226ce10b6254c028b723b5fbc226c7ad2447c66fc312c1",
+      "probe": "2f66a0fbfd104378cbcc9e10c5194417b4a52ba6a48bfe7d500773253e43e2dc",
+      "variables": 163
+    },
+    "04-wide-K": {
+      "compile_ms": 16.24,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 13742.34,
+        "elapsed_ms": 13753.62,
+        "exit": 0,
+        "limit": 43200,
+        "log": "7bbb32de1e643ae1aff3b7e707ac1ae30a4cd47ba761c1e6a4a3f649081fa06c",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 1148.9,
+        "elapsed_ms": 1149.99,
+        "exit": 0,
+        "limit": 43200,
+        "log": "7bbb32de1e643ae1aff3b7e707ac1ae30a4cd47ba761c1e6a4a3f649081fa06c",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "b5ea7d8158981000ec2f4f5fba552a101c32df031c91337776d88a91e80c712c",
+      "order": "e5e1edaa0a2848ac8d226ce10b6254c028b723b5fbc226c7ad2447c66fc312c1",
+      "probe": "ea37a26ab6a1a64f44cba99a0aa1dcb2b72a0ce054437d186e52ebcfb0dfa1fe",
+      "variables": 163
+    },
+    "04-wide-R": {
+      "compile_ms": 16.29,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 13988.39,
+        "elapsed_ms": 13991.78,
+        "exit": 0,
+        "limit": 43200,
+        "log": "f049758f080d35d333202e75fb7dd3b0b562ff9594ce1c500123453ec320c1ff",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 1146.77,
+        "elapsed_ms": 1149.7,
+        "exit": 0,
+        "limit": 43200,
+        "log": "f049758f080d35d333202e75fb7dd3b0b562ff9594ce1c500123453ec320c1ff",
+        "rss_bytes": 59768832,
+        "timeout": false
+      },
+      "model": "cba86ae0ca5544df79133a0e9b200d7473d359dd8282f08145c5ecbbc7dafce0",
+      "order": "e5e1edaa0a2848ac8d226ce10b6254c028b723b5fbc226c7ad2447c66fc312c1",
+      "probe": "41ab3bdf84b029e87b5a084341f10a425a94206f6e5638730eda5bb66fa7a834",
+      "variables": 163
+    },
+    "10-chain-K": {
+      "compile_ms": 16.28,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 88754.58,
+        "elapsed_ms": 88787.2,
+        "exit": 0,
+        "limit": 43200,
+        "log": "6f37c26d98d689b807853d31de9db2bb6eae9a6f0723a7aa856adc4f1769c148",
+        "rss_bytes": 68157440,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 20283.46,
+        "elapsed_ms": 20284.71,
+        "exit": 0,
+        "limit": 43200,
+        "log": "6f37c26d98d689b807853d31de9db2bb6eae9a6f0723a7aa856adc4f1769c148",
+        "rss_bytes": 72351744,
+        "timeout": false
+      },
+      "model": "0ddb660fabdb0019c27be3f697e818aa962f64e42639796e29858b6e6d63b52c",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "probe": "760259820f63ac0ad19d4dc3004e7333fe4afa316a36a2d0408b095ea9f9d20a",
+      "variables": 265
+    },
+    "10-chain-R": {
+      "compile_ms": 16.28,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 77715.67,
+        "elapsed_ms": 77725.39,
+        "exit": 0,
+        "limit": 43200,
+        "log": "aa29d572db3f051692e0efdf7e5c2e4b9ed5ff2af2687d3c7f4be23216329132",
+        "rss_bytes": 68681728,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 21026.36,
+        "elapsed_ms": 21040.4,
+        "exit": 0,
+        "limit": 43200,
+        "log": "aa29d572db3f051692e0efdf7e5c2e4b9ed5ff2af2687d3c7f4be23216329132",
+        "rss_bytes": 72351744,
+        "timeout": false
+      },
+      "model": "9e604ee840ca7a2ebe0871a736a92dfdc8772dbfc92d5eb8e15b9387e37f883c",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "probe": "e44835b3bf6a5cb2fc396aff540344298ea831e20e4b555869d509752488b72b",
+      "variables": 265
+    },
+    "10-wide-K": {
+      "compile_ms": 16.1,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 766526.57,
+        "elapsed_ms": 767249.92,
+        "exit": 0,
+        "limit": 43200,
+        "log": "6f37c26d98d689b807853d31de9db2bb6eae9a6f0723a7aa856adc4f1769c148",
+        "rss_bytes": 104128512,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 41373.1,
+        "elapsed_ms": 41378.35,
+        "exit": 0,
+        "limit": 43200,
+        "log": "6f37c26d98d689b807853d31de9db2bb6eae9a6f0723a7aa856adc4f1769c148",
+        "rss_bytes": 88604672,
+        "timeout": false
+      },
+      "model": "ef715dda633cd33ed079f8a9a99c37be1ca905ba6e11c2b7d2fd28a46bc09785",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "probe": "6ef9e61527cc263ec1ba43a48573e8a42d58812404e30bcea9fe041c2b1e8f40",
+      "variables": 265
+    },
+    "10-wide-R": {
+      "compile_ms": 16.21,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 711263.96,
+        "elapsed_ms": 713653.45,
+        "exit": 0,
+        "limit": 43200,
+        "log": "aa29d572db3f051692e0efdf7e5c2e4b9ed5ff2af2687d3c7f4be23216329132",
+        "rss_bytes": 90157056,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 43119.78,
+        "elapsed_ms": 43171.72,
+        "exit": 0,
+        "limit": 43200,
+        "log": "aa29d572db3f051692e0efdf7e5c2e4b9ed5ff2af2687d3c7f4be23216329132",
+        "rss_bytes": 89931776,
+        "timeout": false
+      },
+      "model": "b8985aa5f2c23a678e6c6f60d5614fa02160c6b3de743628aca79afcf9db877a",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "probe": "a963d0ae3b3760addb82102786852ed5dbd667182e841a774f43584849ef8bcb",
+      "variables": 265
+    },
+    "16-chain-K": {
+      "compile_ms": 32.38,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 311967.62,
+        "elapsed_ms": 312075.99,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d35b5dfbf16aeb2f2fe0ceb75a72786bd8d70338ffcc61ad4f0bcf04764b432f",
+        "rss_bytes": 91922432,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 83174.36,
+        "elapsed_ms": 83241.65,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d35b5dfbf16aeb2f2fe0ceb75a72786bd8d70338ffcc61ad4f0bcf04764b432f",
+        "rss_bytes": 94896128,
+        "timeout": false
+      },
+      "model": "cf7c54a52e4744914ae9c7119730aa084428c43f0b02a98e7546ca8b94de8459",
+      "order": "3239b53ff2a19b6ad49a65869c9838f33d2f6e1f75a5e1cf7e7833fcde2a2c8c",
+      "probe": "d59083a44ec6a82252e113ac8767b4ab43d2cd6e9c9426ce182a0c5568dda126",
+      "variables": 367
+    },
+    "16-chain-R": {
+      "compile_ms": 16.07,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 305110.27,
+        "elapsed_ms": 305194.23,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a412e3b2a418e6898d81ae9672cfd3d5c9ffa8f4e185512fd88f78617f323830",
+        "rss_bytes": 94613504,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 84957.72,
+        "elapsed_ms": 84980.11,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a412e3b2a418e6898d81ae9672cfd3d5c9ffa8f4e185512fd88f78617f323830",
+        "rss_bytes": 95420416,
+        "timeout": false
+      },
+      "model": "a936b2db73faaa4d1105651868446bd311149ca35e2d0fd644df0336a1bdf7e2",
+      "order": "3239b53ff2a19b6ad49a65869c9838f33d2f6e1f75a5e1cf7e7833fcde2a2c8c",
+      "probe": "eacda76b0ebb3af568b7f9317caaf0a2a905ed7ab584b8132450bcec69ab8be6",
+      "variables": 367
+    },
+    "16-wide-K": {
+      "compile_ms": 32.32,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 6039611.38,
+        "elapsed_ms": 6041616.01,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d35b5dfbf16aeb2f2fe0ceb75a72786bd8d70338ffcc61ad4f0bcf04764b432f",
+        "rss_bytes": 190455808,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 610771.26,
+        "elapsed_ms": 610857.89,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d35b5dfbf16aeb2f2fe0ceb75a72786bd8d70338ffcc61ad4f0bcf04764b432f",
+        "rss_bytes": 95830016,
+        "timeout": false
+      },
+      "model": "a3b514116e16cf0a2cfb157a86e93953612c4b7abe9012e30a0d78c8d406233d",
+      "order": "3239b53ff2a19b6ad49a65869c9838f33d2f6e1f75a5e1cf7e7833fcde2a2c8c",
+      "probe": "e77f916b24692cb3c60a2cd20578cf1a71fc49c0483830fc0b45c70f6535f2ac",
+      "variables": 367
+    },
+    "16-wide-R": {
+      "compile_ms": 32.36,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 4559699.17,
+        "elapsed_ms": 4562950.96,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a412e3b2a418e6898d81ae9672cfd3d5c9ffa8f4e185512fd88f78617f323830",
+        "rss_bytes": 156180480,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 611977.86,
+        "elapsed_ms": 612106.2,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a412e3b2a418e6898d81ae9672cfd3d5c9ffa8f4e185512fd88f78617f323830",
+        "rss_bytes": 95977472,
+        "timeout": false
+      },
+      "model": "dc01da22947c350ada5b82e318805f241bd7fb2a2290f0bc90b99f5c45e20eaa",
+      "order": "3239b53ff2a19b6ad49a65869c9838f33d2f6e1f75a5e1cf7e7833fcde2a2c8c",
+      "probe": "b8931ed043a8a5c82947334a00a1065dff09bdd962cda5c70e8346481591f4b9",
+      "variables": 367
+    },
+    "22-chain-K": {
+      "compile_ms": 32.51,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 1567843.6,
+        "elapsed_ms": 1568508.57,
+        "exit": 0,
+        "limit": 43200,
+        "log": "be2b9b7874b8d77c8110e862312d905787406cf57038173f034c62697da85829",
+        "rss_bytes": 121634816,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 228251.26,
+        "elapsed_ms": 228269.08,
+        "exit": 0,
+        "limit": 43200,
+        "log": "be2b9b7874b8d77c8110e862312d905787406cf57038173f034c62697da85829",
+        "rss_bytes": 114020352,
+        "timeout": false
+      },
+      "model": "0033db99c459d821f3991daa88e97b356b47ecdcb895ee886578c754de112e45",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "probe": "8676c116b8c26cefbb14b50806b0bc96175317cdede7d8b7bc4e8e27f2692b96",
+      "variables": 469
+    },
+    "22-chain-R": {
+      "compile_ms": 32.51,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 902453.64,
+        "elapsed_ms": 902527.09,
+        "exit": 0,
+        "limit": 43200,
+        "log": "4cadf1a27a74744dec59dea6770612efc27dc106b4d8dc4e69f6c94140f35c4c",
+        "rss_bytes": 106008576,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 317390.51,
+        "elapsed_ms": 317404.7,
+        "exit": 0,
+        "limit": 43200,
+        "log": "4cadf1a27a74744dec59dea6770612efc27dc106b4d8dc4e69f6c94140f35c4c",
+        "rss_bytes": 110833664,
+        "timeout": false
+      },
+      "model": "4e569bf9aac413dd57099160bea9a0272d9645f8d41c34fa2dec95307605b175",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "probe": "64c4de8244557def8f35bbfa64b452b9f4d6653c26d612385a22e88a6635b484",
+      "variables": 469
+    },
+    "22-wide-K": {
+      "compile_ms": 32.26,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43195193.63,
+        "elapsed_ms": 43200110.58,
+        "exit": -9,
+        "limit": 43200,
+        "log": "380cc63550af09bed3d8655a16f7c6acf5fb1d855ad02a8826a591b0ceb9772b",
+        "rss_bytes": 621211648,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 2309808.81,
+        "elapsed_ms": 2310916.17,
+        "exit": 0,
+        "limit": 43200,
+        "log": "be2b9b7874b8d77c8110e862312d905787406cf57038173f034c62697da85829",
+        "rss_bytes": 136101888,
+        "timeout": false
+      },
+      "model": "a70f62dddc18ba36ee4eaec4e2ee017db21cad50121ba98838b4ec6e9e7c1c12",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "probe": "67ac98147b79e192cdbb8a207f3e501a5edee44124156b0a082c0242936aebd6",
+      "variables": 469
+    },
+    "22-wide-R": {
+      "compile_ms": 32.41,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43194400.16,
+        "elapsed_ms": 43200066.13,
+        "exit": -9,
+        "limit": 43200,
+        "log": "380cc63550af09bed3d8655a16f7c6acf5fb1d855ad02a8826a591b0ceb9772b",
+        "rss_bytes": 666722304,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 2104533.37,
+        "elapsed_ms": 2106064.63,
+        "exit": 0,
+        "limit": 43200,
+        "log": "4cadf1a27a74744dec59dea6770612efc27dc106b4d8dc4e69f6c94140f35c4c",
+        "rss_bytes": 141045760,
+        "timeout": false
+      },
+      "model": "38356b12745007aee13f444670a3f654a99d0d8191109d17bf5a42619608cfd5",
+      "order": "385d5097e8b2f3dad604818b07bee42cb37eba6ccd557b0a0f97b75412730952",
+      "probe": "6b90b0644ca4f9b6cf96b2ed8b14f81b472e8f2d77ce10e11a611c92931cbdb0",
+      "variables": 469
+    },
+    "28-chain-K": {
+      "compile_ms": 32.51,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 2601923.42,
+        "elapsed_ms": 2605326.62,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d4c559bba0cdaaf8b41c934781aa93ad96301816a19dcb343eb4605fc6644459",
+        "rss_bytes": 179154944,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 814901.41,
+        "elapsed_ms": 814944.97,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d4c559bba0cdaaf8b41c934781aa93ad96301816a19dcb343eb4605fc6644459",
+        "rss_bytes": 118038528,
+        "timeout": false
+      },
+      "model": "8d6f48e57324459163ec4ae910cfbb63cef78d84d83dff771fa460119d79d840",
+      "order": "661e256ca663dbd322785b66245d2241a1fbc3dd9b49a66bd502b1f30678697c",
+      "probe": "0fa5d7a3743ca8acd78e168c22fd639522518d95514b7eb85b45f2640be1a689",
+      "variables": 571
+    },
+    "28-chain-R": {
+      "compile_ms": 32.38,
+      "dynamic": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 2443594.2,
+        "elapsed_ms": 2445136.41,
+        "exit": 0,
+        "limit": 43200,
+        "log": "90801bc063183d74ba71a6d32fc86a79815895431a4ad0023f7db618da263ea4",
+        "rss_bytes": 171331584,
+        "timeout": false
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 692432.77,
+        "elapsed_ms": 692490.18,
+        "exit": 0,
+        "limit": 43200,
+        "log": "90801bc063183d74ba71a6d32fc86a79815895431a4ad0023f7db618da263ea4",
+        "rss_bytes": 115908608,
+        "timeout": false
+      },
+      "model": "56c8b2eb747a2a95e2c2771b23b6840f9d293809f4421411127cda7027a8426d",
+      "order": "661e256ca663dbd322785b66245d2241a1fbc3dd9b49a66bd502b1f30678697c",
+      "probe": "e3d46c96f1bef722ee6e463e6c85c590cf3749932e8a33a786da90bc527d00b0",
+      "variables": 571
+    },
+    "28-wide-K": {
+      "compile_ms": 32.15,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43195074.91,
+        "elapsed_ms": 43200117.26,
+        "exit": -9,
+        "limit": 43200,
+        "log": "47e1777c7e173ff986b32b720d09d6500fd5ce3c148741a20e4661102cb05546",
+        "rss_bytes": 662499328,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 5995329.51,
+        "elapsed_ms": 5998959.54,
+        "exit": 0,
+        "limit": 43200,
+        "log": "d4c559bba0cdaaf8b41c934781aa93ad96301816a19dcb343eb4605fc6644459",
+        "rss_bytes": 231211008,
+        "timeout": false
+      },
+      "model": "e9c68ddecee6974a08baa46a4e65a26b3822b485ad50d17a4fcf51031a255345",
+      "order": "661e256ca663dbd322785b66245d2241a1fbc3dd9b49a66bd502b1f30678697c",
+      "probe": "498be4583223a3bd32aa1855931961a6630795a097f032607a683d2f4c89cd0a",
+      "variables": 571
+    },
+    "28-wide-R": {
+      "compile_ms": 32.15,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43197677.1,
+        "elapsed_ms": 43200110.13,
+        "exit": -9,
+        "limit": 43200,
+        "log": "47e1777c7e173ff986b32b720d09d6500fd5ce3c148741a20e4661102cb05546",
+        "rss_bytes": 580239360,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 5622225.67,
+        "elapsed_ms": 5624575.62,
+        "exit": 0,
+        "limit": 43200,
+        "log": "90801bc063183d74ba71a6d32fc86a79815895431a4ad0023f7db618da263ea4",
+        "rss_bytes": 232083456,
+        "timeout": false
+      },
+      "model": "eb1e8ca0fc3a807af03275d8d0797dab34d219267c1a8854e01f830ca1ce41ee",
+      "order": "661e256ca663dbd322785b66245d2241a1fbc3dd9b49a66bd502b1f30678697c",
+      "probe": "990c052dd3e998147db2fcdfa16ee1e82c05e2c663c798cb29d6e2b736211e1f",
+      "variables": 571
+    },
+    "31-chain-K": {
+      "compile_ms": 32.2,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43197775.79,
+        "elapsed_ms": 43200133.48,
+        "exit": -9,
+        "limit": 43200,
+        "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+        "rss_bytes": 817405952,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 1143121.33,
+        "elapsed_ms": 1145716.24,
+        "exit": 0,
+        "limit": 43200,
+        "log": "78d3a18991c0f48dc41dc45f15be60d88dc444d75798470d4f627cc204e83e55",
+        "rss_bytes": 121004032,
+        "timeout": false
+      },
+      "model": "66fef9c46cb1bde84a5d2c0b45ec33544b558da57d694d6de54785a939cbe570",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "probe": "0c4faac676ab52d3becfc159916bb2b74b59e4776f5a7568e6aa36dd3b4e1e24",
+      "variables": 622
+    },
+    "31-chain-R": {
+      "compile_ms": 32.59,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43195150.99,
+        "elapsed_ms": 43200094.35,
+        "exit": -9,
+        "limit": 43200,
+        "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+        "rss_bytes": 904761344,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 1211872.78,
+        "elapsed_ms": 1213343.83,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a2f34c87405325b6e69fecc69878f0aeced871a63208cb38794b7b853744edc9",
+        "rss_bytes": 120295424,
+        "timeout": false
+      },
+      "model": "4cf7678cc9c128acf541db6c098c2b9de480724da62164d8c6f918d7e5195eaf",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "probe": "607ca349ba1272d6bee582032a563640a5ef23fabfd0b527ea191fa6b57b5523",
+      "variables": 622
+    },
+    "31-wide-K": {
+      "compile_ms": 31.98,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43195147.03,
+        "elapsed_ms": 43200122.0,
+        "exit": -9,
+        "limit": 43200,
+        "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+        "rss_bytes": 688820224,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 9361390.6,
+        "elapsed_ms": 9366752.86,
+        "exit": 0,
+        "limit": 43200,
+        "log": "78d3a18991c0f48dc41dc45f15be60d88dc444d75798470d4f627cc204e83e55",
+        "rss_bytes": 274898944,
+        "timeout": false
+      },
+      "model": "e3a0fa1c22667e7bc422f5f6ef7677cf34991aa6a0014e08f3601963e33808b8",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "probe": "30b87af178778ed35e2d7bac918f8f5e50ded0706895caded1958c0f90c6c9c6",
+      "variables": 622
+    },
+    "31-wide-R": {
+      "compile_ms": 31.96,
+      "dynamic": {
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-dynamic",
+          "probe.smv"
+        ],
+        "cpu_ms": 43198391.55,
+        "elapsed_ms": 43200121.81,
+        "exit": -9,
+        "limit": 43200,
+        "log": "260380cf40316625e4a462e2ed26b57b37ccf506305e52b951c5e32267a07357",
+        "rss_bytes": 651751424,
+        "timeout": true,
+        "unknown": "timeout"
+      },
+      "grouped": {
+        "answers": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "args": [
+          "NuSMV",
+          "-ctt",
+          "-dcx",
+          "-i",
+          "byjob.ord",
+          "probe.smv"
+        ],
+        "cpu_ms": 8415238.91,
+        "elapsed_ms": 8416849.14,
+        "exit": 0,
+        "limit": 43200,
+        "log": "a2f34c87405325b6e69fecc69878f0aeced871a63208cb38794b7b853744edc9",
+        "rss_bytes": 275116032,
+        "timeout": false
+      },
+      "model": "628e07495bca3301dbcc2483ea317856177de58a73ce542433546b682aba2cfc",
+      "order": "4c557a715876957d9c2049d07dadd3ecd9fdc4d8d910be027b731e41674ee6e7",
+      "probe": "c62a8c8ed3e1230ff3b9d9a1b5fdaaf78fd00d2d5b4b6279006e90c7eaf26a02",
+      "variables": 622
+    }
+  }
+}

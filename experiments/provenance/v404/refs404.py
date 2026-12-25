@@ -98,12 +98,39 @@ def signature():
 
 
 def one(d, b, k, data, audit):
-    row = base.trial(d, b, k, data, audit)
-    if "rejection" in row:
-        return row
-    need(row["objects"] == 1 and row["jobs"] == 1, "shape")
     x = d / k
+    cmd = [
+        str(b),
+        "compile",
+        "source.yml",
+        "--scenario",
+        "settings.json",
+        "--output",
+        "pair.smv",
+    ]
+    if "actions.json" in data:
+        cmd += ["--composite-sources", "actions.json"]
+    if not audit:
+        x.mkdir()
+        for n, value in data.items():
+            (x / n).write_bytes(value)
+        dump(x / "compile.json", base.run(cmd, x, "compile"))
+    need(all((x / n).read_bytes() == v for n, v in data.items()), k)
+    rec = read((x / "compile.json").read_bytes())
+    need(rec["cmd"] == cmd and type(rec["code"]) is int, k)
+    if rec["code"]:
+        msg = (x / "compile.log").read_text().strip()
+        need("呼出し条件" in msg and not (x / "pair.smv").exists(), (k, msg))
+        return {"rejection": msg}
     raw = (x / "pair.smv").read_bytes()
+    mapping = (x / "pair.smv.map.json").read_bytes()
+    m = read(mapping)
+    need(len(m["objects"]) == 1 and len(m["ir"]["jobs"]) == 1, "shape")
+    row = {
+        "model": sha(raw),
+        "mapping": sha(mapping),
+        "diagnostics": [v["code"] for v in m["ir"]["diagnostics"]],
+    }
     head, mark, _ = raw.partition(b"CTLSPEC NAME ")
     need(mark and b"obs404_" not in head, "probe")
     a = "outcome_j0_s0 = v" + b"success".hex()

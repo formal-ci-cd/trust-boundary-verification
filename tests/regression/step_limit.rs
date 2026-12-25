@@ -610,3 +610,84 @@ fn ag_selection_preserves_witnesses_and_empty_or_partial_domains() {
         }
     }
 }
+
+#[test]
+fn large_tables_preserve_totality_both_initial_probes_and_nested_formula() {
+    for (constraint, status) in [
+        ("TRANS TRUE", "completed-with-unknown-coverage"),
+        ("TRANS FALSE", "non-total-model"),
+        ("INIT FALSE", "empty-initial-domain"),
+    ] {
+        let f = Fixture::new();
+        let model=f.put("case.smv",&format!("MODULE main\nVAR x : boolean;\nASSIGN init(x) := FALSE; next(x) := !x;\n{constraint}\nCTLSPEC NAME q := AG !x;\nCTLSPEC NAME q2 := AG !(x & EF !x);\n"));
+        f.put(
+            "case.smv.map.json",
+            r#"{"properties":{"q":"AG !x","q2":"AG !(x & EF !x)"}}"#,
+        );
+        for (i, names) in [Vec::new(), vec!["q2".to_string()]].iter().enumerate() {
+            let log = f.root.join(format!("large-{i}.log"));
+            let result = verification::verify_with_search(
+                &model,
+                &log,
+                20,
+                verification::CtlOptions {
+                    no_forward: i == 1,
+                    dynamic: false,
+                },
+                verification::BddLayout {
+                    monolithic: true,
+                    job_order: false,
+                },
+                names,
+                verification::Search::LargeTables,
+            )
+            .unwrap();
+            let txt = fs::read_to_string(&log).unwrap();
+            assert_eq!(result.status, status, "{txt}");
+            assert_eq!(
+                result.initial_states_nonempty,
+                Some(constraint != "INIT FALSE")
+            );
+            assert!(result.ctl_initial_states_nonempty.is_some());
+            assert_eq!(result.properties.len(), 2 - i);
+            assert!(txt.contains(" -source ") && txt.contains("TBV_BDD_CHECKS_FINISHED"));
+            if result.status.starts_with("completed-") {
+                assert!(result.properties.iter().all(|p| !p.value));
+                assert_eq!(result.witnesses.len(), 2 - i);
+                assert!(result.witnesses.iter().all(|w| !w.states.is_empty()));
+            }
+        }
+    }
+}
+
+#[test]
+fn large_tables_never_skip_unhandled_properties_or_other_modes() {
+    for (suffix, extra) in [
+        ("LTLSPEC G !x;", vec![]),
+        ("", vec!["--ag-only", "--property", "q"]),
+        ("", vec!["--large-bdd-tables"]),
+        ("", vec!["--ctl-decision", "q"]),
+        ("", vec!["--safety-only", "bdd"]),
+        ("", vec!["--condition", "run0.fork"]),
+    ] {
+        let f = Fixture::new();
+        let model = f.put(
+            "case.smv",
+            &format!("MODULE main\nVAR x : boolean;\nCTLSPEC NAME q := AG !x;\n{suffix}\n"),
+        );
+        f.put("case.smv.map.json", r#"{"properties":{"q":"AG !x"}}"#);
+        let log = f.root.join("untouched.log");
+        let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(model)
+            .args(["--large-bdd-tables", "--log"])
+            .arg(&log)
+            .args(&extra)
+            .output()
+            .unwrap();
+        assert!(
+            !out.status.success() && !log.exists(),
+            "{suffix} {extra:?} {out:?}"
+        );
+    }
+}

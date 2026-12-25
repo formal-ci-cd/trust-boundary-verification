@@ -3,6 +3,7 @@
 mod completions;
 pub mod decision;
 mod order;
+mod tables;
 pub use completions::{Checkpoint, CompletionClasses};
 pub mod safety;
 use crate::trace;
@@ -184,6 +185,33 @@ pub fn verify_selected_mode(
     names: &[String],
     ag_only: bool,
 ) -> Result<CheckResult, String> {
+    let strategy = if ag_only {
+        Search::AgOnly
+    } else {
+        Search::Standard
+    };
+    verify_with_search(model, log, timeout, options, layout, names, strategy)
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Search {
+    #[default]
+    Standard,
+    AgOnly,
+    LargeTables,
+}
+
+pub fn verify_with_search(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+    layout: BddLayout,
+    names: &[String],
+    strategy: Search,
+) -> Result<CheckResult, String> {
+    let ag_only = strategy == Search::AgOnly;
+    let large = strategy == Search::LargeTables;
     if ag_only && (names.is_empty() || options.no_forward) {
         return Err("--ag-only には --property と前向き計算が必要です".into());
     }
@@ -201,6 +229,13 @@ pub fn verify_selected_mode(
     // 省く式も含め，元の宣言と対応表を先に検査．制約は宣言より後ろにあるものも残す．
     let mut selected_properties = None;
     let original = if names.is_empty() {
+        if large {
+            let m = manifest
+                .as_ref()
+                .ok_or("--large-bdd-tables には対応表が必要です")?;
+            // 指定したコマンドが検査しない種類の式を黙って省略しない．
+            decision::checked_core(&original, m)?;
+        }
         original
     } else {
         let m = manifest.as_ref().ok_or("--property には対応表が必要です")?;
@@ -275,7 +310,19 @@ pub fn verify_selected_mode(
     if ag_only {
         flags.push("-AG");
     }
-    flags.push("-ctt");
+    let script;
+    if large {
+        script = scratch.path.join("checks.cmd");
+        tables::prepare(&script, options.no_forward)?;
+        flags.extend([
+            "-source",
+            script
+                .to_str()
+                .ok_or("large-bdd-tables: 一時パスがUTF-8ではありません")?,
+        ]);
+    } else {
+        flags.push("-ctt");
+    }
     let flag = flags.join(" ");
     writeln!(file,"command: NuSMV {flag} {}\noriginal_model: {}\ntimeout_seconds: {timeout}\ninitial_state_probe: INVARSPEC FALSE\nctl_initial_probe: CTLSPEC FALSE\n",checked.display(),model.display()).map_err(|e|e.to_string())?;
     if let Some(m) = &manifest {
@@ -359,6 +406,14 @@ pub fn verify_selected_mode(
         )
         .map_err(|e| e.to_string())?;
     }
+    let table_mismatch = large && !tables::confirmed(&output);
+    if table_mismatch && !timed_out {
+        writeln!(
+            file,
+            "large-bdd-tables: 実効値または検査コマンドの完了を確認できません"
+        )
+        .map_err(|e| e.to_string())?;
+    }
     let witnesses = trace::decode(&output, manifest.as_ref());
     let missing_trace = ag_only
         && properties.iter().filter(|p| !p.value).any(|p| {
@@ -373,6 +428,7 @@ pub fn verify_selected_mode(
         || properties.is_empty()
         || mismatch
         || missing_trace
+        || table_mismatch
         || duplicate_initial_probe
         || initial_states_nonempty.is_none()
         || ctl_initial_states_nonempty.is_none()

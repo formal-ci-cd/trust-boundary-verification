@@ -1,0 +1,162 @@
+{
+  "arms": {
+    "augmented nested": {
+      "first internal condition": 1,
+      "first internal step reference": 2,
+      "positions": 3,
+      "positions with first internal condition": 1,
+      "positions with first internal step reference": 2,
+      "rejected positions": 3,
+      "rejected roots": 3,
+      "roots": 3
+    },
+    "augmented workspace": {
+      "first internal step reference": 1,
+      "first matrix": 1,
+      "first unresolved input or step": 2,
+      "positions": 7,
+      "positions with first internal step reference": 1,
+      "positions with first matrix": 2,
+      "positions with first unresolved input or step": 4,
+      "rejected positions": 7,
+      "rejected roots": 4,
+      "roots": 4
+    },
+    "none nested": {
+      "all covered": 0,
+      "all operations": 0,
+      "all steps": 0,
+      "flat positions": 3,
+      "flat roots": 3,
+      "positions": 3,
+      "roots": 3,
+      "roots all covered": 0,
+      "snapshot diagnostics": 0,
+      "some covered": 0
+    },
+    "none workspace": {
+      "all covered": 0,
+      "all operations": 0,
+      "all steps": 0,
+      "flat positions": 7,
+      "flat roots": 4,
+      "positions": 7,
+      "roots": 4,
+      "roots all covered": 0,
+      "snapshot diagnostics": 0,
+      "some covered": 0
+    },
+    "previous nested": {
+      "all covered": 0,
+      "all operations": 0,
+      "all steps": 0,
+      "first internal condition": 2,
+      "flat positions": 1,
+      "flat roots": 1,
+      "positions": 3,
+      "positions with first internal condition": 2,
+      "rejected positions": 2,
+      "rejected roots": 2,
+      "roots": 3,
+      "roots all covered": 0,
+      "snapshot diagnostics": 0,
+      "some covered": 0
+    },
+    "previous workspace": {
+      "all covered": 0,
+      "all operations": 0,
+      "all steps": 0,
+      "flat positions": 7,
+      "flat roots": 4,
+      "positions": 7,
+      "roots": 4,
+      "roots all covered": 0,
+      "snapshot diagnostics": 0,
+      "some covered": 0
+    },
+    "route_only nested": {
+      "first internal condition": 1,
+      "first internal step reference": 2,
+      "positions": 3,
+      "positions with first internal condition": 1,
+      "positions with first internal step reference": 2,
+      "rejected positions": 3,
+      "rejected roots": 3,
+      "roots": 3
+    },
+    "route_only workspace": {
+      "first internal step reference": 1,
+      "first matrix": 1,
+      "first unresolved input or step": 2,
+      "positions": 7,
+      "positions with first internal step reference": 1,
+      "positions with first matrix": 2,
+      "positions with first unresolved input or step": 4,
+      "rejected positions": 7,
+      "rejected roots": 4,
+      "roots": 4
+    }
+  },
+  "compiler": "9f2d7a7b3347b917967fa0778cd6afac346671f38f781c1c5a8580c4c443df14",
+  "exploratory_features_by_root": {
+    "nested internal condition": {
+      "call argument expression": 1,
+      "input in env": 1,
+      "input in with": 1,
+      "working directory": 1
+    },
+    "nested internal step reference": {
+      "call argument expression": 2,
+      "input in env": 2,
+      "input in if": 2,
+      "input in with": 2,
+      "step reference in env": 2,
+      "step reference in if": 2,
+      "step reference in with": 2
+    },
+    "workspace internal step reference": {
+      "input in if": 1,
+      "input in run": 1,
+      "step reference in with": 1
+    },
+    "workspace matrix": {
+      "boolean text": 1,
+      "call argument expression": 1,
+      "input in run": 1,
+      "input in with": 1,
+      "step reference in if": 1,
+      "step tolerance": 1
+    },
+    "workspace unresolved input or step": {
+      "boolean text": 1,
+      "call argument expression": 2,
+      "input in env": 1,
+      "input in if": 1,
+      "input in run": 2,
+      "input in with": 2,
+      "step tolerance": 1
+    }
+  },
+  "inventory": {
+    "compile attempts": 16,
+    "invalid local references": 0,
+    "nested chains": 8,
+    "nested depth 2": 8,
+    "nested identical augmented and route_only": 3,
+    "nested local references": 0,
+    "nested positions": 3,
+    "nested roots": 3,
+    "workspace chains": 15,
+    "workspace depth 1": 15,
+    "workspace identical augmented and route_only": 4,
+    "workspace local references": 4,
+    "workspace positions": 7,
+    "workspace roots": 4
+  },
+  "previous_to_augmented": {
+    "nested previous flat to rejected": 1,
+    "nested previous rejected to rejected": 2,
+    "workspace previous flat to rejected": 4
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

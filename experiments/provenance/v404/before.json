@@ -1,0 +1,487 @@
+{
+  "bin": "9f2d7a7b3347b917967fa0778cd6afac346671f38f781c1c5a8580c4c443df14",
+  "pin": "574efd71e30709ffeafa0beca4419f1e08362130efdd9dc0cbf2929c09d657ec",
+  "rows": {
+    "case-00-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "f1c1c0f1f4a582ee7461851bdfdfc6f0241a558c19ce4323e0d0659cab908677",
+      "model": "f3629abea24669ba6959da84a451ba14d047cf817e7d7500f32c7f5c05bec0b4",
+      "probe": "9cb142a31251315ade01b7580f07468b54cbf5cf792f0ebafc4b01d85adf2303"
+    },
+    "case-00-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-00-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-01-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "4a9c0f658cd9b886c3e9f293def5f3d0f3eb6f9be3373e5e6fe129e164f09769",
+      "model": "e15291f10370f28e4d206f9d3a42ae7a0d05888b5f8ae6ab1a9bfb2b46bd7a74",
+      "probe": "91a275ad07723bbd38640fef9f76fa5789036c93e3edabeb09233341bae21c92"
+    },
+    "case-01-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-01-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-10-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "acfd6b6f0133c29d7fa8b3485add2be917cef4b747d8779c8c28e74bb9ae86aa",
+      "model": "4fe4cff01ec4f48b4714cc0d8eee2f4d610853e50e8e9d5b4f41595ff546268a",
+      "probe": "d904a6c7dd4e33465c0144237bcdfb02c0b1315bec4dafb1ea610685f723a643"
+    },
+    "case-10-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-10-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-11-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "1c1eeb7d8e30baab03044a27979c65340535b63360a88486e9feb2ceba3a5e65",
+      "model": "4762b942e1ab69f04708eaa8ecaff7a69c4c023cb0c8619f06a3fd359212ddef",
+      "probe": "b1098a51d38dcc96f09d506473103aa46aa3171d76d8da5d21a8e6386de8d65f"
+    },
+    "case-11-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "case-11-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-00-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "8cb6aac6fc946d23661a31b9b7e62ab7e368e06dfe8ec5f52256370c61f56265",
+      "model": "fd32d1bdb5a3106e42affb3afa67df51a265f26f462c90b167d0993eb0b7c3d4",
+      "probe": "bc5c45c9bcfd1962e21cd72da7b9a612fac22811c59997ccd2b3f68aada17c98"
+    },
+    "free-00-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-00-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-01-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "7290c9a059887df6eed772cd2a21733ca7d73ccd538c0521980b4e6bff22870d",
+      "model": "405c57bfba414a60295992ae0a7fc2868d89815e724de47289c9801e7b723600",
+      "probe": "ace80d29c7e41e00d5ddddaf716cab739535682a052fbfce547b6586f866c394"
+    },
+    "free-01-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-01-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-10-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "9a06307bed5db4a3be62d7c5d9935161ba7b0421dc8e6ba242dc7efbaab67faf",
+      "model": "132bff9ea03a96b686af17c2e14249419cd577d9533d2b621f4e27bc928446f8",
+      "probe": "e5cb86e89d452244bf3816c36ab7235fb0505a78f0964e94ec151144fc432b9d"
+    },
+    "free-10-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-10-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-11-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "7f62d04aaca1d330aca5a79187bdb2aa175e3c31437183deae0c26c28289609a",
+      "model": "e291d3b46a3b7613387cc6cafbbc04507126cdc530c751a526291bfdd909e5fb",
+      "probe": "74475ca7fe16cf35570a3fc664686cbe2fac5839fa9a9f6cfa88c8cd9030954e"
+    },
+    "free-11-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "free-11-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-00-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "d15e458a21d140519b6cd03d1f5e9a8b9f5ecfca8c3879d17f8410464a1b528e",
+      "model": "8d5e2e946a45d6311b49371cfe9837022fba32b50596bf0057b47556b7c08041",
+      "probe": "125568c3eb6cae087beaeeadc1dc941db3811b9d08a137f250005ac0d71abb08"
+    },
+    "main-00-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-00-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-01-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "6e8500e78a83ae5f53c59281f29891a394c01d305a1b32ba46ff8e7e16c9fcbc",
+      "model": "78eae238037c1533021c682022a6fea2d3fd7e24fb2adedeb3f0e7f298ce46c0",
+      "probe": "237b593941d5801344a9687920ff0782c57ec71cccf51c6f9928549e674f798d"
+    },
+    "main-01-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-01-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-10-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "0ad57df3207a8c7350d54dccce58ed5f5f05e6a4756d2b63e8f41da962d7a3e7",
+      "model": "ed9ee040bc00d8600401852df05bb0b5854b5f30f485bd7ebf9837433121fa97",
+      "probe": "4cfec4c948846db6a871e387ce4eadd4c6bd1f3dc3abda7c995c61f7ce88f806"
+    },
+    "main-10-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-10-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-11-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "0128b7fb1d6d822126ccb3161001ac57e57e07dc0d7c0f633644390c13009a15",
+      "model": "7d15b353240393c543784718be92d50ab7b4578532a04601ac6e6dfc43da1ef1",
+      "probe": "0ffddea04b7024e6cca91aef3a9c06c6259b8f4d3af1e1c133dee22afae22e98"
+    },
+    "main-11-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "main-11-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-00-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "d15e458a21d140519b6cd03d1f5e9a8b9f5ecfca8c3879d17f8410464a1b528e",
+      "model": "efd21f2090fae8e199878011380be40c8bc1fe7646f0f17842927a9c0522b6a9",
+      "probe": "19d21aa3544210b82bd2178f4d28907a5a5f14226411379567338231916d8528"
+    },
+    "other-00-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-00-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-01-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "6e8500e78a83ae5f53c59281f29891a394c01d305a1b32ba46ff8e7e16c9fcbc",
+      "model": "1ab7d3cd6f7e456d0ff35c8ca5b997b67cdb14cdb6a61c16c2f87bbd2cd5e287",
+      "probe": "e101cad96e952e498bd9bce0bfcd18255301b50cdc914a3f4366ac6fb24f1fa1"
+    },
+    "other-01-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-01-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-10-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "fbde9fb152f7e03c7920540bcbaca4fe2453f3b9687a99badff8d72c71dd620a",
+      "mapping": "0ad57df3207a8c7350d54dccce58ed5f5f05e6a4756d2b63e8f41da962d7a3e7",
+      "model": "937a45b240fe0eca426c9fb1a3e7722913075840c9facc08db4290eaf7f26540",
+      "probe": "6f89a689ae13030b9119681293864edd45498421b14deb3fdfbfe7bf9bdebc10"
+    },
+    "other-10-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-10-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-11-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "0619bce29f2f3c71a7da6bbdae6af8452e69cc8e5f546a51dab5a6375eadc517",
+      "mapping": "0128b7fb1d6d822126ccb3161001ac57e57e07dc0d7c0f633644390c13009a15",
+      "model": "78e974dab872c69a44387e0c057ce4f3c6458ce122e2cb65d9a723123ab8246e",
+      "probe": "b54ca69358d8080b9cef09759b60f6184afb2d452ccbae9652973b85a3f54863"
+    },
+    "other-11-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "other-11-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-00-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "d5b902392d334a4ed846ac40ef2900354cfcfe0e5df157e726dd51e0a1618145",
+      "mapping": "e89a18d35f20153eafc6e9e9c9abd712db957f8cd2dd7123c34e203563e2c43e",
+      "model": "b9b63cc811f0adde9b512f07fadf8a14551a5435a9e4ebe939665576bfebb98e",
+      "probe": "3f253ccc0982968da122304b5818812c3512fa6d8d2d40b9d6fe02c6b4781cf7"
+    },
+    "pull-00-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-00-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-01-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "1e5fc44b3b20edf531ff391ab858143e78dc4924baa860550e9d1e06241394e2",
+      "mapping": "c1554802d573ed508d5542aab67e6df9d02bbd135db6d5a4628e37da0b3653e4",
+      "model": "6dd9379bbe99292c1249c3c002368e8f46236a04d3ed531558908eb9fde4d863",
+      "probe": "45add7a4b31a90a5c02b7e835ea8eac1ac285bb21e2f81788c62f53fa6bee512"
+    },
+    "pull-01-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-01-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-10-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": false,
+        "saved": false,
+        "skipped": true
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "d5b902392d334a4ed846ac40ef2900354cfcfe0e5df157e726dd51e0a1618145",
+      "mapping": "cc143810b0532c26199445fa6d035a38a8d3747a2b2b7e724817841eca3e946f",
+      "model": "dffc95a4b813b469cbc0a15c5ecf5ebc8d79c4f3032b3fc390e3ed9a2d6476ba",
+      "probe": "3481f3ecec7283719e30b323bce7bd6f9d486b00295eb703bb3b9c1201b85a25"
+    },
+    "pull-10-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-10-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-11-0": {
+      "answers": {
+        "done": true,
+        "partial": false,
+        "run": true,
+        "saved": true,
+        "skipped": false
+      },
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed",
+        "ref-context"
+      ],
+      "log": "1e5fc44b3b20edf531ff391ab858143e78dc4924baa860550e9d1e06241394e2",
+      "mapping": "90de39138639d007e0b1124b32290037e33afde9cee5666fb024980eebcc8dd4",
+      "model": "0310e6a8fde73153d4bf0b4e2b55f34dee408edee198c6a3cf34014747b96b36",
+      "probe": "6f987764edb7fa8e4b58f9a615c914b21224c47104dd963463e79ca16c4bf6c6"
+    },
+    "pull-11-1": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    },
+    "pull-11-2": {
+      "rejection": "\u30a8\u30e9\u30fc: lab/note0@v1: \u547c\u51fa\u3057\u6761\u4ef6\u306f\u56fa\u5b9aBoolean\u30fbPR draft\u306e\u307f\uff0e\u53c2\u7167\u3092\u9664\u5916\u3067\u304d\u306a\u3044\u547c\u51fa\u3057id\u30fbenv\u7b49\u306f\u672a\u5bfe\u5fdc"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

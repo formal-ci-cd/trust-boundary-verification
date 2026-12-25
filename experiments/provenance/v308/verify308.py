@@ -232,6 +232,9 @@ def main():
         "v393/review393",
         "v395/review395",
         "v396/layout396",
+        "v397/test397",
+        "v399/joint399",
+        "v400/check400",
         *(("v375/run375", "v380/run380") if args.extended else ()),
     ):
         cmd = (
@@ -242,13 +245,18 @@ def main():
         subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)
         print(key, "OK", flush=True)
     if args.extended:
-        for script, target in (("predict386", "predictions"), ("audit386", "results")):
-            folder = V / "v386"
+        for number, script, target in (
+            (386, "predict386", "predictions"),
+            (386, "audit386", "results"),
+            (397, "compare397", "predictions"),
+            (397, "reconcile397", "results"),
+        ):
+            folder = V / f"v{number}"
             actual = subprocess.check_output(
                 [sys.executable, "-B", folder / (script + ".py")]
             )
             check(actual == (folder / (target + ".json")).read_bytes(), script)
-            print(f"v386/{script} OK", flush=True)
+            print(f"v{number}/{script} OK", flush=True)
 
 
 if __name__ == "__main__":

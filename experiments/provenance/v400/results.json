@@ -1,0 +1,42 @@
+{
+  "free": {
+    "answers": [
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "model": "be4f2f2821dee8df660031d2b7b915dba27d8313b064c12534a5ddbb7bf1ef95"
+  },
+  "one": {
+    "answers": [
+      true,
+      false,
+      true,
+      true,
+      true
+    ],
+    "model": "63ef49706507c690a418fdef0fe44c613cc7d4cd7df40e4b862c12d00306998a"
+  },
+  "two": {
+    "answers": [
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "model": "34cc88e1f29b8422a6256b49b425cfc28d6a5483b46629be0cb2b030b001b809"
+  },
+  "wait-first": {
+    "answers": [
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "model": "d49e2c402f08f4bfbb6b837f3b47c73499a7d47201c7efc61ea8c7697468f896"
+  }
+}

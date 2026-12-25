@@ -31,7 +31,9 @@ def membership(stage):
     jobs = [(k, False, k in added) for k in old]
     jobs += [(k, True, False) for k in old]
     jobs += [(k, False, True) for k in sorted(added.difference(old))]
-    return labels, grouped, jobs, set(old)
+    # The orderings available for a row depend on the full historical tables.
+    # Some pilot entries from v398 appear in v375 only outside its own pilot.
+    return labels, grouped, jobs, set(old if stage == "full" else keys("full")[1])
 
 
 def permutation(a, b):

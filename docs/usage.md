@@ -83,6 +83,17 @@ workflow-smv verify pair.smv --ctl-decision no_pr_object_restored --ctl-static-d
 
 `--ctl-decision` と併用してください．`--ctl-forward` の指定は任意です．指定しない場合も前提確認の条件と後段での変数順の扱いは同じです．処理時間はモデルによって異なります．[実測結果と正常・異常時の照合](../experiments/provenance/v292/README.md)．
 
+### 全ての検査式と反例を残してBDDの設定を変える
+
+```sh
+workflow-smv verify pair.smv --job-order --monolithic --timeout 1800 --log grouped.log
+```
+
+- `--job-order` は変換時の対応表を使って，関連する変数をjobごとにまとめます．NuSMVの初期順を取得し，並べ替えた順序を読み戻して照合します．ログにはビット数，順序のSHA-256，準備時間が残ります．準備時間は制限時間に含みます．対応表の欠落や準備中の時間切れでは検査に進まず，ログに `job_order_error` を残します．
+- `--monolithic` はNuSMVの `-mono` を指定し，遷移関係を一つにまとめます．メモリのピークが増える場合があります．両オプションとも既定は無効で，個別に指定できます．
+
+通常検査の初期集合，全域性，CTLの全式と反例出力を維持します．複数の反例があるとき，示される経路は設定によって変わります．`--dynamic-reordering` も指定すると，初期順は検査中に変わり得ます．`--condition`，`--ctl-decision`，`--safety-only` とは組み合わせられません．未使用のログパスを指定してください．
+
 ### 保存後に結果が変わり得るかを調べる
 
 [1行だけ違う2例](../examples/receipt-timing/README.md)を検査する場合は，次のコマンドを使います．

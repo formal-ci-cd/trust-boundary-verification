@@ -8,6 +8,7 @@ import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from statistics import median
 
 D = Path(__file__).resolve().parent
 sys.path.insert(0, str(D.parent / "v353"))
@@ -130,6 +131,20 @@ def check(out, which):
             different_traces=int(not v["traces_match"]),
         )
     print(which, dict(totals), flush=True)
+    for label, records in (
+        ("all", list(out["rows"].values())),
+        ("separate", [v for v in out["rows"].values() if not v["old"][4]]),
+        ("parallel", [v for v in out["rows"].values() if v["old"][4]]),
+    ):
+        if not records:
+            continue
+        print(
+            label,
+            len(records),
+            [round(median(v["times"][i] for v in records), 3) for i in (0, 1)],
+            round(median(v["times"][0] / v["times"][1] for v in records), 3),
+            sum(v["times"][0] < v["times"][1] for v in records),
+        )
 
 
 def main(root, b, which, audit):
@@ -167,7 +182,12 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         a, b = [read((D / (n + ".json")).read_bytes()) for n in ("pilot", "rest")]
         require(
-            a["tools"] == b["tools"]
+            a["tools"]
+            == b["tools"]
+            == [
+                "9ced2f7a1c6b86d36dfdf226d0d4c7184208c287797d3787fdfffeeefcfbcc5f",
+                SOLVER,
+            ]
             and a["view"] == b["view"]
             and a["rows"].keys() == FIRST
             and not a["rows"].keys() & b["rows"].keys(),

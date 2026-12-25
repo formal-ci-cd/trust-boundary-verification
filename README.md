@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+**[全137変数の終了状態が同じでも，保存直後の分岐が異なる例](docs/provenance/dec25.md)**　送信側の依存関係を1行変え，同じ保存直後からどこへ復元できるかを比べた．
+
 **[保存した時点で，復元先は決まっていたか](docs/provenance/dec24-night.md)**　YAMLの1行の違いと，同じ保存状態からの分岐を3例で比較する．
 
 **[標準ポリシーの評価　同じ実行でも，違う成果物の権限を混ぜると誤る](docs/provenance/dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．

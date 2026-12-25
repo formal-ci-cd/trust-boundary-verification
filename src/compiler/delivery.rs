@@ -53,6 +53,13 @@ impl Compiler {
             (missing.clone(), format!("({p}_end & !{p}_received)")),
         ]);
         for at in [saved, sent_at] {
+            if self.restrictions.compare_initial_outcomes {
+                // 初期点だけを共有し，保存・送信まで別の履歴を許す．未復元はplainに含めない．
+                let name = format!("no_{at}_same_initial");
+                let formula =
+                    crate::smv::initial_outcome(&name).expect("numbered artifact generation");
+                self.ts.properties.insert(name, formula);
+            }
             self.ts
                 .properties
                 .insert(format!("no_{at}"), format!("AG !{at}"));

@@ -664,7 +664,7 @@ pub struct Restrictions {
     /// trace_run_pair のうち，未信頼なメンバーまたは保存物に絞る．
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace_pr_placement: Option<PrPlacement>,
-    /// outcomesの追加照会．同じ初期状態で復元あり・なし双方が選べるかを調べる．
+    /// 同じ初期状態から，outcomesは復元有無，boundaryは各世代の復元時の権限差を比較．
     #[serde(default, skip_serializing_if = "is_false")]
     pub compare_initial_outcomes: bool,
     /// 到達可能な各時点と，その時点に入る遷移の直後を区別して終端を分類する．

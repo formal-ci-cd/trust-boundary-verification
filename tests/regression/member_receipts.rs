@@ -3188,3 +3188,79 @@ fn delivery_classification_requires_the_artifact_boundary_policy() {
         .unwrap();
     assert!(error.contains("classify_receipts"));
 }
+
+#[test]
+fn delivery_initial_uses_the_same_permissions_and_preserves_all_other_queries() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let src = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt")
+        .replace("contents: read", "contents: write");
+    fs::write(&p[0], src).unwrap();
+    let mut opt = delivery_options();
+    opt.repository_visibility = Some("private".into());
+    opt.send_write_tokens = None;
+    opt.classify_completions = true;
+    let before = compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+    opt.compare_initial_outcomes = true;
+    let (c, r) = f.check(&p, opt);
+    assert!(r.status.starts_with("completed-"), "{}", r.status);
+    assert_eq!(
+        c.manifest.properties.len(),
+        before.manifest.properties.len() + 2
+    );
+    assert_eq!(
+        c.smv
+            .lines()
+            .filter(|l| !l.contains("_same_initial :="))
+            .collect::<Vec<_>>(),
+        before.smv.lines().collect::<Vec<_>>()
+    );
+    for phase in ["saved", "sent"] {
+        let base = format!("delivery_object_0_{phase}");
+        for (suffix, want) in [
+            ("_entry_gain", true),
+            ("_entry_plain", true),
+            ("_same_initial", false),
+            ("_entry_both_received", false),
+        ] {
+            assert_eq!(
+                possible_completion(&c, &r, &format!("{base}{suffix}")),
+                want,
+                "{base}{suffix}"
+            );
+        }
+    }
+    let expr = "no_delivery_object_0_saved_same_initial";
+    let selected = verification::verify_selected(
+        &f.root.join("model.smv"),
+        &f.root.join("selected.log"),
+        30,
+        Default::default(),
+        Default::default(),
+        &[expr.into()],
+    )
+    .unwrap();
+    assert!(selected.status.starts_with("completed-"));
+    assert_eq!(selected.properties.len(), 1);
+    assert_eq!(
+        selected.properties[0].expression,
+        c.manifest.properties[expr]
+    );
+    assert!(selected.properties[0].value);
+}
+
+#[test]
+fn delivery_initial_does_not_enable_unrequested_classifications() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = delivery_options();
+    opt.classify_receipts = false;
+    opt.classify_completions = true;
+    opt.compare_initial_outcomes = true;
+    let error = compiler::compile(parser::parse_workflows(&p).unwrap(), opt)
+        .err()
+        .unwrap();
+    assert!(error.contains("classify_receipts"));
+}

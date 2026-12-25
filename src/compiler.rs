@@ -677,8 +677,10 @@ fn compile_internal(
     parallel::validate(&input, &restrictions)?;
     if restrictions.compare_initial_outcomes
         && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
+        && !(restrictions.trace_pr_placement == Some(PrPlacement::Boundary)
+            && restrictions.classify_receipts)
     {
-        return Err("compare_initial_outcomes には trace-pr-placement outcomes が必要です".into());
+        return Err("compare_initial_outcomes には trace-pr-placement outcomes または boundary と classify_receipts が必要です".into());
     }
     if restrictions.classify_receipts
         && restrictions.trace_pr_placement != Some(PrPlacement::Boundary)

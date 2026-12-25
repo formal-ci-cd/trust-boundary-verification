@@ -374,7 +374,9 @@ impl Compiler {
             (no.clone(), format!("({end} & !{restored})")),
         ]);
         for at in [saved, sent] {
-            if self.restrictions.compare_initial_outcomes {
+            if self.restrictions.compare_initial_outcomes
+                && self.restrictions.trace_pr_placement == Some(super::PrPlacement::Outcomes)
+            {
                 // 2つのEFを一つの初期状態で評価する．atに至るまでの履歴は異なってよい．
                 let name = format!("no_{at}_same_initial");
                 let expr = crate::smv::initial_outcome(&name).expect("known outcome checkpoint");

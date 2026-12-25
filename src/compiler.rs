@@ -2860,6 +2860,17 @@ impl Compiler {
                     for condition in &self.conditions {
                         texts.extend(condition.domain.clone());
                     }
+                    // github.refはbranch名に接頭辞を付ける．値域の元の名前だけでは
+                    // 大文字を含む完全なrefがcasefoldの対象から漏れる．
+                    if [&**a, &**c]
+                        .iter()
+                        .any(|v| matches!(v,Expr::Reference(n) if n=="github.ref"))
+                    {
+                        let branch = format!("base_branch_r{}", self.input.jobs[j].run);
+                        if let Some(domain) = self.conditions.iter().find(|c| c.symbol == branch) {
+                            texts.extend(domain.domain.iter().map(|v| format!("refs/heads/{v}")));
+                        }
+                    }
                     for expr in [&**a, &**c] {
                         if let Expr::Text(text) = expr {
                             texts.insert(text.clone());

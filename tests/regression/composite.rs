@@ -1680,3 +1680,84 @@ fn observed_or_ambiguous_composite_labels_remain_unsupported() {
     let body = WRAPPER.replace("echo data", "echo $GITHUB_ACTION");
     assert!(parse(&f, &wrapper(&f, &body), call).is_err());
 }
+
+#[test]
+fn composite_branch_guard_shares_the_fixed_run_ref() {
+    let f = Fixture::new();
+    let cfg = wrapper(&f, WRAPPER);
+    for (expr, branch, can_save) in [
+        (
+            "github.ref == 'refs/heads/feature/red'",
+            Some("Feature/Red"),
+            true,
+        ),
+        ("'refs/heads/feature/red' == github.ref", None, true),
+        (
+            "github.ref != 'refs/heads/FEATURE/RED'",
+            Some("feature/red"),
+            false,
+        ),
+        (
+            "github.ref == 'refs/heads/feature/red'",
+            Some("main"),
+            false,
+        ),
+    ] {
+        let ir = parse(
+            &f,
+            &cfg,
+            &format!("        with: {{path: package.txt}}\n        if: {expr}\n"),
+        )
+        .unwrap();
+        let c = compiler::compile(
+            ir,
+            Restrictions {
+                operation_outcome: Some(true),
+                disable_cancel_input: true,
+                runs: vec![RunRestriction {
+                    run: "run0".into(),
+                    base_branch: branch.map(String::from),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let id = &c.manifest.objects[0].id;
+        assert_eq!(
+            !additional_property(&f, &c, &format!("AG !{id}")),
+            can_save,
+            "{expr}"
+        );
+        let success = workflow_smv::smv::atom("success");
+        assert!(additional_property(
+            &f,
+            &c,
+            &format!("AG !(pc_j0 = done & ((outcome_j0_s2 = {success}) xor {id}))")
+        ));
+    }
+}
+
+#[test]
+fn composite_branch_guard_rejects_other_ref_forms() {
+    let f = Fixture::new();
+    let cfg = wrapper(&f, WRAPPER);
+    for expr in [
+        "github.ref == 'refs/pull/1/merge'",
+        "github.ref == 'refs/tags/v1'",
+        "github.ref == 'refs/heads/foo..bar'",
+        "github.ref == 'refs/heads/a*'",
+        "github.ref == env.BRANCH",
+        "github.ref == 'refs/heads/main' || always()",
+    ] {
+        assert!(
+            parse(
+                &f,
+                &cfg,
+                &format!("        with: {{path: x}}\n        if: {expr}\n")
+            )
+            .is_err(),
+            "{expr}"
+        );
+    }
+}

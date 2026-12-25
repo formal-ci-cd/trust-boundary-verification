@@ -763,6 +763,26 @@ pub fn has_status(expr: &Expr) -> bool {
     }
 }
 
+/// 比較用の完全なブランチrefから有限領域に加える名前を取り出す．
+/// 空の要素やパターンを含む表記など，この部分集合の外では候補を作らない．
+pub(crate) fn branch_ref(value: &str) -> Option<&str> {
+    let prefix = "refs/heads/";
+    if !value.get(..prefix.len())?.eq_ignore_ascii_case(prefix) {
+        return None;
+    }
+    let name = &value[prefix.len()..];
+    (!name.ends_with('.')
+        && !name.contains("..")
+        && name.split('/').all(|s| {
+            !s.is_empty()
+                && !s.starts_with('.')
+                && !s.ends_with(".lock")
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+        }))
+    .then_some(name)
+}
+
 /// branch contextと比較されるliteralを候補生成へ戻し，ifの値を候補から落とさない．
 pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
     fn visit(expr: &Expr, values: &mut std::collections::BTreeSet<String>) {
@@ -779,6 +799,10 @@ pub fn branch_literals(expr: &Expr) -> std::collections::BTreeSet<String> {
                         .contains(&name.as_str())
                         {
                             values.insert(value.clone());
+                        } else if name == "github.ref"
+                            && let Some(branch) = branch_ref(value)
+                        {
+                            values.insert(branch.to_owned());
                         }
                     }
                 }

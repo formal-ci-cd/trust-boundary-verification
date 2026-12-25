@@ -511,7 +511,21 @@ fn stable_condition(value: &Value) -> bool {
     static FIXED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"^(?:true|false|!?\s*github\.event\.pull_request\.draft|github\.event\.pull_request\.draft\s*(?:==|!=)\s*(?:true|false)|(?:true|false)\s*(?:==|!=)\s*github\.event\.pull_request\.draft)$").unwrap()
     });
-    FIXED.is_match(body)
+    if FIXED.is_match(body) {
+        return true;
+    }
+    // 呼出しを展開しても参照するrunは変わらない．評価は通常stepの式と共有する．
+    static BRANCH: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(
+            r"^(?:github\.ref\s*(?:==|!=)\s*'([^']+)'|'([^']+)'\s*(?:==|!=)\s*github\.ref)$",
+        )
+        .unwrap()
+    });
+    BRANCH
+        .captures(body)
+        .and_then(|m| m.get(1).or_else(|| m.get(2)))
+        .and_then(|m| expression::branch_ref(m.as_str()))
+        .is_some()
 }
 
 #[derive(Default)]
@@ -608,7 +622,7 @@ impl JobExpansion<'_> {
             || step.get("if").is_some_and(|v| !stable_condition(v))
         {
             return Err(format!(
-                "{name}: 呼出し条件は固定Boolean・PR draftのみ．参照を除外できない呼出しid・env等は未対応"
+                "{name}: 呼出し条件は固定Boolean・PR draft・固定branch refとの比較のみ．参照を除外できない呼出しid・env等は未対応"
             ));
         }
         let (args, omitted) = arguments(def, &step)?;

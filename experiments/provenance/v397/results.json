@@ -1,0 +1,273 @@
+{
+  "groups": {
+    "labelled": {
+      "AAAAA": {
+        "by_old_needs": {
+          "0": {
+            "changed_and_lost": 0,
+            "equal": 14016,
+            "equal_and_branch_before": 2768,
+            "equal_and_lost": 1824,
+            "pairs": 14016
+          },
+          "1": {
+            "changed_and_lost": 0,
+            "equal": 16704,
+            "equal_and_branch_before": 1456,
+            "equal_and_lost": 1072,
+            "pairs": 16704
+          },
+          "2": {
+            "changed_and_lost": 0,
+            "equal": 2880,
+            "equal_and_branch_before": 96,
+            "equal_and_lost": 96,
+            "pairs": 2880
+          },
+          "3": {
+            "changed_and_lost": 0,
+            "equal": 64,
+            "equal_and_branch_before": 0,
+            "equal_and_lost": 0,
+            "pairs": 64
+          }
+        },
+        "counts": {
+          "both_keys_already_single_representatives": 2697,
+          "branch_mismatches": 0,
+          "joint_changed_and_two_only": 0,
+          "joint_changed_and_unchanged48": 0,
+          "joint_same_and_other_field_changed": 0,
+          "joint_same_and_two_only": 2992,
+          "joint_same_and_two_only_verbatim": 177,
+          "joint_witness_lost": 0,
+          "pairs": 33664,
+          "split_gained": 0,
+          "split_lost": 2992,
+          "two_only": 2992,
+          "unchanged46": 33664,
+          "unchanged48": 30672
+        },
+        "examples": {
+          "equal_and_lost_0": [
+            "0000000-7-AAAAA",
+            "0004000-7-AAAAA"
+          ],
+          "equal_and_lost_1": [
+            "0000010-5-AAAAA",
+            "0004010-5-AAAAA"
+          ],
+          "equal_and_lost_2": [
+            "0000210-5-AAAAA",
+            "0004210-5-AAAAA"
+          ]
+        }
+      },
+      "DDDDD": {
+        "by_old_needs": {
+          "0": {
+            "changed_and_lost": 1044,
+            "equal": 8080,
+            "equal_and_branch_before": 1556,
+            "equal_and_lost": 780,
+            "pairs": 14016
+          },
+          "1": {
+            "changed_and_lost": 576,
+            "equal": 10024,
+            "equal_and_branch_before": 752,
+            "equal_and_lost": 496,
+            "pairs": 16704
+          },
+          "2": {
+            "changed_and_lost": 48,
+            "equal": 1784,
+            "equal_and_branch_before": 48,
+            "equal_and_lost": 48,
+            "pairs": 2880
+          },
+          "3": {
+            "changed_and_lost": 0,
+            "equal": 40,
+            "equal_and_branch_before": 0,
+            "equal_and_lost": 0,
+            "pairs": 64
+          }
+        },
+        "counts": {
+          "both_keys_already_single_representatives": 2697,
+          "branch_mismatches": 0,
+          "joint_changed_and_two_only": 0,
+          "joint_changed_and_unchanged48": 312,
+          "joint_same_and_other_field_changed": 0,
+          "joint_same_and_two_only": 1324,
+          "joint_same_and_two_only_verbatim": 88,
+          "joint_witness_lost": 13736,
+          "pairs": 33664,
+          "split_gained": 0,
+          "split_lost": 2992,
+          "two_only": 1324,
+          "unchanged46": 20240,
+          "unchanged48": 18916
+        },
+        "examples": {
+          "equal_and_lost_0": [
+            "0000000-7-DDDDD",
+            "0004000-7-DDDDD"
+          ],
+          "equal_and_lost_1": [
+            "0000010-5-DDDDD",
+            "0004010-5-DDDDD"
+          ],
+          "equal_and_lost_2": [
+            "0000210-5-DDDDD",
+            "0004210-5-DDDDD"
+          ],
+          "joint_changed_and_unchanged48": [
+            "0000010-0-DDDDD",
+            "0004010-0-DDDDD"
+          ]
+        }
+      }
+    },
+    "quotient": {
+      "AAAAA": {
+        "by_old_needs": {
+          "0": {
+            "changed_and_lost": 0,
+            "equal": 1828,
+            "equal_and_branch_before": 353,
+            "equal_and_lost": 235,
+            "pairs": 1828
+          },
+          "1": {
+            "changed_and_lost": 0,
+            "equal": 2116,
+            "equal_and_branch_before": 182,
+            "equal_and_lost": 134,
+            "pairs": 2116
+          },
+          "2": {
+            "changed_and_lost": 0,
+            "equal": 388,
+            "equal_and_branch_before": 14,
+            "equal_and_lost": 14,
+            "pairs": 388
+          },
+          "3": {
+            "changed_and_lost": 0,
+            "equal": 12,
+            "equal_and_branch_before": 0,
+            "equal_and_lost": 0,
+            "pairs": 12
+          }
+        },
+        "counts": {
+          "both_keys_already_single_representatives": 2697,
+          "branch_mismatches": 0,
+          "joint_changed_and_two_only": 0,
+          "joint_changed_and_unchanged48": 0,
+          "joint_same_and_other_field_changed": 0,
+          "joint_same_and_two_only": 383,
+          "joint_same_and_two_only_verbatim": 177,
+          "joint_witness_lost": 0,
+          "pairs": 4344,
+          "split_gained": 0,
+          "split_lost": 383,
+          "two_only": 383,
+          "unchanged46": 4344,
+          "unchanged48": 3961
+        },
+        "examples": {
+          "equal_and_lost_0": [
+            "0000000-7-AAAAA",
+            "0004000-7-AAAAA"
+          ],
+          "equal_and_lost_1": [
+            "0000010-5-AAAAA",
+            "0004010-5-AAAAA"
+          ],
+          "equal_and_lost_2": [
+            "0000210-5-AAAAA",
+            "0004210-5-AAAAA"
+          ]
+        }
+      },
+      "DDDDD": {
+        "by_old_needs": {
+          "0": {
+            "changed_and_lost": 134,
+            "equal": 1054,
+            "equal_and_branch_before": 198,
+            "equal_and_lost": 101,
+            "pairs": 1828
+          },
+          "1": {
+            "changed_and_lost": 72,
+            "equal": 1268,
+            "equal_and_branch_before": 94,
+            "equal_and_lost": 62,
+            "pairs": 2116
+          },
+          "2": {
+            "changed_and_lost": 7,
+            "equal": 246,
+            "equal_and_branch_before": 7,
+            "equal_and_lost": 7,
+            "pairs": 388
+          },
+          "3": {
+            "changed_and_lost": 0,
+            "equal": 8,
+            "equal_and_branch_before": 0,
+            "equal_and_lost": 0,
+            "pairs": 12
+          }
+        },
+        "counts": {
+          "both_keys_already_single_representatives": 2697,
+          "branch_mismatches": 0,
+          "joint_changed_and_two_only": 0,
+          "joint_changed_and_unchanged48": 39,
+          "joint_same_and_other_field_changed": 0,
+          "joint_same_and_two_only": 170,
+          "joint_same_and_two_only_verbatim": 88,
+          "joint_witness_lost": 1768,
+          "pairs": 4344,
+          "split_gained": 0,
+          "split_lost": 383,
+          "two_only": 170,
+          "unchanged46": 2615,
+          "unchanged48": 2445
+        },
+        "examples": {
+          "equal_and_lost_0": [
+            "0000000-7-DDDDD",
+            "0004000-7-DDDDD"
+          ],
+          "equal_and_lost_1": [
+            "0000010-5-DDDDD",
+            "0004010-5-DDDDD"
+          ],
+          "equal_and_lost_2": [
+            "0000210-5-DDDDD",
+            "0004210-5-DDDDD"
+          ],
+          "joint_changed_and_unchanged48": [
+            "0000010-0-DDDDD",
+            "0004010-0-DDDDD"
+          ]
+        }
+      }
+    }
+  },
+  "measurements_sha256": "d7d1e428e111e6eeeb6a8ee7d56e577e1e27b9e66a5f3ddafd85f5a3d344fb08",
+  "single_measurements": {
+    "distinct_measured_keys": 7172,
+    "first_mismatches": [],
+    "labelled_inputs": 53696,
+    "measured_cells": 344256,
+    "mismatched_cells": 0,
+    "relabelled_cells": 2577408
+  }
+}

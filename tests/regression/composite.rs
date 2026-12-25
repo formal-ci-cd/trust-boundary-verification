@@ -1508,3 +1508,80 @@ fn matrix_call_converts_booleans_and_small_integers_to_input_text() {
     assert_eq!(c.manifest.objects[0].name, "false");
     assert_eq!(c.manifest.objects[1].name, "8");
 }
+
+#[test]
+fn composite_input_conditions_are_strings_and_cannot_override_the_caller() {
+    let f = Fixture::new();
+    for (test, value, enabled) in [
+        ("inputs.name", "false", true),
+        ("inputs.name", "0", true),
+        ("inputs.name", "", false),
+        ("inputs.name == 'yes'", "YES", true),
+        ("inputs.name == 'true'", "false", false),
+        ("${{ !inputs.name || inputs.name == 'ok' }}", "ok", true),
+        ("inputs.name == 'a''b'", "a''b", true),
+        ("inputs.name && inputs.name != 'false'", "false", false),
+    ] {
+        let raw = WRAPPER
+            .replace("id: put", &format!("id: put\n      if: {test}"))
+            .replace("name: ${{ inputs.name }}", "name: report");
+        let spec = wrapper(&f, &raw);
+        for active in [false, true] {
+            let input = parse(
+                &f,
+                &spec,
+                &format!(
+                    "        if: {active}\n        with: {{name: '{value}', path: package.txt}}\n"
+                ),
+            )
+            .unwrap();
+            assert_eq!(
+                input.jobs[0].steps[3].condition,
+                (enabled && active).to_string(),
+                "{test}"
+            );
+        }
+    }
+}
+
+#[test]
+fn composite_input_guard_keeps_an_unknown_operand_unresolved() {
+    let f = Fixture::new();
+    for test in [
+        "inputs.unknown",
+        "inputs.name == 'a' || env.TEST",
+        "true || inputs.missing",
+        "inputs.name && matrix.test",
+        "inputs.name == 'x' )",
+        "inputs.name && success()",
+        "${{ inputs.name }}${{ inputs.path }}",
+        "inputs.name == '不明'",
+    ] {
+        let src = WRAPPER.replace("id: put", &format!("id: put\n      if: {test}"));
+        assert!(
+            parse(&f, &wrapper(&f, &src), "        with: {path: x}\n").is_err(),
+            "{test}"
+        );
+    }
+}
+
+#[test]
+fn composite_input_guard_keeps_implicit_success_after_failure() {
+    let f = Fixture::new();
+    let src=WRAPPER.replace("    - id: put","    - uses: actions/upload-artifact@v4\n      with: {name: missing, path: absent, if-no-files-found: error}\n    - id: put\n      if: inputs.name != ''");
+    let ir = parse(
+        &f,
+        &wrapper(&f, &src),
+        "        with: {path: package.txt}\n",
+    )
+    .unwrap();
+    let c = compiler::compile(ir, Restrictions::default()).unwrap();
+    let id = &c.manifest.objects[1].id;
+    assert!(additional_property(&f, &c, &format!("AG !{id}")));
+    let skipped = workflow_smv::smv::atom("skipped");
+    assert!(!additional_property(
+        &f,
+        &c,
+        &format!("AG !(pc_j0 = failed & outcome_j0_s4 = {skipped})")
+    ));
+}

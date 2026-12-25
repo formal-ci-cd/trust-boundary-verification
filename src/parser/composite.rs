@@ -649,6 +649,14 @@ impl JobExpansion<'_> {
                 );
             }
             let mut child = inner.clone();
+            // 呼出しごとに閉じた入力条件だけを評価する．未知の枝をfalseにしない．
+            let fixed_guard = inner["if"]
+                .as_str()
+                .filter(|s| s.to_ascii_lowercase().contains("inputs."))
+                .and_then(|s| super::job_policy::input_guard(s, &args));
+            if fixed_guard.is_some() {
+                child.as_object_mut().unwrap().remove("if");
+            }
             bind_inputs(&mut child, &args)?;
             let refs = def.refs.get(&k);
             for arg in refs.into_iter().flat_map(|v| &v.inputs) {
@@ -681,8 +689,12 @@ impl JobExpansion<'_> {
                     None => condition,
                 });
             } else if let Some(test) = inner.get("if") {
-                let enabled =
-                    self.os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?;
+                let enabled = match fixed_guard {
+                    Some(enabled) => enabled,
+                    None => {
+                        self.os.ok_or("Composite内部ifのrunner OSが不明")? == os_condition(test)?
+                    }
+                };
                 child["if"] = if enabled {
                     step.get("if").cloned().unwrap_or(Value::Bool(true))
                 } else {

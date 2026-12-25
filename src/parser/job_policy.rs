@@ -1,4 +1,4 @@
-//! job.continue-on-error の閉じた式だけを型付きmatrix行で評価する．
+//! jobの失敗許容とCompositeの内部条件で，指定された固定値だけを読む式を評価する．
 //! 一般のif式と違い，不明な枝や空の式を許容せず，SMV側の結果は先取りしない．
 use crate::{expansion::expression_end, expression::is_legal_keyword};
 use serde_json::{Map, Value};
@@ -21,7 +21,10 @@ pub(super) fn resolve(policy: Option<&Value>, row: &Row) -> Option<bool> {
         return None;
     }
     let body = raw[3..raw.len() - 2].trim();
-    let mut parser = Policy { rest: body, row };
+    let mut parser = Policy {
+        rest: body,
+        scope: Scope::Matrix(row),
+    };
     let value = parser.expr(0, 0)?;
     if !parser.rest.is_empty() {
         return None;
@@ -93,9 +96,36 @@ fn as_text(v: Value) -> Option<String> {
     }
 }
 
+// Compositeの入力はすべて文字列．空でない 'false' や '0' も条件単独なら真．
+// runnerの暗黙のsuccess()は展開後の通常stepの起動条件が処理する．
+pub(super) fn input_guard(raw: &str, inputs: &crate::expansion::Bindings) -> Option<bool> {
+    let mut body = raw.trim();
+    if body.starts_with("${{") {
+        if expression_end(body, 3)? != body.len() - 2 {
+            return None;
+        }
+        body = body[3..body.len() - 2].trim();
+    }
+    if body.is_empty() || body.len() > 1024 || body.contains("${{") {
+        return None;
+    }
+    let mut parser = Policy {
+        rest: body,
+        scope: Scope::Inputs(inputs),
+    };
+    let result = parser.expr(0, 0)?;
+    parser.rest.is_empty().then(|| truthy(&result))
+}
+
+#[derive(Clone, Copy)]
+enum Scope<'a> {
+    Matrix(&'a Row),
+    Inputs(&'a crate::expansion::Bindings),
+}
+
 struct Policy<'a> {
     rest: &'a str,
-    row: &'a Row,
+    scope: Scope<'a>,
 }
 
 impl Policy<'_> {
@@ -164,12 +194,23 @@ impl Policy<'_> {
                 self.take(")")
                     .then(|| Value::Bool(haystack.contains(&needle)))
             }
-            name if name.starts_with("matrix.") => self.reference(&name[7..]),
+            name if name.starts_with("matrix.") => {
+                let Scope::Matrix(row) = self.scope else {
+                    return None;
+                };
+                Self::reference(row, &name[7..])
+            }
+            name if name.starts_with("inputs.") && is_legal_keyword(&name[7..]) => {
+                let Scope::Inputs(values) = self.scope else {
+                    return None;
+                };
+                Some(Value::String(values.get(name)?.text.clone()))
+            }
             _ => integer(word).map(Value::from),
         }
     }
 
-    fn reference(&self, path: &str) -> Option<Value> {
+    fn reference(row: &Row, path: &str) -> Option<Value> {
         // expansion::flatten_matrix と同じくタプル軸の末尾の定数添字だけを許可する．
         let (path, index) = match path.split_once('[') {
             Some((base, suffix)) => {
@@ -181,7 +222,7 @@ impl Policy<'_> {
             }
             None => (path, None),
         };
-        let mut object = self.row;
+        let mut object = row;
         let mut fields = path.split('.').peekable();
         loop {
             let field = fields.next().filter(|s| is_legal_keyword(s))?;

@@ -20,7 +20,7 @@ NAMES = [
 SUCCESS = "v73756363657373"
 
 
-def receipt(m, states, privileged):
+def receipt(m, states, privileged, name="report"):
     start, end = states[0]["values"], states[-1]["values"]
     [rc] = [
         v for v in m["object_receipts"] if end[v["received"] + "_pr_restored"] == "TRUE"
@@ -34,7 +34,7 @@ def receipt(m, states, privileged):
     require(
         j[who]["run"] == 1
         and j[a]["run"] == 0
-        and src["name"] == "report"
+        and src["name"] == name
         and not src["cache"]
         and (not privileged or permission == "write"),
         "binding",

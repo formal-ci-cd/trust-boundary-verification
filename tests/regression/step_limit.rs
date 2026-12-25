@@ -399,3 +399,55 @@ fn layout_flags_do_not_silently_change_other_verification_modes() {
     );
     assert!(result.unwrap_err().contains("対応表"));
 }
+
+#[test]
+fn job_order_retains_domain_checks_and_rejects_unlisted_bits() {
+    for (constraint, expected) in [
+        ("TRANS FALSE", "non-total-model"),
+        ("INIT FALSE", "empty-initial-domain"),
+        ("FAIRNESS FALSE", "empty-ctl-initial-domain"),
+        ("TRANS TRUE", "completed-with-unknown-coverage"),
+    ] {
+        let f = Fixture::new();
+        let model=f.put("guarded.smv",&format!("MODULE main\nVAR z : boolean;\nASSIGN init(z) := FALSE; next(z) := !z;\n{constraint}\nCTLSPEC NAME first := AG !z;\n"));
+        let metadata = serde_json::json!({
+          "ir":{"jobs":[]},
+          "variables":{"z":{"kind":"VAR","domain":"boolean"}},
+          "properties":{"first":"AG !z"}
+        });
+        f.put("guarded.smv.map.json", &metadata.to_string());
+        let opt = verification::BddLayout {
+            job_order: true,
+            monolithic: true,
+        };
+        let result = verification::verify_with_layout(
+            &model,
+            &f.root.join("ordered.log"),
+            15,
+            Default::default(),
+            opt,
+        )
+        .unwrap();
+        assert_eq!(result.status, expected);
+        let late = verification::verify_with_layout(
+            &model,
+            &f.root.join("timeout.log"),
+            0,
+            Default::default(),
+            opt,
+        );
+        assert_eq!(late.unwrap_err(), "timeout");
+        let mut incomplete = metadata;
+        incomplete["variables"] = serde_json::json!({});
+        f.put("guarded.smv.map.json", &incomplete.to_string());
+        let error = verification::verify_with_layout(
+            &model,
+            &f.root.join("bad.log"),
+            15,
+            Default::default(),
+            opt,
+        )
+        .unwrap_err();
+        assert!(error.contains("job-order"));
+    }
+}

@@ -57,6 +57,21 @@ def scan(prev, next_dir, version):
             if r["model"] == n["model"]:
                 cnt["unchanged " + arm] += 1
                 cnt["same model changed map"] += int(r["mapping"] != n["mapping"])
+                if r["mapping"] != n["mapping"]:
+                    u, v = [mapped(d, k, arm, t) for d, t in ((prev, r), (next_dir, n))]
+                    norm = [
+                        json.dumps(m, sort_keys=True).replace(
+                            str(d.resolve()), "<root>"
+                        )
+                        for d, m in ((prev, u), (next_dir, v))
+                    ]
+                    cnt["map equal after root normalization"] += int(norm[0] == norm[1])
+                    cnt["map properties unchanged"] += int(
+                        u["properties"] == v["properties"]
+                    )
+                    cnt["map fields except IR unchanged"] += int(
+                        {**u, "ir": v["ir"]} == v
+                    )
                 continue
             changed.add(k)
             cnt["changed " + arm] += 1

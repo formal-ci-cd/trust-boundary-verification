@@ -232,8 +232,9 @@ def trial(d, b, key, case, audit):
     return [model, mapping, digest(log), digest(encode(classes)), hr]
 
 
-def summary(out, group):
-    ref = cases()
+def summary(out, group, *, ref=None):
+    if ref is None:
+        ref = cases()
     require(
         out["tools"][1] == SOLVER
         and len(out["tools"][0]) == 64

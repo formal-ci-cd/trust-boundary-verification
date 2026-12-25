@@ -1,5 +1,6 @@
 """Run the ordinary verification CLI and the job-grouped single relation on the same source."""
 
+import gzip
 import re
 import resource
 import shutil
@@ -13,7 +14,6 @@ sys.path.insert(0, str(D.parent / "v353"))
 from public353 import (
     FIRST,
     SOLVER,
-    cases,
     digest,
     dump,
     encode,
@@ -24,6 +24,29 @@ from public353 import (
     summary,
     trial,
 )
+from public353 import (
+    cases as old_cases,
+)
+
+
+def cases():
+    # The parallel child skip order was constrained after v353. Pin that measured baseline.
+    raw = (D.parent / "v374/results.json.gz").read_bytes()
+    require(
+        digest(raw)
+        == "5ff16e8d894c8a07a252fb712270d624dc1c95f88d51f9a24f11f328b100a051",
+        "parallel archive",
+    )
+    later = read(gzip.decompress(raw))["rows"]
+    ref = old_cases()
+    for k, (y, r, model, mapping) in ref.items():
+        if "-" not in k:
+            continue
+        key = k + "-" + "B" * len(k.split("-")[0])
+        _, new, meta, *_ = later[key]
+        require(model != new and meta == mapping, "parallel baseline")
+        ref[k] = y, r, new, meta
+    return ref
 
 
 def one(d, b, k, data, audit):
@@ -85,8 +108,13 @@ def one(d, b, k, data, audit):
 
 def check(out, which):
     totals = Counter()
+    ref = cases()
     for side in ("old", "new"):
-        summary({**out, "rows": {k: v[side] for k, v in out["rows"].items()}}, which)
+        summary(
+            {**out, "rows": {k: v[side] for k, v in out["rows"].items()}},
+            which,
+            ref=ref,
+        )
     for k, v in out["rows"].items():
         require(
             all(len(bytes.fromhex(v[f])) == 32 for f in ("order", "answers"))

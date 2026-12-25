@@ -248,6 +248,8 @@ def main():
         "v411/trial411",
         "v412/verify412",
         "v413/trial413",
+        "v414/replay414",
+        "v414/view414",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

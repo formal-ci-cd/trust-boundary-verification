@@ -1,0 +1,482 @@
+{
+  "10-chain-K-read": [
+    "pilot",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "66679e57447fd6a54d2b77461ac072312f33c7fe0764cca9849a6c703a042bde"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-chain-K-write": [
+    "pilot",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "66679e57447fd6a54d2b77461ac072312f33c7fe0764cca9849a6c703a042bde"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-chain-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "b4f9084c18b7d227f5c67f3a4e2dd50ef7850435103bdb7e4203a9fabca76ac6"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-chain-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "b4f9084c18b7d227f5c67f3a4e2dd50ef7850435103bdb7e4203a9fabca76ac6"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-wide-K-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "3f0b75f3b1f072cc3376eb09f0914a13501e1ca45427ce60e0e9b30b9fd4d840"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-wide-K-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "3f0b75f3b1f072cc3376eb09f0914a13501e1ca45427ce60e0e9b30b9fd4d840"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-wide-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "d378662fe3ab292bdf94a445fe18ff49cd47bd81652b2ccf98f87f88a524e363"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "10-wide-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "d378662fe3ab292bdf94a445fe18ff49cd47bd81652b2ccf98f87f88a524e363"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-chain-K-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "89509d1a1e6493baa40a77080420922e6a6f42babafc21c844f16371e490d137"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-chain-K-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "89509d1a1e6493baa40a77080420922e6a6f42babafc21c844f16371e490d137"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-chain-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "17398657146a29a6c3ae9ec1bcaeb1dc44238dfca0d859cad3ef32e83b881477"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-chain-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "17398657146a29a6c3ae9ec1bcaeb1dc44238dfca0d859cad3ef32e83b881477"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-wide-K-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "322ce771235252aa0a85fbc61e81541fd5b59e68ca749df45fab342f6b43332d"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-wide-K-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "322ce771235252aa0a85fbc61e81541fd5b59e68ca749df45fab342f6b43332d"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-wide-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "b3e7d053b8281a28cba380706e42e64e3cc89f07ed8fe684fcd32b38509b2ae3"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "22-wide-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "b3e7d053b8281a28cba380706e42e64e3cc89f07ed8fe684fcd32b38509b2ae3"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-chain-K-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "0cb59ee854ef1163fcb456d039d22aaa74eb179c4773e4018a1d1bb307107790"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-chain-K-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "0cb59ee854ef1163fcb456d039d22aaa74eb179c4773e4018a1d1bb307107790"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-chain-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "cfcec2b21d1df4a5c23086ce76f8f4cae2cd86852bbeeb0f3de9a6fdee26ddc7"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-chain-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "cfcec2b21d1df4a5c23086ce76f8f4cae2cd86852bbeeb0f3de9a6fdee26ddc7"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-wide-K-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "07343b58ce05c43d70aed86357fb0e339dfb1349cd6773439a4216c3371f12b2"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-wide-K-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "07343b58ce05c43d70aed86357fb0e339dfb1349cd6773439a4216c3371f12b2"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-wide-R-read": [
+    "middle",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "828e1e2ccd160bffc37c2841f7dd3577dc24a67d8fe3fb1dfb9520924b632c99"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "31-wide-R-write": [
+    "middle",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "828e1e2ccd160bffc37c2841f7dd3577dc24a67d8fe3fb1dfb9520924b632c99"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-chain-K-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "25851a7c96362c8ce92ef226e7f35c550ce68d94062e9280c9095589d2d77469"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-chain-K-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "25851a7c96362c8ce92ef226e7f35c550ce68d94062e9280c9095589d2d77469"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-chain-R-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "2c6441a74f4b17f912abf454521f49f032330b04bf99d6ee2e772d4690459647"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-chain-R-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "2c6441a74f4b17f912abf454521f49f032330b04bf99d6ee2e772d4690459647"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-wide-K-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "191a776e2dcf05970aec7892c83d554aabaf14d8f887b58eef4dffb76788576b"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-wide-K-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "191a776e2dcf05970aec7892c83d554aabaf14d8f887b58eef4dffb76788576b"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-wide-R-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "ae7f233ecea417c855d7c4baaf19918603fdb0d822ec43d929c5a389bc9072dd"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "40-wide-R-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "ae7f233ecea417c855d7c4baaf19918603fdb0d822ec43d929c5a389bc9072dd"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-chain-K-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "1d0dc175a01880f23e49315073b330c8c7e5e37eeafe02c3edf3d31a5cd6189b"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-chain-K-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "1d0dc175a01880f23e49315073b330c8c7e5e37eeafe02c3edf3d31a5cd6189b"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-chain-R-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "e260ded1ccf3f6bc3677621756372ce6bca689d29b85b22283ed1c69349640a1"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-chain-R-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "e260ded1ccf3f6bc3677621756372ce6bca689d29b85b22283ed1c69349640a1"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-wide-K-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "537099d09048819ebdeda0754153a74c2ab6683720060bc6200ad27a2959c528"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-wide-K-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "537099d09048819ebdeda0754153a74c2ab6683720060bc6200ad27a2959c528"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-wide-R-read": [
+    "large",
+    {
+      "reader.yml": "d58f393e4f7a025f16889b8744127c5bfd86b6ebee4449b093e923c943674bff",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "edd57b3f9844fb32c480b0c39f3a381ebfeafe9e7332b4adc17c2879204f5b0a"
+    },
+    {
+      "no_pr_artifact_boundary": false,
+      "no_pr_object_restored": true
+    }
+  ],
+  "48-wide-R-write": [
+    "large",
+    {
+      "reader.yml": "58cfaaf04ac3daaea2db436a1dfc5e46958a8edd7904a4e59daa1965c7ea0dc3",
+      "settings.json": "c89f0930e02fc840a187245a454c9e9688656607ec5c085a20375c08945b18e5",
+      "source.yml": "edd57b3f9844fb32c480b0c39f3a381ebfeafe9e7332b4adc17c2879204f5b0a"
+    },
+    {
+      "no_pr_artifact_boundary": true,
+      "no_pr_object_restored": true
+    }
+  ]
+}

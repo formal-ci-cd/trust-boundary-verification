@@ -1,0 +1,1060 @@
+{
+  "bin": "70c1bbf28748468c72e29c23565b22e3d76560faed6df93a7052a45f666b947e",
+  "pin": "3f72cd2f47adda45e6f2564312c69912d5b208926db375b90b7ba369d5999490",
+  "rows": {
+    "direct-error-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "0765f20ad0fc9bb44c58b61c8cec424986c638ab56fbd0d6f34f3eea46c72a79",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "direct-error-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ff44e3964fb2e1d2343eac62bdb1693a884661143c6d8340023c7032c6469f7d",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "direct-error-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "18d809c0905071745bd1241536df34c94d5f7fbd12d8d7dd8a93c26813af64f4",
+      "model": "65ac1aaddaec3a4a89dd96b1df1647d5723b6231c1bf579674f0d793825f1a3f",
+      "objects": 2,
+      "probe": "e788421647c939dde3b1356a389038e564feab8ac0ff243d08061a2a12f12a45",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": true,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "7f02ea037b397785ddb50616fdb8776662ae500990231f5f54e30b29139f3689"
+    },
+    "direct-found-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1424e9d50f4171e458d6b2b4f9bd863be6a632fb8f5bc2a52f4f26f88a0c818e",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "direct-found-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1295d4e43fa5e409932779efb9c26677cac04d25ee9146c28c3b2dcfa0478337",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "direct-found-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "14d4bdcf86dcea8cb49bdc85671b33706e36de11647ba05980a1ead599b3278d",
+      "model": "ae70734b02124adfe19c398b83668506f88e6992be960bcd925191c5353da3b8",
+      "objects": 2,
+      "probe": "17e5bcd7e3de3e5f91c76daa3231473c378d414d03904af30576787f6e3c4b54",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "direct-warn-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "869e64d1757353fd55684a084e651ca004cce51ec3f87ac75b95d9128568430e",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "direct-warn-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "9dd0d1601ceedaee85b167661bea4986001237dafbc8291462d46195a3d02b42",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "direct-warn-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "5981df984fbc356f645ff36ae65e6e9d215166ddb4c56fd1fc96a2c4ca4ee4d3",
+      "model": "a4e59015676109c2550b14ed7fdbdb5107f88ab4abe572b270aabf3727fe63b9",
+      "objects": 2,
+      "probe": "d1ab6c2e245252629148f9c8d4dc38b9e35fb2673376357863bc7b9e39adf22e",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "ca551da3f7a722fcc01c92f1a227e6c63c488c411f555d2841e8df0cd0265eac"
+    },
+    "nested-error-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "284aaca39b42d20cd9972a4203522316e8b4ad6bccfe5e7077457d6607cfc672",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "nested-error-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "a7215cc0db03bccbef0f69da60aa85ce68fbf2e14085db2be1fe8ec7e24035ab",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "nested-error-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "dc0945cfd4a715b8634c66f64d4234efc315a81565182df21b644a05b41e8258",
+      "model": "65ac1aaddaec3a4a89dd96b1df1647d5723b6231c1bf579674f0d793825f1a3f",
+      "objects": 2,
+      "probe": "e788421647c939dde3b1356a389038e564feab8ac0ff243d08061a2a12f12a45",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": true,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "7f02ea037b397785ddb50616fdb8776662ae500990231f5f54e30b29139f3689"
+    },
+    "nested-found-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "9646b723ba17714c0d47d9e96eb0cb2d5bec5cfc3fa477723689fc1ccbc924cb",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "nested-found-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "940cbc5d6d3a7ef6a224559caa5407471e4e461a77dc14fef17ebc334719cdbe",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "nested-found-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "d4ffb608f26587f5f86dc19c6ca02212b806f403d7d84f11896f2c9579c9e881",
+      "model": "ae70734b02124adfe19c398b83668506f88e6992be960bcd925191c5353da3b8",
+      "objects": 2,
+      "probe": "17e5bcd7e3de3e5f91c76daa3231473c378d414d03904af30576787f6e3c4b54",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "nested-warn-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1e97ea2513cf2440fc0102a66817beeef09558d0ce1af48623e6997cf43206f8",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "nested-warn-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "15a531ea3394e763d48406ea17698d13e579b82752d4280e487e5bc7e5f348e0",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "nested-warn-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "33017db3b99c9c129892ca8cf68e4e58ea6b10d8818ad4d4bf17892d601420ff",
+      "model": "a4e59015676109c2550b14ed7fdbdb5107f88ab4abe572b270aabf3727fe63b9",
+      "objects": 2,
+      "probe": "d1ab6c2e245252629148f9c8d4dc38b9e35fb2673376357863bc7b9e39adf22e",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "ca551da3f7a722fcc01c92f1a227e6c63c488c411f555d2841e8df0cd0265eac"
+    },
+    "plain-error-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ff5d78f5a4743084e52a979d3b82a1a877a57a4c6c70c713c89c10814c7a70c9",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "plain-error-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "ff5d78f5a4743084e52a979d3b82a1a877a57a4c6c70c713c89c10814c7a70c9",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "plain-error-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "583ecaf54865b2dae0237f3ac8ce957d736068dee90d68dfa6c0cea167cb81d6",
+      "model": "65ac1aaddaec3a4a89dd96b1df1647d5723b6231c1bf579674f0d793825f1a3f",
+      "objects": 2,
+      "probe": "e788421647c939dde3b1356a389038e564feab8ac0ff243d08061a2a12f12a45",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": true,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "7f02ea037b397785ddb50616fdb8776662ae500990231f5f54e30b29139f3689"
+    },
+    "plain-found-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "05540c22071d0278bcd095fddb8110149428de4d0301066bf43cd32a86c9d78d",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "plain-found-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "05540c22071d0278bcd095fddb8110149428de4d0301066bf43cd32a86c9d78d",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "plain-found-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "cfa73427b0ed1a1af65b8abaeedb3e5fbf53cb262792b2950fcf01381a3356d5",
+      "model": "ae70734b02124adfe19c398b83668506f88e6992be960bcd925191c5353da3b8",
+      "objects": 2,
+      "probe": "17e5bcd7e3de3e5f91c76daa3231473c378d414d03904af30576787f6e3c4b54",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "plain-warn-default": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "b31af1255277a99df9de08bc433fbd8fa176889a2a73d10765dcbe06fcb4e8f3",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "plain-warn-false": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "b31af1255277a99df9de08bc433fbd8fa176889a2a73d10765dcbe06fcb4e8f3",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "plain-warn-true": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "f29300637a318b0d28632ce6c94ebc810e1cdd661b18f9f03398b9aadc405068",
+      "model": "a4e59015676109c2550b14ed7fdbdb5107f88ab4abe572b270aabf3727fe63b9",
+      "objects": 2,
+      "probe": "d1ab6c2e245252629148f9c8d4dc38b9e35fb2673376357863bc7b9e39adf22e",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "ca551da3f7a722fcc01c92f1a227e6c63c488c411f555d2841e8df0cd0265eac"
+    },
+    "snapshot-error-default": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "f0d882b4d605580741f1e61c77f2fbd64264524bdc2ef14f234626b3ed8257c8",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "snapshot-error-false": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "99a2ab8a4fa45b3831f2210ac56918b357513bf50745db242943e5f21e8a40fa",
+      "model": "fe4eda367ff64ce49d74a2d35da1a16626392bfa03edf70b4b74efb696b510bb",
+      "objects": 2,
+      "probe": "39a5db27a471ae9870203ae78f52d45a3088f0d123d2bb8ff380c82873d0f42d",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": true,
+        "ended": true,
+        "failed": true,
+        "finished_failure": true,
+        "helper": false,
+        "next_skipped": true,
+        "restored": false,
+        "write": false
+      },
+      "status_log": "23178a2156cd735d5ad5c7943d593dd82344e5f3034b7b34415435316497f80a"
+    },
+    "snapshot-error-true": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "3fd975d947a8bceb47ca93dd3c362131492e296f4db6b644b657c6830b7fbac0",
+      "model": "65ac1aaddaec3a4a89dd96b1df1647d5723b6231c1bf579674f0d793825f1a3f",
+      "objects": 2,
+      "probe": "e788421647c939dde3b1356a389038e564feab8ac0ff243d08061a2a12f12a45",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": true,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "7f02ea037b397785ddb50616fdb8776662ae500990231f5f54e30b29139f3689"
+    },
+    "snapshot-found-default": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "c94497a4debea1f12d86e2337e48625b10663f626f5cc3a9b28aa33524ca68d7",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "snapshot-found-false": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "748e8ff7e9db08ff9b47084e8ec2a58efcfcb991a3ebc402de869ada69a37d5c",
+      "model": "8880873fddad9914978ef31c3930c684fceb216585d0b55abcae4fcf1878b4d7",
+      "objects": 2,
+      "probe": "217d9b588c11f78f593aa4ec9c35a7599783468049a2ca47b8747459c7510743",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "snapshot-found-true": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "f786c7290a5166954e464d2aa3091529095a197e02c9b051b2567399f48b926b",
+      "model": "ae70734b02124adfe19c398b83668506f88e6992be960bcd925191c5353da3b8",
+      "objects": 2,
+      "probe": "17e5bcd7e3de3e5f91c76daa3231473c378d414d03904af30576787f6e3c4b54",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": true,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "c736265bf132180277e0b6cebc9f526abd397823618a06bb733f9bec7b6e6528"
+    },
+    "snapshot-warn-default": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "a0b574d336b086bfd69fed74d837404aa0a102201b708911978d8ff5b0d85b02",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "snapshot-warn-false": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "284610bcff252412fbd40d54b7bb402871d02c7e15a21ee648bf03ed313d8c21",
+      "model": "83d633e7e4fb3f397935e28c7fc35b35639f51ccb3c04c682dee7beeb362e65a",
+      "objects": 2,
+      "probe": "15aa167198b754f52f960c45463abff9c9001975343a1ec70a6034c7a5117bf2",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "4eeeecdbccefeaca08d6440dad2a93f08619319f39d5778137ed396af54aaf6d"
+    },
+    "snapshot-warn-true": {
+      "diagnostics": [
+        "composite-workspace-snapshot",
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "6ad8d565d2cdabcbe86f6440d1bcc20013fad95676ad8286b643c94b40ec7c9f",
+      "model": "a4e59015676109c2550b14ed7fdbdb5107f88ab4abe572b270aabf3727fe63b9",
+      "objects": 2,
+      "probe": "d1ab6c2e245252629148f9c8d4dc38b9e35fb2673376357863bc7b9e39adf22e",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        2
+      ],
+      "status": {
+        "concluded_failed": false,
+        "ended": true,
+        "failed": false,
+        "finished_failure": false,
+        "helper": false,
+        "next_skipped": false,
+        "restored": true,
+        "write": true
+      },
+      "status_log": "ca551da3f7a722fcc01c92f1a227e6c63c488c411f555d2841e8df0cd0265eac"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

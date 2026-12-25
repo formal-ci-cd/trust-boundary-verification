@@ -1706,7 +1706,7 @@ fn composite_branch_guard_shares_the_fixed_run_ref() {
         let ir = parse(
             &f,
             &cfg,
-            &format!("        with: {{path: package.txt}}\n        if: {expr}\n"),
+            &format!("        with: {{path: package.txt}}\n        if: {expr:?}\n"),
         )
         .unwrap();
         let c = compiler::compile(
@@ -1754,7 +1754,7 @@ fn composite_branch_guard_rejects_other_ref_forms() {
             parse(
                 &f,
                 &cfg,
-                &format!("        with: {{path: x}}\n        if: {expr}\n")
+                &format!("        with: {{path: x}}\n        if: {expr:?}\n")
             )
             .is_err(),
             "{expr}"

@@ -258,6 +258,8 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 
 [複数階層の呼出し](../experiments/provenance/v382/README.md)は呼出す各原本を同じ対応表へ登録します．[相対パスを使うローカルのAction](../experiments/provenance/v383/README.md)は，例えば `./.github/actions/note` をキーにし，その値に `path`，`sha256` のほか `"assume_workspace_snapshot": true` を付けます．参照と同じ文字列を使用してください．この指定は，呼出し時点で同一内容の定義が存在するという仮定を置きます．実行中のcheckoutや原本の書換えは確認しません．仮定の診断 `composite-workspace-snapshot` を確認してください．
 
+[静的なmatrixとComposite入力](../experiments/provenance/v392/README.md)では，例えば呼出し元の `with` に `name: ${{ matrix.tag }}` を指定し，内部のUploadで `name: report-${{ inputs.name }}` と書けます．対象の全行でtagを確定できることが必要です．行ごとに別名で保存する場合は受信側の指定にも名前の違いが現れるかを確認してください．`composite-unused-input` は固定した原本の内部で使わない引数のenv参照を省略したという診断です．
+
 `python3 experiments/stage4/composite/check.py` で[固定事例の対策前後](../experiments/stage4/composite/README.md)を検査できます．この例では別途，保存領域とhashFiles結果，scenarioの `assume_pr_merge_checkout` を仮定しています．
 
 ## Web画面

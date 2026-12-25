@@ -69,9 +69,11 @@ status関数，matrix producer，未確定の断片等へ，この事前評価�
 
 ### 外部Composite Actionの部分展開
 
-[parser/composite.rs](../src/parser/composite.rs) は再利用workflow展開後，matrix展開前に，登録した参照の呼出しを同じjobの内部step列へ置換します．シェルや外部Actionを実行せず，原本のSHAと内外の位置を保持します．Cacheの復元は展開位置で，複合Cacheの保存は既存のjob終了処理で判定します．登録しない呼出しは従来どおり未対応です．
+[parser/composite.rs](../src/parser/composite.rs) は再利用workflowを展開してから，登録した参照の呼出しを同じjobの内部step列へ置換します．通常はmatrixの行を確定する前に展開します．静的なmatrixの値を呼出し引数へ直接渡す場合は，各行が決まってから展開します．シェルや外部Actionを実行せず，原本のSHAと内外の位置を保持します．Cacheの復元は展開位置で，複合Cacheの保存は既存のjob終了処理で判定します．登録しない呼出しは従来どおり未対応です．
 
 - 登録した直列の定義を[最大9階層](../experiments/provenance/v382/README.md)まで展開します．静的な入力の直接参照，runnerのOS，固定条件，内部の先行stepの成否や出力を使う一部の式に対応します．内部の参照先は呼出しごとに対応付け，親から呼出し全体の成否・出力を読む形や循環参照は拒否します．
+- [名前やパスの組立て](../experiments/provenance/v389/README.md)では，with，env，working-directoryの固定文字と直接の入力参照を一度だけ結合します．[静的なmatrix](../experiments/provenance/v392/README.md)の列を単独で渡す場合は，必ず同じ行の値を使います．欠損，大小文字の衝突，未確定の式は拒否します．[数値の扱い](../experiments/provenance/v395/README.md)は引数・既定値・matrixで共通です．
+- [入力だけで決まる内部if](../experiments/provenance/v393/README.md)では，入力値を文字列として参照します．空文字は偽で，文字列のfalseや0は真です．呼出し元の条件と，通常の暗黙の成功条件は引き続き必要です．[固定のcontinue-on-error](../experiments/provenance/v385/README.md)は内部の通常stepに限ります．
 - 内部runは呼出し側の既定作業ディレクトリを継承しません．[静的な相対パス](../experiments/provenance/v381/README.md)には，その場所が存在する仮定を置きます．ローカル定義は別途[実行時の原本の仮定](../experiments/provenance/v383/README.md)が必要です．
 - 外部仮定のある場合だけ，指定内部stepで環境変数の保存先を1つの代表ファイルへ，指定のhashFiles式を仮定したダイジェストへ対応させます．診断に仮定を残します．特定のキー全体や転送成否は指定しません．
 - 生成過程への影響は従来のpull_request条件を維持します．追加の仮定を有効にすると，pull_request_targetかつforkで，対象のmerge checkoutが同じjobで既に成功した場合も含めます．個々の書込みがPR由来であることを確定する規則ではありません．

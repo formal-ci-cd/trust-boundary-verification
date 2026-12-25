@@ -1,5 +1,7 @@
 # 研究の現状
 
+**[依存関係を1つ変えたときの保存と復元](provenance/dec25.md)**　[実行例](../examples/receipt-dependencies/README.md)から，終了状態の集合，保存直後の分岐，複数条件の同時成立の違いを確認できます．
+
 **[保存した時点で，復元先は決まっていたか](provenance/dec24-night.md)**　YAMLの1行の違いと，同じ保存状態からの分岐を3例で比較する．
 
 **[標準ポリシーの評価　同じ実行でも，違う成果物の権限を混ぜると誤る](provenance/dec24-policy.md)**　保存元と復元先の権限差を，同じArtifactの受渡しに対して検査します．

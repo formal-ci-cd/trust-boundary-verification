@@ -30,7 +30,14 @@ def props(m, mode):
         == ("object_0", 1, 0, "/workspace/note.txt"),
         member,
     )
-    [site] = [s for s in m["use_sites"] if s["job"] == 1 and s["step"] == 2]
+    [site] = [
+        s
+        for s in m["use_sites"]
+        if s["job"] == 1
+        and s["step"] == 2
+        and s["kind"] == "file-read"
+        and s["file"] == member["destination"]
+    ]
     [rd] = [v for v in m["received_reads"]["explicit"] if v["site"] == site["symbol"]]
     if mode == "use":
         t = m["l2_target"]

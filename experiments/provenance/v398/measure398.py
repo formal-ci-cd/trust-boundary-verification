@@ -10,6 +10,7 @@ from itertools import repeat
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v391"))
 from ends391 import compare, observe
 from register398 import encode, fixed, need, read, sha
 

@@ -32,6 +32,6 @@
 |実OSSのYAMLを変換できたか|[主入力1,000件の971件で変換・平坦化](../../experiments/provenance/v405/README.md)．既知のArtifact記述がある272件中，全位置に対応したのは221件|残りの位置や不足した参照先を無視して安全としない．正解率は未測定|
 |期待したとおりに受信を区別できたか|[上書き48設定](../../experiments/provenance/v413/README.md)で，名前では分岐する4設定が同じ世代では0．[復元成否を分けた64設定](../../experiments/provenance/v412/README.md)では3分類を検査|小さい合成例の前提下．設定数と独立したリポジトリ数は異なる|
 |形式検証でどんな差を示せるか|[終了状態が一致した6,920対のうち553対](../../experiments/provenance/v398/README.md)で，同じ保存直後からの分岐だけを見ると可能から不可能に変わった|十分な実行状態を持つグラフでも判定できる．静的解析全般との優劣は示さない|
-|どれくらいの費用か|[反例付き2問](../../experiments/provenance/v416/README.md)は40設定で完了，最長約615秒．[29問の以前の測定](../../experiments/provenance/v332/README.md)では4件が12時間で未完了．[BDDの設定を変更した追試](../../experiments/provenance/v420/README.md)では同じ4件が反例なしで約8〜26分で完了|モデル，問い，設定が異なる．未完了は不達に加えない|
+|どれくらいの費用か|[反例付き2問](../../experiments/provenance/v416/README.md)は40設定で完了，最長約615秒．[29問の以前の測定](../../experiments/provenance/v332/README.md)では4件が12時間で未完了．[BDDの設定を変更した追試](../../experiments/provenance/v420/README.md)では同じ4件が反例なしで約8〜26分，[反例付き](../../experiments/provenance/v423/README.md)で約49〜121分で完了|モデル，問い，設定が異なる．未完了は不達に加えない|
 
 各行は別の問いに対応し，一部で同じ入力・回答を再利用した．[重複の照合](../../experiments/provenance/v409/README.md)と[Gitに保存した結果の再計算](../../experiments/provenance/v308/README.md)を参照．

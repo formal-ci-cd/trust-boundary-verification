@@ -11,7 +11,7 @@ D = Path(__file__).resolve().parent
 sys.path.insert(0, str(D.parent / "v396"))
 from layout396 import FIRST, SOLVER, cases, digest, dump, encode, read, require, run
 
-BIN = "undefined"
+BIN = "1818d8d5b0a4aad553493091694ea4e9083ec869fdd4522fa58b386d52d513c4"
 NAMES = [
     "no_pr_object_restored",
     "no_pr_artifact_boundary",

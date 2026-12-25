@@ -314,6 +314,14 @@ fn private_ids(raw: &Value, steps: &mut [Value]) -> Result<BTreeMap<usize, Priva
     Ok(refs)
 }
 
+// 数値の文字列化は経路に依存させない．丸めや小数の描画が不明な場合は
+// 引用符で指定された文字列との比較を確定させない．
+fn input_scalar(value: &Value) -> bool {
+    value.is_string()
+        || value.is_boolean()
+        || value.as_i64().is_some_and(|n| n.unsigned_abs() < 1 << 53)
+}
+
 fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
     let mut defaults = BTreeMap::new();
     if let Some(declared) = raw.get("inputs") {
@@ -330,7 +338,7 @@ fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
                 return Err("Compositeのinputが不正です".into());
             }
             let value = match spec.get("default") {
-                Some(v) if v.is_string() || v.is_boolean() || v.is_number() => Some(super::text(v)),
+                Some(v) if input_scalar(v) => Some(super::text(v)),
                 None if spec["required"] == true => None,
                 None => Some(String::new()),
                 _ => return Err("Compositeのinput既定値が不正です".into()),
@@ -367,10 +375,7 @@ fn arguments(def: &Definition, step: &Value) -> Result<(expansion::Bindings, boo
             .ok_or("Compositeのwithはmappingが必要です")?
         {
             let key = name.to_ascii_lowercase();
-            if !values.contains_key(&key)
-                || !set.insert(key.clone())
-                || !(value.is_string() || value.is_boolean() || value.is_number())
-            {
+            if !values.contains_key(&key) || !set.insert(key.clone()) || !input_scalar(value) {
                 return Err("Compositeのwithは宣言済みの静的なscalarのみ対応".into());
             }
             // 呼出し側の単独のenv参照だけを許す．関数の評価失敗や
@@ -778,7 +783,7 @@ fn matrix_field(value: &Value) -> Option<&str> {
     expression::is_legal_keyword(field).then_some(field)
 }
 
-// matrixの各値は同じ行から取る．内部定義へmatrixの名前空間を公開しない．
+// 呼出しの引数を同じ行から取る．内部に元から存在するmatrix式は通常の行展開に残す．
 fn bind_matrix_call(step: &mut Value, row: &serde_json::Map<String, Value>) -> Result<(), String> {
     if let Some(args) = step.get_mut("with").and_then(Value::as_object_mut) {
         for arg in args.values_mut() {
@@ -792,9 +797,7 @@ fn bind_matrix_call(step: &mut Value, row: &serde_json::Map<String, Value>) -> R
                 ));
             };
             if choices.next().is_some()
-                || !(value.is_string()
-                    || value.is_boolean()
-                    || value.as_i64().is_some_and(|n| n.unsigned_abs() < 1 << 53))
+                || !input_scalar(value)
                 || value.as_str().is_some_and(|v| v.contains("${{"))
             {
                 return Err(format!(

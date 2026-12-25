@@ -1585,3 +1585,51 @@ fn composite_input_guard_keeps_implicit_success_after_failure() {
         &format!("AG !(pc_j0 = failed & outcome_j0_s4 = {skipped})")
     ));
 }
+
+#[test]
+fn composite_numeric_inputs_share_the_same_precision_limit() {
+    let f = Fixture::new();
+    for (literal, allowed) in [
+        ("0", true),
+        ("true", true),
+        ("9007199254740991", true),
+        ("9007199254740992", false),
+        ("-9007199254740993", false),
+        ("'9007199254740993'", true),
+        ("1.5", false),
+        ("'1.5'", true),
+    ] {
+        let raw = WRAPPER.replace("default: base", &format!("default: {literal}"));
+        let with_default = parse(&f, &wrapper(&f, &raw), "        with: {path: x}\n").is_ok();
+        let caller = parse(
+            &f,
+            &wrapper(&f, WRAPPER),
+            &format!("        with: {{name: {literal}, path: x}}\n"),
+        )
+        .is_ok();
+        let matrix =
+            matrix_call(&f, &format!("[{{tag: {literal}, file: x}}]"), WRAPPER, "").is_ok();
+        assert_eq!([with_default, caller, matrix], [allowed; 3], "{literal}");
+    }
+}
+
+#[test]
+fn composite_keeps_the_matrix_context_distinct_from_named_inputs() {
+    let f = Fixture::new();
+    let body = WRAPPER
+        .replace("name: ${{ inputs.name }}", "name: ${{ matrix.other }}")
+        .replace("ITEM: ${{ inputs.path }}", "ITEM: ${{ inputs.name }}");
+    let ir = matrix_call(
+        &f,
+        "[{tag: first, file: a, other: north}, {tag: second, file: b, other: south}]",
+        &body,
+        "",
+    )
+    .unwrap();
+    for (job, label) in ir.jobs.iter().zip(["first", "second"]) {
+        assert_eq!(job.steps[1].env["ITEM"], label);
+    }
+    let c = compiler::compile(ir, Restrictions::default()).unwrap();
+    assert_eq!(c.manifest.objects[0].name, "north");
+    assert_eq!(c.manifest.objects[1].name, "south");
+}

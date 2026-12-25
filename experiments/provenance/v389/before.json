@@ -1,0 +1,439 @@
+{
+  "bin": "70c1bbf28748468c72e29c23565b22e3d76560faed6df93a7052a45f666b947e",
+  "pin": "59c1ceb37baba48836618e8263c28afcfbbdc7f0b65f33c161765f7a8837ef3b",
+  "rows": {
+    "0-00-plain": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "21b0a72df9c46b200b2724074f52ed20ea2bde888d8eef0666d68474cda25776",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "0-01-plain": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "c36a5b239d2e8c026cc31b820cbbd218810895687108bcc31e588cb02a1e71b2",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "0-10-plain": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "74ee12e6d21f14449a590742cc0743237f7fd4c992b1dea106e2d72233f0f019",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "0-11-plain": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "8d4d39a806479b9e3897c9ec13f7a24eb299661eaa1a4c3ffc4572a0360c633b",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "1-00-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-00-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2d0ce24778cd8f3ebe52286ef8a9fb338821e17010373287bb9797a3d56f83c3",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "1-00-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-00-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-00-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-01-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-01-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "5cb81beb4150858e597ca5ab50064b40035459bfd8aa36c7ce8295542cde021b",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "1-01-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-01-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-01-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-10-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-10-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "dd5e33e8854e4a61be2809b958316ee4fdac3c3cf89ad0485d0c1f2ccd3b7af2",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "1-10-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-10-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-10-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-11-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-11-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "1cb44565b75e348325e95fffa13e2cff57f9c5d08cf955c3c1e8be808c9d5e09",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "1-11-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "1-11-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "1-11-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-00-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-00-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "e7f5ce91e1d4829ec10169cef408d637888432ec114a1befadaebeb002c6e2a9",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "2-00-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-00-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-00-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-01-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-01-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "3458c22b092b4fc053ec4674f6094df8ae4053cd6bffb9354dc5a45c39e641ef",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "2-01-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-01-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-01-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-10-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-10-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "2755ccc5c619f4dadcaf9d5b8460791708be3fae8e11c24574278fe28d775ff9",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "2-10-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-10-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-10-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-11-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-11-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "be5149f0dacd0f9bdaf0daf3a657157b4c3c2c0acb5b6950f5b16004e5a3aa66",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "2-11-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "2-11-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "2-11-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-00-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-00-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "13276557d9d112679cd71cd3b5415b4a12ed9cd375cf223a3d5eab4d46edf5ba",
+      "model": "ed156abe79bf76904f25c34d3c0b4b8d3deb2a40ae9e2d5b8e893739eae45051",
+      "objects": 1,
+      "probe": "601cb441a99049e8fb19e82155672133cedfd287bd366a4aa9a495f0f2669087",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "9-00-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-00-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-00-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-01-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-01-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "7746ea2b537fd323aa77dc5e7127e4062a091aa99449a9a4573208ff9e88bc7b",
+      "model": "54786c709b12b5a04de88afaccdec8334cae584579af4cf91f751b5d66b9a105",
+      "objects": 1,
+      "probe": "32541ef2f5608c5f5bb5aeceefc5aefbbe913f9e1a257f68ffce8db2d89f0c7b",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "9-01-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-01-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-01-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-10-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-10-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "fa3fd480909e7392647a0ef6f0e7b3b76164c3da01f774853e39205fd42f42a8",
+      "map": "6ac436427e995472b54af0d6c4ba86c775241eca1cffdf1bce64dff8f2825dbc",
+      "model": "ed4a95bcd4b20ab4590d3216da9b14427dbed40e41d615cc84a62e12254b1412",
+      "objects": 1,
+      "probe": "22057dbc7c7c0d32f8261e4bb5d130cf8c0ccbb6b6466c01432a6c9671aac6cd",
+      "receipt": [
+        false
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "9-10-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-10-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-10-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-11-dot": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-11-fixed": {
+      "diagnostics": [
+        "step-key",
+        "cache-inventory-closed"
+      ],
+      "jobs": 2,
+      "log": "68f86ed4d4979670ac23acd67ef697d421470ffcaf694e386798679d5583b56f",
+      "map": "907f3f8e522d7ad6741c5b927a04162dc309732b982651dd0d3370d832a5c80f",
+      "model": "98470ca6340154f0ba9730b00b843c69316e6d8ad05ef4f8b4e346efc2740536",
+      "objects": 1,
+      "probe": "19a3375d751e1e13fcd40150ae3cb07387dbeb73eeddc85224732da0d36cb63f",
+      "receipt": [
+        true
+      ],
+      "sites": [
+        1
+      ]
+    },
+    "9-11-index": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u5185\u90e8run\u306eworking-directory\u306f\u4f5c\u696d\u9818\u57df\u5185\u306e\u9759\u7684\u306a\u76f8\u5bfe\u30d1\u30b9\u306b\u9650\u308a\u307e\u3059"
+    },
+    "9-11-unused": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    },
+    "9-11-used": {
+      "rejection": "\u30a8\u30e9\u30fc: Composite\u306e\u52d5\u7684\u30fb\u9577\u5927\u306a\u5165\u529b\u5024\u306f\u672a\u5bfe\u5fdc"
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

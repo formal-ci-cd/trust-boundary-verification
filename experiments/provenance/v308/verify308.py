@@ -1,5 +1,6 @@
 """Offline checks for the first integrated packet. No solvers, CI runners or network."""
 
+import argparse
 import json
 import subprocess
 import sys
@@ -89,6 +90,13 @@ def structural():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--extended",
+        action="store_true",
+        help="regenerate all job condition predictions and compare 107,520 rows",
+    )
+    args = parser.parse_args()
     structural()
     series = subprocess.check_output([sys.executable, "-B", V / "v333/count333.py"])
     check(series == (V / "v333/counts.json").read_bytes(), "independent counts")
@@ -163,6 +171,7 @@ def main():
         "v331/check331",
         "v332/summarize332",
         "v332/test332",
+        "v332/final332",
         "v334/probe334",
         "v335/check335",
         "v336/recount336",
@@ -188,6 +197,7 @@ def main():
         "v357/test357",
         "v357/recount357",
         "v358/threshold358",
+        "v359/check359",
         "v360/test360",
         "v361/waits361",
         "v361/trace361",
@@ -209,6 +219,11 @@ def main():
         "v381/dirs381",
         "v382/panel382",
         "v383/local383",
+        "v385/tolerate385",
+        "v385/recount385",
+        "v380/compare380",
+        "v386/test386",
+        *(("v375/run375", "v380/run380") if args.extended else ()),
     ):
         cmd = (
             ["ruby", V / key]
@@ -217,6 +232,14 @@ def main():
         )
         subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)
         print(key, "OK", flush=True)
+    if args.extended:
+        for script, target in (("predict386", "predictions"), ("audit386", "results")):
+            folder = V / "v386"
+            actual = subprocess.check_output(
+                [sys.executable, "-B", folder / (script + ".py")]
+            )
+            check(actual == (folder / (target + ".json")).read_bytes(), script)
+            print(f"v386/{script} OK", flush=True)
 
 
 if __name__ == "__main__":

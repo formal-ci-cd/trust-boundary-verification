@@ -1,6 +1,6 @@
 """Check the two CLI reclassifications and render the final paired measurements."""
 
-from summarize332 import P, read, require, sha, check, render, pair
+from summarize332 import P, check, pair, read, render, require, sha
 
 
 def complete():

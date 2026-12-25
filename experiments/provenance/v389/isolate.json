@@ -1,0 +1,121 @@
+{
+  "arguments": {
+    "nested intermediate internal condition": {
+      "calls": 8,
+      "empty": 7,
+      "has fixed text": 1,
+      "only fixed text": 1,
+      "values fixed text": 2
+    },
+    "nested target flat": {
+      "calls": 1,
+      "has input expression": 1,
+      "values input expression": 1
+    },
+    "nested target internal step reference": {
+      "calls": 2,
+      "has fixed text": 2,
+      "has input expression": 2,
+      "has other expression": 2,
+      "values fixed text": 12,
+      "values input expression": 2,
+      "values other expression": 2
+    },
+    "workspace target caller restriction": {
+      "calls": 1,
+      "has other expression": 1,
+      "has single input": 1,
+      "values other expression": 1,
+      "values single input": 1
+    },
+    "workspace target input value": {
+      "calls": 6,
+      "has fixed text": 6,
+      "has other expression": 6,
+      "values fixed text": 12,
+      "values other expression": 17
+    },
+    "workspace target internal step reference": {
+      "calls": 1,
+      "has fixed text": 1,
+      "only fixed text": 1,
+      "values fixed text": 1
+    }
+  },
+  "definitions": {
+    "nested intermediate internal condition": {
+      "directory": 1,
+      "directory single input": 1,
+      "dot output in env": 2,
+      "dot output in if": 2,
+      "dot output in other argument": 2,
+      "input context in env": 3,
+      "input context in if": 2,
+      "input context in other": 1,
+      "input context in other argument": 3,
+      "roots": 3,
+      "step context in env": 2,
+      "step context in if": 2,
+      "step context in other argument": 2
+    },
+    "nested target flat": {
+      "input context in artifact name or path": 1,
+      "input context in env": 1,
+      "input context in other argument": 1,
+      "roots": 1
+    },
+    "nested target internal step reference": {
+      "dot output in env": 2,
+      "dot output in if": 2,
+      "input context in artifact name or path": 2,
+      "input context in env": 2,
+      "input context in if": 2,
+      "input context in other argument": 2,
+      "roots": 2,
+      "step context in env": 2,
+      "step context in if": 2
+    },
+    "workspace target caller restriction": {
+      "fixed boolean": 1,
+      "input context in artifact name or path": 1,
+      "input context in run": 1,
+      "roots": 1,
+      "step context in if": 1,
+      "tolerance": 1
+    },
+    "workspace target input value": {
+      "fixed boolean": 1,
+      "input context in artifact name or path": 2,
+      "input context in env": 1,
+      "input context in if": 1,
+      "input context in other": 1,
+      "input context in other argument": 1,
+      "input context in run": 2,
+      "roots": 2,
+      "tolerance": 1
+    },
+    "workspace target internal step reference": {
+      "dot output in artifact name or path": 1,
+      "dot output in other argument": 1,
+      "input context in if": 1,
+      "input context in run": 1,
+      "roots": 1,
+      "step context in artifact name or path": 1,
+      "step context in other argument": 1
+    }
+  },
+  "first_diagnosis": {
+    "nested / flat / internal condition / internal condition": 1,
+    "nested / internal step reference / internal condition / internal step reference": 2,
+    "workspace / caller restriction / absent / caller restriction": 1,
+    "workspace / input value / absent / input value": 2,
+    "workspace / internal step reference / absent / internal step reference": 1
+  },
+  "tag_order": "family / target / intermediate / combined",
+  "totals": {
+    "compile attempts": 13,
+    "flat roots with any target step": 0,
+    "positions": 10,
+    "roots": 7
+  }
+}

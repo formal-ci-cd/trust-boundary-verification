@@ -223,6 +223,7 @@ def main():
         "v385/recount385",
         "v380/compare380",
         "v386/test386",
+        "v389/review389",
         *(("v375/run375", "v380/run380") if args.extended else ()),
     ):
         cmd = (

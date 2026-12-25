@@ -235,6 +235,10 @@ def main():
         "v397/test397",
         "v399/joint399",
         "v400/check400",
+        "v401/test401",
+        "v401/project401",
+        "v401/audit401",
+        "v398/package398",
         *(("v375/run375", "v380/run380") if args.extended else ()),
     ):
         cmd = (

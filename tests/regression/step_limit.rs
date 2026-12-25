@@ -312,3 +312,90 @@ fn single_ctl_forward_changes_the_decision_only() {
         assert!(!out.status.success() && !log.exists());
     }
 }
+
+#[test]
+fn whole_model_layout_options_retain_the_answers_and_witnesses() {
+    let f = Fixture::new();
+    let src=f.put("case.yml","on: pull_request\npermissions: {contents: write}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok > message.txt\n      - uses: actions/upload-artifact@v4\n        with: {name: test, path: message.txt}\n");
+    let c = compiler::compile(
+        parser::parse_workflows(&[src]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let model = f.put("case.smv", &c.smv);
+    f.put(
+        "case.smv.map.json",
+        &serde_json::to_string(&c.manifest).unwrap(),
+    );
+    let plain = verification::verify(&model, &f.root.join("standard.log"), 30).unwrap();
+    assert!(plain.status.starts_with("completed-"));
+    assert!(!plain.witnesses.is_empty());
+    for (i, (job_order, monolithic)) in [(true, false), (false, true), (true, true)]
+        .into_iter()
+        .enumerate()
+    {
+        let log = f.root.join(format!("check-{i}.log"));
+        let result = verification::verify_with_layout(
+            &model,
+            &log,
+            30,
+            Default::default(),
+            verification::BddLayout {
+                job_order,
+                monolithic,
+            },
+        )
+        .unwrap();
+        assert_eq!(result.status, plain.status);
+        assert_eq!(result.initial_states_nonempty, Some(true));
+        assert_eq!(result.ctl_initial_states_nonempty, Some(true));
+        assert_eq!(result.witnesses.len(), plain.witnesses.len());
+        assert_eq!(
+            serde_json::to_value(result.properties).unwrap(),
+            serde_json::to_value(&plain.properties).unwrap()
+        );
+        let text = fs::read_to_string(log).unwrap();
+        assert_eq!(text.contains("job_order_sha256: "), job_order);
+        assert_eq!(text.contains(" -mono "), monolithic);
+        assert!(text.contains("-ctt "));
+    }
+}
+
+#[test]
+fn layout_flags_do_not_silently_change_other_verification_modes() {
+    let f = Fixture::new();
+    let model = f.put("case.smv", "MODULE main\nVAR x: boolean;\nCTLSPEC AG x;\n");
+    for flag in ["--job-order", "--monolithic"] {
+        for args in [
+            vec![flag],
+            vec!["--ctl-decision", "q"],
+            vec!["--condition", "run0.fork"],
+            vec!["--safety-only", "bdd"],
+        ] {
+            let log = f.root.join("untouched.log");
+            let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+                .arg("verify")
+                .arg(&model)
+                .arg("--log")
+                .arg(&log)
+                .arg(flag)
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(!out.status.success());
+            assert!(String::from_utf8_lossy(&out.stderr).contains(flag));
+            assert!(!log.exists());
+        }
+    }
+    let result = verification::verify_with_layout(
+        &model,
+        &f.root.join("missing.log"),
+        30,
+        Default::default(),
+        verification::BddLayout {
+            job_order: true,
+            monolithic: false,
+        },
+    );
+    assert!(result.unwrap_err().contains("対応表"));
+}

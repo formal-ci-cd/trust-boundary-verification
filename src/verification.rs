@@ -2,6 +2,7 @@
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
 mod completions;
 pub mod decision;
+mod order;
 pub use completions::{Checkpoint, CompletionClasses};
 pub mod safety;
 use crate::trace;
@@ -132,6 +133,22 @@ pub fn verify_with_options(
     timeout: u64,
     options: CtlOptions,
 ) -> Result<CheckResult, String> {
+    verify_with_layout(model, log, timeout, options, BddLayout::default())
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct BddLayout {
+    pub job_order: bool,
+    pub monolithic: bool,
+}
+
+pub fn verify_with_layout(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+    layout: BddLayout,
+) -> Result<CheckResult, String> {
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
     let map = PathBuf::from(format!("{}.map.json", model.display()));
@@ -161,7 +178,25 @@ pub fn verify_with_options(
         .create_new(true)
         .open(log)
         .map_err(|e| format!("{}: {e}", log.display()))?;
+    let started = Instant::now();
+    let limit = Duration::from_secs(timeout);
     let mut flags = Vec::new();
+    let order_path;
+    if layout.job_order {
+        order_path = order::prepare(&scratch.path, manifest.as_ref(), &mut file, started, limit)
+            .inspect_err(|e| {
+                let _ = writeln!(file, "job_order_error: {e}");
+            })?;
+        flags.extend([
+            "-i",
+            order_path
+                .to_str()
+                .ok_or("job-order: 一時パスがUTF-8ではありません")?,
+        ]);
+    }
+    if layout.monolithic {
+        flags.push("-mono");
+    }
     if options.dynamic {
         flags.push("-dynamic");
     }
@@ -180,8 +215,21 @@ pub fn verify_with_options(
         .map_err(|e| e.to_string())?;
     }
     file.flush().map_err(|e| e.to_string())?;
-    let (exit, timed_out, seconds) =
-        run_checked(&file, &checked, &flags, Duration::from_secs(timeout))?;
+    let (exit, timed_out, seconds) = run_checked(
+        &file,
+        &checked,
+        &flags,
+        if layout.job_order {
+            limit.saturating_sub(started.elapsed())
+        } else {
+            limit
+        },
+    )?;
+    let seconds = if layout.job_order {
+        started.elapsed().as_secs_f64()
+    } else {
+        seconds
+    };
     let output = fs::read_to_string(log).map_err(|e| e.to_string())?;
     let mut initial_states_nonempty = None;
     let mut ctl_initial_states_nonempty = None;
@@ -287,15 +335,21 @@ fn run_checked(
     flags: &[&str],
     limit: Duration,
 ) -> Result<(std::process::ExitStatus, bool, f64), String> {
+    let mut cmd = Command::new("NuSMV");
+    cmd.args(flags).arg(checked).stdin(Stdio::null());
+    run_process(file, &mut cmd, limit)
+}
+
+fn run_process(
+    file: &fs::File,
+    cmd: &mut Command,
+    limit: Duration,
+) -> Result<(std::process::ExitStatus, bool, f64), String> {
     // try_cloneは同じfileの書込み位置を共有し，stdoutとstderrを同じlogへ集める．
     let stdout = file.try_clone().map_err(|e| e.to_string())?;
     let stderr = file.try_clone().map_err(|e| e.to_string())?;
     let started = Instant::now();
-    let mut cmd = Command::new("NuSMV");
     let mut child = cmd
-        .args(flags)
-        .arg(checked)
-        .stdin(Stdio::null())
         .stdout(stdout)
         .stderr(stderr)
         .spawn()

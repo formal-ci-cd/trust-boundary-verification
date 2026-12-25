@@ -343,8 +343,23 @@ fn inputs(raw: &Value) -> Result<BTreeMap<String, Option<String>>, String> {
     Ok(defaults)
 }
 
-fn arguments(def: &Definition, step: &Value) -> Result<expansion::Bindings, String> {
+// 直接参照が一つでも曖昧なら，入力集合を観測し得るものとして扱う．
+// 例として toJSON(inputs) や inputs[変数] では引数を省略できない．
+fn unobserved(steps: &[Value], key: &str) -> bool {
+    static ACCESS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i-u)inputs(?:\.([a-z_][a-z0-9_-]*))?").unwrap()
+    });
+    steps.iter().all(|step| {
+        ACCESS.captures_iter(&step.to_string()).all(|m| {
+            m.get(1)
+                .is_some_and(|id| !id.as_str().eq_ignore_ascii_case(key))
+        })
+    })
+}
+
+fn arguments(def: &Definition, step: &Value) -> Result<(expansion::Bindings, bool), String> {
     let mut values = def.defaults.clone();
+    let mut omitted = false;
     if let Some(passed) = step.get("with") {
         let mut set = std::collections::BTreeSet::new();
         for (name, value) in passed
@@ -358,10 +373,26 @@ fn arguments(def: &Definition, step: &Value) -> Result<expansion::Bindings, Stri
             {
                 return Err("Compositeのwithは宣言済みの静的なscalarのみ対応".into());
             }
-            values.insert(key, Some(super::text(value)));
+            // 呼出し側の単独のenv参照だけを許す．関数の評価失敗や
+            // 暗黙の既定値への置換を勝手に消さない．
+            let text = super::text(value);
+            if text
+                .trim()
+                .strip_prefix("${{")
+                .and_then(|v| v.strip_suffix("}}"))
+                .and_then(|v| v.trim().strip_prefix("env."))
+                .is_some_and(expression::is_legal_keyword)
+                && text.len() <= 4096
+                && unobserved(&def.steps, &key)
+            {
+                values.remove(&key);
+                omitted = true;
+            } else {
+                values.insert(key, Some(text));
+            }
         }
     }
-    values
+    let args = values
         .into_iter()
         .map(|(k, v)| {
             let value = v.ok_or_else(|| format!("Compositeの必須input不足: {k}"))?;
@@ -370,31 +401,60 @@ fn arguments(def: &Definition, step: &Value) -> Result<expansion::Bindings, Stri
             }
             Ok((format!("inputs.{k}"), expansion::Binding::string(value)))
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    Ok((args, omitted))
 }
 
-// 入力をShell本文に埋め戻さない．引数全体が直接参照の場合だけ許す．
-fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), String> {
-    let bind = |value: &mut Value| {
-        if let Some(raw) = value.as_str()
-            && let Some(key) = raw
-                .trim()
-                .strip_prefix("${{")
-                .and_then(|s| s.strip_suffix("}}"))
-            && let Some(binding) = args.get(&key.trim().to_ascii_lowercase())
-        {
-            *value = Value::String(binding.text.clone());
-        }
+// 引用符を含む式の境界は通常の展開と共通．入力をシェル本文やifへ埋め戻さない．
+fn bind_scalar(value: &mut Value, args: &expansion::Bindings) -> Result<(), String> {
+    let Some(raw) = value.as_str() else {
+        return Ok(());
     };
+    if !raw.contains("${{") || !raw.to_ascii_lowercase().contains("inputs") {
+        return Ok(());
+    }
+    static DIRECT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i-u)^inputs(?:\.([a-z_][a-z0-9_-]*)|\[\s*'([a-z0-9_-]+)'\s*\])$")
+            .unwrap()
+    });
+    let unsupported = "Compositeに未解決のinputs/steps参照があります";
+    let mut rendered = String::new();
+    let mut rest = raw;
+    while let Some(start) = rest.find("${{") {
+        let end = expansion::expression_end(rest, start + 3).ok_or(unsupported)?;
+        let key = DIRECT
+            .captures(rest[start + 3..end].trim())
+            .ok_or(unsupported)?;
+        let name = key.get(1).or_else(|| key.get(2)).unwrap().as_str();
+        let binding = args
+            .get(&format!("inputs.{}", name.to_ascii_lowercase()))
+            .ok_or(unsupported)?;
+        rendered.push_str(&rest[..start]);
+        rendered.push_str(&binding.text);
+        if rendered.len() > 4096 {
+            return Err("Composite引数の結合結果が長すぎます".into());
+        }
+        rest = &rest[end + 2..];
+    }
+    rendered.push_str(rest);
+    // 値の末尾と後続するリテラルが結合し，新たな式に化ける場合も拒否．
+    if rendered.len() > 4096 || rendered.contains("${{") {
+        return Err(unsupported.into());
+    }
+    *value = Value::String(rendered);
+    Ok(())
+}
+
+fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), String> {
     for field in ["with", "env"] {
         if let Some(map) = inner.get_mut(field).and_then(Value::as_object_mut) {
             for value in map.values_mut() {
-                bind(value);
+                bind_scalar(value, args)?;
             }
         }
     }
     if let Some(dir) = inner.get_mut("working-directory") {
-        bind(dir);
+        bind_scalar(dir, args)?;
         if !dir.as_str().is_some_and(|s| {
             s == s.trim()
                 && !s.is_empty()
@@ -408,7 +468,7 @@ fn bind_inputs(inner: &mut Value, args: &expansion::Bindings) -> Result<(), Stri
         }
     }
     static LOCAL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?i)\b(inputs|steps)\s*(?:\.|\[|\}\})").unwrap()
+        regex::Regex::new(r"(?i)\b(inputs|steps)\s*(?:\.|\[|\}\}|\)|,)").unwrap()
     });
     if LOCAL.is_match(&inner.to_string()) {
         return Err("Compositeに未解決のinputs/steps参照があります".into());
@@ -535,7 +595,17 @@ impl JobExpansion<'_> {
                 "{name}: 呼出し条件は固定Boolean・PR draftのみ．呼出しid・env等は未対応"
             ));
         }
-        let args = arguments(def, &step)?;
+        let (args, omitted) = arguments(def, &step)?;
+        if omitted {
+            self.input.diagnostic(
+                "composite-unused-input",
+                &format!(
+                    "{}:jobs.{}.steps{location} -> {name}#{}",
+                    self.source, self.id, def.hash
+                ),
+                "固定した定義の内部で参照しない引数のenv値を省略",
+            );
+        }
         if def.workspace_snapshot {
             self.input.diagnostic(
                 "composite-workspace-snapshot",

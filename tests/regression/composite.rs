@@ -1300,3 +1300,107 @@ fn only_literal_leaf_tolerance_is_transferred() {
     let child = "name: Inner\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: echo done\n";
     assert!(parse(&f, &combine(&f, outer, child), "").is_err());
 }
+
+#[test]
+fn composite_static_templates_preserve_values_across_fields() {
+    let f = Fixture::new();
+    let src = WRAPPER
+        .replace(
+            "ITEM: ${{ inputs.path }}",
+            "ITEM: '  a-${{ inputs.path }}  '",
+        )
+        .replace(
+            "name: ${{ inputs.name }}",
+            "name: report-${{ INPUTS['NAME'] }}",
+        )
+        .replace(
+            "path: ${{ inputs.path }}",
+            "path: ${{ inputs.path }}.${{ inputs['name'] }}",
+        );
+    let input = parse(
+        &f,
+        &wrapper(&f, &src),
+        "        with: {path: package, name: txt}\n",
+    )
+    .unwrap();
+    assert_eq!(input.jobs[0].steps[2].env["ITEM"], "  a-package  ");
+    let result = compiler::compile(input, Restrictions::default()).unwrap();
+    assert_eq!(result.manifest.objects[0].name, "report-txt");
+    assert_eq!(result.manifest.objects[0].path, "/workspace/package.txt");
+    let id = &result.manifest.objects[0].id;
+    assert!(!additional_property(&f, &result, &format!("AG !{id}")));
+}
+
+#[test]
+fn composite_arguments_cannot_rebuild_expressions_or_hide_unresolved_values() {
+    let f = Fixture::new();
+    for bad in [
+        "${{ inputs.name }}{{ env.FILE }}",
+        "a-${{ inputs['missing'] }}",
+        "a-${{ inputs[env.SELECT] }}",
+        "a-${{ inputs.name }}-${{ env.TAG }}",
+        "${{ inputs.name }}-${{ inputs.name",
+        "${{ toJSON(inputs) }}",
+    ] {
+        let raw = WRAPPER.replace("${{ inputs.name }}", bad);
+        assert!(
+            parse(
+                &f,
+                &wrapper(&f, &raw),
+                "        with: {path: x, name: '$'}\n"
+            )
+            .is_err(),
+            "{bad}"
+        );
+    }
+    let raw = WRAPPER.replace("${{ inputs.name }}", "${{ inputs.name }}${{ inputs.name }}");
+    assert!(
+        parse(
+            &f,
+            &wrapper(&f, &raw),
+            &format!("        with: {{path: x, name: '{}'}}\n", "a".repeat(2049))
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn composite_can_ignore_only_an_unobserved_direct_environment_argument() {
+    let f = Fixture::new();
+    let src = WRAPPER.replace(
+        "inputs:\n",
+        "inputs:\n  description: {description: text, default: old}\n",
+    );
+    let call = "        with:\n          path: x\n          description: ${{ env.TEXT }}\n";
+    let ir = parse(&f, &wrapper(&f, &src), call).unwrap();
+    assert!(
+        ir.diagnostics
+            .iter()
+            .any(|d| d.code == "composite-unused-input")
+    );
+    for expr in [
+        "inputs.Description",
+        "inputs['description']",
+        "inputs[env.VALUE]",
+        "toJSON(inputs)",
+        "format('{0}', inputs)",
+    ] {
+        let raw = src.replace("inputs.name", expr);
+        assert!(
+            parse(&f, &wrapper(&f, &raw), call)
+                .unwrap_err()
+                .contains("動的・長大"),
+            "{expr}"
+        );
+    }
+    for expr in [
+        "fromJSON(env.TEXT)",
+        "env.TEXT || 'unused'",
+        "env.TEXT }}${{ env.NEXT",
+    ] {
+        assert!(
+            parse(&f, &wrapper(&f, &src), &call.replace("env.TEXT", expr)).is_err(),
+            "{expr}"
+        );
+    }
+}

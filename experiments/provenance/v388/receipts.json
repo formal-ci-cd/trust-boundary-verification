@@ -1,0 +1,30 @@
+{
+  "full": {
+    "bin": "70c1bbf28748468c72e29c23565b22e3d76560faed6df93a7052a45f666b947e",
+    "compilations": 107520,
+    "compressed_bytes": 11038026,
+    "file_sha": "f491364660758c0a22e52c8dc7b982862442e179c51a6179c1aa112d3cdf6e47",
+    "free_at_start_bytes": 165710925824,
+    "labels": "5bc056075b16ad51597d2489274cc29b2486f2f1fee3cd68260ee4c411e8b290",
+    "pairs": 53760,
+    "peak_allocated_files_per_temp_dir": 159744,
+    "phase": "full",
+    "rows_sha": "39cd0d39c176c2d1ac5f4821b68cad0b4d1155c119c2cd8d8fb7c1ef6bb4b3cc",
+    "seconds": 689.7556,
+    "workers": 4
+  },
+  "pilot": {
+    "bin": "70c1bbf28748468c72e29c23565b22e3d76560faed6df93a7052a45f666b947e",
+    "compilations": 264,
+    "compressed_bytes": 23818,
+    "file_sha": "b663966a24bb6dd43e3eb732b9da14f8cf97e7ee235051aac0086c4403677fbc",
+    "free_at_start_bytes": 165711110144,
+    "labels": "5bc056075b16ad51597d2489274cc29b2486f2f1fee3cd68260ee4c411e8b290",
+    "pairs": 132,
+    "peak_allocated_files_per_temp_dir": 159744,
+    "phase": "pilot",
+    "rows_sha": "0d6cc97935f631c6a38ef8003fc501d2615048576dc7f14312e1afa84f1600f3",
+    "seconds": 1.9048,
+    "workers": 4
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "all_labelled": {
+    "different_keys": 53696,
+    "pairs": 67328,
+    "sha256": "cb5dbd71587f81dfda2d3883e8df14e81490e8486ab408f96d1f654c646f432d"
+  },
+  "combined": {
+    "different_keys": 10350,
+    "pairs": 8688,
+    "sha256": "68ded1daf9818857a6b24a2c2d013e2828e3d1204a76b107e21a7bd91e2ddb17"
+  },
+  "modes": {
+    "AAAAA": {
+      "labelled": {
+        "branch_after": 1328,
+        "branch_before": 4320,
+        "changed": 0,
+        "changed_and_lost": 0,
+        "equal": 33664,
+        "equal_and_all_terminal_uploads_fixed": 8448,
+        "equal_and_both_destinations": 8272,
+        "equal_and_branch_before": 4320,
+        "equal_and_lost": 2992,
+        "equal_and_mask_changed": 2992,
+        "equal_and_never_published": 0,
+        "equal_and_one_destination": 25392,
+        "gained": 0,
+        "lost": 2992,
+        "pairs": 33664
+      },
+      "orbits": {
+        "4": 272,
+        "8": 4072
+      },
+      "quotient": {
+        "branch_after": 166,
+        "branch_before": 549,
+        "changed": 0,
+        "changed_and_lost": 0,
+        "equal": 4344,
+        "equal_and_all_terminal_uploads_fixed": 1056,
+        "equal_and_both_destinations": 1052,
+        "equal_and_branch_before": 549,
+        "equal_and_lost": 383,
+        "equal_and_mask_changed": 383,
+        "equal_and_never_published": 0,
+        "equal_and_one_destination": 3292,
+        "gained": 0,
+        "lost": 383,
+        "pairs": 4344
+      }
+    },
+    "DDDDD": {
+      "labelled": {
+        "branch_after": 1328,
+        "branch_before": 4320,
+        "changed": 13736,
+        "changed_and_lost": 1668,
+        "equal": 19928,
+        "equal_and_all_terminal_uploads_fixed": 7072,
+        "equal_and_both_destinations": 2852,
+        "equal_and_branch_before": 2356,
+        "equal_and_lost": 1324,
+        "equal_and_mask_changed": 1324,
+        "equal_and_never_published": 2368,
+        "equal_and_one_destination": 14708,
+        "gained": 0,
+        "lost": 2992,
+        "pairs": 33664
+      },
+      "orbits": {
+        "4": 272,
+        "8": 4072
+      },
+      "quotient": {
+        "branch_after": 166,
+        "branch_before": 549,
+        "changed": 1768,
+        "changed_and_lost": 213,
+        "equal": 2576,
+        "equal_and_all_terminal_uploads_fixed": 886,
+        "equal_and_both_destinations": 361,
+        "equal_and_branch_before": 299,
+        "equal_and_lost": 170,
+        "equal_and_mask_changed": 170,
+        "equal_and_never_published": 316,
+        "equal_and_one_destination": 1899,
+        "gained": 0,
+        "lost": 383,
+        "pairs": 4344
+      }
+    }
+  },
+  "structural_pairs": 2104,
+  "targets": {
+    "different_keys": 891,
+    "pairs": 553,
+    "sha256": "5f56d5977730b20fd900b63c7dfc050f286441e509f6d5f50703d453749daee6"
+  }
+}

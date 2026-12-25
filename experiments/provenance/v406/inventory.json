@@ -1,0 +1,217 @@
+{
+  "compiler": "514032ee722d6b6f761d6ef15a9b40d3dfdf2a927c4a7a7f48fd18900eef7611",
+  "counts": {
+    "all": {
+      "combinations": {
+        "composite": 16,
+        "composite + contract": 1,
+        "composite + empty candidates": 1,
+        "contract": 10,
+        "format": 2,
+        "quoted": 1,
+        "rejected": 17,
+        "reserved environment": 1,
+        "shell notation": 1,
+        "unresolved name": 1
+      },
+      "coverage": {
+        "complete": 221,
+        "missing": 28,
+        "partial": 6,
+        "refused": 17,
+        "refused in all": 29,
+        "root": 1000,
+        "with Artifact": 272
+      },
+      "gap_and_coverage": {
+        "complete": 19,
+        "partial": 1,
+        "refused": 3
+      },
+      "known_roles": {
+        "receive": 6,
+        "receive+save": 94,
+        "save": 172
+      },
+      "locations": {
+        "composite": 29,
+        "contract": 21,
+        "empty candidates": 1,
+        "format": 8,
+        "mapped": 675,
+        "quoted": 3,
+        "rejected": 83,
+        "reserved environment": 1,
+        "shell notation": 1,
+        "unresolved name": 3
+      },
+      "no_ref_gap_and_coverage": {
+        "complete": 202,
+        "missing": 28,
+        "partial": 5,
+        "refused": 14
+      },
+      "refused_roots": {
+        "external workflow": 6,
+        "jobs": 2,
+        "matrix other": 3,
+        "matrix producer": 2,
+        "matrix shell domain": 15,
+        "other": 1
+      },
+      "refused_with_artifact": {
+        "external workflow": 3,
+        "matrix other": 3,
+        "matrix producer": 1,
+        "matrix shell domain": 9,
+        "other": 1
+      },
+      "role_and_coverage": {
+        "receive+save/complete": 79,
+        "receive+save/missing": 4,
+        "receive+save/partial": 3,
+        "receive+save/refused": 8,
+        "receive/complete": 4,
+        "receive/missing": 1,
+        "receive/refused": 1,
+        "save/complete": 138,
+        "save/missing": 23,
+        "save/partial": 3,
+        "save/refused": 8
+      }
+    },
+    "confirm": {
+      "combinations": {
+        "composite": 10,
+        "contract": 5,
+        "rejected": 8,
+        "reserved environment": 1,
+        "shell notation": 1
+      },
+      "coverage": {
+        "complete": 121,
+        "missing": 15,
+        "partial": 2,
+        "refused": 8,
+        "refused in all": 16,
+        "root": 500,
+        "with Artifact": 146
+      },
+      "gap_and_coverage": {
+        "complete": 11
+      },
+      "known_roles": {
+        "receive+save": 47,
+        "save": 99
+      },
+      "locations": {
+        "composite": 16,
+        "contract": 7,
+        "mapped": 373,
+        "rejected": 46,
+        "reserved environment": 1,
+        "shell notation": 1
+      },
+      "no_ref_gap_and_coverage": {
+        "complete": 110,
+        "missing": 15,
+        "partial": 2,
+        "refused": 8
+      },
+      "refused_roots": {
+        "jobs": 1,
+        "matrix other": 2,
+        "matrix producer": 2,
+        "matrix shell domain": 10,
+        "other": 1
+      },
+      "refused_with_artifact": {
+        "matrix other": 2,
+        "matrix producer": 1,
+        "matrix shell domain": 4,
+        "other": 1
+      },
+      "role_and_coverage": {
+        "receive+save/complete": 42,
+        "receive+save/missing": 1,
+        "receive+save/refused": 4,
+        "save/complete": 79,
+        "save/missing": 14,
+        "save/partial": 2,
+        "save/refused": 4
+      }
+    },
+    "dev": {
+      "combinations": {
+        "composite": 6,
+        "composite + contract": 1,
+        "composite + empty candidates": 1,
+        "contract": 5,
+        "format": 2,
+        "quoted": 1,
+        "rejected": 9,
+        "unresolved name": 1
+      },
+      "coverage": {
+        "complete": 100,
+        "missing": 13,
+        "partial": 4,
+        "refused": 9,
+        "refused in all": 13,
+        "root": 500,
+        "with Artifact": 126
+      },
+      "gap_and_coverage": {
+        "complete": 8,
+        "partial": 1,
+        "refused": 3
+      },
+      "known_roles": {
+        "receive": 6,
+        "receive+save": 47,
+        "save": 73
+      },
+      "locations": {
+        "composite": 13,
+        "contract": 14,
+        "empty candidates": 1,
+        "format": 8,
+        "mapped": 302,
+        "quoted": 3,
+        "rejected": 37,
+        "unresolved name": 3
+      },
+      "no_ref_gap_and_coverage": {
+        "complete": 92,
+        "missing": 13,
+        "partial": 3,
+        "refused": 6
+      },
+      "refused_roots": {
+        "external workflow": 6,
+        "jobs": 1,
+        "matrix other": 1,
+        "matrix shell domain": 5
+      },
+      "refused_with_artifact": {
+        "external workflow": 3,
+        "matrix other": 1,
+        "matrix shell domain": 5
+      },
+      "role_and_coverage": {
+        "receive+save/complete": 37,
+        "receive+save/missing": 3,
+        "receive+save/partial": 3,
+        "receive+save/refused": 4,
+        "receive/complete": 4,
+        "receive/missing": 1,
+        "receive/refused": 1,
+        "save/complete": 59,
+        "save/missing": 9,
+        "save/partial": 1,
+        "save/refused": 4
+      }
+    }
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

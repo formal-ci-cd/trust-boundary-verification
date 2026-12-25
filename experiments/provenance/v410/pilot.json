@@ -1,0 +1,421 @@
+{
+  "rows": {
+    "010101": {
+      "all": "e945d77f2ac2c6d6a107f56b000b0bb9267acd650653773797dc067cc27dc59d",
+      "first": "all",
+      "logs": {
+        "all": "b121313e07a49f55cdcf7c07bc8735386ec54a57c9bba7ace280a5e4b2a5a825",
+        "some": "99b548e758b9d973e6ca87a2472bbab10f1976ccbffb6fdc30fc6c17c3d8bdff"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ],
+        "some": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ]
+      },
+      "times": {
+        "all": 1.6590982410000001,
+        "some": 0.55667207
+      },
+      "values": [
+        false,
+        false,
+        false
+      ]
+    },
+    "011101": {
+      "all": "1f6966e7d12ea7cac9c0a3182180733cd2631d0b27f20aee282d44f0522cf904",
+      "first": "some",
+      "logs": {
+        "all": "3babe3bc30c8cb84d4252e2469082bccd8b3e217c4c118410f935f9187f7909b",
+        "some": "1cf305844a434591387e1a94e9843045290fffaf00ed3fdab6725486812f5687"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ],
+        "some": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ]
+      },
+      "times": {
+        "all": 1.6867890829999999,
+        "some": 0.505988445
+      },
+      "values": [
+        false,
+        false,
+        true
+      ]
+    },
+    "110101": {
+      "all": "f14a0257bd9bafa66171960bba3c5e77ffc2084648f6f81f39ffb29685bf4594",
+      "first": "all",
+      "logs": {
+        "all": "584fc449045e6ea4d2e6ffa975d3519f6737d898d522b960b8c33ba38686fa05",
+        "some": "28fa40386f018dbaaa3586b87da44e587ec777130a73fcb3eadf468eba613fa4"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ],
+        "some": [
+          [
+            "object_4",
+            4,
+            1,
+            6,
+            "read",
+            9,
+            17
+          ],
+          [
+            "object_4",
+            4,
+            1,
+            5,
+            "write",
+            9,
+            17
+          ]
+        ]
+      },
+      "times": {
+        "all": 1.558911025,
+        "some": 0.60568828
+      },
+      "values": [
+        false,
+        false,
+        false
+      ]
+    },
+    "HRHR-1001-10": {
+      "all": "81a9fea1a72974ebb7741819a955cfe60f2bc28fc701b7ee15d67008633e7552",
+      "first": "some",
+      "logs": {
+        "all": "7cf47cd89330c5693dc888fa0f029a5a4e50aed21743df26a39c48fef8cf03c4",
+        "some": "c30e0d311baee5a28f00eb0cd87794861d6aef198e5a5c3c72654b640ebae32c"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "read",
+            4,
+            8
+          ],
+          [
+            "object_1",
+            0,
+            2,
+            2,
+            "write",
+            5,
+            8
+          ]
+        ],
+        "some": [
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "read",
+            4,
+            8
+          ],
+          [
+            "object_1",
+            0,
+            2,
+            2,
+            "write",
+            5,
+            8
+          ]
+        ]
+      },
+      "times": {
+        "all": 0.605249876,
+        "some": 0.306342215
+      },
+      "values": [
+        false,
+        false,
+        false
+      ]
+    },
+    "RHH-101-01": {
+      "all": "f7761dd09b84388230754eca31bcc9f849f93aa9cbc7b6159cfe482b7393fde8",
+      "first": "all",
+      "logs": {
+        "all": "5337914838d5193d97e064b87db72ea8aacac6858584d68a33f41b44b6e0bbfe",
+        "some": "78aca6732ee3a9fbe3b4766491e54b70a2eddbe42641f763a76d21e03a70599c"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_0",
+            0,
+            1,
+            2,
+            "read",
+            3,
+            7
+          ],
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            7
+          ]
+        ],
+        "some": [
+          [
+            "object_0",
+            0,
+            1,
+            2,
+            "read",
+            3,
+            7
+          ],
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            7
+          ]
+        ]
+      },
+      "times": {
+        "all": 0.380527158,
+        "some": 0.178891142
+      },
+      "values": [
+        false,
+        false,
+        false
+      ]
+    },
+    "RR-01-01": {
+      "all": "5bbc2a18e07e24c6e6478dba8ac3ec0892148982e3a261e7cae29f9e46908777",
+      "first": "some",
+      "logs": {
+        "all": "442e1c43d21771c4c6b279eb0d140b6f14b5b77b111f6b80c3d424a11a44f04a",
+        "some": "b43614c7c6dbfa4b1bcc23b47a19d03e2c9c503e6221bac14eeecf91e0e63ec6"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "write",
+            3,
+            6
+          ],
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "write",
+            3,
+            6
+          ]
+        ],
+        "some": [
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "write",
+            3,
+            6
+          ],
+          [
+            "object_1",
+            0,
+            2,
+            1,
+            "write",
+            3,
+            6
+          ]
+        ]
+      },
+      "times": {
+        "all": 0.304256369,
+        "some": 0.15365182
+      },
+      "values": [
+        false,
+        false,
+        true
+      ]
+    },
+    "RRRR-0000-01": {
+      "all": "29beb2887309b8d3af9eb31f8080069b042b0c47cf959026b028c42f709a6396",
+      "first": "all",
+      "logs": {
+        "all": "6049d89b8cf7a27090b6cfe86bd383b8ec210869edc1aeac114a069cf0974136",
+        "some": "2d5ee2425561aabea2411cac947366636af76e26e2d6a50e56d1f1be1d43f8cd"
+      },
+      "proof": {
+        "all": [
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            8
+          ],
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            8
+          ]
+        ],
+        "some": [
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            8
+          ],
+          [
+            "object_0",
+            0,
+            1,
+            1,
+            "write",
+            3,
+            8
+          ]
+        ]
+      },
+      "times": {
+        "all": 0.580014797,
+        "some": 0.304907131
+      },
+      "values": [
+        false,
+        false,
+        true
+      ]
+    }
+  },
+  "tools": [
+    "1818d8d5b0a4aad553493091694ea4e9083ec869fdd4522fa58b386d52d513c4",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

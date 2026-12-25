@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+**[復元しなかった場合と，読取り側に届いた場合を分ける](experiments/provenance/v411/README.md)**　[検査する式を指定し，反例を残すCLI](experiments/provenance/v410/README.md)
+
 **[全137変数の終了状態が同じでも，保存直後の分岐が異なる例](docs/provenance/dec25.md)**　送信側の依存関係を1行変え，同じ保存直後からどこへ復元できるかを比べた．
 
 **[保存した時点で，復元先は決まっていたか](docs/provenance/dec24-night.md)**　YAMLの1行の違いと，同じ保存状態からの分岐を3例で比較する．

@@ -95,7 +95,7 @@ def props():
         "concluded_failed": f"conclusion_j0_s1 = {atom('failure')}",
         "helper": "object_0",
         "next_skipped": f"outcome_j0_s2 = {atom('skipped')}",
-        "ended": "boundary_outcome_end",
+        "ended": "pc_j0 in {done, failed, skipped, cancelled} & pc_j1 in {done, failed, skipped, cancelled}",
         "restored": "pr_object_restored",
         "write": "pr_artifact_boundary",
         "finished_failure": "pc_j0 = failed",
@@ -106,6 +106,7 @@ def one(d, b, k, y, audit):
     row = base.trial(d, b, k, y, audit)
     if row.get("rejection"):
         return row
+    need(row["jobs"] == 2 and row["sites"] == [2], "fixed sender and receiver")
     x = d / k
     core = (x / "pair.smv").read_bytes().split(b"CTLSPEC NAME ")[0]
     definitions = "DEFINE\n" + "".join(

@@ -1,0 +1,373 @@
+{
+  "answer_order": [
+    "j0_done",
+    "j0_failed",
+    "j0_skipped",
+    "j1_done",
+    "j1_failed",
+    "j1_skipped",
+    "j2_done",
+    "j2_failed",
+    "j2_skipped",
+    "j3_done",
+    "j3_failed",
+    "j3_skipped",
+    "j4_done",
+    "j4_failed",
+    "j4_skipped",
+    "joint",
+    "no_boundary_outcome_saved",
+    "no_boundary_outcome_saved_branch",
+    "no_boundary_outcome_saved_entry_branch",
+    "no_boundary_outcome_saved_entry_only_no",
+    "no_boundary_outcome_saved_entry_only_yes",
+    "no_boundary_outcome_saved_entry_stuck",
+    "no_boundary_outcome_saved_may_block",
+    "no_boundary_outcome_saved_may_diverge",
+    "no_boundary_outcome_saved_no",
+    "no_boundary_outcome_saved_only_no",
+    "no_boundary_outcome_saved_only_yes",
+    "no_boundary_outcome_saved_stuck",
+    "no_boundary_outcome_saved_yes",
+    "no_boundary_outcome_sent",
+    "no_boundary_outcome_sent_branch",
+    "no_boundary_outcome_sent_entry_branch",
+    "no_boundary_outcome_sent_entry_only_no",
+    "no_boundary_outcome_sent_entry_only_yes",
+    "no_boundary_outcome_sent_entry_stuck",
+    "no_boundary_outcome_sent_may_block",
+    "no_boundary_outcome_sent_may_diverge",
+    "no_boundary_outcome_sent_no",
+    "no_boundary_outcome_sent_only_no",
+    "no_boundary_outcome_sent_only_yes",
+    "no_boundary_outcome_sent_stuck",
+    "no_boundary_outcome_sent_yes",
+    "no_pr_artifact_boundary",
+    "no_pr_object_available",
+    "no_pr_object_restored",
+    "terminal_without_receipt",
+    "to_failure",
+    "to_success"
+  ],
+  "between_experiments": {
+    "AAAAA": {
+      "aggregate_changed": 0,
+      "either": 0,
+      "five_changed": 0,
+      "job_changed": 0,
+      "probe_changed": 0,
+      "raw_model_changed": 0,
+      "rows": 8960,
+      "total_fields_changed": 0
+    },
+    "AAAAD": {
+      "aggregate_changed": 340,
+      "either": 340,
+      "five_changed": 340,
+      "job_changed": 312,
+      "probe_changed": 2789,
+      "raw_model_changed": 2789,
+      "rows": 8960,
+      "total_fields_changed": 3781
+    },
+    "AAAAF": {
+      "aggregate_changed": 0,
+      "either": 0,
+      "five_changed": 0,
+      "job_changed": 0,
+      "probe_changed": 0,
+      "raw_model_changed": 0,
+      "rows": 8960,
+      "total_fields_changed": 0
+    },
+    "DDDDA": {
+      "aggregate_changed": 0,
+      "either": 444,
+      "five_changed": 0,
+      "job_changed": 444,
+      "probe_changed": 7060,
+      "raw_model_changed": 7060,
+      "rows": 8960,
+      "total_fields_changed": 746
+    },
+    "DDDDD": {
+      "aggregate_changed": 0,
+      "either": 0,
+      "five_changed": 0,
+      "job_changed": 0,
+      "probe_changed": 7787,
+      "raw_model_changed": 7787,
+      "rows": 8960,
+      "total_fields_changed": 0
+    },
+    "DDDDF": {
+      "aggregate_changed": 0,
+      "either": 444,
+      "five_changed": 0,
+      "job_changed": 444,
+      "probe_changed": 7060,
+      "raw_model_changed": 7060,
+      "rows": 8960,
+      "total_fields_changed": 780
+    }
+  },
+  "by_field": {
+    "AAAAA": {},
+    "AAAAD": {
+      "j4_done:1->0": 165,
+      "j4_skipped:0->1": 233,
+      "no_boundary_outcome_saved:1->0": 165,
+      "no_boundary_outcome_saved_entry_only_yes:1->0": 270,
+      "no_boundary_outcome_saved_may_diverge:1->0": 165,
+      "no_boundary_outcome_saved_only_yes:1->0": 270,
+      "no_boundary_outcome_saved_yes:1->0": 270,
+      "no_boundary_outcome_sent:1->0": 165,
+      "no_boundary_outcome_sent_entry_only_yes:1->0": 270,
+      "no_boundary_outcome_sent_may_diverge:1->0": 165,
+      "no_boundary_outcome_sent_only_yes:1->0": 270,
+      "no_boundary_outcome_sent_yes:1->0": 270,
+      "no_pr_artifact_boundary:1->0": 270,
+      "no_pr_object_available:1->0": 165,
+      "no_pr_object_restored:1->0": 165,
+      "terminal_without_receipt:0->1": 233,
+      "to_failure:1->0": 270
+    },
+    "AAAAF": {},
+    "DDDDA": {
+      "j0_done:1->0": 168,
+      "j0_failed:1->0": 80,
+      "j0_skipped:0->1": 377,
+      "j1_done:1->0": 20,
+      "j1_failed:1->0": 36,
+      "j1_skipped:0->1": 65
+    },
+    "DDDDD": {},
+    "DDDDF": {
+      "j0_done:1->0": 332,
+      "j0_failed:1->0": 158,
+      "j0_skipped:0->1": 145,
+      "j1_done:1->0": 56,
+      "j1_failed:1->0": 68,
+      "j1_skipped:0->1": 21
+    }
+  },
+  "first_change": {
+    "AAAAD": "0004014-4-AAAAD",
+    "DDDDA": "0104400-0-DDDDA",
+    "DDDDF": "0104400-0-DDDDF"
+  },
+  "first_mismatches": [],
+  "five_order": [
+    "mask",
+    "sender_failed",
+    "no_receipt",
+    "success_receipt",
+    "failure_receipt"
+  ],
+  "graphs_vs_nusmv": {
+    "ancestors": {
+      "aggregate": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 1774080
+      },
+      "all48": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 2580480
+      },
+      "five": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 268800
+      },
+      "job": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 806400
+      }
+    },
+    "direct": {
+      "aggregate": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 1774080
+      },
+      "all48": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 2580480
+      },
+      "five": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 268800
+      },
+      "job": {
+        "different_fields": 0,
+        "different_rows": 0,
+        "fields": 806400
+      }
+    }
+  },
+  "inputs": {
+    "ancestors": {
+      "archive": "58b445cc5dc280003638dd21b40edcb89370e353442a3c1194ae1f406eab837f",
+      "binary": "1c122f539ade29ae48760d995a6acd4dd6695258f833004c05ecb34d480948ea",
+      "registration": "a7b96fcd38a0c5914208364165043c712bd3415e97af5eb0ac60384ea8d9c180",
+      "source": "v380"
+    },
+    "direct": {
+      "archive": "d7d1e428e111e6eeeb6a8ee7d56e577e1e27b9e66a5f3ddafd85f5a3d344fb08",
+      "binary": "c5b3cc8aeb607b3db7635234f71fe3f1e4ce9417f5409a89ea90c0b25b72a020",
+      "registration": "b3d6126f0db3176504c3c477b3f2f10b3a74c6d8aacfbaf073609f4d2e388575",
+      "source": "v375"
+    }
+  },
+  "measured": {
+    "ancestors": {
+      "AAAAA": {
+        "branch": 1142,
+        "failure_receipt": 7533,
+        "no_receipt": 0,
+        "rows": 8960,
+        "saved": 8960,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 3250
+      },
+      "AAAAD": {
+        "branch": 1142,
+        "failure_receipt": 6156,
+        "no_receipt": 2157,
+        "rows": 8960,
+        "saved": 8019,
+        "sender_failed": 7533,
+        "separate_extra": 436,
+        "success_receipt": 3250
+      },
+      "AAAAF": {
+        "branch": 0,
+        "failure_receipt": 2157,
+        "no_receipt": 8019,
+        "rows": 8960,
+        "saved": 2157,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 0
+      },
+      "DDDDA": {
+        "branch": 1142,
+        "failure_receipt": 7533,
+        "no_receipt": 0,
+        "rows": 8960,
+        "saved": 8960,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 3250
+      },
+      "DDDDD": {
+        "branch": 1142,
+        "failure_receipt": 6156,
+        "no_receipt": 2143,
+        "rows": 8960,
+        "saved": 8019,
+        "sender_failed": 7533,
+        "separate_extra": 436,
+        "success_receipt": 3250
+      },
+      "DDDDF": {
+        "branch": 0,
+        "failure_receipt": 2143,
+        "no_receipt": 8019,
+        "rows": 8960,
+        "saved": 2143,
+        "sender_failed": 4793,
+        "separate_extra": 0,
+        "success_receipt": 0
+      }
+    },
+    "direct": {
+      "AAAAA": {
+        "branch": 1142,
+        "failure_receipt": 7533,
+        "no_receipt": 0,
+        "rows": 8960,
+        "saved": 8960,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 3250
+      },
+      "AAAAD": {
+        "branch": 1142,
+        "failure_receipt": 6426,
+        "no_receipt": 1924,
+        "rows": 8960,
+        "saved": 8184,
+        "sender_failed": 7533,
+        "separate_extra": 331,
+        "success_receipt": 3250
+      },
+      "AAAAF": {
+        "branch": 0,
+        "failure_receipt": 2157,
+        "no_receipt": 8019,
+        "rows": 8960,
+        "saved": 2157,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 0
+      },
+      "DDDDA": {
+        "branch": 1142,
+        "failure_receipt": 7533,
+        "no_receipt": 0,
+        "rows": 8960,
+        "saved": 8960,
+        "sender_failed": 7533,
+        "separate_extra": 0,
+        "success_receipt": 3250
+      },
+      "DDDDD": {
+        "branch": 1142,
+        "failure_receipt": 6156,
+        "no_receipt": 2143,
+        "rows": 8960,
+        "saved": 8019,
+        "sender_failed": 7533,
+        "separate_extra": 436,
+        "success_receipt": 3250
+      },
+      "DDDDF": {
+        "branch": 0,
+        "failure_receipt": 2143,
+        "no_receipt": 8019,
+        "rows": 8960,
+        "saved": 2143,
+        "sender_failed": 4793,
+        "separate_extra": 0,
+        "success_receipt": 0
+      }
+    }
+  },
+  "posthoc_five_changes": {
+    "AAAAD 21001 -> 01100": 86,
+    "AAAAD 21001 -> 21101": 57,
+    "AAAAD 21101 -> 01100": 79,
+    "AAAAD 31011 -> 11110": 77,
+    "AAAAD 31011 -> 31111": 13,
+    "AAAAD 31111 -> 11110": 28
+  },
+  "rows_per_scope": 53760,
+  "sha256": {
+    "ancestors_observation_all48": "f0e3c4dde55e336de5f3aded35eb81380796616feb4d7c0172d05fd1abd08044",
+    "ancestors_observation_five": "c4ef0b3ae0f30eeda2e586362e0ebf44c821559fb19d97947a903de139ca9335",
+    "ancestors_prediction_all48": "f0e3c4dde55e336de5f3aded35eb81380796616feb4d7c0172d05fd1abd08044",
+    "ancestors_prediction_five": "c4ef0b3ae0f30eeda2e586362e0ebf44c821559fb19d97947a903de139ca9335",
+    "direct_observation_all48": "32d61c102d6c302c1ef91bef22bcc4827329d7abd912eebd4c874da7189d2384",
+    "direct_observation_five": "e8b1bb385881fd3a39bf0d599c6ec0ca6a1d6b43ba57447a8c4e8d2343783ac6",
+    "direct_prediction_all48": "32d61c102d6c302c1ef91bef22bcc4827329d7abd912eebd4c874da7189d2384",
+    "direct_prediction_five": "e8b1bb385881fd3a39bf0d599c6ec0ca6a1d6b43ba57447a8c4e8d2343783ac6"
+  },
+  "solver": "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+}

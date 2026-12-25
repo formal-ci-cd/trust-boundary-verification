@@ -102,6 +102,36 @@ def collected(direct, bad=False):
 
 
 class Panel(unittest.TestCase):
+    def test_cli_timeout_is_never_an_answer(self):
+        from scale316 import read_decision
+
+        marker = b"--- CTL decision ---\n"
+        suffix = "エラー: timeout\n".encode()
+        body = b'{"status":"timeout","formula_value":null}\n'
+        self.assertEqual(
+            read_decision(body + suffix, marker + body, 1)["status"], "timeout"
+        )
+        for raw, log, code in [
+            (body + suffix, marker + body, 0),
+            (body + suffix, b"", 1),
+            (body + suffix, marker + marker + body, 1),
+            (body + suffix, marker + body + b" ", 1),
+            (body + b"extra" + suffix, marker + body, 1),
+            (body + suffix + b"extra", marker + body, 1),
+            (
+                body.replace(b"null", b"false") + suffix,
+                marker + body.replace(b"null", b"false"),
+                1,
+            ),
+            (
+                body.replace(b"timeout", b"completed") + suffix,
+                marker + body.replace(b"timeout", b"completed"),
+                1,
+            ),
+        ]:
+            with self.assertRaises(ValueError):
+                read_decision(raw, log, code)
+
     def test_snapshot(self):
         d = interim()
         check(d)

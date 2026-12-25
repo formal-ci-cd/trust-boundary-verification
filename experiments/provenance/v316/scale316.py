@@ -119,6 +119,26 @@ def prepare(path, b, row, audit):
     }
 
 
+def read_decision(raw, log, exit_code):
+    # このCLIは標準出力へJSON，標準エラーへ理由を出す．記録は2ストリームの連結．
+    suffix = "エラー: timeout\n".encode()
+    if not raw.endswith(suffix):
+        return read(raw)
+    body = raw.removesuffix(suffix)
+    marker = b"--- CTL decision ---\n"
+    if exit_code != 1 or log.count(marker) != 1 or log.partition(marker)[2] != body:
+        raise ValueError("unconfirmed CLI timeout")
+    decision = read(body)
+    if (
+        not isinstance(decision, dict)
+        or decision.get("status") != "timeout"
+        or "formula_value" not in decision
+        or decision["formula_value"] is not None
+    ):
+        raise ValueError("invalid timeout result")
+    return decision
+
+
 def solve(path, info, mode, b, audit, cap):
     direct = mode == "grouped"
     cmd = (
@@ -165,7 +185,7 @@ def solve(path, info, mode, b, audit, cap):
         sha((path / "single-ctl.log").read_bytes()) == r["solver_log"], "two phase log"
     )
     try:
-        d = read(raw)
+        d = read_decision(raw, (path / "single-ctl.log").read_bytes(), r["exit"])
     except ValueError:
         return {**r, "unknown": "response"}
     require(

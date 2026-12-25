@@ -1,0 +1,21 @@
+{
+  "distinct_models": 81750,
+  "groups": {
+    "full": {
+      "bin": "514032ee722d6b6f761d6ef15a9b40d3dfdf2a927c4a7a7f48fd18900eef7611",
+      "jobs": 110814,
+      "rows_sha": "00268c0edb269f3547814fe78573c1fbde0d84687277529ff65e73f4c42fa098",
+      "stage": "full"
+    },
+    "pilot": {
+      "bin": "514032ee722d6b6f761d6ef15a9b40d3dfdf2a927c4a7a7f48fd18900eef7611",
+      "jobs": 275,
+      "rows_sha": "b99106681744ec51470c583ce8531de634ba091dc39ea62a48428739ec51943d",
+      "stage": "pilot"
+    }
+  },
+  "model_answer_patterns": 583,
+  "model_questions": 3924000,
+  "prior_rows": 117870,
+  "shared_keys": 7056
+}

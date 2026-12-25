@@ -49,3 +49,5 @@ NuSMVに `AG !pr_artifact_boundary` を与え，実行順や分岐の組合せ�
 [Composite内の先行step条件](../../experiments/provenance/v296/README.md)，[出力と固定文字列を結ぶ名前](../../experiments/provenance/v298/README.md)，[型を指定した非圧縮の保存](../../experiments/provenance/v300/README.md)を追加した．[配置までの24対照](../../experiments/provenance/v302/README.md)で96回答が一致した．[残る53主入力](../../experiments/provenance/v303/README.md)は一部対応6・対応なし30・変換拒否17．未対応機能，入力不足，外部処理の値域が不明な場合を分ける必要がある．
 
 優先したいのは，独立な正解を置ける対照を増やすこと．同一の生成物を対象として，①復元だけを止める，②受信側の権限だけを外す，③復元後の利用だけを止める，の3条件を区別する．[判定票](../../experiments/provenance/v277/README.md)では，人が判断した到達性と受入れの可否を別に記録する．未知の処理や検査不能を，不達にも安全にも加えない．
+
+[この3条件と同じ内容の書直しを試した結果](../../experiments/provenance/v417/README.md)では，未信頼Artifactを権限付きで受け取る設定から，取得を止めるか書込権限を外すと主判定が変わった．取得後の読取りだけを止めるか同じ文字列で書き直すと，復元物の読取りに関する判定だけが変わった．

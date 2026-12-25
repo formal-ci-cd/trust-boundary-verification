@@ -252,6 +252,7 @@ def main():
         "v414/replay414",
         "v414/view414",
         "v415/compare415",
+        "v417/paired417",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

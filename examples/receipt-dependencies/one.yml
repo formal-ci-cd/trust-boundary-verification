@@ -1,0 +1,50 @@
+name: Notes
+on: pull_request
+permissions: {contents: read}
+jobs:
+  preA:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo preA > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: before
+          path: note.txt
+  preB:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo preB > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: before
+          path: note.txt
+  postA:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo postA > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: after
+          path: note.txt
+  postB:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo postB > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: after
+          path: note.txt
+  publish:
+    needs: [preA]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo publish > note.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: report
+          path: note.txt

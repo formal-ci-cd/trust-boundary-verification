@@ -112,7 +112,8 @@ def prepare(d, b, y, k, audit):
     require(
         len(jobs) == sender + 1
         and all(j["run"] == 0 for j in jobs[:-1])
-        and jobs[0]["permissions"]["contents"] == "read"
+        and m["ir"]["workflows"][0]["permissions"] == {"contents": "read"}
+        and all(j["permissions"] is None for j in jobs[:-1])
         and jobs[-1]["run"] == 1
         and jobs[-1]["permissions"]["contents"] == k.split("-")[-1]
         and len(m["object_receipts"]) == 4

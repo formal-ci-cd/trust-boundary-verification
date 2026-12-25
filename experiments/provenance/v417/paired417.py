@@ -117,8 +117,18 @@ def one(d, b, y, w, mode, audit):
         + b"CTLSPEC FALSE;\n"
         + "".join(f"CTLSPEC {v};\n" for v in names.values()).encode()
     )
+    # L2-only models omit the empty object-receipt inventory. Only the variable
+    # ordering helper needs a list. Keep the original model and map unchanged.
+    order_info = m
+    if "object_receipts" not in m:
+        require(
+            mode == "use"
+            and not any(v.startswith("object_receipt_") for v in m["variables"]),
+            "receipt inventory",
+        )
+        order_info = dict(m, object_receipts=[])
     observed = ctl.run(
-        d / "checks", probe, names, {n: w[n] for n in names}, m, 180, audit
+        d / "checks", probe, names, {n: w[n] for n in names}, order_info, 180, audit
     )
     require(not observed.get("unknown"), (d, observed))
     return {

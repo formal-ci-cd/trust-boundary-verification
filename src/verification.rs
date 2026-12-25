@@ -26,6 +26,9 @@ pub struct CheckResult {
     pub initial_states_nonempty: Option<bool>,
     /// CTLプローブに反例があるか．行き止まりや公平性のため初期集合とは区別する．
     pub ctl_initial_states_nonempty: Option<bool>,
+    /// 省略時は全問．一部だけを検査した場合は未回答と区別するため名前と式を残す．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected_properties: Option<std::collections::BTreeMap<String, String>>,
     pub properties: Vec<PropertyResult>,
     /// --classify-completionsで生成した全問を検査できた場合にのみ付ける．
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -149,6 +152,18 @@ pub fn verify_with_layout(
     options: CtlOptions,
     layout: BddLayout,
 ) -> Result<CheckResult, String> {
+    verify_selected(model, log, timeout, options, layout, &[])
+}
+
+/// namesが空なら従来どおり全問．指定時も初期点・全域性・反例の扱いは共通．
+pub fn verify_selected(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+    layout: BddLayout,
+    names: &[String],
+) -> Result<CheckResult, String> {
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
     let map = PathBuf::from(format!("{}.map.json", model.display()));
@@ -160,6 +175,28 @@ pub fn verify_with_layout(
         Err(e) => return Err(format!("{}: {e}", map.display())),
     };
     crate::route_binding::check(&original, manifest.as_ref())?;
+    // 省く式も含め，元の宣言と対応表を先に検査．制約は宣言より後ろにあるものも残す．
+    let mut selected_properties = None;
+    let original = if names.is_empty() {
+        original
+    } else {
+        let m = manifest.as_ref().ok_or("--property には対応表が必要です")?;
+        let mut text = decision::checked_core(&original, m)?;
+        let mut selected = std::collections::BTreeMap::new();
+        text.push('\n');
+        for name in names {
+            if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+                return Err("--property の式名が不正です".into());
+            }
+            let expr = decision::expression(m, name)?;
+            if selected.insert(name.clone(), expr.to_owned()).is_some() {
+                return Err(format!("--property {name} が重複しています"));
+            }
+            text.push_str(&format!("CTLSPEC NAME {name} := {expr};\n"));
+        }
+        selected_properties = Some(selected);
+        text
+    };
     let scratch = Scratch::new()?;
     let checked = scratch.path.join("model.smv");
     // CTLのFALSEだけでは，初期状態があっても無限に進めない場合にtrueとなる．
@@ -180,6 +217,10 @@ pub fn verify_with_layout(
         .map_err(|e| format!("{}: {e}", log.display()))?;
     let started = Instant::now();
     let limit = Duration::from_secs(timeout);
+    if let Some(chosen) = &selected_properties {
+        writeln!(file, "selected_properties: {}", serde_json::json!(chosen))
+            .map_err(|e| e.to_string())?;
+    }
     let mut flags = Vec::new();
     let order_path;
     if layout.job_order {
@@ -273,8 +314,12 @@ pub fn verify_with_layout(
         .as_ref()
         .and_then(|m| m["objects"].as_array())
         .is_some_and(|o| o.is_empty());
-    let mismatch = manifest
+    let subset = selected_properties
         .as_ref()
+        .map(|chosen| serde_json::json!({"properties":chosen}));
+    let mismatch = subset
+        .as_ref()
+        .or(manifest.as_ref())
         .is_some_and(|m| !queries_match(&original, m, &properties));
     if mismatch && !timed_out {
         writeln!(
@@ -316,7 +361,9 @@ pub fn verify_with_layout(
         ctl_initial_states_nonempty,
         completions: manifest
             .as_ref()
+            .filter(|_| selected_properties.is_none())
             .and_then(|m| completions::summarize(status, m, &properties)),
+        selected_properties,
         properties,
         witnesses,
     };

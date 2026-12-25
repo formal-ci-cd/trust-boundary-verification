@@ -451,3 +451,94 @@ fn job_order_retains_domain_checks_and_rejects_unlisted_bits() {
         assert!(error.contains("job-order"));
     }
 }
+
+#[test]
+fn selected_ctl_retains_witnesses_domain_checks_and_late_constraints() {
+    let body = "MODULE main\nVAR x : boolean;\nDEFINE y := !x; z := x & !x;\nINIT !x\nCTLSPEC NAME no_x := AG !x;\nCTLSPEC NAME no_y := AG !y;\nCTLSPEC NAME no_z := AG !z;\n";
+    let map = r#"{"properties":{"no_x":"AG !x","no_y":"AG !y","no_z":"AG !z"}}"#;
+    for (suffix, status) in [
+        ("TRANS !next(x)", "completed-with-unknown-coverage"),
+        ("INIT FALSE", "empty-initial-domain"),
+        ("TRANS FALSE", "non-total-model"),
+    ] {
+        let f = Fixture::new();
+        let text = format!("{body}{suffix}\n");
+        let model = f.put("case.smv", &text);
+        f.put("case.smv.map.json", map);
+        let log = f.root.join("selected.log");
+        let output = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .arg("--log")
+            .arg(&log)
+            .args(["--property", "no_y", "--monolithic", "--property", "no_x"])
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.success(),
+            status.starts_with("completed-"),
+            "{output:?}"
+        );
+        let r: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(r["status"], status);
+        assert_eq!(
+            r["selected_properties"],
+            serde_json::json!({"no_x":"AG !x","no_y":"AG !y"})
+        );
+        assert!(r.get("completions").is_none());
+        if output.status.success() {
+            let rows = r["properties"].as_array().unwrap();
+            assert_eq!(rows.len(), 2);
+            for (expr, want) in [("AG !x", true), ("AG !y", false)] {
+                assert!(
+                    rows.iter()
+                        .any(|v| v["expression"] == expr && v["value"] == want)
+                );
+            }
+            assert_eq!(r["witnesses"].as_array().unwrap().len(), 1);
+            assert_eq!(r["witnesses"][0]["property"], "AG !y");
+            assert!(
+                r["witnesses"][0]["states"]
+                    .as_array()
+                    .is_some_and(|s| !s.is_empty())
+            );
+        }
+        assert_eq!(fs::read_to_string(model).unwrap(), text);
+    }
+}
+
+#[test]
+fn subset_requires_unambiguous_names_full_map_and_compatible_mode() {
+    let body = "MODULE main\nVAR x : boolean;\nCTLSPEC NAME q := AG !x;\n";
+    let map = r#"{"properties":{"q":"AG !x"}}"#;
+    for (suffix, with_map, args) in [
+        ("", false, vec![]),
+        ("", true, vec!["--property", "q"]),
+        ("", true, vec!["--property", "missing"]),
+        ("", true, vec!["--condition", "run0.fork"]),
+        ("", true, vec!["--safety-only", "bdd"]),
+        ("", true, vec!["--ctl-decision", "q"]),
+        ("CTLSPEC NAME other := AG !x;", true, vec![]),
+        ("CTLSPEC AG !x;", true, vec![]),
+        ("FAIRNESS FALSE", true, vec![]),
+    ] {
+        let f = Fixture::new();
+        let model = f.put("bad.smv", &format!("{body}{suffix}\n"));
+        if with_map {
+            f.put("bad.smv.map.json", map);
+        }
+        let log = f.root.join("untouched.log");
+        let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .args(["--property", "q", "--log"])
+            .arg(&log)
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(
+            !out.status.success() && !log.exists(),
+            "{suffix} {args:?} {out:?}"
+        );
+    }
+}

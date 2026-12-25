@@ -32,7 +32,28 @@ pub struct Decision {
 }
 
 fn select(text: &str, map: &Value, name: &str) -> Result<(String, String), String> {
-    let invalid = || "ctl-decision: SMVの名前付きCTL式と対応表が一致しません".to_string();
+    Ok((checked_core(text, map)?, expression(map, name)?.to_owned()))
+}
+
+fn invalid() -> String {
+    "CTL: SMVの名前付きCTL式と対応表が一致しません".to_string()
+}
+
+pub(super) fn expression<'a>(map: &'a Value, name: &str) -> Result<&'a str, String> {
+    let target = map["properties"][name]
+        .as_str()
+        .ok_or("CTL: 指定した式名がありません")?;
+    let supported = match crate::smv::initial_outcome(name) {
+        Some(formula) => target == formula,
+        None => target.starts_with("AG !"),
+    };
+    if !supported || target.contains([';', '\n', '\r']) || target.contains("--") {
+        return Err(invalid());
+    }
+    Ok(target)
+}
+
+pub(super) fn checked_core(text: &str, map: &Value) -> Result<String, String> {
     let planned = map["properties"]
         .as_object()
         .ok_or_else(invalid)?
@@ -45,16 +66,6 @@ fn select(text: &str, map: &Value, name: &str) -> Result<(String, String), Strin
         })
         .collect::<Result<Vec<_>, String>>()?;
     if !queries_match(text, map, &planned) {
-        return Err(invalid());
-    }
-    let target = map["properties"][name]
-        .as_str()
-        .ok_or("ctl-decision: 指定した式名がありません")?;
-    let supported = match crate::smv::initial_outcome(name) {
-        Some(formula) => target == formula,
-        None => target.starts_with("AG !"),
-    };
-    if !supported || target.contains([';', '\n', '\r']) || target.contains("--") {
         return Err(invalid());
     }
     // Keep constraints anywhere in the file, including TRANS clauses after
@@ -85,14 +96,12 @@ fn select(text: &str, map: &Value, name: &str) -> Result<(String, String), Strin
                     )
                 })
             {
-                return Err(
-                    "ctl-decision: 名前付きCTL以外の検査式・公平性制約には未対応です".into(),
-                );
+                return Err("CTL: 名前付きCTL以外の検査式・公平性制約には未対応です".into());
             }
             core.push_str(line);
         }
     }
-    Ok((core, target.to_owned()))
+    Ok(core)
 }
 
 fn answers(raw: &str, invariant: bool) -> Result<Vec<(&str, bool)>, ()> {

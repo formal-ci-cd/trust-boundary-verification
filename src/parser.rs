@@ -2125,6 +2125,22 @@ pub fn parse_with_upload_roots(
                         .iter()
                         .map(|(k, v)| (format!("matrix.{k}"), v.clone()))
                         .collect();
+                    // 呼出しの引数だけ先に確定する．通常stepの式と原文は従来どおり保持する．
+                    let mut resolved;
+                    let definition = if origins.per_row.contains(original) {
+                        resolved = definition.clone();
+                        origins.expand_job(
+                            &mut resolved,
+                            &id,
+                            &catalog,
+                            &source,
+                            &mut input,
+                            Some(&row),
+                        )?;
+                        &resolved
+                    } else {
+                        definition
+                    };
                     let mut job = expansion::value(definition, &bindings);
                     job["runs-on"] = expansion::value(
                         &expansion::matrix_runner(&definition["runs-on"], &matrix),
@@ -2160,6 +2176,11 @@ pub fn parse_with_upload_roots(
             tolerance,
         ) in instances
         {
+            let origin_id = if origins.per_row.contains(&original_id) {
+                &id
+            } else {
+                &original_id
+            };
             // envの上書き順はworkflowよりjobを優先する．
             let context = contexts.get(&original_id).cloned().unwrap_or_default();
             let mut env = match &context.env {
@@ -2332,7 +2353,7 @@ pub fn parse_with_upload_roots(
                     step["if"] = raw_step["if"].clone();
                 }
                 step["env"] = serde_json::to_value(&step_env).map_err(|e| e.to_string())?;
-                let origin = origins.positions.get(&original_id).and_then(|o| o.get(si));
+                let origin = origins.positions.get(origin_id).and_then(|o| o.get(si));
                 let ss = match origin {
                     Some(suffix) => format!("{js}.steps{suffix}"),
                     None => format!("{js}.steps[{si}]"),
@@ -2367,7 +2388,7 @@ pub fn parse_with_upload_roots(
                     // Composite内部は別の実行スコープ．既定値がなければworkspace直下．
                     let embedded = origins
                         .embedded_runs
-                        .get(&original_id)
+                        .get(origin_id)
                         .is_some_and(|v| v.contains(&si));
                     step.get("working-directory")
                         .or(if embedded { None } else { job_directory })
@@ -2604,7 +2625,7 @@ pub fn parse_with_upload_roots(
                     parallel,
                     private_guard_owner: origins
                         .guards
-                        .get(&original_id)
+                        .get(origin_id)
                         .and_then(|g| g.get(&si))
                         .copied(),
                     matrix_output_rows: vec![],

@@ -1404,3 +1404,107 @@ fn composite_can_ignore_only_an_unobserved_direct_environment_argument() {
         );
     }
 }
+
+fn matrix_call(
+    f: &Fixture,
+    rows: &str,
+    body: &str,
+    extra: &str,
+) -> Result<workflow_smv::ir::ModelInput, String> {
+    let cfg = wrapper(f, body);
+    let path = f.put("matrix-actions.json", &cfg.to_string());
+    let src = f.put(
+        "matrix-call.yml",
+        &format!(
+            r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include: {rows}
+    steps:
+      - uses: lab/example@v1
+        with:
+          name: ${{{{ matrix.tag }}}}
+          path: ${{{{ matrix.file }}}}
+{extra}"#
+        ),
+    );
+    parser::parse_workflows_with_actions(&[src], Some(4), &Default::default(), Some(&path))
+}
+
+#[test]
+fn matrix_call_uses_the_same_row_for_the_name_file_and_internal_owner() {
+    let f = Fixture::new();
+    let body = WRAPPER
+        .replace("if: runner.os == 'Linux'", "id: producer")
+        .replace(
+            "id: put",
+            "id: put\n      if: steps.producer.outcome == 'success'",
+        );
+    let input = matrix_call(
+        &f,
+        "[{tag: report, file: package.txt}, {tag: other, file: absent.txt}]",
+        &body,
+        "",
+    )
+    .unwrap();
+    assert_eq!(input.jobs.len(), 2);
+    for (job, name) in input.jobs.iter().zip(["package.txt", "absent.txt"]) {
+        assert_eq!(job.steps[1].env["ITEM"], name);
+        assert_eq!(job.steps[2].private_guard_owner, Some(1));
+        assert!(job.steps[2].source.ends_with("runs.steps[2]"));
+    }
+    let c = compiler::compile(input, Restrictions::default()).unwrap();
+    let objects = &c.manifest.objects;
+    assert_eq!(objects.len(), 2);
+    for (item, name) in objects.iter().zip(["report", "other"]) {
+        assert_eq!(item.name, name);
+        assert_eq!(
+            additional_property(&f, &c, &format!("AG !{}", item.id)),
+            name == "other"
+        );
+    }
+}
+
+#[test]
+fn matrix_call_rejects_missing_ambiguous_or_nonliteral_values() {
+    let f = Fixture::new();
+    for rows in [
+        "[{tag: a, file: ok}, {tag: b}]",
+        "[{tag: a, TAG: b, file: ok}]",
+        "[{tag: a, file: null}]",
+        "[{tag: a, file: {x: y}}]",
+        "[{tag: a, file: '${{ env.FILE }}'}]",
+        "[{tag: 9007199254740993, file: ok}]",
+    ] {
+        assert!(matrix_call(&f, rows, WRAPPER, "").is_err(), "{rows}");
+    }
+    assert!(
+        matrix_call(
+            &f,
+            "[{tag: a, file: ok}]",
+            WRAPPER,
+            "      - wait-all: true\n"
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn matrix_call_converts_booleans_and_small_integers_to_input_text() {
+    let f = Fixture::new();
+    let input = matrix_call(
+        &f,
+        "[{tag: false, file: 0}, {tag: 8, file: true}]",
+        WRAPPER,
+        "",
+    )
+    .unwrap();
+    assert_eq!(input.jobs[0].steps[1].env["ITEM"], "0");
+    assert_eq!(input.jobs[1].steps[1].env["ITEM"], "true");
+    let c = compiler::compile(input, Restrictions::default()).unwrap();
+    assert_eq!(c.manifest.objects[0].name, "false");
+    assert_eq!(c.manifest.objects[1].name, "8");
+}

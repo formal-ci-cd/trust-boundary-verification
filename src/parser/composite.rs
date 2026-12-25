@@ -511,6 +511,9 @@ fn stable_condition(value: &Value) -> bool {
 
 #[derive(Default)]
 pub(super) struct Expansion {
+    /// 行を決めてから展開する呼出しを含むjob．展開量は全行で共有する．
+    pub per_row: BTreeSet<String>,
+    limits: Limits,
     /// runnerの子スコープで動くため外側のrun既定値を継承しない．
     pub embedded_runs: BTreeMap<String, BTreeSet<usize>>,
     pub positions: BTreeMap<String, Vec<String>>,
@@ -541,6 +544,15 @@ struct Limits {
     bytes: usize,
 }
 
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            steps: 4096,
+            bytes: 16 * 1024 * 1024,
+        }
+    }
+}
+
 struct JobExpansion<'a> {
     catalog: &'a Catalog,
     source: &'a str,
@@ -548,7 +560,6 @@ struct JobExpansion<'a> {
     id: &'a str,
     os: Option<&'static str>,
     reserved: BTreeSet<usize>,
-    limits: &'a mut Limits,
     origins: &'a mut Expansion,
     stack: Vec<String>,
     flat: Vec<Value>,
@@ -613,12 +624,14 @@ impl JobExpansion<'_> {
                 "呼出し時の作業領域に指定した原本と同じローカル定義が存在すると仮定．取得元や途中の変更は未確認",
             );
         }
-        self.limits.steps = self
+        self.origins.limits.steps = self
+            .origins
             .limits
             .steps
             .checked_sub(def.steps.len())
             .ok_or("Composite展開数の上限超過")?;
-        self.limits.bytes = self
+        self.origins.limits.bytes = self
+            .origins
             .limits
             .bytes
             .checked_sub(def.bytes)
@@ -682,7 +695,8 @@ impl JobExpansion<'_> {
                 .to_string()
                 .len()
                 .saturating_sub(inner.to_string().len());
-            self.limits.bytes = self
+            self.origins.limits.bytes = self
+                .origins
                 .limits
                 .bytes
                 .checked_sub(growth + suffix.len())
@@ -705,17 +719,95 @@ pub(super) fn expand(
     if catalog.is_empty() {
         return Ok(origins);
     }
-    let mut limits = Limits {
-        steps: 4096,
-        bytes: 16 * 1024 * 1024,
-    };
-    static INDEX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?i-u)steps\s*(?:\.\s*|\[\s*')index([0-9]+)\b").unwrap()
-    });
     for (id, job) in raw["jobs"]
         .as_object_mut()
         .ok_or("jobs mappingが必要です")?
     {
+        if job["strategy"]["matrix"].is_object()
+            && let Some(steps) = job["steps"].as_array()
+            && steps.iter().any(|step| {
+                registered(step, catalog)
+                    && step["with"]
+                        .as_object()
+                        .is_some_and(|args| args.values().any(|v| matrix_field(v).is_some()))
+            })
+        {
+            // この経路はscheduling展開後に処理するため，既存の併用制限をここで確認．
+            if steps.iter().any(|s| {
+                ["parallel", "background", "wait", "wait-all"]
+                    .iter()
+                    .any(|k| s.get(*k).is_some())
+            }) {
+                return Err(format!(
+                    "{source}:jobs.{id}: unsupported-step-scheduling: Composite展開と並行保存の併用は未対応です"
+                ));
+            }
+            origins.per_row.insert(id.clone());
+        } else {
+            origins.expand_job(job, id, catalog, source, input, None)?;
+        }
+    }
+    Ok(origins)
+}
+
+fn registered(step: &Value, catalog: &Catalog) -> bool {
+    step["uses"]
+        .as_str()
+        .is_some_and(|name| catalog.contains_key(name))
+}
+
+fn matrix_field(value: &Value) -> Option<&str> {
+    let field = value
+        .as_str()?
+        .strip_prefix("${{")?
+        .strip_suffix("}}")?
+        .trim()
+        .strip_prefix("matrix.")?;
+    expression::is_legal_keyword(field).then_some(field)
+}
+
+// matrixの各値は同じ行から取る．内部定義へmatrixの名前空間を公開しない．
+fn bind_matrix_call(step: &mut Value, row: &serde_json::Map<String, Value>) -> Result<(), String> {
+    if let Some(args) = step.get_mut("with").and_then(Value::as_object_mut) {
+        for arg in args.values_mut() {
+            let Some(name) = matrix_field(arg) else {
+                continue;
+            };
+            let mut choices = row.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name));
+            let Some((_, value)) = choices.next() else {
+                return Err(format!(
+                    "Composite呼出しのmatrix.{name}がこの行にありません"
+                ));
+            };
+            if choices.next().is_some()
+                || !(value.is_string()
+                    || value.is_boolean()
+                    || value.as_i64().is_some_and(|n| n.unsigned_abs() < 1 << 53))
+                || value.as_str().is_some_and(|v| v.contains("${{"))
+            {
+                return Err(format!(
+                    "Composite呼出しのmatrix.{name}は一意な静的文字列・真偽値・正確な整数に限ります"
+                ));
+            }
+            *arg = value.clone();
+        }
+    }
+    Ok(())
+}
+
+impl Expansion {
+    pub(super) fn expand_job(
+        &mut self,
+        job: &mut Value,
+        id: &str,
+        catalog: &Catalog,
+        source: &str,
+        input: &mut ModelInput,
+        row: Option<&serde_json::Map<String, Value>>,
+    ) -> Result<(), String> {
+        static INDEX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"(?i-u)steps\s*(?:\.\s*|\[\s*')index([0-9]+)\b").unwrap()
+        });
         let os = job["runs-on"]
             .as_str()
             .filter(|s| !s.contains("${{"))
@@ -742,7 +834,7 @@ pub(super) fn expand(
             );
         }
         let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
-            continue;
+            return Ok(());
         };
         let mut call = JobExpansion {
             catalog,
@@ -751,22 +843,26 @@ pub(super) fn expand(
             id,
             os,
             reserved,
-            limits: &mut limits,
-            origins: &mut origins,
+            origins: self,
             stack: Vec::new(),
             flat: Vec::new(),
             locations: Vec::new(),
         };
-        for (i, step) in std::mem::take(steps).into_iter().enumerate() {
+        for (i, mut step) in std::mem::take(steps).into_iter().enumerate() {
+            if let Some(values) = row
+                && registered(&step, catalog)
+            {
+                bind_matrix_call(&mut step, values)?;
+            }
             call.insert(step, format!("[{i}]"))?;
         }
         let JobExpansion {
             flat, locations, ..
         } = call;
         *steps = flat;
-        origins.positions.insert(id.clone(), locations);
+        self.positions.insert(id.to_owned(), locations);
+        Ok(())
     }
-    Ok(origins)
 }
 
 pub(super) fn merge_checkout(step: &Value) -> bool {

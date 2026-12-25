@@ -316,7 +316,8 @@ fn composite_refuses_unresolved_inputs_and_visible_ids() {
         "",
         "        with: {unknown: x, path: x}\n",
         "        with:\n          path: ${{ env.FILE }}\n",
-        "        id: outer\n        with: {path: x}\n",
+        "        id: outer\n        with: {path: x}\n      - if: steps.outer.outcome == 'success'\n        run: echo ok\n",
+        "        id: outer\n        with: {path: x}\n      - run: echo ${{ steps.outer.outputs.result }}\n",
     ] {
         assert!(parse(&f, &spec, caller).is_err());
     }
@@ -1632,4 +1633,50 @@ fn composite_keeps_the_matrix_context_distinct_from_named_inputs() {
     let c = compiler::compile(ir, Restrictions::default()).unwrap();
     assert_eq!(c.manifest.objects[0].name, "north");
     assert_eq!(c.manifest.objects[1].name, "south");
+}
+
+#[test]
+fn unused_outer_label_belongs_to_no_inner_step() {
+    let f = Fixture::new();
+    let cfg = wrapper(&f, WRAPPER);
+    let a = parse(&f, &cfg, "        with: {path: package.txt}\n").unwrap();
+    let b = parse(
+        &f,
+        &cfg,
+        "        id: outer\n        with: {path: package.txt}\n",
+    )
+    .unwrap();
+    assert!(b.jobs[0].steps.iter().all(|s| s.id != "outer"));
+    assert_eq!(
+        b.diagnostics
+            .iter()
+            .filter(|d| d.code == "composite-unobserved-id")
+            .count(),
+        1
+    );
+    let baseline = compiler::compile(a, Restrictions::default()).unwrap();
+    let c = compiler::compile(b, Restrictions::default()).unwrap();
+    assert_eq!(baseline.smv, c.smv);
+}
+
+#[test]
+fn observed_or_ambiguous_composite_labels_remain_unsupported() {
+    let f = Fixture::new();
+    let cfg = wrapper(&f, WRAPPER);
+    let call = "        id: outer\n        with: {path: x}\n";
+    for tail in [
+        "      - run: echo ${{ steps['outer'].conclusion }}\n",
+        "      - run: echo ${{ steps[env.KEY].outcome }}\n",
+        "      - run: echo ${{ toJSON(steps) }}\n",
+        "      - run: echo ${{ toJSON(github) }}\n",
+        "      - id: OUTER\n        run: echo ok\n",
+        "      - run: echo $GITHUB_ACTION\n",
+    ] {
+        assert!(parse(&f, &cfg, &format!("{call}{tail}")).is_err(), "{tail}");
+    }
+    for id in ["index2", "0illegal", "${{ env.KEY }}"] {
+        assert!(parse(&f, &cfg, &call.replace("outer", id)).is_err());
+    }
+    let body = WRAPPER.replace("echo data", "echo $GITHUB_ACTION");
+    assert!(parse(&f, &wrapper(&f, &body), call).is_err());
 }

@@ -608,7 +608,7 @@ impl JobExpansion<'_> {
             || step.get("if").is_some_and(|v| !stable_condition(v))
         {
             return Err(format!(
-                "{name}: 呼出し条件は固定Boolean・PR draftのみ．呼出しid・env等は未対応"
+                "{name}: 呼出し条件は固定Boolean・PR draftのみ．参照を除外できない呼出しid・env等は未対応"
             ));
         }
         let (args, omitted) = arguments(def, &step)?;
@@ -773,6 +773,66 @@ fn registered(step: &Value, catalog: &Catalog) -> bool {
         .is_some_and(|name| catalog.contains_key(name))
 }
 
+// 呼出しのidは内部のいずれのstepにも属さない．同じjobにstepsの観測が
+// あれば，動的添字やjob出力を含め，呼出し結果の参照を除外できないとする．
+fn labels_unobserved(job: &Value, catalog: &Catalog) -> bool {
+    static READ: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"(?i)\bsteps\b").unwrap());
+    static ACTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i)\bgithub_action\b|\bgithub\s*(?:\[|\)|,|\}\}|\.\s*action\b)")
+            .unwrap()
+    });
+    fn observed(v: &Value, caller: bool) -> bool {
+        let sensitive = |text: &str| ACTION.is_match(text) || (caller && READ.is_match(text));
+        match v {
+            Value::String(text) => sensitive(text),
+            Value::Array(xs) => xs.iter().any(|x| observed(x, caller)),
+            Value::Object(m) => m.iter().any(|(k, x)| sensitive(k) || observed(x, caller)),
+            _ => false,
+        }
+    }
+    let Some(steps) = job["steps"].as_array() else {
+        return false;
+    };
+    if !steps
+        .iter()
+        .any(|s| registered(s, catalog) && s.get("id").is_some())
+    {
+        return false;
+    }
+    if job.as_object().unwrap().values().any(|v| observed(v, true)) {
+        return false;
+    }
+    let mut ids = BTreeSet::new();
+    for v in steps.iter().filter_map(|s| s.get("id")) {
+        let Some(name) = v.as_str() else { return false };
+        let name = name.to_ascii_lowercase();
+        if !expression::is_legal_keyword(&name)
+            || name
+                .strip_prefix("index")
+                .is_some_and(|n| n.parse::<usize>().is_ok())
+            || !ids.insert(name)
+        {
+            return false;
+        }
+    }
+    let mut visited = BTreeSet::new();
+    let mut todo = vec![steps.as_slice()];
+    while let Some(group) = todo.pop() {
+        for name in group.iter().filter_map(|s| s["uses"].as_str()) {
+            if let Some(def) = catalog.get(name)
+                && visited.insert(name)
+            {
+                if def.steps.iter().any(|s| observed(s, false)) {
+                    return false;
+                }
+                todo.push(&def.steps);
+            }
+        }
+    }
+    true
+}
+
 fn matrix_field(value: &Value) -> Option<&str> {
     let field = value
         .as_str()?
@@ -848,6 +908,7 @@ impl Expansion {
                     .filter_map(|c| c[1].parse::<usize>().ok()),
             );
         }
+        let unused_labels = labels_unobserved(job, catalog);
         let Some(steps) = job.get_mut("steps").and_then(Value::as_array_mut) else {
             return Ok(());
         };
@@ -864,6 +925,16 @@ impl Expansion {
             locations: Vec::new(),
         };
         for (i, mut step) in std::mem::take(steps).into_iter().enumerate() {
+            if unused_labels
+                && registered(&step, catalog)
+                && step.as_object_mut().unwrap().remove("id").is_some()
+            {
+                call.input.diagnostic(
+                    "composite-unobserved-id",
+                    &format!("{source}:jobs.{id}.steps[{i}]"),
+                    "呼出し側にsteps参照を認めないため，呼出しidを内部stepに引き継がずに展開",
+                );
+            }
             if let Some(values) = row
                 && registered(&step, catalog)
             {

@@ -54,7 +54,7 @@ fn run() -> Result<(), String> {
     if args.is_empty() || args[0] == "--help" {
         println!(
             "workflow-smv compile PRODUCER.yml [CONSUMER.yml ...] --output /out/model.smv\n  --assume-overwrite-delete （感度比較．上書き削除に成功する場合に限定．新規作成は保証しない）\n  --require-successful-ancestors （jobの暗黙の成功条件とsuccess()に間接の依存先も含める）\n  --split-artifact-overwrite （実験用．固定名の上書きの削除と作成を別遷移にする）\n  --disable-cancel-input （全jobへの外部取消し入力を0に固定）\n  --classify-receipts （boundaryで世代ごとに権限差あり・なしの復元と未復元を区別）\n  --classify-completions （outcomesまたはboundaryで保存直後と以後の終端を区別）\n  --compare-initial-outcomes （outcomesで同一初期状態からの復元あり・なしを追加検査）\n  --require-artifact-selection （通常成功・認可済みの単一名取得で実在候補の選択を要求）\n  --trace-run-pair FROM:TO （別run間の具体メンバー配置を主照会にする．0始まり）\n  --trace-pr-placement any|contents-write|stages|objects|boundary|generations|outcomes （外部fork PR由来の配置．stagesは個別メンバー，objectsは保存物の4段階，boundaryはArtifact復元時のcontents書込み権限差，generationsはArtifactの世代別検査，outcomesは保存後の復元有無の分岐を追加．trace-run-pair必須）\n  --observe-member object_N:relative/path （未知領域の観測名，複数指定可）\n  --path-value VALUE （記号比較の有限値域，複数指定可）\n  --path-model producer|external （値の不明なパスを仮定付きで記号化）\n  --abstract-cache-dirs （ディレクトリ照会結果を未知の領域として仮定）\n  --matrix-domain FILE （単一workflowで不透明な生成stepの出力候補を仮定）\n  --scenario conditions.json --run run0 --event pull_request --fork true\n  --activity opened --base-branch release --head-branch topic --default-branch main\n  --workflow-present true --runner-os Linux --repository-default-write false\n  --repository-visibility public|private|internal\n  --send-write-tokens false --operation-outcome true\n  --step-limit N （展開後のjobごとのstep数上限，既定64）\n  --no-job-limit （job数・静的matrix候補数の上限32を解除）\n  --export-transitions （可視化用の更新規則を別JSONへ出力）\n  --trace-write-scope contents|pull-requests|issues|packages|actions|checks|statuses （複数指定可）\n  --trace-checkout-inputs （checkoutのrefとメタデータ候補を観測）\n  --lineage-require-untrusted （trace-lineage の起点自体が未信頼のときだけ由来を追う）\n  --group-opaque-edges （per-edgeの依存を同じ寄与ごとにまとめる）\n  --match-cache-demands （取得できるCacheに限り未知の子の名前を逆引きする）\n  --branch-cache-kind （単独Cacheの受信名を通常ファイル仮説の下で観測する）\n  --branch-upload-kind （単一Artifactパスが通常ファイルである仮説をSMV上で分ける）\n  --lineage-destination PATH （lineage-receiptの配置先を対応表の絶対パスで限定）\n  --l2-site JOB:STEP （指定受信後の明示読取りを主判定にする．trace-lineage・lineage-receipt・trace-write-scope各1件が必要）\n  --lineage-receipt JOB:STEP （trace-lineageの起点から受信する地点を0始まりで1つ選択）\n  --trace-lineage object_N:relative/path （再保存後も指定したメンバーの由来を追う．単一Cacheファイルは object_N:.）\n  --trace-object-receipts （保存物単位の復元を記録）\n  --trace-member-receipts （取得地点ごとに名前のあるメンバーの復元を記録）\n  --trace-cache-sources （復元したCacheの選択番号を記録）\n  --share-cache-save-guards （Cache保存条件の重複をDEFINEで削減）\n  --constrain-cache-priority （最大epochを遷移制約で共有）\n  --compact-cache-priority （Cache候補の同順位内の最大epochを共有）\n  --share-cache-guards （Cache選択条件の重複をDEFINEで削減）\n  --trace-upload-presence （upload直前の非空性・未解決・実行を観測）\n  --assume-upload-input （名前解決済みuploadの入力が存在すると仮定．除外後の空集合は許す）\n  --assume-upload-present （より強い対照．除外後の非空性を仮定．両方式とも観測を含む）\n  --trace-artifact-origins （読取り候補の直接のArtifact由来を記録．trace-usesを含む）\n  --opaque-flow all|per-output|per-edge （未知処理の生成先へ伝える共有由来の範囲．trace-received-readsを含む）\n  --per-path-opaque-reads （未知処理の読取りを追跡パスごとに選択．trace-received-readsを含む）\n  --track-received-paths （復元候補の具体名も追跡する別モデル．trace-received-readsを含む）\n  --trace-cache-residuals （未列挙の一致物を含んだCacheの受信直後も観測）\n  --trace-receipt-windows （受信直後と途中のスキップを許した場合の読取り選択を観測）\n  --trace-received-reads （共有由来の明示読取りと未知処理の両分岐．trace-lineage併用で由来を限定）\n  --trace-opaque-reads （未知処理による共有由来の読取り／非読取りを観測．trace-usesを含む）\n  --no-opaque-reads （比較用．未知処理による読取りを禁止し，両分岐の観測を有効化）\n  --trace-uses （利用箇所ごとの性質と元YAML位置を追加）\n  --composite-sources FILE （SHA固定のComposite Action定義．ローカル参照は明示の作業領域仮定が必要）\n  --external-call-control-only （原本のない外部workflowを成否だけに限定し，安全性照会を無効化）\n  --workflow-source REF=PATH （外部再利用workflowの保存済み原本）\n  --saturation （restore点飽和モデル M_sat^(pt,(i)+) を生成．既定OFFで出力は現状と同一）\n  scenario JSONのcache_inventory/cache_inventory_completeで初期remote Cache在庫を供給する．網羅性は明示値のみ根拠にし，saturationとは併用不可
-  scenario JSONのdenied_artifact_routeで1経路の受入れを禁止する主式を指定（trace-pr-placement outcomes専用）\n  scenario JSONのcache_keysでhashFiles/runner.osを含むCache keyの評価点（run・展開後job・step・input）を指定する．未指定でも変換器が模型の構造から解決できるものはderivedとして解決し，根拠が足りないものは未決定のまま残す\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify model.smv --log path --ctl-decision NAME [--ctl-forward] [--ctl-static-domain] （初期点と全域性を確認後，指定したCTL式だけをCOIで検査．反例出力なし）\nworkflow-smv verify model.smv --log path [--dynamic-reordering] [--no-forward] [--job-order] [--monolithic] [--property NAME ...] （初期点・全域性と全式を検査．--propertyの反復指定で検査する式を限定．--no-forwardは事前の到達集合計算を省く）\nworkflow-smv verify model.smv --log [path] --safety-only bdd|sat|bdd-stages [--sat-bound N] （前2者は主式のみ，SAT上限は既定32，bdd-stagesは外部PRの4式．全域性の検査なし）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
+  scenario JSONのdenied_artifact_routeで1経路の受入れを禁止する主式を指定（trace-pr-placement outcomes専用）\n  scenario JSONのcache_keysでhashFiles/runner.osを含むCache keyの評価点（run・展開後job・step・input）を指定する．未指定でも変換器が模型の構造から解決できるものはderivedとして解決し，根拠が足りないものは未決定のまま残す\nworkflow-smv simulate /out/model.smv --log /out/simulation.log --steps 40 --timeout 30\nworkflow-smv verify model.smv --log path --ctl-decision NAME [--ctl-forward] [--ctl-static-domain] （初期点と全域性を確認後，指定したCTL式だけをCOIで検査．反例出力なし）\nworkflow-smv verify model.smv --log path [--dynamic-reordering] [--no-forward] [--job-order] [--monolithic] [--property NAME ...] [--ag-only] （--ag-onlyは選択した AG !状態名 に限定．初期点・全域性と全式を検査．--propertyの反復指定で検査する式を限定．--no-forwardは事前の到達集合計算を省く）\nworkflow-smv verify model.smv --log [path] --safety-only bdd|sat|bdd-stages [--sat-bound N] （前2者は主式のみ，SAT上限は既定32，bdd-stagesは外部PRの4式．全域性の検査なし）\nworkflow-smv verify /out/model.smv --log /out/check.log --timeout 300\n  --condition run0.fork  （true/falseの両側を同じモデルで再検査）\n  --cache-policyはcompileでgithub-current-2026-11-14またはgithub-historical-2025を指定"
         );
         return Ok(());
     }
@@ -98,9 +98,18 @@ fn run() -> Result<(), String> {
         let mut no_forward = false;
         let mut layout = verification::BddLayout::default();
         let mut names = Vec::new();
+        let mut ag_only = false;
         let mut i = 2;
         // オプション名と次の値を1組ずつ読み，値が欠けていればエラーを返す．
         while i < args.len() {
+            if args[i] == "--ag-only" {
+                if ag_only {
+                    return Err("--ag-onlyの指定が重複しています".into());
+                }
+                ag_only = true;
+                i += 1;
+                continue;
+            }
             if args[i] == "--ctl-static-domain" {
                 if ctl_static_domain {
                     return Err("--ctl-static-domainの指定が重複しています".into());
@@ -176,6 +185,9 @@ fn run() -> Result<(), String> {
         if ctl_static_domain && decision.is_none() {
             return Err("--ctl-static-domain は --ctl-decision 専用です".into());
         }
+        if ag_only && names.is_empty() {
+            return Err("--ag-only には --property が必要です".into());
+        }
         if !names.is_empty() && (decision.is_some() || condition.is_some() || safety.is_some()) {
             return Err("--property は通常検査専用です".into());
         }
@@ -243,7 +255,7 @@ fn run() -> Result<(), String> {
             }
             return Ok(());
         }
-        let result = verification::verify_selected(
+        let result = verification::verify_selected_mode(
             &model,
             &log,
             timeout,
@@ -253,6 +265,7 @@ fn run() -> Result<(), String> {
             },
             layout,
             &names,
+            ag_only,
         )?;
         println!(
             "{}",

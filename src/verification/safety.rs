@@ -62,13 +62,8 @@ fn requested<'a>(text: &str, map: &'a Value) -> Result<(&'a str, &'a str), Strin
     if !queries_match(text, map, &planned) {
         return Err(invalid());
     }
-    let state = expr
-        .strip_prefix("AG !")
-        .filter(|s| {
-            s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-                && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-        })
-        .ok_or("safety-only: 主検査式は AG !状態名 に限定しています")?;
+    let state =
+        super::ag_atom(expr).ok_or("safety-only: 主検査式は AG !状態名 に限定しています")?;
     if text.contains(PROBE) || text.contains(TARGET) {
         return Err("safety-only: 検査用の記号と重複します".into());
     }

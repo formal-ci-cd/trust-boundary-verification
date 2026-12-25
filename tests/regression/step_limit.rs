@@ -542,3 +542,71 @@ fn subset_requires_unambiguous_names_full_map_and_compatible_mode() {
         );
     }
 }
+
+#[test]
+fn ag_selection_requires_simple_named_state_expressions_and_forward_states() {
+    let f = Fixture::new();
+    let model=f.put("ag.smv","MODULE main\nVAR x: boolean;\nCTLSPEC NAME simple := AG !x;\nCTLSPEC NAME branch := AG !(x & EF !x);\n");
+    f.put(
+        "ag.smv.map.json",
+        r#"{"properties":{"simple":"AG !x","branch":"AG !(x & EF !x)"}}"#,
+    );
+    for args in [
+        vec![],
+        vec!["--property", "simple", "--ag-only"],
+        vec!["--property", "simple", "--property", "branch"],
+        vec!["--property", "simple", "--no-forward"],
+        vec!["--safety-only", "bdd"],
+    ] {
+        let log = f.root.join("not-started.log");
+        let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .arg("--log")
+            .arg(&log)
+            .arg("--ag-only")
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success() && !log.exists(), "{args:?}");
+    }
+}
+
+#[test]
+fn ag_selection_preserves_witnesses_and_empty_or_partial_domains() {
+    for (constraint, status) in [
+        ("TRANS TRUE", "completed-with-unknown-coverage"),
+        ("TRANS FALSE", "non-total-model"),
+        ("INIT FALSE", "empty-initial-domain"),
+    ] {
+        let f = Fixture::new();
+        let model=f.put("case.smv",&format!("MODULE main\nVAR x : boolean;\nASSIGN init(x) := FALSE; next(x) := !x;\n{constraint}\nCTLSPEC NAME q := AG !x;\n"));
+        f.put("case.smv.map.json", r#"{"properties":{"q":"AG !x"}}"#);
+        let log = f.root.join("ag.log");
+        let result = verification::verify_selected_mode(
+            &model,
+            &log,
+            20,
+            Default::default(),
+            Default::default(),
+            &["q".into()],
+            true,
+        )
+        .unwrap();
+        assert_eq!(
+            result.status,
+            status,
+            "{}",
+            fs::read_to_string(&log).unwrap()
+        );
+        assert!(fs::read_to_string(&log).unwrap().contains(" -AG -ctt "));
+        if result.status.starts_with("completed-") {
+            assert_eq!(result.properties.len(), 1);
+            assert!(!result.properties[0].value);
+            assert_eq!(result.witnesses.len(), 1);
+            let w = &result.witnesses[0];
+            assert_eq!(w.states.first().unwrap().values["x"], "FALSE");
+            assert_eq!(w.states.last().unwrap().values["x"], "TRUE");
+        }
+    }
+}

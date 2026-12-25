@@ -155,6 +155,13 @@ pub fn verify_with_layout(
     verify_selected(model, log, timeout, options, layout, &[])
 }
 
+fn ag_atom(expr: &str) -> Option<&str> {
+    expr.strip_prefix("AG !").filter(|s| {
+        s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+            && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    })
+}
+
 /// namesが空なら従来どおり全問．指定時も初期点・全域性・反例の扱いは共通．
 pub fn verify_selected(
     model: &Path,
@@ -164,6 +171,22 @@ pub fn verify_selected(
     layout: BddLayout,
     names: &[String],
 ) -> Result<CheckResult, String> {
+    verify_selected_mode(model, log, timeout, options, layout, names, false)
+}
+
+/// AG専用探索の適用を，明示的に選択した単純な禁止式のみに制限する．
+pub fn verify_selected_mode(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+    layout: BddLayout,
+    names: &[String],
+    ag_only: bool,
+) -> Result<CheckResult, String> {
+    if ag_only && (names.is_empty() || options.no_forward) {
+        return Err("--ag-only には --property と前向き計算が必要です".into());
+    }
     // 読込みに失敗したモデルを，空のモデルや検査成功として扱わない．
     let original = fs::read_to_string(model).map_err(|e| format!("{}: {e}", model.display()))?;
     let map = PathBuf::from(format!("{}.map.json", model.display()));
@@ -189,6 +212,11 @@ pub fn verify_selected(
                 return Err("--property の式名が不正です".into());
             }
             let expr = decision::expression(m, name)?;
+            if ag_only && ag_atom(expr).is_none() {
+                return Err(format!(
+                    "--ag-only: {name} は AG !状態名 の形式ではありません"
+                ));
+            }
             if selected.insert(name.clone(), expr.to_owned()).is_some() {
                 return Err(format!("--property {name} が重複しています"));
             }
@@ -243,6 +271,9 @@ pub fn verify_selected(
     }
     if options.no_forward {
         flags.push("-df");
+    }
+    if ag_only {
+        flags.push("-AG");
     }
     flags.push("-ctt");
     let flag = flags.join(" ");
@@ -328,12 +359,20 @@ pub fn verify_selected(
         )
         .map_err(|e| e.to_string())?;
     }
+    let witnesses = trace::decode(&output, manifest.as_ref());
+    let missing_trace = ag_only
+        && properties.iter().filter(|p| !p.value).any(|p| {
+            !witnesses
+                .iter()
+                .any(|w| w.property == p.expression && !w.states.is_empty())
+        });
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
     let status = if timed_out {
         "timeout"
     } else if !exit.success()
         || properties.is_empty()
         || mismatch
+        || missing_trace
         || duplicate_initial_probe
         || initial_states_nonempty.is_none()
         || ctl_initial_states_nonempty.is_none()
@@ -352,7 +391,6 @@ pub fn verify_selected(
     } else {
         "completed-within-finite-model"
     };
-    let witnesses = trace::decode(&output, manifest.as_ref());
     let result = CheckResult {
         status: status.into(),
         exit_code: exit.code(),

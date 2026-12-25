@@ -1,0 +1,69 @@
+{
+  "registration": "efe0b0c964aec24e15facdadd14ce3c7d2449baf7b8611a4a9fa938011eed956",
+  "rows": {
+    "10-chain-K-read": {
+      "ag": {
+        "answers": {
+          "no_pr_artifact_boundary": false,
+          "no_pr_object_restored": true
+        },
+        "cpu_ms": 696.51,
+        "elapsed_ms": 700.4,
+        "exit": 0,
+        "log": "d8e95e2008fcbea52685eec7b43a333854fb0d47dbf2744158214a001f9a4e2e",
+        "rss_bytes": 66060288,
+        "timeout": false
+      },
+      "map": "e691e61216fa0408401bf4e444a40ec18d89e803b15a8cf2fc7371780d5b1a83",
+      "model": "848874f34f591b04a9cab4a504a34b9e155ff6cee55a8d2dc40e31cf94a307ee",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "ordinary": {
+        "answers": {
+          "no_pr_artifact_boundary": false,
+          "no_pr_object_restored": true
+        },
+        "cpu_ms": 911.72,
+        "elapsed_ms": 915.49,
+        "exit": 0,
+        "log": "d8e95e2008fcbea52685eec7b43a333854fb0d47dbf2744158214a001f9a4e2e",
+        "rss_bytes": 66060288,
+        "timeout": false
+      },
+      "probe": "8e3c931e8d0e76f6edc5d73440a4d66a57faf85946cbbb5c3231767b6376d1c5"
+    },
+    "10-chain-K-write": {
+      "ag": {
+        "answers": {
+          "no_pr_artifact_boundary": true,
+          "no_pr_object_restored": true
+        },
+        "cpu_ms": 660.89,
+        "elapsed_ms": 663.17,
+        "exit": 0,
+        "log": "5d602c0db61b4d43e8e44f757b6e581a0f9e8528a18ca4765d01b7fb9874db2a",
+        "rss_bytes": 66060288,
+        "timeout": false
+      },
+      "map": "ba7a26ff79f3bc7dda5b309b1747eff773dfba42e92b1a660df9294d13e4f261",
+      "model": "7d0cdb4e09a408d482c19c323ea0d22cdea13257b98f750f42c72a0710e0c71b",
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "ordinary": {
+        "answers": {
+          "no_pr_artifact_boundary": true,
+          "no_pr_object_restored": true
+        },
+        "cpu_ms": 806.16,
+        "elapsed_ms": 813.22,
+        "exit": 0,
+        "log": "5d602c0db61b4d43e8e44f757b6e581a0f9e8528a18ca4765d01b7fb9874db2a",
+        "rss_bytes": 66584576,
+        "timeout": false
+      },
+      "probe": "8f8ef7c5e2c946001ab599c825f25f42b3f515ae6ee25d025f28d4e3dd41753b"
+    }
+  },
+  "tools": [
+    "514032ee722d6b6f761d6ef15a9b40d3dfdf2a927c4a7a7f48fd18900eef7611",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

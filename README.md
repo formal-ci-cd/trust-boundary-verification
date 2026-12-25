@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+**[同じ設定で起こるのか，保存した後でも変わるのか](experiments/provenance/v419/README.md)**　同じ世代がどちらに届くかを3例で比較する．
+
 **[保存世代ごとの復元を検査するCLI](experiments/provenance/v412/README.md)**　**[復元しなかった場合と，読取り側に届いた場合を分ける](experiments/provenance/v411/README.md)**　[検査する式を指定し，反例を残すCLI](experiments/provenance/v410/README.md)
 
 **[全137変数の終了状態が同じでも，保存直後の分岐が異なる例](docs/provenance/dec25.md)**　送信側の依存関係を1行変え，同じ保存直後からどこへ復元できるかを比べた．

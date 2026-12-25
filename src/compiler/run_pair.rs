@@ -545,6 +545,7 @@ impl Compiler {
         let mut histories = BTreeMap::new();
         let mut writes = Vec::new();
         let mut crossings = Vec::new();
+        let mut deliveries = BTreeMap::<String, super::delivery::Delivery>::new();
         let boundary = self.restrictions.trace_pr_placement == Some(super::PrPlacement::Boundary);
         for r in receipts {
             let id = &r.key.object;
@@ -597,7 +598,7 @@ impl Compiler {
                 .get(&r.received)
                 .ok_or("trace-run-pair: 保存物の受信遷移がありません")?;
             let restore = or(effects.iter().map(|(guard, _)| guard.clone()));
-            self.ts.latch(&history, and([saved, restore]));
+            self.ts.latch(&history, and([saved.clone(), restore]));
             let with_write = and([history.clone(), self.privilege(r.key.job, "contents")]);
             if boundary {
                 // 権限はrunの初期値とjobの定義に依存し，このモデルの実行中に変化しない．
@@ -605,13 +606,23 @@ impl Compiler {
                 let src = obj
                     .job
                     .ok_or("boundary: 生成jobのないArtifactは未判定です")?;
-                crossings.push(and([
+                let gain = and([
                     with_write.clone(),
                     crate::smv::not(&self.privilege(src, "contents")),
-                ]));
+                ]);
+                if self.restrictions.classify_receipts {
+                    deliveries
+                        .entry(id.clone())
+                        .or_insert_with(|| super::delivery::Delivery::new(saved))
+                        .add(&history, &gain);
+                }
+                crossings.push(gain);
             }
             writes.push(with_write);
             histories.insert(r.received.clone(), history);
+        }
+        for (id, delivery) in deliveries {
+            self.classify_delivery(from, to, &id, delivery);
         }
         self.ts
             .defines

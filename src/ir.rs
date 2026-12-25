@@ -670,6 +670,9 @@ pub struct Restrictions {
     /// 到達可能な各時点と，その時点に入る遷移の直後を区別して終端を分類する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub classify_completions: bool,
+    /// boundaryで，同じ世代の保存直後から復元の有無・権限差を区別する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub classify_receipts: bool,
     /// 設定時だけ，指定したArtifact受渡しの禁止を主検査式にする．
     #[serde(
         default,

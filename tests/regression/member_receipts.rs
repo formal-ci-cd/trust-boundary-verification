@@ -3082,3 +3082,109 @@ fn overwrite_delete_assumption_only_removes_failed_deletions() {
         }
     }
 }
+
+fn delivery_options() -> Restrictions {
+    let mut opt = object_pair();
+    opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+    opt.disable_cancel_input = true;
+    opt.require_artifact_selection = true;
+    opt.classify_receipts = true;
+    opt
+}
+
+#[test]
+fn delivery_classification_keeps_the_deleted_generation_separate() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let first = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt");
+    fs::write(&p[0],format!("{first}      - uses: actions/upload-artifact@v4\n        with: {{name: result, path: result.txt, overwrite: true}}\n")).unwrap();
+    let mut opt = delivery_options();
+    opt.assume_overwrite_delete = true;
+    let (c, r) = f.check(&p, opt.clone());
+    assert!(r.status.starts_with("completed-"), "{}", r.status);
+    opt.classify_receipts = false;
+    let baseline = compiler::compile(parser::parse_workflows(&p).unwrap(), opt).unwrap();
+    let filtered = c
+        .smv
+        .lines()
+        .filter(|l| !l.starts_with("  delivery_") && !l.starts_with("CTLSPEC NAME no_delivery_"))
+        .collect::<Vec<_>>();
+    assert_eq!(filtered, baseline.smv.lines().collect::<Vec<_>>());
+    assert_eq!(
+        c.manifest.properties.len(),
+        baseline.manifest.properties.len() + 36
+    );
+    for (name, expected) in [
+        ("object_0_saved", true),
+        ("object_0_saved_entry_gain", false),
+        ("object_0_saved_entry_missing", true),
+        ("object_0_sent", false),
+        ("object_1_saved_entry_missing", false),
+        ("object_1_sent_entry_gain", true),
+        ("object_1_saved_entry_both_received", false),
+        ("object_1_saved_entry_three", false),
+    ] {
+        assert_eq!(
+            possible_completion(&c, &r, &format!("delivery_{name}")),
+            expected,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn delivery_classification_distinguishes_skip_from_missing_and_any_gain_from_plain() {
+    for (saved, second) in [(false, false), (true, false), (true, true)] {
+        let f = Fixture::new();
+        let p = f.pair("pull_request", "echo done", false);
+        let src = fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("python build.py", "echo item > result.txt")
+            .replace(
+                "      - uses:",
+                &format!("      - if: {saved}\n        uses:"),
+            );
+        fs::write(&p[0], src).unwrap();
+        let dst = fs::read_to_string(&p[1]).unwrap();
+        let other = dst.split_once("jobs:\n").unwrap().1.replace(
+            "  use:",
+            &format!(
+                "  other:\n    if: {second}\n    permissions: {{actions: read, contents: write}}"
+            ),
+        );
+        fs::write(&p[1], format!("{dst}{other}")).unwrap();
+        let (c, r) = f.check(&p, delivery_options());
+        assert!(r.status.starts_with("completed-"), "{}", r.status);
+        for at in ["saved", "sent"] {
+            for (suffix, expected) in [
+                ("", saved),
+                ("_entry_missing", false),
+                ("_entry_gain", saved && second),
+                ("_entry_plain", saved && !second),
+                ("_entry_both_received", false),
+                ("_entry_stuck", false),
+            ] {
+                let name = format!("delivery_object_0_{at}{suffix}");
+                assert_eq!(
+                    possible_completion(&c, &r, &name),
+                    expected,
+                    "{saved}/{second} {name}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn delivery_classification_requires_the_artifact_boundary_policy() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", false);
+    let mut opt = object_pair();
+    opt.classify_receipts = true;
+    let error = compiler::compile(parser::parse_workflows(&p).unwrap(), opt)
+        .err()
+        .unwrap();
+    assert!(error.contains("classify_receipts"));
+}

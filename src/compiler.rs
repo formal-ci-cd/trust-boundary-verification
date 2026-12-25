@@ -5,6 +5,7 @@
 mod boundary;
 mod cache_key;
 mod cache_kind;
+mod delivery;
 mod generations;
 mod job_result;
 pub use generations::{ArtifactBranch, ArtifactQueries};
@@ -679,6 +680,11 @@ fn compile_internal(
     {
         return Err("compare_initial_outcomes には trace-pr-placement outcomes が必要です".into());
     }
+    if restrictions.classify_receipts
+        && restrictions.trace_pr_placement != Some(PrPlacement::Boundary)
+    {
+        return Err("classify_receipts には trace-pr-placement boundary が必要です".into());
+    }
     if restrictions.classify_completions
         && !matches!(
             restrictions.trace_pr_placement,
@@ -777,6 +783,7 @@ fn compile_internal(
     base.trace_pr_placement = None;
     base.compare_initial_outcomes = false;
     base.classify_completions = false;
+    base.classify_receipts = false;
     base.denied_artifact_route = None;
     let keys = |c: &Compiled| {
         c.manifest

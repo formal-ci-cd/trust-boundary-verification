@@ -1,5 +1,7 @@
 # 保存した時点で，復元先は決まっていたか
 
+[12月25日の比較　終了時は全137変数の組が同じでも，保存直後の分岐が異なる例](dec25.md)
+
 **同じ成果物が同じ受信先に届き得る2組のYAMLで，保存した後の選択肢に差があった．** 片方では，保存直後にはもうどちらへ届くか決まっていた．もう片方では，まだどちらにも進めた．
 
 [3例を切り替えるデモ](../../examples/branch-at-save/README.md) ／ [2本の実行を1遷移ずつ比べる](../../examples/receipt-evidence/README.md) ／ [研究の問いと仮定](boundary-policy.md) ／ [提出値の再計算](../../experiments/provenance/v308/README.md)

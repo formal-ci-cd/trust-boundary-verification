@@ -1,0 +1,23 @@
+{
+  "status": "timeout",
+  "property": "no_denied_outcome_saved_entry_only_no",
+  "expression": "AG !(!denied_outcome_saved & EX ((denied_outcome_saved & EF denied_outcome_no) & !(EF denied_outcome_yes)))",
+  "ctl_forward": true,
+  "ctl_static_domain": true,
+  "formula_value": null,
+  "initial_states_nonempty": true,
+  "ctl_initial_states_nonempty": true,
+  "total": true,
+  "domain_seconds": 1.128643661,
+  "query_seconds": 43198.913145876,
+  "model_sha256": "2b7929fcbe6e817b56ec750c54cc29616a420cf8f3e74c1b0d633241536c24c4",
+  "map_sha256": "49b936d11f37d2797e80a1b5fe12b37d3a10954477403d3b91822f27792603b7",
+  "diagnostics": [
+    {
+      "code": "cache-inventory-closed",
+      "message": "初期 remote Cache 在庫は存在しない（cache_inventory が空）と、モデル領域内の初期候補全体を網羅する明示前提として扱う（制御 fixture または独立の根拠による明示指定であり、実サービスの全 cache を主張しない）",
+      "source": "model"
+    }
+  ]
+}
+エラー: timeout

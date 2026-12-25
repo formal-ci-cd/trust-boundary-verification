@@ -1,0 +1,138 @@
+{
+  "caller / caller argument": {
+    "fixed / no expression": 2
+  },
+  "caller / caller guard": {
+    "absent": 1,
+    "other condition": 1
+  },
+  "caller / caller identity": {
+    "anonymous": 1,
+    "explicit": 1
+  },
+  "caller / caller if": {
+    "anonymous / string comparison / workflow": 1
+  },
+  "caller / caller operand": {
+    "ref direct string equality": 1
+  },
+  "caller / caller runner": {
+    "fixed recognized label": 2
+  },
+  "caller / downstream": {
+    "anonymous / no caller reference seen": 1,
+    "explicit / no caller reference seen": 1
+  },
+  "caller / identity markers": {
+    "anonymous / none": 1,
+    "explicit / none": 1
+  },
+  "caller / input references": {
+    "env / direct": 6,
+    "with / direct": 4
+  },
+  "caller / internal conditions": {
+    "string comparison / runner": 6
+  },
+  "caller / job expressions": {
+    "anonymous / no step context": 1,
+    "explicit / no step context": 1
+  },
+  "caller / job text": {
+    "anonymous / no steps marker": 1,
+    "explicit / no steps marker": 1
+  },
+  "caller / output declarations by caller": {
+    "anonymous / declares": 1,
+    "explicit / declares": 1
+  },
+  "caller / output origin": {
+    "direct unique step": 2
+  },
+  "caller / output origins by caller": {
+    "anonymous / direct unique step": 1,
+    "explicit / direct unique step": 1
+  },
+  "caller / output syntax": {
+    "direct / step output": 2
+  },
+  "caller / runner only": {
+    "supported OS form": 6
+  },
+  "inventory": {
+    "caller calls": 2,
+    "caller declarations per root": 2,
+    "caller distinct bodies": 1,
+    "caller distinct declarations": 1,
+    "caller roots": 2,
+    "caller sites": 2,
+    "published expression calls": 4,
+    "published expression declarations per root": 2,
+    "published expression distinct bodies": 1,
+    "published expression distinct declarations": 2,
+    "published expression roots": 1,
+    "published expression sites": 3
+  },
+  "published expression / body markers": {
+    "environment file": 9
+  },
+  "published expression / caller argument": {
+    "direct / matrix": 3,
+    "fixed / no expression": 5
+  },
+  "published expression / caller guard": {
+    "absent": 4
+  },
+  "published expression / caller identity": {
+    "anonymous": 4
+  },
+  "published expression / caller runner": {
+    "fixed recognized label": 4
+  },
+  "published expression / downstream": {
+    "anonymous / no caller reference seen": 4
+  },
+  "published expression / dynamic reference location": {
+    "argument+guard+shell": 3
+  },
+  "published expression / identity markers": {
+    "anonymous / none": 4
+  },
+  "published expression / input references": {
+    "run / direct": 31,
+    "run / string comparison": 12,
+    "with / direct": 2
+  },
+  "published expression / internal conditions": {
+    "conjunction / environment+runner": 3,
+    "conjunction / input": 1,
+    "conjunction / input+runner": 2,
+    "conjunction / input+workflow": 4,
+    "disjunction / input": 16,
+    "function / input": 6,
+    "string comparison / input": 14,
+    "string comparison / runner": 1
+  },
+  "published expression / job expressions": {
+    "anonymous / no step context": 4
+  },
+  "published expression / job text": {
+    "anonymous / no steps marker": 4
+  },
+  "published expression / output declarations by caller": {
+    "anonymous / declares": 4
+  },
+  "published expression / output origin": {
+    "not direct or ambiguous": 2
+  },
+  "published expression / output origins by caller": {
+    "anonymous / not direct or ambiguous": 8
+  },
+  "published expression / output syntax": {
+    "direct / environment": 1,
+    "disjunction / environment+workflow": 1
+  },
+  "published expression / runner only": {
+    "supported OS form": 1
+  }
+}

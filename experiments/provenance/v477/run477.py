@@ -133,8 +133,27 @@ def measure(root, b, g, audit):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
+        prior = {
+            key: row["source"]
+            for g in ("pilot", "rest")
+            for key, row in read((D.parent / f"v478/{g}.json").read_bytes())[
+                "rows"
+            ].items()
+        }
         for g in design.GROUPS:
-            check(read((D / f"{g}.json").read_bytes()), g)
+            report = read((D / f"{g}.json").read_bytes())
+            check(report, g)
+            for k, row in report["rows"].items():
+                ref = prior.pop(k)
+                require(
+                    ref["order"] == row["expected_order"]
+                    and ref["model"] == row["prior"]
+                    and row["deadlock_check_reported"],
+                    k,
+                )
+        require(
+            set(prior) == {"10-wide-K-write"}, "only the separate small control remains"
+        )
     else:
         root, b, g, *opts = sys.argv[1:]
         require(opts in ([], ["--audit"]), "flags")

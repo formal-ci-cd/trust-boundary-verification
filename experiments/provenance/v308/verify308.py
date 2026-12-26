@@ -321,6 +321,7 @@ def main():
         "v488/review488",
         "v489/test489",
         "v489/lift489",
+        "v477/run477",
         "v490/archive490",
         "v490/compare490",
         "v491/check491",
@@ -368,6 +369,8 @@ def main():
         )
         if key == "v453/check453":
             cmd.extend(["--view", V / "v453/after.json", "--strict-ui"])
+        if key == "v490/compare490":
+            cmd.append("--larger")
         if key == "v435/audit435":
             cmd.append("--check")
         subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)

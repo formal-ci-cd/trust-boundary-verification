@@ -1,0 +1,98 @@
+{
+  "GP with all operations fixed": {
+    "different initial": 203,
+    "same initial": 4
+  },
+  "all operations fixed": {
+    "G": 203,
+    "GP": 207,
+    "P": 30,
+    "no_sent": 16
+  },
+  "duplicate pairs": {
+    "NN": 288,
+    "NZp": 288
+  },
+  "groups": {
+    "20 answers": [
+      19,
+      8,
+      4,
+      2,
+      1
+    ],
+    "SMV": [
+      4032,
+      842,
+      332,
+      300,
+      276
+    ],
+    "SMV+position": [
+      10944,
+      1270,
+      480,
+      448,
+      416
+    ],
+    "YAML": [
+      384,
+      200,
+      94,
+      88,
+      80
+    ],
+    "YAML+position": [
+      1008,
+      380,
+      164,
+      158,
+      146
+    ],
+    "answers": [
+      167,
+      72,
+      40,
+      29,
+      23
+    ],
+    "answers+position": [
+      448,
+      104,
+      48,
+      37,
+      29
+    ],
+    "input": [
+      4608,
+      962,
+      380,
+      348,
+      316
+    ],
+    "input+position": [
+      12096,
+      1390,
+      528,
+      496,
+      456
+    ]
+  },
+  "guards/sender": {
+    "AA/F": 60,
+    "AA/S": 72,
+    "AA/SF": 64,
+    "AF/F": 124,
+    "SA/S": 136
+  },
+  "job order": {
+    "rw": 228,
+    "wr": 228
+  },
+  "receipt filter preserving GP": {
+    "r=0": 0,
+    "r=1": 456,
+    "w=0": 0,
+    "w=1": 0
+  }
+}

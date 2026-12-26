@@ -63,6 +63,20 @@ def check(rows):
                 conditional=len(triples),
             )
     ref.summarize(recovered)
+    for policy in (False, True):
+        profiles = [r for n, r in rows.items() if panel()[n][1] == policy]
+        print(
+            "fixed",
+            policy,
+            "without S,p",
+            len({frozenset(m for _, _, m in r) for r in profiles}),
+            "with p",
+            len({frozenset((p, m) for _, p, m in r) for r in profiles}),
+            "minimum",
+            Counter(
+                min((p for _, p, m in v if m == 1), default=None) for v in profiles
+            ),
+        )
     print(totals)
 
 

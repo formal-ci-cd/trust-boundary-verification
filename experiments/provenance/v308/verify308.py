@@ -268,6 +268,12 @@ def main():
         "v427/replay427",
         "v429/audit429",
         "v430/join430",
+        "v431/check431",
+        "v432/check432",
+        "v433/trial433",
+        "v434/check434",
+        "v435/audit435",
+        "v436/check436",
         "v401/test401",
         "v401/project401",
         "v401/audit401",
@@ -279,6 +285,8 @@ def main():
             if key.endswith(".rb")
             else [sys.executable, "-B", V / (key + ".py")]
         )
+        if key == "v435/audit435":
+            cmd.append("--check")
         subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)
         print(key, "OK", flush=True)
     if args.extended:

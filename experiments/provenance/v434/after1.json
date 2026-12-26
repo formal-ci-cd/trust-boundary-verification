@@ -1,0 +1,508 @@
+{
+  "tools": [
+    "3b672d777a243afc0b2e106c77fa57672518eeea1d94ec970b5b2e49855229e6",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ],
+  "rows": {
+    "standard-control": {
+      "exit": 0,
+      "status": "completed-with-unknown-coverage",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": [
+        {
+          "states": 3,
+          "inputs": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "sources": [
+            [
+              "child-1"
+            ],
+            [
+              "child-0"
+            ],
+            []
+          ],
+          "transition_ok": true,
+          "target": true
+        }
+      ]
+    },
+    "standard-dcx": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-prefix": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-exit1": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 1,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-no_exit": {
+      "exit": 1,
+      "status": "timeout",
+      "solver_exit": null,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-contradiction": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-error": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-missing_total": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-missing_probe": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        null,
+        true
+      ],
+      "paths": []
+    },
+    "standard-bad_query": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !another",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "standard-utf8": {
+      "exit": 1,
+      "status": null,
+      "solver_exit": null,
+      "replayed": null,
+      "answers": null,
+      "initial": [
+        null,
+        null
+      ],
+      "paths": []
+    },
+    "tables-control": {
+      "exit": 0,
+      "status": "completed-with-unknown-coverage",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": [
+        {
+          "states": 3,
+          "inputs": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "sources": [
+            [
+              "child-1"
+            ],
+            [
+              "child-0"
+            ],
+            []
+          ],
+          "transition_ok": true,
+          "target": true
+        }
+      ]
+    },
+    "tables-dcx": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "tables-exit1": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 1,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-control": {
+      "exit": 0,
+      "status": "completed-with-unknown-coverage",
+      "solver_exit": 0,
+      "replayed": true,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": [
+        {
+          "states": 3,
+          "inputs": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "sources": [
+            [
+              "child-1"
+            ],
+            [
+              "child-0"
+            ],
+            []
+          ],
+          "transition_ok": true,
+          "target": true
+        }
+      ]
+    },
+    "ag-early": {
+      "exit": 0,
+      "status": "completed-with-unknown-coverage",
+      "solver_exit": 0,
+      "replayed": true,
+      "answers": [
+        {
+          "expression": "AG !ready",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": [
+        {
+          "states": 1,
+          "inputs": [],
+          "sources": [
+            []
+          ],
+          "transition_ok": true,
+          "target": true
+        }
+      ]
+    },
+    "ag-empty": {
+      "exit": 1,
+      "status": "empty-initial-domain",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": true
+        }
+      ],
+      "initial": [
+        false,
+        true
+      ],
+      "paths": []
+    },
+    "ag-deadlock": {
+      "exit": 1,
+      "status": "non-total-model",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": true
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-syntax": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 1,
+      "replayed": null,
+      "answers": [],
+      "initial": [
+        null,
+        null
+      ],
+      "paths": []
+    },
+    "ag-dcx": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-prefix": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-exit1": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 1,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-render": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-sat_conflict": {
+      "exit": 1,
+      "status": "verification-failed",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    },
+    "ag-sat_hang": {
+      "exit": 1,
+      "status": "timeout",
+      "solver_exit": 0,
+      "replayed": null,
+      "answers": [
+        {
+          "expression": "AG !finished",
+          "value": false
+        }
+      ],
+      "initial": [
+        true,
+        true
+      ],
+      "paths": []
+    }
+  }
+}

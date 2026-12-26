@@ -1,0 +1,974 @@
+{
+  "counts": {
+    "alternative": 10,
+    "kept_a": 213,
+    "lost_all": 103,
+    "neither": 58
+  },
+  "rows": {
+    "ba-RN-100-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare",
+            "b"
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "success"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare_failed",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "d584898d56125df5f51c38ae64e00cae82db8b9ee087c06d7eb3f7e9ce9d4a79",
+        "source.yml": "ed2e3cc492d43a8c1e3d9fe3f751d12876e7213f52e0508cc2e7dd0f6603c65e"
+      },
+      "must": {
+        "b_saved": true,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "success",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "v454_true_query": "f1eb7a8b693ed945d1d27e06f60f7f32fb721c5152a1fafc87c1b7746c77fb81"
+    },
+    "ba-RN-110-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare",
+            "b"
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "success"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare_failed",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "25b153f3a579987a66b88135553f96018094bbdd75d4b9dc2c30a15f2d49f10c",
+        "source.yml": "ed2e3cc492d43a8c1e3d9fe3f751d12876e7213f52e0508cc2e7dd0f6603c65e"
+      },
+      "must": {
+        "b_saved": true,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "success",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "v454_true_query": "8c24a7081e612f2649ae97d33f55ada5d11b5009b549cc3f7066abdfe4fbc3c3"
+    },
+    "ba-RR-100-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare",
+            "b"
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "success"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare_failed",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "d584898d56125df5f51c38ae64e00cae82db8b9ee087c06d7eb3f7e9ce9d4a79",
+        "source.yml": "b3f134f7c8b92ca0406cd3306dcb28ab7d82c64d0506f1f0684dca2346ae32d5"
+      },
+      "must": {
+        "b_saved": true,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "success",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          9
+        ]
+      ],
+      "v454_true_query": "3be34b6d9a11caac850be2ac66b29be1bc5739be04be85f92e242eaefab4f2fe"
+    },
+    "ba-RR-110-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare",
+            "b"
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "success"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "b:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:prepare_failed",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "25b153f3a579987a66b88135553f96018094bbdd75d4b9dc2c30a15f2d49f10c",
+        "source.yml": "b3f134f7c8b92ca0406cd3306dcb28ab7d82c64d0506f1f0684dca2346ae32d5"
+      },
+      "must": {
+        "b_saved": true,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "success",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          9
+        ]
+      ],
+      "v454_true_query": "fe3e3965eee2d8d8fd15c39f8ed37994e1ff99bf1e947ecd8ed642478482ace5"
+    },
+    "free-RN-100-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "d584898d56125df5f51c38ae64e00cae82db8b9ee087c06d7eb3f7e9ce9d4a79",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": "either",
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "either",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "3a57da0f98c794c1a82ab8865cf88e232a81d29c53a1d4277ee20c75a1568059"
+    },
+    "free-RN-100-AFrw-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "e8d08c372e9eb79b54d4566a78d3a54a8ea2025c28f8436afe7f1f25eb76919e",
+        "settings.json": "d584898d56125df5f51c38ae64e00cae82db8b9ee087c06d7eb3f7e9ce9d4a79",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": false,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "failure",
+        "to": 3
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "894996e906f4ae1ab8ef81302ea0b73f1abce17de738ba4919a8bbf03de05c3e"
+    },
+    "free-RN-100-SFrw-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "d584898d56125df5f51c38ae64e00cae82db8b9ee087c06d7eb3f7e9ce9d4a79",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": false,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "failure",
+        "to": 3
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "68a2c3dab0db0f4434f2f90ab0bc8eaef9c701bb098e7e4f893386a1f7999c13"
+    },
+    "free-RN-110-AAwr-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 2
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "7701b7c7154fd29345429bf30507a96971ec933630f6beb76cdb2a19331354db",
+        "settings.json": "25b153f3a579987a66b88135553f96018094bbdd75d4b9dc2c30a15f2d49f10c",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": "either",
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "either",
+        "to": 2
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "6c980c1362efdb93122158a5909932452a428d5796cd8afbae028a7781c3b0fd"
+    },
+    "free-RN-110-AFrw-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "e8d08c372e9eb79b54d4566a78d3a54a8ea2025c28f8436afe7f1f25eb76919e",
+        "settings.json": "25b153f3a579987a66b88135553f96018094bbdd75d4b9dc2c30a15f2d49f10c",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": false,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "failure",
+        "to": 3
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "39b74b0539e61ab2b705e1a45610bbbd72720bec51a2491b0420f6b8f6ba6459"
+    },
+    "free-RN-110-SFrw-u": {
+      "constructed_a": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "a:create",
+            "a"
+          ],
+          [
+            "b:create_collision",
+            "a"
+          ]
+        ],
+        "receipt": {
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "constructed_b": {
+        "operations_and_live": [
+          [
+            "a:prepare",
+            null
+          ],
+          [
+            "b:prepare",
+            null
+          ],
+          [
+            "a:delete",
+            null
+          ],
+          [
+            "b:create",
+            "b"
+          ],
+          [
+            "a:create_collision",
+            "b"
+          ]
+        ],
+        "receipt": {
+          "from": 1,
+          "gain": true,
+          "object": "object_1",
+          "producer_effective_write": false,
+          "producer_requested": "write",
+          "receiver_effective_write": true,
+          "to": 3
+        },
+        "sender_result": "failure"
+      },
+      "hashes": {
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "25b153f3a579987a66b88135553f96018094bbdd75d4b9dc2c30a15f2d49f10c",
+        "source.yml": "dd6b86ab16c1964b57af02d2f8ecc7f7cc61583d034506a8f39e744ae1e98559"
+      },
+      "must": {
+        "b_saved": false,
+        "from": 0,
+        "gain": true,
+        "object": "object_0",
+        "producer_effective_write": false,
+        "producer_requested": "read",
+        "receiver_effective_write": true,
+        "send_write_tokens": true,
+        "sender_result": "failure",
+        "to": 3
+      },
+      "old_save_take": [
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "v454_true_query": "d248f193ed7a2f6092a6a3270034613ad3740ea1e3d7165e4be79fbb9839f783"
+    }
+  }
+}

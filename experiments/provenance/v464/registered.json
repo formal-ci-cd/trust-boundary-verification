@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "pilot": {
+      "100": 10,
+      "110": 2,
+      "111": 74
+    },
+    "rest": {
+      "100": 5960,
+      "110": 982,
+      "111": 22900
+    }
+  },
+  "files": {
+    "forecast464.py": "fa0fc288a28d9834f3c58cd38af450ff62b0e4613e7265687b2898ee21ddd305",
+    "inputs464.py": "dad8ff86f127969641adaafbe99f7e752d3974137866074807a151d50e03ad39",
+    "plan.md": "55e7f973fa0b8b379ce199609bdcb876a54ce0c41aa804d9fcabe668e65cce8a"
+  },
+  "inputs": 29928,
+  "pairs": 1184,
+  "profiles": 735,
+  "readers": 4,
+  "sha256": {
+    "all": "d05244dd1cd8e54e82a98d069d6e39decac2537104a7a8a43c5357bd6ec31e6c",
+    "inputs": "757cc541b9743f62c7c1cb07e712c0fb9176361316704133bad11b4ae7e7015e",
+    "pilot": "ad9cd4caea2b1f742d2eb3c629e2189b185a44ca3145f4b1787bc26d30cafc84",
+    "rest": "579f7f4cff905ffe6a77ceaf36e6659706760185b3e6826238c002e452ac4960"
+  },
+  "sources": 296
+}

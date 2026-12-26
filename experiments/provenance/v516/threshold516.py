@@ -11,7 +11,18 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 V = D.parent
 sys.path.insert(0, str(V / "v515"))
-from order515 import encode, invoke, one, read, require, sample, sha, signature, tools
+from order515 import (
+    check_layout,
+    encode,
+    invoke,
+    one,
+    read,
+    require,
+    sample,
+    sha,
+    signature,
+    tools,
+)
 from panel506 import EXACT
 
 
@@ -149,7 +160,7 @@ def probes(raw, m, edges):
     ).encode(), q
 
 
-def measure(root, b, name, args, audit):
+def measure(root, b, name, args, audit, **options):
     d = root / name
     if not audit:
         d.mkdir()
@@ -195,7 +206,7 @@ def measure(root, b, name, args, audit):
         "inputs": signature(y),
         "build_ms": build["elapsed_ms"],
     }
-    r = one(d, b, "dependency", meta, props, audit)
+    r = one(d, b, "dependency", meta, props, audit, **options)
     if "positive" in r:
         r["positive"] = pack(r["positive"])
     return {**meta, **r}
@@ -218,10 +229,11 @@ def check(g, doc):
             and r["elapsed_ms"] > 0
             and all(
                 len(bytes.fromhex(r[i])) == 32
-                for i in ("model", "mapping", "raw", "solver", "layout", "log")
+                for i in ("model", "mapping", "raw", "solver", "log")
             ),
             n,
         )
+        check_layout(r, "layout")
         if "unknown" in r:
             require("positive" not in r and (r["exit"] or r["timeout"]), n)
             count["unknown"] += 1
@@ -272,7 +284,13 @@ def run(work, b, g, audit):
         with path.open("xb") as f:
             f.write(encode(doc))
     require(read(path.read_bytes()) == doc, "audit")
-    check(g, doc)
+    counts = check(g, doc)
+    require(
+        counts["complete"] == len(rows)
+        and not counts["unknown"]
+        and not counts["different"],
+        g,
+    )
 
 
 if __name__ == "__main__":

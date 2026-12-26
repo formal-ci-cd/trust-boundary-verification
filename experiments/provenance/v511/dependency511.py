@@ -195,10 +195,13 @@ def one(root, origin, k, mode, arm, audit):
         probed=sha(raw),
         command=sha(commands(size)),
     )
-    require((d / "actual.ord").read_bytes() == order, "readback")
+    readback = d / "actual.ord"
     if record["timeout"] or record["exit"]:
         record["unknown"] = "timeout" if record["timeout"] else "exit"
+        if not readback.is_file() or readback.read_bytes() != order:
+            record["stage"] = "order-unconfirmed"
     else:
+        require(readback.read_bytes() == order, "readback")
         record["answers"] = verify((d / "check.log").read_text(), props, size)
     return record
 
@@ -223,6 +226,8 @@ def check(g, doc):
                 and r["order"] != second["order"],
                 "source",
             )
+        if "stage" in r:
+            require(r["stage"] == "order-unconfirmed" and "unknown" in r, key)
         if "unknown" in r:
             require("answers" not in r and (r["timeout"] or r["exit"]), key)
             counts[r["unknown"]] += 1

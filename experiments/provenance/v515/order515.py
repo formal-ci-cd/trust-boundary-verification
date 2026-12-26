@@ -1,6 +1,5 @@
 """Preregister a matched, larger-size comparison of the two Rust variable orders."""
 
-import re
 import resource
 import shutil
 import sys
@@ -12,7 +11,18 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 V = D.parent
 sys.path[:0] = [str(V / "v513"), str(V / "v506")]
-from cli513 import encode, observe, read, require, run_process, sample, sha, tools
+from cli513 import (
+    check_layout,
+    encode,
+    layout_failed,
+    observe,
+    read,
+    require,
+    run_process,
+    sample,
+    sha,
+    tools,
+)
 from panel506 import forecast, signature
 
 LIMIT = 19800
@@ -99,7 +109,7 @@ def prepare(root, b, name, k, shape, audit):
     }, props
 
 
-def one(d, b, order, meta, props, audit):
+def one(d, b, order, meta, props, audit, limit=LIMIT):
     cmd = [
         str(b),
         "verify",
@@ -109,11 +119,11 @@ def one(d, b, order, meta, props, audit):
         "--large-bdd-tables",
         "--answers-only",
         "--timeout",
-        str(LIMIT),
+        str(limit),
         "--log",
         order + ".txt",
     ]
-    r = invoke(d, order, cmd, audit, LIMIT + 120)
+    r = invoke(d, order, cmd, audit, limit + 120)
     log = (d / (order + ".txt")).read_bytes()
     text = (d / (order + ".log")).read_bytes()
     require(
@@ -121,15 +131,7 @@ def one(d, b, order, meta, props, audit):
         and sha((d / "probe.smv.map.json").read_bytes()) == meta["mapping"],
         "fixed",
     )
-    [h] = re.findall(rb"(?m)^job_order_sha256: ([a-f0-9]{64})$", log)
-    require(
-        log.count(b"job_order_mode: dependency") == int(order == "dependency"), order
-    )
-    r.update(solver=sha(log), layout=h.decode())
-    if r["exit"] or r["timeout"]:
-        r["unknown"] = (
-            "timeout" if r["timeout"] or b'"status": "timeout"' in text else "exit"
-        )
+    if layout_failed(r, log, text, order == "dependency", "layout"):
         return r
     doc = read(text)
     require(
@@ -164,17 +166,18 @@ def check(g, doc):
     totals = Counter()
     for k, r in doc["rows"].items():
         sig, expected = reg["expected"][k]
-        require(
-            sig == r["inputs"] and r["job"]["layout"] != r["dependency"]["layout"], k
-        )
+        require(sig == r["inputs"], k)
+        if all("layout" in r[n] for n in ("job", "dependency")):
+            require(r["job"]["layout"] != r["dependency"]["layout"], k)
         for arm in ("job", "dependency"):
             x = r[arm]
             require(
                 x["rss_bytes"] > 0
                 and x["elapsed_ms"] > 0
-                and len(bytes.fromhex(x["layout"])) == 32,
+                and len(bytes.fromhex(x["solver"])) == 32,
                 k,
             )
+            check_layout(x, "layout")
             if "unknown" in x:
                 require("positive" not in x and (x["exit"] or x["timeout"]), k)
                 totals[x["unknown"]] += 1

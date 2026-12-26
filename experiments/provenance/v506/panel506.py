@@ -265,6 +265,7 @@ def check(g, doc):
             different=sum(x != r["positive"][n] for n, x in q.items()),
         )
     print(g, counts, flush=True)
+    require(not counts["different"], g)
     return counts
 
 

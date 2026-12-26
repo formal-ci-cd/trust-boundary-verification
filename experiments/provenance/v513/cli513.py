@@ -37,6 +37,40 @@ def stage(g):
     }
 
 
+def layout_failed(row, solver, output, dependency, field):
+    """An interrupted order readback supplies neither an observed order nor any answer."""
+    digests = re.findall(rb"(?m)^job_order_sha256: ([a-f0-9]{64})$", solver)
+    row["solver"] = sha(solver)
+    failed = bool(row["exit"] or row["timeout"])
+    if failed:
+        row["unknown"] = (
+            "timeout" if row["timeout"] or b'"status": "timeout"' in output else "exit"
+        )
+        if not digests:
+            row["stage"] = "order-unconfirmed"
+            return True
+    require(
+        len(digests) == 1
+        and solver.count(b"job_order_mode: dependency") == int(dependency),
+        "order readback",
+    )
+    row[field] = digests[0].decode()
+    return failed
+
+
+def check_layout(row, field):
+    if row.get("stage") == "order-unconfirmed":
+        require(
+            field not in row
+            and "positive" not in row
+            and row.get("unknown") in ("timeout", "exit")
+            and (row["timeout"] or row["exit"]),
+            field,
+        )
+    else:
+        require("stage" not in row and len(bytes.fromhex(row[field])) == 32, field)
+
+
 def one(d, src, alt, name, k, mode, b, audit):
     parent = src / name
     if not audit:
@@ -80,19 +114,11 @@ def one(d, src, alt, name, k, mode, b, audit):
     cmd, r = read(path.read_bytes())
     require(cmd == args and sha(log.read_bytes()) == r["log"], name)
     text = (d / "solver.log").read_bytes()
-    [digest] = re.findall(rb"(?m)^job_order_sha256: ([a-f0-9]{64})$", text)
-    require(
-        digest.decode() == sha(order)
-        and text.count(b"job_order_mode: dependency") == 1,
-        name,
-    )
-    r.update(order=sha(order), solver=sha(text), model=sha(model), mapping=sha(mapping))
-    if r["exit"] or r["timeout"]:
-        r["unknown"] = (
-            "timeout"
-            if r["timeout"] or b'"status": "timeout"' in log.read_bytes()
-            else "exit"
-        )
+    r.update(model=sha(model), mapping=sha(mapping))
+    failed = layout_failed(r, text, log.read_bytes(), True, "order")
+    if "order" in r:
+        require(r["order"] == sha(order), name)
+    if failed:
         return r
     doc = read(log.read_bytes())
     require(
@@ -129,10 +155,11 @@ def check(g, doc):
         require(
             all(
                 len(bytes.fromhex(r[n])) == 32
-                for n in ("model", "mapping", "log", "solver", "order")
+                for n in ("model", "mapping", "log", "solver")
             ),
             name,
         )
+        check_layout(r, "order")
         if "unknown" in r:
             require("positive" not in r and (r["exit"] or r["timeout"]), name)
             totals[r["unknown"]] += 1

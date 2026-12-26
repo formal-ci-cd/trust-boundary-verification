@@ -349,6 +349,8 @@ def main():
         "v521/test521",
         "v523/enumerate523",
         "v524/control524",
+        "v525/matched525",
+        "v526/repeat526",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

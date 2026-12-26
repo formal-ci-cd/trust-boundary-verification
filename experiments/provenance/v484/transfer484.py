@@ -1,5 +1,6 @@
 """Transfer the prefix preceding the first failed download between paired models."""
 
+import gzip
 import shutil
 import sys
 from collections import Counter
@@ -81,10 +82,16 @@ def verify(d, b, k, pair, positive):
         k,
     )
     require(len(doc["witnesses"]) == int(positive), k)
-    return doc["witnesses"], rec["log"]
+    require(
+        doc.pop("seconds") > 0
+        and doc["exit_code"] == 0
+        and doc["selected_properties"] == {NAME: m["properties"][NAME]},
+        k,
+    )
+    return doc["witnesses"], sha(encode(doc))
 
 
-def transfer(d, src_model, dst_model, states, k):
+def transfer(d, src_model, dst_model, states, k, traces):
     raw, m = src_model[0], read(src_model[1])
     other, alt = dst_model[0], read(dst_model[1])
     require(m["variables"] == alt["variables"] and raw != other, "domains")
@@ -141,6 +148,7 @@ def transfer(d, src_model, dst_model, states, k):
             and ys[-1]["pc_j3"] == "skipped",
             k,
         )
+        traces[k] = {"original": [xs, us], "alternate": [ys, vs]}
         diff = sorted(n for n in xs[t] if xs[t][n] != ys[t][n])
         require(
             all(
@@ -220,6 +228,7 @@ def run(root, archive, b, g, audit):
     if not audit:
         stage.mkdir()
     rows = {}
+    traces = {}
     for k, (alt, p, q) in group(g).items():
         left = load_source(archive, k, p)
         right = load_source(archive, alt, q)
@@ -228,10 +237,19 @@ def run(root, archive, b, g, audit):
             [witness], plus = verify(w / "yes", b, k, left, True)
             _, minus = verify(w / "no", b, alt, right, False)
             rows[k] = {
-                **transfer(w, left, right, witness["states"], k),
+                **transfer(w, left, right, witness["states"], k, traces),
                 "checks": [plus, minus],
             }
     doc = {"tools": tools(), "rows": rows}
+    require(traces.keys() == rows.keys(), g)
+    payload = encode(traces)
+    doc["traces"] = sha(payload)
+    if not audit:
+        with (stage / "paths.json.gz").open("xb") as out:
+            out.write(gzip.compress(payload, mtime=0))
+    require(
+        gzip.decompress((stage / "paths.json.gz").read_bytes()) == payload, "path audit"
+    )
     path = stage / "results.json"
     if not audit:
         with path.open("xb") as out:

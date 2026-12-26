@@ -1,0 +1,106 @@
+{
+  "NN-111-SF-wr-0": {
+    "hashes": {
+      "reader.yml": "e2549ddb6ae12c48782f36f5af35d3abf735acf9c515a9c7e03dd595a74e53ef",
+      "settings.json": "93c08f0d792765d0dd5154bfdeffcc2f9bbee49da0ed30992131bc64d860733e",
+      "source.yml": "c4df871ddee05dfca1b89915c23f14a14b43adc08219c8a38e6a8e54ee615bca"
+    },
+    "log": "156dfec29e61c073cf6c80420bc969cefd539457d4868de5117980bfd1a4ed76",
+    "model": "f3357e1338f44d099370d0f2bbbe3d8475e9cabd44fc59ac3ba0c9ac0698ed75",
+    "positive": [
+      "no_delivery_object_0_saved",
+      "no_delivery_object_0_saved_entry_gain",
+      "no_delivery_object_0_sent",
+      "no_delivery_object_0_sent_entry_gain",
+      "no_pr_artifact_boundary",
+      "no_pr_object_restored",
+      "no_pr_object_restored_contents_write"
+    ],
+    "scanner": "a4d6882973fbba7f"
+  },
+  "NR-111-SF-wr-0": {
+    "hashes": {
+      "reader.yml": "e2549ddb6ae12c48782f36f5af35d3abf735acf9c515a9c7e03dd595a74e53ef",
+      "settings.json": "93c08f0d792765d0dd5154bfdeffcc2f9bbee49da0ed30992131bc64d860733e",
+      "source.yml": "0dc49806405508c129e8194cacb157a31cc679164d2757a038ca6cb79f841ddb"
+    },
+    "log": "74b1db1a706ed3bb989ea38c0fd084762b77f0215cb7c5b54eef4898112c3acf",
+    "model": "a606ae63b78f07f27fa654758996c90aad742ab99f2a5e71143ae81cd8461490",
+    "positive": [
+      "no_delivery_object_0_saved",
+      "no_delivery_object_0_saved_entry_missing",
+      "no_delivery_object_1_saved",
+      "no_delivery_object_1_saved_entry_gain",
+      "no_delivery_object_1_sent",
+      "no_delivery_object_1_sent_entry_gain",
+      "no_pr_artifact_boundary",
+      "no_pr_object_restored",
+      "no_pr_object_restored_contents_write"
+    ],
+    "scanner": "af2ef514943c1d55"
+  },
+  "NZp-000-AF-rw-0": {
+    "hashes": {
+      "reader.yml": "e8d08c372e9eb79b54d4566a78d3a54a8ea2025c28f8436afe7f1f25eb76919e",
+      "settings.json": "c50af8b6c18fea399cf4c598a474374b53dea07c4f69576e51f8ca0bf063b47f",
+      "source.yml": "e8b97b4f1c9fc3ec6f2f93dc7703f7ed596e538b1ec8fad08bf61cb07338af95"
+    },
+    "log": "60c95a2e19aeff028daa559f1b99a13e26f38938de5963d54cc3702543fb166e",
+    "model": "7e3596a7f06001b6e82e1078fe0a8eab84b457c2cb1bd1ca05dc313821be0fca",
+    "positive": [
+      "no_delivery_object_0_saved",
+      "no_delivery_object_0_saved_entry_both_received",
+      "no_delivery_object_0_saved_entry_gain",
+      "no_delivery_object_0_saved_entry_gain_missing",
+      "no_delivery_object_0_saved_entry_missing",
+      "no_delivery_object_0_saved_entry_plain",
+      "no_delivery_object_0_saved_entry_plain_missing",
+      "no_delivery_object_0_saved_entry_three",
+      "no_delivery_object_0_saved_same_initial",
+      "no_delivery_object_0_sent",
+      "no_delivery_object_0_sent_entry_both_received",
+      "no_delivery_object_0_sent_entry_gain",
+      "no_delivery_object_0_sent_entry_gain_missing",
+      "no_delivery_object_0_sent_entry_missing",
+      "no_delivery_object_0_sent_entry_plain",
+      "no_delivery_object_0_sent_entry_plain_missing",
+      "no_delivery_object_0_sent_entry_three",
+      "no_delivery_object_0_sent_same_initial",
+      "no_pr_artifact_boundary",
+      "no_pr_object_restored",
+      "no_pr_object_restored_contents_write"
+    ],
+    "scanner": "ae6d54df4e952691"
+  },
+  "NZp-000-SF-rw-0": {
+    "hashes": {
+      "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+      "settings.json": "c50af8b6c18fea399cf4c598a474374b53dea07c4f69576e51f8ca0bf063b47f",
+      "source.yml": "e8b97b4f1c9fc3ec6f2f93dc7703f7ed596e538b1ec8fad08bf61cb07338af95"
+    },
+    "log": "f11d980fc8ec42f39b9fa40a9b876c9c5751c1885cfd54bc583f4bc966459a69",
+    "model": "14db117de6100f3b1d7850a833f4c4d7218fd2baffc7a32d02724eb7a07baa42",
+    "positive": [
+      "no_delivery_object_0_saved",
+      "no_delivery_object_0_saved_entry_both_received",
+      "no_delivery_object_0_saved_entry_gain",
+      "no_delivery_object_0_saved_entry_gain_missing",
+      "no_delivery_object_0_saved_entry_missing",
+      "no_delivery_object_0_saved_entry_plain",
+      "no_delivery_object_0_saved_entry_plain_missing",
+      "no_delivery_object_0_saved_entry_three",
+      "no_delivery_object_0_saved_same_initial",
+      "no_delivery_object_0_sent",
+      "no_delivery_object_0_sent_entry_gain",
+      "no_delivery_object_0_sent_entry_gain_missing",
+      "no_delivery_object_0_sent_entry_missing",
+      "no_delivery_object_0_sent_entry_plain",
+      "no_delivery_object_0_sent_entry_plain_missing",
+      "no_delivery_object_0_sent_same_initial",
+      "no_pr_artifact_boundary",
+      "no_pr_object_restored",
+      "no_pr_object_restored_contents_write"
+    ],
+    "scanner": "c52cdaac02713db0"
+  }
+}

@@ -340,6 +340,8 @@ def main():
         "v508/initial508",
         "v509/same509",
         "v510/paths510",
+        "v513/cli513",
+        "v514/reorder514",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

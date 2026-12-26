@@ -34,6 +34,8 @@
 |形式検証でどんな差を示せるか|[終了状態が一致した6,920対のうち553対](../../experiments/provenance/v398/README.md)で，同じ保存直後からの分岐だけを見ると可能から不可能に変わった|十分な実行状態を持つグラフでも判定できる．静的解析全般との優劣は示さない|
 |どれくらいの費用か|[反例付き2問](../../experiments/provenance/v416/README.md)は40設定で完了，最長約615秒．[29問の以前の測定](../../experiments/provenance/v332/README.md)では4件が12時間で未完了．[BDDの設定を変更した追試](../../experiments/provenance/v420/README.md)では同じ4件が反例なしで約8〜26分，[反例付き](../../experiments/provenance/v423/README.md)で約49〜121分で完了|モデル，問い，設定が異なる．未完了は不達に加えない|
 
+[世代ごとの20問を重複除去後の全モデルで再検査](../../experiments/provenance/v425/README.md)した．権限差のある復元に到達できなかった34,050種類のうち，23,156種類は保存できる経路自体がなく，10,894種類は読取り側にのみ復元できた．この2群は別に示す．
+
 各行は別の問いに対応し，一部で同じ入力・回答を再利用した．[重複の照合](../../experiments/provenance/v409/README.md)と[Gitに保存した結果の再計算](../../experiments/provenance/v308/README.md)を参照．
 
 ## 4．計算量をどう評価したか

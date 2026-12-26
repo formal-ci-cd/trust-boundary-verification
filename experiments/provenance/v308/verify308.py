@@ -267,6 +267,7 @@ def main():
         "v426/review426",
         "v427/replay427",
         "v429/audit429",
+        "v430/join430",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

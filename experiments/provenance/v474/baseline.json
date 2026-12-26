@@ -1,0 +1,116 @@
+{
+  "counts": {
+    "compared": 10425600,
+    "completed": 139008,
+    "inputs": 139008,
+    "queries": 24743424
+  },
+  "matches": true,
+  "pairs": {
+    "allow": {
+      "counts": {
+        "extra": 5690,
+        "identical_model": 0,
+        "old": 38280,
+        "pairs": 69504,
+        "unchanged": 25534
+      },
+      "first": {
+        "extra": [
+          17,
+          19
+        ],
+        "old": [
+          16,
+          18
+        ]
+      }
+    },
+    "no_overwrite": {
+      "counts": {
+        "identical_model": 4344,
+        "pairs": 4344,
+        "unchanged": 4344
+      },
+      "first": {}
+    },
+    "order": {
+      "counts": {
+        "extra": 21860,
+        "identical_model": 0,
+        "old": 233798,
+        "pairs": 396288,
+        "unchanged": 140630
+      },
+      "first": {
+        "extra": [
+          18,
+          274
+        ],
+        "old": [
+          0,
+          256
+        ]
+      }
+    },
+    "redundant": {
+      "counts": {
+        "identical_model": 0,
+        "pairs": 119808,
+        "unchanged": 119808
+      },
+      "first": {}
+    },
+    "split": {
+      "counts": {
+        "extra": 4526,
+        "identical_model": 0,
+        "old": 9008,
+        "pairs": 65160,
+        "unchanged": 51626
+      },
+      "first": {
+        "extra": [
+          20,
+          28
+        ],
+        "old": [
+          22,
+          30
+        ]
+      }
+    }
+  },
+  "raw": {
+    "models": 134664,
+    "profiles": 1045,
+    "settings": 139008,
+    "totals": {
+      "111": 139008
+    },
+    "unique": {
+      "111": 134664
+    }
+  },
+  "relations": {
+    "first": {},
+    "first_split_saved_exact_loss": null,
+    "rows": 139008,
+    "split_saved_exact_loss": 0,
+    "tested": {
+      "ac": 71104,
+      "ac_bd": 69728,
+      "bd": 71104,
+      "closure": 82944,
+      "receiver": 69504,
+      "regular_roots": 4344,
+      "release_sent": 69504,
+      "release_success": 69504,
+      "row": 139008,
+      "split_no_interference": 31096,
+      "split_preserves": 69504,
+      "split_sent": 69504
+    },
+    "violations": {}
+  }
+}

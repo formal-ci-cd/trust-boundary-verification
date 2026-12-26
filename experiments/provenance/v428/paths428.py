@@ -61,11 +61,22 @@ def validate(doc, stage):
         )
         for i, (count, stamp, xml, log) in enumerate(seq):
             require(
-                count > 0
+                count >= 0
                 and all(len(bytes.fromhex(t)) == 32 for t in (stamp, xml, log))
                 and all(other[1] != stamp for other in seq[:i]),
                 "sequence",
             )
+            if count == 0:
+                require(
+                    all(
+                        n == "no_pr_placement_context"
+                        for arm in runs
+                        for n, j in arm.items()
+                        if j == i
+                    ),
+                    "zero-step identity",
+                )
+                totals["initial_only"] += 1
             totals["unique_transitions"] += count
         for i, arm in enumerate(runs):
             totals["paths"] += len(arm)
@@ -122,7 +133,9 @@ def trial(root, dirs, stage, item):
         for w in r["witnesses"]:
             n = lookup[w["property"]]
             require(n not in run and n in neg, "witness label")
-            xs, us, _ = normalize(w["states"], m)
+            xs, us, _ = normalize(
+                w["states"], m, allow_initial=n == "no_pr_placement_context"
+            )
             stamp = sha(
                 json.dumps([xs, us], sort_keys=True, separators=(",", ":")).encode()
             )

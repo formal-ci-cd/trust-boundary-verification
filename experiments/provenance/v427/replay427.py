@@ -26,7 +26,7 @@ def reference():
     return rows
 
 
-def normalize(frames, m):
+def normalize(frames, m, *, allow_initial=False):
     variables = m["variables"]
     state_keys = {n for n, v in variables.items() if v["kind"] in ("VAR", "FROZENVAR")}
     input_keys = {n for n, v in variables.items() if v["kind"] == "IVAR"}
@@ -51,7 +51,8 @@ def normalize(frames, m):
         "loop",
     )
     require(
-        len(states) >= 2 and not frames[-1]["inputs"], "trace length or last action"
+        len(states) >= (1 if allow_initial else 2) and not frames[-1]["inputs"],
+        "trace length or last action",
     )
     return states, actions, loops
 

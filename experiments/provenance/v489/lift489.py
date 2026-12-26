@@ -190,6 +190,29 @@ def small(work, b):
     return {tag: base(work, b, tag, y) for tag, y in allpairs.items()}
 
 
+def schedule(jobs, n):
+    ids = [v["id"] for v in jobs]
+    require(
+        len(jobs) == n + 1
+        and ids[:2] == ["build", "report1"]
+        and ids[-1] == "inspect"
+        and set(ids[1:n]) == {f"report{i}" for i in range(1, n)}
+        and not jobs[1]["needs"],
+        "shape",
+    )
+    pending = set(range(2, n))
+    seen = {ids[1]}
+    ordered = []
+    while pending:
+        ready = [j for j in sorted(pending) if set(jobs[j]["needs"]) <= seen]
+        require(ready, "dependency on main or cycle")
+        for j in ready:
+            pending.remove(j)
+            seen.add(ids[j])
+            ordered.append(j)
+    return ordered
+
+
 def grow(d, m, orig, tag, n):
     other = read((orig / tag / "pair.smv.map.json").read_bytes())
     [w] = read((orig / tag / "route.log").read_bytes())["witnesses"]
@@ -209,8 +232,26 @@ def grow(d, m, orig, tag, n):
     require(xs[pos]["pc_j2"] == "waiting" and us[pos - 1]["actor"] == "2", "point")
     inputs = [rename(u) for u in us]
     states = [rename(x) for x in xs]
-    inputs[pos:pos] = [{"actor": str(j + 1)} for j in range(2, n) for _ in range(3)]
+    order = schedule(m["ir"]["jobs"], n)
+    inputs[pos:pos] = [{"actor": str(j + 1)} for j in order for _ in range(3)]
     states[pos + 1 : pos + 1] = [states[pos]] * (3 * (n - 2))
+    negative = None
+    if n == 22 and order != list(range(2, n)):
+        bad = inputs.copy()
+        bad[pos : pos + 3 * (n - 2)] = [
+            {"actor": str(j + 1)} for j in range(2, n) for _ in range(3)
+        ]
+        xml(d / "wrong.xml", states, bad)
+        ctrl = b"read_model -i pair.smv\ngo_bmc\nread_trace wrong.xml\nexecute_partial_traces -e sat 1\nquit -x\n"
+        negative = call(d, "wrong", ["NuSMV", "-int"], ctrl)["log"]
+        text = (d / "wrong.log").read_text()
+        require(
+            "Trace is stored at 1 index" in text
+            and "Trace could not be completed." in text
+            and "Trace was successfully completed." not in text
+            and not re.search(r"\b(error|fatal|undefined|aborting)\b", text, re.IGNORECASE),
+            "incorrect-order control",
+        )
     seed = d / "expand.xml"
     xml(seed, states, inputs)
     control = (
@@ -245,6 +286,8 @@ def grow(d, m, orig, tag, n):
     )
     route = receipt(m, [{"values": v} for v in ys], write, "sample")
     return {
+        "schedule": order,
+        "negative": negative,
         "route": route,
         "steps": len(vs),
         "pos": pos,
@@ -282,7 +325,9 @@ def check(g, doc):
         obj, j, z, q, perm, save, take = ref["route"]
         offset = 3 * (n - 2)
         require(
-            j == 0
+            sorted(r["schedule"]) == list(range(2, n))
+            and (r["negative"] is not None) == k.startswith("22-chain-")
+            and j == 0
             and q == 2
             and len(ref["answers"]) == 131
             and tag == r["tag"]

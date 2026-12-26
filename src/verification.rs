@@ -1,5 +1,6 @@
 //! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
+mod ag_inputs;
 mod completions;
 mod delivery;
 pub use delivery::{DeliveryPoint, DeliveryPoints, ReceiptAlternatives};
@@ -39,6 +40,9 @@ pub struct CheckResult {
     /// 保存世代ごとの起点の有無．該当する全式を照合できたときのみ出力する．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deliveries: Option<std::collections::BTreeMap<String, DeliveryPoints>>,
+    /// AG専用探索で固定した状態列に対し，SATで入力を補完し再実行した場合だけtrue．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ag_inputs_replayed: Option<bool>,
     pub witnesses: Vec<trace::Witness>,
 }
 #[derive(Debug, Serialize)]
@@ -313,6 +317,11 @@ pub fn verify_with_search(
         flags.push("-df");
     }
     if ag_only {
+        writeln!(
+            file,
+            "AG inputs below are unverified. Use only the SAT replay in the final summary."
+        )
+        .map_err(|e| e.to_string())?;
         flags.push("-AG");
     }
     let script;
@@ -419,7 +428,7 @@ pub fn verify_with_search(
         )
         .map_err(|e| e.to_string())?;
     }
-    let witnesses = trace::decode(&output, manifest.as_ref());
+    let mut witnesses = trace::decode(&output, manifest.as_ref());
     let missing_trace = ag_only
         && properties.iter().filter(|p| !p.value).any(|p| {
             !witnesses
@@ -452,6 +461,38 @@ pub fn verify_with_search(
     } else {
         "completed-within-finite-model"
     };
+    let mut status = status;
+    let mut ag_inputs_replayed = None;
+    if ag_only && !witnesses.is_empty() {
+        if status.starts_with("completed-") {
+            match ag_inputs::complete(
+                &scratch.path,
+                manifest.as_ref().ok_or("AG map missing")?,
+                &mut witnesses,
+                &mut file,
+                started,
+                limit,
+            ) {
+                Ok(()) => ag_inputs_replayed = Some(true),
+                Err(e) => {
+                    writeln!(file, "AG witness replay failed: {e}").map_err(|e| e.to_string())?;
+                    status = if e == "timeout" {
+                        "timeout"
+                    } else {
+                        "verification-failed"
+                    };
+                }
+            }
+        }
+        if ag_inputs_replayed.is_none() {
+            witnesses.clear();
+        }
+    }
+    let seconds = if ag_only {
+        started.elapsed().as_secs_f64()
+    } else {
+        seconds
+    };
     let result = CheckResult {
         status: status.into(),
         exit_code: exit.code(),
@@ -466,6 +507,7 @@ pub fn verify_with_search(
             .as_ref()
             .filter(|_| selected_properties.is_none())
             .and_then(|m| delivery::summarize(status, m, &properties)),
+        ag_inputs_replayed,
         selected_properties,
         properties,
         witnesses,

@@ -581,7 +581,10 @@ fn ag_selection_preserves_witnesses_and_empty_or_partial_domains() {
     ] {
         let f = Fixture::new();
         let model=f.put("case.smv",&format!("MODULE main\nVAR x : boolean;\nASSIGN init(x) := FALSE; next(x) := !x;\n{constraint}\nCTLSPEC NAME q := AG !x;\n"));
-        f.put("case.smv.map.json", r#"{"properties":{"q":"AG !x"}}"#);
+        f.put(
+            "case.smv.map.json",
+            r#"{"variables":{"x":{"kind":"VAR","domain":"boolean"}},"properties":{"q":"AG !x"}}"#,
+        );
         let log = f.root.join("ag.log");
         let result = verification::verify_selected_mode(
             &model,
@@ -603,6 +606,7 @@ fn ag_selection_preserves_witnesses_and_empty_or_partial_domains() {
         if result.status.starts_with("completed-") {
             assert_eq!(result.properties.len(), 1);
             assert!(!result.properties[0].value);
+            assert_eq!(result.ag_inputs_replayed, Some(true));
             assert_eq!(result.witnesses.len(), 1);
             let w = &result.witnesses[0];
             assert_eq!(w.states.first().unwrap().values["x"], "FALSE");
@@ -690,4 +694,59 @@ fn large_tables_never_skip_unhandled_properties_or_other_modes() {
             "{suffix} {extra:?} {out:?}"
         );
     }
+}
+
+#[test]
+fn ag_replays_the_selected_actor_even_when_consecutive_jobs_change() {
+    let f = Fixture::new();
+    let model=f.put("chain.smv","MODULE main\nVAR n : 0..4;\nIVAR actor : 1..2;\nDEFINE done := n = 4;\nASSIGN init(n) := 0; next(n) := case n < 2 & actor = 1 : n + 1; n >= 2 & n < 4 & actor = 2 : n + 1; TRUE : n; esac;\nCTLSPEC NAME q := AG !done;\n");
+    f.put("chain.smv.map.json",r#"{"variables":{"actor":{"kind":"IVAR","domain":"1..2"},"n":{"kind":"VAR","domain":"0..4"}},"properties":{"q":"AG !done"}}"#);
+    let log = f.root.join("verify.log");
+    let r = verification::verify_selected_mode(
+        &model,
+        &log,
+        25,
+        Default::default(),
+        Default::default(),
+        &["q".into()],
+        true,
+    )
+    .unwrap();
+    assert_eq!(
+        r.ag_inputs_replayed,
+        Some(true),
+        "{}",
+        fs::read_to_string(log).unwrap()
+    );
+    assert_eq!(r.witnesses.len(), 1);
+    let states = &r.witnesses[0].states;
+    assert_eq!(states.len(), 5);
+    for (i, state) in states.iter().enumerate() {
+        assert_eq!(state.values["n"], i.to_string());
+        if i < 4 {
+            assert_eq!(state.inputs["actor"], if i < 2 { "1" } else { "2" });
+        }
+    }
+}
+
+#[test]
+fn ag_does_not_publish_unreplayed_input_values() {
+    let f = Fixture::new();
+    let model = f.put(
+        "case.smv",
+        "MODULE main\nVAR x:boolean;\nINIT x\nCTLSPEC NAME q := AG !x;\n",
+    );
+    f.put("case.smv.map.json", r#"{"properties":{"q":"AG !x"}}"#);
+    let r = verification::verify_selected_mode(
+        &model,
+        &f.root.join("verify.log"),
+        25,
+        Default::default(),
+        Default::default(),
+        &["q".into()],
+        true,
+    )
+    .unwrap();
+    assert_eq!(r.status, "verification-failed");
+    assert!(r.witnesses.is_empty() && r.ag_inputs_replayed.is_none());
 }

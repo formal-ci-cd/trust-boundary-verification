@@ -1,0 +1,1234 @@
+{
+  "rows": {
+    "412-after-0-rr-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "adb5e21937b05ff4b8c2d2f0b4ebe5b60e68597cedd63a7af65d69e5f012ea01",
+      "map": "757343b3ecc942644cece466810d3fb6be911b231094823226bf878599d81378",
+      "model": "683b8f947ab3625a0f8d18cff18c4e70b024be03eac6d25f295f390b7d30cbbf",
+      "partial": true
+    },
+    "412-after-0-rw-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "596ed01439a20f5e092265c9c286f1f2a38b893a312b90f0a0226b69b4e68d53",
+      "map": "750e5e0f6e9b0dfae11eec5317d1de8fc7608cbbe0c6a3f3ca18a962bd3232f7",
+      "model": "1997b773ceb1fc76ae696ed1c62af8f14f8b6389340d56a2ceea37b3f4dfd975",
+      "partial": true
+    },
+    "412-always-0-rw-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "d5ecd2abd0669717355b62e0b5257235e1de1627778153e6840680bd915c55f2",
+      "map": "32d30f4ca29fb86ec68652d3017a768cec2ed4c69ae6027a05aea893210d574a",
+      "model": "3fd29f39d73035c65493bff13a558b6e4b9f9f7b69a544290ad4fd94fcab01f9",
+      "partial": true
+    },
+    "412-before-0-rw-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "6c22e062d78ad7212b27c9aafd0610d23588369d0be83af2da9b77d2420b29db",
+      "map": "873c2147f25f3fea4a26eb7bd910507929b2bf89d263a41d5ee5fbb8d47f306a",
+      "model": "7a60fb08005479152d285f7435758a6ca4cddc29c73fcc1fc17681ccccbafb54",
+      "partial": true
+    },
+    "412-free-0-rw-fixed": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "44991f342ec0ad71ca5eb6eca99763283f2af2ac165543da6891c374a5a54dcc",
+      "map": "cc22577e0d60dad4a5d929e5584da56e3d837a004ee083aca739cfb258e0cebb",
+      "model": "56ec58a6529d9feca3b5beffdfc7612965960e0e23327b50abad16feb2e24cfe",
+      "partial": true
+    },
+    "412-free-0-rw-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "e6c79897f2749850d0c4c99d6c5cbefa3a96d5c8a78f04a1ad8b1ebe0f239b9b",
+      "map": "9bfcb6ecbb500bf1d540ebb27ce2f178b231b580dae2de122e8cf7b9e7b07e0e",
+      "model": "bcf26af3697aa39aecbbfd0960bea2fe2e96617ca01b33a95d4679f2cdd9bd00",
+      "partial": true
+    },
+    "412-free-0-ww-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "ebf2620d99d2e75d310b606ed1740b697fce9c602bc6b9518d5589a43c2ac8d3",
+      "map": "83cf4e38fe0a3900866117b060ff07325a3b66f155dc63decb11a752ce38e80b",
+      "model": "373ab490669557db4d163a195105c77b9cb4ee2dd4ad44aa1dbc7a68cd4bc743",
+      "partial": true
+    },
+    "412-free-1-wr-variable": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "8e1fa71c6eb987c8807a7902fb1da417190fcab80b2b069a8c3d5b5f18b968a6",
+      "map": "161f9434dd6242ab767324aacbc3ba13ee6eef07483e32925645b49e0b47b4b1",
+      "model": "e70e968869cd07fa221952371bcc57a2ba3ed64de2d77260b3f00e48782c135e",
+      "partial": true
+    },
+    "413-conflict-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": false,
+              "missing": false,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": false,
+              "missing": false,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": null,
+            "reachable": false
+          },
+          "sent": {
+            "from_entry": null,
+            "reachable": false
+          }
+        }
+      },
+      "log": "94b582d3880956d8240e1f7c34480cd5632abf444e68e52948d9438e0f64632f",
+      "map": "e5283a4d9e0bf226a89157840068ca801f254227675db3721ec7f7d521fc2d4a",
+      "model": "0df650b23d9edc09e084b58ce0b3f5ec72a636322802b00431641de70ec464ac",
+      "partial": true
+    },
+    "413-fixed-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": null,
+            "reachable": false
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "0c700f7b2999b0cfd4ffa43a0dbfafc2d0ee999a96dc715b6515cab7566a8648",
+      "map": "713a034cdeecc784f0bab7a8a6a208bb16f489b7b9ab008c73cb619d02d6e885",
+      "model": "ae88ca5a92796a2f52f120958d506d115a2337f58f6ff4674cafd3439d84b57a",
+      "partial": true
+    },
+    "413-free-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": false,
+              "missing": false,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "4f895cc0a16f1512ed258ebd172d5dbc5ceb548d4469f8b65f67be5b4146b78f",
+      "map": "66dd62229bc38d37ac30d685cd20552489a5977fd8a3ab9955f87c0088a9cba5",
+      "model": "95fdc91f6d2e89ebe84fff57f7112d3429576de9040aeabd28b9ad0a6a3a939e",
+      "partial": true
+    },
+    "413-skip-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": null,
+            "reachable": false
+          },
+          "sent": {
+            "from_entry": null,
+            "reachable": false
+          }
+        }
+      },
+      "log": "21d2388e5b92f41a469d62185e927b37f5f8b438fc7d0e13a2dff73989ce18cc",
+      "map": "1a43758d869caee217fe4c9426395a089133b3217c9f6b5f600d9e6f772ae380",
+      "model": "d10c322e41291abe279b73f7a20e57b8b960e35ab3209b15876d346dc4c548d8",
+      "partial": true
+    },
+    "413-split-fixed-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": null,
+            "reachable": false
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "524d9b303af6eb4d8ba2273341c511c65e22e7d80e91d881231aa69a078287ca",
+      "map": "903cea0de9263cbea8532c015d59ade3bdd089f186b0497f80d1304fbe3b259e",
+      "model": "2d67720a17a27ceb13296760978255b87f9751ba9866b2d2208dac1b8528a198",
+      "partial": true
+    },
+    "413-split-free-0-rw": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": false,
+              "missing": false,
+              "plain": false,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        },
+        "object_1": {
+          "saved": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": false,
+              "plain": true,
+              "plain_missing": false,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "d1830b81e83c2bb5dd94690742062e4bcf8aa35800503a0a791aabc6e363efec",
+      "map": "e1e1a5e65efb9241ba77059530f9a57b097da24efefd0ad823c6feb4249043e0",
+      "model": "bbbadde959f3cbc704bdd23a92f1eeadc140644f114fece7a64bd1bb5fba3800",
+      "partial": true
+    },
+    "419-after-rr-r-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "b7cfd33b898c9f7b2a4bc0d5d71cba6fc9d25b0359b6bba7a1444b4000cae243",
+      "map": "9c57b3dbf958219f2bfc1d9edc0f1146728337d5d3a5b466251e591a17bcbacb",
+      "model": "dc617252e536f5b5d51bcc0bc81b9b5bdeb001bd0eba8ca2177619bde5b60ea4",
+      "partial": true
+    },
+    "419-after-rw-d-0-0": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "38884faff4730ef7afc84f196af67b58930542c8fbf758cc484664e6bdcd93bb",
+      "map": "1d88b4e1959fefed369abe8cec73b5f404c2ca32f9503384dd098738944ab628",
+      "model": "071f56115ad6432ddbe1454e9a7d1c6c26dadc3813e781ad4673d32e4651932b",
+      "partial": true
+    },
+    "419-after-rw-d-0-1": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "2357bfa18727d8c253f2c03a68272ce4224fbd4becef095baefd599bc4e99b1d",
+      "map": "1d88b4e1959fefed369abe8cec73b5f404c2ca32f9503384dd098738944ab628",
+      "model": "3f858b5acff8d4995ed81bf90a28698271215b1ede20200f7a1642d788c59247",
+      "partial": true
+    },
+    "419-after-rw-d-1-0": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "8c6adaa56ca6a1d4e1c95b36c9791f8b5f8db23f3535bcc49be42a09cf17064e",
+      "map": "1d88b4e1959fefed369abe8cec73b5f404c2ca32f9503384dd098738944ab628",
+      "model": "818c1a5339a55a16ae7abbd6660c27458b1a1601d8e8ad8b7cf118eec42489f3",
+      "partial": true
+    },
+    "419-after-rw-d-1-1": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "35ee41eddf00ca9c8ef0b79c818609e9f1a9e1a7bd53386a8b2cfbf9c517f8af",
+      "map": "1d88b4e1959fefed369abe8cec73b5f404c2ca32f9503384dd098738944ab628",
+      "model": "ed52c4649b2a811fe6e40a313a2f2737be47ab844a54b2395e46c914aa4a4bf2",
+      "partial": true
+    },
+    "419-after-rw-d-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "b1483046abafe94840321f4d24862f0040fa18e8a2fe15a1832515a0d5628fac",
+      "map": "1d88b4e1959fefed369abe8cec73b5f404c2ca32f9503384dd098738944ab628",
+      "model": "fc7c5964cd8bf229e4bca70da6f497cf90934a9a6070a85a8e028db55ce696cd",
+      "partial": true
+    },
+    "419-after-ww-w-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "69e2e6f220aba1b0767a6f85907fc1cba4a264726fde9ed0843191cf41d74b1a",
+      "map": "46d079488951d4494f1392133b8e08b1121edef162a7b66b44e5e4a788684ce0",
+      "model": "30a7c05d1a8a1a707ed18f3de2c27092daa2f42680db24b0b3856a426dc9358f",
+      "partial": true
+    },
+    "419-always-rr-r-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "0a8fe54586a4e2108b12b3f4ad269ae6ca7caf56d40e766657e1acaa25560260",
+      "map": "09d4c5f449644f7f2e342587f100c5c336c9eec2b4b87c480b8227a69a56caba",
+      "model": "8b872592891739f3e1b96c904d1b1549260066878fc03775a9ede7e2f3c06e79",
+      "partial": true
+    },
+    "419-always-rw-d-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "a75b9ad6ae0ab343b8605a66a77ece7f79f66c87c299e144ecd6023af0b9e973",
+      "map": "841bf7779e0cdd905128bc1b742b81ba3803921e66a8bcd282251b51b4d8afa6",
+      "model": "f605af29b60b2062e219c6b24ff2293054b600f5cebf4a0563a0cac30ddb596f",
+      "partial": true
+    },
+    "419-always-ww-w-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "db7940f54c3e236a59180f208f6f38db09a8b25a5fd8934a59ccf03b2a2b0d24",
+      "map": "1031f80ab36f311489ef110163a45c9f4042d65b02078da7c989fe769f7cbdf1",
+      "model": "f19420a80a29267c37db71b1714c8e6adb4b60fb410ab7202a642075b12489e6",
+      "partial": true
+    },
+    "419-before-rr-r-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "db406cd2147ff7dbab15557f8f0d539c72c43a7718d99dfd7d96a4046b7849ac",
+      "map": "93fe358bb5041c4b009bbcd44a9cbc8e4af0918b77db0d99d9973ac84f31ba60",
+      "model": "01d0af8c57df67fdb7f5c92e2400330038380bf6daa075b17b211ad11ba74c91",
+      "partial": true
+    },
+    "419-before-rw-d-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "6b63a249c9e411d1520db9f107a27b6b75c4c167573e7d51893d9f8d2ac9410c",
+      "map": "c30050c0c18c1268af0f7467180f671bf3787bc394aa1efd7f77dd6e95acf46e",
+      "model": "b5d02fdf8b0996e8d9469dc874b988b2f00b6ef80944f85aef3526b0a91f4e43",
+      "partial": true
+    },
+    "419-before-ww-w-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "ab355d3bbbb643b0a9e0f6dcae765f4e6c75f91d0c3aeef0c67372b6aa577166",
+      "map": "17464842d8aeb79100a3d30010eb18fbcadf9963ec813a98ea94e504eba82954",
+      "model": "371d8904b13b8cab35dd2bba4c8da4d8c9df47ab7f430c0fb0339de55df4a11e",
+      "partial": true
+    },
+    "419-free-rr-r-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": false,
+              "gain_missing": false,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "b95dc44e36bece4bfbe70b717b7b66cfb43e21b6997f38f1f00cd1eb372b48c2",
+      "map": "2f92beb4dc61da1dee2705183f7dcdcb0f2eaabff2eb966ed8256df8f885c5c0",
+      "model": "790069d22e73b9e2f22a7a446b697dd6c92ef657e79604fd24918ca8cc29c4bb",
+      "partial": true
+    },
+    "419-free-rw-d-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": true,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": true
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": true,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "20e1239d24f3f90563245674a0ea354c04f36aef4709b86bd2761a032836a324",
+      "map": "8f466b09c2ae6811bacd8457982237130a97262d76babd81406cdf4ace001f57",
+      "model": "f96289d31a25715fdc6962270c08ae3c1eb85d7b9224a23453bb82fae4d7902d",
+      "partial": true
+    },
+    "419-free-ww-w-u-u": {
+      "deliveries": {
+        "object_0": {
+          "saved": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          },
+          "sent": {
+            "both_from_same_initial": false,
+            "from_entry": {
+              "both_received": false,
+              "gain": true,
+              "gain_missing": true,
+              "missing": true,
+              "plain": true,
+              "plain_missing": true,
+              "stuck": false,
+              "three": false
+            },
+            "reachable": true
+          }
+        }
+      },
+      "log": "cb13d6b766d043d2aaeb578653ae133a8f32a88dd52cf65967b00f2d112270da",
+      "map": "379cf6b2bcfdb4225b8a26f42a80de2235b2ad0c4ad16d1acd88315fba43c242",
+      "model": "13a0509bb87eac2098b682cecf200e1e0c1e0103e07534e2b57ef158a8bf992e",
+      "partial": true
+    }
+  },
+  "tools": [
+    "b9ab5c35a58ec9931a552ac1b4fe5d891b391143494cc4eab25850f99434ba9e",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

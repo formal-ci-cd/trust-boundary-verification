@@ -1,6 +1,8 @@
 //! NuSMVを実行し，コマンド，診断，反例，所要時間，条件の復号結果を1つのlogへ保存する．
 //! 初期状態が空のモデル，timeout，検証失敗を，CTLのtrue/falseと別に扱う．
 mod completions;
+mod delivery;
+pub use delivery::{DeliveryPoint, DeliveryPoints, ReceiptAlternatives};
 pub mod decision;
 mod order;
 mod tables;
@@ -34,6 +36,9 @@ pub struct CheckResult {
     /// --classify-completionsで生成した全問を検査できた場合にのみ付ける．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub completions: Option<std::collections::BTreeMap<String, Checkpoint>>,
+    /// 保存世代ごとの起点の有無．該当する全式を照合できたときのみ出力する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deliveries: Option<std::collections::BTreeMap<String, DeliveryPoints>>,
     pub witnesses: Vec<trace::Witness>,
 }
 #[derive(Debug, Serialize)]
@@ -457,6 +462,10 @@ pub fn verify_with_search(
             .as_ref()
             .filter(|_| selected_properties.is_none())
             .and_then(|m| completions::summarize(status, m, &properties)),
+        deliveries: manifest
+            .as_ref()
+            .filter(|_| selected_properties.is_none())
+            .and_then(|m| delivery::summarize(status, m, &properties)),
         selected_properties,
         properties,
         witnesses,

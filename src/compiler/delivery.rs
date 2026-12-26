@@ -62,26 +62,7 @@ impl Compiler {
             }
             self.ts
                 .properties
-                .insert(format!("no_{at}"), format!("AG !{at}"));
-            // 同じ進入直後の状態を起点とする．それぞれの終了に至る経路は異なってよい．
-            let g = format!("EF {gain}");
-            let r = format!("EF {plain}");
-            let m = format!("EF {missing}");
-            for (label, body) in [
-                ("gain", format!("({at} & {g})")),
-                ("plain", format!("({at} & {r})")),
-                ("missing", format!("({at} & {m})")),
-                ("both_received", format!("(({at} & {g}) & {r})")),
-                ("gain_missing", format!("(({at} & {g}) & {m})")),
-                ("plain_missing", format!("(({at} & {r}) & {m})")),
-                ("three", format!("((({at} & {g}) & {r}) & {m})")),
-                ("stuck", format!("({at} & !(EF {p}_end))")),
-            ] {
-                self.ts.properties.insert(
-                    format!("no_{at}_entry_{label}"),
-                    format!("AG !(!{at} & EX {body})"),
-                );
-            }
+                .extend(crate::smv::delivery_queries(&p, &at));
         }
     }
 }

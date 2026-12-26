@@ -58,6 +58,31 @@ pub(crate) fn initial_outcome(name: &str) -> Option<String> {
     ))
 }
 
+/// 世代別に，同じ進入状態から異なる終了へ進めるかを問う．
+/// 生成時と，NuSMVの回答を名前に対応付けるときに同じ宣言を使用する．
+pub(crate) fn delivery_queries(p: &str, at: &str) -> Vec<(String, String)> {
+    let g = format!("EF {p}_gain");
+    let r = format!("EF {p}_plain");
+    let m = format!("EF {p}_missing");
+    let mut queries = vec![(format!("no_{at}"), format!("AG !{at}"))];
+    for (label, body) in [
+        ("gain", format!("({at} & {g})")),
+        ("plain", format!("({at} & {r})")),
+        ("missing", format!("({at} & {m})")),
+        ("both_received", format!("(({at} & {g}) & {r})")),
+        ("gain_missing", format!("(({at} & {g}) & {m})")),
+        ("plain_missing", format!("(({at} & {r}) & {m})")),
+        ("three", format!("((({at} & {g}) & {r}) & {m})")),
+        ("stuck", format!("({at} & !(EF {p}_end))")),
+    ] {
+        queries.push((
+            format!("no_{at}_entry_{label}"),
+            format!("AG !(!{at} & EX {body})"),
+        ));
+    }
+    queries
+}
+
 /// 検査時にも同じ式名と本文を照合する．終端に至る経路が一つ以上あるときだけ
 /// 「終了するなら一方だけ」が成立する．entryは !at からatに入る遷移の直後．
 pub(crate) fn outcome_queries(

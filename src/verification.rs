@@ -43,6 +43,9 @@ pub struct CheckResult {
     /// AG専用探索で固定した状態列に対し，SATで入力を補完し再実行した場合だけtrue．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ag_inputs_replayed: Option<bool>,
+    /// 真なら反例を要求していない．空の経路一覧を全式の成立と解釈しない．
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub answers_only: bool,
     pub witnesses: Vec<trace::Witness>,
 }
 #[derive(Debug, Serialize)]
@@ -181,6 +184,22 @@ fn solver_diagnostic(output: &str) -> bool {
     })
 }
 
+fn trace_output(output: &str) -> bool {
+    output.lines().any(|line| {
+        let line = line.trim_start();
+        [
+            "-> State:",
+            "-> Input:",
+            "Trace Type:",
+            "Trace Description:",
+            "-- Loop starts here",
+            "-- as demonstrated by the following execution sequence",
+        ]
+        .iter()
+        .any(|marker| line.starts_with(marker))
+    })
+}
+
 fn witnesses_match(rows: &[PropertyResult], ws: &[trace::Witness]) -> bool {
     let mut negative: Vec<_> = rows
         .iter()
@@ -193,7 +212,7 @@ fn witnesses_match(rows: &[PropertyResult], ws: &[trace::Witness]) -> bool {
     negative == paths
         && ws.iter().all(|w| {
             let Some(atom) = ag_atom(&w.property) else {
-                return true;
+                return !w.states.is_empty();
             };
             w.states
                 .last()
@@ -245,6 +264,10 @@ pub enum Search {
     Standard,
     AgOnly,
     LargeTables,
+    /// 通常CTLの検査対象・全域性・初期点を維持し，反例の計算だけを省く．
+    AnswersOnly {
+        large_tables: bool,
+    },
 }
 
 pub fn verify_with_search(
@@ -257,7 +280,11 @@ pub fn verify_with_search(
     strategy: Search,
 ) -> Result<CheckResult, String> {
     let ag_only = strategy == Search::AgOnly;
-    let large = strategy == Search::LargeTables;
+    let answers_only = matches!(strategy, Search::AnswersOnly { .. });
+    let large = matches!(
+        strategy,
+        Search::LargeTables | Search::AnswersOnly { large_tables: true }
+    );
     if ag_only && (names.is_empty() || options.no_forward) {
         return Err("--ag-only には --property と前向き計算が必要です".into());
     }
@@ -275,10 +302,12 @@ pub fn verify_with_search(
     // 省く式も含め，元の宣言と対応表を先に検査．制約は宣言より後ろにあるものも残す．
     let mut selected_properties = None;
     let original = if names.is_empty() {
-        if large {
-            let m = manifest
-                .as_ref()
-                .ok_or("--large-bdd-tables には対応表が必要です")?;
+        if large || answers_only {
+            let m = manifest.as_ref().ok_or(if answers_only {
+                "--answers-only には対応表が必要です"
+            } else {
+                "--large-bdd-tables には対応表が必要です"
+            })?;
             // 指定したコマンドが検査しない種類の式を黙って省略しない．
             decision::checked_core(&original, m)?;
         }
@@ -361,6 +390,9 @@ pub fn verify_with_search(
         .map_err(|e| e.to_string())?;
         flags.push("-AG");
     }
+    if answers_only {
+        flags.push("-dcx");
+    }
     let script;
     if large {
         script = scratch.path.join("checks.cmd");
@@ -413,18 +445,25 @@ pub fn verify_with_search(
     let mut initial_states_nonempty = None;
     let mut ctl_initial_states_nonempty = None;
     let mut duplicate_initial_probe = false;
+    let mut invalid_response = false;
     let mut properties = Vec::new();
     for line in output.lines() {
         if let Some(answer) = line.strip_prefix("-- invariant ") {
             let value = match answer.split_whitespace().collect::<Vec<_>>().as_slice() {
                 ["FALSE", "is", "true"] => false,
                 ["FALSE", "is", "false"] => true,
-                _ => continue,
+                _ => {
+                    invalid_response |= answers_only || answer.starts_with("FALSE ");
+                    continue;
+                }
             };
             duplicate_initial_probe |= initial_states_nonempty.replace(value).is_some();
             continue;
         }
         let Some(s) = line.strip_prefix("-- specification ") else {
+            let t = line.trim_start();
+            invalid_response |= t.starts_with("-- specification")
+                || (answers_only && t.starts_with("-- invariant"));
             continue;
         };
         let parsed = s
@@ -432,14 +471,16 @@ pub fn verify_with_search(
             .map(|e| (e.trim(), true))
             .or_else(|| s.strip_suffix(" is false").map(|e| (e.trim(), false)));
         if let Some((expression, value)) = parsed {
-            if expression == "FALSE" && ctl_initial_states_nonempty.is_none() {
-                ctl_initial_states_nonempty = Some(!value);
+            if expression == "FALSE" {
+                duplicate_initial_probe |= ctl_initial_states_nonempty.replace(!value).is_some();
             } else {
                 properties.push(PropertyResult {
                     expression: expression.into(),
                     value,
                 });
             }
+        } else {
+            invalid_response = true;
         }
     }
     let incomplete = manifest.as_ref().is_none_or(|m| {
@@ -474,8 +515,13 @@ pub fn verify_with_search(
         )
         .map_err(|e| e.to_string())?;
     }
-    let mut witnesses = trace::decode(&output, manifest.as_ref());
-    let invalid_witness = !witnesses_match(&properties, &witnesses);
+    let (mut witnesses, invalid_witness) = if answers_only {
+        (Vec::new(), trace_output(&output))
+    } else {
+        let paths = trace::decode(&output, manifest.as_ref());
+        let invalid = !witnesses_match(&properties, &paths);
+        (paths, invalid)
+    };
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
     let status = if timed_out {
         "timeout"
@@ -485,6 +531,7 @@ pub fn verify_with_search(
         || diagnostic_error
         || table_mismatch
         || duplicate_initial_probe
+        || invalid_response
         || initial_states_nonempty.is_none()
         || ctl_initial_states_nonempty.is_none()
     {
@@ -551,6 +598,7 @@ pub fn verify_with_search(
             .filter(|_| selected_properties.is_none())
             .and_then(|m| delivery::summarize(status, m, &properties)),
         ag_inputs_replayed,
+        answers_only,
         selected_properties,
         properties,
         witnesses,
@@ -646,6 +694,18 @@ mod response_controls {
         let good = format!("{prefix}-> State: 1.2 <-\n  finished = TRUE\n");
         assert!(witnesses_match(&rows, &trace::decode(&good, None)));
         assert!(!witnesses_match(&rows, &[]));
+    }
+    #[test]
+    fn a_false_nested_property_with_no_states_is_not_a_trace() {
+        let rows = [PropertyResult {
+            expression: "AG !(x & EF !x)".into(),
+            value: false,
+        }];
+        let output = "-- specification AG !(x & EF !x) is false\n";
+        assert!(!witnesses_match(&rows, &trace::decode(output, None)));
+        assert!(!trace_output(output));
+        assert!(trace_output(&format!("{output}  -> State: 1.1 <-\n")));
+        assert!(trace_output("Trace Type: Counterexample"));
     }
     #[test]
     fn ignore_diagnostic_words_in_values_but_reject_solver_errors() {

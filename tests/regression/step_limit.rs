@@ -750,3 +750,93 @@ fn ag_does_not_publish_unreplayed_input_values() {
     assert_eq!(r.status, "verification-failed");
     assert!(r.witnesses.is_empty() && r.ag_inputs_replayed.is_none());
 }
+
+#[test]
+fn answers_only_keeps_both_initial_probes_and_every_requested_answer() {
+    for (constraint, status) in [
+        ("TRANS TRUE", "completed-with-unknown-coverage"),
+        ("TRANS FALSE", "non-total-model"),
+        ("INIT FALSE", "empty-initial-domain"),
+    ] {
+        let f = Fixture::new();
+        let model = f.put("case.smv",&format!("MODULE main\nVAR x : boolean;\nASSIGN init(x) := FALSE; next(x) := !x;\n{constraint}\nCTLSPEC NAME nested := AG !(x & EF !x);\nCTLSPEC NAME unreachable := AG !(x & !x);\n"));
+        f.put(
+            "case.smv.map.json",
+            r#"{"properties":{"nested":"AG !(x & EF !x)","unreachable":"AG !(x & !x)"}}"#,
+        );
+        for (i, opt) in [
+            vec![],
+            vec!["--large-bdd-tables"],
+            vec!["--property", "nested"],
+            vec!["--large-bdd-tables", "--property", "nested", "--no-forward"],
+        ]
+        .iter()
+        .enumerate()
+        {
+            let log = f.root.join(format!("answers-{i}.log"));
+            let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+                .arg("verify")
+                .arg(&model)
+                .args(opt)
+                .args(["--answers-only", "--log"])
+                .arg(&log)
+                .output()
+                .unwrap();
+            let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            let text = fs::read_to_string(log).unwrap();
+            assert_eq!(data["status"], status, "{text}");
+            assert_eq!(out.status.success(), status.starts_with("completed-"));
+            assert_eq!(data["answers_only"], true);
+            assert_eq!(data["initial_states_nonempty"], constraint != "INIT FALSE");
+            assert!(data["ctl_initial_states_nonempty"].is_boolean());
+            assert_eq!(data["witnesses"], serde_json::json!([]));
+            assert!(data.get("ag_inputs_replayed").is_none());
+            assert!(text.contains(" -dcx ") && !text.contains("-> State:"));
+            let rows = data["properties"].as_array().unwrap();
+            assert_eq!(rows.len(), if i < 2 { 2 } else { 1 });
+            if out.status.success() {
+                for row in rows {
+                    assert_eq!(row["value"], row["expression"] == "AG !(x & !x)");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn answers_only_rejects_mixed_modes_and_missing_or_mismatched_maps() {
+    for (with_map, extra) in [
+        (false, vec![]),
+        (true, vec!["--ag-only", "--property", "q"]),
+        (true, vec!["--condition", "run0.fork"]),
+        (true, vec!["--ctl-decision", "q"]),
+        (true, vec!["--safety-only", "bdd"]),
+        (true, vec!["--answers-only"]),
+        (true, vec![]),
+    ] {
+        let f = Fixture::new();
+        let model = f.put(
+            "case.smv",
+            "MODULE main\nVAR x : boolean;\nCTLSPEC NAME q := AG !x;\n",
+        );
+        if with_map {
+            let map = if extra.is_empty() {
+                r#"{"properties":{"q":"AG !y"}}"#
+            } else {
+                r#"{"properties":{"q":"AG !x"}}"#
+            };
+            f.put("case.smv.map.json", map);
+        }
+        let log = f.root.join("unused.log");
+        let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(model)
+            .arg("--answers-only")
+            .args(extra)
+            .arg("--log")
+            .arg(&log)
+            .output()
+            .unwrap();
+        assert!(!out.status.success() && !log.exists());
+    }
+}

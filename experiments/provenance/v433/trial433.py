@@ -11,7 +11,8 @@ from pathlib import Path
 
 D = Path(__file__).resolve().parent
 sys.path[:0] = [str(D.parent / v) for v in ("v431", "v316")]
-from design431 import PILOT, cases, encode, sha, snapshot
+import design431 as serial
+from design431 import encode, sha
 from scale316 import dump, order, parse, read, require, run, run_process
 
 PINS = [
@@ -20,10 +21,10 @@ PINS = [
 ]
 
 
-def panel(stage):
+def panel(stage, design=serial):
     require(stage in ("pilot", "rest"), "group")
     data = {}
-    for k, y, q in cases():
+    for k, y, q in design.cases():
         require(
             k not in data
             and k
@@ -36,21 +37,22 @@ def panel(stage):
             all(type(b) is bool for b in q.values()) and len(q) in (43, 63),
             "predictions",
         )
-        if (k in PILOT) == (stage == "pilot"):
+        if (k in design.PILOT) == (stage == "pilot"):
             data[k] = (y, q)
     require(
-        len(data) > 0 and (stage != "pilot" or data.keys() == set(PILOT)), "inventory"
+        len(data) > 0 and (stage != "pilot" or data.keys() == set(design.PILOT)),
+        "inventory",
     )
     return data
 
 
-def pin():
-    prior = read((D.parent / "v431/expected.json").read_bytes())
-    require(snapshot() == prior, "source registration")
+def pin(design=serial):
+    prior = read((design.D / "expected.json").read_bytes())
+    require(design.snapshot() == prior, "source registration")
     return sha(encode(prior))
 
 
-def measure(root, b, audit, item):
+def measure(root, b, audit, item, *, parallel=False):
     k, y, names = item
     d = root / k
     if not audit:
@@ -91,14 +93,21 @@ def measure(root, b, audit, item):
         diagnostics=[z["code"] for z in m["ir"]["diagnostics"]],
     )
     objects = m["objects"]
+    if parallel:
+        uploads = [("object_0", 0, 1, "report"), ("object_1", 1, 1, "report")]
+        receivers = (2, 3)
+    else:
+        uploads = [
+            (f"object_{i}", 0, i + 1, "report") for i in range((len(names) - 3) // 20)
+        ]
+        receivers = (1, 2)
     require(
-        [(o["id"], o["job"], o["step"], o["name"]) for o in objects]
-        == [(f"object_{i}", 0, i + 1, "report") for i in range((len(names) - 3) // 20)],
+        [(o["id"], o["job"], o["step"], o["name"]) for o in objects] == uploads,
         (k, "objects"),
     )
     require(
         {(r["job"], r["object"]) for r in m["object_receipts"]}
-        == {(j, o["id"]) for j in (1, 2) for o in objects},
+        == {(j, o["id"]) for j in receivers for o in objects},
         (k, "receipts"),
     )
     props = {n: m["properties"][n] for n in names}
@@ -146,13 +155,13 @@ def measure(root, b, audit, item):
     }
 
 
-def check(doc, stage):
-    ref = panel(stage)
+def check(doc, stage, *, design=serial, pins=PINS):
+    ref = panel(stage, design)
     totals = Counter()
     issues = []
     require(
-        doc["pin"] == pin()
-        and doc["tools"] == PINS
+        doc["pin"] == pin(design)
+        and doc["tools"] == pins
         and doc["rows"].keys() == ref.keys(),
         "cohort",
     )
@@ -191,24 +200,37 @@ def check(doc, stage):
     return totals
 
 
-def main(root, b, stage, audit):
+def main(root, b, stage, audit, *, design=serial, pins=PINS, parallel=False):
+    from functools import partial
+
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
 
     def tools():
         return [sha(t.read_bytes()) for t in (b, Path(shutil.which("NuSMV")))]
 
-    require(tools() == PINS, "tools")
+    require(tools() == pins, "tools")
     if stage == "rest":
-        check(read((root / "pilot/results.json").read_bytes()), "pilot")
-    prior = pin()
+        check(
+            read((root / "pilot/results.json").read_bytes()),
+            "pilot",
+            design=design,
+            pins=pins,
+        )
+    prior = pin(design)
     d = root / stage
     if not audit:
         d.mkdir()
-    ref = panel(stage)
+    ref = panel(stage, design)
     items = [(k, y, sorted(q)) for k, (y, q) in ref.items()]
     rows = {}
     with ProcessPoolExecutor(12) as pool:
-        for k, row in pool.map(measure, repeat(d), repeat(b), repeat(audit), items):
+        for k, row in pool.map(
+            partial(measure, parallel=parallel),
+            repeat(d),
+            repeat(b),
+            repeat(audit),
+            items,
+        ):
             rows[k] = row
             if len(rows) % 1000 == 0:
                 print(len(rows), flush=True)
@@ -216,7 +238,7 @@ def main(root, b, stage, audit):
     if not audit:
         dump(d / "results.json", doc)
     require(read((d / "results.json").read_bytes()) == doc, "replay")
-    check(doc, stage)
+    check(doc, stage, design=design, pins=pins)
 
 
 if __name__ == "__main__":

@@ -247,6 +247,19 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         for g in ("pilot", "rest"):
             check(g, read((D / f"{g}.json").read_bytes()))
+        failed = read((D / "failed-logs.json").read_bytes())
+        rows = read((D / "rest.json").read_bytes())["rows"]
+        require(
+            failed.keys()
+            == {n for n, r in rows.items() if r["job"].get("unknown") == "exit"},
+            "exit records",
+        )
+        for name, text in failed.items():
+            require(
+                sha(text.encode()) == rows[name]["job"]["solver"]
+                and "### Out of memory allocating 32736 bytes" in text,
+                name,
+            )
     else:
         root, b, g, *a = sys.argv[1:]
         require(a in ([], ["--audit"]), "flags")

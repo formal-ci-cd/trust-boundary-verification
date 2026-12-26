@@ -4,6 +4,7 @@ import gzip
 import resource
 import shutil
 import sys
+import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -117,6 +118,8 @@ def run(root, b, audit):
         "pins",
     )
     resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+    # Keep the worker stacks below the coordinator address-space limit.
+    threading.stack_size(4 << 20)
     names = data()[-1]
     rows = {}
     with ThreadPoolExecutor(48) as pool:

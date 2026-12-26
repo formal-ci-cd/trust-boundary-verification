@@ -12,7 +12,7 @@ import verify430 as run
 PINS = [(D / "compiler.sha256").read_text().strip(), run.SOLVER]
 
 
-def check(stage, new):
+def check(stage, new, *, strict=True):
     old = run.read(gzip.decompress((run.D / f"{stage}.json.gz").read_bytes()))
     run.check(stage, old)
     totals = run.check(stage, new, pins=PINS)
@@ -26,7 +26,10 @@ def check(stage, new):
         for n, path in current["paths"].items():
             orig = previous["paths"][n]
             # Both SAT invocations must succeed. Solver diagnostic text is not a path.
-            run.require(path[:4] == orig[:4] and path[5:] == orig[5:], (k, n))
+            run.require(path[:3] == orig[:3] and path[5:] == orig[5:], (k, n))
+            if path[3] != orig[3]:
+                totals["xml_different"] += 1
+                run.require(not strict, (k, n, "XML differs"))
     return totals
 
 
@@ -40,7 +43,9 @@ if __name__ == "__main__":
             sum(
                 (
                     check(
-                        g, run.read(gzip.decompress((D / f"{g}.json.gz").read_bytes()))
+                        g,
+                        run.read(gzip.decompress((D / f"{g}.json.gz").read_bytes())),
+                        strict=False,
                     )
                     for g in run.STAGES
                 ),

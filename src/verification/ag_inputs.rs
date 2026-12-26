@@ -42,7 +42,44 @@ fn fixed_value<'a>(s: &'a TraceState, n: &str, v: &'a Value) -> Result<&'a str, 
     Ok(value)
 }
 
-fn seed(w: &Witness, vars: &serde_json::Map<String, Value>) -> Result<String, String> {
+/// 生成器のジョブ番号，actorの値域，進行位置の対応を先に確認する．
+/// この検査だけで手書きのSMVに同じスケジューラの意味があるとは仮定しない．
+pub(super) fn program_counters(map: &Value) -> Result<Vec<String>, String> {
+    let jobs = map["ir"]["jobs"]
+        .as_array()
+        .ok_or("--ag-pin-actor: job一覧がありません")?;
+    let vars = &map["variables"];
+    let pcs: Vec<_> = (0..jobs.len()).map(|j| format!("pc_j{j}")).collect();
+    if pcs.is_empty()
+        || vars["actor"]["kind"] != "IVAR"
+        || vars["actor"]["domain"] != format!("0..{}", jobs.len())
+        || pcs.iter().any(|pc| vars[pc]["kind"] != "VAR")
+    {
+        return Err("--ag-pin-actor: 操作主体と進行位置の対応が不明です".into());
+    }
+    Ok(pcs)
+}
+
+/// actor=0 は idle．ジョブ内でPCが動かない遷移（並行操作など）にも
+/// 実際の入力が必要な場合があるので，その場合はSATの選択を制約しない．
+fn changed_job(from: &TraceState, to: &TraceState, pcs: &[String]) -> Option<String> {
+    let mut selected = None;
+    for (j, pc) in pcs.iter().enumerate() {
+        if from.values.get(pc)? != to.values.get(pc)? {
+            if selected.is_some() {
+                return None;
+            }
+            selected = Some((j + 1).to_string());
+        }
+    }
+    selected
+}
+
+fn seed(
+    w: &Witness,
+    vars: &serde_json::Map<String, Value>,
+    pins: &[Option<String>],
+) -> Result<String, String> {
     if w.states.is_empty() || vars.is_empty() {
         return Err("missing AG trace or symbols".into());
     }
@@ -60,8 +97,12 @@ fn seed(w: &Witness, vars: &serde_json::Map<String, Value>) -> Result<String, St
             write!(x, "<value variable=\"{name}\">{val}</value>").unwrap();
         }
         x.push_str("</state>");
-        if i + 1 < w.states.len() {
-            write!(x, "<input id=\"{}\"></input>", i + 2).unwrap();
+        if let Some(pin) = pins.get(i) {
+            write!(x, "<input id=\"{}\">", i + 2).unwrap();
+            if let Some(actor) = pin {
+                write!(x, "<value variable=\"actor\">{actor}</value>").unwrap();
+            }
+            x.push_str("</input>");
         }
         x.push_str("</node>");
     }
@@ -73,6 +114,7 @@ pub(super) fn complete(
     work: &Path,
     map: &Value,
     witnesses: &mut [Witness],
+    pcs: &[String],
     log: &mut fs::File,
     started: Instant,
     limit: Duration,
@@ -82,7 +124,20 @@ pub(super) fn complete(
         .ok_or("AG反例には変数の対応表が必要です")?;
     for (i, w) in witnesses.iter_mut().enumerate() {
         let steps = w.states.len().checked_sub(1).ok_or("empty trace")?;
-        let xml = seed(w, vars)?;
+        let pins: Vec<_> = w
+            .states
+            .windows(2)
+            .map(|pair| changed_job(&pair[0], &pair[1], pcs))
+            .collect();
+        if !pcs.is_empty() {
+            writeln!(
+                log,
+                "ag_actor_pins: witness={i} bound={} steps={steps}",
+                pins.iter().flatten().count()
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        let xml = seed(w, vars, &pins)?;
         let d = work.join(format!("replay{i}"));
         fs::create_dir(&d).map_err(|e| e.to_string())?;
         fs::write(d.join("fixed.xml"), xml).map_err(|e| e.to_string())?;
@@ -143,6 +198,11 @@ pub(super) fn complete(
             return Err("SAT trace length mismatch".into());
         }
         for (t, (a, b)) in w.states.iter().zip(&verified.states).enumerate() {
+            if let Some(Some(actor)) = pins.get(t)
+                && b.inputs.get("actor") != Some(actor)
+            {
+                return Err(format!("SAT actor mismatch at {t}"));
+            }
             for (n, v) in vars {
                 if v["kind"] == "IVAR" {
                     if t < steps && fixed_value(b, n, v)? != fixed_value(&complete.states[t], n, v)?

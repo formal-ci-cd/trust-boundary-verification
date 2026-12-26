@@ -840,3 +840,120 @@ fn answers_only_rejects_mixed_modes_and_missing_or_mismatched_maps() {
         assert!(!out.status.success() && !log.exists());
     }
 }
+
+fn actor_case(f: &Fixture, rule: &str) -> std::path::PathBuf {
+    let smv = format!(
+        "MODULE main
+VAR pc_j0 : boolean;
+    pc_j1 : boolean;
+    flag : boolean;
+IVAR actor : 0..2;
+ASSIGN
+    init(pc_j0) := FALSE;
+    init(pc_j1) := FALSE;
+    init(flag) := FALSE;
+    next(flag) := flag | actor = 2;
+    next(pc_j0) := pc_j0 | (flag & {rule});
+    next(pc_j1) := pc_j1 | (pc_j0 & actor = 2);
+CTLSPEC NAME q := AG !pc_j1;
+"
+    );
+    f.put("case.smv.map.json",r#"{"ir":{"jobs":[{"id":"a"},{"id":"b"}]},"variables":{"pc_j0":{"kind":"VAR","domain":"boolean"},"pc_j1":{"kind":"VAR","domain":"boolean"},"flag":{"kind":"VAR","domain":"boolean"},"actor":{"kind":"IVAR","domain":"0..2"}},"properties":{"q":"AG !pc_j1"}}"#);
+    f.put("case.smv", &smv)
+}
+
+#[test]
+fn ag_pin_actor_retains_unbound_inputs_for_stationary_counters() {
+    let f = Fixture::new();
+    let model = actor_case(&f, "actor = 1");
+    let log = f.root.join("pin.log");
+    let out = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+        .arg("verify")
+        .arg(model)
+        .args(["--ag-pin-actor", "--ag-only", "--property", "q", "--log"])
+        .arg(&log)
+        .output()
+        .unwrap();
+    let text = fs::read_to_string(log).unwrap();
+    assert!(out.status.success(), "{out:?} {text}");
+    assert!(
+        text.contains("ag_actor_pins: witness=0 bound=2 steps=3"),
+        "{text}"
+    );
+    let doc: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(doc["ag_inputs_replayed"], true);
+    let states = doc["witnesses"][0]["states"].as_array().unwrap();
+    for (i, a) in ["2", "1", "2"].iter().enumerate() {
+        assert_eq!(states[i]["inputs"]["actor"], *a);
+    }
+}
+
+#[test]
+fn ag_pin_actor_does_not_accept_a_wrong_scheduler_assumption() {
+    let f = Fixture::new();
+    let model = actor_case(&f, "actor = 2");
+    for (mode, pass) in [
+        (verification::Search::AgOnly, true),
+        (verification::Search::AgWithPinnedActor, false),
+    ] {
+        let result = verification::verify_with_search(
+            &model,
+            &f.root.join(format!("case-{pass}.log")),
+            30,
+            Default::default(),
+            Default::default(),
+            &["q".into()],
+            mode,
+        )
+        .unwrap();
+        assert_eq!(result.ag_inputs_replayed, pass.then_some(true));
+        assert_eq!(result.witnesses.len(), usize::from(pass));
+        if !pass {
+            assert_eq!(result.status, "verification-failed");
+        }
+    }
+}
+
+#[test]
+fn ag_pin_actor_rejects_missing_or_conflicting_options_before_solving() {
+    let f = Fixture::new();
+    let model = actor_case(&f, "actor = 1");
+    for args in [
+        vec![],
+        vec!["--ag-only", "--ag-pin-actor"],
+        vec!["--ag-only", "--answers-only"],
+        vec!["--ag-only", "--no-forward"],
+        vec!["--large-bdd-tables"],
+    ] {
+        let log = f.root.join("invalid.log");
+        let output = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .args(["--ag-pin-actor", "--property", "q", "--log"])
+            .arg(&log)
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(
+            !output.status.success() && !log.exists(),
+            "{args:?} {output:?}"
+        );
+    }
+    for bad in ["0..3", "1..2"] {
+        let f = Fixture::new();
+        let m = actor_case(&f, "actor = 1");
+        let p = f.root.join("case.smv.map.json");
+        fs::write(&p, fs::read_to_string(&p).unwrap().replace("0..2", bad)).unwrap();
+        let log = f.root.join("incompatible.log");
+        let result = verification::verify_with_search(
+            &m,
+            &log,
+            20,
+            Default::default(),
+            Default::default(),
+            &["q".into()],
+            verification::Search::AgWithPinnedActor,
+        );
+        assert!(result.unwrap_err().contains("--ag-pin-actor") && !log.exists());
+    }
+}

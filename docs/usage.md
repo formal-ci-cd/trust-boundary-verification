@@ -107,6 +107,17 @@ workflow-smv verify pair.smv --property no_pr_artifact_boundary --job-order --mo
 2. `--property` で反例を取得したい禁止式を指定し直せます．複数回の指定もできます．上の例の式が偽なら，対象とする権限差を伴う復元へ到達する経路があります．式の未収録，空の初期集合，時間切れは不達ではありません．
 3. `--large-bdd-tables` はBDDのキャッシュと表の設定を拡大して，実効値と検査完了を確認します．指定しなくても上の二段階は利用できます．`--answers-only` は `--ag-only`，`--ctl-decision`，`--safety-only`，`--condition` と併用できません．通常の反例付き検査はこれまでどおり既定です．
 
+### AGの反例で，進行位置から分かるジョブをSATに伝える
+
+```sh
+workflow-smv verify model.smv --log replay.log --job-order --monolithic \
+  --property no_pr_artifact_boundary --ag-only --ag-pin-actor
+```
+
+生成したSMVと対応表を使います．`--ag-pin-actor` はAG専用の探索が終わった後，反例の入力を補うときにだけ働きます．遷移で `pc_jN` が一つだけ動いた場合に `actor=N+1` を指定し，それ以外はSATで入力を選びます．全状態を固定して再生し，出力の操作主体と最後の目標を照合します．指定した数はログの `ag_actor_pins` に残ります．補完できない場合は反例として返しません．
+
+未指定の場合は従来どおり全入力をSATで選びます．入力の割当てが複数あるため，同じ状態列でも入力値や補完時間が変わることがあります．スケジューラの意味を変更した手書きのモデルでは使わないでください．
+
 ### 同じ保存世代の終了時の選択肢を全て調べる
 
 `trace_pr_placement: boundary` のシナリオで，compile に `--exact-receipt-outcomes` を付けます．シナリオJSONの `"exact_receipt_outcomes": true` でも同じです．`--classify-receipts` が有効になります．追加は1世代に12式です．

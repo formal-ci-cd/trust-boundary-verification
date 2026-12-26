@@ -273,6 +273,8 @@ pub enum Search {
     #[default]
     Standard,
     AgOnly,
+    /// AGの状態列が決まってから，進行位置の変化をSATの入力制約に使用する．
+    AgWithPinnedActor,
     LargeTables,
     /// 通常CTLの検査対象・全域性・初期点を維持し，反例の計算だけを省く．
     AnswersOnly {
@@ -289,7 +291,7 @@ pub fn verify_with_search(
     names: &[String],
     strategy: Search,
 ) -> Result<CheckResult, String> {
-    let ag_only = strategy == Search::AgOnly;
+    let ag_only = matches!(strategy, Search::AgOnly | Search::AgWithPinnedActor);
     let answers_only = matches!(strategy, Search::AnswersOnly { .. });
     let large = matches!(
         strategy,
@@ -309,6 +311,15 @@ pub fn verify_with_search(
         Err(e) => return Err(format!("{}: {e}", map.display())),
     };
     crate::route_binding::check(&original, manifest.as_ref())?;
+    let actor_pcs = if strategy == Search::AgWithPinnedActor {
+        ag_inputs::program_counters(
+            manifest
+                .as_ref()
+                .ok_or("--ag-pin-actor には対応表が必要です")?,
+        )?
+    } else {
+        Vec::new()
+    };
     // 省く式も含め，元の宣言と対応表を先に検査．制約は宣言より後ろにあるものも残す．
     let mut selected_properties = None;
     let original = if names.is_empty() {
@@ -570,6 +581,7 @@ pub fn verify_with_search(
             &scratch.path,
             manifest.as_ref().ok_or("AG map missing")?,
             &mut witnesses,
+            &actor_pcs,
             &mut file,
             started,
             limit,

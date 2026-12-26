@@ -136,5 +136,13 @@ if __name__ == "__main__":
             json.loads((D / (k + ".json")).read_text()) for k in ("pre", "post")
         ]
         print(len(pre), len(diffs(pre)), len(post), len(diffs(post)))
-        if not diffs(pre) or diffs(post):
+        old = json.loads((D.parent / "v446/results.json").read_bytes())
+        controls = json.loads((D / "controls.json").read_bytes())
+        if (
+            len(diffs(pre)) != 27
+            or diffs(post)
+            or controls["script"] != old["script"]
+            or controls["rows"] != old["rows"]
+            or len(controls["rows"]) != 65
+        ):
             raise ValueError("controls")

@@ -314,13 +314,18 @@ def main():
         "v483/pairs483",
         "v484/audit484",
         "v487/design487",
+        "v488/review488",
         "v489/test489",
         "v489/lift489",
         "v490/archive490",
         "v490/compare490",
+        "v491/check491",
         "v492/check492",
         "v493/diff493",
         "v494/trial494",
+        "v499/contrasts499",
+        "v500/responses500",
+        "v501/paths501",
         "v401/test401",
         "v401/project401",
         "v401/audit401",
@@ -343,6 +348,7 @@ def main():
         ("v462/recount462", "v462/measured.json"),
         ("v485/finite485", "v485/results.json"),
         ("v485/deferred485", "v485/deferred.json"),
+        ("v496/check496", "v496/results.json"),
     ]:
         payload = subprocess.check_output(
             [sys.executable, "-B", V / (key + ".py")], cwd=V.parents[1]

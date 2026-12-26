@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FILES = [
     ":(glob)experiments/provenance/v*/*.py",
     *[
-        f":(glob)experiments/provenance/v[34]??/*.{ext}"
+        f":(glob)experiments/provenance/v[345]??/*.{ext}"
         for ext in ("json", "jsonl", "rb", "json.gz", "xz", "sha256", "md")
     ],
     "experiments/provenance/v492/fixed.xml.gz",

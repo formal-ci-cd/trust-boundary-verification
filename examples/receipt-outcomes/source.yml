@@ -1,0 +1,23 @@
+name: Notes
+on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplea > a.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: a.txt
+          overwrite: false
+  b:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - run: echo sampleb > b.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: b.txt
+          overwrite: true

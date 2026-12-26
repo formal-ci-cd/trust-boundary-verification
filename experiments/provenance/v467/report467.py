@@ -98,6 +98,8 @@ def combos(rows):
             counts[kind + "_pairs"] += 1
             counts[kind + "_all"] += x != y
             counts[kind + "_standard"] += x[2] != y[2]
+            if x[2] != y[2]:
+                counts[kind + ("_gains" if y[2] == "1" else "_losses")] += 1
             counts[kind + "_aggregate"] += x[:3] != y[:3]
             counts[kind + "_legacy"] += reduced[x] != reduced[y]
 

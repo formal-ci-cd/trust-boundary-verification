@@ -31,3 +31,5 @@ python3 -B experiments/provenance/v465/orders465.py --check
 ```sh
 python3 -B experiments/provenance/v465/orders465.py > "$WORK/independent465.json"
 ```
+
+[最初の129設定](independent465.json)で，グラフによる事前予測と全7,353ビットが一致した．この結果を受けて，同じ操作列挙を[全29,928設定](../v467/README.md)にも適用し，NuSMVと照合した．

@@ -160,7 +160,7 @@ def probes(raw, m, edges):
     ).encode(), q
 
 
-def measure(root, b, name, args, audit, **options):
+def measure(root, b, name, args, audit, verify=one, **options):
     d = root / name
     if not audit:
         d.mkdir()
@@ -206,7 +206,7 @@ def measure(root, b, name, args, audit, **options):
         "inputs": signature(y),
         "build_ms": build["elapsed_ms"],
     }
-    r = one(d, b, "dependency", meta, props, audit, **options)
+    r = verify(d, b, "dependency", meta, props, audit, **options)
     if "positive" in r:
         r["positive"] = pack(r["positive"])
     return {**meta, **r}

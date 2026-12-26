@@ -1,6 +1,7 @@
 """Compare full original witnesses and pinned-input witnesses by state and by input."""
 
 import gzip
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -80,9 +81,27 @@ def check(doc):
             and sha(encode(vs)) == path[3],
             n,
         )
-        for left, right in zip(us, vs, strict=True):
-            require(left.keys() == right.keys(), n)
-            differing_fields.update(k for k in left if left[k] != right[k])
+        require(xs == ys and r["route"] == t["route"], n)
+        for i, (left, right) in enumerate(zip(us, vs, strict=True)):
+            require(left.keys() == right.keys() and left["actor"] == right["actor"], n)
+            for key, value in left.items():
+                if value == right[key]:
+                    continue
+                m = re.fullmatch(r"(choice|artifact_delete)_j([0-9]+)_(s[0-9]+)", key)
+                require(m is not None, key)
+                op, j, step = m.groups()
+                if left["actor"] != str(int(j) + 1):
+                    reason = "different_job"
+                elif xs[i]["pc_j" + j] != step:
+                    reason = "different_step"
+                else:
+                    require(
+                        xs[i + 1][f"outcome_j{j}_{step}"] == "v736b6970706564"
+                        and xs[i + 1][f"conclusion_j{j}_{step}"] == "v736b6970706564",
+                        (n, i, key),
+                    )
+                    reason = "skipped"
+                differing_fields[op, reason] += 1
         counts.update(
             pairs=1,
             routes=int(r["route"] == t["route"]),

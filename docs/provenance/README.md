@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[12月27日　権限だけを変えた場合と，復元を止めた場合の比較](dec27.md)** ／ [634組の同一送信経路の再生](../../experiments/provenance/v525/README.md) ／ [検査時間を延長した結果](../../experiments/provenance/v527/README.md)
+
 **[12月26日　信頼境界の判定と保存後の分岐，評価の分母](receipt-results.md)** ／ [取得しないメモが行き先を変える実演](../../examples/receipt-contention/README.md) ／ [調べた合成入力の内訳](../../experiments/provenance/v498/README.md)
 
 [12月25日の比較　終了時は全137変数の組が同じでも，保存直後の分岐が異なる例](dec25.md)

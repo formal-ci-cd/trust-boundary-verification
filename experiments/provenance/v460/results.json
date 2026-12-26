@@ -1,0 +1,655 @@
+{
+  "expected": "7341268ee707afeccb2c2cab2adcb26bebece46fde98951d87b739b414f8a941",
+  "rows": {
+    "ba-RN-100-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "ad0ac75cab2e76f4f0d722ad3aa062ed4331e8cf92019637602bdd58393d9db7",
+          "a6f0526283fe3d201fcc7c678193b490f3c73f0615fd9fdcc8788b19da6e874e",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "01a4b0c7ad9cbd9dd3f51d19bee28d87d63a42ce1dfe446afae474a369cc3deb",
+          "147689524cd350980aaebc6e35f151d2c81e3c97b9d4c55ba4b65566cd9d3fa1",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "0d7a059996f14a0a943b55119e2da14d101b7f6b0472169f4e218204c02041ef",
+          "a4414ab1761616c4a31b107e66becc760b2184aafa08fc18fd3ef2be834221aa",
+          "7af6724e5204e39a7fc71c357b0f23fb7db1386eaf6976efab28702d3c7f7956",
+          8
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "273e0647f71681010faaaa9573dbcac4c493e2523cf23bf4a1efec9b8d57b2c6",
+          "c5d65fd9c9a78c4ee2a24fe50cd48e0617e2244dd5dc8dbe6a61f1eafc0cc072",
+          "7af6724e5204e39a7fc71c357b0f23fb7db1386eaf6976efab28702d3c7f7956",
+          8
+        ]
+      ],
+      "fresh": {
+        "modified": "93e57d8858882e5ab6d5727adf3f02ca57c689da516b823edeea2b2e590cd4bd",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "prior_generation": [
+            3,
+            6
+          ],
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 7,
+          "take": 9,
+          "to": 2,
+          "xml": "6c89d1009dd111f854927ff4985c7875cdc2963c10c499aa8e628aaee972267c"
+        },
+        "record": "b2164cd513217b4bf5fe2f5b54650915dd21e7753f38a4cc1a030a7f57f04cfd"
+      }
+    },
+    "ba-RN-110-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "ad0ac75cab2e76f4f0d722ad3aa062ed4331e8cf92019637602bdd58393d9db7",
+          "009f4bf98954663c5b2cdf94cfd9ed265bd55920883df2b42d9ccbb892e6132e",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "7761bc45befec19715f78d8e5421b033d44341d80104717ff58b2b584250d511",
+          "8b9254c8c6110407aaa60a8399f5b3fe5175072118377b376d436ee759ce99b8",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "0d7a059996f14a0a943b55119e2da14d101b7f6b0472169f4e218204c02041ef",
+          "495e0703f9b47efb7a6ff7e7e7bdef3279672f13d68213044b9fa52cecb19009",
+          "7af6724e5204e39a7fc71c357b0f23fb7db1386eaf6976efab28702d3c7f7956",
+          8
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "71ba49197935a6d185327e44dab8d7e6f3c4a525ae381765445f82fdf73eb555",
+          "379f11bf536b44248e71a0e0d269b83265fda0d7a3b8cb1a118bcca9f5fafb12",
+          "7af6724e5204e39a7fc71c357b0f23fb7db1386eaf6976efab28702d3c7f7956",
+          8
+        ]
+      ],
+      "fresh": {
+        "modified": "cebaf0238eee63741a44a03ebfe968f49e02df051c084e06a7c986f2245321b9",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "prior_generation": [
+            3,
+            6
+          ],
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 7,
+          "take": 9,
+          "to": 2,
+          "xml": "d4effc4746ea26204759b6a89d42b8360b8d082ea5e53695107d8c469db2df85"
+        },
+        "record": "7d4d0d6b629b90a10840321fc1f0e1ca84e71a103ac3158c497b0b2d7a733f19"
+      }
+    },
+    "ba-RR-100-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "b89996ece15a34a70aa208caefa69fe2beeb7e954439615ed113e1f1e3f38a3d",
+          "2ad9ef30866c7ea6968382cf2fa9058a7347a3af4b4973a73bd009be69314a33",
+          "9a6b8e963ed261d6888efc9f35b1729bff06e8bce07e8f81d3d4aa2a0e650b0f",
+          10
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "92760be0a16eb44a536c40bc2b1fe5a8f9fd2e2a5d06af4b5bc8e74330745248",
+          "bf87d8367b079c3ba987d4073e304ab8e462339ea7d653a99fe1ca88369a6cb0",
+          "9a6b8e963ed261d6888efc9f35b1729bff06e8bce07e8f81d3d4aa2a0e650b0f",
+          10
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "9041096f9fd7869968f3f9643e368b55cbdca196247eafec897789a4429ae785",
+          "e771068392ace4f1a7eac9e001f415090d6b0605817fc84bc68afc0ea2d21a8c",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "d6884b45ae28ebe2f51d4628e5b0aa21dc65d0614cb8aaf1bb5f3661ca602962",
+          "ca16b0ff48ea584d137a3b5c304f50e9768483d166ce0fdd4cb684a6a1ec0ab6",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "d528c1b1ce7a0d1d39bb46648cbc651997dfd816d59a88053e6299b93e37c237",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "prior_generation": [
+            4,
+            7
+          ],
+          "replay_log": "43932802e1f4872cce468b8e873865b41efeaf45fd3e0d736f8bc49267eade75",
+          "save": 8,
+          "take": 10,
+          "to": 2,
+          "xml": "974018559358a09c400531adfd391b422882a7a4301f19d50daf1a5d13ff2ea7"
+        },
+        "record": "77bb0b51a4cf3c59efd2c62d7bf03efdf586a114e4dd93ab7f41a7e0cf44b9dd"
+      }
+    },
+    "ba-RR-110-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "b89996ece15a34a70aa208caefa69fe2beeb7e954439615ed113e1f1e3f38a3d",
+          "def12ab4b03e6eb783deedd7f3b01a9656cbca1bd862acfa004576b61785ebf9",
+          "9a6b8e963ed261d6888efc9f35b1729bff06e8bce07e8f81d3d4aa2a0e650b0f",
+          10
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "ce7d8d9f87717b93954a657999bec44a38e2bf656f7ced9ecfc1f34474bdbb59",
+          "7a30fd443336f3e03e2455406cd0a019fd4deda1ab5a3431f4314b40f78fc1d5",
+          "9a6b8e963ed261d6888efc9f35b1729bff06e8bce07e8f81d3d4aa2a0e650b0f",
+          10
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "9041096f9fd7869968f3f9643e368b55cbdca196247eafec897789a4429ae785",
+          "f18f8c0da243d459cd025b4a821da5c01cdfb5f14163c4dbea8a0f24d124d305",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "30eacc5a08bc6f32c1735e3ce703f7750328c98378495a0a7a1eda153fda12e5",
+          "ce58b096b8044649b9101b8892df1d601e71b5b3915d070384b571b0f828845e",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "79d5e752871b7f6618fb4ac3b076b4374f65954519b309d1c39cdd9d04afc908",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "prior_generation": [
+            4,
+            7
+          ],
+          "replay_log": "43932802e1f4872cce468b8e873865b41efeaf45fd3e0d736f8bc49267eade75",
+          "save": 8,
+          "take": 10,
+          "to": 2,
+          "xml": "fca387608eeafa808c2339c14415db8aa0d9997776233cf606f5f39cb0b74b2e"
+        },
+        "record": "18d0099cee296673378180cd1ef92a96c993f8cf68d8f314b41dd7e25386afcd"
+      }
+    },
+    "free-RN-100-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "a6858393663c3dc0dfc2d24e5af55a04f85ab5ad5351748320f4c3da0d8659fd",
+          "b34ca7dc21159ba6f48cc418369a11f97683f2326804f6db63919a5f06344965",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "4529ebef73f4298d9001204aa94844e4369e3fa6f4df906a4bf2796ef0f3a4e0",
+          "79a62fec85305b4382f99dc45a8d9288e94635397a505d70eb1d67d20ad83e15",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "d20f5bfab3158dfd1768b9a45210cfbc823f0d4eb16f5498c94bfdaeb6b8e64d",
+          "6a478292d977210f995e2f4a0a3e66e53e04689a8e9566e996cf2ca8da92a99c",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "08968742d94b73c6edd1526939a16bfee3c7300c3bca79720993689084c98504",
+          "7460f1a8c612db4bdaa1e41b8aa97236db1031cfa2a083d7d7837a3fa1bd8619",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "99915c23b93f5533443de6e02fc62e2582732fc045000a8b61bb6fcf18d7df4b",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 7,
+          "take": 9,
+          "to": 2,
+          "xml": "7d616fdc54fe863e2eb4914b9ad72c86c6437d2a03be7390f8ba0e1a7096c7ca"
+        },
+        "record": "6c14caa3adfe398ff0a355ae163f2b691f5439f1d7618e97bcc6bf2667a7fa50"
+      }
+    },
+    "free-RN-100-AFrw-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "31439c4e2c9174016c1be13366b630cdf07644c5fbcf6e6670cd87c2d1e7d6e5",
+          "9bf23fe14f378c48a06c96cf83652dbc2a31459ebe83a24f4ddece4f2f7d3197",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "2ccc0711146a208509452bd8a5e66c25017f6b43dffb0e865611ac513aff51e5",
+          "be74c0e29429c40068b3c508172d7b1e82795c7999ceb925104f4bef852362f7",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "2adaad9300265600cdba52e61b4a8f8b4268e87a2a7254e49748e77a4c1df30d",
+          "f454fe6e90192040ff2667aa298d88e535ef62bdfcf54a87e707660412550145",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "fc629bf126659a38ffc46b040b2a9bdf0598c834546e7e131e7caecfdc0e5553",
+          "ec94b76e593ea3478938522521ac90ff1a4f01a39b64b7b3a205a1cbdb4f8225",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "ff0e1e959c0c77ac8b5a930b17fb3278442005952c5e020e423eee0696766114",
+        "observed": {
+          "b_saved": false,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "failure",
+          "to": 3
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 4,
+          "take": 9,
+          "to": 3,
+          "xml": "a188c24c1aff44f11222330282eb3db45d6f65a9ef0acda5ffba4db05bd6dc6b"
+        },
+        "record": "82799af2e0a8f402fc16890b2ac243a1ec70baf9fcc3c4f536d17ff2979619d3"
+      }
+    },
+    "free-RN-100-SFrw-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "31439c4e2c9174016c1be13366b630cdf07644c5fbcf6e6670cd87c2d1e7d6e5",
+          "9bf23fe14f378c48a06c96cf83652dbc2a31459ebe83a24f4ddece4f2f7d3197",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "2ccc0711146a208509452bd8a5e66c25017f6b43dffb0e865611ac513aff51e5",
+          "be74c0e29429c40068b3c508172d7b1e82795c7999ceb925104f4bef852362f7",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "2adaad9300265600cdba52e61b4a8f8b4268e87a2a7254e49748e77a4c1df30d",
+          "f454fe6e90192040ff2667aa298d88e535ef62bdfcf54a87e707660412550145",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "fc629bf126659a38ffc46b040b2a9bdf0598c834546e7e131e7caecfdc0e5553",
+          "ec94b76e593ea3478938522521ac90ff1a4f01a39b64b7b3a205a1cbdb4f8225",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "87bd9f17958f12c9183ea5399caf62dfd629b312e6cb6109ac3e68903f3b1d8d",
+        "observed": {
+          "b_saved": false,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "failure",
+          "to": 3
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 4,
+          "take": 9,
+          "to": 3,
+          "xml": "a188c24c1aff44f11222330282eb3db45d6f65a9ef0acda5ffba4db05bd6dc6b"
+        },
+        "record": "e51fde71e77fb0e6d08a28c7acc5ad84c5428276fb105a52b22ecee756ef7bf9"
+      }
+    },
+    "free-RN-110-AAwr-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "a6858393663c3dc0dfc2d24e5af55a04f85ab5ad5351748320f4c3da0d8659fd",
+          "9cc31b492daf3c0ba86267756a489d02d9b6df0ab4a9a69465e711c5d9c169a7",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "3abd5fdd18d958bb536d63c72387f9c5996d36349a6ea454ccd8c0a2b0b4d742",
+          "e70ed8615b174fc07a4872c05d593f79dc6c84015987c3e35406c39025f22715",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "d20f5bfab3158dfd1768b9a45210cfbc823f0d4eb16f5498c94bfdaeb6b8e64d",
+          "e602517084afee5cfdd180f2d8a2662b6574753fc0a64ac2323fc1a8cc70bb66",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "5ab7ef14d1e2012709dfdd027e6a01347b7805af08148ffef448a1d4d101a696",
+          "ef8e587ae354032e3372efdcc895ca53d1d18d2b004409889dc31a5957403fb5",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "989ef77e75c5c2abcdb9325818ec53a8031ebba7ef5efb1ea4f142a36902cba0",
+        "observed": {
+          "b_saved": true,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "success",
+          "to": 2
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 7,
+          "take": 9,
+          "to": 2,
+          "xml": "117743b10b732d20f98dcee400db90cfebc1636eecc8e79101f74b5d38289033"
+        },
+        "record": "e11ca7f416e385cc71f4a565e9e8c29b8ed7e2766622cbb0cca3df4d6baf7dfc"
+      }
+    },
+    "free-RN-110-AFrw-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "31439c4e2c9174016c1be13366b630cdf07644c5fbcf6e6670cd87c2d1e7d6e5",
+          "20ad71d27519838ab71806d22b989c3adf0990fb0d6e46f758d895244cdd88f3",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "faab8d76e53792c62964c26452b1fa9923f5ede6fcba90f4c7ea862059e4b5aa",
+          "91ef07cf0db3ae761ccf88a32e24f9e5c12d25741ecf9f5b06673bb4f7c965b0",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "2adaad9300265600cdba52e61b4a8f8b4268e87a2a7254e49748e77a4c1df30d",
+          "7ec20e55a4537a51e70f1b2688549159ff03354c6b3a7957e6901b4851593ec2",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "29889d70355d866cfff555f776e339b08bd89ee76ecf824c92ad8a0bf8da03c0",
+          "12c27d8bd3189c5712f50032b3130a1ce4faa373330aa2cfce72b02efcca936a",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "22ab0e9b23afe906894cd7a122b4f61e2805b5cd655816dc129728c6fc91b1b2",
+        "observed": {
+          "b_saved": false,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "failure",
+          "to": 3
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 4,
+          "take": 9,
+          "to": 3,
+          "xml": "9de8855043bc155679d95333434d6bb875590bb0b94903566d88ac7dec2fe9ac"
+        },
+        "record": "c7ef307d5f1f47e3641169bd164b71685f00dd0e9d43959b442e7c48b8f5edee"
+      }
+    },
+    "free-RN-110-SFrw-u": {
+      "a": [
+        [
+          "FALSE",
+          "TRUE",
+          "31439c4e2c9174016c1be13366b630cdf07644c5fbcf6e6670cd87c2d1e7d6e5",
+          "20ad71d27519838ab71806d22b989c3adf0990fb0d6e46f758d895244cdd88f3",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "TRUE",
+          "faab8d76e53792c62964c26452b1fa9923f5ede6fcba90f4c7ea862059e4b5aa",
+          "91ef07cf0db3ae761ccf88a32e24f9e5c12d25741ecf9f5b06673bb4f7c965b0",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "b": [
+        [
+          "FALSE",
+          "TRUE",
+          "2adaad9300265600cdba52e61b4a8f8b4268e87a2a7254e49748e77a4c1df30d",
+          "7ec20e55a4537a51e70f1b2688549159ff03354c6b3a7957e6901b4851593ec2",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ],
+        [
+          "TRUE",
+          "FALSE",
+          "29889d70355d866cfff555f776e339b08bd89ee76ecf824c92ad8a0bf8da03c0",
+          "12c27d8bd3189c5712f50032b3130a1ce4faa373330aa2cfce72b02efcca936a",
+          "53bf3e77ee7c78d876b3e9f75aa89d4052f4002bc5d2980d8a911f2fc1093a78",
+          9
+        ]
+      ],
+      "fresh": {
+        "modified": "28fe4d4542741302d65ddb4ffc0dae3d86b2f105417491777d0630f31b91806c",
+        "observed": {
+          "b_saved": false,
+          "from": 0,
+          "gain": true,
+          "object": "object_0",
+          "producer_effective_write": false,
+          "producer_requested": "read",
+          "receiver_effective_write": true,
+          "send_write_tokens": true,
+          "sender_result": "failure",
+          "to": 3
+        },
+        "proof": {
+          "from": 0,
+          "overlap": null,
+          "replay_log": "3b0ede6d2953e05f0d3a0f0bc764f1c5c870ae3b8b25c7959bfc894759e9ee18",
+          "save": 4,
+          "take": 9,
+          "to": 3,
+          "xml": "9de8855043bc155679d95333434d6bb875590bb0b94903566d88ac7dec2fe9ac"
+        },
+        "record": "c286e58be5b9a50eb6f502ac72c58237392de341b6b302a668951d6e844067e2"
+      }
+    }
+  },
+  "tools": [
+    "bdd40af1524336bf81caa95bcfdbcf61ffd70cf4b3fa0f1223f040dc0357adf5",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

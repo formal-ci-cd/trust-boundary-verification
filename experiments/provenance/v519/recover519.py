@@ -202,7 +202,7 @@ def run(work, b, g, audit):
     if not audit:
         d.mkdir()
     rows = {}
-    with ThreadPoolExecutor(16) as pool:
+    with ThreadPoolExecutor(28 if g == "rest" else 10) as pool:
         tasks = {
             pool.submit(measure, d, b, name, args, audit, limit=900): name
             for name, args in group(g).items()

@@ -35,3 +35,7 @@
 |どれくらいの費用か|[反例付き2問](../../experiments/provenance/v416/README.md)は40設定で完了，最長約615秒．[29問の以前の測定](../../experiments/provenance/v332/README.md)では4件が12時間で未完了．[BDDの設定を変更した追試](../../experiments/provenance/v420/README.md)では同じ4件が反例なしで約8〜26分，[反例付き](../../experiments/provenance/v423/README.md)で約49〜121分で完了|モデル，問い，設定が異なる．未完了は不達に加えない|
 
 各行は別の問いに対応し，一部で同じ入力・回答を再利用した．[重複の照合](../../experiments/provenance/v409/README.md)と[Gitに保存した結果の再計算](../../experiments/provenance/v308/README.md)を参照．
+
+## 4．計算量をどう評価したか
+
+ジョブ数だけでは，問う性質や反例出力の差を区別できない．そこで，先に同じSMVと29問を固定し，[BDDの設定だけを変えた比較](../../experiments/provenance/v424/README.md)を行った．並列40・48送信jobの合成4入力では，計算結果を再利用するキャッシュの上限を増やすと，最大RSSが約108〜116 MiB増える一方，反例を出さない検査時間は約1/17になった．[小さい例の測定](../../experiments/provenance/v421/README.md)では短縮の程度が異なる．実OSS全体に対する倍率は求めていない．

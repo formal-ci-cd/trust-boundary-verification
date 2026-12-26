@@ -73,7 +73,7 @@ def data(prev, r):
     )
 
 
-def trial(d, prev, r, audit):
+def trial(d, prev, r, audit, *, enlarged=False):
     if not audit:
         d.mkdir()
     model, order, domain_expr = data(prev, r)
@@ -90,6 +90,14 @@ def trial(d, prev, r, audit):
         "write_order -o actual.ord",
         "dump_fsm -o state.dot -i -r",
     ]
+    if enlarged:
+        lines = [
+            'set "BDD.Hard limit for cache size" 4194304',
+            'set "BDD.Limit for fast unique table growth" 4194304',
+            "set_bdd_parameters -s",
+            *lines,
+            "print_bdd_stats",
+        ]
     outputs = {}
     for name in sorted(names):
         if domain_expr[name] != "boolean":
@@ -100,7 +108,7 @@ def trial(d, prev, r, audit):
         if not audit:
             (d / key).write_bytes(raw)
         need((d / key).read_bytes() == raw, key)
-    cmd = ["NuSMV", "-dcx", "-i", "same.ord", "-int"]
+    cmd = ["NuSMV", "-dcx", *(["-mono"] if enlarged else []), "-i", "same.ord", "-int"]
     if not audit:
         dump(
             d / "call.json",
@@ -123,6 +131,16 @@ def trial(d, prev, r, audit):
         and not re.search(rb"\b(error|undefined|fatal|aborted)\b", log, re.IGNORECASE),
         "check_fsm",
     )
+    if enlarged:
+        for key in ("Hard limit for cache size", "Limit for fast unique table growth"):
+            need(
+                sum(
+                    line.strip() == key + ": 4194304"
+                    for line in log.decode().splitlines()
+                )
+                == 2,
+                key,
+            )
     need((d / "actual.ord").read_bytes() == order, "order")
     [display] = re.findall(rb"reachable states: (\S+)", log)
     [diameter] = re.findall(rb"system diameter: (\d+)", log)

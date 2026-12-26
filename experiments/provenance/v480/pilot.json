@@ -1,0 +1,61 @@
+{
+  "inputs": "703f3ffef225dbd55a3f392ec330642ad7350f2608d01f16f3692a944dab0676",
+  "rows": {
+    "56-chain-K-write": {
+      "cpu_ms": 332587.86,
+      "deadlock_checked": true,
+      "elapsed_ms": 332473.1,
+      "exit": 0,
+      "log": "7746c525d47cb02b0cc5c4af69b4659dad0a40a02e6a16fad04c23d8aa7cd2a7",
+      "mapping": "9512c4fffef311b5c43b19787324a6cd3022679471311b952742d5df1f28cdb3",
+      "model": "bc191c54e76b8a95a1be8749a7772a1203fcbec7053b47ce2db43c3c6bc80c36",
+      "order": "e214756ef360a34c0f9302d391335fa75bd70ccfba55d99ff99e90314a3c38c4",
+      "prior": "542be8fbf82e1311169b8fa006f0dfeb4dcf9015e5fb274175af6b01106ac341",
+      "replay": "9d791d92c0377ca9bdc3aa0825f28f9a926b8eb18c2f6e280bb2daf95b873b4e",
+      "route": [
+        "object_1",
+        0,
+        5,
+        56,
+        "write",
+        7,
+        176
+      ],
+      "rss_bytes": 1362636800,
+      "solver_log": "3c9b23d535cc2795fe23ae43b7efc81c0cc4cf10b1264251863b573420a8fcc9",
+      "steps": 176,
+      "timeout": false,
+      "xml": "571eaa73856deba20808a43ae87ff9620f9218b59088cc9524d35569b2d0e07e"
+    },
+    "56-chain-R-write": {
+      "cpu_ms": 362320.09,
+      "deadlock_checked": true,
+      "elapsed_ms": 362156.26,
+      "exit": 0,
+      "log": "113e5374bd418b3c57e7072325b9796a14e3c3ab18c9971147abbe2394808f6f",
+      "mapping": "2e9101af25584dda03273e1c201e1ef5b730aec928d8c51a8c61e77df5f5bde2",
+      "model": "ea41bd60d1c7fca507cd675776b6b85d3687bdee39fe58cbf783bc02db55f2f8",
+      "order": "e214756ef360a34c0f9302d391335fa75bd70ccfba55d99ff99e90314a3c38c4",
+      "prior": "edee5ca9e6487f3189ac2ea65c26d6264a82d9c55362132721450111e6112ff8",
+      "replay": "9d791d92c0377ca9bdc3aa0825f28f9a926b8eb18c2f6e280bb2daf95b873b4e",
+      "route": [
+        "object_2",
+        0,
+        6,
+        56,
+        "write",
+        8,
+        176
+      ],
+      "rss_bytes": 1364123648,
+      "solver_log": "f63660722317612b1d9ef2a73a8789b558111f942fb6c4aa26f06fbe8b11afb1",
+      "steps": 176,
+      "timeout": false,
+      "xml": "254ff4c847b4dbc670517a149cd544dd70db01efea7f2af67fe08a8d59273664"
+    }
+  },
+  "tools": [
+    "bdd40af1524336bf81caa95bcfdbcf61ffd70cf4b3fa0f1223f040dc0357adf5",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

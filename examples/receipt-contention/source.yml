@@ -1,0 +1,50 @@
+name: Notes
+on: pull_request
+jobs:
+  a:
+    needs: [d]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplea > a.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: side
+          path: a.txt
+          overwrite: false
+  b:
+    needs: [d]
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - run: echo sampleb > b.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: side
+          path: b.txt
+          overwrite: true
+  c:
+    needs: [d]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplec > c.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: false
+        with:
+          name: side
+          path: c.txt
+          overwrite: false
+  d:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - run: echo sampled > d.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: report
+          path: d.txt
+          overwrite: false

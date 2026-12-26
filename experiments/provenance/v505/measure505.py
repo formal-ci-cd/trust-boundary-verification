@@ -100,7 +100,16 @@ def forecast(work):
 
 
 def forecast_rows(work):
-    reg = read((D / "registry.json").read_bytes())
+    reg = read((D / "revision.json").read_bytes())
+    old = read((D / "registry.json").read_bytes())
+    require(
+        reg
+        == {
+            **old,
+            "sources": {**old["sources"], "measure505.py": sources()["measure505.py"]},
+        },
+        "original inputs and predictions",
+    )
     blob = gzip.decompress((work / "forecast.gz").read_bytes())
     require(
         reg["tools"] == TOOLS
@@ -150,10 +159,15 @@ def queries(modes):
     for j, mask, n in AXES:
         name = f"delivery_object_{j}"
         saved = name + "_saved"
-        terms = [saved, f"queued_{j}_{n}"]
+        # NuSMV renders conjunctions as nested binary operators. Retain the full
+        # expression equality check, including the position of every negation.
+        body = f"({saved} & queued_{j}_{n})"
         for bit, suffix in enumerate(("gain", "plain", "missing")):
-            terms.append(("" if mask & (1 << bit) else "!") + f"(EF {name}_{suffix})")
-        spec[f"probe_{j}_{mask}_{n}"] = f"AG !(!{saved} & EX ({' & '.join(terms)}))"
+            term = f"EF {name}_{suffix}"
+            if not mask & (1 << bit):
+                term = f"!({term})"
+            body = f"({body} & {term})"
+        spec[f"probe_{j}_{mask}_{n}"] = f"AG !(!{saved} & EX {body})"
     trailer = (
         "DEFINE\n"
         + "\n".join(defs)

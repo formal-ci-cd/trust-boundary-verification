@@ -14,9 +14,9 @@ def cases():
 
 
 def detail(k, deps, force_delete):
-    if (k not in (2, 3) or len(deps) != k or type(force_delete) is not bool
+    if (k not in (2, 3, 4) or len(deps) != k or type(force_delete) is not bool
             or any(type(d) is not int or d < 0 or d >= 1 << k for d in deps)):
-        raise ValueError("expected two or three b jobs, k c dependency masks, and a bool")
+        raise ValueError("expected two through four b jobs, k c dependency masks, and a bool")
 
     # Job indices: a=0, b1..bk=1..k, c1..ck=k+1..2k. -1 means vacant.
     parents = [()] * (k + 1)

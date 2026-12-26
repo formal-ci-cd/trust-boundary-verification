@@ -292,6 +292,21 @@ pub enum Search {
     },
 }
 
+/// BDDの初期変数順．従来のBddLayoutを受け取る関数も引き続き利用できる．
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BddOrder {
+    #[default]
+    Solver,
+    Job,
+    Dependency,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BddEncoding {
+    pub order: BddOrder,
+    pub monolithic: bool,
+}
+
 pub fn verify_with_search(
     model: &Path,
     log: &Path,
@@ -301,6 +316,27 @@ pub fn verify_with_search(
     names: &[String],
     strategy: Search,
 ) -> Result<CheckResult, String> {
+    let encoding = BddEncoding {
+        order: if layout.job_order {
+            BddOrder::Job
+        } else {
+            BddOrder::Solver
+        },
+        monolithic: layout.monolithic,
+    };
+    verify_with_encoding(model, log, timeout, options, encoding, names, strategy)
+}
+
+pub fn verify_with_encoding(
+    model: &Path,
+    log: &Path,
+    timeout: u64,
+    options: CtlOptions,
+    layout: BddEncoding,
+    names: &[String],
+    strategy: Search,
+) -> Result<CheckResult, String> {
+    let ordered = layout.order != BddOrder::Solver;
     let ag_only = matches!(strategy, Search::AgOnly | Search::AgWithPinnedActor);
     let answers_only = matches!(strategy, Search::AnswersOnly { .. });
     let large = matches!(
@@ -392,11 +428,18 @@ pub fn verify_with_search(
     }
     let mut flags = Vec::new();
     let order_path;
-    if layout.job_order {
-        order_path = order::prepare(&scratch.path, manifest.as_ref(), &mut file, started, limit)
-            .inspect_err(|e| {
-                let _ = writeln!(file, "job_order_error: {e}");
-            })?;
+    if ordered {
+        order_path = order::prepare(
+            &scratch.path,
+            manifest.as_ref(),
+            &mut file,
+            started,
+            limit,
+            layout.order == BddOrder::Dependency,
+        )
+        .inspect_err(|e| {
+            let _ = writeln!(file, "job_order_error: {e}");
+        })?;
         flags.extend([
             "-i",
             order_path
@@ -453,13 +496,13 @@ pub fn verify_with_search(
         &file,
         &checked,
         &flags,
-        if layout.job_order {
+        if ordered {
             limit.saturating_sub(started.elapsed())
         } else {
             limit
         },
     )?;
-    let seconds = if layout.job_order {
+    let seconds = if ordered {
         started.elapsed().as_secs_f64()
     } else {
         seconds

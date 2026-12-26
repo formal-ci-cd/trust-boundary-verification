@@ -957,3 +957,107 @@ fn ag_pin_actor_rejects_missing_or_conflicting_options_before_solving() {
         assert!(result.unwrap_err().contains("--ag-pin-actor") && !log.exists());
     }
 }
+
+#[test]
+fn dependency_order_reorders_independent_siblings_without_changing_the_model() {
+    let f = Fixture::new();
+    let workflow = f.put(
+        "needs.yml",
+        r#"on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok > message.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: test, path: message.txt}
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo local > note.txt
+  c:
+    needs: a
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: test}
+"#,
+    );
+    let c = compiler::compile(
+        parser::parse_workflows(&[workflow]).unwrap(),
+        Restrictions::default(),
+    )
+    .unwrap();
+    let model = f.put("example.smv", &c.smv);
+    let map = serde_json::to_string(&c.manifest).unwrap();
+    let file = f.put("example.smv.map.json", &map);
+    let inspect = |flag: &str| {
+        let log = f.root.join(format!("{flag}.log"));
+        let output = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .args([flag, "--monolithic", "--answers-only", "--log"])
+            .arg(&log)
+            .output()
+            .unwrap();
+        let text = fs::read_to_string(log).unwrap();
+        assert!(output.status.success(), "{output:?} {text}");
+        assert_eq!(
+            text.contains("job_order_mode: dependency"),
+            flag == "--dependency-order"
+        );
+        let digest = text
+            .lines()
+            .find_map(|s| s.strip_prefix("job_order_sha256: "))
+            .unwrap()
+            .to_string();
+        let doc: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(doc["initial_states_nonempty"], true);
+        assert_eq!(doc["ctl_initial_states_nonempty"], true);
+        assert_eq!(doc["answers_only"], true);
+        assert!(
+            doc["properties"]
+                .as_array()
+                .is_some_and(|rows| !rows.is_empty())
+        );
+        (digest, doc["properties"].clone())
+    };
+    let direct = inspect("--job-order");
+    let adjacent = inspect("--dependency-order");
+    assert_ne!(direct.0, adjacent.0);
+    assert_eq!(direct.1, adjacent.1);
+    assert_eq!(fs::read_to_string(model).unwrap(), c.smv);
+    assert_eq!(fs::read_to_string(file).unwrap(), map);
+}
+
+#[test]
+fn dependency_order_rejects_conflicting_layouts_and_other_verifiers() {
+    let f = Fixture::new();
+    let model = f.put(
+        "src.smv",
+        "MODULE main\nVAR x:boolean;\nCTLSPEC NAME test := AG !x;\n",
+    );
+    for args in [
+        vec!["--job-order"],
+        vec!["--dependency-order"],
+        vec!["--condition", "run0.fork"],
+        vec!["--safety-only", "bdd"],
+        vec!["--ctl-decision", "test"],
+    ] {
+        let log = f.root.join("not-started.log");
+        let r = Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .arg("--dependency-order")
+            .args(&args)
+            .arg("--log")
+            .arg(&log)
+            .output()
+            .unwrap();
+        assert!(!r.status.success() && !log.exists(), "{args:?}");
+        assert!(
+            String::from_utf8_lossy(&r.stderr).contains("--dependency-order"),
+            "{args:?} {r:?}"
+        );
+    }
+}

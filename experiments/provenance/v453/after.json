@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "status": "timeout",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": true,
+      "verdict": false,
+      "line": "性質の検査 · 時間切れ（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "timeout",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 時間切れ（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "empty-initial-domain",
+      "code": 1,
+      "init": false,
+      "ctl": true,
+      "value": true,
+      "verdict": false,
+      "line": "性質の検査 · 初期状態がありません · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "empty-initial-domain",
+      "code": 1,
+      "init": false,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 初期状態がありません · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "empty-ctl-initial-domain",
+      "code": 1,
+      "init": true,
+      "ctl": false,
+      "value": true,
+      "verdict": false,
+      "line": "性質の検査 · CTLの初期経路がありません · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "empty-ctl-initial-domain",
+      "code": 1,
+      "init": true,
+      "ctl": false,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · CTLの初期経路がありません · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "non-total-model",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": true,
+      "verdict": false,
+      "line": "性質の検査 · モデルに行き止まりがあります · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "non-total-model",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · モデルに行き止まりがあります · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "verification-failed",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": true,
+      "verdict": false,
+      "line": "性質の検査 · 検査に失敗しました · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "verification-failed",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 検査に失敗しました · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "timeout",
+      "code": 0,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 時間切れ（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "completed-within-finite-model",
+      "code": 1,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 検査結果と前提が整合しません（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "completed-within-finite-model",
+      "code": 0,
+      "init": false,
+      "ctl": true,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 検査結果と前提が整合しません（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "completed-within-finite-model",
+      "code": 0,
+      "init": true,
+      "ctl": false,
+      "value": false,
+      "verdict": false,
+      "line": "性質の検査 · 検査結果と前提が整合しません（未決） · 経路 0本 · 表示できる経路はありません．",
+      "traces": 0,
+      "position": "経路なし"
+    },
+    {
+      "status": "completed-with-unknown-coverage",
+      "code": 0,
+      "init": true,
+      "ctl": true,
+      "value": false,
+      "verdict": true,
+      "line": "性質の検査 · 未対応あり（元workflowの結論は未決） · 経路 1本 · !(EF (delivery_object_0_sent & EF delivery_object_0_gain) & EF (delivery_object_0_sent & EF delivery_object_0_plain)) · 禁止式は偽（条件成立） · 表示は1経路です．分岐の判定は検査式の回答を参照してください． · 初期状態のみ（0遷移）",
+      "traces": 1,
+      "position": "0 / 0 遷移"
+    }
+  ],
+  "changed": {
+    "selected": "no_privileged_untrusted_use",
+    "previousExpressionVisible": false,
+    "previousPathVisible": false
+  }
+}

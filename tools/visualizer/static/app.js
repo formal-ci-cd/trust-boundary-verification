@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const state = {files: [], view: null, result: null, witness: 0, position: 0, file: '', job: null, generation: 0, zoom: 1, folded: new Set(), modelJob:null, traceJob:null, traceMode:null, artifactVersion:0};
 const names = {transfer:'保存物の取得', untrusted_saved:'未信頼な保存', untrusted_transfer:'未信頼な保存物の取得', privileged_untrusted_download:'権限付きjobによる取得', untrusted_use:'明示的な内容利用', privileged_untrusted_use:'権限付きjobによる内容利用', possible_privileged_untrusted_use:'権限付きjobが利用し得る近似'};
-const statuses = {'completed-within-finite-model':'検査完了（有限モデル内）','completed-with-unknown-coverage':'未対応あり（元workflowの結論は未決）','completed-no-modeled-shared-object':'検査完了（保存候補なし）','completed-model-simulation':'例示経路を生成しました','timeout':'時間切れ（未決）','empty-initial-domain':'初期状態がありません','non-total-model':'モデルに行き止まりがあります','verification-failed':'検査に失敗しました','simulation-failed':'例示経路の生成に失敗しました'};
+const statuses = {'completed-within-finite-model':'検査完了（有限モデル内）','completed-with-unknown-coverage':'未対応あり（元workflowの結論は未決）','completed-no-modeled-shared-object':'検査完了（保存候補なし）','completed-model-simulation':'例示経路を生成しました','timeout':'時間切れ（未決）','empty-initial-domain':'初期状態がありません','empty-ctl-initial-domain':'CTLの初期経路がありません','non-total-model':'モデルに行き止まりがあります','verification-failed':'検査に失敗しました','simulation-failed':'例示経路の生成に失敗しました'};
 function label(name) { return names[name.replace(/^no_/, '')] || name; }
 function element(tag, text, className) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (className) e.className = className; return e; }
 function showStatus(text, kind = '') { $('status').textContent = text; $('status').className = 'status ' + kind; }
@@ -101,23 +101,59 @@ $('compile').onclick = () => {
     });
   } catch(e) { showStatus(e.message,'error'); }
 };
+// 入れ子のCTLで確かめる分岐と，表示中の1本が実際に到達した状態を区別する．
+function describeAnswer(name, row, witnesses) {
+  const delivery = /^no_delivery_(object_\d+)_(saved|sent)(?:_|$)/.exec(name);
+  const path = witnesses.find(w=>w.property===row.expression)?.states || [];
+  const facts = [row.expression, row.value ? '禁止式は真（該当なし）' : '禁止式は偽（条件成立）'];
+  if (/\b(?:EF|EX|EG|AF|AX)\b/.test(row.expression) && path.length) {
+    facts.push('表示は1経路です．分岐の判定は検査式の回答を参照してください．');
+  }
+  if (path.length===1) facts.push('初期状態のみ（0遷移）');
+  if (delivery && path.length) {
+    const end = path.at(-1).values || {};
+    const prefix = 'delivery_'+delivery[1]+'_';
+    const types = [['gain','権限差あり'],['plain','権限差なし'],['missing','復元なし']];
+    const reached = types.filter(([key])=>end[prefix+key]==='TRUE');
+    if (reached.length===1) facts.push('この経路の終了時は'+reached[0][1]);
+    else if(end[prefix+'end']==='FALSE') facts.push('この経路は終了前まで');
+  }
+  return facts.join(' · ');
+}
 $('generate').onclick = () => {
   if(!state.view) return;
   resetPath();
   execute('trace',{model_id:state.view.model_id,mode:$('mode').value,property:$('property').value},result=>{
     if(result.model_id!==state.view?.model_id) return;
+    const completed=['completed-within-finite-model','completed-with-unknown-coverage','completed-no-modeled-shared-object'].includes(result.status);
+    const verified=result.kind==='verify' && completed && result.command_exit_code===0 &&
+      result.initial_states_nonempty===true && result.ctl_initial_states_nonempty===true;
+    if(result.kind==='verify' && !verified) result={...result,witnesses:[]};
     state.result=result;
     $('witness').replaceChildren(...result.witnesses.map((w,i)=>{const o=element('option',(result.kind==='simulate'?'例示経路':'反例')+' '+(i+1)+' · '+w.property);o.value=i;return o;}));
     $('witness').disabled=!result.witnesses.length;
     renderFrame();
     // timeout・空の初期集合等で途中出力されたtrueを，不達の結論として表示しない．
-    const verified=result.initial_states_nonempty===true&&result.command_exit_code===0&&result.status.startsWith('completed-');
-    const properties=verified?(result.properties||[]).map(p=>p.expression+': '+(p.value?'モデル内不達':'到達')).join(' / '):'';
-    showStatus((result.kind==='simulate'?'モデルの例示':'性質の検査')+' · '+(statuses[result.status]||result.status)+' · 経路 '+result.witnesses.length+'本'+(properties?' · '+properties:'')+(result.witnesses.length?'':' · 表示できる経路はありません．不達と未決は結果の状態で区別してください．'),result.status.startsWith('completed')&&!result.status.includes('unknown')?'':'warning');
+    const properties=verified?(result.properties||[]).map(p=>describeAnswer($('property').value,p,result.witnesses)).join(' / '):'';
+    const inconsistent=result.kind==='verify' && completed && !verified;
+    const status=inconsistent?'検査結果と前提が整合しません（未決）':(statuses[result.status]||result.status);
+    const empty=!result.witnesses.length && !properties?' · 表示できる経路はありません．':'';
+    showStatus((result.kind==='simulate'?'モデルの例示':'性質の検査')+' · '+status+' · 経路 '+result.witnesses.length+'本'+(properties?' · '+properties:'')+empty,
+      inconsistent || !result.status.startsWith('completed') || result.status.includes('unknown')?'warning':'');
   });
 };
 $('cancel').onclick=async()=>{state.generation++;await cancel();showStatus('解析を中断しました．');controls();refreshArtifacts();};
-$('mode').onchange=controls;
+function traceSelectionChanged() {
+  if (state.view) {
+    state.generation++;
+    cancel().catch(e=>showStatus(e.message,'error'));
+    resetPath();
+    showStatus('選択が変わりました．もう一度実行してください．');
+  }
+  controls();
+}
+$('mode').onchange=traceSelectionChanged;
+$('property').onchange=traceSelectionChanged;
 for(const id of ['scenario','references','no-limit','entry']) $(id).addEventListener('change',()=>{state.generation++;cancel();state.view=null;state.modelJob=null;resetPath();renderGraph();controls();showStatus('条件を変更しました．モデルを生成し直してください．');});
 function refreshArtifacts(){
   state.artifactVersion++;

@@ -25,7 +25,7 @@ const files=[{name:'producer.yml',text:'one\ntwo\nthree'},{name:'consumer.yml',t
 const location=(file,start)=>({file,start,end:start});
 const view={model_id:'model',model_sha256:'hash',files,jobs:[0,1].map(i=>({index:i,id:'job'+i,run:i,original_id:'job'+i,nodes:[{id:i+':s0',state:'s0',label:'step',source:'source',location:location(files[i].name,2)}]})),edges:[],unprojected_rules:[],projection:'projection',manifest:{properties:{no_privileged_untrusted_use:'expr'},primary_property:'no_privileged_untrusted_use',variables:{},objects:[],ir:{diagnostics:[]}}};
 const frame=(event,changes={})=>({values:{pc_j0:'s0',pc_j1:'s0',privileged_untrusted_use:'FALSE'},inputs:{actor:'1'},changes,event});
-const result={model_id:'model',kind:'verify',status:'completed-within-finite-model',initial_states_nonempty:true,command_exit_code:0,properties:[{expression:'expr',value:false}],witnesses:[{property:'expr',states:[frame(null),frame({job:0,from:'0:s0',to:'0:s0',kind:'success',label:'producer',location:location('producer.yml',2)},{file:'TRUE'}),frame({job:1,from:'1:s0',to:'1:s0',kind:'skipped',label:'consumer',location:location('consumer.yml',3)})]}]};
+const result={model_id:'model',kind:'verify',status:'completed-within-finite-model',initial_states_nonempty:true,ctl_initial_states_nonempty:true,command_exit_code:0,properties:[{expression:'expr',value:false}],witnesses:[{property:'expr',states:[frame(null),frame({job:0,from:'0:s0',to:'0:s0',kind:'success',label:'producer',location:location('producer.yml',2)},{file:'TRUE'}),frame({job:1,from:'1:s0',to:'1:s0',kind:'skipped',label:'consumer',location:location('consumer.yml',3)})]}]};
 const jobs=new Map();
 const context={document:{getElementById:id=>elements[id],createElement:()=>new Element(),createElementNS:()=>new Element()},window:{addEventListener(){}},TextDecoder,Uint8Array,Date,console,setTimeout,fetch:async (url,options)=>{
   if(url.includes('/artifacts/')){
@@ -84,6 +84,39 @@ const add=async(name,text)=>{
   smvStates()[0].onkeydown({key:'Enter',preventDefault(){}});assert.deepEqual(highlight(),[]);smvStates()[2].click();
   detailed(false);assert.equal(sequence,calls);assert.deepEqual(highlight(),[3]);
   assert.equal(elements['graph-title'].textContent,'job・stepの遷移図');
+  const paths=result.witnesses;
+  result.ctl_initial_states_nonempty=false;
+  elements.generate.click(); await drain();
+  assert.doesNotMatch(elements.status.textContent,/expr/);
+  assert.equal(elements.witness.children.length,0);
+  result.ctl_initial_states_nonempty=true;
+  elements.generate.click(); await drain();
+  assert.equal(elements.witness.children.length,1);
+  elements.property.onchange();
+  assert.equal(elements.witness.children.length,0);
+  assert.doesNotMatch(elements.status.textContent,/expr/);
+  let releaseTrace;
+  pending=new Promise(resolve=>{releaseTrace=resolve;});
+  elements.generate.click(); await drain();
+  elements.mode.onchange(); releaseTrace(); await drain(); pending=null;
+  assert.equal(elements.witness.children.length,0);
+  assert.doesNotMatch(elements.status.textContent,/expr/);
+  assert.equal(result.witnesses,paths);
+  const old=elements.property.value, expr='AG !(x & EF y)';
+  const key='no_delivery_object_0_sent_entry_three';
+  elements.property.value=key;
+  result.properties=[{expression:expr,value:false}];
+  const terminal=frame(null);
+  terminal.values.delivery_object_0_missing='TRUE';
+  result.witnesses=[{property:expr,states:[frame(null),terminal]}];
+  elements.generate.click();await drain();
+  assert.match(elements.status.textContent,/表示は1経路/);
+  assert.match(elements.status.textContent,/この経路の終了時は復元なし/);
+  result.witnesses=[{property:expr,states:[frame(null)]}];
+  elements.generate.click();await drain();
+  assert.match(elements.status.textContent,/初期状態のみ（0遷移）/);
+  elements.property.value=old;
+  elements.property.onchange();
   result.status='timeout'; result.properties=[{expression:'expr',value:true}]; result.witnesses=[];
   elements.generate.click(); await drain(); assert.match(elements.status.textContent,/時間切れ/); assert.doesNotMatch(elements.status.textContent,/モデル内不達/);
   let releaseArtifact;artifactPending=new Promise(resolve=>{releaseArtifact=resolve;});

@@ -229,7 +229,10 @@ class Service:
         except (ValueError, OSError):
             raise ValueError('NuSMV結果を読めません: ' + (directory / 'solver.stderr').read_text()[-2000:])
         if mode == 'verify' and (result.get('initial_states_nonempty') is not True or
-                                 not result.get('status', '').startswith('completed-') or code != 0):
+                                 result.get('ctl_initial_states_nonempty') is not True or
+                                 result.get('status') not in ('completed-within-finite-model',
+                                                               'completed-with-unknown-coverage',
+                                                               'completed-no-modeled-shared-object') or code != 0):
             result['witnesses'] = []
         result['witnesses'] = enrich(result.get('witnesses', []), view)
         result.update(kind=mode, model_id=identifier, model_sha256=view['model_sha256'],

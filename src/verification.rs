@@ -194,8 +194,18 @@ fn solver_diagnostic(output: &str) -> bool {
     })
 }
 
-fn trace_output(output: &str) -> bool {
+/// 真の回答直後や最初の回答より前の反例は，decode では対応先を持たない．
+/// 初期確認の FALSE も含め，反例は直前の偽の回答だけに属する．
+fn unexpected_trace(output: &str, answers_only: bool) -> bool {
+    let mut permitted = false;
     output.lines().any(|line| {
+        if line.starts_with("-- specification ") || line.starts_with("-- invariant ") {
+            permitted = !answers_only && line.trim_end().ends_with(" is false");
+            return false;
+        }
+        if permitted {
+            return false;
+        }
         let line = line.trim_start();
         [
             "-> State:",
@@ -536,11 +546,19 @@ pub fn verify_with_search(
         )
         .map_err(|e| e.to_string())?;
     }
+    let unexpected = unexpected_trace(&output, answers_only);
+    if unexpected && !timed_out {
+        writeln!(
+            file,
+            "Unexpected trace without a matching false response or in answers-only mode."
+        )
+        .map_err(|e| e.to_string())?;
+    }
     let (mut witnesses, invalid_witness) = if answers_only {
-        (Vec::new(), trace_output(&output))
+        (Vec::new(), unexpected)
     } else {
         let paths = trace::decode(&output, manifest.as_ref());
-        let invalid = !witnesses_match(&properties, &paths);
+        let invalid = unexpected || !witnesses_match(&properties, &paths);
         (paths, invalid)
     };
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
@@ -740,10 +758,39 @@ mod response_controls {
         }];
         let output = "-- specification AG !(x & EF !x) is false\n";
         assert!(!witnesses_match(&rows, &trace::decode(output, None)));
-        assert!(!trace_output(output));
-        assert!(trace_output(&format!("{output}  -> State: 1.1 <-\n")));
-        assert!(trace_output("Trace Type: Counterexample"));
+        assert!(!unexpected_trace(output, true));
+        assert!(unexpected_trace(
+            &format!("{output}  -> State: 1.1 <-\n"),
+            true
+        ));
+        assert!(unexpected_trace("Trace Type: Counterexample", true));
     }
+    #[test]
+    fn true_answer_cannot_own_a_counterexample() {
+        let probe =
+            "-- specification FALSE  is false\nTrace Type: Counterexample\n  -> State: 1.1 <-\n";
+        let finite = "-- invariant FALSE is false\n  -> State: 3.1 <-\n";
+        let good = format!("{probe}-- specification AG !x  is true\n{finite}");
+        assert!(!unexpected_trace(&good, false));
+        assert!(unexpected_trace(&good, true));
+        for part in [
+            "Trace Type: Counterexample",
+            "Trace Description: CTL Counterexample",
+            "  -> State: 2.1 <-",
+            "  -> Input: 2.2 <-",
+            "-- Loop starts here",
+            "-- as demonstrated by the following execution sequence",
+        ] {
+            let sample = format!("{probe}-- specification AG !x  is true\n{part}\n{finite}");
+            assert!(unexpected_trace(&sample, false), "{part}");
+            assert!(unexpected_trace(&format!("{part}\n{good}"), false));
+            assert!(!unexpected_trace(
+                &sample.replace("x  is true", "x  is false"),
+                false
+            ));
+        }
+    }
+
     #[test]
     fn ignore_diagnostic_words_in_values_but_reject_solver_errors() {
         assert!(!solver_diagnostic(

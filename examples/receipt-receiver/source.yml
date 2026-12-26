@@ -1,0 +1,97 @@
+name: Notes
+on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplea > a.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: a.txt
+          overwrite: false
+  b1:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo sampleb1 > b1.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: b1.txt
+          overwrite: true
+  b2:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo sampleb2 > b2.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: b2.txt
+          overwrite: true
+  b3:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo sampleb3 > b3.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: b3.txt
+          overwrite: true
+  b4:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo sampleb4 > b4.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: b4.txt
+          overwrite: true
+  c1:
+    needs: [a]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplec1 > c1.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: c1.txt
+          overwrite: true
+  c2:
+    needs: [a, b1]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplec2 > c2.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: c2.txt
+          overwrite: true
+  c3:
+    needs: [a, b2]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplec3 > c3.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: c3.txt
+          overwrite: true
+  c4:
+    needs: [a, b3]
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo samplec4 > c4.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: c4.txt
+          overwrite: true

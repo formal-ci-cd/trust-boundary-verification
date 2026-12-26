@@ -131,8 +131,10 @@ def probes(raw, m, edges):
     for name, s, p, mask in names(k):
         body = f"(({saved} & history_{s}) & pending_b = {p})"
         for i, kind in enumerate(("gain", "plain", "missing")):
-            term = f"(EF delivery_object_0_{kind})"
-            body = f"({body} & {'' if mask >> i & 1 else '!'}{term})"
+            term = f"EF delivery_object_0_{kind}"
+            if not mask >> i & 1:
+                term = f"!({term})"
+            body = f"({body} & {term})"
         q[name] = f"AG !(!{saved} & EX {body})"
     core = b"".join(
         line

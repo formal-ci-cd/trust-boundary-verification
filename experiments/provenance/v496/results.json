@@ -1,0 +1,98 @@
+{
+  "examples": {
+    "strict_inclusion_a": [
+      [
+        "00000100",
+        "01000000",
+        "00"
+      ],
+      [
+        "01000100",
+        "01000000",
+        "00"
+      ]
+    ],
+    "terminal_report_side_and_conclusion": [
+      [
+        [
+          [
+            3,
+            0
+          ],
+          "F"
+        ],
+        [
+          [
+            3,
+            1
+          ],
+          "F"
+        ],
+        [
+          [
+            3,
+            2
+          ],
+          "F"
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          "F"
+        ],
+        [
+          [
+            3,
+            0
+          ],
+          "S"
+        ],
+        [
+          [
+            3,
+            1
+          ],
+          "F"
+        ],
+        [
+          [
+            3,
+            2
+          ],
+          "F"
+        ],
+        [
+          [
+            3,
+            2
+          ],
+          "S"
+        ]
+      ]
+    ],
+    "two_names_d": [
+      [
+        "01100000",
+        "01100000",
+        "00"
+      ],
+      [
+        "00110000",
+        "01100000",
+        "11"
+      ]
+    ]
+  },
+  "single_name": {
+    "additional_entry_states": 952,
+    "generation_pairs": 10016,
+    "matched_entries": 4924,
+    "pairs_with_concrete_token": 3424,
+    "sender_pairs": 856,
+    "strict_inclusions": 608
+  }
+}

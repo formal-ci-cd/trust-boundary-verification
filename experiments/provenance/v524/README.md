@@ -25,3 +25,13 @@
 ## 再現
 
 リポジトリ直下で `python3 -B experiments/provenance/v524/control524.py` を実行する．再測定にはスクリプトに空の作業先，bdb8d0d の実行物，pilot の順に渡し，さらに末尾に `--audit` を付けて試行記録を読み直す．続いて同じ作業先で rest を測定・照合する．
+
+## 634設定の対応表
+
+[TSV](paired.tsv) はタブ区切り，1行が同じ送信側と削除条件に対する3通りの受信条件．`python3 -B experiments/provenance/v524/paired524.py` で標準出力へ再生成できる．
+
+1. `case` は構造番号と，削除の成否を自由にする free または成功に固定する always の組．c1〜c4 の needs 列は各 c が成功を待つジョブの一覧．
+2. base は元，read は権限縮小，skip は失敗側の受信中止．gain は権限差あり，failure_receipt と success_receipt は各受信者の復元，a_gain と a_plain は a の版の権限差あり・なしでの復元．1 は到達，0 は不達で，各列を別々に検査した．
+3. trace_owner は[第525回](../v525/README.md)で固定した送信経路の後にどのジョブの版を復元したかを表す．`-` は復元なし．存在を検査した前の列と区別する．
+4. first_status と first_seconds は[第519回](../v519/README.md)の初回の結果と秒数．direct_round と direct_seconds は採用した直接検査の実験番号と秒数．未完了だった初回を残し，延長分を足し合わせていない．filtered_seconds は第521回の2段の合計秒数．
+5. positive_of_648 と probe_sha256 は，元の条件で a 保存直後の終了集合を調べた648問のうち到達した問数と検査用SMVの指紋．時間と問数は受信の変更ごとに調べた7問とは別の測定である．

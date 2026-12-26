@@ -4,6 +4,8 @@
 
 [実際の送信・受信YAMLと6条件の再現](../../examples/receipt-receiver/README.md) ／ [受渡しを判定する規則](boundary-policy.md) ／ [これまでの実験と分母](receipt-results.md) ／ [今回の入力生成と判定](../../experiments/provenance/v524/README.md)
 
+[634設定の対応表（TSV）](../../experiments/provenance/v524/paired.tsv)では，受信条件3通りを横に並べた．先頭列で `0124-free` と `0124-always` を探すと比較画面の例が見つかる．[列名の読み方](../../experiments/provenance/v524/README.md#634設定の対応表)も参照．
+
 ## 1．何を変え，結果がどう変わったか
 
 外部forkのPRを受けて，読取り権限の送信側が同じ名前の report を複数回保存する．送信が成功すれば読取りの受信側，失敗すれば書込み権限を持つ受信側が別の実行で取得する．失敗時の受信ジョブに限って権限または実行条件を変える．

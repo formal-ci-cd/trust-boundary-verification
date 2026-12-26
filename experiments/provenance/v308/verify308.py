@@ -396,6 +396,7 @@ def main():
         ("v485/deferred485", "v485/deferred.json"),
         ("v496/check496", "v496/results.json"),
         ("v503/check503", "v503/results.json"),
+        ("v524/paired524", "v524/paired.tsv"),
     ]:
         payload = subprocess.check_output(
             [sys.executable, "-B", V / (key + ".py")], cwd=V.parents[1]

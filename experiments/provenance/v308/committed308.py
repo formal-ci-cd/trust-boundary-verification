@@ -15,6 +15,7 @@ FILES = [
         for ext in ("json", "jsonl", "rb", "json.gz", "xz", "sha256", "md")
     ],
     "experiments/provenance/v492/fixed.xml.gz",
+    "experiments/provenance/v524/paired.tsv",
     "experiments/provenance/v297/expected.tsv",
     "experiments/provenance/v299/summary.json",
     "experiments/provenance/v185/results.json",

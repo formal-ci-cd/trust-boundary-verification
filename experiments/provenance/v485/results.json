@@ -1,0 +1,43 @@
+{
+  "controls": {
+    "EX_success_from_start": {
+      "one_block": true,
+      "one_real_helper": false
+    },
+    "committed": [
+      "saved_has_GP",
+      "saved_initial",
+      "saved_only_G",
+      "saved_only_GP",
+      "saved_only_P",
+      "sent_initial"
+    ],
+    "fixed": [
+      "G",
+      "saved_has_G",
+      "saved_has_GP",
+      "saved_initial",
+      "saved_only_G",
+      "saved_only_GP",
+      "sent_has_G",
+      "sent_initial",
+      "sent_only_G",
+      "write"
+    ],
+    "post": [
+      "saved_only_P"
+    ],
+    "two_to_one": [
+      "saved_only_G"
+    ]
+  },
+  "totals": {
+    "DAGs": 572,
+    "aux_states": 47802,
+    "aux_systems": 1144,
+    "positive": 12727,
+    "product_states": 108639,
+    "products": 928,
+    "questions": 32480
+  }
+}

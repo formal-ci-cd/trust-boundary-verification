@@ -1,0 +1,40 @@
+{
+  "controls": {
+    "count": {
+      "e": [
+        "committed",
+        "failure",
+        "success"
+      ],
+      "u": [
+        "failure",
+        "success"
+      ]
+    },
+    "single_immediate_vs_deferred": [
+      "saved_only_G"
+    ],
+    "six": {
+      "chain ww": [
+        "committed",
+        "last_echo"
+      ],
+      "uu": [
+        "committed",
+        "last_upload"
+      ],
+      "ww": [
+        "committed",
+        "last_echo",
+        "last_upload"
+      ]
+    }
+  },
+  "totals": {
+    "DAGs": 572,
+    "product_states": 95535,
+    "products": 464,
+    "questions": 16240,
+    "states": 45630
+  }
+}

@@ -81,7 +81,16 @@ def measure(task, src, prior, tag, edges, fixed):
         cmd = d / "schedule"
         cmd.write_bytes(completion("route"))
         log = d / "check.log"
-        r = run_process(["NuSMV", "-int"], d, log, cmd, limit=90)
+        require(
+            all(
+                x["received"]
+                == f"object_receipt_{int(x['object'][7:]) + 9 * (x['job'] - 9)}"
+                for x in m["object_receipts"]
+            ),
+            name,
+        )
+        r = run_process(["NuSMV", "-int"], d, log, cmd, limit=600)
+        (d / "completion.json").write_bytes(encode(r))
         require(not r["timeout"] and not r["exit"], name)
         complete_log(log.read_text(), len(xs))
         ys, vs = frames((d / "route-full.xml").read_bytes(), m, True)
@@ -98,6 +107,9 @@ def measure(task, src, prior, tag, edges, fixed):
             "model": sha(raw),
             "control": sha(restricted),
             "log": r["log"],
+            "seed": sha((d / "route.xml").read_bytes()),
+            "command": sha(cmd.read_bytes()),
+            "elapsed_ms": r["elapsed_ms"],
             "cert": proof[:2],
             "tail": delta(ys[len(send) :]),
         }
@@ -142,6 +154,16 @@ def check(g, doc):
         )
         count.update(groups=1, other=int(bool(owner)), sender_steps=len(actions))
         for mode, row in r["branches"].items():
+            if tag == "17be-always" and mode == "base":
+                require(
+                    row["seed"]
+                    == "564be9739c58baeb547288cb73d24b5e64b7d539a88fa6765811a4bf3026382f"
+                    and row["command"]
+                    == "9fa21f189bee94cad3f30b0dd8c83601ed3aa62c75b8cd93cb96cba5bf3f0059"
+                    and row["model"]
+                    == "86641e377481758b8cb63169c7db7872513798084babed09eff34bb188539c8b",
+                    "repeat identity",
+                )
             base = prior[f"{tag}-{mode}"]
             tail = expand(row["tail"])
             steps = actions + recv[: 2 if mode == "skip" else 3]
@@ -194,7 +216,9 @@ def run(root, src, g):
             for n, args in group(g).items()
         }
         for fut in as_completed(jobs):
-            rows[jobs[fut]] = fut.result()
+            tag = jobs[fut]
+            rows[tag] = fut.result()
+            (root / g / tag / "record.json").write_bytes(encode(rows[tag]))
     doc = {"solver": PINS[1], "plan": sha((D / "plan.md").read_bytes()), "rows": rows}
     p = root / f"{g}.json.gz"
     with p.open("xb") as out:

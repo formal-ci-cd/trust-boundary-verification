@@ -335,6 +335,7 @@ def main():
         "v501/paths501",
         "v501/view501",
         "v504/test504",
+        "v507/check507",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

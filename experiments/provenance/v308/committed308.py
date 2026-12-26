@@ -24,6 +24,7 @@ FILES = [
     "assets/action-references.json",
     "tools/visualizer/model.py",
     "examples/receipt-dependencies",
+    "examples/receipt-contention",
     "examples/receipt-on-failure",
     "examples/branch-at-save",
     "examples/receipt-evidence",

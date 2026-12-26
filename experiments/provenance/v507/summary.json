@@ -1,0 +1,118 @@
+{
+  "binary": "0e7e8d5a551859349c2c299f71662b6aecbfab6fd81154c1b4533b4239b50b63",
+  "cases": [
+    {
+      "overwrite": "atomic",
+      "saved": [
+        "G"
+      ],
+      "sent": [
+        "G"
+      ],
+      "sha256": {
+        "pair.smv": "6062bdf68382111b32757295b64aaea74a9168f8f255beb6b9eaee6097282d74",
+        "pair.smv.map.json": "002ed66f465f5b87eb062ea7be8e4d9689c297d1c0d1923ae9c4a767d3ab0333",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "e486d33e08ecb66f16644b62ae614de656d2efc8f8d4b60c3981a8318454d72c",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "denied",
+      "write_gain": true
+    },
+    {
+      "overwrite": "split",
+      "saved": [
+        "GP"
+      ],
+      "sent": [
+        "G",
+        "P"
+      ],
+      "sha256": {
+        "pair.smv": "c31540924a74cd0a3981093b155a990d8ac6057a31226272322eddc434bd4d70",
+        "pair.smv.map.json": "7089cc11c3b8d78b232fb2418279833eae5153cf34aa2438929d61295a89e9a7",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "b77990b56de6bd51ac95ff4b4b31607f6e68b9565ac7b88e1fc3e1b9bffaff76",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "denied",
+      "write_gain": true
+    },
+    {
+      "overwrite": "atomic",
+      "saved": [
+        "P"
+      ],
+      "sent": [
+        "P"
+      ],
+      "sha256": {
+        "pair.smv": "0e75e32c4160e76832a34bde9a5ed21451cdbbd6a5d670aa8c6bacc47a430951",
+        "pair.smv.map.json": "002ed66f465f5b87eb062ea7be8e4d9689c297d1c0d1923ae9c4a767d3ab0333",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "52b75ce5165f0a03e989ccd195e11c83a0dbe5012ace7dbe6bc48ce6ca5c998b",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "granted",
+      "write_gain": false
+    },
+    {
+      "overwrite": "split",
+      "saved": [
+        "P"
+      ],
+      "sent": [
+        "P"
+      ],
+      "sha256": {
+        "pair.smv": "bb0f4f7903fcd239855ac19d075259941ea537e16ad60ad7ff2bd1d1dfeef9e7",
+        "pair.smv.map.json": "7089cc11c3b8d78b232fb2418279833eae5153cf34aa2438929d61295a89e9a7",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "f7f8ec7bed70a52a090889279f9d88a78664bb59c99a882d86dbe60eba4a9f0c",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "granted",
+      "write_gain": false
+    },
+    {
+      "overwrite": "atomic",
+      "saved": [
+        "G",
+        "P"
+      ],
+      "sent": [
+        "G",
+        "P"
+      ],
+      "sha256": {
+        "pair.smv": "b3f932e9692d3bfb6fefcc61f43639ffbc8f7c096c43e73f9468830b5ae92694",
+        "pair.smv.map.json": "002ed66f465f5b87eb062ea7be8e4d9689c297d1c0d1923ae9c4a767d3ab0333",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "dfe6dbdc578ffa47c025df5743ec142da3573f591b23da75bc67631cd2dc925c",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "either",
+      "write_gain": true
+    },
+    {
+      "overwrite": "split",
+      "saved": [
+        "GP",
+        "P"
+      ],
+      "sent": [
+        "G",
+        "P"
+      ],
+      "sha256": {
+        "pair.smv": "68cc998679cda8ec72605554bf6c753302d26566624762903365ba49e34c9fd8",
+        "pair.smv.map.json": "7089cc11c3b8d78b232fb2418279833eae5153cf34aa2438929d61295a89e9a7",
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "settings.json": "5739a14ac28d0e9c7f6c34e83c117f0dac07f09df12d12ef815bf0aa344a6fc5",
+        "source.yml": "dcee37911f2315605b950f72728d8476c96cb16e66ced33e0e919fb9bb61f413"
+      },
+      "token": "either",
+      "write_gain": true
+    }
+  ]
+}

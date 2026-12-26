@@ -342,6 +342,8 @@ def main():
         "v510/paths510",
         "v513/cli513",
         "v514/reorder514",
+        "v516/cross516",
+        "v518/swap518",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

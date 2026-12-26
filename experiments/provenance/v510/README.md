@@ -30,6 +30,6 @@ python3 -B "$p/paths510.py"
 for g in pilot rest; do
   python3 -B "$p/entry510.py" "$WORK" "$V506" "$BIN" "$g"
 done
-# 圧縮列の再作成は既存の paths.json.gz のない作業用コピーで行う
+# 新しい試行の results.json を照合し，$WORK/paths.json.gz に保存する
 python3 -B "$p/paths510.py" "$WORK" "$V506"
 ```

@@ -27,7 +27,7 @@ from archive490 import delta, expand, fingerprint
 def recover(work, old):
     archive = {}
     for g in ("pilot", "rest"):
-        data = read((D / f"{g}.json").read_bytes())
+        data = read((work / g / "results.json").read_bytes())
         check(g, data)
         for tag, (k, mode, n) in tasks(g).items():
             row = data["rows"][tag]
@@ -56,11 +56,12 @@ def recover(work, old):
     return archive
 
 
-def validate(archive):
+def validate(archive, work=None):
     counts = Counter()
     needed = set()
     for g in ("pilot", "rest"):
-        data = read((D / f"{g}.json").read_bytes())
+        ledger = D / f"{g}.json" if work is None else work / g / "results.json"
+        data = read(ledger.read_bytes())
         check(g, data)
         for tag, (k, mode, n) in tasks(g).items():
             needed.add(tag)
@@ -130,8 +131,10 @@ def validate(archive):
 if __name__ == "__main__":
     path = D / "paths.json.gz"
     if len(sys.argv) > 1:
-        content = recover(*map(Path, sys.argv[1:]))
-        validate(content)
+        work, source = map(Path, sys.argv[1:])
+        path = work / "paths.json.gz"
+        content = recover(work, source)
+        validate(content, work)
         with path.open("xb") as f:
             f.write(gzip.compress(encode(content), mtime=0))
     else:

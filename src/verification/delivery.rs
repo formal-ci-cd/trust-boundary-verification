@@ -1,6 +1,6 @@
 //! NuSMVの禁止式の極性を戻す．起点が不成立なら，そこからの結果を分類しない．
 use super::PropertyResult;
-use crate::smv::{delivery_queries, initial_outcome};
+use crate::smv::{RECEIPT_ENDINGS, delivery_queries, exact_delivery_queries, initial_outcome};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -31,6 +31,43 @@ pub struct ReceiptAlternatives {
     pub plain_missing: bool,
     pub three: bool,
     pub stuck: bool,
+    /// 内側が一つの進入点で可能な全終了，外側が実現した組合せの一覧．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exact_endings: Option<Vec<Vec<&'static str>>>,
+}
+
+fn checked_endings(exact: [bool; 8], r: &ReceiptAlternatives) -> Option<Vec<Vec<&'static str>>> {
+    // 既存の肯定条件だけの照会は，その条件を含む全組合せの論理和と一致する．
+    let observed = [
+        r.stuck,
+        r.gain,
+        r.plain,
+        r.both_received,
+        r.missing,
+        r.gain_missing,
+        r.plain_missing,
+        r.three,
+    ];
+    if r.stuck != exact[0] {
+        return None;
+    }
+    for (subset, answer) in observed.iter().enumerate().skip(1) {
+        if *answer != (1..8).any(|n| n & subset == subset && exact[n]) {
+            return None;
+        }
+    }
+    Some(
+        (0..8)
+            .filter(|&n| exact[n])
+            .map(|n| {
+                RECEIPT_ENDINGS
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(|(i, label)| (n & (1 << i) != 0).then_some(label))
+                    .collect()
+            })
+            .collect(),
+    )
 }
 
 fn point(
@@ -39,6 +76,7 @@ fn point(
     props: &Value,
     values: &BTreeMap<&str, Option<bool>>,
     initial: bool,
+    exact: bool,
 ) -> Option<DeliveryPoint> {
     let at = format!("{prefix}_{phase}");
     let answer = |name: &str, expr: &str| {
@@ -60,7 +98,7 @@ fn point(
     };
     let reachable = reached[&format!("no_{at}")];
     let hit = |s: &str| reached[&format!("no_{at}_entry_{s}")];
-    let r = ReceiptAlternatives {
+    let mut r = ReceiptAlternatives {
         gain: hit("gain"),
         plain: hit("plain"),
         missing: hit("missing"),
@@ -69,6 +107,7 @@ fn point(
         plain_missing: hit("plain_missing"),
         three: hit("three"),
         stuck: hit("stuck"),
+        exact_endings: None,
     };
     // 同じ起点からの到達があれば，各終了へ単独でも到達する．逆向きには推定しない．
     if reachable != (r.gain || r.plain || r.missing || r.stuck)
@@ -79,6 +118,15 @@ fn point(
         || r.three && !(r.both_received && r.gain_missing && r.plain_missing)
     {
         return None;
+    }
+    if exact {
+        let mut sets = [false; 8];
+        sets[0] = r.stuck;
+        sets[7] = r.three;
+        for (i, (name, expr)) in exact_delivery_queries(prefix, &at).enumerate() {
+            sets[i + 1] = answer(&name, &expr)?;
+        }
+        r.exact_endings = Some(checked_endings(sets, &r)?);
     }
     Some(DeliveryPoint {
         reachable,
@@ -117,6 +165,9 @@ pub(super) fn summarize(
     let initial = names
         .keys()
         .any(|n| n.starts_with("no_delivery_") && n.ends_with("_same_initial"));
+    let exact = names
+        .keys()
+        .any(|n| n.starts_with("no_delivery_") && n.contains("_entry_exact_"));
     let mut result = BTreeMap::new();
     for name in names.keys() {
         let Some(id) = name
@@ -126,14 +177,15 @@ pub(super) fn summarize(
             continue;
         };
         let prefix = format!("delivery_{id}");
-        let saved = point(&prefix, "saved", props, &values, initial)?;
-        let sent = point(&prefix, "sent", props, &values, initial)?;
+        let saved = point(&prefix, "saved", props, &values, initial, exact)?;
+        let sent = point(&prefix, "sent", props, &values, initial, exact)?;
         if sent.reachable && !saved.reachable {
             return None;
         }
         result.insert(id.to_owned(), DeliveryPoints { saved, sent });
     }
-    (count == result.len() * if initial { 20 } else { 18 }).then_some(result)
+    let per_object = 18 + 2 * usize::from(initial) + 12 * usize::from(exact);
+    (count == result.len() * per_object).then_some(result)
 }
 
 #[cfg(test)]
@@ -195,6 +247,63 @@ mod tests {
             assert_eq!(saved.both_from_same_initial, Some(same));
             assert!(!saved.from_entry.as_ref().unwrap().both_received);
         }
+    }
+
+    #[test]
+    fn exact_sets_reconstruct_all_256_families_including_no_entry() {
+        for bits in 0u16..256 {
+            let sets = std::array::from_fn(|n| bits & (1 << n) != 0);
+            let any = |needed: usize| (0..8).any(|n| sets[n] && n & needed == needed);
+            let mut r = ReceiptAlternatives {
+                gain: any(1),
+                plain: any(2),
+                missing: any(4),
+                both_received: any(3),
+                gain_missing: any(5),
+                plain_missing: any(6),
+                three: any(7),
+                stuck: sets[0],
+                exact_endings: None,
+            };
+            let output = checked_endings(sets, &r).unwrap();
+            let mut seen = 0u16;
+            for item in output {
+                let mask = usize::from(item.contains(&"gain"))
+                    + 2 * usize::from(item.contains(&"plain"))
+                    + 4 * usize::from(item.contains(&"missing"));
+                assert_eq!(seen & (1 << mask), 0);
+                seen |= 1 << mask;
+            }
+            assert_eq!(seen, bits);
+            r.gain_missing = !r.gain_missing;
+            assert!(checked_endings(sets, &r).is_none());
+        }
+    }
+
+    #[test]
+    fn changing_a_single_response_cannot_create_an_inconsistent_exact_summary() {
+        let (mut m, mut rows) = sample(&["", "_entry_gain"], false);
+        for phase in ["saved", "sent"] {
+            let at = format!("delivery_object_2_{phase}");
+            for (name, expression) in exact_delivery_queries("delivery_object_2", &at) {
+                m["properties"][&name] = json!(&expression);
+                rows.push(PropertyResult {
+                    expression,
+                    value: !name.ends_with("_exact_gain"),
+                });
+            }
+        }
+        let d = summarize(OK, &m, &rows).unwrap();
+        let point = &d["object_2"].saved;
+        assert_eq!(
+            point.from_entry.as_ref().unwrap().exact_endings,
+            Some(vec![vec!["gain"]])
+        );
+        let old = rows.last_mut().unwrap();
+        old.value = false;
+        assert!(summarize(OK, &m, &rows).is_none());
+        rows.pop();
+        assert!(summarize(OK, &m, &rows).is_none());
     }
 
     #[test]

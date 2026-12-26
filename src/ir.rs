@@ -673,6 +673,9 @@ pub struct Restrictions {
     /// boundaryで，同じ世代の保存直後から復元の有無・権限差を区別する．
     #[serde(default, skip_serializing_if = "is_false")]
     pub classify_receipts: bool,
+    /// 同じ進入状態で可能な終了分類の組合せを，それ以外が不能なことも含めて検査する．
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub exact_receipt_outcomes: bool,
     /// 設定時だけ，指定したArtifact受渡しの禁止を主検査式にする．
     #[serde(
         default,

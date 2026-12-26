@@ -58,6 +58,30 @@ pub(crate) fn initial_outcome(name: &str) -> Option<String> {
     ))
 }
 
+pub(crate) const RECEIPT_ENDINGS: [&str; 3] = ["gain", "plain", "missing"];
+
+/// 進入直後から到達可能な終了の集合を一つに限定する．空集合と全集合は既存式を再利用．
+pub(crate) fn exact_delivery_queries(p: &str, at: &str) -> impl Iterator<Item = (String, String)> {
+    (1u8..7).map(move |mask| {
+        let mut body = at.to_string();
+        let mut suffix = String::new();
+        for (i, label) in RECEIPT_ENDINGS.iter().enumerate() {
+            let term = if mask & (1 << i) != 0 {
+                suffix.push('_');
+                suffix.push_str(label);
+                format!("EF {p}_{label}")
+            } else {
+                format!("!(EF {p}_{label})")
+            };
+            body = format!("({body} & {term})");
+        }
+        (
+            format!("no_{at}_entry_exact{suffix}"),
+            format!("AG !(!{at} & EX {body})"),
+        )
+    })
+}
+
 /// 世代別に，同じ進入状態から異なる終了へ進めるかを問う．
 /// 生成時と，NuSMVの回答を名前に対応付けるときに同じ宣言を使用する．
 pub(crate) fn delivery_queries(p: &str, at: &str) -> Vec<(String, String)> {

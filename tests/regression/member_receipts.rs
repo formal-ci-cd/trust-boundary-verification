@@ -3264,3 +3264,60 @@ fn delivery_initial_does_not_enable_unrequested_classifications() {
         .unwrap();
     assert!(error.contains("classify_receipts"));
 }
+
+#[test]
+fn exact_delivery_only_adds_queries_and_preserves_the_initial_comparison() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let src = fs::read_to_string(&p[0])
+        .unwrap()
+        .replace("python build.py", "echo item > result.txt")
+        .replace("contents: read", "contents: write");
+    fs::write(&p[0], src).unwrap();
+    let mut opt = delivery_options();
+    opt.repository_visibility = Some("private".into());
+    opt.send_write_tokens = None;
+    opt.compare_initial_outcomes = true;
+    opt.classify_completions = true;
+    let before = compiler::compile(parser::parse_workflows(&p).unwrap(), opt.clone()).unwrap();
+    opt.classify_receipts = false;
+    opt.exact_receipt_outcomes = true;
+    let (c, r) = f.check(&p, opt);
+    assert!(r.status.starts_with("completed-"), "{}", r.status);
+    assert_eq!(
+        c.manifest.properties.len(),
+        before.manifest.properties.len() + 12
+    );
+    assert_eq!(
+        c.smv
+            .lines()
+            .filter(|l| !l.contains("_entry_exact_"))
+            .collect::<Vec<_>>(),
+        before.smv.lines().collect::<Vec<_>>()
+    );
+    let summary = r.deliveries.as_ref().unwrap();
+    let item = &summary["object_0"];
+    for point in [&item.saved, &item.sent] {
+        assert_eq!(point.both_from_same_initial, Some(false));
+        let ends = &point.from_entry.as_ref().unwrap().exact_endings;
+        assert_eq!(ends, &Some(vec![vec!["gain"], vec!["plain"]]));
+    }
+}
+
+#[test]
+fn exact_delivery_requires_boundary_and_is_off_by_default() {
+    let f = Fixture::new();
+    let p = f.pair("pull_request", "echo done", true);
+    let mut opt = object_pair();
+    assert!(
+        serde_json::to_value(&opt)
+            .unwrap()
+            .get("exact_receipt_outcomes")
+            .is_none()
+    );
+    opt.exact_receipt_outcomes = true;
+    let msg = compiler::compile(parser::parse_workflows(&p).unwrap(), opt)
+        .err()
+        .unwrap();
+    assert!(msg.contains("boundary"), "{msg}");
+}

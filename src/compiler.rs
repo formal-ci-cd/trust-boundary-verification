@@ -674,6 +674,7 @@ fn compile_internal(
     job_limit: Option<usize>,
     export: bool,
 ) -> Result<Compiled, String> {
+    restrictions.classify_receipts |= restrictions.exact_receipt_outcomes;
     parallel::validate(&input, &restrictions)?;
     if restrictions.compare_initial_outcomes
         && restrictions.trace_pr_placement != Some(PrPlacement::Outcomes)
@@ -786,6 +787,7 @@ fn compile_internal(
     base.compare_initial_outcomes = false;
     base.classify_completions = false;
     base.classify_receipts = false;
+    base.exact_receipt_outcomes = false;
     base.denied_artifact_route = None;
     let keys = |c: &Compiled| {
         c.manifest

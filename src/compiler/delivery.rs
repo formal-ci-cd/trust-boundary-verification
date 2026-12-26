@@ -63,6 +63,11 @@ impl Compiler {
             self.ts
                 .properties
                 .extend(crate::smv::delivery_queries(&p, &at));
+            if self.restrictions.exact_receipt_outcomes {
+                self.ts
+                    .properties
+                    .extend(crate::smv::exact_delivery_queries(&p, &at));
+            }
         }
     }
 }

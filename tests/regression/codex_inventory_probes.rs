@@ -578,3 +578,49 @@ fn matching_layout_supplies_content_and_other_path_stays_unsupplied() {
         "consumer path へ untrusted 由来が架空に立っている"
     );
 }
+
+#[test]
+fn dependency_order_and_job_order_preserve_initial_cache_restore() {
+    let base = dir("initial-cache-order");
+    let compiled = compile(
+        &base,
+        &yaml("deps-store"),
+        "pull_request",
+        vec![
+            entry("base", json!({"branch":"main"}), 0, Some("v1")),
+            entry("pr", json!({"run":"run0"}), 1, Some("v1")),
+        ],
+        Some("v1"),
+    )
+    .unwrap();
+    let model = base.join("ordered.smv");
+    fs::write(&model, &compiled.smv).unwrap();
+    fs::write(
+        base.join("ordered.smv.map.json"),
+        serde_json::to_vec(&compiled.manifest).unwrap(),
+    )
+    .unwrap();
+    let inspect = |name: &str, flags: &[&str]| {
+        let log = base.join(format!("{name}.log"));
+        let result = std::process::Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+            .arg("verify")
+            .arg(&model)
+            .args(flags)
+            .args(["--answers-only", "--log"])
+            .arg(&log)
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{result:?}");
+        let text = fs::read_to_string(&log).unwrap();
+        assert_eq!(text.contains("job_order_sha256:"), !flags.is_empty());
+        let doc: Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(doc["initial_states_nonempty"], true);
+        assert_eq!(doc["ctl_initial_states_nonempty"], true);
+        assert!(doc["properties"].as_array().is_some_and(|p| !p.is_empty()));
+        doc["properties"].clone()
+    };
+    let ordinary = inspect("ordinary", &[]);
+    assert_eq!(ordinary, inspect("job", &["--job-order"]));
+    assert_eq!(ordinary, inspect("dep", &["--dependency-order"]));
+    assert_eq!(compiled.smv, fs::read_to_string(model).unwrap());
+}

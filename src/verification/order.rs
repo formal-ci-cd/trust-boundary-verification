@@ -79,8 +79,26 @@ fn group(bits: &mut [String], manifest: &Value, dependencies: bool) -> Result<()
     for (table, field) in [("objects", "id"), ("object_receipts", "received")] {
         for row in manifest[table].as_array().into_iter().flatten() {
             let name = row[field].as_str().ok_or_else(err)?;
-            let job = usize::try_from(row["job"].as_u64().ok_or_else(err)?).map_err(|_| err())?;
-            if job >= jobs || owners.insert(name, job).is_some() {
+            // 開始前からある Cache にこの実行の作成者は存在しない．
+            // 所属不明の保存物や受信記録は引き続き拒否する．
+            let owner = if row["initial"] == true {
+                if table != "objects"
+                    || row["cache"] != true
+                    || row.get("job").is_some()
+                    || row.get("step").is_some()
+                {
+                    return Err(err());
+                }
+                None
+            } else {
+                let job =
+                    usize::try_from(row["job"].as_u64().ok_or_else(err)?).map_err(|_| err())?;
+                if job >= jobs {
+                    return Err(err());
+                }
+                Some(job)
+            };
+            if owners.insert(name, owner).is_some() {
                 return Err(err());
             }
         }
@@ -118,7 +136,10 @@ fn group(bits: &mut [String], manifest: &Value, dependencies: bool) -> Result<()
                     let owner = owners
                         .get(hit.as_str().trim_end_matches('_'))
                         .ok_or_else(err)?;
-                    (2, placement[*owner], 7)
+                    match owner {
+                        Some(job) => (2, placement[*job], 7),
+                        None => (3, 0, 0),
+                    }
                 } else {
                     (3, 0, 0)
                 }
@@ -224,6 +245,34 @@ mod tests {
         assert!(dependency_ranks(&[job(0, "a", &[]), job(0, "a", &[])]).is_err());
         assert!(dependency_ranks(&[job(0, "a", &["b"]), job(0, "b", &["a"])]).is_err());
         assert!(dependency_ranks(&[json!({"run":0,"id":"x"})]).is_err());
+    }
+
+    #[test]
+    fn only_initial_cache_entries_are_ownerless() {
+        let mut m = json!({
+            "ir":{"jobs":[{"id":"a","run":0,"needs":[]}]},
+            "objects":[{"id":"object_0","initial":true,"cache":true},{"id":"object_1","job":0}],
+            "variables":{"object_0":{"kind":"VAR"},"object_1":{"kind":"VAR"},"pc_j0":{"kind":"VAR"}}
+        });
+        for by_needs in [false, true] {
+            let mut bits = ["object_0", "object_1", "pc_j0.0"].map(String::from);
+            group(&mut bits, &m, by_needs).unwrap();
+            assert_eq!(bits, ["pc_j0.0", "object_1", "object_0"]);
+        }
+        for invalid in [
+            json!({"id":"object_0"}),
+            json!({"id":"object_0","initial":true,"cache":false}),
+            json!({"id":"object_0","initial":true,"cache":true,"job":0}),
+            json!({"id":"object_0","initial":true,"cache":true,"step":0}),
+            json!({"id":"object_0","cache":true}),
+            json!({"id":"object_1","initial":true,"cache":true}),
+        ] {
+            m["objects"][0] = invalid;
+            assert!(group(&mut [], &m, false).is_err());
+        }
+        m["objects"] = json!([]);
+        m["object_receipts"] = json!([{"received":"object_receipt_0","initial":true,"cache":true}]);
+        assert!(group(&mut [], &m, true).is_err());
     }
 
     #[test]

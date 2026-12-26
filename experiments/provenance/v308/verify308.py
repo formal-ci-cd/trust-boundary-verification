@@ -363,6 +363,8 @@ def main():
         "v525/matched525",
         "v526/repeat526",
         "v527/remaining527",
+        "v528/paired528",
+        "v529/inverse529",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

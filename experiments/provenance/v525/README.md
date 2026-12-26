@@ -15,3 +15,7 @@
 ## 再現
 
 `python3 -B experiments/provenance/v525/matched525.py` は，共通部分と3つの後続をつないで状態，入力，復元記録，再生時のXMLの指紋を検算する．再測定はスクリプトに空の作業先，第524回の作業ディレクトリ，pilot または rest を渡し，先行から順に実行する．
+
+## ブラウザで比較する
+
+`python3 -B experiments/provenance/v525/view525.py outputs/receipt-receiver-demo.html` でオフラインの比較図を作成する．出力は新規のファイル名を使う．構造 0124 のまま「削除を実行」にすると，a を保存した時点でこの版が残らない条件に変わる．「送信終了」まで進めると，代わりに残った c1 の版を確認できる．

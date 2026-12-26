@@ -112,7 +112,7 @@ def check(g, doc):
             and t["length"] == len(old[n]["states"]) + len(r["tail"]) - 2,
             tag,
         )
-        if t["timeout"] or t["issues"] or t["loads"] != 1:
+        if t["exit"] or t["timeout"] or t["issues"] or t["loads"] != 1:
             c["unknown"] += 1
         elif t["accepted"]:
             c["accepted"] += 1

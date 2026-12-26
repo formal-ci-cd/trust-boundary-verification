@@ -284,6 +284,17 @@ def main():
         "v446/check446",
         "v448/failure448",
         "v449/refine449",
+        "v440/post440",
+        "v450/proof450",
+        "v451/deltas451",
+        "v452/check452",
+        "v453/check453",
+        "v454/restrict454",
+        "v455/exact455",
+        "v456/cli456",
+        "v457/check457",
+        "v460/alternative460",
+        "v461/check461",
         "v401/test401",
         "v401/project401",
         "v401/audit401",
@@ -295,9 +306,21 @@ def main():
             if key.endswith(".rb")
             else [sys.executable, "-B", V / (key + ".py")]
         )
+        if key == "v453/check453":
+            cmd.extend(["--view", V / "v453/after.json", "--strict-ui"])
         if key == "v435/audit435":
             cmd.append("--check")
         subprocess.run(cmd, cwd=V.parents[1], check=True, stdout=subprocess.DEVNULL)
+        print(key, "OK", flush=True)
+    for key, file in [
+        ("v458/predict458", "v458/expected.json"),
+        ("v462/recount462", "v462/measured.json"),
+    ]:
+        payload = subprocess.check_output(
+            [sys.executable, "-B", V / (key + ".py")], cwd=V.parents[1]
+        )
+        if payload != (V / file).read_bytes():
+            raise ValueError(key)
         print(key, "OK", flush=True)
     if args.extended:
         for number, script, target in (

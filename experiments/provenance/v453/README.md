@@ -72,3 +72,12 @@ python3 -B "$p/check453.py" --results "$WORK/results.json" --view "$WORK/view.js
 ```
 
 画面修正後は最後のコマンドに `--strict-ui` を加える．矛盾応答で式が表示される，選択変更後も旧式又は旧経路が残る，のいずれかなら失敗する．[保存した旧画面の観測](view.json)にはこの3点が残る．画面の判定文は試験用の式文字列を含むかで検出している．表示の設計を変えた場合は，判定文の検出方法も見直す．
+
+## 6．修正後
+
+画面は選択した性質やモードを替えると，前の表示を消し，進行中だった要求からの古い応答も採用しない．サーバーと画面の双方で二つの初期判定を要求する．入れ子の性質では表示中の1本と式への回答を分けた．[更新後の模擬記録](after.json)で上記3項目はいずれも解消した．Nodeの操作テストと，NuSMV・Rust 8fd7076 を指定したローカルHTTPを含むPython 16試験が通過した．
+
+```sh
+node tools/visualizer/test_controls.js
+python3 -B experiments/provenance/v453/check453.py --view experiments/provenance/v453/after.json --strict-ui
+```

@@ -2,6 +2,8 @@
 
 **[研究の概要と評価結果](docs/provenance/receipt-results.md)**　権限差のある復元とその後の利用，保存時点での分岐，実OSSへの適用範囲を整理した．
 
+[同じ保存直後から，復元しないで終わる余地があるか](examples/receipt-outcomes/README.md) ／ [初期条件を変えて別の反例を求める10例](experiments/provenance/v460/README.md)
+
 [12時間で打ち切った6試行の再検査](experiments/provenance/v423/README.md) ／ [反例なしの測定](experiments/provenance/v420/README.md) ／ [メモリ使用量と検査時間を調整するCLI](experiments/provenance/v422/README.md)
 
 **[同じ設定で起こるのか，保存した後でも変わるのか](experiments/provenance/v419/README.md)**　同じ世代がどちらに届くかを3例で比較する．

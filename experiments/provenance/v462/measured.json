@@ -1,0 +1,913 @@
+{
+  "sha256": {
+    "433": {
+      "pilot.json.gz": "b16e02951da850849251d6266553a6e7d8304f4d4843fb4814d13885a29a910a",
+      "rest.json.gz": "3c6577ec2bc6d35ffdd15fbe0d33b0d7c80bc3be4d32a6c5f1f9bc60d288fb3d"
+    },
+    "444": {
+      "pilot.json.gz": "c6a8f44aafeb3253593ded15dcd56a3f0ff41154110a30a16fc2195b56f98eb5",
+      "rest.json.gz": "a2f23364bc7cbb1265c4d34ce4db6509a80fae31c41fdc5c2d08fe1ceb12833d"
+    },
+    "455": {
+      "pilot.json.gz": "b299b665f42479aa31de4e8a00cce041d8ba89758f71a96388801fffade0d388",
+      "rest.json.gz": "6a9aeac2f3efe6a26fac6e22177abda3dd6e801a5a0d39b104fd95a2d4ad226e"
+    },
+    "456": {
+      "pilot.json.gz": "d3060c13c785cd6811b4b667e8a9eabf234c34d93eddf26b3daf2bf480682a15",
+      "rest.json.gz": "e2e1fa7c894a70da361a77c6c927b1305d01316c845ed529756e57a359fbb93d"
+    }
+  },
+  "v431": {
+    "by_model": {
+      "generations": {
+        "combined": 32,
+        "exact_only": 30,
+        "lost_if_replaced": 9168,
+        "n": 10944,
+        "newly_distinct": 225264,
+        "old": 19,
+        "old_tied_pairs": 8214084,
+        "split_classes": 5
+      },
+      "inputs": {
+        "combined": 241,
+        "exact_only": 201,
+        "lost_if_replaced": 38610,
+        "n": 4032,
+        "newly_distinct": 8326,
+        "old": 167,
+        "old_tied_pairs": 102556,
+        "split_classes": 44
+      },
+      "receivable_generations": {
+        "combined": 29,
+        "exact_only": 27,
+        "lost_if_replaced": 9168,
+        "n": 4944,
+        "newly_distinct": 225264,
+        "old": 16,
+        "old_tied_pairs": 1919100,
+        "split_classes": 5
+      },
+      "saved": {
+        "combined": 20,
+        "exact_only": 18,
+        "lost_if_replaced": 13536,
+        "multi_sets": 1140,
+        "n": 10944,
+        "newly_distinct": 156736,
+        "not_reached": 2448,
+        "old": 14,
+        "old_tied_pairs": 12037812,
+        "reached": {
+          "combined": 19,
+          "exact_only": 17,
+          "lost_if_replaced": 13536,
+          "n": 8496,
+          "newly_distinct": 156736,
+          "old": 13,
+          "old_tied_pairs": 9042684,
+          "split_classes": 4
+        },
+        "split_classes": 4,
+        "stuck": 0
+      },
+      "saved_generations": {
+        "combined": 31,
+        "exact_only": 29,
+        "lost_if_replaced": 9168,
+        "n": 8496,
+        "newly_distinct": 225264,
+        "old": 18,
+        "old_tied_pairs": 5218956,
+        "split_classes": 5
+      },
+      "sent": {
+        "combined": 20,
+        "exact_only": 18,
+        "lost_if_replaced": 19328,
+        "multi_sets": 1268,
+        "n": 10944,
+        "newly_distinct": 218096,
+        "not_reached": 4608,
+        "old": 14,
+        "old_tied_pairs": 14063068,
+        "reached": {
+          "combined": 19,
+          "exact_only": 17,
+          "lost_if_replaced": 19328,
+          "n": 6336,
+          "newly_distinct": 218096,
+          "old": 13,
+          "old_tied_pairs": 3448540,
+          "split_classes": 4
+        },
+        "split_classes": 4,
+        "stuck": 0
+      },
+      "sent_generations": {
+        "combined": 30,
+        "exact_only": 28,
+        "lost_if_replaced": 9168,
+        "n": 6336,
+        "newly_distinct": 225264,
+        "old": 17,
+        "old_tied_pairs": 2887236,
+        "split_classes": 5
+      }
+    },
+    "exact_bits": 193536,
+    "old_bits": 255744,
+    "raw": {
+      "generations": {
+        "combined": 32,
+        "exact_only": 30,
+        "lost_if_replaced": 10064,
+        "n": 12096,
+        "newly_distinct": 277792,
+        "old": 19,
+        "old_tied_pairs": 10360404,
+        "split_classes": 5
+      },
+      "inputs": {
+        "combined": 241,
+        "exact_only": 201,
+        "lost_if_replaced": 60282,
+        "n": 4608,
+        "newly_distinct": 13558,
+        "old": 167,
+        "old_tied_pairs": 162940,
+        "split_classes": 44
+      },
+      "receivable_generations": {
+        "combined": 29,
+        "exact_only": 27,
+        "lost_if_replaced": 10064,
+        "n": 5400,
+        "newly_distinct": 277792,
+        "old": 16,
+        "old_tied_pairs": 2315592,
+        "split_classes": 5
+      },
+      "saved": {
+        "combined": 20,
+        "exact_only": 18,
+        "lost_if_replaced": 14528,
+        "multi_sets": 1236,
+        "n": 12096,
+        "newly_distinct": 175408,
+        "not_reached": 3024,
+        "old": 14,
+        "old_tied_pairs": 14518844,
+        "reached": {
+          "combined": 19,
+          "exact_only": 17,
+          "lost_if_replaced": 14528,
+          "n": 9072,
+          "newly_distinct": 175408,
+          "old": 13,
+          "old_tied_pairs": 9948068,
+          "split_classes": 4
+        },
+        "split_classes": 4,
+        "stuck": 0
+      },
+      "saved_generations": {
+        "combined": 31,
+        "exact_only": 29,
+        "lost_if_replaced": 10064,
+        "n": 9072,
+        "newly_distinct": 277792,
+        "old": 18,
+        "old_tied_pairs": 5789628,
+        "split_classes": 5
+      },
+      "sent": {
+        "combined": 20,
+        "exact_only": 18,
+        "lost_if_replaced": 23312,
+        "multi_sets": 1396,
+        "n": 12096,
+        "newly_distinct": 268432,
+        "not_reached": 5184,
+        "old": 14,
+        "old_tied_pairs": 17534836,
+        "reached": {
+          "combined": 19,
+          "exact_only": 17,
+          "lost_if_replaced": 23312,
+          "n": 6912,
+          "newly_distinct": 268432,
+          "old": 13,
+          "old_tied_pairs": 4100500,
+          "split_classes": 4
+        },
+        "split_classes": 4,
+        "stuck": 0
+      },
+      "sent_generations": {
+        "combined": 30,
+        "exact_only": 28,
+        "lost_if_replaced": 10064,
+        "n": 6912,
+        "newly_distinct": 277792,
+        "old": 17,
+        "old_tied_pairs": 3457908,
+        "split_classes": 5
+      }
+    },
+    "token_0_u": {
+      "changed_points": 419,
+      "distinct_sha_endpoints": {
+        "new_only": 134,
+        "old_change": 522,
+        "same": 688
+      },
+      "example": [
+        "NN-000-AA-rw-0",
+        [
+          "NN-000-AA-rw-u",
+          {
+            "0:saved": [
+              [
+                "GPM"
+              ],
+              [
+                "PM",
+                "GPM"
+              ]
+            ],
+            "0:sent": [
+              [
+                "GPM"
+              ],
+              [
+                "PM",
+                "GPM"
+              ]
+            ]
+          }
+        ]
+      ],
+      "pairs": 1536,
+      "raw": {
+        "new_only": 158,
+        "old_change": 594,
+        "same": 784
+      },
+      "raw_identical_model": 0,
+      "sha_pairs": 1344,
+      "sha_self_pairs": 0
+    }
+  },
+  "v442": {
+    "by_model": {
+      "generations": {
+        "combined": 34,
+        "exact_only": 29,
+        "lost_if_replaced": 2306,
+        "n": 1248,
+        "newly_distinct": 29901,
+        "old": 21,
+        "old_tied_pairs": 87932,
+        "split_classes": 11
+      },
+      "inputs": {
+        "combined": 102,
+        "exact_only": 95,
+        "lost_if_replaced": 102,
+        "n": 624,
+        "newly_distinct": 4377,
+        "old": 68,
+        "old_tied_pairs": 8148,
+        "split_classes": 20
+      },
+      "receivable_generations": {
+        "combined": 32,
+        "exact_only": 27,
+        "lost_if_replaced": 2306,
+        "n": 1008,
+        "newly_distinct": 29901,
+        "old": 19,
+        "old_tied_pairs": 72052,
+        "split_classes": 11
+      },
+      "saved": {
+        "combined": 31,
+        "exact_only": 26,
+        "lost_if_replaced": 2666,
+        "multi_sets": 403,
+        "n": 1248,
+        "newly_distinct": 31933,
+        "not_reached": 160,
+        "old": 17,
+        "old_tied_pairs": 94924,
+        "reached": {
+          "combined": 30,
+          "exact_only": 25,
+          "lost_if_replaced": 2666,
+          "n": 1088,
+          "newly_distinct": 31933,
+          "old": 16,
+          "old_tied_pairs": 82204,
+          "split_classes": 7
+        },
+        "split_classes": 7,
+        "stuck": 0
+      },
+      "saved_generations": {
+        "combined": 33,
+        "exact_only": 28,
+        "lost_if_replaced": 2306,
+        "n": 1088,
+        "newly_distinct": 29901,
+        "old": 20,
+        "old_tied_pairs": 75212,
+        "split_classes": 11
+      },
+      "sent": {
+        "combined": 11,
+        "exact_only": 9,
+        "lost_if_replaced": 5952,
+        "multi_sets": 322,
+        "n": 1248,
+        "newly_distinct": 22320,
+        "not_reached": 240,
+        "old": 10,
+        "old_tied_pairs": 117460,
+        "reached": {
+          "combined": 10,
+          "exact_only": 8,
+          "lost_if_replaced": 5952,
+          "n": 1008,
+          "newly_distinct": 22320,
+          "old": 9,
+          "old_tied_pairs": 88780,
+          "split_classes": 1
+        },
+        "split_classes": 1,
+        "stuck": 0
+      },
+      "sent_generations": {
+        "combined": 32,
+        "exact_only": 27,
+        "lost_if_replaced": 2306,
+        "n": 1008,
+        "newly_distinct": 29901,
+        "old": 19,
+        "old_tied_pairs": 72052,
+        "split_classes": 11
+      }
+    },
+    "exact_bits": 24576,
+    "old_bits": 33024,
+    "raw": {
+      "generations": {
+        "combined": 34,
+        "exact_only": 29,
+        "lost_if_replaced": 3314,
+        "n": 1536,
+        "newly_distinct": 38181,
+        "old": 21,
+        "old_tied_pairs": 139172,
+        "split_classes": 11
+      },
+      "inputs": {
+        "combined": 102,
+        "exact_only": 95,
+        "lost_if_replaced": 114,
+        "n": 768,
+        "newly_distinct": 5361,
+        "old": 68,
+        "old_tied_pairs": 11568,
+        "split_classes": 20
+      },
+      "receivable_generations": {
+        "combined": 32,
+        "exact_only": 27,
+        "lost_if_replaced": 3314,
+        "n": 1200,
+        "newly_distinct": 38181,
+        "old": 19,
+        "old_tied_pairs": 103372,
+        "split_classes": 11
+      },
+      "saved": {
+        "combined": 31,
+        "exact_only": 26,
+        "lost_if_replaced": 3674,
+        "multi_sets": 439,
+        "n": 1536,
+        "newly_distinct": 40609,
+        "not_reached": 256,
+        "old": 17,
+        "old_tied_pairs": 147940,
+        "reached": {
+          "combined": 30,
+          "exact_only": 25,
+          "lost_if_replaced": 3674,
+          "n": 1280,
+          "newly_distinct": 40609,
+          "old": 16,
+          "old_tied_pairs": 115300,
+          "split_classes": 7
+        },
+        "split_classes": 7,
+        "stuck": 0
+      },
+      "saved_generations": {
+        "combined": 33,
+        "exact_only": 28,
+        "lost_if_replaced": 3314,
+        "n": 1280,
+        "newly_distinct": 38181,
+        "old": 20,
+        "old_tied_pairs": 106532,
+        "split_classes": 11
+      },
+      "sent": {
+        "combined": 11,
+        "exact_only": 9,
+        "lost_if_replaced": 7656,
+        "multi_sets": 358,
+        "n": 1536,
+        "newly_distinct": 29376,
+        "not_reached": 336,
+        "old": 10,
+        "old_tied_pairs": 181924,
+        "reached": {
+          "combined": 10,
+          "exact_only": 8,
+          "lost_if_replaced": 7656,
+          "n": 1200,
+          "newly_distinct": 29376,
+          "old": 9,
+          "old_tied_pairs": 125644,
+          "split_classes": 1
+        },
+        "split_classes": 1,
+        "stuck": 0
+      },
+      "sent_generations": {
+        "combined": 32,
+        "exact_only": 27,
+        "lost_if_replaced": 3314,
+        "n": 1200,
+        "newly_distinct": 38181,
+        "old": 19,
+        "old_tied_pairs": 103372,
+        "split_classes": 11
+      }
+    },
+    "split": {
+      "changed_points": 27,
+      "distinct_sha_endpoints": {
+        "new_only": 22,
+        "old_change": 22,
+        "same": 244
+      },
+      "examples": {
+        "free-NR-001-AAwr-0": [
+          "free-NR-101-AAwr-0",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-AAwr-u": [
+          "free-NR-101-AAwr-u",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-AFrw-0": [
+          "free-NR-101-AFrw-0",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-AFrw-u": [
+          "free-NR-101-AFrw-u",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-SAwr-0": [
+          "free-NR-101-SAwr-0",
+          {
+            "0:saved": [
+              [
+                "PM"
+              ],
+              [
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-SAwr-u": [
+          "free-NR-101-SAwr-u",
+          {
+            "0:saved": [
+              [
+                "PM"
+              ],
+              [
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-SFrw-0": [
+          "free-NR-101-SFrw-0",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-NR-001-SFrw-u": [
+          "free-NR-101-SFrw-u",
+          {
+            "0:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-AAwr-0": [
+          "free-RN-101-AAwr-0",
+          {
+            "1:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-AAwr-u": [
+          "free-RN-101-AAwr-u",
+          {
+            "1:saved": [
+              [
+                "GM",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "GM",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-AFrw-0": [
+          "free-RN-101-AFrw-0",
+          {
+            "1:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-AFrw-u": [
+          "free-RN-101-AFrw-u",
+          {
+            "1:saved": [
+              [
+                "GM",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "GM",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-SAwr-0": [
+          "free-RN-101-SAwr-0",
+          {
+            "1:saved": [
+              [
+                "PM"
+              ],
+              [
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-SAwr-u": [
+          "free-RN-101-SAwr-u",
+          {
+            "1:saved": [
+              [
+                "PM"
+              ],
+              [
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-SFrw-0": [
+          "free-RN-101-SFrw-0",
+          {
+            "1:saved": [
+              [
+                "GM"
+              ],
+              [
+                "G",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RN-001-SFrw-u": [
+          "free-RN-101-SFrw-u",
+          {
+            "1:saved": [
+              [
+                "GM",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "GM",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-AFrw-0": [
+          "free-RR-101-AFrw-0",
+          {
+            "0:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ],
+            "1:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-AFrw-u": [
+          "free-RR-101-AFrw-u",
+          {
+            "0:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ],
+            "1:saved": [
+              [
+                "P",
+                "GM",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "GM",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-SAwr-0": [
+          "free-RR-101-SAwr-0",
+          {
+            "0:saved": [
+              [
+                "G",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "PM"
+              ]
+            ],
+            "1:saved": [
+              [
+                "G",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-SAwr-u": [
+          "free-RR-101-SAwr-u",
+          {
+            "0:saved": [
+              [
+                "G",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "PM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-SFrw-0": [
+          "free-RR-101-SFrw-0",
+          {
+            "0:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ],
+            "1:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ]
+          }
+        ],
+        "free-RR-001-SFrw-u": [
+          "free-RR-101-SFrw-u",
+          {
+            "0:saved": [
+              [
+                "P",
+                "GM"
+              ],
+              [
+                "G",
+                "P",
+                "GM"
+              ]
+            ],
+            "1:saved": [
+              [
+                "P",
+                "GM",
+                "PM"
+              ],
+              [
+                "G",
+                "P",
+                "GM",
+                "PM"
+              ]
+            ]
+          }
+        ]
+      },
+      "pairs": 384,
+      "raw": {
+        "new_only": 22,
+        "old_change": 22,
+        "same": 340
+      },
+      "raw_identical_model": 96,
+      "sha_pairs": 336,
+      "sha_self_pairs": 48
+    },
+    "token_0_u": {
+      "changed_points": 145,
+      "distinct_sha_endpoints": {
+        "new_only": 61,
+        "old_change": 86,
+        "same": 165
+      },
+      "example": [
+        "ab-NR-000-AAwr-0",
+        [
+          "ab-NR-000-AAwr-u",
+          {
+            "1:saved": [
+              [
+                "GPM"
+              ],
+              [
+                "PM",
+                "GPM"
+              ]
+            ],
+            "1:sent": [
+              [
+                "GPM"
+              ],
+              [
+                "PM",
+                "GPM"
+              ]
+            ]
+          }
+        ]
+      ],
+      "pairs": 384,
+      "raw": {
+        "new_only": 73,
+        "old_change": 110,
+        "same": 201
+      },
+      "raw_identical_model": 0,
+      "sha_pairs": 312,
+      "sha_self_pairs": 0
+    }
+  }
+}

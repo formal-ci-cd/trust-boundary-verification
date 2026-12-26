@@ -33,7 +33,7 @@ def group(k):
     return "large" if int(k.split("-")[0]) >= 40 else "medium"
 
 
-def one(d, k, tag, old, models, b, audit):
+def one(d, k, tag, old, models, b, audit, *, answers_only=False):
     if not audit:
         d.mkdir()
     for fname, field in [("pair.smv", "model"), ("pair.smv.map.json", "map")]:
@@ -69,6 +69,7 @@ def one(d, k, tag, old, models, b, audit):
         "--job-order",
         "--monolithic",
         "--large-bdd-tables",
+        *(["--answers-only"] if answers_only else []),
         "--timeout",
         "43200",
         "--log",
@@ -102,7 +103,7 @@ def one(d, k, tag, old, models, b, audit):
     )
     require(
         b"No deadlock state exists" in text
-        and b" -mono -source " in text
+        and (b" -mono -dcx -source " if answers_only else b" -mono -source ") in text
         and text.count(b"TBV_BDD_CHECKS_FINISHED") == 1,
         "confirmation",
     )
@@ -114,11 +115,22 @@ def one(d, k, tag, old, models, b, audit):
         len(a) == len(props) == len(specs) and all(type(v) is bool for v in a.values()),
         "response",
     )
-    require(
-        Counter(w["property"] for w in report["witnesses"])
-        == Counter(e for e, v in a.items() if not v),
-        "coverage",
-    )
+    if answers_only:
+        require(
+            report["answers_only"] is True
+            and report["witnesses"] == []
+            and b"-> State:" not in text
+            and b"Trace Type:" not in text,
+            "answers only",
+        )
+        r["answers_only"] = True
+    else:
+        require(
+            "answers_only" not in report
+            and Counter(w["property"] for w in report["witnesses"])
+            == Counter(e for e, v in a.items() if not v),
+            "coverage",
+        )
     r["order"] = order.decode()
     r["answers"] = {n: not a[e] for n, e in specs.items()}
     r["lengths"] = {

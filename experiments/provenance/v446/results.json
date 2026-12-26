@@ -1,0 +1,396 @@
+{
+  "cli": "c46ec4ab043c6d2abcc18d05e01ce17a771ac0bf886676adafed9cc2adae1525",
+  "script": "85062c8c621fa7b968fcf74028b3f0dd1447dbf1c54dea4abb8c31666950e1f8",
+  "rows": {
+    "plain-mixed": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-select_false": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-select_true": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-ordinary": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-bare_atom": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-bare_nested": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-full_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-probe_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-invar_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-state_after_true": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-input_only": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-header_only": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-missing_ctl": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-missing_finite": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-missing_total": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-extra_total": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-wrong_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-repeat_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-missing_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-parser_error": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-exit1": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-mixed": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-select_false": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-select_true": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-ordinary": {
+      "exit": 0,
+      "status": "completed-within-finite-model",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-bare_atom": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-bare_nested": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-full_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-probe_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-invar_trace": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-state_after_true": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-input_only": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-header_only": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-missing_ctl": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-missing_finite": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-missing_total": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-extra_total": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-wrong_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-repeat_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-missing_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-parser_error": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-exit1": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-empty": {
+      "exit": 1,
+      "status": "empty-initial-domain",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-empty_ctl": {
+      "exit": 1,
+      "status": "empty-ctl-initial-domain",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-deadlock": {
+      "exit": 1,
+      "status": "non-total-model",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-duplicate_ctl": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-duplicate_finite": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-bad_answer": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-extra_invariant": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-trace_type": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-trace_description": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "plain-timeout": {
+      "exit": 1,
+      "status": "timeout",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-no_finish": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "tables-wrong_size": {
+      "exit": 1,
+      "status": "verification-failed",
+      "called": true,
+      "mismatch": []
+    },
+    "preflight-no_map": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-bad_map": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-hidden_mismatch": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-extra_spec": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-duplicate": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-ag": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-decision": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-safety": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-condition": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-absent": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    },
+    "preflight-repeat": {
+      "exit": 1,
+      "status": null,
+      "called": false,
+      "mismatch": []
+    }
+  }
+}

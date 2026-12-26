@@ -94,7 +94,7 @@ pub(super) fn complete(
             2
         };
         script.push_str(&format!(
-            "execute_traces -e sat {index}\nshow_traces -p 0 -o verified.txt {index}\nquit -x\n"
+            "execute_traces -e sat {index}\nshow_traces -p 0 -o verified.txt {index}\nshow_traces -p 1 -d -o full.txt {index}\nquit -x\n"
         ));
         fs::write(d.join("verify.cmd"), script).map_err(|e| e.to_string())?;
         let mut cmd = Command::new("NuSMV");
@@ -116,12 +116,18 @@ pub(super) fn complete(
         }
         let text = fs::read_to_string(out).map_err(|e| e.to_string())?;
         writeln!(log, "\n--- SAT AG replay {i} ---\n{text}").map_err(|e| e.to_string())?;
+        let performed = format!("{steps} steps performed.");
+        let ok = format!("Trace {index} execution completed successfully.");
         if !exit.success()
-            || !text.contains(&format!("Trace {index} execution completed successfully."))
+            || super::solver_diagnostic(&text)
+            || text.contains("execution failed")
+            || text.matches(&ok).count() != 1
             || !text
                 .lines()
-                .any(|s| s.trim() == format!("{steps} steps performed."))
-            || (steps > 0 && !text.contains("Trace was successfully completed."))
+                .map(str::trim)
+                .filter(|s| s.ends_with("steps performed."))
+                .eq([performed.as_str()])
+            || (steps > 0 && text.matches("Trace was successfully completed.").count() != 1)
         {
             return Err("SATによるAG反例の再生が不成立です".into());
         }
@@ -129,19 +135,33 @@ pub(super) fn complete(
         let mut verified = trace::decode_simulation(&rendered, Some(map))
             .pop()
             .ok_or("missing SAT witness")?;
-        if verified.states.len() != w.states.len() {
+        let full = fs::read_to_string(d.join("full.txt")).map_err(|e| e.to_string())?;
+        let complete = trace::decode_simulation(&full, None)
+            .pop()
+            .ok_or("missing full SAT witness")?;
+        if complete.states.len() != w.states.len() || verified.states.len() != w.states.len() {
             return Err("SAT trace length mismatch".into());
         }
         for (t, (a, b)) in w.states.iter().zip(&verified.states).enumerate() {
             for (n, v) in vars {
                 if v["kind"] == "IVAR" {
-                    if t < steps {
-                        fixed_value(b, n, v)?;
+                    if t < steps && fixed_value(b, n, v)? != fixed_value(&complete.states[t], n, v)?
+                    {
+                        return Err(format!("SAT input display mismatch at {t}: {n}"));
                     }
                 } else if fixed_value(a, n, v)? != fixed_value(b, n, v)? {
                     return Err(format!("SAT trace state {t} changed {n}"));
                 }
             }
+        }
+        let target = super::ag_atom(&w.property).ok_or("missing AG target")?;
+        if verified
+            .states
+            .last()
+            .and_then(|s| s.values.get(target))
+            .is_none_or(|x| x != "TRUE")
+        {
+            return Err("AG target absent at end of replay".into());
         }
         verified.property = w.property.clone();
         *w = verified;

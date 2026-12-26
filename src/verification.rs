@@ -14,7 +14,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::{
     fs::{self, OpenOptions},
-    io::Write,
+    io::{Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::atomic::{AtomicUsize, Ordering},
@@ -163,6 +163,43 @@ pub fn verify_with_layout(
     layout: BddLayout,
 ) -> Result<CheckResult, String> {
     verify_selected(model, log, timeout, options, layout, &[])
+}
+
+fn solver_diagnostic(output: &str) -> bool {
+    output.lines().any(|line| {
+        let text = line.trim();
+        // 実行中の変数値や式の識別子に error 等が含まれても，診断と取り違えない．
+        if text.starts_with("-- ") || text.contains(" = ") || text.starts_with("WARNING:") {
+            return false;
+        }
+        text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .any(|word| {
+                ["error", "fatal", "undefined", "aborting"]
+                    .iter()
+                    .any(|s| word.eq_ignore_ascii_case(s))
+            })
+    })
+}
+
+fn witnesses_match(rows: &[PropertyResult], ws: &[trace::Witness]) -> bool {
+    let mut negative: Vec<_> = rows
+        .iter()
+        .filter(|v| !v.value)
+        .map(|v| v.expression.as_str())
+        .collect();
+    let mut paths: Vec<_> = ws.iter().map(|w| w.property.as_str()).collect();
+    negative.sort_unstable();
+    paths.sort_unstable();
+    negative == paths
+        && ws.iter().all(|w| {
+            let Some(atom) = ag_atom(&w.property) else {
+                return true;
+            };
+            w.states
+                .last()
+                .and_then(|s| s.values.get(atom))
+                .is_some_and(|v| v == "TRUE")
+        })
 }
 
 fn ag_atom(expr: &str) -> Option<&str> {
@@ -348,6 +385,7 @@ pub fn verify_with_search(
         .map_err(|e| e.to_string())?;
     }
     file.flush().map_err(|e| e.to_string())?;
+    let body_start = file.stream_position().map_err(|e| e.to_string())?;
     let (exit, timed_out, seconds) = run_checked(
         &file,
         &checked,
@@ -363,7 +401,15 @@ pub fn verify_with_search(
     } else {
         seconds
     };
-    let output = fs::read_to_string(log).map_err(|e| e.to_string())?;
+    // 検査の前に記録した入力パス，診断，変数順の準備を判定に使わない．
+    let mut body = fs::File::open(log).map_err(|e| e.to_string())?;
+    body.seek(SeekFrom::Start(body_start))
+        .map_err(|e| e.to_string())?;
+    let mut output = String::new();
+    body.read_to_string(&mut output)
+        .map_err(|e| e.to_string())?;
+    let total = decision::totality_report(&output);
+    let diagnostic_error = solver_diagnostic(&output);
     let mut initial_states_nonempty = None;
     let mut ctl_initial_states_nonempty = None;
     let mut duplicate_initial_probe = false;
@@ -429,19 +475,14 @@ pub fn verify_with_search(
         .map_err(|e| e.to_string())?;
     }
     let mut witnesses = trace::decode(&output, manifest.as_ref());
-    let missing_trace = ag_only
-        && properties.iter().filter(|p| !p.value).any(|p| {
-            !witnesses
-                .iter()
-                .any(|w| w.property == p.expression && !w.states.is_empty())
-        });
+    let invalid_witness = !witnesses_match(&properties, &witnesses);
     // 初期集合とFSMの検査が完了しなければ，通常の到達性結果へ分類しない．
     let status = if timed_out {
         "timeout"
     } else if !exit.success()
         || properties.is_empty()
         || mismatch
-        || missing_trace
+        || diagnostic_error
         || table_mismatch
         || duplicate_initial_probe
         || initial_states_nonempty.is_none()
@@ -450,10 +491,14 @@ pub fn verify_with_search(
         "verification-failed"
     } else if initial_states_nonempty == Some(false) {
         "empty-initial-domain"
-    } else if !output.contains("No deadlock state exists") {
+    } else if total.is_none() {
+        "verification-failed"
+    } else if total == Some(false) {
         "non-total-model"
     } else if ctl_initial_states_nonempty != Some(true) {
         "empty-ctl-initial-domain"
+    } else if invalid_witness {
+        "verification-failed"
     } else if incomplete {
         "completed-with-unknown-coverage"
     } else if no_shared_object {
@@ -463,30 +508,28 @@ pub fn verify_with_search(
     };
     let mut status = status;
     let mut ag_inputs_replayed = None;
-    if ag_only && !witnesses.is_empty() {
-        if status.starts_with("completed-") {
-            match ag_inputs::complete(
-                &scratch.path,
-                manifest.as_ref().ok_or("AG map missing")?,
-                &mut witnesses,
-                &mut file,
-                started,
-                limit,
-            ) {
-                Ok(()) => ag_inputs_replayed = Some(true),
-                Err(e) => {
-                    writeln!(file, "AG witness replay failed: {e}").map_err(|e| e.to_string())?;
-                    status = if e == "timeout" {
-                        "timeout"
-                    } else {
-                        "verification-failed"
-                    };
-                }
+    if ag_only && !witnesses.is_empty() && status.starts_with("completed-") {
+        match ag_inputs::complete(
+            &scratch.path,
+            manifest.as_ref().ok_or("AG map missing")?,
+            &mut witnesses,
+            &mut file,
+            started,
+            limit,
+        ) {
+            Ok(()) => ag_inputs_replayed = Some(true),
+            Err(e) => {
+                writeln!(file, "AG witness replay failed: {e}").map_err(|e| e.to_string())?;
+                status = if e == "timeout" {
+                    "timeout"
+                } else {
+                    "verification-failed"
+                };
             }
         }
-        if ag_inputs_replayed.is_none() {
-            witnesses.clear();
-        }
+    }
+    if !status.starts_with("completed-") {
+        witnesses.clear();
     }
     let seconds = if ag_only {
         started.elapsed().as_secs_f64()
@@ -585,5 +628,31 @@ mod tests {
             &[result("AG !p"), result("AG !p")]
         ));
         assert!(!queries_match(model, &map, &[result("AG !p")]));
+    }
+}
+
+#[cfg(test)]
+mod response_controls {
+    use super::*;
+    #[test]
+    fn a_prefix_ending_before_the_target_is_not_a_witness() {
+        let rows = [PropertyResult {
+            expression: "AG !finished".into(),
+            value: false,
+        }];
+        let prefix =
+            "-- specification AG !finished  is false\n-> State: 1.1 <-\n  finished = FALSE\n";
+        assert!(!witnesses_match(&rows, &trace::decode(prefix, None)));
+        let good = format!("{prefix}-> State: 1.2 <-\n  finished = TRUE\n");
+        assert!(witnesses_match(&rows, &trace::decode(&good, None)));
+        assert!(!witnesses_match(&rows, &[]));
+    }
+    #[test]
+    fn ignore_diagnostic_words_in_values_but_reject_solver_errors() {
+        assert!(!solver_diagnostic(
+            "    outcome = error\n-- specification AG !error is false\n"
+        ));
+        assert!(solver_diagnostic("Parser error\n"));
+        assert!(solver_diagnostic("TYPE ERROR file model.smv: line 123"));
     }
 }

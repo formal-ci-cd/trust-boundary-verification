@@ -149,7 +149,7 @@ fn single_ctl_requires_matching_initial_outcome_name_and_body() {
     assert!(!allowed(name, &formula.replace("_no)", "_yes)")));
 }
 
-fn totality_report(raw: &str) -> Option<bool> {
+pub(super) fn totality_report(raw: &str) -> Option<bool> {
     let mut flags = raw.lines().filter_map(|line| match line.trim() {
         "The transition relation is total: No deadlock state exists" => Some(true),
         "The transition relation is not total. A state without" => Some(false),

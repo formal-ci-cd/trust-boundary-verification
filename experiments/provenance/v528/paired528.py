@@ -34,7 +34,7 @@ ARMS = ("direct", "filtered")
 ROUNDS = 4
 
 
-def trial(d, b, k, arm, sync):
+def trial(d, b, k, arm, sync, case=None):
     timing = []
 
     def guarded(*args):
@@ -42,7 +42,14 @@ def trial(d, b, k, arm, sync):
         timing.append(time.monotonic_ns())
         return one(*args, limit=900) if arm == "direct" else filter_queries(*args)
 
-    r = measure(d, b, k + "-" + arm, ref.panel()[k][:2], False, verify=guarded)
+    r = measure(
+        d,
+        b,
+        k + "-" + arm,
+        case if case is not None else ref.panel()[k][:2],
+        False,
+        verify=guarded,
+    )
     [r["start_ns"]] = timing
     return r
 

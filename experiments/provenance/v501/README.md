@@ -19,3 +19,9 @@ python3 -B experiments/provenance/v501/paths501.py
 # 再測定は空のWORK，3b286e5の実行物の絶対パスBIN
 python3 -B experiments/provenance/v501/paths501.py "$WORK" "$BIN"
 ```
+
+**比較画面を作成する**　下のコマンドでローカルのHTMLを新規生成できる．「9　上書き」から右矢印で進めると，削除時点からどの操作が分かれたかが分かる．既存のHTMLがある場合は出力先に別名を指定する．この画面では測定済みの状態列を表示するだけで，新しい実行を合成しない．
+
+```sh
+python3 -B experiments/provenance/v501/view501.py outputs/receipt-side.html
+```

@@ -1,0 +1,128 @@
+{
+  "contrasts": {
+    "SFrw-1 -> SFwr-1": {
+      "counts": {
+        "aggregate": 8428,
+        "extra": 1313,
+        "identical_model": 0,
+        "loss": 35973,
+        "main": 35973,
+        "old": 22472,
+        "pairs": 69504,
+        "unchanged": 1318
+      },
+      "first": {
+        "aggregate": "00a-NNNN-000-SFrw",
+        "extra": "001-NNNR-001-SFrw",
+        "main": "000-NNNN-000-SFrw",
+        "old": "000-NNNR-111-SFrw"
+      }
+    },
+    "SFrw-u -> SFrw-1": {
+      "counts": {
+        "identical_model": 0,
+        "loss": 8428,
+        "main": 8428,
+        "old": 49950,
+        "pairs": 69504,
+        "unchanged": 11126
+      },
+      "first": {
+        "main": "00a-NNNN-000-SFrw",
+        "old": "000-NNNN-000-SFrw"
+      }
+    },
+    "SFrw-u -> SFwr-u": {
+      "counts": {
+        "extra": 346,
+        "identical_model": 0,
+        "loss": 42485,
+        "main": 42485,
+        "old": 26613,
+        "pairs": 69504,
+        "unchanged": 60
+      },
+      "first": {
+        "extra": "001-NNRR-001-SFrw",
+        "main": "000-NNNN-000-SFrw",
+        "old": "000-NNNR-001-SFrw"
+      }
+    },
+    "SFwr-u -> SFwr-1": {
+      "counts": {
+        "identical_model": 0,
+        "loss": 1916,
+        "main": 1916,
+        "old": 9673,
+        "pairs": 69504,
+        "unchanged": 57915
+      },
+      "first": {
+        "main": "001-RRNR-000-SFrw",
+        "old": "000-NNRR-001-SFrw"
+      }
+    }
+  },
+  "first_errors": [],
+  "independent_diff": {},
+  "profiles": {
+    "SFrw-1": {
+      "models": 67332,
+      "profiles": 643,
+      "settings": 69504,
+      "totals": {
+        "110": 8428,
+        "111": 61076
+      },
+      "unique": {
+        "110": 7855,
+        "111": 59477
+      }
+    },
+    "SFrw-u": {
+      "models": 67332,
+      "profiles": 983,
+      "settings": 69504,
+      "totals": {
+        "111": 69504
+      },
+      "unique": {
+        "111": 67332
+      }
+    },
+    "SFwr-1": {
+      "models": 67332,
+      "profiles": 664,
+      "settings": 69504,
+      "totals": {
+        "100": 42485,
+        "110": 1916,
+        "111": 25103
+      },
+      "unique": {
+        "100": 40313,
+        "110": 1916,
+        "111": 25103
+      }
+    },
+    "SFwr-u": {
+      "models": 67332,
+      "profiles": 1008,
+      "settings": 69504,
+      "totals": {
+        "100": 42485,
+        "111": 27019
+      },
+      "unique": {
+        "100": 40313,
+        "111": 27019
+      }
+    }
+  },
+  "totals": {
+    "compared": 15638400,
+    "complete": 208512,
+    "inputs": 208512,
+    "queries": 37115136
+  }
+}

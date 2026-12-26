@@ -1,0 +1,292 @@
+{
+  "tools": [
+    "50befd069306d21985ed5621126d3f511bd8903cc5274ff6bdc931682eb2cc6e",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ],
+  "rows": {
+    "NZp-000-SF-rw-0": {
+      "model": "14db117de6100f3b1d7850a833f4c4d7218fd2baffc7a32d02724eb7a07baa42",
+      "map": "cec8e33270ac077471406a703665fdfe36ef71d1c8e34182d0089a3fc02b8c8a",
+      "same_model": true,
+      "observations": {
+        "ordinary": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 84,
+          "false": 40,
+          "witnesses": 40,
+          "log": "efa777db270473e0f7715f9eb79ff28d0962482d0dab7d7165518ef484fc7c9e",
+          "result": "4b8bb3d41b3202b26e4f85f952ec31f1a5c6a3c818a91f0f0962494f4f175873",
+          "paths": {
+            "no_pr_placement_context": {
+              "states": 1,
+              "first": {
+                "saved": null,
+                "sent": null,
+                "end": null,
+                "gain": null,
+                "plain": null,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_saved_entry_both_received": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_same_initial": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_gain": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": 8,
+                "plain": null,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_plain": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_missing": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": null,
+                "missing": 8
+              }
+            }
+          }
+        },
+        "answers": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 84,
+          "false": 40,
+          "witnesses": 0,
+          "log": "b6b5ae9e134eb6bcfe700f44b4f98fbc79cdbbd765870c5774f373a1b3c986aa",
+          "result": "cbaacf1abf25a9590e2daad74e5af195865804bd78a8c8b912f08969f48da4fb",
+          "paths": {}
+        },
+        "single": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 1,
+          "false": 0,
+          "witnesses": 0,
+          "log": "3e37d0933ff2715b9d5ab9434eff8b715ab6f55c065011bd7c46774d49c4825a",
+          "result": "2b8154e69be68aa52014e9272aa398f366ca50dc221d27e4e25bac58fd77019e",
+          "paths": {}
+        }
+      },
+      "sent": {
+        "reachable": true,
+        "from_entry": {
+          "gain": true,
+          "plain": true,
+          "missing": true,
+          "both_received": false,
+          "gain_missing": true,
+          "plain_missing": true,
+          "three": false,
+          "stuck": false
+        },
+        "both_from_same_initial": true
+      },
+      "reachable": {
+        "no_pr_placement_context": true,
+        "no_delivery_object_0_saved_entry_both_received": true,
+        "no_delivery_object_0_sent_same_initial": true,
+        "no_delivery_object_0_sent_entry_gain": true,
+        "no_delivery_object_0_sent_entry_plain": true,
+        "no_delivery_object_0_sent_entry_missing": true,
+        "no_delivery_object_0_sent_entry_both_received": false,
+        "no_delivery_object_0_sent_entry_three": false
+      }
+    },
+    "NZp-000-AF-rw-0": {
+      "model": "7e3596a7f06001b6e82e1078fe0a8eab84b457c2cb1bd1ca05dc313821be0fca",
+      "map": "64520c25aaeb92cf449a31c17c4b60526b3891ece44a8c67618f096d5fa5df15",
+      "same_model": true,
+      "observations": {
+        "ordinary": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 84,
+          "false": 42,
+          "witnesses": 42,
+          "log": "a466fafef614788cf3b55602b732cca7ef39d0582e7b697c5c2645f21a0d434f",
+          "result": "33e95ddcbde4a4f81f13096f4fec6ee17050dd9257cf4f5a738d8d608c3f47a9",
+          "paths": {
+            "no_pr_placement_context": {
+              "states": 1,
+              "first": {
+                "saved": null,
+                "sent": null,
+                "end": null,
+                "gain": null,
+                "plain": null,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_saved_entry_both_received": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_same_initial": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_gain": {
+              "states": 10,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 9,
+                "gain": 9,
+                "plain": null,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_plain": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": 8,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_missing": {
+              "states": 9,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 8,
+                "gain": null,
+                "plain": null,
+                "missing": 8
+              }
+            },
+            "no_delivery_object_0_sent_entry_both_received": {
+              "states": 10,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 9,
+                "gain": null,
+                "plain": 9,
+                "missing": null
+              }
+            },
+            "no_delivery_object_0_sent_entry_three": {
+              "states": 10,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 9,
+                "gain": null,
+                "plain": null,
+                "missing": 9
+              }
+            }
+          }
+        },
+        "answers": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 84,
+          "false": 42,
+          "witnesses": 0,
+          "log": "47042ed1bfee96d1b02eaea91bb5c23defc0c4cf0adda049dbc1e1e25bcd4d87",
+          "result": "8444e34ab5b5e8a164e8f63a2988709ce3c56296166e8834b2ed65bad90464f7",
+          "paths": {}
+        },
+        "single": {
+          "status": "completed-with-unknown-coverage",
+          "questions": 1,
+          "false": 1,
+          "witnesses": 1,
+          "log": "b36641185a1bcce719e083e5ea32d9362e33a5bf702f4e7039693d0a1ddd16ab",
+          "result": "8afc4f1fd1fc69f0a52a742ac5e6ce31f164a55558ba76de1c52c6568944cd75",
+          "paths": {
+            "no_delivery_object_0_sent_entry_three": {
+              "states": 10,
+              "first": {
+                "saved": 3,
+                "sent": 5,
+                "end": 9,
+                "gain": null,
+                "plain": null,
+                "missing": 9
+              }
+            }
+          }
+        }
+      },
+      "sent": {
+        "reachable": true,
+        "from_entry": {
+          "gain": true,
+          "plain": true,
+          "missing": true,
+          "both_received": true,
+          "gain_missing": true,
+          "plain_missing": true,
+          "three": true,
+          "stuck": false
+        },
+        "both_from_same_initial": true
+      },
+      "reachable": {
+        "no_pr_placement_context": true,
+        "no_delivery_object_0_saved_entry_both_received": true,
+        "no_delivery_object_0_sent_same_initial": true,
+        "no_delivery_object_0_sent_entry_gain": true,
+        "no_delivery_object_0_sent_entry_plain": true,
+        "no_delivery_object_0_sent_entry_missing": true,
+        "no_delivery_object_0_sent_entry_both_received": true,
+        "no_delivery_object_0_sent_entry_three": true
+      }
+    }
+  }
+}

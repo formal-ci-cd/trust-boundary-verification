@@ -1,0 +1,97 @@
+{
+  "v431": {
+    "example": {
+      "NZp-000-SF-rr-0": [
+        [
+          "00000010",
+          "00000010"
+        ],
+        [
+          "00000000",
+          "00000000"
+        ]
+      ],
+      "NZp-000-SZ-rr-0": [
+        [
+          "00000010",
+          "00001010"
+        ],
+        [
+          "00000000",
+          "00000000"
+        ]
+      ]
+    },
+    "generation": {
+      "equal_pairs": 10360404,
+      "exact_only_classes": 30,
+      "newly_distinguished_pairs": 277792,
+      "old_classes": 19,
+      "refined_classes": 32,
+      "split_classes": 5
+    },
+    "generations": 12096,
+    "settings": 4608,
+    "workflow": {
+      "equal_pairs": 162940,
+      "exact_only_classes": 201,
+      "newly_distinguished_pairs": 13558,
+      "old_classes": 167,
+      "refined_classes": 241,
+      "split_classes": 44
+    }
+  },
+  "v442": {
+    "atomic_vs_split": {
+      "additional": 22,
+      "combined_difference": 44,
+      "free-NR-delete0-fixed1": 8,
+      "free-RN-delete0-fixed1": 8,
+      "free-RR-delete0-fixed1": 6,
+      "old_difference": 22,
+      "pairs": 384,
+      "saved_positions": 27,
+      "sent_positions": 0
+    },
+    "example": {
+      "free-NR-001-SFrw-0": [
+        [
+          "00000100",
+          "01000000"
+        ],
+        [
+          "01100000",
+          "01100000"
+        ]
+      ],
+      "free-NR-101-SFrw-0": [
+        [
+          "01000100",
+          "01000000"
+        ],
+        [
+          "01100000",
+          "01100000"
+        ]
+      ]
+    },
+    "generation": {
+      "equal_pairs": 139172,
+      "exact_only_classes": 29,
+      "newly_distinguished_pairs": 38181,
+      "old_classes": 21,
+      "refined_classes": 34,
+      "split_classes": 11
+    },
+    "generations": 1536,
+    "settings": 768,
+    "workflow": {
+      "equal_pairs": 11568,
+      "exact_only_classes": 95,
+      "newly_distinguished_pairs": 5361,
+      "old_classes": 68,
+      "refined_classes": 102,
+      "split_classes": 20
+    }
+  }
+}

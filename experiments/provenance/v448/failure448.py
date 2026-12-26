@@ -129,7 +129,8 @@ def one(work, prior, item):
         )
         names = {parse(e): e for e in expressions}
         require(
-            len(expressions) == len(names) == 7 and "FALSE" in names, (k, expressions)
+            len(expressions) == len(names) == len(props) + 1 and "FALSE" in names,
+            (k, expressions),
         )
         observed = {n: names[parse(e)].strip() for n, e in props.items()}
         answers, _ = trial.parse(text, {"properties": observed})
@@ -214,12 +215,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
     else:
-        print(
-            sum(
-                (
-                    check(g, read(gzip.decompress((D / f"{g}.json.gz").read_bytes())))
-                    for g in ("pilot", "rest")
-                ),
-                Counter(),
-            )
-        )
+        # The pilot exposed a job/step mismatch. Only the later paired test covers the rest.
+        print(check("pilot", read(gzip.decompress((D / "pilot.json.gz").read_bytes()))))

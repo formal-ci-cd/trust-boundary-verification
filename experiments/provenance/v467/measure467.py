@@ -45,13 +45,13 @@ def panel(g):
     return out
 
 
-def bits(meta, r):
+def bits(meta, r, n_senders):
     props = meta["properties"]
     raw = {p["expression"]: p["value"] for p in r["properties"]}
     require(
         len(raw) == len(r["properties"]) == len(props)
         and all(type(v) is bool for v in raw.values())
-        and sum(n.startswith("no_delivery_") for n in props) == 96,
+        and sum(n.startswith("no_delivery_") for n in props) == 32 * n_senders,
         "questions",
     )
 
@@ -60,7 +60,7 @@ def bits(meta, r):
 
     data = [truth(n) for n in OBS]
     names = ("gain", "plain", "missing")
-    for i in range(3):
+    for i in range(n_senders):
         obj = f"object_{i}"
         initial = []
         for phase in ("saved", "sent"):
@@ -95,14 +95,17 @@ def bits(meta, r):
                 )
             data.extend(subset)
         data.extend(initial)
-    require(len(data) == 57, "length")
+    require(len(data) == 3 + 18 * n_senders, "length")
     return "".join(str(int(x)) for x in data)
 
 
 def one(item):
     root, b, a = item
-    k = key(*a)
-    y = inputs(*a)
+    return compile_verify(root, b, key(*a), inputs(*a), "abc")
+
+
+def compile_verify(root, b, k, y, senders):
+    n_senders = len(senders)
     with TemporaryDirectory(dir=root) as path:
         d = Path(path)
         for n, v in y.items():
@@ -126,18 +129,21 @@ def one(item):
         mapping = (d / "pair.smv.map.json").read_bytes()
         meta = read(mapping)
         require(
-            [j["id"] for j in meta["ir"]["jobs"]]
-            == ["a", "b", "c", "receive0", "receive1"],
+            [j["id"] for j in meta["ir"]["jobs"]] == [*senders, "receive0", "receive1"],
             "jobs",
         )
         require(
             [(o["job"], o["step"], o["name"]) for o in meta["objects"]]
-            == [(i, 1, "report") for i in range(3)],
+            == [(i, 1, "report") for i in range(n_senders)],
             "saves",
         )
         require(
             {(r["job"], r["object"]) for r in meta["object_receipts"]}
-            == {(j, f"object_{i}") for j in (3, 4) for i in range(3)},
+            == {
+                (j, f"object_{i}")
+                for j in (n_senders, n_senders + 1)
+                for i in range(n_senders)
+            },
             "locations",
         )
         require(
@@ -174,7 +180,7 @@ def one(item):
         return [
             k,
             "ok",
-            bits(meta, r),
+            bits(meta, r, n_senders),
             sha(model),
             sha(mapping),
             obs["log"],

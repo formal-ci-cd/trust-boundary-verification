@@ -130,11 +130,11 @@ def one(d, k, tag, old, models, b, audit):
     return r
 
 
-def check(out, phase):
+def check(out, phase, *, pins=TOOLS):
     ref = source()["rows"]
     keys = {k + "_" + t for k in ref if group(k) == phase for t in ("one", "all")}
     require(
-        out["tools"] == TOOLS and out["source"] == BASE and out["rows"].keys() == keys,
+        out["tools"] == pins and out["source"] == BASE and out["rows"].keys() == keys,
         "coverage",
     )
     total = Counter()
@@ -176,15 +176,15 @@ def check(out, phase):
     return total
 
 
-def main(root, models, b, phase, audit):
+def main(root, models, b, phase, audit, *, pins=TOOLS):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
 
     def tools():
         return [sha(t.read_bytes()) for t in (b, Path(shutil.which("NuSMV")))]
 
-    require(tools() == TOOLS, "tools")
+    require(tools() == pins, "tools")
     for prev in LEVELS[: LEVELS.index(phase)]:
-        check(read((root / prev / "results.json").read_bytes()), prev)
+        check(read((root / prev / "results.json").read_bytes()), prev, pins=pins)
     d = root / phase
     if not audit:
         d.mkdir()
@@ -204,7 +204,7 @@ def main(root, models, b, phase, audit):
     if not audit:
         dump(d / "results.json", out)
     require(read((d / "results.json").read_bytes()) == out, "replay")
-    check(out, phase)
+    check(out, phase, pins=pins)
 
 
 if __name__ == "__main__":

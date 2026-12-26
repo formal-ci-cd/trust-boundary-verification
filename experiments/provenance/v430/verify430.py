@@ -94,9 +94,9 @@ def one(root, b, prior, g, item):
     }
 
 
-def check(g, doc):
+def check(g, doc, *, pins=PINS):
     expected = targets(g)
-    require(doc["tools"] == PINS and doc["rows"].keys() == expected.keys(), "tools")
+    require(doc["tools"] == pins and doc["rows"].keys() == expected.keys(), "tools")
     totals = Counter()
     for k, row in doc["rows"].items():
         require(
@@ -126,15 +126,15 @@ def check(g, doc):
     return totals
 
 
-def main(root, b, old, g):
+def main(root, b, old, g, *, pins=PINS):
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
 
     def tools():
         return [sha(t.read_bytes()) for t in (b, Path(shutil.which("NuSMV")))]
 
-    require(tools() == PINS, "tools")
+    require(tools() == pins, "tools")
     for prev in STAGES[: STAGES.index(g)]:
-        check(prev, read((root / prev / "results.json").read_bytes()))
+        check(prev, read((root / prev / "results.json").read_bytes()), pins=pins)
     d = root / g
     d.mkdir()
     rows = {}
@@ -146,7 +146,7 @@ def main(root, b, old, g):
             if len(rows) % 100 == 0 or g == "scale":
                 print(k, len(rows), r["elapsed_ms"], flush=True)
     doc = {"tools": tools(), "rows": rows}
-    check(g, doc)
+    check(g, doc, pins=pins)
     dump(d / "results.json", doc)
 
 

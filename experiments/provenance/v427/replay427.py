@@ -185,7 +185,10 @@ def partition(stage):
     }
 
 
-def main(root, archive, stage):
+def main(root, archive, stage, *, panel=None):
+    def cohort(name):
+        return partition(name) if panel is None else panel(archive, name)
+
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     require(
         sha(Path(shutil.which("NuSMV")).read_bytes()) == TOOLS[1]
@@ -193,10 +196,10 @@ def main(root, archive, stage):
         "solver",
     )
     if stage == "rest":
-        validate(read((root / "pilot/results.json").read_bytes()), partition("pilot"))
+        validate(read((root / "pilot/results.json").read_bytes()), cohort("pilot"))
     d = root / stage
     d.mkdir()
-    items = partition(stage)
+    items = cohort(stage)
     rows = {}
     with ProcessPoolExecutor(6) as pool:
         for n, v in pool.map(one, repeat(d), repeat(archive), items.items()):

@@ -2,7 +2,7 @@
 
 **受信側の書込み権限を外すと，今回定義した権限差はなくなる．一方で，報告書は受信側に届く．** そこで，①権限差を伴う受渡し，②復元の有無，③どの版が復元されたかを，同じ送信経路に対して比較した．
 
-[受渡しを判定する規則](boundary-policy.md) ／ [これまでの実験と分母](receipt-results.md) ／ [今回の入力生成と判定](../../experiments/provenance/v524/README.md)
+[実際の送信・受信YAMLと6条件の再現](../../examples/receipt-receiver/README.md) ／ [受渡しを判定する規則](boundary-policy.md) ／ [これまでの実験と分母](receipt-results.md) ／ [今回の入力生成と判定](../../experiments/provenance/v524/README.md)
 
 ## 1．何を変え，結果がどう変わったか
 

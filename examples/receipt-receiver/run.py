@@ -159,9 +159,18 @@ def run(binary, folder, case):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("binary", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("--check-inputs", action="store_true")
+    parser.add_argument("binary", type=Path, nargs="?")
+    parser.add_argument("output", type=Path, nargs="?")
     args = parser.parse_args()
+    if args.check_inputs:
+        if args.binary is not None or args.output is not None:
+            parser.error("--check-inputs takes no paths")
+        check_inputs()
+        print("6 recorded inputs OK")
+        sys.exit(0)
+    if args.binary is None or args.output is None:
+        parser.error("provide a workflow-smv binary and a new output directory")
     check_inputs()
     args.output.mkdir(parents=True)
     print("削除\t受信条件\t権限差\t失敗側復元\t成功側復元\taの保存後")

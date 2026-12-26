@@ -25,6 +25,7 @@ FILES = [
     "tools/visualizer/model.py",
     "examples/receipt-dependencies",
     "examples/receipt-contention",
+    "examples/receipt-receiver",
     "examples/receipt-on-failure",
     "examples/branch-at-save",
     "examples/receipt-evidence",

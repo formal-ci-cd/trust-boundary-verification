@@ -68,14 +68,11 @@ def refined(k, answers):
     return [n for n, s, p, m in names(k) if answers[plain(m) if m else EMPTY]]
 
 
-def unpack(bits, keys):
-    require(len(keys) == len(bits) and set(bits) <= {"0", "1"}, "answer count")
-    return {n: x == "1" for n, x in zip(sorted(keys), bits, strict=True)}
-
-
 def combine(k, first, extra):
     require(
-        set(first) == {plain(i) for i in range(8)} | {EMPTY}
+        all(type(x) is bool for x in first.values())
+        and all(type(x) is bool for x in extra.values())
+        and set(first) == {plain(i) for i in range(8)} | {EMPTY}
         and set(extra) == set(refined(k, first)),
         "missing or extra",
     )
@@ -259,7 +256,7 @@ def run(root, b, g, audit):
     if not audit:
         folder.mkdir()
     rows = {}
-    with ThreadPoolExecutor(10 if g != "large" else 18) as pool:
+    with ThreadPoolExecutor(10) as pool:
         pending = {
             pool.submit(measure, folder, b, n, args, audit, verify=filter_queries): n
             for n, args in cohort(g).items()

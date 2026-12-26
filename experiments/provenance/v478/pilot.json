@@ -1,0 +1,118 @@
+{
+  "rows": {
+    "10-wide-K-write": {
+      "bits": 329,
+      "diameter": 39,
+      "display": "8.49348e+08",
+      "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+      "elapsed_ms": 1396.17,
+      "independent": {
+        "aliases": 20,
+        "bits": 329,
+        "bits_without_node": 12,
+        "domain": "12537062997944158011134842953791322391178403892262326584224254876934487373818134809984783959982080",
+        "fields": 242,
+        "free_fields": {
+          "activity_r0": 3,
+          "conclusion_literals": 2,
+          "event_literals": 5,
+          "repository_default_write": 2
+        },
+        "initial": "180",
+        "initial_bitstrings": "24576",
+        "interleaved": 6,
+        "nodes": 2730,
+        "nontrivial_union_pairs": 0,
+        "reachable": "849348000",
+        "reachable_bitstrings": "1056138412032",
+        "without_free_fields": [
+          "3",
+          "14155800"
+        ],
+        "without_literal_helpers": [
+          "18",
+          "84934800"
+        ]
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "initial_peak": 1,
+      "log": "19aea23af21a383c299c3166ffb09a678c2c17b0c39f1fc04ec09f11643e37cc",
+      "max_block": 8,
+      "model": "9a3b83065e2759678f418ee72b0524fa98c8a767fdcaa42a54f7bb2abbc23674",
+      "nodes": 2730,
+      "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+      "projection": "80c2a3ef62ddf527502a98acc06941ef2655de6bfc56b9689681d4c23766a73a",
+      "reachable": "849348000",
+      "reachable_bitstrings": "1056138412032",
+      "reachable_peak": 17,
+      "rss_bytes": 63438848,
+      "script": "62215540acdf5c187e9a30e44fa1df7440aab2e6e50ecee44251225566c36eaf",
+      "source": {
+        "map": "85f64e6b3ecb57928782e2d504ca9e6d00591415d87795bf17ab7e183d2a77fd",
+        "model": "38796be910e190f56760de7d8a369327b28e490b588153ff00161a0c62a62603",
+        "order": "2e1b42cd036f7c62e36f5124c363121aae23f9916fc6466e3f2b544f365fc80d",
+        "probe": "75cd2ae205cc1e2094a052c58fe18993129276f82d45e158952fcd69b8272375"
+      }
+    },
+    "56-chain-K-write": {
+      "bits": 1341,
+      "diameter": 177,
+      "display": "inf",
+      "domain": "1182828714980113074167136695564347946438810139109488575499265667367355001186452858241932370035362790671465430868380760455869470909720945511258443464081531088960456522765783649045467080967488096636623171207468764586942774386165729232843379683401212411965054439670644130462452807577678824808602787225209243142870455857185479065610915741011250118529825502460104423775423555232079536348145955395369697280",
+      "elapsed_ms": 23310.51,
+      "independent": {
+        "aliases": 66,
+        "bits": 1341,
+        "bits_without_node": 12,
+        "domain": "1182828714980113074167136695564347946438810139109488575499265667367355001186452858241932370035362790671465430868380760455869470909720945511258443464081531088960456522765783649045467080967488096636623171207468764586942774386165729232843379683401212411965054439670644130462452807577678824808602787225209243142870455857185479065610915741011250118529825502460104423775423555232079536348145955395369697280",
+        "fields": 978,
+        "free_fields": {
+          "activity_r0": 3,
+          "conclusion_literals": 2,
+          "event_literals": 5,
+          "repository_default_write": 2
+        },
+        "initial": "180",
+        "initial_bitstrings": "24576",
+        "interleaved": 6,
+        "nodes": 11689,
+        "nontrivial_union_pairs": 0,
+        "reachable": "539280",
+        "reachable_bitstrings": "87658927838267787657216",
+        "without_free_fields": [
+          "3",
+          "8988"
+        ],
+        "without_literal_helpers": [
+          "18",
+          "53928"
+        ]
+      },
+      "initial": "180",
+      "initial_bitstrings": "24576",
+      "initial_peak": 1,
+      "log": "b0547906f61c72dce86ae78d67ed7d186945789e7419b2a644011ea5e59b6155",
+      "max_block": 8,
+      "model": "24503ce121c0823e2292378b4aa7d6a8b9fdde597e76243eff4c19bfbd72423c",
+      "nodes": 11689,
+      "order": "e214756ef360a34c0f9302d391335fa75bd70ccfba55d99ff99e90314a3c38c4",
+      "projection": "29b65513fea52ffaf5e055590cd74be9acf3f96f7326f57b7725e8e0cae277c2",
+      "reachable": "539280",
+      "reachable_bitstrings": "87658927838267787657216",
+      "reachable_peak": 17,
+      "rss_bytes": 152678400,
+      "script": "773d9fb8fb4ba7a21468e3adc59d5a5d1e24e62c6cf943119e318768b5af8136",
+      "source": {
+        "map": "65867ac566605ecd010e526e3e1d6e8eea80aaef4b5f830e3e35239bb888e366",
+        "model": "542be8fbf82e1311169b8fa006f0dfeb4dcf9015e5fb274175af6b01106ac341",
+        "order": "e214756ef360a34c0f9302d391335fa75bd70ccfba55d99ff99e90314a3c38c4",
+        "probe": "a66bfec8e2b177693a8242a6b36c2a1d936f8d8bef211da7e5517aa04775a099"
+      }
+    }
+  },
+  "tools": [
+    "bdd40af1524336bf81caa95bcfdbcf61ffd70cf4b3fa0f1223f040dc0357adf5",
+    "b10bbac81862fc079b95cd04fdbfd3352692e21950a81d00f155b4e7cc42252f"
+  ]
+}

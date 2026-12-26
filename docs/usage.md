@@ -94,6 +94,19 @@ workflow-smv verify pair.smv --job-order --monolithic --timeout 1800 --log group
 
 通常検査の初期集合，全域性，CTLの全式と反例出力を維持します．複数の反例があるとき，示される経路は設定によって変わります．`--dynamic-reordering` も指定すると，初期順は検査中に変わり得ます．`--condition`，`--ctl-decision`，`--safety-only` とは組み合わせられません．未使用のログパスを指定してください．
 
+### まず真偽を集計し，必要な式だけ反例を取得する
+
+次は `no_pr_artifact_boundary` を含むモデルと，その `.map.json` がある場合の例です．検査のたびに未使用のログ名を指定してください．
+
+```sh
+workflow-smv verify pair.smv --answers-only --job-order --monolithic --large-bdd-tables --timeout 43200 --log answers.log
+workflow-smv verify pair.smv --property no_pr_artifact_boundary --job-order --monolithic --large-bdd-tables --timeout 43200 --log path.log
+```
+
+1. `--answers-only` は通常CTLの初期集合，行き止まり，対応表との照合を残して，NuSMVに反例を出力させません．JSONで `answers_only: true` のときは，偽の式があっても `witnesses` は空です．判定にはまず status を確認し，未完了の場合は途中の回答を採用しません．`completed-with-unknown-coverage` はモデルの検査が完了しても変換範囲に留保があります．
+2. `--property` で反例を取得したい禁止式を指定し直せます．複数回の指定もできます．上の例の式が偽なら，対象とする権限差を伴う復元へ到達する経路があります．式の未収録，空の初期集合，時間切れは不達ではありません．
+3. `--large-bdd-tables` はBDDのキャッシュと表の設定を拡大して，実効値と検査完了を確認します．指定しなくても上の二段階は利用できます．`--answers-only` は `--ag-only`，`--ctl-decision`，`--safety-only`，`--condition` と併用できません．通常の反例付き検査はこれまでどおり既定です．
+
 ### 保存後に結果が変わり得るかを調べる
 
 [1行だけ違う2例](../examples/receipt-timing/README.md)を検査する場合は，次のコマンドを使います．

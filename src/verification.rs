@@ -107,6 +107,16 @@ fn queries_match(original: &str, manifest: &Value, properties: &[PropertyResult]
         }
         planned.push(expression);
     }
+    // 同じ式に複数の名前があっても，真偽が矛盾した回答を採用しない．
+    let mut values = std::collections::BTreeMap::new();
+    for answer in properties {
+        if values
+            .insert(answer.expression.as_str(), answer.value)
+            .is_some_and(|v| v != answer.value)
+        {
+            return false;
+        }
+    }
     let mut actual: Vec<_> = properties.iter().map(|p| p.expression.as_str()).collect();
     planned.sort_unstable();
     actual.sort_unstable();
@@ -656,6 +666,21 @@ fn run_process(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repeated_expressions_need_consistent_answers_for_every_name() {
+        let model = "CTLSPEC NAME first := AG !x;\nCTLSPEC NAME second := AG !x;\n";
+        let map = serde_json::json!({"properties":{"first":"AG !x","second":"AG !x"}});
+        let row = |value| PropertyResult {
+            expression: "AG !x".into(),
+            value,
+        };
+        for v in [true, false] {
+            assert!(queries_match(model, &map, &[row(v), row(v)]));
+            assert!(!queries_match(model, &map, &[row(v), row(!v)]));
+            assert!(!queries_match(model, &map, &[row(v)]));
+        }
+    }
 
     #[test]
     fn solver_answers_are_compared_as_a_multiset() {

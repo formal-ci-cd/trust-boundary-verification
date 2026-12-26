@@ -41,11 +41,12 @@ def initial(seed):
 
 
 def annotate(seed, actors, kind):
-    if kind == "free":
-        return seed
     parts = seed.split(b"</state>")
     require(kind in KINDS and len(parts) == len(actors) + 2, kind)
+    require(seed.count(b"<input ") == len(actors), "input count")
     for i, actor in enumerate(actors):
+        prefix = f'<input id="{i + 2}">'.encode()
+        require(parts[i + 1].startswith(prefix + b"</input></node>"), (kind, i))
         if (
             kind in ("all", "wrong")
             or (kind == "even" and not i % 2)
@@ -55,17 +56,14 @@ def annotate(seed, actors, kind):
         ):
             value = "0" if kind == "wrong" and i == 0 else actor
             parts[i + 1] = (
-                f'<input id="{i + 2}"><value variable="actor">{value}</value></input>'.encode()
-                + parts[i + 1]
+                prefix
+                + f'<value variable="actor">{value}</value>'.encode()
+                + parts[i + 1][len(prefix) :]
             )
     xml = b"</state>".join(parts)
     require(
-        re.sub(
-            rb'<input id="[0-9]+"><value variable="actor">[0-9]+</value></input>',
-            b"",
-            xml,
-        )
-        == seed,
+        xml.count(b"<input ") == 200
+        and re.sub(rb'<value variable="actor">[0-9]+</value>', b"", xml) == seed,
         kind,
     )
     return xml
@@ -79,7 +77,7 @@ def measure(root, data, seed, xs, actors, kind):
     (d / "verify.cmd").write_bytes(data["verify.cmd"])
     log = d / "sat.log"
     obs = run_process(["NuSMV", "-source", "verify.cmd"], d, log, limit=900)
-    obs.update(xml=sha(xml), forced=xml.count(b"<input "))
+    obs.update(xml=sha(xml), forced=xml.count(b'<value variable="actor">'))
     text = log.read_text()
     require("Trace is stored at 1 index" in text, kind)
     if obs["timeout"]:
@@ -97,7 +95,9 @@ def measure(root, data, seed, xs, actors, kind):
             and "Trace 2 execution completed successfully." in text
             and "Trace was successfully completed." in text
             and "200 steps performed." in text
-            and not re.search(r"\b(error|fatal|aborting|undefined)\b", text, re.IGNORECASE),
+            and not re.search(
+                r"\b(error|fatal|aborting|undefined)\b", text, re.IGNORECASE
+            ),
             (kind, text[-400:]),
         )
         full = (d / "full.txt").read_bytes()

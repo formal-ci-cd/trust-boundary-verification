@@ -1,0 +1,50 @@
+{
+  "base": {
+    "reader.yml": "92faa31876213e0bf17149a74897dfef621dd695e20038f50d9f47f4ed626cb0",
+    "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+  },
+  "blank": {
+    "reader.yml": "0a12c24c29b71a26e437657f8eeef8953ec77c816529a9ff02d111bb85c2f378",
+    "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+  },
+  "both": {
+    "reader.yml": "d9753867b18ffac139bb041f433a11d59a3c834a2e33fd679b454cad34b733f7",
+    "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+  },
+  "empty": {
+    "reader.yml": "bf558d7234116fe918d1cab8bb91c85827a82f7b8556b2b77e93bd3f6de69714",
+    "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+  },
+  "external": {
+    "reader.yml": "825d7437eaf7ba90f3b33029776c5d7b9c839c875200aa334527b0f8d82a5e7f",
+    "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+  },
+  "failure": {
+    "reader.yml": "a243195a22ce178b404e8b2d207f51b3aae9c505a8b3befeaf88cec768de539c",
+    "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+  },
+  "guard": {
+    "reader.yml": "0150bab6f1b3c5ce979f72849b71d81bd41ae7c0981f818d6479e9eead4d37f3",
+    "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+  },
+  "overwrite": {
+    "reader.yml": "72843d1d006dd0d128711596f814b2e44d44fe54bd8f9fc99a65e5c5540f6db3",
+    "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+  },
+  "read": {
+    "reader.yml": "9cafa4e10f3141429df8990b59106bcbd628998bace8872dc8c4f0c88e90227e",
+    "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+  },
+  "same": {
+    "reader.yml": "9429eb14b33208c823100edbf0e19c3d994e9010df9f759f5ce3b789fcf22a73",
+    "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+  },
+  "skip": {
+    "reader.yml": "b2ddb6d990e292a4f84a125094a39b901aa28600f17c62a6f54c5758dad62023",
+    "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+  },
+  "stop": {
+    "reader.yml": "30f37eed8cee8d0626b4c23a0397137a6e081919183b6182e199264695b37a8b",
+    "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+  }
+}

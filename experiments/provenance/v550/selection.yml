@@ -1,0 +1,106 @@
+name: Observe file selection
+on:
+  push:
+    branches: [observe-selection-550]
+permissions:
+  contents: read
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepare
+        run: mkdir -p dist
+      - name: Write first
+        run: echo OMIT > dist/c.txt
+      - name: Write second
+        run: echo NOTE-D > dist/d.txt
+      - name: Save order
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: order
+          retention-days: 1
+          path: |
+            dist/[cd].txt
+            !dist/c.txt
+      - name: Save reverse
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reverse
+          retention-days: 1
+          path: |
+            dist/[dc].txt
+            !dist/c.txt
+      - name: Save one
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: one
+          retention-days: 1
+          path: |
+            dist/?.txt
+            !dist/c.txt
+      - name: Save nested
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nested
+          retention-days: 1
+          path: |
+            dist/**/?.txt
+            !dist/c.txt
+      - name: Save negative
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: negative
+          retention-days: 1
+          path: |
+            dist/[!c].txt
+            !dist/c.txt
+      - name: Save none
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: none
+          retention-days: 1
+          path: |
+            dist/[cd].txt
+            !dist/c.txt
+            !dist/d.txt
+  read:
+    needs: store
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Receive order
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: order
+          path: recv/order
+      - name: Read order
+        run: cat recv/order/d.txt
+      - name: Receive reverse
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: reverse
+          path: recv/reverse
+      - name: Read reverse
+        run: cat recv/reverse/d.txt
+      - name: Receive one
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: one
+          path: recv/one
+      - name: Read one
+        run: cat recv/one/d.txt
+      - name: Receive nested
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nested
+          path: recv/nested
+      - name: Read nested
+        run: cat recv/nested/d.txt
+      - name: Receive negative
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: negative
+          path: recv/negative
+      - name: Read negative
+        run: cat recv/negative/d.txt

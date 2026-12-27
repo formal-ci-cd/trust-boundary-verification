@@ -1,0 +1,68 @@
+{
+  "compiler": "0c3ca9c3b614799a2466d945de602d3159a7c2d35f964c72c2de23a4fcc40d76",
+  "input": "0c2057e0bd1a912061bad09cf3f532630cdfef764bfd7af5788ce43b2a217ac7",
+  "observed": "d1acbb77b9dc2b2f456e6ad4caaa3df6fe126c68fd716c08bb29a016a48ebf4b",
+  "result": {
+    "definitions": {
+      "excluded": "object_5",
+      "joint": "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((pc_j0 = done & pc_j1 = done) & !object_5) & conclusion_j0_s0 = v73756363657373) & outcome_j0_s0 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s2 = v73756363657373) & outcome_j0_s2 = v73756363657373) & conclusion_j0_s3 = v73756363657373) & outcome_j0_s3 = v73756363657373) & conclusion_j0_s4 = v73756363657373) & outcome_j0_s4 = v73756363657373) & conclusion_j0_s5 = v73756363657373) & outcome_j0_s5 = v73756363657373) & conclusion_j0_s6 = v73756363657373) & outcome_j0_s6 = v73756363657373) & conclusion_j0_s7 = v73756363657373) & outcome_j0_s7 = v73756363657373) & conclusion_j0_s8 = v73756363657373) & outcome_j0_s8 = v73756363657373) & conclusion_j0_s9 = v73756363657373) & outcome_j0_s9 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s2 = v73756363657373) & outcome_j1_s2 = v73756363657373) & conclusion_j1_s3 = v73756363657373) & outcome_j1_s3 = v73756363657373) & conclusion_j1_s4 = v73756363657373) & outcome_j1_s4 = v73756363657373) & conclusion_j1_s5 = v73756363657373) & outcome_j1_s5 = v73756363657373) & conclusion_j1_s6 = v73756363657373) & outcome_j1_s6 = v73756363657373) & conclusion_j1_s7 = v73756363657373) & outcome_j1_s7 = v73756363657373) & conclusion_j1_s8 = v73756363657373) & outcome_j1_s8 = v73756363657373) & object_0) & object_receipt_0) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874_content = v4e4f54452d440a) & object_1) & object_receipt_1) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874_content = v4e4f54452d440a) & object_2) & object_receipt_2) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874_content = v4e4f54452d440a) & object_3) & object_receipt_3) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874_content = v4e4f54452d440a) & object_4) & object_receipt_4) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874_content = v4e4f54452d440a)",
+      "other": "((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & !(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((pc_j0 = done & pc_j1 = done) & !object_5) & conclusion_j0_s0 = v73756363657373) & outcome_j0_s0 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s2 = v73756363657373) & outcome_j0_s2 = v73756363657373) & conclusion_j0_s3 = v73756363657373) & outcome_j0_s3 = v73756363657373) & conclusion_j0_s4 = v73756363657373) & outcome_j0_s4 = v73756363657373) & conclusion_j0_s5 = v73756363657373) & outcome_j0_s5 = v73756363657373) & conclusion_j0_s6 = v73756363657373) & outcome_j0_s6 = v73756363657373) & conclusion_j0_s7 = v73756363657373) & outcome_j0_s7 = v73756363657373) & conclusion_j0_s8 = v73756363657373) & outcome_j0_s8 = v73756363657373) & conclusion_j0_s9 = v73756363657373) & outcome_j0_s9 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s2 = v73756363657373) & outcome_j1_s2 = v73756363657373) & conclusion_j1_s3 = v73756363657373) & outcome_j1_s3 = v73756363657373) & conclusion_j1_s4 = v73756363657373) & outcome_j1_s4 = v73756363657373) & conclusion_j1_s5 = v73756363657373) & outcome_j1_s5 = v73756363657373) & conclusion_j1_s6 = v73756363657373) & outcome_j1_s6 = v73756363657373) & conclusion_j1_s7 = v73756363657373) & outcome_j1_s7 = v73756363657373) & conclusion_j1_s8 = v73756363657373) & outcome_j1_s8 = v73756363657373) & object_0) & object_receipt_0) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6f726465722f642e747874_content = v4e4f54452d440a) & object_1) & object_receipt_1) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f726576657273652f642e747874_content = v4e4f54452d440a) & object_2) & object_receipt_2) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6f6e652f642e747874_content = v4e4f54452d440a) & object_3) & object_receipt_3) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6e65737465642f642e747874_content = v4e4f54452d440a) & object_4) & object_receipt_4) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874_shared) & file_j0_v2f776f726b73706163652f726563762f6e656761746976652f642e747874_content = v4e4f54452d440a))",
+      "terminal": "(pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled})"
+    },
+    "diagnostics": [
+      [
+        "job-key",
+        "timeout-minutesは未移植"
+      ],
+      [
+        "shell-restricted-form",
+        "&&連鎖と cat 2>/dev/null || true を受理: Linux の既定Shell。runner が既定bashへ適用する set -e と、|| true が step の exit status だけを 0 にすることが受理根拠"
+      ],
+      [
+        "job-key",
+        "timeout-minutesは未移植"
+      ],
+      [
+        "cache-inventory-closed",
+        "初期 remote Cache 在庫は存在しない（cache_inventory が空）と、モデル領域内の初期候補全体を網羅する明示前提として扱う（制御 fixture または独立の根拠による明示指定であり、実サービスの全 cache を主張しない）"
+      ],
+      [
+        "artifact-path-region",
+        "upload の glob 選択は有限候補のみ照合する．未知処理が作る member について候補外の一致・不一致は断定しない"
+      ]
+    ],
+    "positive": {
+      "excluded": false,
+      "joint": true,
+      "other": false,
+      "terminal": true
+    },
+    "probe": "d953411366ca2c28abecb200b375cd24312844702b378ac92f9b1b5fe3b60529",
+    "receipt_candidate": true,
+    "settings": {
+      "cache_inventory_complete": true,
+      "disable_cancel_input": true,
+      "operation_outcome": true,
+      "repository_default_write": false,
+      "require_artifact_selection": true,
+      "trace_object_receipts": true,
+      "trace_uses": true
+    },
+    "smv": "0f4ec86e1438f7312b834addb89c074841b169b1f477f5a1822164e51f830d50",
+    "status": "completed-with-unknown-coverage",
+    "verification": {
+      "answers_only": true,
+      "ctl_nonempty": true,
+      "deadlock_free": true,
+      "exit_code": 0,
+      "invariants": {
+        "AG !observed_excluded": true,
+        "AG !observed_joint": false,
+        "AG !observed_other": true,
+        "AG !observed_terminal": false
+      },
+      "nonempty": true
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

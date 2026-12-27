@@ -1,0 +1,38 @@
+{
+  "empty": "warning",
+  "items": {
+    "negative": {
+      "file": "d.txt",
+      "source_id_matches": true,
+      "text": "NOTE-D\n",
+      "zip_matches": true
+    },
+    "nested": {
+      "file": "d.txt",
+      "source_id_matches": true,
+      "text": "NOTE-D\n",
+      "zip_matches": true
+    },
+    "one": {
+      "file": "d.txt",
+      "source_id_matches": true,
+      "text": "NOTE-D\n",
+      "zip_matches": true
+    },
+    "order": {
+      "file": "d.txt",
+      "source_id_matches": true,
+      "text": "NOTE-D\n",
+      "zip_matches": true
+    },
+    "reverse": {
+      "file": "d.txt",
+      "source_id_matches": true,
+      "text": "NOTE-D\n",
+      "zip_matches": true
+    }
+  },
+  "jobs": 2,
+  "steps": 19,
+  "workflow": "0c2057e0bd1a912061bad09cf3f532630cdfef764bfd7af5788ce43b2a217ac7"
+}

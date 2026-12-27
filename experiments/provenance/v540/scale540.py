@@ -142,7 +142,9 @@ def one(d, b, k, args, env):
     return {
         **r,
         "status": doc["status"],
-        "reach": answers(doc, (d / "solver.log").read_bytes(), q,(d/"verify.out").read_text()),
+        "reach": answers(
+            doc, (d / "solver.log").read_bytes(), q, (d / "verify.out").read_text()
+        ),
     }
 
 

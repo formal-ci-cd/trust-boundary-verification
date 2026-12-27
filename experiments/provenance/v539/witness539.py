@@ -78,7 +78,9 @@ def record(b, models, out):
             ).returncode
         ensure(rc == 0, k)
         doc = load(work / "response.json")
-        verified = log_values((work/"solver.log").read_text(),(work/"response.json").read_text())
+        verified = log_values(
+            (work / "solver.log").read_text(), (work / "response.json").read_text()
+        )
         ensure(
             doc["initial_states_nonempty"] is doc["ctl_initial_states_nonempty"] is True
             and doc["status"] == base["rows"][k]["status"]
@@ -87,7 +89,8 @@ def record(b, models, out):
         )
         answers = {s["expression"]: s["value"] for s in doc["properties"]}
         ensure(
-            answers == verified and len(answers) == len(doc["properties"])
+            answers == verified
+            and len(answers) == len(doc["properties"])
             and all(type(v) is bool for v in answers.values()),
             k,
         )

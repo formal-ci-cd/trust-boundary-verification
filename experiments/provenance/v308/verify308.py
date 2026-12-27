@@ -99,8 +99,14 @@ def main():
     args = parser.parse_args()
     structural()
     subprocess.run(
-        [sys.executable, "-B", V.parents[1] / "examples/receipt-receiver/run.py", "--check-inputs"],
-        cwd=V.parents[1], check=True,
+        [
+            sys.executable,
+            "-B",
+            V.parents[1] / "examples/receipt-receiver/run.py",
+            "--check-inputs",
+        ],
+        cwd=V.parents[1],
+        check=True,
     )
     series = subprocess.check_output([sys.executable, "-B", V / "v333/count333.py"])
     check(series == (V / "v333/counts.json").read_bytes(), "independent counts")
@@ -395,6 +401,8 @@ def main():
         "v545/test545",
         "v547/audit547",
         "v548/audit548",
+        "v549/check549",
+        "v550/check550",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

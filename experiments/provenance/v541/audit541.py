@@ -115,7 +115,7 @@ def record(w, before, after, s0, s1):
         "support_digest": rank(pairs.read(w / "v2/index.json")),
         "development": diff(a[:100], b[:100]),
         "evaluation": diff(a[100:], b[100:]),
-        "overlap_pairs":len(b)-100-len(novel),
+        "overlap_pairs": len(b) - 100 - len(novel),
         "disjoint_texts": diff([a[i] for i in novel], [b[i] for i in novel]),
         "supplemented": diff(c, d),
         "support_effect": diff(b[:100], d),
@@ -130,7 +130,10 @@ def audit(doc):
         and lock["overlap_texts"] == 2,
         "lock",
     )
-    check(doc["overlap_pairs"] == 302-doc["disjoint_texts"]["count"],"overlap occurrences")
+    check(
+        doc["overlap_pairs"] == 302 - doc["disjoint_texts"]["count"],
+        "overlap occurrences",
+    )
     for group in [
         "development",
         "evaluation",

@@ -1,0 +1,219 @@
+{
+  "compiler": "4441890d6e4dd3022c17b02407b091321f84c464bfbfa0a61431e46e60907b48",
+  "definitions": {
+    "strict-reader.yml": "3a3d2d28b3dbcc9d57fd5e1ca5c7f884f998e0e90416297425a67237c8701f3f",
+    "strict-source.yml": "5ea5fb86b1b42f2f50988f94781dfee586409946403608e7b623e1dad7d28ace",
+    "tolerant-reader.yml": "cbe92909822fcb46a59639c16f16c15d4ce1d01e3d073760ebbed5dd90915871",
+    "tolerant-source.yml": "7a1d0e3b058215df448d28d655f7b90ed29ab9241ed672c7d8cef0fd24d7916e"
+  },
+  "observations_sha": "01826bed834b6db1792d7a39c3ed8b154c1dafb2d04cd104dd2bedf96ad4729c",
+  "rows": {
+    "strict": {
+      "definitions": {
+        "contents": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a))",
+        "inventory": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))",
+        "jobs": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = failed & pc_j1 = done) & pc_j2 = done))",
+        "joint": "((((((((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = failed & pc_j1 = done) & pc_j2 = done)) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v6661696c757265) & conclusion_j0_s2 = v6661696c757265) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v736b6970706564) & conclusion_j1_s2 = v736b6970706564) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a)))",
+        "other": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & !((((((((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = failed & pc_j1 = done) & pc_j2 = done)) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v6661696c757265) & conclusion_j0_s2 = v6661696c757265) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v736b6970706564) & conclusion_j1_s2 = v736b6970706564) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a))))",
+        "permission": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))",
+        "selection": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))",
+        "steps": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v6661696c757265) & conclusion_j0_s2 = v6661696c757265) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v736b6970706564) & conclusion_j1_s2 = v736b6970706564) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))",
+        "terminal": "((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled})"
+      },
+      "diagnostics": [
+        [
+          "job-key",
+          "timeout-minutesは未移植"
+        ],
+        [
+          "job-key",
+          "timeout-minutesは未移植"
+        ],
+        [
+          "cache-inventory-closed",
+          "初期 remote Cache 在庫は存在しない（cache_inventory が空）と、モデル領域内の初期候補全体を網羅する明示前提として扱う（制御 fixture または独立の根拠による明示指定であり、実サービスの全 cache を主張しない）"
+        ]
+      ],
+      "policies": {
+        "check[0]": false,
+        "check[1]": true,
+        "collect": false
+      },
+      "positive": {
+        "contents": true,
+        "inventory": true,
+        "jobs": true,
+        "joint": true,
+        "other": false,
+        "permission": true,
+        "selection": true,
+        "steps": true,
+        "terminal": true
+      },
+      "probe": "0580728fec234db36dacce7cee8ad1e0a16507020edb0f39bbf6bb3c70d02245",
+      "receipt_candidate": true,
+      "settings": {
+        "assume_overwrite_delete": false,
+        "cache_inventory_complete": true,
+        "disable_cancel_input": true,
+        "operation_outcome": true,
+        "repository_default_write": false,
+        "repository_visibility": "private",
+        "require_artifact_selection": true,
+        "runs": [
+          {
+            "base_branch": "main",
+            "default_branch": "main",
+            "event": "workflow_dispatch",
+            "fork": false,
+            "head_branch": "main",
+            "run": "run0",
+            "runner_os": "Linux"
+          },
+          {
+            "base_branch": "main",
+            "default_branch": "main",
+            "event": "workflow_run",
+            "head_branch": "main",
+            "run": "run1",
+            "runner_os": "Linux",
+            "workflow_present": true
+          }
+        ],
+        "send_write_tokens": false,
+        "split_artifact_overwrite": false,
+        "trace_run_pair": [
+          0,
+          1
+        ],
+        "trace_write_scopes": [
+          "contents"
+        ]
+      },
+      "smv": "9982e2c7dfca7c233ed56c7ba34e074384a77ffab150d260a09acf63af5e3093",
+      "status": "completed-with-unknown-coverage",
+      "verification": {
+        "answers_only": true,
+        "ctl_nonempty": true,
+        "deadlock_free": true,
+        "exit_code": 0,
+        "invariants": {
+          "AG !observed_contents": false,
+          "AG !observed_inventory": false,
+          "AG !observed_jobs": false,
+          "AG !observed_joint": false,
+          "AG !observed_other": true,
+          "AG !observed_permission": false,
+          "AG !observed_selection": false,
+          "AG !observed_steps": false,
+          "AG !observed_terminal": false
+        },
+        "nonempty": true
+      }
+    },
+    "tolerant": {
+      "definitions": {
+        "contents": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a))",
+        "inventory": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))",
+        "jobs": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = done & pc_j1 = failed) & pc_j2 = done))",
+        "joint": "((((((((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = done & pc_j1 = failed) & pc_j2 = done)) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v736b6970706564) & conclusion_j0_s2 = v736b6970706564) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v6661696c757265) & conclusion_j1_s2 = v6661696c757265) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a)))",
+        "other": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & !((((((((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((pc_j0 = done & pc_j1 = failed) & pc_j2 = done)) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v736b6970706564) & conclusion_j0_s2 = v736b6970706564) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v6661696c757265) & conclusion_j1_s2 = v6661696c757265) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((object_0 & !object_1) & object_2) & !object_3))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))) & (((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874 & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d72657175697265642f6e6f74652e747874_content = v4e4f54452d580a) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_shared) & file_j2_v2f776f726b73706163652f6e6f74652d736f66742f6e6f74652e747874_content = v4e4f54452d580a))))",
+        "permission": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & ((!(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens)))) & !(FALSE & !((event_r0 = v70756c6c5f72657175657374 & fork_r0 & !(send_write_tokens))))) & !(FALSE & !((event_r1 = v70756c6c5f72657175657374 & fork_r1 & !(send_write_tokens))))))",
+        "selection": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (object_receipt_0 & object_receipt_1))",
+        "steps": "(((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled}) & (((((((((((((((((((outcome_j0_s0 = v73756363657373 & conclusion_j0_s0 = v73756363657373) & outcome_j0_s1 = v73756363657373) & conclusion_j0_s1 = v73756363657373) & outcome_j0_s2 = v736b6970706564) & conclusion_j0_s2 = v736b6970706564) & outcome_j1_s0 = v73756363657373) & conclusion_j1_s0 = v73756363657373) & outcome_j1_s1 = v73756363657373) & conclusion_j1_s1 = v73756363657373) & outcome_j1_s2 = v6661696c757265) & conclusion_j1_s2 = v6661696c757265) & outcome_j2_s0 = v73756363657373) & conclusion_j2_s0 = v73756363657373) & outcome_j2_s1 = v73756363657373) & conclusion_j2_s1 = v73756363657373) & outcome_j2_s2 = v73756363657373) & conclusion_j2_s2 = v73756363657373) & outcome_j2_s3 = v73756363657373) & conclusion_j2_s3 = v73756363657373))",
+        "terminal": "((pc_j0 in {done,failed,skipped,cancelled} & pc_j1 in {done,failed,skipped,cancelled}) & pc_j2 in {done,failed,skipped,cancelled})"
+      },
+      "diagnostics": [
+        [
+          "job-key",
+          "timeout-minutesは未移植"
+        ],
+        [
+          "job-key",
+          "timeout-minutesは未移植"
+        ],
+        [
+          "cache-inventory-closed",
+          "初期 remote Cache 在庫は存在しない（cache_inventory が空）と、モデル領域内の初期候補全体を網羅する明示前提として扱う（制御 fixture または独立の根拠による明示指定であり、実サービスの全 cache を主張しない）"
+        ]
+      ],
+      "policies": {
+        "check[0]": false,
+        "check[1]": true,
+        "collect": false
+      },
+      "positive": {
+        "contents": true,
+        "inventory": true,
+        "jobs": true,
+        "joint": true,
+        "other": false,
+        "permission": true,
+        "selection": true,
+        "steps": true,
+        "terminal": true
+      },
+      "probe": "4a8141bd18b18795a74bcce42c51796c0ae20e136923f002c94fe984bf2cf521",
+      "receipt_candidate": true,
+      "settings": {
+        "assume_overwrite_delete": false,
+        "cache_inventory_complete": true,
+        "disable_cancel_input": true,
+        "operation_outcome": true,
+        "repository_default_write": false,
+        "repository_visibility": "private",
+        "require_artifact_selection": true,
+        "runs": [
+          {
+            "base_branch": "main",
+            "default_branch": "main",
+            "event": "workflow_dispatch",
+            "fork": false,
+            "head_branch": "main",
+            "run": "run0",
+            "runner_os": "Linux"
+          },
+          {
+            "base_branch": "main",
+            "default_branch": "main",
+            "event": "workflow_run",
+            "head_branch": "main",
+            "run": "run1",
+            "runner_os": "Linux",
+            "workflow_present": true
+          }
+        ],
+        "send_write_tokens": false,
+        "split_artifact_overwrite": false,
+        "trace_run_pair": [
+          0,
+          1
+        ],
+        "trace_write_scopes": [
+          "contents"
+        ]
+      },
+      "smv": "84ef86d49908e35c2f6798f32dbf23799fc1efd5dc9aaa6ce008bc4437db5a38",
+      "status": "completed-with-unknown-coverage",
+      "verification": {
+        "answers_only": true,
+        "ctl_nonempty": true,
+        "deadlock_free": true,
+        "exit_code": 0,
+        "invariants": {
+          "AG !observed_contents": false,
+          "AG !observed_inventory": false,
+          "AG !observed_jobs": false,
+          "AG !observed_joint": false,
+          "AG !observed_other": true,
+          "AG !observed_permission": false,
+          "AG !observed_selection": false,
+          "AG !observed_steps": false,
+          "AG !observed_terminal": false
+        },
+        "nonempty": true
+      }
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

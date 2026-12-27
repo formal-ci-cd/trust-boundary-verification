@@ -1,0 +1,307 @@
+{
+  "binary": "271e5c0b9d635ca836e3b13e5a0c71f283e12b03a6db08f561ca9ca11d6c1979",
+  "cases": {
+    "absent": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "4755dfd9ae60a73dea643c6f6709c7f9b64399f21649c55cc6490418e73e354a"
+      },
+      "model": "fab4b49f1a3c7697e1762dbe0369bbda6cddc7de97b08f1b4fef1ae527905d4a",
+      "probe": "31b99a1b91e80bdaac8199a242bce71ff758b1f78bce267d63f8c88124a5bf49",
+      "properties": {
+        "AG !object_receipt_0": true,
+        "AG !pr_artifact_boundary": true,
+        "AG !pr_object_restored": true
+      },
+      "reach": {
+        "no_pr_artifact_boundary": false,
+        "no_pr_object_restored": false,
+        "no_receipt_object_0": false
+      },
+      "solver": "c2d9e3935e6713d7340cf76a46d3bdb077cf5ad1cb4d84671376de7728330275",
+      "status": "completed-with-unknown-coverage"
+    },
+    "atomic": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "3d9f3450330814af5b02362e867b47ff2b8b364a09ea249230d160d2ca9d5074",
+        "settings.json": "648ee20a86dd57be6c2e165ea7beb2694bcc741d980e769216d27f44f178e537"
+      },
+      "model": "a7bba85d7be2a6bdcf74883e89ccdd4de66d835e87693eaf5e5c8ad65348ffbb",
+      "probe": "1591590783bb446069af30843b8d2ccf066bf8a87a3af0d8b1b2e96c47580516",
+      "properties": {
+        "AG !object_receipt_0": true,
+        "AG !object_receipt_1": false,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": false,
+        "no_receipt_object_1": true
+      },
+      "solver": "3ff6331cea5e400ba1a40253bc273f8b25bce80ade748e82228bcdaec2ba5979",
+      "status": "completed-with-unknown-coverage"
+    },
+    "duplicate": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "ecaac43929d69a3e257cc1c372c2217d86681f18bb785726b80942929e1b5ec3",
+        "producer.yml": "5112b1312c2d81b0b54a6ee26b9d59c0316d1965f68c84f72826956cd0bedcdb",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "07e3a1ad32168632ed3a1391bf751646f6293983f3c958ff84799d2483d833ea",
+      "probe": "9a368c7c8ae103f2018da9498e16e52a631c462df4d1af2d92710934fe169247",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !object_receipt_1": true,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true,
+        "no_receipt_object_1": false
+      },
+      "solver": "ae459a16ec63a6b7f9eac06256dd2f484f2be408288be5dee1208a4dc13e49ff",
+      "status": "completed-with-unknown-coverage"
+    },
+    "empty-error": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "ecaac43929d69a3e257cc1c372c2217d86681f18bb785726b80942929e1b5ec3",
+        "producer.yml": "c756c4bb6d106ceda053b961de3f5d95c4aa661f3c476ae8ebd9902c6dc5101d",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "eed07caf25686efbceea93e9bc11b90a1bf3ae2f00b39e387c0ee1050db85d0a",
+      "probe": "e956d5eebe0aa7e30e0d1bff87f3f1b0579caf3f11beeab686143d766056f051",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !object_receipt_1": true,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true,
+        "no_receipt_object_1": false
+      },
+      "solver": "66a1e2bf0e166b69870215a4fe41217c1cda7b2655c789c066ec3c38ded72dbb",
+      "status": "completed-with-unknown-coverage"
+    },
+    "empty-ignore": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "b389b31afc4c76242cd77c066707bc25701d6c1f12326f7b30bb826f9ec6f71e",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "901aa03681c2a10543dd07904f5f5105916656263b0f074fa41f46987daffcce",
+      "probe": "aa131ab3284d4b0f8655fb20eaec9228eab573cc26708fe7fc7e6c2a471f5fc5",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !object_receipt_1": true,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true,
+        "no_receipt_object_1": false
+      },
+      "solver": "1460fd4f4d4ccf9afb0cedb08a83b03cd07fa7fddd361f8fd25592f2535aba5d",
+      "status": "completed-with-unknown-coverage"
+    },
+    "empty-warn": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "3177177ea0d1103bf60f72d07389697e23eb68e7696199d8ee2498e91ed07b25",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "901aa03681c2a10543dd07904f5f5105916656263b0f074fa41f46987daffcce",
+      "probe": "aa131ab3284d4b0f8655fb20eaec9228eab573cc26708fe7fc7e6c2a471f5fc5",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !object_receipt_1": true,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true,
+        "no_receipt_object_1": false
+      },
+      "solver": "93d67dd34b0d619236e646647bfc0fd1417f57b17f35bb3cb8119bc752bdde9d",
+      "status": "completed-with-unknown-coverage"
+    },
+    "fork": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "d447fc7f78401ebef9626a3ddd547e6427ec7b0fd332cd6bb59139447cbfb00b",
+      "probe": "62f6f67077c27fc6cb8a00fe69443136e367e108fd46620e058dde7273c3363b",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true
+      },
+      "solver": "5d56e817102db6e0a09c726a909a38e16cd010d756424695ea45d4314a7a9623",
+      "status": "completed-with-unknown-coverage"
+    },
+    "no-actions": {
+      "diagnostics": [
+        "cache-inventory-closed",
+        "artifact-read-permission"
+      ],
+      "inputs": {
+        "consumer.yml": "ca6b0a138081a78a53482597ad143a6d31a3dd99d5f02224479895230cd7d058",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "a20b578c0df2aff1fb1994cec927f56dc287c09fcfe1f0c1ad3583dfd9c988db",
+      "probe": "c5d6bee2d0f551402d62eca84c148e071353dfc140ff5726e9abc9a7edc5af28",
+      "properties": {
+        "AG !object_receipt_0": true,
+        "AG !pr_artifact_boundary": true,
+        "AG !pr_object_restored": true
+      },
+      "reach": {
+        "no_pr_artifact_boundary": false,
+        "no_pr_object_restored": false,
+        "no_receipt_object_0": false
+      },
+      "solver": "91594b94ae2c5a101c34e97e43081c5628f1863a2f55e043de75364dc5a0a165",
+      "status": "completed-with-unknown-coverage"
+    },
+    "read": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "cace6349c365b82d70db1571ecb687ae5a7e818e3cab0cf4d58f27bde7e83fbb",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "6bfa3b703f8b459d5e8c3d4b0377679dd83ffcc9a08058b481a52ca0ed60c5b1",
+      "probe": "2027633573f943add1ae88a44584769ae65dd409cbb5ccc3149696d72538e89f",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !pr_artifact_boundary": true,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": false,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": true
+      },
+      "solver": "6c54b7372d8df53f52393925575ca93c005b0a1ce5a348ba00a5b9483039e3ae",
+      "status": "completed-with-unknown-coverage"
+    },
+    "same-repo": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "698b4309867fd7c880fc6fe016b61bb253a73c7a3355cb181585667fa702ac76"
+      },
+      "model": "90d88aac42e550b340fbf79e779dd7529b5f40a028c6000337d32a63e2526c14",
+      "probe": "706c3e93c56d816ba13bf2705b967bf740584a3b16d251a8d89499c27b3e2469",
+      "properties": {
+        "AG !object_receipt_0": false,
+        "AG !pr_artifact_boundary": true,
+        "AG !pr_object_restored": true
+      },
+      "reach": {
+        "no_pr_artifact_boundary": false,
+        "no_pr_object_restored": false,
+        "no_receipt_object_0": true
+      },
+      "solver": "df58ae4d1b9662641fceba654bb210d493203b50732564aa2c4e259ca66e4c86",
+      "status": "completed-with-unknown-coverage"
+    },
+    "skip": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "6c3597ecff02c268301832d5aef1c9d800db4d5a4d2ee348eb2d014d66ab55ea",
+        "producer.yml": "0fee6d725e298590439777429964844989cf5557702347e817a1d4e10d2d1040",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "d2dd74007c05a610daeff846d092a61507a6d28b60e3eea636376c46c0d10e44",
+      "probe": "14deccd9a946fd30687f8748e7ecb0bb07f8fa6585ce00d503031350936f187c",
+      "properties": {
+        "AG !object_receipt_0": true,
+        "AG !pr_artifact_boundary": true,
+        "AG !pr_object_restored": true
+      },
+      "reach": {
+        "no_pr_artifact_boundary": false,
+        "no_pr_object_restored": false,
+        "no_receipt_object_0": false
+      },
+      "solver": "0e20eae793c935a3dc1e2fcfacf8af18f90c61fa8e9b3c096681e6f82c5683ec",
+      "status": "completed-with-unknown-coverage"
+    },
+    "split": {
+      "diagnostics": [
+        "cache-inventory-closed"
+      ],
+      "inputs": {
+        "consumer.yml": "e679461bf027339296d3f4aad51640119031bfdab2db85a8d156f83c2b4485e8",
+        "producer.yml": "3d9f3450330814af5b02362e867b47ff2b8b364a09ea249230d160d2ca9d5074",
+        "settings.json": "c7948d1e95a65cfee6b17341d441479011f61023f7c1a2600fb9c4201863f0ad"
+      },
+      "model": "ee980ed31d45a8c2772153964a1ea93bb89e6a72e41539701e408e83655e794d",
+      "probe": "299e6eff12bd28149b300aa8e7af949946c222f54ff15308db9c7463e232ae84",
+      "properties": {
+        "AG !object_receipt_0": true,
+        "AG !object_receipt_1": false,
+        "AG !pr_artifact_boundary": false,
+        "AG !pr_object_restored": false
+      },
+      "reach": {
+        "no_pr_artifact_boundary": true,
+        "no_pr_object_restored": true,
+        "no_receipt_object_0": false,
+        "no_receipt_object_1": true
+      },
+      "solver": "5e2dfb79e0b87778cb0f0b0ea69ae67d5dc972cb970746e2655a451f14e7e92b",
+      "status": "completed-with-unknown-coverage"
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

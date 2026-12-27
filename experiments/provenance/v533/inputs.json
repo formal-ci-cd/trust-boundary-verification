@@ -1,0 +1,35 @@
+{
+  "base": {
+    "hashes": {
+      "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+      "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+    },
+    "models": {
+      "always": "2072b61ca42e0d6926ae72dcbe814d877b5b6b8b50f6c121f59c05dacb142b29",
+      "free": "6dedbb2a492ea47c8d0419cb0fdc5a329201a71e7346bc5f868a94cf9724fc55"
+    },
+    "scanner": "6182f753e319c402"
+  },
+  "read": {
+    "hashes": {
+      "reader.yml": "bb79f7f84d518805b5120910236dee70630cd6dfaf5e3355e46ff1bd3e3bd91d",
+      "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+    },
+    "models": {
+      "always": "8bebfb7dd151b8dfba6e94d7f3a1097fbf42b7508b549b22b8119ef1e9911951",
+      "free": "11b7903cd0c2d1c3fd0c4ea5966b88d0d6caadcfcba50bbd8c778cdd2460850f"
+    },
+    "scanner": "6b530b1d45f53e1c"
+  },
+  "skip": {
+    "hashes": {
+      "reader.yml": "11184d78a2af895e3efa8be2095391e3785b5465da5d975a75f3e5a235fc3595",
+      "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+    },
+    "models": {
+      "always": "7f410fe6ca76b9353c6556fa8d1c905037a0f8147fb571777551d15f48b25c4c",
+      "free": "daf775a57c08200de99b45010afd90022be8352c549ca8f8242a6bb58fd638bc"
+    },
+    "scanner": "e1e412635a652a06"
+  }
+}

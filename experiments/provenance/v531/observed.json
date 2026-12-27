@@ -1,0 +1,638 @@
+{
+  "definitions": {
+    "absent-reader.yml": "7239cf326638c23860de51f57be65d8cf2aba590ec3f2dba0ecbc9c7ccb9745d",
+    "absent-source.yml": "5eb7bffc4efba978f4bd73a467523264d19f3f51455fd751cb01c0272564d22f",
+    "base-reader.yml": "92faa31876213e0bf17149a74897dfef621dd695e20038f50d9f47f4ed626cb0",
+    "base-source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579",
+    "call-reader.yml": "1605823f1ad2aa5c9ae2365b992ef84edadc1df511875aa7e677eaf75ec3531e",
+    "call-source.yml": "1c7a4661f7b5404be38307ce67ed5daeaf9b5cfaebd30a88f9236eebb4089262",
+    "collision-reader.yml": "88773bf038c1c88922c71335d9863a97e73250c2c8ad1a6abfbc0e4315a2b272",
+    "collision-source.yml": "5afda406921c14ab8f30b3ad94f620e406de27ed7a310c89183e901f93beabc8",
+    "empty-reader.yml": "f678afd56c9a421a915f9523b0883bfb0562f1f7972df58073722b7b96435b44",
+    "empty-source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4",
+    "failure-reader.yml": "a243195a22ce178b404e8b2d207f51b3aae9c505a8b3befeaf88cec768de539c",
+    "failure-source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c",
+    "guard-reader.yml": "0150bab6f1b3c5ce979f72849b71d81bd41ae7c0981f818d6479e9eead4d37f3",
+    "guard-source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3",
+    "library.yml": "e1ea78c5d8a41fb092d384e08ff4e81cb83e830bdb67328572f1c44b1005f82b",
+    "matrix-reader.yml": "eecc9a48a08d9798056901babfcbf1970f04208613ec4c7085ea46ac85722144",
+    "matrix-source.yml": "091dbd6d8ed11281b43b8e48f53f7760ee1cb7c16d0f9c7dec7b44382b46e6f8",
+    "overwrite-reader.yml": "5619bc9f80d2af57e0b6e3414c9d2e22e1e3b49ec1eae91e33e6b9b6bb2f37d3",
+    "overwrite-source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6",
+    "parallel-reader.yml": "2c26a95466cfdeeac3aeba9e2e95e18a73d3631814e00a56c053c2f60546858d",
+    "parallel-source.yml": "add21329a49b355f220912b9ab34923a66d1136f7635cc98d0ac90feba80717c",
+    "read-reader.yml": "9cafa4e10f3141429df8990b59106bcbd628998bace8872dc8c4f0c88e90227e",
+    "read-source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+  },
+  "pairs": {
+    "absent": {
+      "deleted": [],
+      "downloads": {},
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "failure",
+          "steps": [
+            {
+              "conclusion": "failure",
+              "label": "Receive other",
+              "reason": "no-match"
+            },
+            {
+              "conclusion": "skipped",
+              "label": "Observe other"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {},
+      "receiver": "failure",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    },
+    "base": {
+      "deleted": [],
+      "downloads": {
+        "note": "send@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "write",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-A"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    },
+    "call": {
+      "deleted": [],
+      "downloads": {
+        "note": "invoke__nested@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "invoke__nested": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-C"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-C"
+      },
+      "receiver": "success",
+      "remaining": [
+        "invoke__nested@1"
+      ],
+      "source": "success"
+    },
+    "collision": {
+      "deleted": [],
+      "downloads": {
+        "note": "send@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-B"
+            },
+            {
+              "conclusion": "success",
+              "label": "Duplicate",
+              "reason": "conflict"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-A"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    },
+    "empty": {
+      "deleted": [],
+      "downloads": {
+        "note": "send@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            },
+            {
+              "conclusion": "success",
+              "label": "No input",
+              "warning": "no-input"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-A"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    },
+    "failure": {
+      "deleted": [],
+      "downloads": {
+        "note": "send@1",
+        "post": "send@4"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "write",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Receive post"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe post"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "failure",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            },
+            {
+              "conclusion": "failure",
+              "label": "Missing",
+              "reason": "no-input"
+            },
+            {
+              "conclusion": "skipped",
+              "label": "Omitted"
+            },
+            {
+              "conclusion": "success",
+              "label": "Post failure",
+              "stored": "post"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-A",
+        "post": "NOTE-A"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@1",
+        "send@4"
+      ],
+      "source": "failure"
+    },
+    "guard": {
+      "deleted": [],
+      "downloads": {},
+      "jobs": {
+        "collect": {
+          "status": "skipped",
+          "steps": []
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": false,
+      "markers": {},
+      "receiver": "skipped",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    },
+    "matrix": {
+      "deleted": [],
+      "downloads": {
+        "final": "finish@1",
+        "note-first": "produce[0]@1",
+        "note-second": "produce[1]@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note-first"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note-first"
+            },
+            {
+              "conclusion": "success",
+              "label": "Receive note-second"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note-second"
+            },
+            {
+              "conclusion": "success",
+              "label": "Receive final"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe final"
+            }
+          ]
+        },
+        "finish": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-F"
+            },
+            {
+              "conclusion": "success",
+              "label": "Finish",
+              "stored": "final"
+            }
+          ]
+        },
+        "produce[0]": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-M"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note-first"
+            }
+          ]
+        },
+        "produce[1]": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-M"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note-second"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "final": "NOTE-F",
+        "note-first": "NOTE-M",
+        "note-second": "NOTE-M"
+      },
+      "receiver": "success",
+      "remaining": [
+        "finish@1",
+        "produce[0]@1",
+        "produce[1]@1"
+      ],
+      "source": "success"
+    },
+    "overwrite": {
+      "deleted": [
+        "send@1"
+      ],
+      "downloads": {
+        "note": "send@3"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-B"
+            },
+            {
+              "conclusion": "success",
+              "label": "Replace",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-B"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@3"
+      ],
+      "source": "success"
+    },
+    "parallel": {
+      "deleted": [
+        "left@1"
+      ],
+      "downloads": {
+        "note": "right@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "left": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-L"
+            },
+            {
+              "conclusion": "success",
+              "label": "Left",
+              "stored": "note"
+            }
+          ]
+        },
+        "right": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-R"
+            },
+            {
+              "conclusion": "success",
+              "label": "Right",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-R"
+      },
+      "receiver": "success",
+      "remaining": [
+        "right@1"
+      ],
+      "source": "success"
+    },
+    "read": {
+      "deleted": [],
+      "downloads": {
+        "note": "send@1"
+      },
+      "jobs": {
+        "collect": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Receive note"
+            },
+            {
+              "conclusion": "success",
+              "label": "Observe note"
+            }
+          ]
+        },
+        "send": {
+          "contents": "read",
+          "status": "success",
+          "steps": [
+            {
+              "conclusion": "success",
+              "label": "Prepare NOTE-A"
+            },
+            {
+              "conclusion": "success",
+              "label": "Store",
+              "stored": "note"
+            }
+          ]
+        }
+      },
+      "linked_by_run_id": true,
+      "markers": {
+        "note": "NOTE-A"
+      },
+      "receiver": "success",
+      "remaining": [
+        "send@1"
+      ],
+      "source": "success"
+    }
+  },
+  "same_repository": true
+}

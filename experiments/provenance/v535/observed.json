@@ -1,0 +1,164 @@
+{
+  "strict": {
+    "deleted": [],
+    "downloads": {
+      "note-required": "check[0]@1",
+      "note-soft": "check[1]@1"
+    },
+    "jobs": {
+      "check[0]": {
+        "contents": "read",
+        "status": "failure",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-X"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store",
+            "stored": "note-required"
+          },
+          {
+            "conclusion": "failure",
+            "label": "Check empty",
+            "reason": "no-input"
+          }
+        ]
+      },
+      "check[1]": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-X"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store",
+            "stored": "note-soft"
+          },
+          {
+            "conclusion": "skipped",
+            "label": "Check empty"
+          }
+        ]
+      },
+      "collect": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Receive note-required"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-required"
+          },
+          {
+            "conclusion": "success",
+            "label": "Receive note-soft"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-soft"
+          }
+        ]
+      }
+    },
+    "linked_by_run_id": true,
+    "markers": {
+      "note-required": "NOTE-X",
+      "note-soft": "NOTE-X"
+    },
+    "receiver": "success",
+    "remaining": [
+      "check[0]@1",
+      "check[1]@1"
+    ],
+    "source": "failure"
+  },
+  "tolerant": {
+    "deleted": [],
+    "downloads": {
+      "note-required": "check[0]@1",
+      "note-soft": "check[1]@1"
+    },
+    "jobs": {
+      "check[0]": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-X"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store",
+            "stored": "note-required"
+          },
+          {
+            "conclusion": "skipped",
+            "label": "Check empty"
+          }
+        ]
+      },
+      "check[1]": {
+        "contents": "read",
+        "status": "failure",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-X"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store",
+            "stored": "note-soft"
+          },
+          {
+            "conclusion": "failure",
+            "label": "Check empty",
+            "reason": "no-input"
+          }
+        ]
+      },
+      "collect": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Receive note-required"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-required"
+          },
+          {
+            "conclusion": "success",
+            "label": "Receive note-soft"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-soft"
+          }
+        ]
+      }
+    },
+    "linked_by_run_id": true,
+    "markers": {
+      "note-required": "NOTE-X",
+      "note-soft": "NOTE-X"
+    },
+    "receiver": "success",
+    "remaining": [
+      "check[0]@1",
+      "check[1]@1"
+    ],
+    "source": "success"
+  }
+}

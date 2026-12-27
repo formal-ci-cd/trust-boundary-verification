@@ -1,0 +1,199 @@
+{
+  "cases": {
+    "base": {
+      "alerts_by_rule": {
+        "broad": {},
+        "default": {},
+        "zizmor": {
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/unpinned-uses": 11
+        }
+      },
+      "reachable": {
+        "always": {
+          "a_gain": false,
+          "a_plain": false,
+          "failure_receipt": true,
+          "pr_artifact_boundary": true,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        },
+        "free": {
+          "a_gain": true,
+          "a_plain": false,
+          "failure_receipt": true,
+          "pr_artifact_boundary": true,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        }
+      }
+    },
+    "read": {
+      "alerts_by_rule": {
+        "broad": {},
+        "default": {},
+        "zizmor": {
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/unpinned-uses": 11
+        }
+      },
+      "reachable": {
+        "always": {
+          "a_gain": false,
+          "a_plain": false,
+          "failure_receipt": true,
+          "pr_artifact_boundary": false,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        },
+        "free": {
+          "a_gain": false,
+          "a_plain": true,
+          "failure_receipt": true,
+          "pr_artifact_boundary": false,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        }
+      }
+    },
+    "skip": {
+      "alerts_by_rule": {
+        "broad": {},
+        "default": {},
+        "zizmor": {
+          "zizmor/dangerous-triggers": 1,
+          "zizmor/unpinned-uses": 10
+        }
+      },
+      "reachable": {
+        "always": {
+          "a_gain": false,
+          "a_plain": false,
+          "failure_receipt": false,
+          "pr_artifact_boundary": false,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        },
+        "free": {
+          "a_gain": false,
+          "a_plain": false,
+          "failure_receipt": false,
+          "pr_artifact_boundary": false,
+          "pr_object_available": true,
+          "pr_object_restored": true,
+          "success_receipt": true
+        }
+      }
+    }
+  },
+  "changes_vs_base": {
+    "read": {
+      "broad": [
+        0,
+        0,
+        0
+      ],
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "zizmor": [
+        0,
+        0,
+        0
+      ]
+    },
+    "skip": {
+      "broad": [
+        0,
+        0,
+        0
+      ],
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "zizmor": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "historical": {
+    "input": "e30a131b6a7b639e5470636ab1729c58de9c94f02964272764d630e14d76f8e9",
+    "pre_post": {
+      "Cilium": {
+        "\u524d": [
+          2,
+          12
+        ],
+        "\u5f8c": [
+          2,
+          10
+        ]
+      },
+      "RSSHub": {
+        "\u524d": [
+          1,
+          18
+        ],
+        "\u5f8c": [
+          1,
+          18
+        ]
+      },
+      "SPIRE": {
+        "\u524d": [
+          1,
+          1
+        ],
+        "\u5f8c": [
+          0,
+          1
+        ]
+      },
+      "TanStack": {
+        "\u524d": [
+          1,
+          16
+        ],
+        "\u5f8c": [
+          1,
+          15
+        ]
+      },
+      "actions/attest": {
+        "\u524d": [
+          4,
+          8
+        ],
+        "\u5f8c": [
+          0,
+          4
+        ]
+      },
+      "rustc_codegen_gcc": {
+        "\u524d": [
+          2,
+          18
+        ],
+        "\u5f8c": [
+          0,
+          15
+        ]
+      }
+    },
+    "tools": [
+      "CodeQL default",
+      "zizmor regular"
+    ]
+  }
+}

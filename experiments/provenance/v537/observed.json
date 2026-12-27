@@ -1,0 +1,162 @@
+{
+  "computed": {
+    "deleted": [],
+    "downloads": {
+      "extra": "build_chosen@1",
+      "note-chosen": "build_chosen@3"
+    },
+    "jobs": {
+      "build_chosen": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Read fixed repository"
+          },
+          {
+            "conclusion": "success",
+            "label": "Publish marker",
+            "stored": "extra"
+          },
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-Y"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store dynamic",
+            "stored": "note-chosen"
+          },
+          {
+            "conclusion": "success",
+            "label": "Post Read fixed repository"
+          }
+        ]
+      },
+      "collect": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Receive note-chosen"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-chosen"
+          },
+          {
+            "conclusion": "success",
+            "label": "Receive extra"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe extra"
+          }
+        ]
+      },
+      "plan": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Emit"
+          }
+        ]
+      }
+    },
+    "linked_by_run_id": true,
+    "markers": {
+      "extra": "NOTE-Z",
+      "note-chosen": "NOTE-Y"
+    },
+    "receiver": "success",
+    "remaining": [
+      "build_chosen@1",
+      "build_chosen@3"
+    ],
+    "source": "success"
+  },
+  "fallback": {
+    "deleted": [],
+    "downloads": {
+      "extra": "build_default@1",
+      "note-default": "build_default@3"
+    },
+    "jobs": {
+      "build_default": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Read fixed repository"
+          },
+          {
+            "conclusion": "success",
+            "label": "Publish marker",
+            "stored": "extra"
+          },
+          {
+            "conclusion": "success",
+            "label": "Prepare NOTE-Y"
+          },
+          {
+            "conclusion": "success",
+            "label": "Store dynamic",
+            "stored": "note-default"
+          },
+          {
+            "conclusion": "success",
+            "label": "Post Read fixed repository"
+          }
+        ]
+      },
+      "collect": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "success",
+            "label": "Receive note-default"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe note-default"
+          },
+          {
+            "conclusion": "success",
+            "label": "Receive extra"
+          },
+          {
+            "conclusion": "success",
+            "label": "Observe extra"
+          }
+        ]
+      },
+      "plan": {
+        "contents": "read",
+        "status": "success",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "label": "Emit"
+          }
+        ]
+      }
+    },
+    "linked_by_run_id": true,
+    "markers": {
+      "extra": "NOTE-Z",
+      "note-default": "NOTE-Y"
+    },
+    "receiver": "success",
+    "remaining": [
+      "build_default@1",
+      "build_default@3"
+    ],
+    "source": "success"
+  }
+}

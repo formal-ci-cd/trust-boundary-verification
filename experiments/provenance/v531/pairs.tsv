@@ -1,0 +1,16 @@
+series	input	sender	receiver	downloads	joint	other	fork_boundary_model	codeql_default	codeql_extended	zizmor
+531	absent	success	failure	0	True	False	no-candidate	0	0	1
+531	base	success	success	1	True	False	True	0	0	1
+531	call	success	success	1	True	False	False	0	0	2
+531	collision	success	success	1	True	False	False	0	0	1
+531	empty	success	success	1	True	False	False	0	0	1
+531	failure	failure	success	2	True	False	True	0	0	1
+531	guard	success	skipped	0	True	False	False	0	0	1
+531	matrix	success	success	3	True	False	False	0	0	1
+531	overwrite	success	success	1	True	True	False	0	0	1
+531	parallel	success	success	1	True	True	False	0	0	1
+531	read	success	success	1	True	False	False	0	0	1
+535	strict	failure	success	2	True	False	n/a	n/a	n/a	n/a
+535	tolerant	success	success	2	True	False	n/a	n/a	n/a	n/a
+537	computed	success	success	2	True	False	n/a	n/a	n/a	n/a
+537	fallback	success	success	2	True	False	n/a	n/a	n/a	n/a

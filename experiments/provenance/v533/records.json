@@ -1,0 +1,482 @@
+{
+  "codeql": "CodeQL command-line toolchain release 2.27.6.",
+  "image": "debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75",
+  "inputs": {
+    "base": {
+      "hashes": {
+        "reader.yml": "784afffbcf27fb57c8e7056669b5852273717d86c2cf2bd119525aa64f1bb026",
+        "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+      },
+      "models": {
+        "always": "2072b61ca42e0d6926ae72dcbe814d877b5b6b8b50f6c121f59c05dacb142b29",
+        "free": "6dedbb2a492ea47c8d0419cb0fdc5a329201a71e7346bc5f868a94cf9724fc55"
+      },
+      "scanner": "6182f753e319c402"
+    },
+    "read": {
+      "hashes": {
+        "reader.yml": "bb79f7f84d518805b5120910236dee70630cd6dfaf5e3355e46ff1bd3e3bd91d",
+        "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+      },
+      "models": {
+        "always": "8bebfb7dd151b8dfba6e94d7f3a1097fbf42b7508b549b22b8119ef1e9911951",
+        "free": "11b7903cd0c2d1c3fd0c4ea5966b88d0d6caadcfcba50bbd8c778cdd2460850f"
+      },
+      "scanner": "6b530b1d45f53e1c"
+    },
+    "skip": {
+      "hashes": {
+        "reader.yml": "11184d78a2af895e3efa8be2095391e3785b5465da5d975a75f3e5a235fc3595",
+        "source.yml": "05aad56dd9103da0321fbeef798f4f69c6df80e7504d33a3a364becdeaea2599"
+      },
+      "models": {
+        "always": "7f410fe6ca76b9353c6556fa8d1c905037a0f8147fb571777551d15f48b25c4c",
+        "free": "daf775a57c08200de99b45010afd90022be8352c549ca8f8242a6bb58fd638bc"
+      },
+      "scanner": "e1e412635a652a06"
+    }
+  },
+  "pack": "codeql/actions-queries/0.6.41/",
+  "records": {
+    "base": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                23,
+                23
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                29,
+                29
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                39,
+                39
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                49,
+                49
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                60,
+                60
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                71,
+                71
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                82,
+                82
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                93,
+                93
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "e189e332a4763d77369aa5621d717c5df4c0a8f7035636addc53001dc827b53b",
+        "default": "1c750fe522e09102391c8ad03088d0fb7f0d7fcfb39af8436c8e1c37fbed7aac",
+        "zizmor": "60236e2b5aa6aa9518c929d0d742c749754125860f28db21f1855c61a1fa3353"
+      }
+    },
+    "read": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                23,
+                23
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                29,
+                29
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                39,
+                39
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                49,
+                49
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                60,
+                60
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                71,
+                71
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                82,
+                82
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                93,
+                93
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "056499f5389fda99d43e227979950b2995a221e2fd48de4b9a6250f8546e340c",
+        "default": "f9e3512a396d66d414d89799fce686a385f04eaf4ddd04a8c36893c0b091bb8d",
+        "zizmor": "a297aecfbcd17fd48b9e44ca4af062cd8a4614bcedaef811c83dbf7dd7d7c75c"
+      }
+    },
+    "skip": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "reader.yml",
+                12,
+                12
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                9,
+                9
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                19,
+                19
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                29,
+                29
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                39,
+                39
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                49,
+                49
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                60,
+                60
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                71,
+                71
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                82,
+                82
+              ]
+            ]
+          ],
+          [
+            "zizmor/unpinned-uses",
+            [
+              [
+                "source.yml",
+                93,
+                93
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "ebb91e05ed861ba6306c24520293009853644b2562e2083dd04850607bd1b869",
+        "default": "81b01826b445405790472f46a57badc41824280b81efde71f8a073416d54c3ae",
+        "zizmor": "9568d247ef056ad227845ec244a626b65da95286b7fc312eb62301c3801b9f99"
+      }
+    }
+  },
+  "rules": {
+    "broad": [
+      "actions/artifact-poisoning/critical",
+      "actions/artifact-poisoning/medium",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/code-injection/medium",
+      "actions/envpath-injection/critical",
+      "actions/envpath-injection/medium",
+      "actions/envvar-injection/critical",
+      "actions/envvar-injection/medium",
+      "actions/excessive-secrets-exposure",
+      "actions/if-expression-always-true/critical",
+      "actions/if-expression-always-true/high",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/syntax-error",
+      "actions/unmasked-secret-exposure",
+      "actions/unnecessary-use-of-advanced-config",
+      "actions/unpinned-tag",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/untrusted-checkout/medium",
+      "actions/vulnerable-action"
+    ],
+    "default": [
+      "actions/artifact-poisoning/critical",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/envpath-injection/critical",
+      "actions/envvar-injection/critical",
+      "actions/excessive-secrets-exposure",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/unmasked-secret-exposure",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/vulnerable-action"
+    ]
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

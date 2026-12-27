@@ -173,6 +173,56 @@ fn policy_reads_typed_rows_and_cannot_turn_data_into_operators() {
 }
 
 #[test]
+fn missing_matrix_leaf_is_empty_before_boolean_fallback() {
+    let rows = "{include: [{optional: true}, {optional: false}, {other: 1}]}";
+    assert_eq!(
+        policies(rows, "matrix.optional || false").unwrap(),
+        [true, false, false]
+    );
+    assert_eq!(
+        policies("{include: [{other: 1}]}", "matrix.optional || true").unwrap(),
+        [true]
+    );
+    // 異なる型の比較では false と空文字はいずれも数値の 0 になる．
+    assert_eq!(
+        policies(rows, "matrix.OPTIONAL == ''").unwrap(),
+        [false, true, true]
+    );
+    assert_eq!(
+        policies(
+            "{include: [{config: {soft: true}}, {config: {other: 1}}]}",
+            "matrix.config.soft || false"
+        )
+        .unwrap(),
+        [true, false]
+    );
+}
+
+#[test]
+fn matrix_fallback_still_requires_unambiguous_typed_leaves() {
+    for (rows, expr) in [
+        ("null", "matrix.optional || false"),
+        ("{'${{ true }}': [true]}", "matrix.optional || false"),
+        ("{optional: ['false']}", "matrix.optional || false"),
+        ("{optional: ['true']}", "matrix.optional || false"),
+        (
+            "{optional: [true], Optional: [false]}",
+            "matrix.optional || false",
+        ),
+        ("{other: [1]}", "matrix.optional.inner || false"),
+        ("{other: [1]}", "matrix.optional[0] || false"),
+        ("{other: [1]}", "matrix.optional || github.event_name"),
+        ("{other: [1]}", "matrix.optional || 'false'"),
+    ] {
+        let msg = policies(rows, expr).unwrap_err();
+        assert!(
+            msg.contains("unsupported-job-failure-policy"),
+            "{rows}: {expr}: {msg}"
+        );
+    }
+}
+
+#[test]
 fn fixed_tuple_index_preserves_the_direct_policy_and_scalar_type() {
     let axis = "{x: [[true, 'true'], [false, 'false']]}";
     assert_eq!(policies(axis, "matrix.x[0]").unwrap(), [true, false]);

@@ -227,7 +227,15 @@ impl Policy<'_> {
         loop {
             let field = fields.next().filter(|s| is_legal_keyword(s))?;
             let mut matches = object.iter().filter(|(k, _)| k.eq_ignore_ascii_case(field));
-            let (_, value) = matches.next()?;
+            let Some((_, value)) = matches.next() else {
+                // 固定された行の末端キーだけが欠ける場合は空文字．matrixなしの
+                // 空行，未解決の親，配列添字，動的キーにはこの規則を適用しない．
+                return (!row.is_empty()
+                    && fields.peek().is_none()
+                    && index.is_none()
+                    && !object.keys().any(|k| k.contains("${{")))
+                .then(|| Value::String(String::new()));
+            };
             if matches.next().is_some() {
                 return None;
             }

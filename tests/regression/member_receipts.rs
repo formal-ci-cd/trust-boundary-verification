@@ -3321,3 +3321,139 @@ fn exact_delivery_requires_boundary_and_is_off_by_default() {
         .unwrap();
     assert!(msg.contains("boundary"), "{msg}");
 }
+
+#[test]
+fn observed_workflow_head_literals_select_only_the_bound_run() {
+    const ID: &str = "abcdef1234567890abcdef1234567890abcdef12";
+    let sha = "github.event.workflow_run.head_sha";
+    let repo = "github.event.workflow_run.head_repository.full_name";
+    for (guard, expected) in [
+        (
+            format!("('{ID}' == {sha}) && {repo} == 'ExAmPlE/Fork'"),
+            true,
+        ),
+        (
+            format!("{sha} == 'different' || 'example/fork' != {repo}"),
+            false,
+        ),
+        (format!("{repo} == 'elsewhere/fork'"), false),
+        (
+            format!("{repo} != 'elsewhere/fork' && {sha} != 'different'"),
+            true,
+        ),
+        (format!("{repo} == github.repository"), false),
+    ] {
+        let f = Fixture::new();
+        let paths = origin_inputs(&f, "pull_request", &guard);
+        let mut opt = object_pair();
+        opt.github_repository = Some("example/base".into());
+        opt.runs[0].github_head_repository = Some("example/fork".into());
+        opt.runs[0].github_head_sha = Some(ID.to_ascii_uppercase());
+        opt.runs[0].fork = None;
+        opt.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+        let c = compiler::compile(parser::parse_workflows(&paths).unwrap(), opt).unwrap();
+        assert!(
+            !c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "expression"),
+            "{guard}"
+        );
+        assert_eq!(
+            observe(
+                &c,
+                &f,
+                &[
+                    &c.manifest.object_receipts[0].received,
+                    "pr_artifact_boundary"
+                ]
+            ),
+            [expected, expected],
+            "{guard}"
+        );
+    }
+}
+
+#[test]
+fn observed_workflow_head_rejects_inconsistent_inputs_and_ignores_the_reader_head() {
+    let f = Fixture::new();
+    let paths = origin_inputs(
+        &f,
+        "pull_request",
+        "github.event.workflow_run.head_sha == 'x'",
+    );
+    let ir = parser::parse_workflows(&paths).unwrap();
+    let mut opt = object_pair();
+    opt.github_repository = Some("acme/source".into());
+    opt.runs[1].github_head_sha = Some("a".repeat(40));
+    let c = compiler::compile(ir.clone(), opt.clone()).unwrap();
+    assert!(
+        c.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression")
+    );
+    for invalid in ["abc", &"x".repeat(40)] {
+        let mut bad = opt.clone();
+        bad.runs[0].github_head_sha = Some(invalid.into());
+        assert!(compiler::compile(ir.clone(), bad).is_err());
+    }
+    for invalid in ["no-owner", "a/b/c", "Acme/Source"] {
+        let mut bad = opt.clone();
+        bad.runs[0].github_head_repository = Some(invalid.into());
+        assert!(compiler::compile(ir.clone(), bad).is_err());
+    }
+}
+
+#[test]
+fn observed_workflow_head_uses_the_upstream_selector_for_multiple_sources() {
+    let f = Fixture::new();
+    let p = origin_inputs(
+        &f,
+        "pull_request",
+        &format!("github.event.workflow_run.head_sha == '{}'", "b".repeat(40)),
+    );
+    let extra = f.put(
+        "second.yml",
+        &fs::read_to_string(&p[0])
+            .unwrap()
+            .replace("name: Producer", "name: Other"),
+    );
+    fs::write(
+        &p[1],
+        fs::read_to_string(&p[1])
+            .unwrap()
+            .replace("[Producer]", "[Producer, Other]"),
+    )
+    .unwrap();
+    let mut r = fixed("pull_request");
+    r.runs[0].github_head_sha = Some("a".repeat(40));
+    r.runs[1].github_head_sha = Some("b".repeat(40));
+    r.runs.push(RunRestriction {
+        run: "run2".into(),
+        workflow_present: Some(true),
+        ..Default::default()
+    });
+    r.trace_run_pair = Some([0, 2]);
+    r.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Objects);
+    let ir = parser::parse_workflows(&[&p[0], &extra, &p[1]]).unwrap();
+    let c = compiler::compile(ir.clone(), r.clone()).unwrap();
+    let mut receipts = c.manifest.object_receipts.iter().collect::<Vec<_>>();
+    receipts.sort_by_key(|r| &r.key.object);
+    assert_eq!(receipts.len(), 2);
+    assert_eq!(
+        observe(&c, &f, &[&receipts[0].received, &receipts[1].received]),
+        [false, true]
+    );
+    r.runs[1].github_head_sha = None;
+    let open = compiler::compile(ir, r).unwrap();
+    assert!(
+        open.manifest
+            .ir
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "expression")
+    );
+}

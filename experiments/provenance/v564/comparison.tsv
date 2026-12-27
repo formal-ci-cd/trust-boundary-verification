@@ -1,0 +1,13 @@
+case	observed_receipt	observed_boundary	model_receipt	model_boundary	no_metadata_boundary	free_delete_boundary	sender	receiver	received_ids	codeql_default	codeql_broad	zizmor
+base	1	1	1	1	?	1	success	success	1	0	0	1
+read	1	0	1	0	0	0	success	success	1	0	0	1
+guard	0	0	0	0	0	0	success	skipped	0	0	0	1
+skip	0	0	0	0	0	0	success	success	0	0	0	1
+same	0	0	0	0	0	0	success	skipped	0	0	0	1
+external	1	1	1	1	?	1	success	success	1	0	0	1
+both	1	1	1	1	?	1	success	success	1	0	0	1
+overwrite	1	1	1	1	?	?	success	success	1	0	0	1
+empty	1	1	1	1	?	1	success	success	1	0	0	1
+failure	1	1	1	1	?	1	failure	success	2	0	0	1
+stop	0	0	0	0	0	0	failure	skipped	0	0	0	1
+blank	0	0	0	0	0	0	success	failure	0	0	0	1

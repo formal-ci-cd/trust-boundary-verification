@@ -1,0 +1,420 @@
+{
+  "codeql": "CodeQL command-line toolchain release 2.27.6.",
+  "image": "debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75",
+  "inputs": {
+    "base": {
+      "hashes": {
+        "reader.yml": "92faa31876213e0bf17149a74897dfef621dd695e20038f50d9f47f4ed626cb0",
+        "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+      },
+      "scanner": "b3dd55cb889d343b"
+    },
+    "blank": {
+      "hashes": {
+        "reader.yml": "0a12c24c29b71a26e437657f8eeef8953ec77c816529a9ff02d111bb85c2f378",
+        "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+      },
+      "scanner": "a101e3a07e5d077c"
+    },
+    "both": {
+      "hashes": {
+        "reader.yml": "d9753867b18ffac139bb041f433a11d59a3c834a2e33fd679b454cad34b733f7",
+        "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+      },
+      "scanner": "2514c3e7a8bdaea0"
+    },
+    "empty": {
+      "hashes": {
+        "reader.yml": "bf558d7234116fe918d1cab8bb91c85827a82f7b8556b2b77e93bd3f6de69714",
+        "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+      },
+      "scanner": "2d91fa4105627e76"
+    },
+    "external": {
+      "hashes": {
+        "reader.yml": "825d7437eaf7ba90f3b33029776c5d7b9c839c875200aa334527b0f8d82a5e7f",
+        "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+      },
+      "scanner": "1b5caec443010c74"
+    },
+    "failure": {
+      "hashes": {
+        "reader.yml": "a243195a22ce178b404e8b2d207f51b3aae9c505a8b3befeaf88cec768de539c",
+        "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+      },
+      "scanner": "160bb0ef2c3bcf53"
+    },
+    "guard": {
+      "hashes": {
+        "reader.yml": "0150bab6f1b3c5ce979f72849b71d81bd41ae7c0981f818d6479e9eead4d37f3",
+        "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+      },
+      "scanner": "380d9eaed1bbbceb"
+    },
+    "overwrite": {
+      "hashes": {
+        "reader.yml": "72843d1d006dd0d128711596f814b2e44d44fe54bd8f9fc99a65e5c5540f6db3",
+        "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+      },
+      "scanner": "d48391c50d98f596"
+    },
+    "read": {
+      "hashes": {
+        "reader.yml": "9cafa4e10f3141429df8990b59106bcbd628998bace8872dc8c4f0c88e90227e",
+        "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+      },
+      "scanner": "a9458e45e1f47c9e"
+    },
+    "same": {
+      "hashes": {
+        "reader.yml": "9429eb14b33208c823100edbf0e19c3d994e9010df9f759f5ce3b789fcf22a73",
+        "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+      },
+      "scanner": "eeecfe466c64bed6"
+    },
+    "skip": {
+      "hashes": {
+        "reader.yml": "b2ddb6d990e292a4f84a125094a39b901aa28600f17c62a6f54c5758dad62023",
+        "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+      },
+      "scanner": "e6b984f5109ab9bf"
+    },
+    "stop": {
+      "hashes": {
+        "reader.yml": "30f37eed8cee8d0626b4c23a0397137a6e081919183b6182e199264695b37a8b",
+        "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+      },
+      "scanner": "0e4f97690bd72682"
+    }
+  },
+  "pack": "codeql/actions-queries/0.6.41/",
+  "records": {
+    "base": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "eff11b28cb27891defb40c55eaafe4fb478f02c8d97fa157256dc1b9a071f564",
+        "default": "469931ab2047365c4e43dfd300fe08558b33b61cbeda68292672160f8e8541ba",
+        "zizmor": "cbb52bd2d0e1e282bb0e4575549e361d63b2c9b9f51474b0799a1ea7d821d499"
+      }
+    },
+    "blank": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "6d31dc87de52b89c0a098cd1f1f540fd2ca8fd82fb88afc835cf7469293e03fa",
+        "default": "4a8b29ac55300e3cdb336a6b4efed5f94b74b7858fc39b24ded31f14df8e3a71",
+        "zizmor": "09c7469736add448d903b5013991c00ebbc06215c424c3621ffb85d285d67e65"
+      }
+    },
+    "both": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "74becce385589de27b6a0dc946c784a06db85d534b9998bc4463795c45ba3b34",
+        "default": "04b07903af7c4500b0379aebfd2ed62500693213d40b391edfdde125b28d1492",
+        "zizmor": "e524111674a7589510a980004fef9ab85a12d47777dcfd3dd3c1525f6a6f2845"
+      }
+    },
+    "empty": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "e1b7c660832e7e88dd7cd1cde894df21f5635bd1f77d50f8215da9d6b12cc3c1",
+        "default": "dd3fea700a38856d17e6bde92b8044aec78b97dd645a764100d6cebfee91866d",
+        "zizmor": "291c664ee64bf2f2f968927025d130317e334caaa32abbb96fd4ba1e69092a20"
+      }
+    },
+    "external": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "9f7314209b03408b6fab7c8ae43c4faec012c91cfaca251955649f657a03a271",
+        "default": "82391042d1950f08a0974dcc1e2206acea22044aeaf0013f23d6b85f1fdfafa1",
+        "zizmor": "7b0f443b4363926c9604147c019add4b524367e58ec8970608359530eb93fcc0"
+      }
+    },
+    "failure": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "9776217b15dff315458abbb810b1c16b9754b075222c3f3632652d460d18bf56",
+        "default": "ece8dba5a73f10b7138eb2a862146ac8dedb6a82d0ae3e4db329edb5c3806999",
+        "zizmor": "ec9cbad8170ec1a80d4e5eb562ef37bbcf9a8404cdc19f340c2932bd235417ce"
+      }
+    },
+    "guard": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "0e34326d2dfc49762207f9815d078a991454d8d6e27cf63216b0817728e3d792",
+        "default": "953b8bf3256f10a69cbfb5ffff3b171343ff577f2c8e6a8637a91ddb0472535b",
+        "zizmor": "a14ba7e1ddbfd4264aa166c0d58275b0b93885b07420b5d7eb7d1cf27de8785e"
+      }
+    },
+    "overwrite": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "e2d2a9ff0c83d05813094bad19c7fd4f7ba6058ab228329b94bf01dab7ae345a",
+        "default": "0a005ba0fe4d71ffb926fb79d71f157a08a442d5ac993ea30fb41665f0477d68",
+        "zizmor": "1c1ecd3b3ff49ad41226924604f911b7cc53de22fb9a8ed9fdaa2b642b211ad9"
+      }
+    },
+    "read": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "0f4311a59bd5a9d5ccb54df0fec28556445d7af32b8bf1549614d53cd8f61937",
+        "default": "1421d7cd3131931795d2eea6d53ac32a99decae2493d110249f33b4aeff4c1a6",
+        "zizmor": "db46ee936ccb459bd5ec4166ebb8677b1ae85a42523789ae3f1caf174d0dea06"
+      }
+    },
+    "same": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "4a649fdcea021f891a5dfe816b206a17b269e38140406fde7a9baf081fc22a25",
+        "default": "3673ec9d5dccf39c007469682a75e3b597683ef86dd94a5df15ff4486ce13146",
+        "zizmor": "35838bbc88900e0ea5ccddd0c4cdb75923ea22058c0ffb1e22ac2fb60b6305b2"
+      }
+    },
+    "skip": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "65b92242e317d930e69fc04478faf2549b1a67ac22f79b5c10f980cc6d6ebd69",
+        "default": "ddbce3b4002907cc8854b3e9ffa6d54d1a828c79159bd3fee5342f4d2b32d661",
+        "zizmor": "3438b531aba701f5ebcc2260d1ab11bdaaa3ebc7747bf5f0fa13ac2fa91a6869"
+      }
+    },
+    "stop": {
+      "alerts": {
+        "broad": [],
+        "default": [],
+        "zizmor": [
+          [
+            "zizmor/dangerous-triggers",
+            [
+              [
+                "reader.yml",
+                3,
+                3
+              ]
+            ]
+          ]
+        ]
+      },
+      "sarif": {
+        "broad": "45411a2171c919405ce04758a71eab9bed11026bffee8d5239922c46aade5299",
+        "default": "2da2fc20ce390ebe363ff5cab6b13fd6fbc5caa1ef7991c904029c60f9e72707",
+        "zizmor": "64f66fade2fe9aa7109230f8a24c8d6a05cd7b3713de56f18d1a6cf839a57c89"
+      }
+    }
+  },
+  "rules": {
+    "broad": [
+      "actions/artifact-poisoning/critical",
+      "actions/artifact-poisoning/medium",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/code-injection/medium",
+      "actions/envpath-injection/critical",
+      "actions/envpath-injection/medium",
+      "actions/envvar-injection/critical",
+      "actions/envvar-injection/medium",
+      "actions/excessive-secrets-exposure",
+      "actions/if-expression-always-true/critical",
+      "actions/if-expression-always-true/high",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/syntax-error",
+      "actions/unmasked-secret-exposure",
+      "actions/unnecessary-use-of-advanced-config",
+      "actions/unpinned-tag",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/untrusted-checkout/medium",
+      "actions/vulnerable-action"
+    ],
+    "default": [
+      "actions/artifact-poisoning/critical",
+      "actions/cache-poisoning/code-injection",
+      "actions/cache-poisoning/direct-cache",
+      "actions/cache-poisoning/poisonable-step",
+      "actions/code-injection/critical",
+      "actions/envpath-injection/critical",
+      "actions/envvar-injection/critical",
+      "actions/excessive-secrets-exposure",
+      "actions/improper-access-control",
+      "actions/missing-workflow-permissions",
+      "actions/secrets-in-artifacts",
+      "actions/unmasked-secret-exposure",
+      "actions/untrusted-checkout-toctou/critical",
+      "actions/untrusted-checkout-toctou/high",
+      "actions/untrusted-checkout/critical",
+      "actions/untrusted-checkout/high",
+      "actions/vulnerable-action"
+    ]
+  },
+  "zizmor": "04a7c30003b740ec295fe81cbd1b2f0c6fa02839f10fa715ad64c70e930ae471"
+}

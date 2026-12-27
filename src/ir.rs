@@ -946,6 +946,12 @@ pub struct RunRestriction {
     /// 異なる実行を識別する十進表記．入力順のrun名やattempt番号と区別する．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub github_run_id: Option<String>,
+    /// このrunを起動元とする workflow_run.head_repository.full_name の観測値．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub github_head_repository: Option<String>,
+    /// このrunのhead_sha．PRのマージ時の github.sha とは別の値．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub github_head_sha: Option<String>,
     /// 入力順のrun IDまたは一意なworkflow名．指定先の曖昧さは入力エラーにする．
     pub run: String,
     /// 指定すれば宣言eventの候補をこの値へ制約する．

@@ -10,6 +10,20 @@ use crate::{
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
+fn valid_repository_name(repo: &str) -> bool {
+    repo.len() <= 256
+        && repo.split_once('/').is_some_and(|(owner, name)| {
+            !owner.is_empty()
+                && !matches!(name, "" | "." | "..")
+                && owner
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        })
+}
+
 static SHELL_VARIABLE: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?").unwrap());
 pub(super) const OTHER: &str = "__unrepresented_content__";
@@ -363,23 +377,29 @@ impl Compiler {
         self.prepare_inventory_scalars()?;
         // 実行記録で得られた値だけを有限値域へ追加する．run名を実際の番号に代用しない．
         if let Some(repo) = &self.restrictions.github_repository {
-            let valid = repo.split_once('/').is_some_and(|(owner, name)| {
-                !owner.is_empty()
-                    && !matches!(name, "" | "." | "..")
-                    && owner
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'-')
-                    && name
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-            });
-            if !valid || repo.len() > 256 {
+            if !valid_repository_name(repo) {
                 return Err("github_repository は owner/repository 形式で指定してください".into());
             }
             self.scalars.insert(repo.clone());
         }
         let mut ids = BTreeSet::new();
         for run in &self.restrictions.runs {
+            if run
+                .github_head_repository
+                .as_deref()
+                .is_some_and(|name| !valid_repository_name(name))
+            {
+                return Err(
+                    "github_head_repository は owner/repository 形式で指定してください".into(),
+                );
+            }
+            if run
+                .github_head_sha
+                .as_ref()
+                .is_some_and(|sha| sha.len() != 40 || !sha.bytes().all(|c| c.is_ascii_hexdigit()))
+            {
+                return Err("github_head_sha は40桁の16進文字列で指定してください".into());
+            }
             if let Some(id) = &run.github_run_id {
                 if id.starts_with('0')
                     || !id.bytes().all(|b| b.is_ascii_digit())

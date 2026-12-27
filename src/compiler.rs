@@ -1499,6 +1499,27 @@ impl Compiler {
                 format!("event_r{r} = {}", atom("pull_request_target")),
             ]);
             self.ts.initial.push(format!("fork_r{r} -> {pr}"));
+            // 既存のPRモデルでは基点とheadの同一性がforkを決める．
+            // 明示した実行記録が矛盾する場合は，不達として報告しない．
+            if let (Some(base), Some(head)) = (
+                &self.restrictions.github_repository,
+                &fixed.github_head_repository,
+            ) && events.iter().any(|e| e == "pull_request")
+            {
+                let other = !base.eq_ignore_ascii_case(head);
+                if (fixed.event.as_deref() == Some("pull_request") || events.len() == 1)
+                    && fixed.fork.is_some_and(|f| f != other)
+                {
+                    return Err(format!(
+                        "run{r}: github_head_repository と fork の指定が矛盾しています"
+                    ));
+                }
+                self.ts.initial.push(format!(
+                    "event_r{r} = {} -> (fork_r{r} = {})",
+                    atom("pull_request"),
+                    b(other)
+                ));
+            }
             if fixed.fork == Some(true)
                 && !events.iter().any(|e| {
                     ["pull_request", "pull_request_target", "pull_request_review"]
@@ -2725,6 +2746,39 @@ impl Compiler {
         }
         draft
     }
+    /// 保存結果や受信ログは参照せず，上流runに固定された文字列とリテラルだけを比較する．
+    /// いずれかの候補で観測値が欠ければ従来の未知式に戻す．
+    fn observed_head_equals(&self, r: usize, field: &str, literal: &str) -> Option<String> {
+        let sources = &self.up_candidates[r];
+        if sources.is_empty() || !literal.is_ascii() {
+            return None;
+        }
+        let mut arms = Vec::new();
+        for &u in sources {
+            let run = self.restrict(u);
+            let value = if field.eq_ignore_ascii_case("github.event.workflow_run.head_sha") {
+                run.github_head_sha?
+            } else if field
+                .eq_ignore_ascii_case("github.event.workflow_run.head_repository.full_name")
+            {
+                run.github_head_repository?
+            } else {
+                return None;
+            };
+            let matches = b(value.eq_ignore_ascii_case(literal));
+            arms.push(if sources.len() == 1 {
+                matches
+            } else {
+                and([format!("upstream_r{r} = {u}"), matches])
+            });
+        }
+        let wr = format!("event_r{r} = {}", atom("workflow_run"));
+        Some(or([
+            and([wr.clone(), or(arms)]),
+            and([not(&wr), b(literal.is_empty())]),
+        ]))
+    }
+
     /// workflow_run の起動元と現在のリポジトリが同じか．リポジトリ名そのものは生成しない．
     /// 上流の選択は取得元の選択と共有し，外部PRかどうかも同じ上流runの値を使う．
     fn same_head_repository(&mut self, r: usize) -> String {
@@ -2749,7 +2803,12 @@ impl Compiler {
                 },
                 |e| e == "pull_request",
             );
-            let local = if known_pr {
+            let local = if let (Some(base), Some(head)) = (
+                &self.restrictions.github_repository,
+                &fixed.github_head_repository,
+            ) {
+                b(base.eq_ignore_ascii_case(head))
+            } else if known_pr {
                 format!("!fork_r{u}")
             } else {
                 // push等でfork_rが偽に固定されても，起動元の同一性まで保証しない．
@@ -2808,6 +2867,12 @@ impl Compiler {
             Expr::Not(a) => not(&self.truth(j, a)),
             Expr::Equal(a, c, eq) => {
                 for (head, here) in [(&**a, &**c), (&**c, &**a)] {
+                    if let (Expr::Reference(field), Expr::Text(value)) = (head, here)
+                        && let Some(matches) =
+                            self.observed_head_equals(self.input.jobs[j].run, field, value)
+                    {
+                        return if *eq { matches } else { not(&matches) };
+                    }
                     if let (Expr::Reference(head), Expr::Reference(here)) = (head, here)
                         && head.eq_ignore_ascii_case(
                             "github.event.workflow_run.head_repository.full_name",

@@ -1,0 +1,2047 @@
+{
+  "compiler": "7a8e3487e0f11a67b6a817f503217964f584514595212d943b0156b4e759be2b",
+  "exact": true,
+  "rows": {
+    "delete_free": {
+      "base": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "1539bfeaf7d5f03f1bced35d7171d8e1dc524f87e4add3356084993a2e8648c5",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "b6a963a6ca83082638cc6f06d53be1541eb18d27ea94c5ca042085b8cb8a5eda",
+        "probe": "ac0256a0a67becd3c9b980fcbeef0580244126456cd6b04e09f6bbb7855de7fd"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "98291f55bd3ecc230e6eb3507f8e2de85db7a45071819075cb0ec02ed94cf7ad",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "2b8dceb0ad1c4cafe64ddf4229206f549b90df4ff1423df5896c7020f4e01080",
+        "probe": "7fe5fbb8976097c8b9dec2987ccd895db466417bfe4e3e86e24e925154e37996"
+      },
+      "both": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0b7a86a39f616de68b78b891de98cce5878b43beacd4b10d0bdd1a2f4a5c96a0",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "0aa463e597ffe6385d358fc7d52571f587ec9eec34267e86fa7cf05ce6ad70aa",
+        "probe": "7de7555138de7c9ae26f73fe847124594fa80fa96b86c1fad12dc5c19018f297"
+      },
+      "empty": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "fb5dd69f6cd71e0b0d1de313e3de05a208529e8c9132fb462ef4896f0441d0d4",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "e1c5f84b5edbe1db2e386f14ec7d3279c61509b0c94f3cfcd1d860bc9d8c16ca",
+        "probe": "840db846d98bf82a4045adfc0ef7d6938a901b95bef2b840c20f898d822b704d"
+      },
+      "external": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bed85b44676180a8ba8e8dc3a16c0e55d5c729b8451f9e1265ae97b478e3c70d",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "e5020c7d07bc4d9bc76454c2e8744af8aec9ade9bc4fe5aad72b0de78e68ad6d",
+        "probe": "4e70e7c2bba5e80ecef97f14ad84be64c018c8706678ef6fed1f45243a72fc11"
+      },
+      "failure": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b9086f566f43f09e43b87dda361d8ffaec2ca00bff90953b9665b3f4b6f6fe3d",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "e0e9d00a9fb6ca806d4efa219acc44ff5522d1cc9939f07993500f4dcab04073",
+        "probe": "45bd7e53a6e06a3dfe6d2d718eadd4f2a7afc685c97f06a3d9e2d6595a768016"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5a367fbe4d09ff076ddc9f69b4e8e36f1304123f16cba907698f1d330f69d5e0",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "4ef069c47ea05457c45cb9c0a65abdfb4c15114f06fa7f63b9e467edd8f69974",
+        "probe": "13778cc881e536ff7b25922081d373fc4b05d49a8f02cea5d1c9aa3d7a099bf4"
+      },
+      "overwrite": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "42e9761b9ec7184181f3558ae98c11363173278824091feb4b032a88bdc1be3f",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "7475ba066657c81294227c5a26bb7cfa96c1aff0b42c3c57da992ead10c1b852",
+        "probe": "52e2e6aad8ffc551d11380e634b02f56a91bbe77ab22a3de8be9d4f646111570"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": true,
+          "no_start": true,
+          "original": true,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "34e08618eba16515594f84de6e28ed3756dbe893e3c3d866153fecfe99fd6cd1",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "3e071e143418ed6e6af46328affcf708c5d30af2944de57066b0e828ca31f523",
+        "probe": "4b87c777fb67b73683b8106ba19aa440595e182aaf96e2c89bf475d105653e9f"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "deaaf4d5f8d9c898fe85d5142cc3cf08f81093ff13c8c4f0d340f09b657825a0",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "d8adc15c6cab72f533b903d6c6ec1d8c7b2cd4db7f893633ba5ba8320921d5ad",
+        "probe": "3c76eb19ec6c31f7577c8c2bcfc31111d301421cb7cb0170b2a6e1f039ed38ed"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0d8d14625b18ee46a35ac5bae5052294518983da507e70f4e99aa91e6b5fe110",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "924f20e89b33a87a0fa7504b41e415fa995f13c025229039f362ac9087dc74c7",
+        "probe": "d05bdba34587d6bcea2d21edd82401110d063dd3b9c8157ee2b1bb111286c804"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5554b560e7fe0a71721de0dd2f1183e50807e383b0a2f5f30a50aadc0620f9f7",
+          "settings.json": "80b2c2655a716b67e35badfa59aef8a48ed827ecca1cf7277a42766057ed6735",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "7933dbe1ae7986cf01fc1a26cef840f7a02f0baedf051cbea93594d96b05131a",
+        "probe": "65f3397b76a3fe7436bf74124d841f5ca7aab3ef01b5d79ab91088e119923191"
+      }
+    },
+    "observed": {
+      "base": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "1539bfeaf7d5f03f1bced35d7171d8e1dc524f87e4add3356084993a2e8648c5",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "b6a963a6ca83082638cc6f06d53be1541eb18d27ea94c5ca042085b8cb8a5eda",
+        "probe": "ac0256a0a67becd3c9b980fcbeef0580244126456cd6b04e09f6bbb7855de7fd"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "98291f55bd3ecc230e6eb3507f8e2de85db7a45071819075cb0ec02ed94cf7ad",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "2b8dceb0ad1c4cafe64ddf4229206f549b90df4ff1423df5896c7020f4e01080",
+        "probe": "7fe5fbb8976097c8b9dec2987ccd895db466417bfe4e3e86e24e925154e37996"
+      },
+      "both": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0b7a86a39f616de68b78b891de98cce5878b43beacd4b10d0bdd1a2f4a5c96a0",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "0aa463e597ffe6385d358fc7d52571f587ec9eec34267e86fa7cf05ce6ad70aa",
+        "probe": "7de7555138de7c9ae26f73fe847124594fa80fa96b86c1fad12dc5c19018f297"
+      },
+      "empty": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "fb5dd69f6cd71e0b0d1de313e3de05a208529e8c9132fb462ef4896f0441d0d4",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "f2675be14383e1d7d5e5abeb2d0a80d97493e93e78a9a54facd39bcb53996d58",
+        "probe": "5889fc559a9944638ff31483708c9ed2365e3527b2c8832b9892247903d9c9d4"
+      },
+      "external": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bed85b44676180a8ba8e8dc3a16c0e55d5c729b8451f9e1265ae97b478e3c70d",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "e5020c7d07bc4d9bc76454c2e8744af8aec9ade9bc4fe5aad72b0de78e68ad6d",
+        "probe": "4e70e7c2bba5e80ecef97f14ad84be64c018c8706678ef6fed1f45243a72fc11"
+      },
+      "failure": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b9086f566f43f09e43b87dda361d8ffaec2ca00bff90953b9665b3f4b6f6fe3d",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "e0e9d00a9fb6ca806d4efa219acc44ff5522d1cc9939f07993500f4dcab04073",
+        "probe": "45bd7e53a6e06a3dfe6d2d718eadd4f2a7afc685c97f06a3d9e2d6595a768016"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5a367fbe4d09ff076ddc9f69b4e8e36f1304123f16cba907698f1d330f69d5e0",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "4ef069c47ea05457c45cb9c0a65abdfb4c15114f06fa7f63b9e467edd8f69974",
+        "probe": "13778cc881e536ff7b25922081d373fc4b05d49a8f02cea5d1c9aa3d7a099bf4"
+      },
+      "overwrite": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "42e9761b9ec7184181f3558ae98c11363173278824091feb4b032a88bdc1be3f",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "912525586a6b4e4f771578ee1bb583d5f7ee345c730b06d25c86d70e63edb16c",
+        "probe": "7a83365d52847b3bc4a2964f504694ce09feb4d27f50fac093c60384d8c6a900"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": true,
+          "no_start": true,
+          "original": true,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "34e08618eba16515594f84de6e28ed3756dbe893e3c3d866153fecfe99fd6cd1",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "3e071e143418ed6e6af46328affcf708c5d30af2944de57066b0e828ca31f523",
+        "probe": "4b87c777fb67b73683b8106ba19aa440595e182aaf96e2c89bf475d105653e9f"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "deaaf4d5f8d9c898fe85d5142cc3cf08f81093ff13c8c4f0d340f09b657825a0",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "d8adc15c6cab72f533b903d6c6ec1d8c7b2cd4db7f893633ba5ba8320921d5ad",
+        "probe": "3c76eb19ec6c31f7577c8c2bcfc31111d301421cb7cb0170b2a6e1f039ed38ed"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0d8d14625b18ee46a35ac5bae5052294518983da507e70f4e99aa91e6b5fe110",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "924f20e89b33a87a0fa7504b41e415fa995f13c025229039f362ac9087dc74c7",
+        "probe": "d05bdba34587d6bcea2d21edd82401110d063dd3b9c8157ee2b1bb111286c804"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5554b560e7fe0a71721de0dd2f1183e50807e383b0a2f5f30a50aadc0620f9f7",
+          "settings.json": "2100fb367c9624757c41eb28e8b51dab61df1092678d1a2affe7fd090536762c",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "7933dbe1ae7986cf01fc1a26cef840f7a02f0baedf051cbea93594d96b05131a",
+        "probe": "65f3397b76a3fe7436bf74124d841f5ca7aab3ef01b5d79ab91088e119923191"
+      }
+    },
+    "other_origin": {
+      "base": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "1539bfeaf7d5f03f1bced35d7171d8e1dc524f87e4add3356084993a2e8648c5",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "0c59d4e50707715c07adbe6ee2acd4c5059030841ca502fa161f1a4b01ec5c6c",
+        "probe": "dac94398f79cce6eced8288935f8a95b78df061898cc82a8db335f50d94bbbbf"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "98291f55bd3ecc230e6eb3507f8e2de85db7a45071819075cb0ec02ed94cf7ad",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "ab147857ae7b358043fb0dc4889190951b5edaccdd0402b9421cffb82827514b",
+        "probe": "1ce79f62526c5e3db8a72b38fc1f94be8bbcd27e341d4592f43fd4c6e06adcc0"
+      },
+      "both": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0b7a86a39f616de68b78b891de98cce5878b43beacd4b10d0bdd1a2f4a5c96a0",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "3a76366fdc66f7a6154c70ffc14cd5ec9315c44ad555ac4a8a2ce73ced464c8e",
+        "probe": "65ea30324b9d5480197100a636cc8ee4c47101808a6d7ac1ee35e54330f1e06b"
+      },
+      "empty": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "fb5dd69f6cd71e0b0d1de313e3de05a208529e8c9132fb462ef4896f0441d0d4",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "08411a7d4f6d98bb11ccd13b7fb61a7dd5f5c7f0e633345a2597b69d1e98e05d",
+        "probe": "ca85491239e027fa360f0ee5749af597e50a49d72e63954bc40277f0647eacc1"
+      },
+      "external": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bed85b44676180a8ba8e8dc3a16c0e55d5c729b8451f9e1265ae97b478e3c70d",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "3c400574b6eae8e8c3b418f17f6e965912c79603aff2238d94ab53700a163209",
+        "probe": "881aec69a3937845f0a855e3c1017bb87c6194e708c69ab7c8186e53c6024946"
+      },
+      "failure": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b9086f566f43f09e43b87dda361d8ffaec2ca00bff90953b9665b3f4b6f6fe3d",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "1f163f96702be08a1b7d8e412403a20ed86a42a458312a810cd915ffdd260ade",
+        "probe": "bcf80f93e6b467f0ba2c5da762fd30ece3a5400611583bf662932d805f95c19a"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5a367fbe4d09ff076ddc9f69b4e8e36f1304123f16cba907698f1d330f69d5e0",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "e27e8bf6a7deda74cebb308c9fa1bb1e9bbacd623947264c6a42ac35f02c55da",
+        "probe": "d0b5e9895b39136deff81f58ca0e52da47201fff4b09afe5cfde8a82f22730f9"
+      },
+      "overwrite": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "42e9761b9ec7184181f3558ae98c11363173278824091feb4b032a88bdc1be3f",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "163351f5530563dec5a26f9f5ee9fbe7cad42447c481859f9797df45a5e33ea9",
+        "probe": "0442201b03b06c34297ea8c42bf390538e348d39f121573f4df4ddca8669c9c0"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "34e08618eba16515594f84de6e28ed3756dbe893e3c3d866153fecfe99fd6cd1",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "a8e8ca1cbd9cf7df75154965c4d5aedb09fa73ae43075822eea03e891965f82d",
+        "probe": "4413ce809ebb81986a186ef7e7c7fec647a37b39f92127641bcc8988e30a5b5a"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "deaaf4d5f8d9c898fe85d5142cc3cf08f81093ff13c8c4f0d340f09b657825a0",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "74da8b9b9c48555b6d03a7a639d03a0a26cdd5ffab78aa96591a0d6300222adf",
+        "probe": "66fc0b8727720b2c323c452ea6609d7616ede40daaf6adadbd3f3f5c6bd1c7e6"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0d8d14625b18ee46a35ac5bae5052294518983da507e70f4e99aa91e6b5fe110",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "c58b11deb513e77f18d0b47061d7a26d90cb4d42ef833bce46f2c6e49062a828",
+        "probe": "d740bdcdf7629f1ccc90f6f6c23368625d7e7497fdd236b7884a929876a5c5e0"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5554b560e7fe0a71721de0dd2f1183e50807e383b0a2f5f30a50aadc0620f9f7",
+          "settings.json": "59c7973c16fecfcd50ad7de92ec8053865c6faebdc4f6b7d41aacf6ab7ff4984",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "e1c4fc1072932c13aecb2091a204846d01d0b30463ad0c96e813385965328121",
+        "probe": "f0b6ca5277f0aed32f3a96d01ef3a0f7bdbab4dc1d764115cc213117686f8cc7"
+      }
+    },
+    "registered": {
+      "base": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "92faa31876213e0bf17149a74897dfef621dd695e20038f50d9f47f4ed626cb0",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "e5b86e4b1f227f22bca2784d6abf9dc1bde0fd5683f7c4cb073b8df7e706b3ba",
+        "probe": "b26b5af3a0d0f7912c1a05cedfcb21ed3d0ce2f91310f8a8c77b0d550c18dae6"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0a12c24c29b71a26e437657f8eeef8953ec77c816529a9ff02d111bb85c2f378",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "1487977da6c6e23e11cc11f0d23664094267fd7d66673bf9057271912981374e",
+        "probe": "1d36a13fb5d42443556196b09ac09dd92e6dcf5857acee312b921f2a2c6f952e"
+      },
+      "both": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "d9753867b18ffac139bb041f433a11d59a3c834a2e33fd679b454cad34b733f7",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "396e160b1349a75a9d2ee7796a964fa81e04cbd2e0b31ac5fc50af1635d2813f",
+        "probe": "ee65acb39bef65717bd17708bc7e2c26e0b53bbcaae41476f7b5595d868f27de"
+      },
+      "empty": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bf558d7234116fe918d1cab8bb91c85827a82f7b8556b2b77e93bd3f6de69714",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "2dab8dae2e140e9960751eebdc9fc1d4fdf6fb678d706f499b3cb8d88a5436d4",
+        "probe": "ae9e01085accf07eb90c930531946b08511166e348184e2f4eec53b329687303"
+      },
+      "external": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "825d7437eaf7ba90f3b33029776c5d7b9c839c875200aa334527b0f8d82a5e7f",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "9245363fead2692a21f60474d5604fd8370ac9e67a2bdc894a0ace72d858cdf2",
+        "probe": "d5653c8477351568d15193daadb739627bc12feaedc4eab32562b9433cf1de6d"
+      },
+      "failure": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "a243195a22ce178b404e8b2d207f51b3aae9c505a8b3befeaf88cec768de539c",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "27d9c50e55bd87fb5c193d0affc7c5335a42c853286968fbf7a00dfbc5c454b7",
+        "probe": "07985bc30f6ddf30a879e459c3ccdd0890b449622c506bc62cd7dfaf1a46fc21"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0150bab6f1b3c5ce979f72849b71d81bd41ae7c0981f818d6479e9eead4d37f3",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "b64f0800a900a29b66cb9d7465e9e7bafa852b6a16abb831476c001171715671",
+        "probe": "aa6601bb5505a2860017ef03a8e6e2d3af7c209aa5c49df796234131b33dfef9"
+      },
+      "overwrite": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": true,
+          "no_r": true,
+          "no_start": true,
+          "original": false,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "72843d1d006dd0d128711596f814b2e44d44fe54bd8f9fc99a65e5c5540f6db3",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "4a2db82cf0a40d2bb9282b4afe1fc11d59e7b11e63485cdb7b0edd1b98e21234",
+        "probe": "6f4bd660110a4b5900821d90b0574e799e1afef4e0816395b94774b137d6aa78"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": true,
+          "no_start": true,
+          "original": true,
+          "original_r": false,
+          "other": true,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "9cafa4e10f3141429df8990b59106bcbd628998bace8872dc8c4f0c88e90227e",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "cb374ba6d7aab56e350c234b054abff1cd4a534ff3501f9e3408a997a3196e78",
+        "probe": "24b311987479e0d6571935ec18946c37b261c26471347bca3f13b6944927795a"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "9429eb14b33208c823100edbf0e19c3d994e9010df9f759f5ce3b789fcf22a73",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "e9c27de1b0a0f458b9b725a90d83c3f9e5fe9a03443546c6f1b15808688609b2",
+        "probe": "be9b9cfc6c3d62f817a7d839d3db1d6b09701d9890ac3817d0ee790a71a90ed9"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": true,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b2ddb6d990e292a4f84a125094a39b901aa28600f17c62a6f54c5758dad62023",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "646947ae345c85703295e76d3697e78bc2e176f36f9fcf7b3d2c67e265fadd86",
+        "probe": "8195ab594e9f97cb1fd17777bde36bc58dc76db76fd09840194d01db9f4fc3af"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "30f37eed8cee8d0626b4c23a0397137a6e081919183b6182e199264695b37a8b",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "c1fac8f20d43562f62505e5a6ed43d08acb767fe69a8a30374f5d7c3853016e1",
+        "probe": "1c8289f2862d822f99cfcff63a3a11067475d25baa920ee7861f6054b9ef17f9"
+      }
+    },
+    "unknown": {
+      "base": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "1539bfeaf7d5f03f1bced35d7171d8e1dc524f87e4add3356084993a2e8648c5",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "f14556a5c20d6b201962fd5afc0ad87404ab748f7c03dbd96c75d55aba1c4b24",
+        "probe": "11394243b385d94523e2cfcaee08d24c2e510dd598638f4954a1e99651495dec"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "98291f55bd3ecc230e6eb3507f8e2de85db7a45071819075cb0ec02ed94cf7ad",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "8e9bda36f9a197cd4a57352c9c583ddf572bb737e6ea3e03b9e1dabc946dcaff",
+        "probe": "d46dff7798b4c2b3094ce865e9bac031a595dfa02420e3d291ced48dcfd66451"
+      },
+      "both": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0b7a86a39f616de68b78b891de98cce5878b43beacd4b10d0bdd1a2f4a5c96a0",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "64fbbf5041a7a594202b0114a7912484e4683bb4a25d5b6e84380da2aa7c0fa2",
+        "probe": "840090e384cef5d0095ab2ca97ad9fdb485e403c6e4f03c319895dc060e63831"
+      },
+      "empty": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "fb5dd69f6cd71e0b0d1de313e3de05a208529e8c9132fb462ef4896f0441d0d4",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "300486d9f40ca3c8da96c93930d545fed015f8ad6733ee66982cafd25378efdd",
+        "probe": "f4be83c173bc5c1545859ca1e322fb430c20a1bc68df7e063e9b56c9fbea7274"
+      },
+      "external": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bed85b44676180a8ba8e8dc3a16c0e55d5c729b8451f9e1265ae97b478e3c70d",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "ba18f6426e05de5da002640acdc1510b189170fd41b0a2c3ef9e944737d5857d",
+        "probe": "b61b7e50cb81f9af70e4e2e94439f06616756a3b76eb2450f36a12f9f4fbd2af"
+      },
+      "failure": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b9086f566f43f09e43b87dda361d8ffaec2ca00bff90953b9665b3f4b6f6fe3d",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "42cf2280006a2ffd55513a4b12ff8079d0954ef564e59ecf78a5b9b1bc2c2388",
+        "probe": "bb319527c8adacf5587ad0e2fe77c1f5f16f2fac25c3595100b7bcc4d6660532"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5a367fbe4d09ff076ddc9f69b4e8e36f1304123f16cba907698f1d330f69d5e0",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "cb0e23acf959749f9a00932d4d254a39c80c58008469fd130be53cd653814b0f",
+        "probe": "d115a460fce5c91ebcfdc123bfd03527f4d4236b0f32e8130e013f1668c085c1"
+      },
+      "overwrite": {
+        "answers": {
+          "b": false,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": false,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "42e9761b9ec7184181f3558ae98c11363173278824091feb4b032a88bdc1be3f",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "425fabc4d13560e40559619ba9dcdd99aed0a6a5f3b957a0a2b63991046c4df9",
+        "probe": "b7f31780632854d8d5fb57fc653ada36fa9219e3a99a1a363bd9c21fffe18565"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": false,
+          "other": false,
+          "r": false,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "34e08618eba16515594f84de6e28ed3756dbe893e3c3d866153fecfe99fd6cd1",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "5df1b9c572e29907db0baa1b4ab601f7ab7bf8408cf48772efc382aba32944ad",
+        "probe": "e9684603f6a40969421f1d72d7d66483920182577fdcfaf8f67131caa6283ec7"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "deaaf4d5f8d9c898fe85d5142cc3cf08f81093ff13c8c4f0d340f09b657825a0",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "518e14bad0c4f9608d0b9ed79c27ecfecc29fb3a85e077428f45ab55d4240e3e",
+        "probe": "5e66b843bdc9034c32482e4576d303ba653cca0e97172995992d413e4dc788b3"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": false,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0d8d14625b18ee46a35ac5bae5052294518983da507e70f4e99aa91e6b5fe110",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "d6783ad273a55bf29878edc8c33ebafb778bc27d6d2e0e3469279692683325ee",
+        "probe": "9631757fbe8bf701606adf7cd456cbde790c3192bac3ec91a9a5836b21fa3dd1"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "expression",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5554b560e7fe0a71721de0dd2f1183e50807e383b0a2f5f30a50aadc0620f9f7",
+          "settings.json": "ce280cdc31ccbbc95dd6e7a444a46a7d31c56f88531649044995aa5e0ed71351",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "1c23513832854f89e5d9059360c3d4f98f6da1ca97a2602be90a375204e3d7da",
+        "probe": "8daacb42c46b171b5eede436c8cd3257943344fe232bd83db223050eab5168e8"
+      }
+    },
+    "wrong_commit": {
+      "base": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "1539bfeaf7d5f03f1bced35d7171d8e1dc524f87e4add3356084993a2e8648c5",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "e3d9b5c040a43b79e8d8cb470bf0204c06c5285f37e19685044f12f8be72f579"
+        },
+        "model": "9a18409887e077cb36f3677baafffa6b26a36e8d9efc2ef4176c7f8272f6a489",
+        "probe": "42039a7e13dde9ad31df85180aa2ccc910b8e2ab1090b146420bc4c5c54ff162"
+      },
+      "blank": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "98291f55bd3ecc230e6eb3507f8e2de85db7a45071819075cb0ec02ed94cf7ad",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "3d5b32a707ad1ee2e017ff2760648b7d3a26b472d49f94825881cb82ee4e15a4"
+        },
+        "model": "ba5a07c52676ad20707de9d638187a1237939089980bf2fa702a19d4757c776f",
+        "probe": "0b16657aefcdaafcbb27ae43c83354874ecd5afe37c4884dd9a8d64abeb205ae"
+      },
+      "both": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0b7a86a39f616de68b78b891de98cce5878b43beacd4b10d0bdd1a2f4a5c96a0",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "e482f09452a72b3eafd935335f493234e6e84407241d96ee08dff88a5a62cc3c"
+        },
+        "model": "9e39a3e14d5aa9cdf64265f78876cbae02d11517a7cfd4b049c239ed148a9ce5",
+        "probe": "c317168d579fcb643faa008bceaf999280cc0c002d9ca70563b13b26fba1b6af"
+      },
+      "empty": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "fb5dd69f6cd71e0b0d1de313e3de05a208529e8c9132fb462ef4896f0441d0d4",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "3e78cfd54ddfa65ab8912126474e1f722adfdb7ec28e882740e119b901eac5b4"
+        },
+        "model": "fc90ab6b757dc2ab73dbd3b1462ef8bc4e1bb80495e14d117fd3636ed47d988e",
+        "probe": "e1e3e2cf6002356752c860036edaab10981ad08c164fb881eb54d7e18d6c8c60"
+      },
+      "external": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "bed85b44676180a8ba8e8dc3a16c0e55d5c729b8451f9e1265ae97b478e3c70d",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "648938f10095abce7fd6e3d0b5d3ef019537344c93c7588a46c55f582cd1f8e1"
+        },
+        "model": "0bf6ddb5817c6564538ff8cc86322212aa5895c7c4781ccc7e5408ffacea1f65",
+        "probe": "c3b28f209818732072eff7af45e5c88b974cef4eb4ac07cedae3e0b696b2bb23"
+      },
+      "failure": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "b9086f566f43f09e43b87dda361d8ffaec2ca00bff90953b9665b3f4b6f6fe3d",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "58cf99aba5a554fabe82c6e1be6249694066b5fe290a8cf6a95bc68c2a7ab09c"
+        },
+        "model": "c3c60252dfd5979d765641b6c0ff458f126b4468a5d5ff2f68177e51e197b825",
+        "probe": "da7bbc5f5119153823ba6290fae4f1a4c7d47c7c3e4c53839e1c4221cc9be3cd"
+      },
+      "guard": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5a367fbe4d09ff076ddc9f69b4e8e36f1304123f16cba907698f1d330f69d5e0",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "5da9393eb96d84686f0ab684cec3af39c5b5f09cd7c41b69a178f96c0a90e7a3"
+        },
+        "model": "198a61d6afe46cca8e64339f5281d8325bbcdde87f15b4e080ff8849d46f1cf9",
+        "probe": "f291b409bf5c27e69478fda1e0654967ad23911ba0d967813eb5a68204db01e0"
+      },
+      "overwrite": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "42e9761b9ec7184181f3558ae98c11363173278824091feb4b032a88bdc1be3f",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "79f8cfa2c72b1fe263106f1fcfd76d4b977bb9182a6e81ad7d40a20ee6483db6"
+        },
+        "model": "b65c4549497537dfddf0c1bd5aeb52efe9b73262a9315171df4b923e69043db7",
+        "probe": "4b546985678f640d00190678bd1bcd405f18c624dd62c7709839a69ae0fa6685"
+      },
+      "read": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "34e08618eba16515594f84de6e28ed3756dbe893e3c3d866153fecfe99fd6cd1",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "d1c64f732e5d8fbe709b67077881809bb16686fd139bc903d41f5dcd3732728d"
+        },
+        "model": "646046c96ebc19b96726f8673d563d5ffa6374a70c7af9e32b30bcf6f3098443",
+        "probe": "645fc5ce9ec1b57eee8641854a9ce7571ac23583e5880635f6a1c3d0429133aa"
+      },
+      "same": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "deaaf4d5f8d9c898fe85d5142cc3cf08f81093ff13c8c4f0d340f09b657825a0",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "7eed708ff42b78543457cc3ff13bd1a7671cdd52c6d2b116de372593c5cd615c"
+        },
+        "model": "7f419a1b1ca303c01ea84c6f679d075c31014c7175d341fe97f4abc73ecf1c94",
+        "probe": "4dd69126954913f88763c3f8b4bedaf209a63e6b8a9dcb2be893fb00394c73f4"
+      },
+      "skip": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": true,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": false,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "0d8d14625b18ee46a35ac5bae5052294518983da507e70f4e99aa91e6b5fe110",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "10bceab3db9eb68927e5d8ae2b3c0ba48c55c1d8391e26ded903401c2f5b2539"
+        },
+        "model": "ac4933e33b7346c55d947cd74ed1b9c93691038557f9adf63e48e9274c72ac9d",
+        "probe": "39c071642e7327c93d1493143974eec0783578bbac36e8d43d3f2fcf2cf274ad"
+      },
+      "stop": {
+        "answers": {
+          "b": true,
+          "init": false,
+          "invalid": true,
+          "matching": false,
+          "no_b": false,
+          "no_r": false,
+          "no_start": false,
+          "original": true,
+          "original_r": true,
+          "other": true,
+          "r": true,
+          "start": true,
+          "terminal": false
+        },
+        "diagnostics": [
+          "cache-inventory-closed",
+          "job-key"
+        ],
+        "inputs": {
+          "reader.yml": "5554b560e7fe0a71721de0dd2f1183e50807e383b0a2f5f30a50aadc0620f9f7",
+          "settings.json": "3374a69156eb2893cc1d7c836aa5d8636fcaabcd9fbff8ec468090bd6afd132c",
+          "source.yml": "299221665e0e6478bfe56b9da3a803bfd4ccfe25adc4396abd9c836dec425b43"
+        },
+        "model": "43a954d786410cf8b0bd4c0391c6ab92e0db36285c3d14bab7bd19982ca230f7",
+        "probe": "bad24c14e351e9d1d3b8127a3d191ef8eb8b588dce610f7d7ae81c6d1d5347c9"
+      }
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

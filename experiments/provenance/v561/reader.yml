@@ -1,0 +1,25 @@
+name: Observe text inventory
+on:
+  workflow_run:
+    workflows: [Fixed text inventory]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Receive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          name: bundle
+          path: recv
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Read
+        continue-on-error: true
+        run: cat recv/a.txt

@@ -1,0 +1,37 @@
+name: Fixed text inventory
+on:
+  workflow_dispatch:
+    inputs:
+      choice:
+        required: true
+        type: choice
+        options: ['0','1','2','3','4','5','6','7']
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Generate
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["inputs"]["choice"]
+          assert value in list("01234567")
+          folder = Path("out")
+          folder.mkdir()
+          for i, name in enumerate(("a.txt", "z.txt", ".omit")):
+              if int(value) & (1 << i):
+                  (folder / name).write_text("NOTE\n")
+          print("INVENTORY", json.dumps(sorted(p.name for p in folder.iterdir())))
+          print("CONTROL", value)
+          PY
+      - name: Store
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bundle
+          path: out/
+          retention-days: 1
+          if-no-files-found: warn

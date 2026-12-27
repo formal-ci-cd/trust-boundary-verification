@@ -42,6 +42,7 @@ FILES = [
     "assets/artifact-variants-extended.json",
     "assets/artifact-variants-initial.json",
     "experiments/provenance/v564/comparison.tsv",
+    "experiments/provenance/v566/comparison.tsv",
     "assets/official-compatibility.json",
     "experiments/public-cases/registry/cases.json",
     "tools/visualizer/model.py",

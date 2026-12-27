@@ -1,0 +1,56 @@
+{
+  "alerted": {
+    "broad": 0,
+    "default": 0,
+    "zizmor": 192
+  },
+  "changes": {
+    "deny": {
+      "boundary_difference": 12,
+      "broad_difference": 0,
+      "default_difference": 0,
+      "pairs": 96,
+      "receipt_difference": 24,
+      "zizmor_difference": 0
+    },
+    "read": {
+      "boundary_difference": 12,
+      "broad_difference": 0,
+      "default_difference": 0,
+      "pairs": 96,
+      "receipt_difference": 0,
+      "zizmor_difference": 0
+    },
+    "skip": {
+      "boundary_difference": 12,
+      "broad_difference": 0,
+      "default_difference": 0,
+      "pairs": 96,
+      "receipt_difference": 24,
+      "zizmor_difference": 0
+    }
+  },
+  "classes": {
+    "R0B0": 168,
+    "R1B0": 12,
+    "R1B1": 12
+  },
+  "compile_ms": {
+    "max": 33.992,
+    "median": 6.376,
+    "p95": 10.135
+  },
+  "findings": {
+    "zizmor/zizmor/dangerous-triggers": 192
+  },
+  "max_solver_bytes": {
+    "max": 22609920,
+    "median": 19988480.0,
+    "p95": 21446656
+  },
+  "verify_ms": {
+    "max": 155.342,
+    "median": 108.87,
+    "p95": 129.014
+  }
+}

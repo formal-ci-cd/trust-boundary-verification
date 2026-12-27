@@ -1,0 +1,186 @@
+{
+  "cases": {
+    "base": [
+      {
+        "compile_ms": 7.985,
+        "elapsed_ms": 37.281
+      },
+      {
+        "compile_ms": 6.796,
+        "elapsed_ms": 33.361
+      },
+      {
+        "compile_ms": 6.434,
+        "elapsed_ms": 207.632,
+        "max_solver_bytes": 21069824
+      }
+    ],
+    "blank": [
+      {
+        "compile_ms": 6.779,
+        "elapsed_ms": 36.163
+      },
+      {
+        "compile_ms": 6.494,
+        "elapsed_ms": 41.461
+      },
+      {
+        "compile_ms": 7.083,
+        "elapsed_ms": 74.126,
+        "max_solver_bytes": 22560768
+      }
+    ],
+    "both": [
+      {
+        "compile_ms": 6.093,
+        "elapsed_ms": 32.141
+      },
+      {
+        "compile_ms": 6.521,
+        "elapsed_ms": 34.217
+      },
+      {
+        "compile_ms": 7.956,
+        "elapsed_ms": 85.289,
+        "max_solver_bytes": 21037056
+      }
+    ],
+    "empty": [
+      {
+        "compile_ms": 8.361,
+        "elapsed_ms": 56.671
+      },
+      {
+        "compile_ms": 5.948,
+        "elapsed_ms": 50.918
+      },
+      {
+        "compile_ms": 7.93,
+        "elapsed_ms": 81.35,
+        "max_solver_bytes": 25001984
+      }
+    ],
+    "external": [
+      {
+        "compile_ms": 5.888,
+        "elapsed_ms": 33.851
+      },
+      {
+        "compile_ms": 5.837,
+        "elapsed_ms": 46.517
+      },
+      {
+        "compile_ms": 6.571,
+        "elapsed_ms": 61.191,
+        "max_solver_bytes": 20676608
+      }
+    ],
+    "failure": [
+      {
+        "compile_ms": 8.323,
+        "elapsed_ms": 106.857
+      },
+      {
+        "compile_ms": 6.772,
+        "elapsed_ms": 101.158
+      },
+      {
+        "compile_ms": 9.764,
+        "elapsed_ms": 155.179,
+        "max_solver_bytes": 32636928
+      }
+    ],
+    "guard": [
+      {
+        "compile_ms": 6.931,
+        "elapsed_ms": 31.677
+      },
+      {
+        "compile_ms": 7.28,
+        "elapsed_ms": 31.7
+      },
+      {
+        "compile_ms": 6.6,
+        "elapsed_ms": 76.511,
+        "max_solver_bytes": 20873216
+      }
+    ],
+    "overwrite": [
+      {
+        "compile_ms": 6.074,
+        "elapsed_ms": 64.345
+      },
+      {
+        "compile_ms": 6.541,
+        "elapsed_ms": 67.129
+      },
+      {
+        "compile_ms": 7.436,
+        "elapsed_ms": 96.748,
+        "max_solver_bytes": 26542080
+      }
+    ],
+    "read": [
+      {
+        "compile_ms": 9.749,
+        "elapsed_ms": 37.694
+      },
+      {
+        "compile_ms": 21.001,
+        "elapsed_ms": 33.259
+      },
+      {
+        "compile_ms": 5.977,
+        "elapsed_ms": 75.3,
+        "max_solver_bytes": 21168128
+      }
+    ],
+    "same": [
+      {
+        "compile_ms": 5.571,
+        "elapsed_ms": 45.386
+      },
+      {
+        "compile_ms": 20.436,
+        "elapsed_ms": 31.405
+      },
+      {
+        "compile_ms": 7.288,
+        "elapsed_ms": 71.327,
+        "max_solver_bytes": 20971520
+      }
+    ],
+    "skip": [
+      {
+        "compile_ms": 7.236,
+        "elapsed_ms": 18.726
+      },
+      {
+        "compile_ms": 6.529,
+        "elapsed_ms": 19.36
+      },
+      {
+        "compile_ms": 6.78,
+        "elapsed_ms": 64.69,
+        "max_solver_bytes": 18661376
+      }
+    ],
+    "stop": [
+      {
+        "compile_ms": 6.39,
+        "elapsed_ms": 95.434
+      },
+      {
+        "compile_ms": 7.466,
+        "elapsed_ms": 92.366
+      },
+      {
+        "compile_ms": 6.678,
+        "elapsed_ms": 120.474,
+        "max_solver_bytes": 30998528
+      }
+    ]
+  },
+  "compiler": "33f797acba5b889024b83917e05db0ec5260a3b771c273cfdaa58c95c9f4ce99",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

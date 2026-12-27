@@ -1,0 +1,1927 @@
+{
+  "compiler": "33f797acba5b889024b83917e05db0ec5260a3b771c273cfdaa58c95c9f4ce99",
+  "replay": "a1c678cab76c1853d091c44dbed7c5b20b00d4e19ec510d955b69c2b196c67b6",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "times": {
+    "conflict-either-0000": {
+      "compile_ms": 7.088,
+      "max_solver_bytes": 20054016,
+      "verify_ms": 122.837
+    },
+    "conflict-either-0001": {
+      "compile_ms": 6.899,
+      "max_solver_bytes": 20004864,
+      "verify_ms": 93.677
+    },
+    "conflict-either-0010": {
+      "compile_ms": 21.028,
+      "max_solver_bytes": 20070400,
+      "verify_ms": 118.146
+    },
+    "conflict-either-0011": {
+      "compile_ms": 6.282,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 122.554
+    },
+    "conflict-either-0100": {
+      "compile_ms": 6.351,
+      "max_solver_bytes": 20004864,
+      "verify_ms": 120.529
+    },
+    "conflict-either-0101": {
+      "compile_ms": 6.065,
+      "max_solver_bytes": 20545536,
+      "verify_ms": 108.68
+    },
+    "conflict-either-0110": {
+      "compile_ms": 5.842,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 118.803
+    },
+    "conflict-either-0111": {
+      "compile_ms": 6.193,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 105.986
+    },
+    "conflict-either-1000": {
+      "compile_ms": 6.271,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 121.106
+    },
+    "conflict-either-1001": {
+      "compile_ms": 6.001,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 122.35
+    },
+    "conflict-either-1010": {
+      "compile_ms": 6.067,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 130.385
+    },
+    "conflict-either-1011": {
+      "compile_ms": 6.953,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 118.627
+    },
+    "conflict-either-1100": {
+      "compile_ms": 6.057,
+      "max_solver_bytes": 20463616,
+      "verify_ms": 116.508
+    },
+    "conflict-either-1101": {
+      "compile_ms": 5.804,
+      "max_solver_bytes": 20447232,
+      "verify_ms": 114.85
+    },
+    "conflict-either-1110": {
+      "compile_ms": 5.961,
+      "max_solver_bytes": 20463616,
+      "verify_ms": 116.936
+    },
+    "conflict-either-1111": {
+      "compile_ms": 6.18,
+      "max_solver_bytes": 20496384,
+      "verify_ms": 106.846
+    },
+    "conflict-failure-0000": {
+      "compile_ms": 7.28,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 142.733
+    },
+    "conflict-failure-0001": {
+      "compile_ms": 6.736,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 155.342
+    },
+    "conflict-failure-0010": {
+      "compile_ms": 7.018,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 121.254
+    },
+    "conflict-failure-0011": {
+      "compile_ms": 7.033,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 94.96
+    },
+    "conflict-failure-0100": {
+      "compile_ms": 8.109,
+      "max_solver_bytes": 20070400,
+      "verify_ms": 124.414
+    },
+    "conflict-failure-0101": {
+      "compile_ms": 9.014,
+      "max_solver_bytes": 20267008,
+      "verify_ms": 124.6
+    },
+    "conflict-failure-0110": {
+      "compile_ms": 7.145,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 93.664
+    },
+    "conflict-failure-0111": {
+      "compile_ms": 7.132,
+      "max_solver_bytes": 20692992,
+      "verify_ms": 115.541
+    },
+    "conflict-failure-1000": {
+      "compile_ms": 6.93,
+      "max_solver_bytes": 20594688,
+      "verify_ms": 113.029
+    },
+    "conflict-failure-1001": {
+      "compile_ms": 7.302,
+      "max_solver_bytes": 21643264,
+      "verify_ms": 115.584
+    },
+    "conflict-failure-1010": {
+      "compile_ms": 6.259,
+      "max_solver_bytes": 20561920,
+      "verify_ms": 121.998
+    },
+    "conflict-failure-1011": {
+      "compile_ms": 6.152,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 113.851
+    },
+    "conflict-failure-1100": {
+      "compile_ms": 5.941,
+      "max_solver_bytes": 20463616,
+      "verify_ms": 124.635
+    },
+    "conflict-failure-1101": {
+      "compile_ms": 6.439,
+      "max_solver_bytes": 20873216,
+      "verify_ms": 114.626
+    },
+    "conflict-failure-1110": {
+      "compile_ms": 5.965,
+      "max_solver_bytes": 20463616,
+      "verify_ms": 135.807
+    },
+    "conflict-failure-1111": {
+      "compile_ms": 8.078,
+      "max_solver_bytes": 20463616,
+      "verify_ms": 120.11
+    },
+    "conflict-success-0000": {
+      "compile_ms": 9.35,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 95.629
+    },
+    "conflict-success-0001": {
+      "compile_ms": 8.261,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 104.056
+    },
+    "conflict-success-0010": {
+      "compile_ms": 6.537,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 134.136
+    },
+    "conflict-success-0011": {
+      "compile_ms": 7.864,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 96.468
+    },
+    "conflict-success-0100": {
+      "compile_ms": 6.885,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 93.907
+    },
+    "conflict-success-0101": {
+      "compile_ms": 7.221,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 94.769
+    },
+    "conflict-success-0110": {
+      "compile_ms": 6.941,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 91.123
+    },
+    "conflict-success-0111": {
+      "compile_ms": 7.202,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 96.771
+    },
+    "conflict-success-1000": {
+      "compile_ms": 6.245,
+      "max_solver_bytes": 20103168,
+      "verify_ms": 95.096
+    },
+    "conflict-success-1001": {
+      "compile_ms": 7.413,
+      "max_solver_bytes": 20054016,
+      "verify_ms": 90.743
+    },
+    "conflict-success-1010": {
+      "compile_ms": 11.619,
+      "max_solver_bytes": 20103168,
+      "verify_ms": 102.013
+    },
+    "conflict-success-1011": {
+      "compile_ms": 7.92,
+      "max_solver_bytes": 20103168,
+      "verify_ms": 100.984
+    },
+    "conflict-success-1100": {
+      "compile_ms": 7.761,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 100.309
+    },
+    "conflict-success-1101": {
+      "compile_ms": 6.677,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 101.323
+    },
+    "conflict-success-1110": {
+      "compile_ms": 7.227,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 98.594
+    },
+    "conflict-success-1111": {
+      "compile_ms": 7.078,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 93.896
+    },
+    "empty-either-0000": {
+      "compile_ms": 6.334,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 92.685
+    },
+    "empty-either-0001": {
+      "compile_ms": 8.834,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 99.666
+    },
+    "empty-either-0010": {
+      "compile_ms": 5.682,
+      "max_solver_bytes": 18497536,
+      "verify_ms": 122.921
+    },
+    "empty-either-0011": {
+      "compile_ms": 6.534,
+      "max_solver_bytes": 17645568,
+      "verify_ms": 111.931
+    },
+    "empty-either-0100": {
+      "compile_ms": 5.861,
+      "max_solver_bytes": 17809408,
+      "verify_ms": 119.049
+    },
+    "empty-either-0101": {
+      "compile_ms": 5.857,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 108.355
+    },
+    "empty-either-0110": {
+      "compile_ms": 6.253,
+      "max_solver_bytes": 17612800,
+      "verify_ms": 87.778
+    },
+    "empty-either-0111": {
+      "compile_ms": 6.701,
+      "max_solver_bytes": 17924096,
+      "verify_ms": 104.747
+    },
+    "empty-either-1000": {
+      "compile_ms": 6.891,
+      "max_solver_bytes": 18759680,
+      "verify_ms": 85.965
+    },
+    "empty-either-1001": {
+      "compile_ms": 7.692,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 104.569
+    },
+    "empty-either-1010": {
+      "compile_ms": 6.158,
+      "max_solver_bytes": 18022400,
+      "verify_ms": 107.057
+    },
+    "empty-either-1011": {
+      "compile_ms": 5.985,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 117.768
+    },
+    "empty-either-1100": {
+      "compile_ms": 5.957,
+      "max_solver_bytes": 18628608,
+      "verify_ms": 119.824
+    },
+    "empty-either-1101": {
+      "compile_ms": 6.511,
+      "max_solver_bytes": 18071552,
+      "verify_ms": 96.352
+    },
+    "empty-either-1110": {
+      "compile_ms": 19.997,
+      "max_solver_bytes": 17776640,
+      "verify_ms": 108.175
+    },
+    "empty-either-1111": {
+      "compile_ms": 5.899,
+      "max_solver_bytes": 17776640,
+      "verify_ms": 111.652
+    },
+    "empty-failure-0000": {
+      "compile_ms": 7.305,
+      "max_solver_bytes": 17793024,
+      "verify_ms": 91.354
+    },
+    "empty-failure-0001": {
+      "compile_ms": 9.056,
+      "max_solver_bytes": 18186240,
+      "verify_ms": 98.895
+    },
+    "empty-failure-0010": {
+      "compile_ms": 10.946,
+      "max_solver_bytes": 17547264,
+      "verify_ms": 130.351
+    },
+    "empty-failure-0011": {
+      "compile_ms": 7.172,
+      "max_solver_bytes": 17858560,
+      "verify_ms": 132.145
+    },
+    "empty-failure-0100": {
+      "compile_ms": 8.383,
+      "max_solver_bytes": 18841600,
+      "verify_ms": 113.304
+    },
+    "empty-failure-0101": {
+      "compile_ms": 6.264,
+      "max_solver_bytes": 18235392,
+      "verify_ms": 104.234
+    },
+    "empty-failure-0110": {
+      "compile_ms": 5.849,
+      "max_solver_bytes": 18317312,
+      "verify_ms": 110.23
+    },
+    "empty-failure-0111": {
+      "compile_ms": 23.967,
+      "max_solver_bytes": 17547264,
+      "verify_ms": 94.871
+    },
+    "empty-failure-1000": {
+      "compile_ms": 6.071,
+      "max_solver_bytes": 17547264,
+      "verify_ms": 117.114
+    },
+    "empty-failure-1001": {
+      "compile_ms": 6.157,
+      "max_solver_bytes": 17547264,
+      "verify_ms": 87.403
+    },
+    "empty-failure-1010": {
+      "compile_ms": 6.42,
+      "max_solver_bytes": 17612800,
+      "verify_ms": 100.193
+    },
+    "empty-failure-1011": {
+      "compile_ms": 6.03,
+      "max_solver_bytes": 18219008,
+      "verify_ms": 91.858
+    },
+    "empty-failure-1100": {
+      "compile_ms": 20.234,
+      "max_solver_bytes": 18055168,
+      "verify_ms": 110.689
+    },
+    "empty-failure-1101": {
+      "compile_ms": 5.715,
+      "max_solver_bytes": 18939904,
+      "verify_ms": 123.98
+    },
+    "empty-failure-1110": {
+      "compile_ms": 33.992,
+      "max_solver_bytes": 18710528,
+      "verify_ms": 92.204
+    },
+    "empty-failure-1111": {
+      "compile_ms": 31.687,
+      "max_solver_bytes": 18726912,
+      "verify_ms": 104.091
+    },
+    "empty-success-0000": {
+      "compile_ms": 6.4,
+      "max_solver_bytes": 17858560,
+      "verify_ms": 135.33
+    },
+    "empty-success-0001": {
+      "compile_ms": 7.965,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 125.635
+    },
+    "empty-success-0010": {
+      "compile_ms": 6.606,
+      "max_solver_bytes": 17629184,
+      "verify_ms": 96.361
+    },
+    "empty-success-0011": {
+      "compile_ms": 6.423,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 96.369
+    },
+    "empty-success-0100": {
+      "compile_ms": 12.552,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 120.436
+    },
+    "empty-success-0101": {
+      "compile_ms": 7.302,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 108.915
+    },
+    "empty-success-0110": {
+      "compile_ms": 6.904,
+      "max_solver_bytes": 18022400,
+      "verify_ms": 102.448
+    },
+    "empty-success-0111": {
+      "compile_ms": 6.432,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 96.029
+    },
+    "empty-success-1000": {
+      "compile_ms": 6.099,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 96.234
+    },
+    "empty-success-1001": {
+      "compile_ms": 6.463,
+      "max_solver_bytes": 17858560,
+      "verify_ms": 105.527
+    },
+    "empty-success-1010": {
+      "compile_ms": 6.5,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 94.658
+    },
+    "empty-success-1011": {
+      "compile_ms": 6.068,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 92.882
+    },
+    "empty-success-1100": {
+      "compile_ms": 6.471,
+      "max_solver_bytes": 19578880,
+      "verify_ms": 95.229
+    },
+    "empty-success-1101": {
+      "compile_ms": 6.151,
+      "max_solver_bytes": 17760256,
+      "verify_ms": 133.386
+    },
+    "empty-success-1110": {
+      "compile_ms": 6.516,
+      "max_solver_bytes": 17793024,
+      "verify_ms": 145.154
+    },
+    "empty-success-1111": {
+      "compile_ms": 9.366,
+      "max_solver_bytes": 19333120,
+      "verify_ms": 105.331
+    },
+    "omitted-either-0000": {
+      "compile_ms": 5.646,
+      "max_solver_bytes": 17481728,
+      "verify_ms": 125.077
+    },
+    "omitted-either-0001": {
+      "compile_ms": 6.408,
+      "max_solver_bytes": 17842176,
+      "verify_ms": 90.019
+    },
+    "omitted-either-0010": {
+      "compile_ms": 6.476,
+      "max_solver_bytes": 17481728,
+      "verify_ms": 96.152
+    },
+    "omitted-either-0011": {
+      "compile_ms": 6.115,
+      "max_solver_bytes": 17514496,
+      "verify_ms": 95.37
+    },
+    "omitted-either-0100": {
+      "compile_ms": 5.782,
+      "max_solver_bytes": 17530880,
+      "verify_ms": 122.499
+    },
+    "omitted-either-0101": {
+      "compile_ms": 9.221,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 98.272
+    },
+    "omitted-either-0110": {
+      "compile_ms": 5.638,
+      "max_solver_bytes": 18038784,
+      "verify_ms": 102.418
+    },
+    "omitted-either-0111": {
+      "compile_ms": 5.644,
+      "max_solver_bytes": 18825216,
+      "verify_ms": 94.976
+    },
+    "omitted-either-1000": {
+      "compile_ms": 6.474,
+      "max_solver_bytes": 18219008,
+      "verify_ms": 93.172
+    },
+    "omitted-either-1001": {
+      "compile_ms": 6.216,
+      "max_solver_bytes": 19283968,
+      "verify_ms": 94.604
+    },
+    "omitted-either-1010": {
+      "compile_ms": 6.229,
+      "max_solver_bytes": 18907136,
+      "verify_ms": 98.956
+    },
+    "omitted-either-1011": {
+      "compile_ms": 6.104,
+      "max_solver_bytes": 18284544,
+      "verify_ms": 99.605
+    },
+    "omitted-either-1100": {
+      "compile_ms": 12.971,
+      "max_solver_bytes": 18612224,
+      "verify_ms": 119.803
+    },
+    "omitted-either-1101": {
+      "compile_ms": 6.013,
+      "max_solver_bytes": 18022400,
+      "verify_ms": 116.796
+    },
+    "omitted-either-1110": {
+      "compile_ms": 6.058,
+      "max_solver_bytes": 18808832,
+      "verify_ms": 132.174
+    },
+    "omitted-either-1111": {
+      "compile_ms": 8.167,
+      "max_solver_bytes": 18153472,
+      "verify_ms": 95.406
+    },
+    "omitted-failure-0000": {
+      "compile_ms": 6.073,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 126.118
+    },
+    "omitted-failure-0001": {
+      "compile_ms": 7.924,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 118.423
+    },
+    "omitted-failure-0010": {
+      "compile_ms": 10.135,
+      "max_solver_bytes": 17825792,
+      "verify_ms": 108.825
+    },
+    "omitted-failure-0011": {
+      "compile_ms": 6.491,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 121.031
+    },
+    "omitted-failure-0100": {
+      "compile_ms": 5.597,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 118.252
+    },
+    "omitted-failure-0101": {
+      "compile_ms": 5.767,
+      "max_solver_bytes": 18251776,
+      "verify_ms": 120.749
+    },
+    "omitted-failure-0110": {
+      "compile_ms": 10.14,
+      "max_solver_bytes": 19857408,
+      "verify_ms": 121.519
+    },
+    "omitted-failure-0111": {
+      "compile_ms": 10.716,
+      "max_solver_bytes": 17760256,
+      "verify_ms": 118.382
+    },
+    "omitted-failure-1000": {
+      "compile_ms": 7.611,
+      "max_solver_bytes": 17989632,
+      "verify_ms": 92.162
+    },
+    "omitted-failure-1001": {
+      "compile_ms": 7.443,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 122.626
+    },
+    "omitted-failure-1010": {
+      "compile_ms": 5.935,
+      "max_solver_bytes": 18563072,
+      "verify_ms": 129.256
+    },
+    "omitted-failure-1011": {
+      "compile_ms": 8.522,
+      "max_solver_bytes": 17793024,
+      "verify_ms": 118.561
+    },
+    "omitted-failure-1100": {
+      "compile_ms": 6.149,
+      "max_solver_bytes": 19922944,
+      "verify_ms": 121.083
+    },
+    "omitted-failure-1101": {
+      "compile_ms": 5.971,
+      "max_solver_bytes": 18333696,
+      "verify_ms": 92.484
+    },
+    "omitted-failure-1110": {
+      "compile_ms": 5.927,
+      "max_solver_bytes": 18432000,
+      "verify_ms": 129.014
+    },
+    "omitted-failure-1111": {
+      "compile_ms": 6.439,
+      "max_solver_bytes": 19218432,
+      "verify_ms": 95.178
+    },
+    "omitted-success-0000": {
+      "compile_ms": 5.597,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 117.148
+    },
+    "omitted-success-0001": {
+      "compile_ms": 6.247,
+      "max_solver_bytes": 17776640,
+      "verify_ms": 107.093
+    },
+    "omitted-success-0010": {
+      "compile_ms": 5.77,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 118.242
+    },
+    "omitted-success-0011": {
+      "compile_ms": 6.379,
+      "max_solver_bytes": 17547264,
+      "verify_ms": 113.473
+    },
+    "omitted-success-0100": {
+      "compile_ms": 5.929,
+      "max_solver_bytes": 18595840,
+      "verify_ms": 117.586
+    },
+    "omitted-success-0101": {
+      "compile_ms": 5.795,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 121.275
+    },
+    "omitted-success-0110": {
+      "compile_ms": 6.051,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 122.187
+    },
+    "omitted-success-0111": {
+      "compile_ms": 7.158,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 119.023
+    },
+    "omitted-success-1000": {
+      "compile_ms": 7.799,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 121.075
+    },
+    "omitted-success-1001": {
+      "compile_ms": 7.005,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 118.78
+    },
+    "omitted-success-1010": {
+      "compile_ms": 8.739,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 115.847
+    },
+    "omitted-success-1011": {
+      "compile_ms": 8.009,
+      "max_solver_bytes": 17498112,
+      "verify_ms": 107.601
+    },
+    "omitted-success-1100": {
+      "compile_ms": 7.138,
+      "max_solver_bytes": 17760256,
+      "verify_ms": 87.875
+    },
+    "omitted-success-1101": {
+      "compile_ms": 6.713,
+      "max_solver_bytes": 17989632,
+      "verify_ms": 117.012
+    },
+    "omitted-success-1110": {
+      "compile_ms": 5.277,
+      "max_solver_bytes": 17678336,
+      "verify_ms": 111.284
+    },
+    "omitted-success-1111": {
+      "compile_ms": 5.61,
+      "max_solver_bytes": 17678336,
+      "verify_ms": 115.093
+    },
+    "once-either-0000": {
+      "compile_ms": 5.763,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 108.699
+    },
+    "once-either-0001": {
+      "compile_ms": 6.173,
+      "max_solver_bytes": 18186240,
+      "verify_ms": 115.338
+    },
+    "once-either-0010": {
+      "compile_ms": 7.062,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 116.181
+    },
+    "once-either-0011": {
+      "compile_ms": 5.829,
+      "max_solver_bytes": 18284544,
+      "verify_ms": 125.701
+    },
+    "once-either-0100": {
+      "compile_ms": 6.357,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 92.173
+    },
+    "once-either-0101": {
+      "compile_ms": 6.232,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 119.572
+    },
+    "once-either-0110": {
+      "compile_ms": 6.231,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 125.388
+    },
+    "once-either-0111": {
+      "compile_ms": 5.996,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 91.84
+    },
+    "once-either-1000": {
+      "compile_ms": 6.244,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 95.267
+    },
+    "once-either-1001": {
+      "compile_ms": 5.927,
+      "max_solver_bytes": 17629184,
+      "verify_ms": 116.864
+    },
+    "once-either-1010": {
+      "compile_ms": 5.697,
+      "max_solver_bytes": 17629184,
+      "verify_ms": 121.534
+    },
+    "once-either-1011": {
+      "compile_ms": 6.239,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 125.79
+    },
+    "once-either-1100": {
+      "compile_ms": 6.281,
+      "max_solver_bytes": 17793024,
+      "verify_ms": 118.085
+    },
+    "once-either-1101": {
+      "compile_ms": 5.639,
+      "max_solver_bytes": 18038784,
+      "verify_ms": 124.318
+    },
+    "once-either-1110": {
+      "compile_ms": 6.466,
+      "max_solver_bytes": 17776640,
+      "verify_ms": 115.415
+    },
+    "once-either-1111": {
+      "compile_ms": 6.044,
+      "max_solver_bytes": 17776640,
+      "verify_ms": 110.65
+    },
+    "once-failure-0000": {
+      "compile_ms": 5.836,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 97.017
+    },
+    "once-failure-0001": {
+      "compile_ms": 6.478,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 96.67
+    },
+    "once-failure-0010": {
+      "compile_ms": 6.588,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 95.945
+    },
+    "once-failure-0011": {
+      "compile_ms": 6.06,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 104.716
+    },
+    "once-failure-0100": {
+      "compile_ms": 10.533,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 102.341
+    },
+    "once-failure-0101": {
+      "compile_ms": 6.216,
+      "max_solver_bytes": 17596416,
+      "verify_ms": 89.942
+    },
+    "once-failure-0110": {
+      "compile_ms": 6.931,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 96.895
+    },
+    "once-failure-0111": {
+      "compile_ms": 6.429,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 97.592
+    },
+    "once-failure-1000": {
+      "compile_ms": 8.546,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 102.761
+    },
+    "once-failure-1001": {
+      "compile_ms": 6.241,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 96.192
+    },
+    "once-failure-1010": {
+      "compile_ms": 6.883,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 91.253
+    },
+    "once-failure-1011": {
+      "compile_ms": 6.762,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 96.135
+    },
+    "once-failure-1100": {
+      "compile_ms": 6.679,
+      "max_solver_bytes": 18038784,
+      "verify_ms": 96.734
+    },
+    "once-failure-1101": {
+      "compile_ms": 6.859,
+      "max_solver_bytes": 17743872,
+      "verify_ms": 93.77
+    },
+    "once-failure-1110": {
+      "compile_ms": 6.26,
+      "max_solver_bytes": 17760256,
+      "verify_ms": 114.744
+    },
+    "once-failure-1111": {
+      "compile_ms": 5.856,
+      "max_solver_bytes": 17760256,
+      "verify_ms": 111.075
+    },
+    "once-success-0000": {
+      "compile_ms": 5.75,
+      "max_solver_bytes": 18087936,
+      "verify_ms": 85.929
+    },
+    "once-success-0001": {
+      "compile_ms": 6.205,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 106.207
+    },
+    "once-success-0010": {
+      "compile_ms": 5.929,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 114.094
+    },
+    "once-success-0011": {
+      "compile_ms": 6.795,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 115.041
+    },
+    "once-success-0100": {
+      "compile_ms": 5.986,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 116.311
+    },
+    "once-success-0101": {
+      "compile_ms": 6.172,
+      "max_solver_bytes": 17874944,
+      "verify_ms": 121.738
+    },
+    "once-success-0110": {
+      "compile_ms": 7.026,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 94.112
+    },
+    "once-success-0111": {
+      "compile_ms": 5.643,
+      "max_solver_bytes": 17563648,
+      "verify_ms": 88.999
+    },
+    "once-success-1000": {
+      "compile_ms": 5.828,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 119.361
+    },
+    "once-success-1001": {
+      "compile_ms": 5.829,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 96.642
+    },
+    "once-success-1010": {
+      "compile_ms": 6.287,
+      "max_solver_bytes": 17629184,
+      "verify_ms": 98.242
+    },
+    "once-success-1011": {
+      "compile_ms": 6.024,
+      "max_solver_bytes": 17580032,
+      "verify_ms": 91.069
+    },
+    "once-success-1100": {
+      "compile_ms": 6.23,
+      "max_solver_bytes": 17743872,
+      "verify_ms": 96.141
+    },
+    "once-success-1101": {
+      "compile_ms": 5.34,
+      "max_solver_bytes": 18071552,
+      "verify_ms": 89.742
+    },
+    "once-success-1110": {
+      "compile_ms": 5.733,
+      "max_solver_bytes": 17842176,
+      "verify_ms": 95.699
+    },
+    "once-success-1111": {
+      "compile_ms": 6.16,
+      "max_solver_bytes": 17793024,
+      "verify_ms": 91.173
+    },
+    "post-either-0000": {
+      "compile_ms": 5.584,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 122.777
+    },
+    "post-either-0001": {
+      "compile_ms": 6.092,
+      "max_solver_bytes": 19300352,
+      "verify_ms": 117.065
+    },
+    "post-either-0010": {
+      "compile_ms": 5.734,
+      "max_solver_bytes": 19480576,
+      "verify_ms": 116.936
+    },
+    "post-either-0011": {
+      "compile_ms": 6.29,
+      "max_solver_bytes": 20070400,
+      "verify_ms": 113.381
+    },
+    "post-either-0100": {
+      "compile_ms": 7.32,
+      "max_solver_bytes": 19562496,
+      "verify_ms": 103.913
+    },
+    "post-either-0101": {
+      "compile_ms": 6.349,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 112.653
+    },
+    "post-either-0110": {
+      "compile_ms": 6.263,
+      "max_solver_bytes": 19382272,
+      "verify_ms": 114.788
+    },
+    "post-either-0111": {
+      "compile_ms": 6.344,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 122.348
+    },
+    "post-either-1000": {
+      "compile_ms": 6.352,
+      "max_solver_bytes": 19496960,
+      "verify_ms": 112.007
+    },
+    "post-either-1001": {
+      "compile_ms": 6.298,
+      "max_solver_bytes": 19447808,
+      "verify_ms": 120.253
+    },
+    "post-either-1010": {
+      "compile_ms": 6.252,
+      "max_solver_bytes": 19447808,
+      "verify_ms": 119.91
+    },
+    "post-either-1011": {
+      "compile_ms": 8.193,
+      "max_solver_bytes": 19038208,
+      "verify_ms": 115.85
+    },
+    "post-either-1100": {
+      "compile_ms": 6.177,
+      "max_solver_bytes": 19431424,
+      "verify_ms": 92.363
+    },
+    "post-either-1101": {
+      "compile_ms": 23.14,
+      "max_solver_bytes": 19726336,
+      "verify_ms": 113.857
+    },
+    "post-either-1110": {
+      "compile_ms": 6.323,
+      "max_solver_bytes": 19513344,
+      "verify_ms": 96.077
+    },
+    "post-either-1111": {
+      "compile_ms": 6.15,
+      "max_solver_bytes": 19431424,
+      "verify_ms": 118.158
+    },
+    "post-failure-0000": {
+      "compile_ms": 6.389,
+      "max_solver_bytes": 19333120,
+      "verify_ms": 88.729
+    },
+    "post-failure-0001": {
+      "compile_ms": 5.907,
+      "max_solver_bytes": 19431424,
+      "verify_ms": 124.494
+    },
+    "post-failure-0010": {
+      "compile_ms": 7.614,
+      "max_solver_bytes": 19070976,
+      "verify_ms": 112.766
+    },
+    "post-failure-0011": {
+      "compile_ms": 5.949,
+      "max_solver_bytes": 19070976,
+      "verify_ms": 123.671
+    },
+    "post-failure-0100": {
+      "compile_ms": 6.064,
+      "max_solver_bytes": 19431424,
+      "verify_ms": 118.549
+    },
+    "post-failure-0101": {
+      "compile_ms": 5.985,
+      "max_solver_bytes": 19070976,
+      "verify_ms": 117.336
+    },
+    "post-failure-0110": {
+      "compile_ms": 6.092,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 114.852
+    },
+    "post-failure-0111": {
+      "compile_ms": 6.388,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 119.638
+    },
+    "post-failure-1000": {
+      "compile_ms": 6.322,
+      "max_solver_bytes": 19054592,
+      "verify_ms": 114.829
+    },
+    "post-failure-1001": {
+      "compile_ms": 6.021,
+      "max_solver_bytes": 19054592,
+      "verify_ms": 112.593
+    },
+    "post-failure-1010": {
+      "compile_ms": 6.04,
+      "max_solver_bytes": 19054592,
+      "verify_ms": 123.69
+    },
+    "post-failure-1011": {
+      "compile_ms": 6.187,
+      "max_solver_bytes": 19054592,
+      "verify_ms": 97.259
+    },
+    "post-failure-1100": {
+      "compile_ms": 5.93,
+      "max_solver_bytes": 19431424,
+      "verify_ms": 121.879
+    },
+    "post-failure-1101": {
+      "compile_ms": 6.304,
+      "max_solver_bytes": 19398656,
+      "verify_ms": 93.756
+    },
+    "post-failure-1110": {
+      "compile_ms": 5.982,
+      "max_solver_bytes": 19595264,
+      "verify_ms": 91.012
+    },
+    "post-failure-1111": {
+      "compile_ms": 6.036,
+      "max_solver_bytes": 19611648,
+      "verify_ms": 127.978
+    },
+    "post-success-0000": {
+      "compile_ms": 6.049,
+      "max_solver_bytes": 18989056,
+      "verify_ms": 107.023
+    },
+    "post-success-0001": {
+      "compile_ms": 9.569,
+      "max_solver_bytes": 19283968,
+      "verify_ms": 101.201
+    },
+    "post-success-0010": {
+      "compile_ms": 6.926,
+      "max_solver_bytes": 19955712,
+      "verify_ms": 124.557
+    },
+    "post-success-0011": {
+      "compile_ms": 6.827,
+      "max_solver_bytes": 19562496,
+      "verify_ms": 92.912
+    },
+    "post-success-0100": {
+      "compile_ms": 6.376,
+      "max_solver_bytes": 18989056,
+      "verify_ms": 117.959
+    },
+    "post-success-0101": {
+      "compile_ms": 7.407,
+      "max_solver_bytes": 19300352,
+      "verify_ms": 116.872
+    },
+    "post-success-0110": {
+      "compile_ms": 11.427,
+      "max_solver_bytes": 19103744,
+      "verify_ms": 112.562
+    },
+    "post-success-0111": {
+      "compile_ms": 6.57,
+      "max_solver_bytes": 18989056,
+      "verify_ms": 95.147
+    },
+    "post-success-1000": {
+      "compile_ms": 7.022,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 106.564
+    },
+    "post-success-1001": {
+      "compile_ms": 6.13,
+      "max_solver_bytes": 19382272,
+      "verify_ms": 93.806
+    },
+    "post-success-1010": {
+      "compile_ms": 6.495,
+      "max_solver_bytes": 19070976,
+      "verify_ms": 124.522
+    },
+    "post-success-1011": {
+      "compile_ms": 6.464,
+      "max_solver_bytes": 19021824,
+      "verify_ms": 107.366
+    },
+    "post-success-1100": {
+      "compile_ms": 6.037,
+      "max_solver_bytes": 19660800,
+      "verify_ms": 98.924
+    },
+    "post-success-1101": {
+      "compile_ms": 6.12,
+      "max_solver_bytes": 19398656,
+      "verify_ms": 96.77
+    },
+    "post-success-1110": {
+      "compile_ms": 6.122,
+      "max_solver_bytes": 19398656,
+      "verify_ms": 110.925
+    },
+    "post-success-1111": {
+      "compile_ms": 7.51,
+      "max_solver_bytes": 19726336,
+      "verify_ms": 106.793
+    },
+    "replace-either-0000": {
+      "compile_ms": 6.261,
+      "max_solver_bytes": 20398080,
+      "verify_ms": 89.088
+    },
+    "replace-either-0001": {
+      "compile_ms": 5.717,
+      "max_solver_bytes": 20742144,
+      "verify_ms": 126.441
+    },
+    "replace-either-0010": {
+      "compile_ms": 6.361,
+      "max_solver_bytes": 20709376,
+      "verify_ms": 92.941
+    },
+    "replace-either-0011": {
+      "compile_ms": 6.147,
+      "max_solver_bytes": 20398080,
+      "verify_ms": 123.534
+    },
+    "replace-either-0100": {
+      "compile_ms": 6.936,
+      "max_solver_bytes": 21626880,
+      "verify_ms": 88.992
+    },
+    "replace-either-0101": {
+      "compile_ms": 6.09,
+      "max_solver_bytes": 20660224,
+      "verify_ms": 99.636
+    },
+    "replace-either-0110": {
+      "compile_ms": 6.797,
+      "max_solver_bytes": 20725760,
+      "verify_ms": 98.657
+    },
+    "replace-either-0111": {
+      "compile_ms": 6.337,
+      "max_solver_bytes": 20692992,
+      "verify_ms": 93.93
+    },
+    "replace-either-1000": {
+      "compile_ms": 6.99,
+      "max_solver_bytes": 21004288,
+      "verify_ms": 94.415
+    },
+    "replace-either-1001": {
+      "compile_ms": 6.67,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 97.895
+    },
+    "replace-either-1010": {
+      "compile_ms": 6.511,
+      "max_solver_bytes": 20447232,
+      "verify_ms": 93.451
+    },
+    "replace-either-1011": {
+      "compile_ms": 5.874,
+      "max_solver_bytes": 20447232,
+      "verify_ms": 100.719
+    },
+    "replace-either-1100": {
+      "compile_ms": 12.415,
+      "max_solver_bytes": 21135360,
+      "verify_ms": 137.326
+    },
+    "replace-either-1101": {
+      "compile_ms": 7.567,
+      "max_solver_bytes": 21987328,
+      "verify_ms": 127.967
+    },
+    "replace-either-1110": {
+      "compile_ms": 7.094,
+      "max_solver_bytes": 20840448,
+      "verify_ms": 103.72
+    },
+    "replace-either-1111": {
+      "compile_ms": 6.012,
+      "max_solver_bytes": 21069824,
+      "verify_ms": 121.802
+    },
+    "replace-failure-0000": {
+      "compile_ms": 6.49,
+      "max_solver_bytes": 22282240,
+      "verify_ms": 117.0
+    },
+    "replace-failure-0001": {
+      "compile_ms": 7.903,
+      "max_solver_bytes": 21151744,
+      "verify_ms": 122.769
+    },
+    "replace-failure-0010": {
+      "compile_ms": 7.078,
+      "max_solver_bytes": 21938176,
+      "verify_ms": 123.968
+    },
+    "replace-failure-0011": {
+      "compile_ms": 6.932,
+      "max_solver_bytes": 21512192,
+      "verify_ms": 116.464
+    },
+    "replace-failure-0100": {
+      "compile_ms": 6.317,
+      "max_solver_bytes": 20398080,
+      "verify_ms": 118.291
+    },
+    "replace-failure-0101": {
+      "compile_ms": 6.772,
+      "max_solver_bytes": 20398080,
+      "verify_ms": 113.013
+    },
+    "replace-failure-0110": {
+      "compile_ms": 5.821,
+      "max_solver_bytes": 21512192,
+      "verify_ms": 111.693
+    },
+    "replace-failure-0111": {
+      "compile_ms": 6.235,
+      "max_solver_bytes": 21151744,
+      "verify_ms": 118.114
+    },
+    "replace-failure-1000": {
+      "compile_ms": 6.046,
+      "max_solver_bytes": 20774912,
+      "verify_ms": 121.824
+    },
+    "replace-failure-1001": {
+      "compile_ms": 6.445,
+      "max_solver_bytes": 20447232,
+      "verify_ms": 113.232
+    },
+    "replace-failure-1010": {
+      "compile_ms": 6.332,
+      "max_solver_bytes": 20398080,
+      "verify_ms": 121.432
+    },
+    "replace-failure-1011": {
+      "compile_ms": 6.562,
+      "max_solver_bytes": 20774912,
+      "verify_ms": 99.089
+    },
+    "replace-failure-1100": {
+      "compile_ms": 6.928,
+      "max_solver_bytes": 21135360,
+      "verify_ms": 119.026
+    },
+    "replace-failure-1101": {
+      "compile_ms": 6.263,
+      "max_solver_bytes": 21348352,
+      "verify_ms": 120.311
+    },
+    "replace-failure-1110": {
+      "compile_ms": 6.244,
+      "max_solver_bytes": 20807680,
+      "verify_ms": 122.631
+    },
+    "replace-failure-1111": {
+      "compile_ms": 6.516,
+      "max_solver_bytes": 20856832,
+      "verify_ms": 145.385
+    },
+    "replace-success-0000": {
+      "compile_ms": 6.241,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 123.32
+    },
+    "replace-success-0001": {
+      "compile_ms": 8.253,
+      "max_solver_bytes": 20676608,
+      "verify_ms": 119.68
+    },
+    "replace-success-0010": {
+      "compile_ms": 6.324,
+      "max_solver_bytes": 20709376,
+      "verify_ms": 113.112
+    },
+    "replace-success-0011": {
+      "compile_ms": 6.561,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 117.59
+    },
+    "replace-success-0100": {
+      "compile_ms": 5.874,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 122.235
+    },
+    "replace-success-0101": {
+      "compile_ms": 6.143,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 97.746
+    },
+    "replace-success-0110": {
+      "compile_ms": 5.943,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 119.3
+    },
+    "replace-success-0111": {
+      "compile_ms": 6.274,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 118.252
+    },
+    "replace-success-1000": {
+      "compile_ms": 5.898,
+      "max_solver_bytes": 20480000,
+      "verify_ms": 123.028
+    },
+    "replace-success-1001": {
+      "compile_ms": 6.341,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 118.804
+    },
+    "replace-success-1010": {
+      "compile_ms": 5.982,
+      "max_solver_bytes": 20480000,
+      "verify_ms": 114.801
+    },
+    "replace-success-1011": {
+      "compile_ms": 5.945,
+      "max_solver_bytes": 20430848,
+      "verify_ms": 113.053
+    },
+    "replace-success-1100": {
+      "compile_ms": 6.079,
+      "max_solver_bytes": 20840448,
+      "verify_ms": 119.14
+    },
+    "replace-success-1101": {
+      "compile_ms": 6.138,
+      "max_solver_bytes": 22069248,
+      "verify_ms": 122.406
+    },
+    "replace-success-1110": {
+      "compile_ms": 9.308,
+      "max_solver_bytes": 21446656,
+      "verify_ms": 121.765
+    },
+    "replace-success-1111": {
+      "compile_ms": 6.332,
+      "max_solver_bytes": 22151168,
+      "verify_ms": 119.547
+    },
+    "tolerate-either-0000": {
+      "compile_ms": 6.622,
+      "max_solver_bytes": 20234240,
+      "verify_ms": 94.045
+    },
+    "tolerate-either-0001": {
+      "compile_ms": 6.872,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 93.069
+    },
+    "tolerate-either-0010": {
+      "compile_ms": 6.138,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 87.725
+    },
+    "tolerate-either-0011": {
+      "compile_ms": 7.001,
+      "max_solver_bytes": 20037632,
+      "verify_ms": 97.71
+    },
+    "tolerate-either-0100": {
+      "compile_ms": 8.718,
+      "max_solver_bytes": 20021248,
+      "verify_ms": 100.493
+    },
+    "tolerate-either-0101": {
+      "compile_ms": 7.305,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 106.303
+    },
+    "tolerate-either-0110": {
+      "compile_ms": 6.607,
+      "max_solver_bytes": 20299776,
+      "verify_ms": 90.181
+    },
+    "tolerate-either-0111": {
+      "compile_ms": 6.359,
+      "max_solver_bytes": 20267008,
+      "verify_ms": 99.183
+    },
+    "tolerate-either-1000": {
+      "compile_ms": 6.305,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 91.663
+    },
+    "tolerate-either-1001": {
+      "compile_ms": 6.254,
+      "max_solver_bytes": 21659648,
+      "verify_ms": 90.559
+    },
+    "tolerate-either-1010": {
+      "compile_ms": 6.234,
+      "max_solver_bytes": 21364736,
+      "verify_ms": 93.846
+    },
+    "tolerate-either-1011": {
+      "compile_ms": 5.884,
+      "max_solver_bytes": 20840448,
+      "verify_ms": 147.119
+    },
+    "tolerate-either-1100": {
+      "compile_ms": 8.498,
+      "max_solver_bytes": 22020096,
+      "verify_ms": 99.544
+    },
+    "tolerate-either-1101": {
+      "compile_ms": 6.7,
+      "max_solver_bytes": 20725760,
+      "verify_ms": 91.942
+    },
+    "tolerate-either-1110": {
+      "compile_ms": 5.932,
+      "max_solver_bytes": 21643264,
+      "verify_ms": 108.455
+    },
+    "tolerate-either-1111": {
+      "compile_ms": 5.931,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 93.524
+    },
+    "tolerate-failure-0000": {
+      "compile_ms": 6.643,
+      "max_solver_bytes": 20856832,
+      "verify_ms": 105.045
+    },
+    "tolerate-failure-0001": {
+      "compile_ms": 6.385,
+      "max_solver_bytes": 20217856,
+      "verify_ms": 119.097
+    },
+    "tolerate-failure-0010": {
+      "compile_ms": 7.744,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 117.275
+    },
+    "tolerate-failure-0011": {
+      "compile_ms": 6.278,
+      "max_solver_bytes": 20267008,
+      "verify_ms": 96.841
+    },
+    "tolerate-failure-0100": {
+      "compile_ms": 5.958,
+      "max_solver_bytes": 20414464,
+      "verify_ms": 100.056
+    },
+    "tolerate-failure-0101": {
+      "compile_ms": 6.167,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 121.196
+    },
+    "tolerate-failure-0110": {
+      "compile_ms": 9.283,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 99.138
+    },
+    "tolerate-failure-0111": {
+      "compile_ms": 7.179,
+      "max_solver_bytes": 20447232,
+      "verify_ms": 94.843
+    },
+    "tolerate-failure-1000": {
+      "compile_ms": 8.896,
+      "max_solver_bytes": 20135936,
+      "verify_ms": 123.002
+    },
+    "tolerate-failure-1001": {
+      "compile_ms": 6.476,
+      "max_solver_bytes": 20119552,
+      "verify_ms": 99.538
+    },
+    "tolerate-failure-1010": {
+      "compile_ms": 26.306,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 105.971
+    },
+    "tolerate-failure-1011": {
+      "compile_ms": 6.14,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 99.484
+    },
+    "tolerate-failure-1100": {
+      "compile_ms": 5.602,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 104.219
+    },
+    "tolerate-failure-1101": {
+      "compile_ms": 7.72,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 91.911
+    },
+    "tolerate-failure-1110": {
+      "compile_ms": 6.326,
+      "max_solver_bytes": 20348928,
+      "verify_ms": 105.957
+    },
+    "tolerate-failure-1111": {
+      "compile_ms": 6.273,
+      "max_solver_bytes": 21364736,
+      "verify_ms": 89.611
+    },
+    "tolerate-success-0000": {
+      "compile_ms": 6.376,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 108.575
+    },
+    "tolerate-success-0001": {
+      "compile_ms": 6.367,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 119.454
+    },
+    "tolerate-success-0010": {
+      "compile_ms": 6.089,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 126.833
+    },
+    "tolerate-success-0011": {
+      "compile_ms": 6.218,
+      "max_solver_bytes": 20217856,
+      "verify_ms": 123.529
+    },
+    "tolerate-success-0100": {
+      "compile_ms": 6.052,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 120.47
+    },
+    "tolerate-success-0101": {
+      "compile_ms": 6.878,
+      "max_solver_bytes": 19988480,
+      "verify_ms": 122.176
+    },
+    "tolerate-success-0110": {
+      "compile_ms": 7.228,
+      "max_solver_bytes": 20316160,
+      "verify_ms": 94.946
+    },
+    "tolerate-success-0111": {
+      "compile_ms": 8.079,
+      "max_solver_bytes": 20267008,
+      "verify_ms": 117.564
+    },
+    "tolerate-success-1000": {
+      "compile_ms": 6.033,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 111.558
+    },
+    "tolerate-success-1001": {
+      "compile_ms": 6.028,
+      "max_solver_bytes": 20135936,
+      "verify_ms": 125.49
+    },
+    "tolerate-success-1010": {
+      "compile_ms": 8.154,
+      "max_solver_bytes": 20135936,
+      "verify_ms": 95.418
+    },
+    "tolerate-success-1011": {
+      "compile_ms": 6.991,
+      "max_solver_bytes": 20086784,
+      "verify_ms": 96.932
+    },
+    "tolerate-success-1100": {
+      "compile_ms": 6.342,
+      "max_solver_bytes": 20725760,
+      "verify_ms": 98.358
+    },
+    "tolerate-success-1101": {
+      "compile_ms": 7.039,
+      "max_solver_bytes": 20676608,
+      "verify_ms": 95.213
+    },
+    "tolerate-success-1110": {
+      "compile_ms": 7.449,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 103.077
+    },
+    "tolerate-success-1111": {
+      "compile_ms": 6.973,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 92.784
+    },
+    "warn-either-0000": {
+      "compile_ms": 9.254,
+      "max_solver_bytes": 22036480,
+      "verify_ms": 93.784
+    },
+    "warn-either-0001": {
+      "compile_ms": 6.25,
+      "max_solver_bytes": 21446656,
+      "verify_ms": 92.814
+    },
+    "warn-either-0010": {
+      "compile_ms": 6.671,
+      "max_solver_bytes": 20938752,
+      "verify_ms": 118.222
+    },
+    "warn-either-0011": {
+      "compile_ms": 6.819,
+      "max_solver_bytes": 20561920,
+      "verify_ms": 152.412
+    },
+    "warn-either-0100": {
+      "compile_ms": 5.909,
+      "max_solver_bytes": 21004288,
+      "verify_ms": 119.422
+    },
+    "warn-either-0101": {
+      "compile_ms": 6.272,
+      "max_solver_bytes": 21168128,
+      "verify_ms": 121.466
+    },
+    "warn-either-0110": {
+      "compile_ms": 6.679,
+      "max_solver_bytes": 20955136,
+      "verify_ms": 116.743
+    },
+    "warn-either-0111": {
+      "compile_ms": 6.316,
+      "max_solver_bytes": 21610496,
+      "verify_ms": 128.343
+    },
+    "warn-either-1000": {
+      "compile_ms": 6.728,
+      "max_solver_bytes": 20316160,
+      "verify_ms": 131.059
+    },
+    "warn-either-1001": {
+      "compile_ms": 6.481,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 92.938
+    },
+    "warn-either-1010": {
+      "compile_ms": 6.376,
+      "max_solver_bytes": 21299200,
+      "verify_ms": 94.748
+    },
+    "warn-either-1011": {
+      "compile_ms": 6.362,
+      "max_solver_bytes": 21987328,
+      "verify_ms": 100.787
+    },
+    "warn-either-1100": {
+      "compile_ms": 6.215,
+      "max_solver_bytes": 21823488,
+      "verify_ms": 94.381
+    },
+    "warn-either-1101": {
+      "compile_ms": 6.952,
+      "max_solver_bytes": 21233664,
+      "verify_ms": 102.184
+    },
+    "warn-either-1110": {
+      "compile_ms": 7.823,
+      "max_solver_bytes": 21577728,
+      "verify_ms": 93.751
+    },
+    "warn-either-1111": {
+      "compile_ms": 12.659,
+      "max_solver_bytes": 20987904,
+      "verify_ms": 126.525
+    },
+    "warn-failure-0000": {
+      "compile_ms": 6.258,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 91.353
+    },
+    "warn-failure-0001": {
+      "compile_ms": 6.168,
+      "max_solver_bytes": 20611072,
+      "verify_ms": 98.648
+    },
+    "warn-failure-0010": {
+      "compile_ms": 6.337,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 98.175
+    },
+    "warn-failure-0011": {
+      "compile_ms": 9.019,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 131.84
+    },
+    "warn-failure-0100": {
+      "compile_ms": 6.152,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 96.818
+    },
+    "warn-failure-0101": {
+      "compile_ms": 6.456,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 100.619
+    },
+    "warn-failure-0110": {
+      "compile_ms": 6.622,
+      "max_solver_bytes": 20299776,
+      "verify_ms": 120.512
+    },
+    "warn-failure-0111": {
+      "compile_ms": 9.725,
+      "max_solver_bytes": 20250624,
+      "verify_ms": 123.225
+    },
+    "warn-failure-1000": {
+      "compile_ms": 7.109,
+      "max_solver_bytes": 20283392,
+      "verify_ms": 106.796
+    },
+    "warn-failure-1001": {
+      "compile_ms": 8.26,
+      "max_solver_bytes": 20971520,
+      "verify_ms": 90.313
+    },
+    "warn-failure-1010": {
+      "compile_ms": 6.133,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 93.672
+    },
+    "warn-failure-1011": {
+      "compile_ms": 7.492,
+      "max_solver_bytes": 20594688,
+      "verify_ms": 94.495
+    },
+    "warn-failure-1100": {
+      "compile_ms": 6.17,
+      "max_solver_bytes": 20627456,
+      "verify_ms": 120.872
+    },
+    "warn-failure-1101": {
+      "compile_ms": 6.443,
+      "max_solver_bytes": 21200896,
+      "verify_ms": 104.211
+    },
+    "warn-failure-1110": {
+      "compile_ms": 8.183,
+      "max_solver_bytes": 20676608,
+      "verify_ms": 99.373
+    },
+    "warn-failure-1111": {
+      "compile_ms": 7.687,
+      "max_solver_bytes": 22609920,
+      "verify_ms": 95.925
+    },
+    "warn-success-0000": {
+      "compile_ms": 5.908,
+      "max_solver_bytes": 20283392,
+      "verify_ms": 89.345
+    },
+    "warn-success-0001": {
+      "compile_ms": 7.697,
+      "max_solver_bytes": 21069824,
+      "verify_ms": 124.352
+    },
+    "warn-success-0010": {
+      "compile_ms": 7.785,
+      "max_solver_bytes": 20283392,
+      "verify_ms": 96.304
+    },
+    "warn-success-0011": {
+      "compile_ms": 6.845,
+      "max_solver_bytes": 20578304,
+      "verify_ms": 92.674
+    },
+    "warn-success-0100": {
+      "compile_ms": 5.966,
+      "max_solver_bytes": 20316160,
+      "verify_ms": 86.814
+    },
+    "warn-success-0101": {
+      "compile_ms": 6.659,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 119.0
+    },
+    "warn-success-0110": {
+      "compile_ms": 5.698,
+      "max_solver_bytes": 20283392,
+      "verify_ms": 131.279
+    },
+    "warn-success-0111": {
+      "compile_ms": 8.086,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 97.984
+    },
+    "warn-success-1000": {
+      "compile_ms": 7.907,
+      "max_solver_bytes": 20332544,
+      "verify_ms": 113.695
+    },
+    "warn-success-1001": {
+      "compile_ms": 7.191,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 96.781
+    },
+    "warn-success-1010": {
+      "compile_ms": 7.063,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 95.905
+    },
+    "warn-success-1011": {
+      "compile_ms": 6.471,
+      "max_solver_bytes": 20365312,
+      "verify_ms": 89.657
+    },
+    "warn-success-1100": {
+      "compile_ms": 9.998,
+      "max_solver_bytes": 20660224,
+      "verify_ms": 97.79
+    },
+    "warn-success-1101": {
+      "compile_ms": 6.774,
+      "max_solver_bytes": 20955136,
+      "verify_ms": 111.602
+    },
+    "warn-success-1110": {
+      "compile_ms": 32.39,
+      "max_solver_bytes": 20692992,
+      "verify_ms": 98.246
+    },
+    "warn-success-1111": {
+      "compile_ms": 7.829,
+      "max_solver_bytes": 20725760,
+      "verify_ms": 122.706
+    }
+  }
+}

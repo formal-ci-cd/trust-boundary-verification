@@ -2484,6 +2484,8 @@ impl Compiler {
             }
         }
         match value {
+            "github.repository" => self.restrictions.github_repository.as_deref().map(atom),
+            "github.run_id" => self.restrict(r).github_run_id.as_deref().map(atom),
             "github.server_url" => {
                 // 同じ入力の全jobで共有する外部定数．実際のサーバーへは接続しない．
                 let symbol = "github_server_url";

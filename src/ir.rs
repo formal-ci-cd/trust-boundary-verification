@@ -603,6 +603,9 @@ pub struct Restrictions {
     pub runs: Vec<RunRestriction>,
     /// permissions未指定時のrepository既定write権限．全runで同じ値を参照する．
     pub repository_default_write: Option<bool>,
+    /// 明示された場合のみ，モデル内の全runで共通の owner/repository．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub github_repository: Option<String>,
     /// 公開範囲を明示した場合，公開repositoryで利用できないfork設定を排除する．
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repository_visibility: Option<String>,
@@ -940,6 +943,9 @@ pub struct CacheKeyFile {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunRestriction {
+    /// 異なる実行を識別する十進表記．入力順のrun名やattempt番号と区別する．
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub github_run_id: Option<String>,
     /// 入力順のrun IDまたは一意なworkflow名．指定先の曖昧さは入力エラーにする．
     pub run: String,
     /// 指定すれば宣言eventの候補をこの値へ制約する．

@@ -714,6 +714,7 @@ fn run() -> Result<(), String> {
         restrictions.cache_inventory_complete |= loaded.cache_inventory_complete;
         // hashFiles/runner.os を含む key の評価点指定も、files と同じ列で明示的に移す。
         restrictions.cache_keys = loaded.cache_keys;
+        restrictions.github_repository = loaded.github_repository;
         restrictions.runs = loaded.runs;
         restrictions.setup_cache_bindings = loaded.setup_cache_bindings;
     }

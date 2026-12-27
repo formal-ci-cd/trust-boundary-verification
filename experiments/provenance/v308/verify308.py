@@ -403,6 +403,8 @@ def main():
         "v548/audit548",
         "v549/check549",
         "v550/check550",
+        "v551/audit551",
+        "v552/check552",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

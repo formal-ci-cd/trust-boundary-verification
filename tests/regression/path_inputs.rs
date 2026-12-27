@@ -1204,3 +1204,88 @@ fn directory_query_windows_absolute_destination_is_separate() {
         assert!(ir.diagnostics.iter().any(|d| d.code == "workspace-path"));
     }
 }
+
+const RECORDED_IDENTITY: &str = r#"on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - id: project
+        run: echo "name=$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
+      - id: number
+        run: echo "name=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+      - if: github.repository == steps.project.outputs.name && github.run_id == steps.number.outputs.name
+        run: echo same > out.txt
+      - if: github.run_id == '123'
+        run: echo first > flag.txt
+"#;
+const IDENTITY_SETTINGS: &str = r#"{"github_repository":"demo/sample","runs":[{"run":"run0","github_run_id":"123"},{"run":"run1","github_run_id":"456"}],"operation_outcome":true,"disable_cancel_input":true}"#;
+
+#[test]
+fn recorded_identity_is_shared_by_context_and_shell_but_scoped_to_each_run() {
+    let f = Fixture::new();
+    let files = [
+        f.put("a.yml", RECORDED_IDENTITY),
+        f.put("b.yml", RECORDED_IDENTITY),
+    ];
+    let ir = parser::parse_workflows(&files).unwrap();
+    assert!(compiler::compile(ir.clone(), Restrictions::default()).is_err());
+    let c = compiler::compile(ir, serde_json::from_str(IDENTITY_SETTINGS).unwrap()).unwrap();
+    let ok = atom("success");
+    let skipped = atom("skipped");
+    let cond = format!(
+        "outcome_j0_s2 = {ok} & outcome_j1_s2 = {ok} & outcome_j0_s3 = {ok} & outcome_j1_s3 = {skipped}"
+    );
+    assert!(reaches(
+        &f,
+        &c,
+        &format!("pc_j0 = done & pc_j1 = done & ({cond})")
+    ));
+    assert!(!reaches(
+        &f,
+        &c,
+        &format!("pc_j0 = done & pc_j1 = done & !({cond})")
+    ));
+    let output = f.root.join("pair.smv");
+    let result = std::process::Command::new(env!("CARGO_BIN_EXE_workflow-smv"))
+        .arg("compile")
+        .args(&files)
+        .arg("--scenario")
+        .arg(f.put("settings.json", IDENTITY_SETTINGS))
+        .arg("--output")
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(std::fs::read_to_string(output).unwrap(), c.smv);
+}
+
+#[test]
+fn recorded_identity_rejects_invalid_evidence() {
+    let f = Fixture::new();
+    let files = [
+        f.put("a.yml", RECORDED_IDENTITY),
+        f.put("b.yml", RECORDED_IDENTITY),
+    ];
+    let ir = parser::parse_workflows(&files).unwrap();
+    for raw in [
+        "0",
+        "00017",
+        "123",
+        "-1",
+        "12x",
+        "",
+        "999999999999999999999999",
+    ] {
+        let cfg = serde_json::from_str(&IDENTITY_SETTINGS.replace("456", raw)).unwrap();
+        assert!(compiler::compile(ir.clone(), cfg).is_err());
+    }
+    for raw in ["empty", "demo/../abc", "demo/", "/project", "x/y/z"] {
+        let cfg = serde_json::from_str(&IDENTITY_SETTINGS.replace("demo/sample", raw)).unwrap();
+        assert!(compiler::compile(ir.clone(), cfg).is_err());
+    }
+}

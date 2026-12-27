@@ -361,6 +361,38 @@ impl Compiler {
         // 初期 remote Cache 在庫の内容候補も同じ有限 domain で扱う。trim・digest の像を閉じる前に
         // 加えないと、復元 file 側が在庫の値を参照できない。
         self.prepare_inventory_scalars()?;
+        // 実行記録で得られた値だけを有限値域へ追加する．run名を実際の番号に代用しない．
+        if let Some(repo) = &self.restrictions.github_repository {
+            let valid = repo.split_once('/').is_some_and(|(owner, name)| {
+                !owner.is_empty()
+                    && !matches!(name, "" | "." | "..")
+                    && owner
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+            });
+            if !valid || repo.len() > 256 {
+                return Err("github_repository は owner/repository 形式で指定してください".into());
+            }
+            self.scalars.insert(repo.clone());
+        }
+        let mut ids = BTreeSet::new();
+        for run in &self.restrictions.runs {
+            if let Some(id) = &run.github_run_id {
+                if id.starts_with('0')
+                    || !id.bytes().all(|b| b.is_ascii_digit())
+                    || id.parse::<u64>().is_err()
+                    || !ids.insert(id)
+                {
+                    return Err(
+                        "github_run_id は異なる実行ごとに一意な正の十進文字列が必要です".into(),
+                    );
+                }
+                self.scalars.insert(id.clone());
+            }
+        }
         // trimとdigestの像を先に宣言し，後で生成するcaseの列挙値を閉じる．
         let originals = self.scalars.clone();
         for s in &originals {
@@ -922,6 +954,14 @@ impl Compiler {
             let key = &capture[1];
             let value = if let Some(value) = frame.locals.get(key) {
                 value.clone()
+            } else if key == "GITHUB_REPOSITORY"
+                && let Some(repo) = &self.restrictions.github_repository
+            {
+                atom(repo)
+            } else if key == "GITHUB_RUN_ID"
+                && let Some(id) = self.restrict(self.input.jobs[j].run).github_run_id
+            {
+                atom(&id)
             } else if let Some(value) = self.input.jobs[j].steps[s].env_overrides.get(key).cloned()
             {
                 self.env_value(j, &value)?

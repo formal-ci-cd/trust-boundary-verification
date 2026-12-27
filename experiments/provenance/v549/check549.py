@@ -49,8 +49,9 @@ def audit():
     print("Supplemented profiles with additional assumptions: 80/100, 213/302.")
 
 
-def replay(w):
-    compiler = pairs.read(D / "sensitivity.json")["compiler"]
+def replay(w, compiler=None):
+    if compiler is None:
+        compiler = pairs.read(D / "sensitivity.json")["compiler"]
 
     def same(actual, expected, field="compiler"):
         a = pairs.read(w / actual)

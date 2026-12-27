@@ -35,6 +35,7 @@ FILES = [
     "assets/action-references.json",
     "assets/artifact-variants.json",
     "assets/artifact-variants-reviewed.json",
+    "assets/artifact-variants-extended.json",
     "assets/official-compatibility.json",
     "experiments/public-cases/registry/cases.json",
     "tools/visualizer/model.py",

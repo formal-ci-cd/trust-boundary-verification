@@ -1,0 +1,239 @@
+{
+  "after": "7aded0a1ce643fcaa5ef3eeb8d8a1a8fddd3b699df47a34426f095790121bac2",
+  "before": "4441890d6e4dd3022c17b02407b091321f84c464bfbfa0a61431e46e60907b48",
+  "rows": {
+    "dist": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "1cadf830c1059a464c0b51618e44c462da849f3b7006d2059b6328eabdf98e8a"
+      },
+      "new": {
+        "model": "6b98ce0fd36f5f0597d550dd43cd1bedc5c2176de2014eb9890d80e26b84e132",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "file_j0_v2f776f726b73706163652f64697374"
+          ]
+        }
+      },
+      "old": {
+        "model": "bbab0881907fa2b2cd55920dd9b3a5e7a5f5e23216c02d1dd1c449a6542023c0",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true
+        },
+        "region": {}
+      }
+    },
+    "dist/": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "d7d366ad0866ddeafede353e9aad8202f266e7c163bd09743a1bb302985e876f"
+      },
+      "new": {
+        "model": "0644e61a6c3d03ecb394a92a5bcb46e36b4fa607a33cc13140bb33708343aca1",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "880c6cac633d17e18c7afd9028279598e53e1a8bc189467c68f86296e2d78518",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true
+        },
+        "region": {}
+      }
+    },
+    "dist/**": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "88c431b721ca4f9dd615f36345dcf2df37368a7fb37ceccf12c6ace9f862b405"
+      },
+      "new": {
+        "model": "b2c053a1e11df3655131a47b7bcb2c5f3afcfd89620ad7d11246a4274782d3db",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "file_j0_v2f776f726b73706163652f64697374"
+          ]
+        }
+      },
+      "old": {
+        "model": "79e7bf49d6e731803bd4c6f0c3f194c710271f0096c2f4578b539572f7096eba",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true
+        },
+        "region": {}
+      }
+    },
+    "dist/**/?.txt": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "704558daba8c900da3a58b5896e9b336b84b0ba2ed7b600a767c53cf60a22340"
+      },
+      "new": {
+        "model": "0644e61a6c3d03ecb394a92a5bcb46e36b4fa607a33cc13140bb33708343aca1",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "0dd61d14616dcbff9a6406b9039fd217759eac498d45a0519b7bea0bf170124e",
+        "reach": {
+          "pr_artifact_boundary": false,
+          "pr_object_restored": false
+        },
+        "region": {}
+      }
+    },
+    "dist/*.txt": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "5c26f92427da4db1f3919ec115f67d012fac8cf2df4f5c80f90813c6a8c610fa"
+      },
+      "new": {
+        "model": "0644e61a6c3d03ecb394a92a5bcb46e36b4fa607a33cc13140bb33708343aca1",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "880c6cac633d17e18c7afd9028279598e53e1a8bc189467c68f86296e2d78518",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true
+        },
+        "region": {}
+      }
+    },
+    "dist/?*.txt": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "b3639711692b076f3bbd23ae9e9e454c03dc2a6240a8e420145000c16de05981"
+      },
+      "new": {
+        "model": "0644e61a6c3d03ecb394a92a5bcb46e36b4fa607a33cc13140bb33708343aca1",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "0dd61d14616dcbff9a6406b9039fd217759eac498d45a0519b7bea0bf170124e",
+        "reach": {
+          "pr_artifact_boundary": false,
+          "pr_object_restored": false
+        },
+        "region": {}
+      }
+    },
+    "dist/?.txt": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "4f4c257b0ad86327dc4ae0b38de661dfd272b102c30839a36fb622787a77859e"
+      },
+      "new": {
+        "model": "0644e61a6c3d03ecb394a92a5bcb46e36b4fa607a33cc13140bb33708343aca1",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "0dd61d14616dcbff9a6406b9039fd217759eac498d45a0519b7bea0bf170124e",
+        "reach": {
+          "pr_artifact_boundary": false,
+          "pr_object_restored": false
+        },
+        "region": {}
+      }
+    },
+    "dist/[ab].txt": {
+      "inputs": {
+        "reader.yml": "42ac4e85d5df8b9531272d041653905af2a81ec44d0bd7a45b7c18808eebcf6b",
+        "settings.json": "6fda5b099c4842b096fa750c3139b4166234d7e96e69a91c3018f33c96f9bf91",
+        "source.yml": "440e377e9cb1a83159e326d138e7f2a582ee67b85443df228bb7d6e3d1f2e9a8"
+      },
+      "new": {
+        "model": "2cb49c4ba1d062ecfc7bdfb572d7195fa496d942509bb3df2994b6af3019e063",
+        "reach": {
+          "pr_artifact_boundary": true,
+          "pr_object_restored": true,
+          "pr_unnamed_artifact_boundary": true,
+          "pr_unnamed_artifact_restored": true
+        },
+        "region": {
+          "object_receipt_0": [
+            "artifact_other_j0_0"
+          ]
+        }
+      },
+      "old": {
+        "model": "0dd61d14616dcbff9a6406b9039fd217759eac498d45a0519b7bea0bf170124e",
+        "reach": {
+          "pr_artifact_boundary": false,
+          "pr_object_restored": false
+        },
+        "region": {}
+      }
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

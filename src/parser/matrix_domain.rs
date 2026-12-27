@@ -11,6 +11,7 @@ use std::{
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Domain {
+    input_index: Option<usize>,
     workflow_sha256: String,
     job: String,
     step: String,
@@ -20,13 +21,27 @@ pub(super) struct Domain {
 }
 
 impl Domain {
-    pub(super) fn load(path: &Path, sha: &str, raw: &Value) -> Result<Self, String> {
+    pub(super) fn load(path: &Path, files: usize) -> Result<(usize, Self), String> {
         let meta = fs::metadata(path).map_err(|e| e.to_string())?;
         if !meta.is_file() || meta.len() > 1024 * 1024 {
             return Err("matrix候補は1MiB以下の通常ファイルに限定".into());
         }
         let data = fs::read(path).map_err(|e| e.to_string())?;
         let d: Self = serde_json::from_slice(&data).map_err(|e| e.to_string())?;
+        let index = match d.input_index {
+            None if files == 1 => 0,
+            Some(i) if i < files => i,
+            _ => {
+                return Err(
+                    "複数入力のmatrix候補には対象のinput_index（0始まり）が必要です".into(),
+                );
+            }
+        };
+        Ok((index, d))
+    }
+
+    pub(super) fn bind(self, sha: &str, raw: &Value) -> Result<Self, String> {
+        let d = self;
         let id = regex::Regex::new(r"^[a-zA-Z_][a-zA-Z0-9_-]*$").unwrap();
         if d.workflow_sha256 != sha || !id.is_match(&d.job) || !id.is_match(&d.step) {
             return Err("matrix候補のworkflow SHA-256またはIDが不正です".into());
@@ -79,15 +94,18 @@ impl Domain {
         self.used.insert(key.into());
         Ok(Some(self.rows.iter().map(|r| r[key].clone()).collect()))
     }
-    pub(super) fn attach(self, input: &mut ModelInput) -> Result<(), String> {
+    pub(super) fn attach(self, input: &mut ModelInput, run: usize) -> Result<(), String> {
         if self.used.len() != self.rows[0].len() {
             return Err("matrix候補に未使用の列があります".into());
         }
-        let job = input
+        let mut jobs = input
             .jobs
             .iter_mut()
-            .find(|j| j.id == self.job)
-            .ok_or("matrix生成jobがありません")?;
+            .filter(|j| j.run == run && j.id == self.job);
+        let job = jobs.next().ok_or("matrix生成jobがありません")?;
+        if jobs.next().is_some() {
+            return Err("matrix生成jobが一意ではありません".into());
+        }
         let mut steps = job.steps.iter_mut().filter(|s| s.id == self.step);
         let step = steps.next().ok_or("matrix生成stepがありません")?;
         if steps.next().is_some()

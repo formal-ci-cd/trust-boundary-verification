@@ -53,10 +53,14 @@ def stats(rows):
     def texts(block):
         return {h for r in block for h in r["inputs"]}
 
+    # Recreate the registration order, including after the sorted-key JSON round trip.
+    fields = ("project", "revision", "names", "support", "inputs")
+    check(all(set(row) == set(fields) for row in rows), "fields")
+    ordered = [{k: row[k] for k in fields} for row in rows]
     early, late = rows[:100], rows[100:]
     result = {
         "overlap_texts": len(texts(early) & texts(late)),
-        "ordered_digest": rank(rows),
+        "ordered_digest": rank(ordered),
     }
     for name, block in [("development", early), ("evaluation", late)]:
         result[name] = {

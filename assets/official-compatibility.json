@@ -253,5 +253,95 @@
     "metadata_sha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
     "ts_digest": "541bd8269442d2d523a2ceeda6db046afb151692fcaf73f4bfefa10d3e4c43fd",
     "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/upload-artifact@v4.6.2",
+    "revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "basis": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "basis_revision": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "metadata_sha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+    "ts_digest": "724e03b0be8303b21a0945f9300fd19458cfb94af6de439971f08c4bcd3b1f3b",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/upload-artifact@v5.0.0",
+    "revision": "330a01c490aca151604b8cf639adc76d48f6c5d4",
+    "basis": "actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4",
+    "basis_revision": "330a01c490aca151604b8cf639adc76d48f6c5d4",
+    "metadata_sha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177",
+    "ts_digest": "724e03b0be8303b21a0945f9300fd19458cfb94af6de439971f08c4bcd3b1f3b",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/upload-artifact@v6.0.0",
+    "revision": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+    "basis": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+    "basis_revision": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+    "metadata_sha256": "3760874f860e631be3d785d0589ade7cecb541eeac6f581989a814a2c99fc94f",
+    "ts_digest": "724e03b0be8303b21a0945f9300fd19458cfb94af6de439971f08c4bcd3b1f3b",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/upload-artifact@v7.0.1",
+    "revision": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    "basis": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    "basis_revision": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    "metadata_sha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+    "ts_digest": "541bd8269442d2d523a2ceeda6db046afb151692fcaf73f4bfefa10d3e4c43fd",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v4.3.0",
+    "revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "basis": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "basis_revision": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "metadata_sha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+    "ts_digest": "907310fb39c897298d291f3791ea6ef62ecf949eabe29e881a4e25f123516859",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v5.0.0",
+    "revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+    "basis": "actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+    "basis_revision": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+    "metadata_sha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+    "ts_digest": "9591b667f96242d44760963035f9fb8f4e32b05ae92c8ac59930c36135ff9e03",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v6.0.0",
+    "revision": "018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+    "basis": "actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+    "basis_revision": "018cc2cf5baa6db3ef3c5f8a56943fffe632ef53",
+    "metadata_sha256": "f81d687a5bb7c2c9428a2cfc32fc099c823d56faf533e7d0e1f3cdc0e10f9cc7",
+    "ts_digest": "9591b667f96242d44760963035f9fb8f4e32b05ae92c8ac59930c36135ff9e03",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v7.0.0",
+    "revision": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+    "basis": "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
+    "basis_revision": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+    "metadata_sha256": "834f2e0884ebc4b61150ecb61b3538786ee2f9e9910740a74463246268db3bd2",
+    "ts_digest": "9591b667f96242d44760963035f9fb8f4e32b05ae92c8ac59930c36135ff9e03",
+    "dependency_changes": []
+  },
+  {
+    "add_revision": false,
+    "reference": "actions/download-artifact@v8.0.1",
+    "revision": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+    "basis": "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+    "basis_revision": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+    "metadata_sha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe",
+    "ts_digest": "dc354ed9eee5d4d14a5a22e228d5d3ac266c541729286d2f4298b9f661583a1f",
+    "dependency_changes": []
   }
 ]

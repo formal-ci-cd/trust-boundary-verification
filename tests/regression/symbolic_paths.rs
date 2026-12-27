@@ -659,3 +659,134 @@ fn composed_name_only_opaque_assumption_is_not_a_literal() {
     );
     assert!(!reaches(&g, &skip, "object_0"));
 }
+
+#[test]
+fn reviewed_artifact_tags_and_commits_choose_same_operation() {
+    let f = Fixture::new();
+    let aliases: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../assets/official-compatibility.json")).unwrap();
+    let variants: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../assets/artifact-variants-reviewed.json")).unwrap();
+    let parse = |reference: &str| {
+        let body = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          path: note.txt\n"
+        );
+        let ir = parser::parse_workflows(&[f.put("pair.yml", &body)]).unwrap();
+        assert!(
+            !ir.diagnostics.iter().any(|d| d.code == "action-contract"),
+            "{reference}"
+        );
+        let op = &ir.jobs[0].steps[0].operations[0];
+        assert!(
+            matches!(op, Operation::Upload { .. } | Operation::Download { .. }),
+            "{reference}"
+        );
+        serde_json::to_value(op).unwrap()
+    };
+    for details in aliases.iter().chain(&variants) {
+        let tag = details["reference"].as_str().unwrap();
+        let (action, _) = tag.split_once('@').unwrap();
+        if !matches!(
+            action,
+            "actions/upload-artifact" | "actions/download-artifact"
+        ) {
+            continue;
+        }
+        let pinned = format!("{action}@{}", details["revision"].as_str().unwrap());
+        let op = parse(tag);
+        assert_eq!(op, parse(&pinned), "{tag}");
+        if action == "actions/upload-artifact" {
+            assert_eq!(
+                op["include_hidden_files"],
+                tag.ends_with("@v4.3.4"),
+                "{tag}"
+            );
+            assert_eq!(
+                op["absent_artifact_digest"].as_bool().unwrap_or_default(),
+                matches!(
+                    tag.split_once('@').unwrap().1,
+                    "v4.3.4" | "v4.4.0" | "v4.4.3"
+                ),
+                "{tag}"
+            );
+        } else {
+            assert_eq!(
+                op["nested_single"].as_bool().unwrap_or_default(),
+                tag.contains("@v4."),
+                "{tag}"
+            );
+        }
+    }
+}
+
+#[test]
+fn reviewed_artifact_variants_preserve_visibility_and_collection_layout() {
+    let f = Fixture::new();
+    for (upload, download, hidden, path) in [
+        ("v4.3.4", "v4.2.1", true, "out/note/.note"),
+        ("v4.4.0", "v4.2.1", false, "out/note/.note"),
+        ("v4.4.3", "v4.3.0", false, "out/note/.note"),
+        ("v4.6.2", "v5.0.0", true, "out/.note"),
+    ] {
+        let extra = if upload == "v4.6.2" {
+            "\n          include-hidden-files: true"
+        } else {
+            ""
+        };
+        let c = compile(
+            &f,
+            &format!(
+                "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo value > .note\n      - uses: actions/upload-artifact@{upload}\n        with:\n          name: note\n          path: .note{extra}\n      - uses: actions/download-artifact@{download}\n        with:\n          path: out\n      - run: cat {path}\n"
+            ),
+            None,
+        );
+        let name = format!("file_j0_{}", atom(&format!("/workspace/{path}")));
+        assert_eq!(reaches(&f, &c, &name), hidden, "{upload} {download}");
+    }
+}
+
+#[test]
+fn posix_temp_directory_is_only_a_download_destination() {
+    let f = Fixture::new();
+    for (runner, dir, accepted) in [
+        ("ubuntu-latest", "/tmp", true),
+        ("macos-latest", "/tmp/", true),
+        ("windows-latest", "/tmp/", false),
+        ("self-hosted", "/tmp", false),
+        ("ubuntu-latest", "//tmp/", false),
+        ("ubuntu-latest", "/tmp/*", false),
+        ("ubuntu-latest", "/tmp/..", false),
+    ] {
+        let c = compile(
+            &f,
+            &format!(
+                "on: push\njobs:\n  build:\n    runs-on: {runner}\n    steps:\n      - run: echo value > note.txt\n      - uses: actions/upload-artifact@v4\n        with: {{name: note, path: note.txt}}\n      - uses: actions/download-artifact@v4\n        with: {{name: note, path: '{dir}'}}\n      - run: cat /tmp/note.txt\n"
+            ),
+            None,
+        );
+        let actual = &c.manifest.ir.jobs[0].steps[2].operations;
+        let valid = matches!(actual.as_slice(),[Operation::Download{path,..}] if path=="/tmp");
+        assert_eq!(valid, accepted, "{runner} {dir}");
+        if accepted {
+            let [r] = c.manifest.object_receipts.as_slice() else {
+                panic!("expected one receipt")
+            };
+            assert_eq!(r.key.destination, "/tmp");
+            assert!(reaches(
+                &f,
+                &c,
+                &format!("{} & file_j0_{}_shared", r.received, atom("/tmp/note.txt"))
+            ));
+        } else {
+            assert!(c.manifest.object_receipts.is_empty());
+        }
+    }
+    for reference in ["actions/upload-artifact@v4", "actions/cache@v4"] {
+        let file=f.put("bad.yml",&format!("on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with: {{name: note, path: /tmp/}}\n"));
+        let ir = parser::parse_workflows(&[file]).unwrap();
+        assert!(matches!(
+            ir.jobs[0].steps[0].operations.as_slice(),
+            [Operation::Unsupported { .. }]
+        ));
+    }
+}

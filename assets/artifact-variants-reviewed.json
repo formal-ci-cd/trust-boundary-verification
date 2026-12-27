@@ -1,0 +1,35 @@
+[
+  {
+    "reference": "actions/upload-artifact@v4.3.4",
+    "revision": "0b2256b8c012f0828dc542b3febcab082c67f72b",
+    "features": [
+      "implicit-hidden-files",
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "a268a12ef879ff03b64aad08321bcbaaf0c752d75c4bee4c5b32899b8cf6019a"
+  },
+  {
+    "reference": "actions/upload-artifact@v4.4.0",
+    "revision": "50769540e7f4bd5e21e526ee35c689e35e0d6874",
+    "features": [
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "1da1cfea68d279675d77ff271bb4126c005ca4f99c25c2ba1cc88a18708be238"
+  },
+  {
+    "reference": "actions/upload-artifact@v4.4.3",
+    "revision": "b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882",
+    "features": [
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "1da1cfea68d279675d77ff271bb4126c005ca4f99c25c2ba1cc88a18708be238"
+  },
+  {
+    "reference": "actions/download-artifact@v4.2.1",
+    "revision": "95815c38cf2ff2164869cbab79da8d1f422bc89e",
+    "features": [
+      "collection-nested"
+    ],
+    "metadata_sha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440"
+  }
+]

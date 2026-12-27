@@ -1057,3 +1057,129 @@ fn local_matrix_uses_the_producers_shell_even_when_output_is_last() {
         }
     }
 }
+
+fn domain_inputs(
+    f: &Fixture,
+    definitions: &[&str],
+    candidate: serde_json::Value,
+) -> Result<workflow_smv::ir::ModelInput, String> {
+    let paths: Vec<_> = definitions
+        .iter()
+        .enumerate()
+        .map(|(i, s)| f.put(&format!("definition{i}.yml"), s))
+        .collect();
+    let domain = f.put("matrix-domain.json", &candidate.to_string());
+    parser::parse_with_matrix_domain(
+        &paths,
+        Some(16),
+        &Default::default(),
+        None,
+        false,
+        Some(&domain),
+    )
+}
+
+const OTHER_PRODUCER: &str = r#"on: push
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - id: generate
+        run: python other.py
+"#;
+
+#[test]
+fn matrix_domain_input_index_does_not_alias_another_run() {
+    let f = Fixture::new();
+    let mut d = matrix_assumption(GENERATED);
+    d["input_index"] = serde_json::json!(2);
+    let ir = domain_inputs(
+        &f,
+        &[OTHER_PRODUCER, "on: workflow_call\njobs: {}\n", GENERATED],
+        d,
+    )
+    .unwrap();
+    assert_eq!(ir.workflows.len(), 2);
+    let mut jobs = ir.jobs.iter().filter(|j| j.id == "prepare");
+    assert!(jobs.next().unwrap().steps[0].matrix_output_rows.is_empty());
+    let target = jobs.next().unwrap();
+    assert_eq!(target.run, 1);
+    assert_eq!(target.steps[0].matrix_output_rows.len(), 2);
+    assert!(jobs.next().is_none());
+    compiler::compile(ir, Restrictions::default()).unwrap();
+}
+
+#[test]
+fn matrix_domain_multiple_inputs_require_index_hash_and_a_run() {
+    let f = Fixture::new();
+    let inputs = [OTHER_PRODUCER, GENERATED];
+    assert!(domain_inputs(&f, &inputs, matrix_assumption(GENERATED)).is_err());
+    for i in [0, 2] {
+        let mut d = matrix_assumption(GENERATED);
+        d["input_index"] = serde_json::json!(i);
+        assert!(domain_inputs(&f, &inputs, d).is_err());
+    }
+    let library = GENERATED.replace("on: push", "on: workflow_call");
+    let mut d = matrix_assumption(&library);
+    d["input_index"] = serde_json::json!(1);
+    assert!(
+        domain_inputs(&f, &[OTHER_PRODUCER, &library], d)
+            .unwrap_err()
+            .contains("workflow_call")
+    );
+}
+
+#[test]
+fn matrix_domain_paired_receipts_keep_joint_rows() {
+    let f = Fixture::new();
+    let source = GENERATED.replace(
+        "on: push",
+        "name: Producer\non: pull_request\npermissions: {contents: read}",
+    );
+    let mut receiver = String::from(
+        "on:\n  workflow_run:\n    workflows: [Producer]\n    types: [completed]\njobs:\n  receive:\n    runs-on: ubuntu-latest\n    permissions: {contents: write, actions: read}\n    steps:\n",
+    );
+    for name in ["linux-small", "linux-large", "mac-small", "mac-large"] {
+        receiver += &format!(
+            "      - uses: actions/download-artifact@v4\n        if: always()\n        with:\n          name: {name}\n          path: {name}\n          github-token: ${{{{ github.token }}}}\n          run-id: ${{{{ github.event.workflow_run.id }}}}\n"
+        );
+    }
+    let mut d = matrix_assumption(&source);
+    d["input_index"] = serde_json::json!(0);
+    let ir = domain_inputs(&f, &[&source, &receiver], d).unwrap();
+    let mut r: Restrictions = serde_json::from_str(include_str!(
+        "../../examples/receipt-receiver/settings.json"
+    ))
+    .unwrap();
+    r.classify_completions = false;
+    r.classify_receipts = false;
+    let c = compiler::compile(ir, r).unwrap();
+    let receipt = |name: &str| {
+        let item = c.manifest.objects.iter().find(|o| o.name == name).unwrap();
+        c.manifest
+            .object_receipts
+            .iter()
+            .find(|r| r.key.object == item.id)
+            .unwrap()
+            .received
+            .clone()
+    };
+    let a = receipt("linux-small");
+    let b = receipt("mac-large");
+    for s in [&a, &b] {
+        assert!(!additional_property(
+            &f,
+            &c,
+            &format!("AG !({s} & pr_artifact_boundary)")
+        ));
+    }
+    assert!(additional_property(
+        &f,
+        &c,
+        &format!(
+            "AG !(({a} & {b}) | {} | {})",
+            receipt("linux-large"),
+            receipt("mac-small")
+        )
+    ));
+}

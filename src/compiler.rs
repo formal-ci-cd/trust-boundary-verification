@@ -3860,9 +3860,7 @@ impl Compiler {
             present.extend(self.cache_others(owner, obj));
         }
         if !obj.cache
-            && let Some(other) =
-                self.residuals
-                    .get(&(owner, obj.patterns.clone(), obj.include_hidden_files))
+            && let Some(other) = self.residuals.get(&snapshots::residual_key(owner, obj))
         {
             present.push(other.clone());
         }

@@ -1,0 +1,292 @@
+{
+  "baseline": "4441890d6e4dd3022c17b02407b091321f84c464bfbfa0a61431e46e60907b48",
+  "development": {
+    "after": {
+      "both": 75,
+      "both_with_region": 59,
+      "both_with_unsupported_role": 6,
+      "flat": 88,
+      "generated": 88,
+      "groups": {
+        "both": 75,
+        "external": 1,
+        "matrix": 3,
+        "missing": 5,
+        "neither": 9,
+        "receive": 1,
+        "save": 3,
+        "step_kind": 1,
+        "steps": 1,
+        "undefined": 1
+      }
+    },
+    "before": {
+      "both": 65,
+      "both_with_region": 51,
+      "both_with_unsupported_role": 3,
+      "flat": 88,
+      "generated": 88,
+      "groups": {
+        "both": 65,
+        "external": 1,
+        "matrix": 3,
+        "missing": 5,
+        "neither": 12,
+        "receive": 3,
+        "save": 8,
+        "step_kind": 1,
+        "steps": 1,
+        "undefined": 1
+      }
+    },
+    "both_gain": 10,
+    "both_loss": 0,
+    "count": 100,
+    "matrix": {
+      "both/both": 65,
+      "external/external": 1,
+      "matrix/matrix": 3,
+      "missing/missing": 5,
+      "neither/both": 2,
+      "neither/neither": 9,
+      "neither/receive": 1,
+      "receive/both": 3,
+      "save/both": 5,
+      "save/save": 3,
+      "step_kind/step_kind": 1,
+      "steps/steps": 1,
+      "undefined/undefined": 1
+    },
+    "same_smv": 75
+  },
+  "disjoint_texts": {
+    "after": {
+      "both": 203,
+      "both_with_region": 148,
+      "both_with_unsupported_role": 15,
+      "flat": 267,
+      "generated": 272,
+      "groups": {
+        "both": 203,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 12,
+        "missing": 6,
+        "neither": 50,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "before": {
+      "both": 198,
+      "both_with_region": 144,
+      "both_with_unsupported_role": 16,
+      "flat": 267,
+      "generated": 272,
+      "groups": {
+        "both": 198,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 12,
+        "missing": 6,
+        "neither": 51,
+        "other": 1,
+        "receive": 5,
+        "save": 13,
+        "undefined": 5
+      }
+    },
+    "both_gain": 5,
+    "both_loss": 0,
+    "count": 299,
+    "matrix": {
+      "both/both": 198,
+      "external/external": 3,
+      "load_failed/load_failed": 5,
+      "matrix/matrix": 12,
+      "missing/missing": 6,
+      "neither/neither": 50,
+      "neither/save": 1,
+      "other/other": 1,
+      "receive/both": 1,
+      "receive/receive": 4,
+      "save/both": 4,
+      "save/save": 9,
+      "undefined/undefined": 5
+    },
+    "same_smv": 250
+  },
+  "evaluation": {
+    "after": {
+      "both": 205,
+      "both_with_region": 150,
+      "both_with_unsupported_role": 15,
+      "flat": 269,
+      "generated": 274,
+      "groups": {
+        "both": 205,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 13,
+        "missing": 6,
+        "neither": 50,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "before": {
+      "both": 200,
+      "both_with_region": 146,
+      "both_with_unsupported_role": 16,
+      "flat": 269,
+      "generated": 274,
+      "groups": {
+        "both": 200,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 13,
+        "missing": 6,
+        "neither": 51,
+        "other": 1,
+        "receive": 5,
+        "save": 13,
+        "undefined": 5
+      }
+    },
+    "both_gain": 5,
+    "both_loss": 0,
+    "count": 302,
+    "matrix": {
+      "both/both": 200,
+      "external/external": 3,
+      "load_failed/load_failed": 5,
+      "matrix/matrix": 13,
+      "missing/missing": 6,
+      "neither/neither": 50,
+      "neither/save": 1,
+      "other/other": 1,
+      "receive/both": 1,
+      "receive/receive": 4,
+      "save/both": 4,
+      "save/save": 9,
+      "undefined/undefined": 5
+    },
+    "same_smv": 252
+  },
+  "overlap_pairs": 3,
+  "release": "efc6872331b8dc83a59f03ee7241c72c2c856624bdfec352bb12f0bff62318a4",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "supplemented": {
+    "after": {
+      "both": 79,
+      "both_with_region": 63,
+      "both_with_unsupported_role": 9,
+      "flat": 94,
+      "generated": 94,
+      "groups": {
+        "both": 79,
+        "external": 1,
+        "matrix": 3,
+        "neither": 11,
+        "receive": 1,
+        "save": 3,
+        "step_kind": 1,
+        "undefined": 1
+      }
+    },
+    "before": {
+      "both": 69,
+      "both_with_region": 55,
+      "both_with_unsupported_role": 6,
+      "flat": 94,
+      "generated": 94,
+      "groups": {
+        "both": 69,
+        "external": 1,
+        "matrix": 3,
+        "neither": 14,
+        "receive": 3,
+        "save": 8,
+        "step_kind": 1,
+        "undefined": 1
+      }
+    },
+    "both_gain": 10,
+    "both_loss": 0,
+    "count": 100,
+    "matrix": {
+      "both/both": 69,
+      "external/external": 1,
+      "matrix/matrix": 3,
+      "neither/both": 2,
+      "neither/neither": 11,
+      "neither/receive": 1,
+      "receive/both": 3,
+      "save/both": 5,
+      "save/save": 3,
+      "step_kind/step_kind": 1,
+      "undefined/undefined": 1
+    },
+    "same_smv": 81
+  },
+  "support_digest": "28f3c54b51be9f6ce7211587e6c1cf7f44e5c13b392c10a3a7308836bd7e8c16",
+  "support_effect": {
+    "after": {
+      "both": 79,
+      "both_with_region": 63,
+      "both_with_unsupported_role": 9,
+      "flat": 94,
+      "generated": 94,
+      "groups": {
+        "both": 79,
+        "external": 1,
+        "matrix": 3,
+        "neither": 11,
+        "receive": 1,
+        "save": 3,
+        "step_kind": 1,
+        "undefined": 1
+      }
+    },
+    "before": {
+      "both": 75,
+      "both_with_region": 59,
+      "both_with_unsupported_role": 6,
+      "flat": 88,
+      "generated": 88,
+      "groups": {
+        "both": 75,
+        "external": 1,
+        "matrix": 3,
+        "missing": 5,
+        "neither": 9,
+        "receive": 1,
+        "save": 3,
+        "step_kind": 1,
+        "steps": 1,
+        "undefined": 1
+      }
+    },
+    "both_gain": 4,
+    "both_loss": 0,
+    "count": 100,
+    "matrix": {
+      "both/both": 75,
+      "external/external": 1,
+      "matrix/matrix": 3,
+      "missing/both": 4,
+      "missing/neither": 1,
+      "neither/neither": 9,
+      "receive/receive": 1,
+      "save/save": 3,
+      "step_kind/step_kind": 1,
+      "steps/neither": 1,
+      "undefined/undefined": 1
+    },
+    "same_smv": 88
+  }
+}

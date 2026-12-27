@@ -1725,3 +1725,278 @@ fn missing_rm_blocks_upload_but_a_prior_write_allows_removal() {
         }
     }
 }
+
+fn region_pair(f: &Fixture, path: &str, write: bool) -> (Vec<super::PathBuf>, Restrictions) {
+    let paths = f.pair("pull_request", "echo done", write);
+    let producer = super::fs::read_to_string(&paths[0])
+        .unwrap()
+        .replace("result.txt", path);
+    super::fs::write(&paths[0], producer).unwrap();
+    let mut opts = super::fixed("pull_request");
+    opts.runs[0].fork = Some(true);
+    opts.runs[1].event = Some("workflow_run".into());
+    opts.trace_run_pair = Some([0, 1]);
+    opts.trace_pr_placement = Some(workflow_smv::ir::PrPlacement::Boundary);
+    opts.assume_upload_input = true;
+    opts.disable_cancel_input = true;
+    opts.require_artifact_selection = true;
+    (paths, opts)
+}
+
+#[test]
+fn unnamed_artifact_preserves_generation_without_inventing_members() {
+    for pattern in [
+        "dist",
+        "dist/",
+        "dist/*.txt",
+        "dist/?.txt",
+        "dist/[ab].txt",
+        "dist/**/?*.txt",
+        "dist/[0-9][A-Z].txt",
+    ] {
+        let f = Fixture::new();
+        let (pair, opts) = region_pair(&f, pattern, true);
+        let (c, r) = f.check(&pair, opts);
+        let run = c.manifest.run_pair.as_ref().unwrap();
+        assert_eq!(run.without_named_member, run.object_receipts);
+        assert_eq!(run.assumed_artifact_regions.len(), 1);
+        let receipt = &run.object_receipts[0];
+        assert!(!run.assumed_artifact_regions[receipt].is_empty());
+        assert!(
+            run.assumed_artifact_regions[receipt]
+                .iter()
+                .all(|x| c.manifest.variables.contains_key(x))
+        );
+        assert!(c.manifest.members.is_empty());
+        assert!(codes(&c).iter().any(|k| k == "artifact-region-unexpressed"));
+        assert!(!c.manifest.properties.contains_key("no_pr_placement"));
+        for name in [
+            "pr_unnamed_artifact_restored",
+            "pr_unnamed_artifact_boundary",
+            "pr_artifact_boundary",
+        ] {
+            assert!(!super::property(&r, name), "{pattern}, {name}");
+        }
+    }
+}
+
+#[test]
+fn unnamed_artifact_observations_do_not_bypass_gates() {
+    for (fork, generate, download, write) in [
+        (false, true, true, true),
+        (true, false, true, true),
+        (true, true, false, true),
+        (true, true, true, false),
+    ] {
+        let f = Fixture::new();
+        let (pair, mut opts) = region_pair(&f, "dist/?.txt", write);
+        opts.runs[0].fork = Some(fork);
+        for (path, token, enabled) in [
+            (&pair[0], "run: python", generate),
+            (&pair[1], "uses: actions/download", download),
+        ] {
+            if !enabled {
+                let raw = super::fs::read_to_string(path).unwrap();
+                super::fs::write(
+                    path,
+                    raw.replace(
+                        &format!("- {token}"),
+                        &format!("- if: false\n        {token}"),
+                    ),
+                )
+                .unwrap();
+            }
+        }
+        let (_, r) = f.check(&pair, opts);
+        assert_eq!(
+            !super::property(&r, "pr_unnamed_artifact_restored"),
+            fork && generate && download
+        );
+        assert!(super::property(&r, "pr_unnamed_artifact_boundary"));
+    }
+}
+
+#[test]
+fn unnamed_artifact_no_observation_for_absent_evidence_or_unassumed_input() {
+    for (pattern, assume) in [
+        ("dist/?.txt", false),
+        (
+            "|\n            dist/[ab].txt\n            !dist/*.txt",
+            true,
+        ),
+        ("dist/.?.txt", true),
+    ] {
+        let f = Fixture::new();
+        let (pair, mut opts) = region_pair(&f, pattern, true);
+        opts.assume_upload_input = assume;
+        let (c, r) = f.check(&pair, opts);
+        assert!(
+            c.manifest
+                .run_pair
+                .as_ref()
+                .unwrap()
+                .assumed_artifact_regions
+                .is_empty()
+        );
+        assert!(
+            !c.manifest
+                .properties
+                .contains_key("no_pr_unnamed_artifact_restored")
+        );
+        assert_eq!(super::property(&r, "pr_artifact_boundary"), assume);
+    }
+}
+
+#[test]
+fn unnamed_artifact_does_not_borrow_write_from_a_different_generation() {
+    let f = Fixture::new();
+    let (pair, opts) = region_pair(&f, "dist/", false);
+    let mut src = super::fs::read_to_string(&pair[0]).unwrap();
+    src.push_str("      - run: echo known > known.txt\n      - uses: actions/upload-artifact@v4\n        with: {name: report, path: known.txt}\n");
+    super::fs::write(&pair[0], src).unwrap();
+    let mut dst = super::fs::read_to_string(&pair[1]).unwrap();
+    let second = dst
+        .split_once("  use:\n")
+        .unwrap()
+        .1
+        .replace("name: result", "name: report");
+    dst.push_str(&format!(
+        "  publish:\n    permissions: {{actions: read, contents: write}}\n{second}"
+    ));
+    super::fs::write(&pair[1], dst).unwrap();
+    let (c, r) = f.check(&pair, opts);
+    assert_eq!(
+        c.manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .assumed_artifact_regions
+            .len(),
+        1
+    );
+    assert!(!super::property(&r, "pr_artifact_boundary"));
+    assert!(!super::property(&r, "pr_unnamed_artifact_restored"));
+    assert!(super::property(&r, "pr_unnamed_artifact_boundary"));
+}
+
+#[test]
+fn unnamed_artifact_never_reuses_a_reverse_mapped_name_as_an_extra_file() {
+    let f = Fixture::new();
+    let (pair, opts) = region_pair(&f, "dist/[a].txt", true);
+    let raw = super::fs::read_to_string(&pair[1]).unwrap();
+    super::fs::write(&pair[1], raw.replace("echo done", "cat payload/a.txt")).unwrap();
+    let (c, r) = f.check(&pair, opts);
+    assert_eq!(c.manifest.members[0].relative_path, "a.txt");
+    assert!(
+        c.manifest
+            .run_pair
+            .as_ref()
+            .unwrap()
+            .assumed_artifact_regions
+            .is_empty()
+    );
+    assert!(
+        !c.manifest
+            .variables
+            .keys()
+            .any(|n| n.starts_with("artifact_other_j0_"))
+    );
+    assert!(!super::property(&r, "pr_artifact_boundary"));
+}
+
+#[test]
+fn unnamed_artifact_exclusions_respect_classes_ranges_and_implicit_depth() {
+    for path in [
+        "[cd].txt\n!dist/c.txt",
+        "[dc].txt\n!dist/c.txt",
+        "[c-e].txt\n!dist/c.txt",
+        "[!xab0A.].txt",
+        "[cd][ef].txt\n!dist/ce.txt",
+        "**/?.txt\n!dist/*/*",
+        "*.txt\n!dist/[_]*",
+        "c?.txt\n!dist/c[xab0A.].txt",
+    ] {
+        let yaml = format!(
+            "|\n            dist/{}",
+            path.replace('\n', "\n            ")
+        );
+        for assume in [false, true] {
+            let f = Fixture::new();
+            let (pair, mut opts) = region_pair(&f, &yaml, true);
+            opts.assume_upload_input = assume;
+            let (c, r) = f.check(&pair, opts);
+            assert!(
+                !super::property(&r, "pr_artifact_boundary"),
+                "{path}: {assume}"
+            );
+            assert!(c.manifest.members.is_empty());
+        }
+    }
+}
+
+#[test]
+fn unnamed_artifact_no_witness_is_not_a_proof_of_empty_selection() {
+    for (pattern, code) in [
+        (
+            "|\n            dist/*.txt\n            !dist/*.txt",
+            "artifact-region-excluded",
+        ),
+        (
+            "|\n            dist/[c-e].txt\n            !dist/[edc].txt",
+            "artifact-region-excluded",
+        ),
+        (
+            "|\n            dist/????.txt\n            !dist/??!!.txt",
+            "artifact-region-witness-unresolved",
+        ),
+    ] {
+        let f = Fixture::new();
+        let (pair, opts) = region_pair(&f, pattern, true);
+        let c = compiler::compile(parser::parse_workflows(&pair).unwrap(), opts).unwrap();
+        assert!(codes(&c).iter().any(|s| s == code), "{:?}", codes(&c));
+        assert!(
+            c.manifest
+                .run_pair
+                .as_ref()
+                .unwrap()
+                .assumed_artifact_regions
+                .is_empty()
+        );
+        assert!(
+            !c.manifest
+                .properties
+                .contains_key("no_pr_unnamed_artifact_boundary")
+        );
+    }
+}
+
+#[test]
+fn unnamed_artifact_equivalent_character_classes_share_one_save_condition() {
+    for (one, two) in [("cd", "dc"), ("!cd", "!dc"), ("c-e", "edc"), ("-cd", "dc-")] {
+        for assume in [false, true] {
+            let f = Fixture::new();
+            let p = format!("|\n            dist/[{one}].txt\n            !dist/c.txt");
+            let (pair, mut opts) = region_pair(&f, &p, true);
+            opts.assume_upload_input = assume;
+            let mut src = super::fs::read_to_string(&pair[0]).unwrap();
+            src.push_str(&format!("      - uses: actions/upload-artifact@v4\n        with:\n          name: next\n          if-no-files-found: error\n          path: |\n            dist/[{two}].txt\n            !dist/c.txt\n"));
+            super::fs::write(&pair[0], src).unwrap();
+            let dst = super::fs::read_to_string(&pair[1]).unwrap().replace(
+                "  use:\n",
+                "  use:\n    if: github.event.workflow_run.conclusion == 'failure'\n",
+            );
+            super::fs::write(&pair[1], dst).unwrap();
+            let (c, r) = f.check(&pair, opts);
+            assert_eq!(
+                c.manifest
+                    .variables
+                    .keys()
+                    .filter(|x| x.starts_with("artifact_other_j0_"))
+                    .count(),
+                1
+            );
+            assert!(super::property(&r, "pr_artifact_boundary"));
+            assert!(reachable(&f, &c.smv, "both_issued", "object_0 & object_1"));
+        }
+    }
+}

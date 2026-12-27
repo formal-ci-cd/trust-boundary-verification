@@ -11,6 +11,106 @@ use std::{
     path::Path,
 };
 
+use std::sync::LazyLock;
+static TOKEN: LazyLock<regex::Regex> =
+    LazyLock::new(|| regex::Regex::new(r"\[[^\]/]*\]|\*\*/|\*\*?|\?").unwrap());
+
+// 同じ workspace の反復保存は，クラスの記載順や範囲表記が違っても同じ非空性を読む．
+fn canonical_pattern(pattern: &str) -> String {
+    if !pattern.contains('[') || pattern.len() > 256 {
+        return pattern.to_owned();
+    }
+    TOKEN
+        .replace_all(pattern, |cap: &regex::Captures<'_>| {
+            let raw = &cap[0];
+            let Some(class) = raw.strip_prefix('[').and_then(|s| s.strip_suffix(']')) else {
+                return raw.to_owned();
+            };
+            let body = class.strip_prefix('!').unwrap_or(class);
+            if !body.is_ascii() || body.is_empty() || body.contains('[') {
+                return raw.to_owned();
+            }
+            let positive = format!("[{body}]");
+            let values: String = (' '..='~')
+                .filter(|c| artifact_path::matches(&positive, &c.to_string()) == Some(true))
+                .collect();
+            // ハイフンは先頭なら単独の文字．再解釈が曖昧なクラスは元のまま残す．
+            if values.is_empty()
+                || !values
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+                || !body
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+            {
+                return raw.to_owned();
+            }
+            format!(
+                "[{}{values}]",
+                if class.starts_with('!') { "!" } else { "" }
+            )
+        })
+        .into_owned()
+}
+
+pub(super) fn residual_key(owner: usize, obj: &SharedObject) -> (usize, Vec<String>, bool) {
+    (
+        owner,
+        obj.patterns.iter().map(|p| canonical_pattern(p)).collect(),
+        obj.include_hidden_files,
+    )
+}
+
+// shortcut: 各patternで最大512候補．非空の証人だけに使い，複雑な差集合の空性は判定しない．
+pub(super) fn region_examples<'a>(
+    pattern: &'a str,
+    fill: &'a str,
+) -> impl Iterator<Item = String> + 'a {
+    let mut count = usize::from(pattern.len() <= 256);
+    let mut fields = Vec::new();
+    for token in TOKEN.find_iter(pattern) {
+        if count == 0 {
+            break;
+        }
+        let values = match token.as_str() {
+            "**/" => vec![format!("{fill}/"), String::new(), "x/".into()],
+            "*" | "**" => vec![fill.to_owned(), "x".into(), String::new()],
+            class => {
+                // 文字クラスの記述順に依存せず，否定・範囲も既存の照合器に委ねる．
+                let alphabet: BTreeSet<char> = ('!'..='~').chain(class.chars()).collect();
+                alphabet
+                    .into_iter()
+                    .filter(|c| !matches!(c, '/' | '\\' | '*' | '?' | '['))
+                    .map(|c| c.to_string())
+                    .filter(|c| artifact_path::matches(class, c) == Some(true))
+                    .collect()
+            }
+        };
+        count = (count * values.len()).min(512);
+        fields.push((token.range(), values));
+    }
+    (0..count).filter_map(move |mut index| {
+        let mut path = String::new();
+        let mut start = 0;
+        for (range, values) in &fields {
+            path.push_str(&pattern[start..range.start]);
+            path.push_str(&values[index % values.len()]);
+            index /= values.len();
+            start = range.end;
+        }
+        path.push_str(&pattern[start..]);
+        if pattern.ends_with('/') || !artifact_path::has_wildcard(pattern) {
+            path = artifact_path::join(path.trim_end_matches('/'), fill);
+        }
+        (!path.ends_with('/')
+            && !path.contains("//")
+            && !artifact_path::has_wildcard(&path)
+            && !path.split('/').any(|s| matches!(s, "." | ".."))
+            && artifact_path::matches(pattern, &path) == Some(true))
+        .then_some(path)
+    })
+}
+
 impl Compiler {
     /// 保存 step より前（combined の post 保存なら全 step）に、解決できない処理（`Opaque`）または
     /// Checkout があるか。既定 merge の未知 member 候補（この module）と保存存在条件（`save`）が
@@ -30,8 +130,13 @@ impl Compiler {
 
     // 採用され得る未列挙の子を一つ構成できる場合にだけ，存在を抽象化する．
     // shortcut: 代表名は保存存在のみ．複雑な glob の空性判定には別途パターンの交差判定が必要．
-    fn prepare_residual(&mut self, j: usize, obj: &SharedObject) {
-        let key = (j, obj.patterns.clone(), obj.include_hidden_files);
+    fn prepare_residual(
+        &mut self,
+        j: usize,
+        obj: &SharedObject,
+        regular: &BTreeSet<(usize, String)>,
+    ) {
+        let key = residual_key(j, obj);
         if self.residuals.contains_key(&key) {
             return;
         }
@@ -49,12 +154,12 @@ impl Compiler {
             .patterns
             .iter()
             .filter(|p| !artifact_path::is_excluded(p))
-            .any(|p| {
-                let mut path = p.replace("**", &fresh).replace('*', &fresh);
-                if path.ends_with('/') || !artifact_path::has_wildcard(p) {
-                    path = artifact_path::join(path.trim_end_matches('/'), &fresh);
-                }
-                !artifact_path::has_wildcard(&path)
+            .flat_map(|p| region_examples(p, &fresh))
+            .any(|path| {
+                !self.files.contains_key(&(j, path.clone()))
+                    && !regular
+                        .iter()
+                        .any(|(owner, p)| *owner == j && artifact_path::is_within(&path, p))
                     && (obj.include_hidden_files || !path.split('/').any(|s| s.starts_with('.')))
                     && artifact_path::selects(&obj.patterns, &path) == Some(true)
             });
@@ -62,6 +167,31 @@ impl Compiler {
             let flag = format!("artifact_other_j{j}_{}", self.residuals.len());
             self.ts.boolean(&flag, false, &obj.path);
             self.residuals.insert(key, flag);
+        } else if obj.patterns.iter().any(|p| artifact_path::has_wildcard(p))
+            && self.object_files(obj).is_empty()
+        {
+            let excluded = key.1.iter().enumerate().all(|(i, p)| {
+                artifact_path::is_excluded(p)
+                    || key.1[i + 1..].iter().any(|q| {
+                        artifact_path::is_excluded(q)
+                            && artifact_path::body(p) == artifact_path::body(q)
+                    })
+            });
+            let source = self.input.jobs[j].steps[obj.step.expect("upload")]
+                .source
+                .clone();
+            let (code, message) = if excluded {
+                (
+                    "artifact-region-excluded",
+                    "全ての正の検索指定が後続の同一指定で除外される",
+                )
+            } else {
+                (
+                    "artifact-region-witness-unresolved",
+                    "未追跡ファイルの一致例を有限探索で構成できず，非空性を未判定とする．復元の不達を結論しない",
+                )
+            };
+            self.input.diagnostic(code, &source, message);
         }
     }
 
@@ -615,6 +745,7 @@ impl Compiler {
         let mut observed: BTreeSet<_> = self.files.keys().cloned().collect();
         let relays = self.relay_files(&mut regular, &mut observed);
         let cache_layouts = self.cache_demand_layouts();
+        let mut residuals = Vec::new();
         for (obj, relayed) in self.objects.clone().into_iter().zip(relays) {
             // 初期 remote Cache 在庫の member は入力在庫から直接登録する（inventory.rs）。
             // ここでは既知file在庫と未知regionから member を導くので、対象にしない。
@@ -806,11 +937,16 @@ impl Compiler {
                 // 列挙外の子の存在から復元先の具体名は導けない．
                 if let Some(step) = obj.step {
                     let source = self.input.jobs[owner].steps[step].source.clone();
-                    self.input.diagnostic(
-                        "artifact-region-unexpressed",
-                        &source,
-                        "Checkout または解析不能な処理が pattern 配下へ member を書き得るが，具体名を指す member 候補が無い。保存の可能性は unknown で，不達の証明ではない",
-                    );
+                    let message = if self.assumes_input(owner, step)
+                        && self.restrictions.trace_pr_placement
+                            == Some(super::PrPlacement::Boundary)
+                    {
+                        "具体名の候補がなく個別ファイルの復元は未確定．入力仮定を適用できる領域の受信候補は run_pair.assumed_artifact_regions に示す．保存・復元の成功は仮定しない"
+                    } else {
+                        "Checkout または解析不能な処理が pattern 配下へ member を書き得るが，具体名を指す member 候補が無い。保存の可能性は unknown で，不達の証明ではない"
+                    };
+                    self.input
+                        .diagnostic("artifact-region-unexpressed", &source, message);
                 }
             }
             if !obj.cache
@@ -819,9 +955,6 @@ impl Compiler {
                 && obj.step.is_some_and(|s| self.assumes_input(owner, s))
             {
                 self.prepare_filtered_inputs(owner, &obj);
-            }
-            if !obj.cache && unresolved && !selects_root {
-                self.prepare_residual(owner, &obj);
             }
             for (relative, source_file) in members {
                 let prefix = format!("{}_member_{}", obj.id, atom(&relative));
@@ -850,6 +983,13 @@ impl Compiler {
                     contents: Vec::new(),
                 });
             }
+            if !obj.cache && unresolved && !selects_root {
+                residuals.push((owner, obj));
+            }
+        }
+        // 後の保存で逆引きした名前も，全ての保存で未列挙の代表から外す．
+        for (owner, obj) in residuals {
+            self.prepare_residual(owner, &obj, &regular);
         }
         // 復元先からの逆引きで新たに判明した子との矛盾も見落とさない．
         self.check_file_roots()

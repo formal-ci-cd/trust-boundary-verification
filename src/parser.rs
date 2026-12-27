@@ -504,8 +504,14 @@ static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLo
         .expect("同梱catalogのJSONが不正です");
     let mut entries: BTreeMap<String, Value> =
         serde_json::from_value(catalog["references"].take()).unwrap();
-    let variants: Vec<Value> =
+    let mut variants: Vec<Value> =
         serde_json::from_str(include_str!("../assets/artifact-variants.json")).unwrap();
+    variants.extend(
+        serde_json::from_str::<Vec<Value>>(include_str!(
+            "../assets/artifact-variants-reviewed.json"
+        ))
+        .unwrap(),
+    );
     for entry in variants {
         let tag = entry["reference"].as_str().unwrap();
         let (action, _) = tag.split_once('@').unwrap();
@@ -973,6 +979,19 @@ fn operation(
     } else if name == "actions/download-artifact" && default_path {
         // download-artifactのpath省略・空文字はGITHUB_WORKSPACEへの展開を表す．
         Some("/workspace".into())
+    } else if name == "actions/download-artifact"
+        && selector_bindings
+            .get("runner.os")
+            .is_some_and(|os| matches!(os.text.as_str(), "Linux" | "macOS"))
+        && official_trim(&raw_path).trim_end_matches('/') == "/tmp"
+    {
+        // 展開先は受信したメンバーだけを結合する．保存側で /tmp 全体の探索は許さない．
+        input.diagnostic(
+            "artifact-temp-destination",
+            source,
+            "POSIXの /tmp に展開．runner.temp や他のマウントとの実機上の別名は未確認",
+        );
+        Some("/tmp".into())
     } else {
         drive_destination.or_else(|| workspace_path(&raw_path))
     };
@@ -1912,9 +1931,6 @@ pub fn parse_with_upload_roots(
     } = options.into();
     let mut symbolic = vec![];
     let mut selectors = vec![];
-    if domain_path.is_some() && paths.len() != 1 {
-        return Err("matrix候補は単一workflowに限定".into());
-    }
     let catalog = composite::load(actions)?;
     let mut pending_paths = Vec::new();
     if paths.is_empty() {
@@ -1926,7 +1942,11 @@ pub fn parse_with_upload_roots(
         jobs: vec![],
         diagnostics: vec![],
     };
-    for path in paths {
+    // ファイルの添字とrunの添字は異なる．呼出し専用の入力はrunを生成しない．
+    let mut pending_domain = domain_path
+        .map(|p| matrix_domain::Domain::load(p, paths.len()))
+        .transpose()?;
+    for (index, path) in paths.iter().enumerate() {
         let ri = input.workflows.len();
         let path = path.as_ref();
         let source = path.display().to_string();
@@ -1938,8 +1958,9 @@ pub fn parse_with_upload_roots(
         let workflow_sha256 = format!("{:x}", Sha256::digest(yaml.as_bytes()));
         // ライブラリでYAMLの構造を読み，構文エラーは?で呼出し元へ返す．
         let mut raw: Value = action_yaml(&yaml).map_err(|e| format!("{source}: {e}"))?;
-        let mut domain = domain_path
-            .map(|p| matrix_domain::Domain::load(p, &workflow_sha256, &raw))
+        let mut domain = pending_domain
+            .take_if(|(target, _)| *target == index)
+            .map(|(_, d)| d.bind(&workflow_sha256, &raw))
             .transpose()?;
         let call_only = raw["on"] == "workflow_call"
             || raw["on"]
@@ -1949,6 +1970,9 @@ pub fn parse_with_upload_roots(
                 .as_object()
                 .is_some_and(|events| events.len() == 1 && events.contains_key("workflow_call"));
         if paths.len() > 1 && call_only {
+            if domain.is_some() {
+                return Err("matrix候補をworkflow_call専用定義には指定できません".into());
+            }
             input.diagnostic(
                 "workflow-call-definition",
                 &source,
@@ -2740,7 +2764,7 @@ pub fn parse_with_upload_roots(
             });
         }
         if let Some(d) = domain {
-            d.attach(&mut input)?;
+            d.attach(&mut input, ri)?;
         }
         input.workflows.push(workflow);
     }

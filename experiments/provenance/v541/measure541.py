@@ -58,7 +58,8 @@ def load_units(w):
 def run(w, old, b, out, extension):
     rows = load_units(w)
     out.mkdir(mode=0o700)
-    extra = pairs.read(w / "support/index.json") if extension else {}
+    support = w / extension if extension else None
+    extra = pairs.read(support / "index.json") if support else {}
     trials = []
     for i, unit in enumerate(rows):
         if extension and i >= 100:
@@ -74,7 +75,7 @@ def run(w, old, b, out, extension):
                 and re.fullmatch(r"[0-9a-f]{64}", h),
                 "support path",
             )
-            contents[n] = (w / "support" / h, h)
+            contents[n] = (support / h, h)
         check(
             len(contents) == len({Path(n).name.casefold() for n in contents}),
             "ambiguous support",
@@ -104,5 +105,5 @@ def run(w, old, b, out, extension):
 if __name__ == "__main__":
     run(
         *[Path(a).resolve() for a in sys.argv[1:5]],
-        extension=sys.argv[5:] == ["--with-support"],
+        extension=sys.argv[5] if len(sys.argv) > 5 else None,
     )

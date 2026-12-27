@@ -15,6 +15,9 @@ pub struct RunPair {
     pub object_receipts: Vec<String>,
     /// objects では具体名の候補自体がない受信，詳細検査では配置履歴を作れなかった受信．
     pub without_named_member: Vec<String>,
+    /// 入力仮定下で具体名を列挙できない通常Artifactの受信記号 → 保存時の非空性候補．
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub assumed_artifact_regions: BTreeMap<String, Vec<String>>,
     pub placements: Vec<RunPlacement>,
     /// 保存物の受信記号 → 同じ保存物の内容を外部PR由来として復元した履歴．
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -335,6 +338,7 @@ impl Compiler {
             to,
             object_receipts: objects.iter().map(|r| r.received.clone()).collect(),
             without_named_member,
+            assumed_artifact_regions: BTreeMap::new(),
             object_restorations: BTreeMap::new(),
             artifact_queries: None,
             denied_artifact_route: None,
@@ -547,6 +551,9 @@ impl Compiler {
         let mut histories = BTreeMap::new();
         let mut writes = Vec::new();
         let mut crossings = Vec::new();
+        let mut regions = BTreeMap::new();
+        let mut region_crossings = Vec::new();
+        let named: BTreeSet<_> = self.members.iter().map(|m| m.object.clone()).collect();
         let mut deliveries = BTreeMap::<String, super::delivery::Delivery>::new();
         let boundary = self.restrictions.trace_pr_placement == Some(super::PrPlacement::Boundary);
         for r in receipts {
@@ -612,6 +619,20 @@ impl Compiler {
                     with_write.clone(),
                     crate::smv::not(&self.privilege(src, "contents")),
                 ]);
+                // 未列挙の子の存在と具体名を分ける．履歴は同じ世代・同じ受信遷移を再利用する．
+                if !named.contains(id)
+                    && self
+                        .upload_presence
+                        .iter()
+                        .any(|u| u.assumed && u.input_empty.is_some() && u.objects.contains(id))
+                    && self.unresolved_update_before(src, obj)
+                {
+                    let candidates = self.file_candidates(src, obj);
+                    if !candidates.is_empty() {
+                        regions.insert(r.received.clone(), candidates);
+                        region_crossings.push(gain.clone());
+                    }
+                }
                 if self.restrictions.classify_receipts {
                     deliveries
                         .entry(id.clone())
@@ -636,6 +657,20 @@ impl Compiler {
             .defines
             .insert("pr_object_restored_contents_write".into(), or(writes));
         if boundary {
+            if !regions.is_empty() {
+                for (name, value) in [
+                    (
+                        "pr_unnamed_artifact_restored",
+                        or(regions.keys().map(|k| histories[k].clone())),
+                    ),
+                    ("pr_unnamed_artifact_boundary", or(region_crossings)),
+                ] {
+                    self.ts.defines.insert(name.into(), value);
+                    self.ts
+                        .properties
+                        .insert(format!("no_{name}"), format!("AG !{name}"));
+                }
+            }
             self.ts
                 .defines
                 .insert("pr_artifact_boundary".into(), or(crossings));
@@ -663,7 +698,6 @@ impl Compiler {
                 .properties
                 .insert(format!("no_{name}"), format!("AG !{name}"));
         }
-        let named: BTreeSet<_> = self.members.iter().map(|m| m.object.as_str()).collect();
         let without_named_member = receipts
             .iter()
             .filter(|r| !named.contains(r.key.object.as_str()))
@@ -690,6 +724,7 @@ impl Compiler {
             to,
             object_receipts: receipts.iter().map(|r| r.received.clone()).collect(),
             without_named_member,
+            assumed_artifact_regions: regions,
             artifact_queries: if self.restrictions.trace_pr_placement
                 == Some(super::PrPlacement::Generations)
             {

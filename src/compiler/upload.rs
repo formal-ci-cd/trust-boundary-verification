@@ -311,14 +311,12 @@ impl Compiler {
                             .any(|(owner, p)| *owner == j && p.contains(token))
                 })
                 .unwrap();
-            for fill in [stem.clone(), format!(".{stem}")] {
-                let mut witness = pattern.replace("**", &fill).replace('*', &fill);
-                if witness.ends_with('/') {
-                    witness.push_str(&fill);
-                }
-                if path::has_wildcard(&witness)
-                    || path::matches(pattern, &witness) != Some(true)
-                    || Self::selects_file(obj, &witness)
+            let fills = [stem.clone(), format!(".{stem}")];
+            for witness in fills
+                .iter()
+                .flat_map(|fill| super::snapshots::region_examples(pattern, fill))
+            {
+                if Self::selects_file(obj, &witness)
                     || self.files.contains_key(&(j, witness.clone()))
                 {
                     continue;

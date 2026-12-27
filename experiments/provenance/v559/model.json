@@ -1,0 +1,31 @@
+{
+  "answers": {
+    "AG !(finished & !matches_all)": true,
+    "AG !matches_all": false,
+    "AG !object_0": false,
+    "AG !object_1": false,
+    "AG !object_2": true,
+    "AG !object_3": true,
+    "AG !object_4": true,
+    "AG !object_5": false,
+    "FALSE": false
+  },
+  "compiler": "b500813d7660407297eb9cdd7f0071b35be26514b506e307d3345b7d51df35a5",
+  "ctl": "7868f93bdaf71c811ed36b27f4445c1c6de3c9cb5b175b402066bdc97f75e575",
+  "diagnostics": [
+    "artifact-path-region",
+    "cache-inventory-closed",
+    "job-key",
+    "shell-restricted-form"
+  ],
+  "probe": "c780c6b3fd717fbffe338caf186ee17cb7c0d4d64a6b51247501832768f647d9",
+  "settings": {
+    "cache_inventory_complete": true,
+    "disable_cancel_input": true,
+    "operation_outcome": true,
+    "repository_default_write": false
+  },
+  "smv": "29eefff541c2edf4f4c3d4536f2028682492174cc0272b22a6067bf606c98feb",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "yaml": "f65231d13208f5ae69feca42287ae7b6d46a00076d07cc8a4e48a97f8621a8cd"
+}

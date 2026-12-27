@@ -466,8 +466,22 @@ fn before_filter_existence_preserves_warn_and_error() {
 }
 
 #[test]
-fn hidden_glob_requires_an_executed_writer_but_never_implies_save() {
+fn explicit_glob_below_hidden_parent_starts_at_the_visible_subdirectory() {
+    // v559: when the search starts at sub, the globber never visits .hidden itself.
     let step = SAVE.replace("a.txt", "'pkg/.hidden/sub/*/*.bin'");
+    for skip in [true, false] {
+        let cond = if skip { "\n        if: false" } else { "" };
+        let text = format!("      - run: make{cond}\n{step}");
+        let (f, c) = before_filters(&text);
+        assert_eq!(reach(&f, &c, "object_0 & pc_j0 = done"), !skip);
+        let (g, d) = fixture(&text, true, Some(true));
+        assert_eq!(reach(&g, &d, "upload_j0_s1_attempted & object_0"), !skip);
+    }
+}
+
+#[test]
+fn hidden_search_root_requires_an_executed_writer_but_never_implies_save() {
+    let step = SAVE.replace("a.txt", "'pkg/.hidden/*/*.bin'");
     for skip in [true, false] {
         let cond = if skip { "\n        if: false" } else { "" };
         let text = format!("      - run: make{cond}\n{step}");

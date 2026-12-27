@@ -3830,21 +3830,18 @@ impl Compiler {
 
     /// 検索 root 以下のパスについて，追跡候補と実際の保存に同じ選択規則を使う．
     fn selects_file(obj: &SharedObject, path: &str) -> bool {
+        Self::file_selection(obj, path).unwrap_or(true)
+    }
+    fn file_selection(obj: &SharedObject, path: &str) -> Option<bool> {
         // 複数 Cache path は tar の再帰保存．未対応構文の診断は parser 側に任せる．
-        let selected = if obj.cache {
-            artifact_path::cache_selects(&obj.patterns, path).unwrap_or(true)
-        } else {
-            artifact_path::selects(&obj.patterns, path).unwrap_or(true)
-        };
-        if !selected || obj.cache || obj.include_hidden_files {
-            return selected;
+        if obj.cache {
+            return artifact_path::cache_selects(&obj.patterns, path);
         }
-        let relative = if path == obj.path {
-            path.rsplit('/').next().unwrap_or("")
-        } else {
-            &path[obj.path.rfind('/').map_or(0, |i| i + 1)..]
-        };
-        !relative.split('/').any(|part| part.starts_with('.'))
+        // 復元先から逆引きした名前でも，実際に探索する範囲だけを調べる．
+        if !obj.include_hidden_files && artifact_path::hidden_on_walk(&obj.patterns, path) {
+            return Some(false);
+        }
+        artifact_path::selects(&obj.patterns, path)
     }
     fn cache_others(&self, owner: usize, obj: &SharedObject) -> Vec<String> {
         [true, false]
@@ -3862,10 +3859,15 @@ impl Compiler {
         if obj.cache {
             present.extend(self.cache_others(owner, obj));
         }
-        if !obj.cache
-            && let Some(other) = self.residuals.get(&snapshots::residual_key(owner, obj))
-        {
-            present.push(other.clone());
+        if !obj.cache {
+            for workspace in [true, false] {
+                if let Some(other) = self
+                    .residuals
+                    .get(&snapshots::residual_key(owner, obj, workspace))
+                {
+                    present.push(other.clone());
+                }
+            }
         }
         present
     }

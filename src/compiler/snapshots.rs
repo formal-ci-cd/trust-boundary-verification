@@ -53,10 +53,23 @@ fn canonical_pattern(pattern: &str) -> String {
         .into_owned()
 }
 
-pub(super) fn residual_key(owner: usize, obj: &SharedObject) -> (usize, Vec<String>, bool) {
+// 正規化済みパスは先頭成分が固定．Checkout が更新する範囲とそれ以外は独立に保持する．
+fn region_patterns(obj: &SharedObject, workspace: bool) -> impl Iterator<Item = &String> {
+    obj.patterns.iter().filter(move |p| {
+        artifact_path::is_within(artifact_path::body(p), "/workspace") == workspace
+    })
+}
+
+pub(super) fn residual_key(
+    owner: usize,
+    obj: &SharedObject,
+    workspace: bool,
+) -> (usize, Vec<String>, bool) {
     (
         owner,
-        obj.patterns.iter().map(|p| canonical_pattern(p)).collect(),
+        region_patterns(obj, workspace)
+            .map(|p| canonical_pattern(p))
+            .collect(),
         obj.include_hidden_files,
     )
 }
@@ -129,15 +142,17 @@ impl Compiler {
     }
 
     // 採用され得る未列挙の子を一つ構成できる場合にだけ，存在を抽象化する．
-    // shortcut: 代表名は保存存在のみ．複雑な glob の空性判定には別途パターンの交差判定が必要．
+    // 候補列挙が外れたときだけ，追跡名と通常ファイルを引いた言語を探索する．
     fn prepare_residual(
         &mut self,
         j: usize,
         obj: &SharedObject,
         regular: &BTreeSet<(usize, String)>,
+        workspace: bool,
     ) {
-        let key = residual_key(j, obj);
-        if self.residuals.contains_key(&key) {
+        let key = residual_key(j, obj, workspace);
+        if key.1.iter().all(|p| artifact_path::is_excluded(p)) || self.residuals.contains_key(&key)
+        {
             return;
         }
         let fresh = (0..)
@@ -150,49 +165,81 @@ impl Compiler {
                         .any(|(owner, p)| *owner == j && p.contains(s))
             })
             .unwrap();
-        let possible = obj
-            .patterns
-            .iter()
+        use artifact_path::region::{Decision, decide};
+        let eligible = |path: &str| {
+            !path.contains('\0')
+                && !self.files.contains_key(&(j, path.to_owned()))
+                && !regular
+                    .iter()
+                    .any(|(owner, p)| *owner == j && artifact_path::is_within(path, p))
+                && Self::file_selection(obj, path) == Some(true)
+        };
+        let outcome = region_patterns(obj, workspace)
             .filter(|p| !artifact_path::is_excluded(p))
             .flat_map(|p| region_examples(p, &fresh))
-            .any(|path| {
-                !self.files.contains_key(&(j, path.clone()))
-                    && !regular
+            .find(|path| eligible(path))
+            .map(Decision::Witness)
+            .unwrap_or_else(|| {
+                decide(
+                    &region_patterns(obj, workspace).cloned().collect::<Vec<_>>(),
+                    obj.include_hidden_files,
+                    self.files
+                        .keys()
+                        .filter(|(owner, _)| *owner == j)
+                        .map(|(_, p)| p.as_str()),
+                    regular
                         .iter()
-                        .any(|(owner, p)| *owner == j && artifact_path::is_within(&path, p))
-                    && (obj.include_hidden_files || !path.split('/').any(|s| s.starts_with('.')))
-                    && artifact_path::selects(&obj.patterns, &path) == Some(true)
-            });
-        if possible {
-            let flag = format!("artifact_other_j{j}_{}", self.residuals.len());
-            self.ts.boolean(&flag, false, &obj.path);
-            self.residuals.insert(key, flag);
-        } else if obj.patterns.iter().any(|p| artifact_path::has_wildcard(p))
-            && self.object_files(obj).is_empty()
-        {
-            let excluded = key.1.iter().enumerate().all(|(i, p)| {
-                artifact_path::is_excluded(p)
-                    || key.1[i + 1..].iter().any(|q| {
-                        artifact_path::is_excluded(q)
-                            && artifact_path::body(p) == artifact_path::body(q)
-                    })
-            });
-            let source = self.input.jobs[j].steps[obj.step.expect("upload")]
-                .source
-                .clone();
-            let (code, message) = if excluded {
-                (
-                    "artifact-region-excluded",
-                    "全ての正の検索指定が後続の同一指定で除外される",
+                        .filter(|(owner, _)| *owner == j)
+                        .map(|(_, p)| p.as_str()),
                 )
-            } else {
-                (
-                    "artifact-region-witness-unresolved",
-                    "未追跡ファイルの一致例を有限探索で構成できず，非空性を未判定とする．復元の不達を結論しない",
-                )
-            };
-            self.input.diagnostic(code, &source, message);
-        }
+            });
+        let (code, message) = match outcome {
+            Decision::Witness(path) if eligible(&path) => {
+                let flag = format!("artifact_other_j{j}_{}", self.residuals.len());
+                self.ts.boolean(&flag, false, &obj.path);
+                self.residuals.insert(key, flag);
+                return;
+            }
+            Decision::Empty => {
+                if !key.1.iter().any(|p| artifact_path::has_wildcard(p))
+                    || !self.object_files(obj).is_empty()
+                {
+                    return;
+                }
+                let excluded = key.1.iter().enumerate().all(|(i, p)| {
+                    artifact_path::is_excluded(p)
+                        || key.1[i + 1..].iter().any(|q| {
+                            artifact_path::is_excluded(q)
+                                && artifact_path::body(p) == artifact_path::body(q)
+                        })
+                });
+                if excluded {
+                    (
+                        "artifact-region-excluded",
+                        "全ての正の検索指定が後続の同一指定で除外される",
+                    )
+                } else {
+                    (
+                        "artifact-region-empty",
+                        "モデル内の通常ファイル・追跡名・隠しファイルの制約下で，256バイト以内の未追跡の一致名はない",
+                    )
+                }
+            }
+            Decision::Unknown | Decision::Witness(_) => (
+                "artifact-region-witness-unresolved",
+                "未追跡ファイルの一致名が未確定（照合範囲外，探索予算超過または照合器の不一致）．復元の不達を結論しない",
+            ),
+        };
+        let source = self.input.jobs[j].steps[obj.step.expect("upload")]
+            .source
+            .clone();
+        let scope = if workspace {
+            "workspace 内"
+        } else {
+            "workspace 外"
+        };
+        self.input
+            .diagnostic(code, &source, &format!("{scope}の未追跡領域で，{message}"));
     }
 
     /// Cacheの非空性の抽象化．単一の固定pathは既存fileの状態を使う．
@@ -764,12 +811,8 @@ impl Compiler {
             // Cache は領域全体を 1 つの member（relative が空）とし，Artifact の単一 file 指定は
             // basename を入れる（search.ts が単一 file の root を親 directory にする規則）．
             // 明示的な末尾 ** は root 自身にも一致する。除外と再包含の順序も保存時と合わせる。
-            let selects_root = if obj.cache {
-                artifact_path::cache_selects(&obj.patterns, &obj.path)
-            } else {
-                artifact_path::selects(&obj.patterns, &obj.path)
-            }
-            .unwrap_or(true);
+            let root_match = Self::file_selection(&obj, &obj.path);
+            let selects_root = root_match.unwrap_or(true);
             let known =
                 |path: &String| regular.contains(&(owner, path.clone())) || relayed.contains(path);
             if selects_root && known(&obj.path) {
@@ -899,23 +942,12 @@ impl Compiler {
                     }
                 }
                 for name in names {
-                    if !obj.cache
-                        && !obj.include_hidden_files
-                        && name.split('/').any(|p| p.starts_with('.'))
-                    {
-                        continue;
-                    }
                     if members.iter().any(|(existing, _)| existing == &name) {
                         continue;
                     }
                     // 未知領域の candidate 名も pattern で絞り，除外指定を無視しない．
                     let candidate = artifact_path::join(&obj.path, &name);
-                    let chosen = if obj.cache {
-                        artifact_path::cache_selects(&obj.patterns, &candidate)
-                    } else {
-                        artifact_path::selects(&obj.patterns, &candidate)
-                    };
-                    if !chosen.unwrap_or(true) {
+                    if !Self::selects_file(&obj, &candidate) {
                         continue;
                     }
                     members.push((name, None));
@@ -983,13 +1015,27 @@ impl Compiler {
                     contents: Vec::new(),
                 });
             }
-            if !obj.cache && unresolved && !selects_root {
+            if !obj.cache && unresolved && root_match != Some(true) {
                 residuals.push((owner, obj));
             }
         }
         // 後の保存で逆引きした名前も，全ての保存で未列挙の代表から外す．
+        // 復元先の通常ファイル名から逆引きした名前も，追加の子の親にはできない．
+        let mapped: BTreeSet<_> = self
+            .members
+            .iter()
+            .filter_map(|m| m.ws_file.as_ref())
+            .collect();
+        regular.extend(
+            self.files
+                .iter()
+                .filter(|(_, symbol)| mapped.contains(*symbol))
+                .map(|(k, _)| k.clone()),
+        );
         for (owner, obj) in residuals {
-            self.prepare_residual(owner, &obj, &regular);
+            for workspace in [true, false] {
+                self.prepare_residual(owner, &obj, &regular, workspace);
+            }
         }
         // 復元先からの逆引きで新たに判明した子との矛盾も見落とさない．
         self.check_file_roots()
@@ -1342,4 +1388,27 @@ impl Compiler {
             or(exact.iter().map(|m| m.origin.clone())),
         )
     }
+}
+
+#[test]
+fn residual_witness_outside_the_fast_sample() {
+    let patterns = [
+        String::from("/workspace/dist/????.txt"),
+        String::from("!/workspace/dist/??!!.txt"),
+    ];
+    let sample = region_examples(&patterns[0], "__other_0");
+    assert_eq!(
+        sample
+            .inspect(|s| {
+                assert_eq!(artifact_path::selects(&patterns, s), Some(false));
+            })
+            .count(),
+        512
+    );
+    let artifact_path::region::Decision::Witness(path) =
+        artifact_path::region::decide(&patterns, false, std::iter::empty(), std::iter::empty())
+    else {
+        panic!("expected a residual file")
+    };
+    assert_eq!(artifact_path::selects(&patterns, &path), Some(true));
 }

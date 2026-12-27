@@ -1,8 +1,8 @@
 //! Artifact upload の path 指定を，順序付き include / exclude pattern と，
 //! member を配置する検索 root へ正規化する共通処理。
 //!
-//! 実 host の filesystem は検索しない。モデル内の有限な追跡 file だけを候補として
-//! 照合し，候補に揃った一致の有無は呼び出し側の診断に委ねる。
+//! 実 host の filesystem は検索しない。追跡 file の照合と，未追跡の名前が
+//! 一致し得るかの判定（region）を分ける。
 //!
 //! 根拠は actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9（v7.0.2）の原本。
 //! - README「Upload using Multiple Paths and Exclusions」: 複数 path は 1 つの artifact。
@@ -23,9 +23,13 @@
 //!   を使う。Rust の str::trim は U+0085 を落として U+FEFF を残すため、`path: "\u0085src/a.js"` を
 //!   公式（一致0件）と逆に一致させ、`path: "\ufeffsrc/a.js"` を公式（一致）と逆に一致0件へ落とす。trailingSeparator の pattern は MatchKind.Directory しか返さないので，
 //!   regular file を file として選べない（internal-pattern.js L90-91 と internal-globber.js L142）。
+pub(crate) mod region;
+
 use crate::parser::official_trim;
 use serde_json::Value;
 use std::collections::BTreeMap;
+
+const MAX_BYTES: usize = 256;
 
 /// @actions/glob の規則を原本で確認できていない syntax。対応を外して診断へ渡す。
 const UNSUPPORTED: [char; 4] = ['{', '}', '+', '\\'];
@@ -210,6 +214,22 @@ pub fn search_path(pattern: &str) -> Option<String> {
     Some(kept.join("/"))
 }
 
+/// 配布版の globber は探索起点そのものと，そこから列挙した各 basename だけを
+/// 検査する．より上の正指定がある場合は，子の探索起点がその親に吸収される．
+pub(crate) fn hidden_on_walk(patterns: &[String], path: &str) -> bool {
+    if !path.contains("/.") {
+        return false;
+    }
+    let root = patterns
+        .iter()
+        .filter(|p| !is_excluded(p))
+        .map(|p| search_path(p).unwrap_or_else(|| "/".to_owned()))
+        .filter(|p| is_within(path, p))
+        .min_by_key(String::len);
+    let start = root.as_deref().and_then(|p| p.rfind('/')).unwrap_or(0);
+    path[start..].split('/').any(|s| s.starts_with('.'))
+}
+
 /// 公式 getMultiPathLCA と同じ成分比較で，複数 search path の共通祖先を作る。
 pub fn least_common_ancestor(paths: &[String]) -> String {
     let split: Vec<Vec<&str>> = paths.iter().map(|path| path.split('/').collect()).collect();
@@ -381,7 +401,7 @@ pub fn matches(pattern: &str, path: &str) -> Option<bool> {
 
 /// pattern と path が成分単位で一致するか。末尾 `/` は成分数に影響しない。
 fn selects_segment(pattern: &str, path: &str, explicit: bool) -> Option<bool> {
-    if pattern.contains(UNSUPPORTED) || pattern.len() > 256 || path.len() > 256 {
+    if pattern.contains(UNSUPPORTED) || pattern.len() > MAX_BYTES || path.len() > MAX_BYTES {
         return None;
     }
     // ** が途中にないときは，成分の対応は一意で探索表を作る必要がない．

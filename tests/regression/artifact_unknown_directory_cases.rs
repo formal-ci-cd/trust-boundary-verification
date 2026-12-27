@@ -1905,6 +1905,61 @@ fn unnamed_artifact_never_reuses_a_reverse_mapped_name_as_an_extra_file() {
 }
 
 #[test]
+fn checkout_does_not_produce_a_residual_outside_the_workspace() {
+    for (generator, exclude, expected) in [
+        ("uses: actions/checkout@v4", true, false),
+        ("uses: actions/checkout@v4", false, true),
+        ("run: python build.py", true, true),
+    ] {
+        let f = Fixture::new();
+        let mut pattern = "|\n            dist/*\n            /tmp/build/*".to_owned();
+        if exclude {
+            pattern.push_str("\n            !dist/*");
+        }
+        let (pair, opts) = region_pair(&f, &pattern, true);
+        let raw = super::fs::read_to_string(&pair[0]).unwrap();
+        super::fs::write(&pair[0], raw.replace("run: python build.py", generator)).unwrap();
+        let (_, r) = f.check(&pair, opts);
+        assert_eq!(
+            !super::property(&r, "pr_artifact_boundary"),
+            expected,
+            "{generator}, exclude={exclude}"
+        );
+    }
+}
+
+#[test]
+fn hidden_selection_depends_on_the_search_start_not_consumer_references() {
+    for (path, visible) in [
+        ("pkg/.hidden/sub/*/*.bin", true),
+        ("pkg/.hidden/*/*.bin", false),
+    ] {
+        for include in [false, true] {
+            for observe in [false, true] {
+                let f = Fixture::new();
+                let pattern = format!("{path}\n          include-hidden-files: {include}");
+                let (pair, opts) = region_pair(&f, &pattern, true);
+                if observe {
+                    let raw = super::fs::read_to_string(&pair[1]).unwrap();
+                    super::fs::write(&pair[1], raw.replace("echo done", "cat payload/x/a.bin"))
+                        .unwrap();
+                }
+                let (c, r) = f.check(&pair, opts);
+                assert_eq!(
+                    !super::property(&r, "pr_artifact_boundary"),
+                    include || visible,
+                    "{path} include={include}, observe={observe}"
+                );
+                assert_eq!(
+                    !c.manifest.members.is_empty(),
+                    (include || visible) && observe
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn unnamed_artifact_exclusions_respect_classes_ranges_and_implicit_depth() {
     for path in [
         "[cd].txt\n!dist/c.txt",
@@ -1915,6 +1970,8 @@ fn unnamed_artifact_exclusions_respect_classes_ranges_and_implicit_depth() {
         "**/?.txt\n!dist/*/*",
         "*.txt\n!dist/[_]*",
         "c?.txt\n!dist/c[xab0A.].txt",
+        "????.txt\n!dist/??!!.txt",
+        "[cd].txt\n!dist/c.txt\n!dist/d.txt\ndist/[d].txt",
     ] {
         let yaml = format!(
             "|\n            dist/{}",
@@ -1935,7 +1992,8 @@ fn unnamed_artifact_exclusions_respect_classes_ranges_and_implicit_depth() {
 }
 
 #[test]
-fn unnamed_artifact_no_witness_is_not_a_proof_of_empty_selection() {
+fn unnamed_artifact_distinguishes_empty_from_unresolved() {
+    let too_long = format!("dist/{}?", "x".repeat(252));
     for (pattern, code) in [
         (
             "|\n            dist/*.txt\n            !dist/*.txt",
@@ -1946,14 +2004,26 @@ fn unnamed_artifact_no_witness_is_not_a_proof_of_empty_selection() {
             "artifact-region-excluded",
         ),
         (
-            "|\n            dist/????.txt\n            !dist/??!!.txt",
-            "artifact-region-witness-unresolved",
+            "|\n            dist/[cd].txt\n            !dist/c.txt\n            !dist/d.txt",
+            "artifact-region-empty",
         ),
+        ("dist/.?.txt", "artifact-region-empty"),
+        (too_long.as_str(), "artifact-region-witness-unresolved"),
     ] {
         let f = Fixture::new();
         let (pair, opts) = region_pair(&f, pattern, true);
         let c = compiler::compile(parser::parse_workflows(&pair).unwrap(), opts).unwrap();
         assert!(codes(&c).iter().any(|s| s == code), "{:?}", codes(&c));
+        assert!(
+            !c.manifest
+                .variables
+                .keys()
+                .any(|key| key.starts_with("artifact_other_j0_"))
+        );
+        if code == "artifact-region-witness-unresolved" {
+            // 既存の追跡名の選択自体は，照合範囲外では保守的に可能と扱う．
+            continue;
+        }
         assert!(
             c.manifest
                 .run_pair

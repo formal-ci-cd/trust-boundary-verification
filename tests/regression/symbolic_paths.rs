@@ -801,7 +801,7 @@ fn posix_temp_directory_is_only_a_download_destination() {
 }
 
 #[test]
-fn unreviewed_early_v4_and_wrong_artifact_action_sha_remain_unresolved() {
+fn unnamed_early_v4_and_wrong_artifact_action_sha_remain_unresolved() {
     let f = Fixture::new();
     for reference in [
         "actions/upload-artifact@v4.0.0",
@@ -824,5 +824,77 @@ fn unreviewed_early_v4_and_wrong_artifact_action_sha_remain_unresolved() {
                 .iter()
                 .any(|op| matches!(op, Operation::Upload { .. } | Operation::Download { .. }))
         );
+    }
+}
+
+#[test]
+fn initial_v4_uses_named_transfer_and_the_historical_hidden_default() {
+    for (up, down) in [
+        ("v4.0.0", "v4.0.0"),
+        (
+            "c7d193f32edcb7bfad88892161225aeda64e9392",
+            "7a1cd3216ca9260cd8022db641d960b1db4d1be4",
+        ),
+    ] {
+        let f = Fixture::new();
+        let text = format!(
+            "on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo note > .note
+      - uses: actions/upload-artifact@{up}
+        with: {{name: package, path: .note}}
+      - uses: actions/download-artifact@{down}
+        with: {{name: package, path: received}}
+      - run: cat received/.note
+"
+        );
+        let c = compile(&f, &text, None);
+        assert!(matches!(
+            &c.manifest.ir.jobs[0].steps[1].operations[0],
+            Operation::Upload {
+                include_hidden_files: true,
+                overwrite: false,
+                absent_artifact_digest: true,
+                absent_artifact_url: true,
+                ..
+            }
+        ));
+        assert_eq!(c.manifest.object_receipts.len(), 1);
+        assert!(reaches(&f, &c, "object_receipt_0 & pc_j0 = done"));
+        let other = compile(
+            &f,
+            &text.replace("package, path: received", "different, path: received"),
+            None,
+        );
+        assert!(!reaches(&f, &other, "pc_j0 = done"));
+        assert!(reaches(&f, &other, "pc_j0 = failed & object_0"));
+    }
+}
+
+#[test]
+fn initial_v4_never_inherits_later_collection_or_overwrite_inputs() {
+    let f = Fixture::new();
+    for (action, extra) in [
+        ("download", "pattern: 'x*'"),
+        ("download", "merge-multiple: true"),
+        ("download", "artifact-ids: '1'"),
+        ("upload", "overwrite: true"),
+        ("upload", "include-hidden-files: false"),
+    ] {
+        let text = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/{action}-artifact@v4.0.0\n        with: {{name: package, path: note.txt, {extra}}}\n"
+        );
+        let ir = parser::parse_workflows(&[f.put("initial.yml", &text)]).unwrap();
+        assert!(
+            ir.diagnostics.iter().any(|d| d.code == "action-contract"),
+            "{extra}"
+        );
+        assert!(matches!(
+            ir.jobs[0].steps[0].operations.first(),
+            Some(Operation::Unsupported { .. })
+        ));
     }
 }

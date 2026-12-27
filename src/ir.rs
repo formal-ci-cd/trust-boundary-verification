@@ -102,6 +102,9 @@ pub enum Operation {
         /// v4.3.5 は artifact-id と artifact-url だけを設定する．
         #[serde(skip_serializing_if = "is_false")]
         absent_artifact_digest: bool,
+        /// 初期v4は artifact-id だけを設定する．
+        #[serde(default, skip_serializing_if = "is_false")]
+        absent_artifact_url: bool,
         if_no_files_found: String,
         overwrite: bool,
     },

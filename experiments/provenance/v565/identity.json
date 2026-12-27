@@ -1,0 +1,314 @@
+{
+  "assumptions": {
+    "development": {
+      "after": {
+        "both": 81,
+        "both_with_region": 65,
+        "both_with_unsupported_role": 8,
+        "flat": 94,
+        "generated": 94,
+        "groups": {
+          "both": 81,
+          "external": 1,
+          "matrix": 3,
+          "neither": 10,
+          "save": 3,
+          "step_kind": 1,
+          "undefined": 1
+        }
+      },
+      "before": {
+        "both": 81,
+        "both_with_region": 65,
+        "both_with_unsupported_role": 8,
+        "flat": 94,
+        "generated": 94,
+        "groups": {
+          "both": 81,
+          "external": 1,
+          "matrix": 3,
+          "neither": 10,
+          "save": 3,
+          "step_kind": 1,
+          "undefined": 1
+        }
+      },
+      "both_gain": 0,
+      "both_loss": 0,
+      "count": 100,
+      "matrix": {
+        "both/both": 81,
+        "external/external": 1,
+        "matrix/matrix": 3,
+        "neither/neither": 10,
+        "save/save": 3,
+        "step_kind/step_kind": 1,
+        "undefined/undefined": 1
+      },
+      "same_smv": 1
+    },
+    "evaluation": {
+      "after": {
+        "both": 222,
+        "both_with_region": 163,
+        "both_with_unsupported_role": 9,
+        "flat": 279,
+        "generated": 279,
+        "groups": {
+          "both": 222,
+          "external": 3,
+          "matrix": 14,
+          "neither": 47,
+          "other": 2,
+          "receive": 3,
+          "save": 7,
+          "undefined": 4
+        }
+      },
+      "before": {
+        "both": 221,
+        "both_with_region": 162,
+        "both_with_unsupported_role": 9,
+        "flat": 278,
+        "generated": 278,
+        "groups": {
+          "both": 221,
+          "external": 3,
+          "matrix": 14,
+          "neither": 47,
+          "other": 2,
+          "receive": 3,
+          "save": 7,
+          "undefined": 5
+        }
+      },
+      "both_gain": 1,
+      "both_loss": 0,
+      "count": 302,
+      "matrix": {
+        "both/both": 221,
+        "external/external": 3,
+        "matrix/matrix": 14,
+        "neither/neither": 47,
+        "other/other": 2,
+        "receive/receive": 3,
+        "save/save": 7,
+        "undefined/both": 1,
+        "undefined/undefined": 4
+      },
+      "same_smv": 1
+    },
+    "matched": {
+      "compiler": "33f797acba5b889024b83917e05db0ec5260a3b771c273cfdaa58c95c9f4ce99",
+      "development": {
+        "full_name_match": 41,
+        "pairs": {
+          "disjoint/disjoint": 1,
+          "disjoint/rejected": 1,
+          "disjoint/unrepresented": 2,
+          "overlap/overlap": 40,
+          "overlap/rejected": 1,
+          "overlap/unrepresented": 6
+        },
+        "positions": [
+          {
+            "correct": 183,
+            "rejected": 5,
+            "unrepresented": 38
+          },
+          {
+            "correct": 108,
+            "rejected": 3,
+            "unrepresented": 10
+          }
+        ]
+      },
+      "evaluation": {
+        "full_name_match": 141,
+        "pairs": {
+          "disjoint/disjoint": 2,
+          "disjoint/rejected": 5,
+          "disjoint/unrepresented": 2,
+          "overlap/overlap": 139,
+          "overlap/rejected": 7,
+          "overlap/unrepresented": 28
+        },
+        "positions": [
+          {
+            "correct": 308,
+            "rejected": 21,
+            "unrepresented": 64
+          },
+          {
+            "correct": 248,
+            "rejected": 29,
+            "unrepresented": 55
+          }
+        ]
+      },
+      "labels": "555a1b45f670a30572ef6316eb118ee6585ca933a96fec600c08ec532d9e9bb0"
+    }
+  },
+  "fixed": {
+    "development": {
+      "after": {
+        "both": 75,
+        "both_with_region": 59,
+        "both_with_unsupported_role": 6,
+        "flat": 88,
+        "generated": 88,
+        "groups": {
+          "both": 75,
+          "external": 1,
+          "matrix": 3,
+          "missing": 5,
+          "neither": 9,
+          "receive": 1,
+          "save": 3,
+          "step_kind": 1,
+          "steps": 1,
+          "undefined": 1
+        }
+      },
+      "before": {
+        "both": 75,
+        "both_with_region": 59,
+        "both_with_unsupported_role": 6,
+        "flat": 88,
+        "generated": 88,
+        "groups": {
+          "both": 75,
+          "external": 1,
+          "matrix": 3,
+          "missing": 5,
+          "neither": 9,
+          "receive": 1,
+          "save": 3,
+          "step_kind": 1,
+          "steps": 1,
+          "undefined": 1
+        }
+      },
+      "both_gain": 0,
+      "both_loss": 0,
+      "count": 100,
+      "matrix": {
+        "both/both": 75,
+        "external/external": 1,
+        "matrix/matrix": 3,
+        "missing/missing": 5,
+        "neither/neither": 9,
+        "receive/receive": 1,
+        "save/save": 3,
+        "step_kind/step_kind": 1,
+        "steps/steps": 1,
+        "undefined/undefined": 1
+      },
+      "same_smv": 1
+    },
+    "evaluation": {
+      "after": {
+        "both": 217,
+        "both_with_region": 156,
+        "both_with_unsupported_role": 15,
+        "flat": 275,
+        "generated": 275,
+        "groups": {
+          "both": 217,
+          "external": 3,
+          "matrix": 13,
+          "missing": 6,
+          "neither": 46,
+          "other": 1,
+          "receive": 5,
+          "save": 7,
+          "undefined": 4
+        }
+      },
+      "before": {
+        "both": 216,
+        "both_with_region": 155,
+        "both_with_unsupported_role": 15,
+        "flat": 274,
+        "generated": 274,
+        "groups": {
+          "both": 216,
+          "external": 3,
+          "matrix": 13,
+          "missing": 6,
+          "neither": 46,
+          "other": 1,
+          "receive": 5,
+          "save": 7,
+          "undefined": 5
+        }
+      },
+      "both_gain": 1,
+      "both_loss": 0,
+      "count": 302,
+      "matrix": {
+        "both/both": 216,
+        "external/external": 3,
+        "matrix/matrix": 13,
+        "missing/missing": 6,
+        "neither/neither": 46,
+        "other/other": 1,
+        "receive/receive": 5,
+        "save/save": 7,
+        "undefined/both": 1,
+        "undefined/undefined": 4
+      },
+      "same_smv": 1
+    },
+    "matched": {
+      "compiler": "33f797acba5b889024b83917e05db0ec5260a3b771c273cfdaa58c95c9f4ce99",
+      "development": {
+        "full_name_match": 41,
+        "pairs": {
+          "disjoint/disjoint": 1,
+          "disjoint/rejected": 1,
+          "disjoint/unrepresented": 2,
+          "overlap/overlap": 40,
+          "overlap/rejected": 1,
+          "overlap/unrepresented": 6
+        },
+        "positions": [
+          {
+            "correct": 121,
+            "rejected": 68,
+            "unrepresented": 37
+          },
+          {
+            "correct": 104,
+            "rejected": 7,
+            "unrepresented": 10
+          }
+        ]
+      },
+      "evaluation": {
+        "full_name_match": 138,
+        "pairs": {
+          "disjoint/disjoint": 2,
+          "disjoint/rejected": 5,
+          "disjoint/unrepresented": 2,
+          "overlap/overlap": 136,
+          "overlap/rejected": 7,
+          "overlap/unrepresented": 31
+        },
+        "positions": [
+          {
+            "correct": 298,
+            "rejected": 28,
+            "unrepresented": 67
+          },
+          {
+            "correct": 246,
+            "rejected": 33,
+            "unrepresented": 53
+          }
+        ]
+      },
+      "labels": "555a1b45f670a30572ef6316eb118ee6585ca933a96fec600c08ec532d9e9bb0"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "reference": "actions/upload-artifact@v4.0.0",
+    "revision": "c7d193f32edcb7bfad88892161225aeda64e9392",
+    "features": [
+      "initial-v4-named",
+      "implicit-hidden-files",
+      "absent-artifact-digest",
+      "absent-artifact-url"
+    ],
+    "metadata_sha256": "5ea08df6f7518fe6a7b616dee267ba44214514cb603f650446e34cb576af6688"
+  },
+  {
+    "reference": "actions/download-artifact@v4.0.0",
+    "revision": "7a1cd3216ca9260cd8022db641d960b1db4d1be4",
+    "features": [
+      "initial-v4-named"
+    ],
+    "metadata_sha256": "0625624faa8e9d3cf29fc18edfb7196738879c8973f65832a64a51eada9a522e"
+  }
+]

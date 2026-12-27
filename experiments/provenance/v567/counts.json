@@ -1,0 +1,34 @@
+{
+  "assumptions": {
+    "development": {
+      "identity_linked": 13,
+      "main_linked": 13,
+      "overlap": 17,
+      "undetermined": 32
+    },
+    "evaluation": {
+      "identity_linked": 15,
+      "main_linked": 15,
+      "overlap": 25,
+      "separated_by_affixes": 2,
+      "undetermined": 92
+    }
+  },
+  "fixed": {
+    "development": {
+      "identity_linked": 12,
+      "main_linked": 12,
+      "overlap": 17,
+      "undetermined": 32
+    },
+    "evaluation": {
+      "identity_linked": 14,
+      "main_linked": 14,
+      "overlap": 25,
+      "separated_by_affixes": 2,
+      "undetermined": 92
+    }
+  },
+  "fragments": "a999efa804d5dc49c871fe28142845f145a1efdf62abef8a79cfe2d63b53703e",
+  "parser": "c7ff130a7c8f5959156eb942f565aed9f8e8d98fd8d4eaec6b0797174a589492"
+}

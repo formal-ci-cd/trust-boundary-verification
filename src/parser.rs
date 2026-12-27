@@ -508,6 +508,7 @@ static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLo
         include_str!("../assets/artifact-variants.json"),
         include_str!("../assets/artifact-variants-reviewed.json"),
         include_str!("../assets/artifact-variants-extended.json"),
+        include_str!("../assets/artifact-variants-initial.json"),
     ];
     for entry in variants
         .into_iter()
@@ -654,6 +655,43 @@ fn operation(
     let contract = contract_ref(&reference);
     let supported = CATALOG.contains_key(contract);
     let has_feature = |feature: &str| supports(&reference, feature);
+    // v4.0.0 は一括取得時の空集合や上書きの規則を後続の版から借りない．
+    // 原本で確認した固定名の転送だけを受理する．入力を無視して別の転送を作らない．
+    if has_feature("initial-v4-named") {
+        let allowed: &[&str] = if name == "actions/upload-artifact" {
+            &[
+                "name",
+                "path",
+                "if-no-files-found",
+                "compression-level",
+                "retention-days",
+            ]
+        } else {
+            &["name", "path", "github-token", "repository", "run-id"]
+        };
+        let literal = with["name"]
+            .as_str()
+            .is_some_and(|n| !official_trim(n).is_empty() && !n.contains("${{"));
+        if !literal
+            || !with
+                .as_object()
+                .is_some_and(|args| args.keys().all(|k| allowed.contains(&k.as_str())))
+        {
+            input.diagnostic(
+                "action-contract",
+                source,
+                "Artifact v4.0.0 は明示した固定名と確認済みの入力だけに対応",
+            );
+            return vec![
+                Operation::Unsupported {
+                    action: reference.clone(),
+                },
+                Operation::Opaque {
+                    script: format!("uses: {reference}"),
+                },
+            ];
+        }
+    }
     // 共有物の受渡しを追う公式Actionとcheckoutだけを登録し，第三者Actionを同じ契約で代用しない．
     let recognized = [
         "actions/upload-artifact",
@@ -1413,6 +1451,7 @@ fn operation(
                 name: artifact_name,
                 paths: upload_paths,
                 absent_artifact_digest: has_feature("absent-artifact-digest"),
+                absent_artifact_url: has_feature("absent-artifact-url"),
                 include_hidden_files: implicit_hidden
                     || artifact_boolean(&with["include-hidden-files"], false).unwrap(),
                 if_no_files_found: mode,
@@ -1531,19 +1570,13 @@ fn operation(
                     );
                     break;
                 }
-                // v4.3.5 の未定義出力は空tokenになる．URLや他版のdigestには適用しない．
-                if output.eq_ignore_ascii_case("artifact-digest")
-                    && prior_steps[owner].operations.iter().all(|op| {
-                        matches!(
-                            op,
-                            Operation::Upload {
-                                absent_artifact_digest: true,
-                                ..
-                            }
-                        )
-                    })
-                {
-                    empty_tokens += 1;
+                // その版で設定されない出力に限り空tokenとして扱う．
+                if prior_steps[owner].operations.iter().all(|op| {
+                    matches!(op,Operation::Upload {absent_artifact_digest,absent_artifact_url,..}
+                        if (*absent_artifact_digest && output.eq_ignore_ascii_case("artifact-digest"))
+                        || (*absent_artifact_url && output.eq_ignore_ascii_case("artifact-url")))
+                }) {
+                    empty_tokens+=1;
                     continue;
                 }
                 // v7.0.2 が設定する出力は artifact-id・artifact-digest・artifact-url の3つだけ

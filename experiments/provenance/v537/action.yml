@@ -1,0 +1,18 @@
+name: Save constant note
+description: Store one fixed text marker in the isolated test repository
+inputs:
+  label:
+    description: Name of this run's note
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prepare
+      shell: bash
+      run: echo NOTE-Z > note.txt
+    - name: Store
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: ${{ inputs.label }}
+        path: note.txt
+        retention-days: 1

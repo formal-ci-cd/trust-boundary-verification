@@ -1,0 +1,30 @@
+name: Receiver fallback
+on:
+  workflow_run:
+    workflows: [Sender fallback]
+    types: [completed]
+jobs:
+  collect:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {actions: read, contents: read}
+    steps:
+      - name: Receive note-default
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: note-default
+          path: note-default
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe note-default
+        run: cat note-default/note.txt
+      - name: Receive extra
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: extra
+          path: extra
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe extra
+        run: cat extra/note.txt

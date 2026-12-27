@@ -1,0 +1,39 @@
+name: Sender computed
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      list: ${{ steps.emit.outputs.list }}
+    steps:
+      - id: emit
+        name: Emit
+        if: true
+        run: echo 'list=["chosen"]' >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      matrix:
+        slot: ${{ fromJson(github.event_name == 'workflow_dispatch' && needs.plan.outputs.list || '["default"]') }}
+    steps:
+      - name: Read fixed repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Publish marker
+        uses: ./.github/actions/static-note
+        with:
+          label: extra
+      - name: Prepare NOTE-Y
+        run: echo NOTE-Y > note.txt
+      - name: Store dynamic
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: note-${{ matrix.slot }}
+          path: note.txt
+          retention-days: 1

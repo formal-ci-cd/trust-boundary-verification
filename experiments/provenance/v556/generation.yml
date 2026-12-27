@@ -1,0 +1,52 @@
+name: Observe two possible files
+on:
+  push:
+    branches: [observe-generation-556]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read choice
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Generate text
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          choice = Path("choice.txt").read_text(encoding="ascii").strip()
+          assert choice in ("a", "b")
+          out = Path("out")
+          out.mkdir()
+          if choice == "a":
+              (out / "a.txt").write_text("ALPHA\n", encoding="ascii")
+          else:
+              (out / "b.txt").write_text("BETA\n", encoding="ascii")
+          print("BEFORE", sorted(p.name for p in out.iterdir()))
+          PY
+      - name: Store
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: notes
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
+  consume:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Receive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: notes
+          path: recv
+      - name: Read A
+        continue-on-error: true
+        run: cat recv/a.txt
+      - name: Read B
+        continue-on-error: true
+        run: cat recv/b.txt

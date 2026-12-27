@@ -656,3 +656,47 @@ fn invalid_name_does_not_issue_an_artifact_id() {
         assert_eq!(!additional_property(&f, &c, "AG !object_0"), issued);
     }
 }
+
+#[test]
+fn activity_literals_dont_expand_pr_domain() {
+    for (condition, expected) in [
+        ("github.event.action == 'opened'", true),
+        ("github.event.action == ''", false),
+        ("github.event.action == 'synchronize'", false),
+    ] {
+        let f = Fixture::new();
+        let p=f.put("producer.yml",&format!("on:\n  pull_request:\n    types: [opened]\njobs:\n  save:\n    if: {condition}\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok > note.txt\n"));
+        let ir = parser::parse_workflows(&[p]).unwrap();
+        let c = compiler::compile(ir, Restrictions::default()).unwrap();
+        assert!(c.smv.contains(&format!(
+            "activity_r0 : {{{}}};",
+            workflow_smv::smv::atom("opened")
+        )));
+        assert_eq!(!additional_property(&f, &c, "AG !(pc_j0 = done)"), expected);
+    }
+}
+
+#[test]
+fn activity_literals_dont_admit_requested_as_completed() {
+    let f = Fixture::new();
+    for activity in ["requested", "in_progress", "completed"] {
+        let a=f.put("first.yml","name: Sender\non: pull_request\njobs:\n  send:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n");
+        let b=f.put("second.yml",&format!("on:\n  workflow_run:\n    types: [{activity}]\n    workflows: [Sender]\njobs:\n  read:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n"));
+        let ir = parser::parse_workflows(&[a, b]).unwrap();
+        assert_eq!(
+            ir.diagnostics
+                .iter()
+                .any(|d| d.code == "workflow-run-activity"),
+            activity != "completed"
+        );
+        let c = compiler::compile(ir, Restrictions::default()).unwrap();
+        assert!(c.smv.contains(&format!(
+            "activity_r1 : {{{}}};",
+            workflow_smv::smv::atom(activity)
+        )));
+        assert_eq!(
+            !additional_property(&f, &c, "AG !(pc_j1 = done)"),
+            activity == "completed"
+        );
+    }
+}

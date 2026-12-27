@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from design539 import D, cases, encode, ensure, inputs, key, sha, validate
+from log539 import log_values
 
 
 def read(p):
@@ -84,7 +85,7 @@ def probe(m, raw, expected):
     ).encode(), props
 
 
-def answers(doc, log, props):
+def answers(doc, log, props, stdout=None):
     ensure(
         doc["status"] in ("completed-with-unknown-coverage", "completed")
         and doc["initial_states_nonempty"]
@@ -94,11 +95,19 @@ def answers(doc, log, props):
         and doc["exit_code"] == 0,
         "incomplete",
     )
-    ensure(b"No deadlock state exists" in log and b"TYPE ERROR" not in log, "solver")
+    text = log.decode("utf-8")
+    raw = log_values(
+        text,
+        stdout
+        if stdout is not None
+        else text.partition("--- verification summary ---")[2],
+    )
+    ensure(type(doc["exit_code"]) is int, "exit type")
     rows = doc["properties"]
     values = {r["expression"]: r["value"] for r in rows}
     ensure(
-        len(values) == len(rows)
+        raw == values
+        and len(values) == len(rows)
         and set(values) == set(props.values())
         and all(type(t) is bool for t in values.values()),
         "answers",
@@ -178,7 +187,12 @@ def trial(root, b, spec, reg, env):
     doc = read(path / "verify.out")
     row.update(
         status=doc["status"],
-        reach=answers(doc, (path / "solver.log").read_bytes(), props),
+        reach=answers(
+            doc,
+            (path / "solver.log").read_bytes(),
+            props,
+            (path / "verify.out").read_text(),
+        ),
     )
     return row, perf
 

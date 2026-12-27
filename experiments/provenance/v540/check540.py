@@ -1,5 +1,6 @@
 """Validate matched endpoints and export per-profile timings without merging timeouts."""
 
+import math
 import sys
 from statistics import mean
 
@@ -23,10 +24,17 @@ def check(doc):
             ensure(r["inputs"] == expected, k)
             ensure(
                 r["status"] == "completed-with-unknown-coverage"
+                and all(type(v) is bool for v in r["reach"].values())
                 and r["reach"] == {"all": True, "missing": False, "boundary": write},
                 k,
             )
-            ensure(r["compile_ms"] > 0 and r["ms"] > 0, k)
+            ensure(
+                all(
+                    type(r.get(n)) in (float, int) and math.isfinite(r[n]) and r[n] > 0
+                    for n in ("compile_ms", "ms")
+                ),
+                k,
+            )
             ensure(
                 all(
                     r[c] == runs[0][c]
@@ -37,7 +45,13 @@ def check(doc):
         measure = runs[-1]["solver"]
         ensure(
             len(measure) == 3
-            and all(q["exit"] == 0 and q["bytes"] > 0 for q in measure),
+            and all(
+                type(q["exit"]) is int
+                and q["exit"] == 0
+                and type(q["bytes"]) is int
+                and q["bytes"] > 0
+                for q in measure
+            ),
             k,
         )
         lines.append(

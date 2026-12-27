@@ -52,6 +52,16 @@ def score(raw, normal, timed):
             ensure(r["status"] in ("unknown", "rejected"), k)
             grades[label + "/unresolved"] += 1
             continue
+        ensure(
+            all(
+                type(t.get(field)) in (int, float)
+                and math.isfinite(t[field])
+                and t[field] > 0
+                for t in (normal[k], timed[k])
+                for field in ("compile_ms", "verify_ms")
+            ),
+            "missing or invalid timing",
+        )
         ensure(all(re.fullmatch("[0-9a-f]{64}", r[x]) for x in ("smv", "probe")), k)
         ensure(
             r["objects"]
@@ -80,7 +90,10 @@ def score(raw, normal, timed):
         ensure(
             len(calls) == 3
             and all(
-                t["exit"] == 0 and type(t["bytes"]) is int and t["bytes"] > 0
+                type(t["exit"]) is int
+                and t["exit"] == 0
+                and type(t["bytes"]) is int
+                and t["bytes"] > 0
                 for t in calls
             ),
             k,
@@ -137,7 +150,15 @@ def table(raw, static):
                 and all(re.fullmatch("[0-9a-f]{64}", v) for v in obs["sarif"].values()),
                 k,
             )
-            pred, actual = reg[k]["expected"], rows[k].get("reach", {})
+            pred = reg[k]["expected"]
+            actual = {}
+            if rows[k]["status"] in ("completed-with-unknown-coverage", "completed"):
+                actual = rows[k]["reach"]
+                ensure(
+                    actual.keys() == pred.keys()
+                    and all(type(v) is bool for v in actual.values()),
+                    k,
+                )
             verdicts = [
                 int(s[n]) if n in s else "unknown"
                 for n in ("restored", "boundary")

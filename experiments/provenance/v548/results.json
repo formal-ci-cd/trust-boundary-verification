@@ -1,0 +1,223 @@
+{
+  "compiler": "0c3ca9c3b614799a2466d945de602d3159a7c2d35f964c72c2de23a4fcc40d76",
+  "constants": {
+    "completed": 1,
+    "none": 4
+  },
+  "evaluation": {
+    "after": {
+      "both": 209,
+      "both_with_region": 151,
+      "both_with_unsupported_role": 15,
+      "flat": 274,
+      "generated": 274,
+      "groups": {
+        "both": 209,
+        "external": 3,
+        "matrix": 13,
+        "missing": 6,
+        "neither": 51,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "before": {
+      "both": 205,
+      "both_with_region": 150,
+      "both_with_unsupported_role": 15,
+      "flat": 269,
+      "generated": 274,
+      "groups": {
+        "both": 205,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 13,
+        "missing": 6,
+        "neither": 50,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "both_gain": 4,
+    "both_loss": 0,
+    "count": 302,
+    "matrix": {
+      "both/both": 205,
+      "external/external": 3,
+      "load_failed/both": 4,
+      "load_failed/neither": 1,
+      "matrix/matrix": 13,
+      "missing/missing": 6,
+      "neither/neither": 50,
+      "other/other": 1,
+      "receive/receive": 4,
+      "save/save": 10,
+      "undefined/undefined": 5
+    },
+    "same_smv": 269
+  },
+  "extra_files": 10,
+  "generic": {
+    "artifact_roots": {
+      "complete": 221,
+      "missing": 28,
+      "partial": 6,
+      "rejected": 17
+    },
+    "errors": {
+      "external": 6,
+      "jobs": 2,
+      "matrix": 19,
+      "other": 1,
+      "outputs": 1
+    },
+    "flat": 971,
+    "roles": {
+      "receive+save/complete": 79,
+      "receive+save/missing": 4,
+      "receive+save/partial": 3,
+      "receive+save/rejected": 8,
+      "receive/complete": 4,
+      "receive/missing": 1,
+      "receive/rejected": 1,
+      "save/complete": 138,
+      "save/missing": 23,
+      "save/partial": 3,
+      "save/rejected": 8
+    },
+    "same_role_totals_as_v404": true,
+    "sample": 1000,
+    "sites": {
+      "all": 675,
+      "missing": 67,
+      "rejected": 83
+    },
+    "with_reference_gap": {
+      "complete": 19,
+      "partial": 1,
+      "rejected": 3
+    }
+  },
+  "generic_delta": {
+    "composite/same": 20,
+    "plain/different": 2,
+    "plain/same": 969
+  },
+  "no_shared_text": {
+    "after": {
+      "both": 207,
+      "both_with_region": 149,
+      "both_with_unsupported_role": 15,
+      "flat": 272,
+      "generated": 272,
+      "groups": {
+        "both": 207,
+        "external": 3,
+        "matrix": 12,
+        "missing": 6,
+        "neither": 51,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "before": {
+      "both": 203,
+      "both_with_region": 148,
+      "both_with_unsupported_role": 15,
+      "flat": 267,
+      "generated": 272,
+      "groups": {
+        "both": 203,
+        "external": 3,
+        "load_failed": 5,
+        "matrix": 12,
+        "missing": 6,
+        "neither": 50,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "both_gain": 4,
+    "both_loss": 0,
+    "count": 299,
+    "matrix": {
+      "both/both": 203,
+      "external/external": 3,
+      "load_failed/both": 4,
+      "load_failed/neither": 1,
+      "matrix/matrix": 12,
+      "missing/missing": 6,
+      "neither/neither": 50,
+      "other/other": 1,
+      "receive/receive": 4,
+      "save/save": 10,
+      "undefined/undefined": 5
+    },
+    "same_smv": 267
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+  "support_checksum": "1e42a84ac6180b11b4af7afce05495a48465a44865e276819153579c1b7b4202",
+  "support_effect": {
+    "after": {
+      "both": 212,
+      "both_with_region": 154,
+      "both_with_unsupported_role": 15,
+      "flat": 278,
+      "generated": 278,
+      "groups": {
+        "both": 212,
+        "external": 3,
+        "matrix": 14,
+        "neither": 52,
+        "other": 2,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "before": {
+      "both": 209,
+      "both_with_region": 151,
+      "both_with_unsupported_role": 15,
+      "flat": 274,
+      "generated": 274,
+      "groups": {
+        "both": 209,
+        "external": 3,
+        "matrix": 13,
+        "missing": 6,
+        "neither": 51,
+        "other": 1,
+        "receive": 4,
+        "save": 10,
+        "undefined": 5
+      }
+    },
+    "both_gain": 3,
+    "both_loss": 0,
+    "count": 302,
+    "matrix": {
+      "both/both": 209,
+      "external/external": 3,
+      "matrix/matrix": 13,
+      "missing/both": 3,
+      "missing/matrix": 1,
+      "missing/neither": 1,
+      "missing/other": 1,
+      "neither/neither": 51,
+      "other/other": 1,
+      "receive/receive": 4,
+      "save/save": 10,
+      "undefined/undefined": 5
+    },
+    "same_smv": 274
+  }
+}

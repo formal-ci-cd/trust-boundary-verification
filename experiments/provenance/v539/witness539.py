@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from design539 import D, encode, ensure, sha, validate
+from log539 import log_values
 from score539 import load
 
 Q = {"external": "AG !pr_object_restored", "boundary": "AG !pr_artifact_boundary"}
@@ -77,6 +78,7 @@ def record(b, models, out):
             ).returncode
         ensure(rc == 0, k)
         doc = load(work / "response.json")
+        verified = log_values((work/"solver.log").read_text(),(work/"response.json").read_text())
         ensure(
             doc["initial_states_nonempty"] is doc["ctl_initial_states_nonempty"] is True
             and doc["status"] == base["rows"][k]["status"]
@@ -85,7 +87,7 @@ def record(b, models, out):
         )
         answers = {s["expression"]: s["value"] for s in doc["properties"]}
         ensure(
-            len(answers) == len(doc["properties"])
+            answers == verified and len(answers) == len(doc["properties"])
             and all(type(v) is bool for v in answers.values()),
             k,
         )

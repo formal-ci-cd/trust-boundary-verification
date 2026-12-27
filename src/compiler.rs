@@ -2508,7 +2508,8 @@ impl Compiler {
             "github.event.pull_request.head.repo.fork" => Some(format!("fork_r{r}")),
             "github.event.action" => Some(format!(
                 "case activity_r{r} = {} : {}; TRUE : activity_r{r}; esac",
-                atom("none"),
+                // activity に none が含まれない場合も，比較用の記号だけを宣言する．
+                self.literal("none"),
                 atom("")
             )),
             "github.base_ref" => Some(format!(
@@ -3312,7 +3313,7 @@ impl Compiler {
                         .iter()
                         .map(|j| finished(*j))));
                     parts.push(format!("workflow_present_r{r}"));
-                    parts.push(format!("activity_r{r} = {}", atom("completed")));
+                    parts.push(format!("activity_r{r} = {}", self.literal("completed")));
                 } else if self.up_candidates[r].len() > 1 {
                     parts.push(or(self.up_candidates[r]
                         .iter()
@@ -3324,11 +3325,11 @@ impl Compiler {
                             ])
                         })));
                     parts.push(format!("workflow_present_r{r}"));
-                    parts.push(format!("activity_r{r} = {}", atom("completed")));
+                    parts.push(format!("activity_r{r} = {}", self.literal("completed")));
                 } else {
                     parts.push(format!("workflow_present_r{r}"));
                     // 入力外の完了runで起動する候補は残し，未表現の在庫は診断に留める．
-                    parts.push(format!("activity_r{r} = {}", atom("completed")));
+                    parts.push(format!("activity_r{r} = {}", self.literal("completed")));
                 }
             }
             guards.push(and(parts));

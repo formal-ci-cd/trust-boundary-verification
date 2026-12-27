@@ -1,0 +1,97 @@
+{
+  "answers": {
+    "AG !(a0 & !(EF finished))": true,
+    "AG !(a0 & EF other)": true,
+    "AG !(a0 & EF out00)": false,
+    "AG !(a0 & EF out01)": true,
+    "AG !(a0 & EF out10)": false,
+    "AG !(a0 & EF out11)": true,
+    "AG !(a0z0 & !(EF finished))": true,
+    "AG !(a0z0 & EF other)": true,
+    "AG !(a0z0 & EF out00)": false,
+    "AG !(a0z0 & EF out01)": true,
+    "AG !(a0z0 & EF out10)": true,
+    "AG !(a0z0 & EF out11)": true,
+    "AG !(a0z1 & !(EF finished))": true,
+    "AG !(a0z1 & EF other)": true,
+    "AG !(a0z1 & EF out00)": true,
+    "AG !(a0z1 & EF out01)": true,
+    "AG !(a0z1 & EF out10)": false,
+    "AG !(a0z1 & EF out11)": true,
+    "AG !(a1 & !(EF finished))": true,
+    "AG !(a1 & EF other)": true,
+    "AG !(a1 & EF out00)": true,
+    "AG !(a1 & EF out01)": true,
+    "AG !(a1 & EF out10)": true,
+    "AG !(a1 & EF out11)": false,
+    "AG !(a1z0 & !(EF finished))": true,
+    "AG !(a1z0 & EF other)": true,
+    "AG !(a1z0 & EF out00)": true,
+    "AG !(a1z0 & EF out01)": true,
+    "AG !(a1z0 & EF out10)": true,
+    "AG !(a1z0 & EF out11)": false,
+    "AG !(a1z1 & !(EF finished))": true,
+    "AG !(a1z1 & EF other)": true,
+    "AG !(a1z1 & EF out00)": true,
+    "AG !(a1z1 & EF out01)": true,
+    "AG !(a1z1 & EF out10)": true,
+    "AG !(a1z1 & EF out11)": false,
+    "AG !(any & !(EF finished))": true,
+    "AG !(any & EF other)": true,
+    "AG !(any & EF out00)": false,
+    "AG !(any & EF out01)": true,
+    "AG !(any & EF out10)": false,
+    "AG !(any & EF out11)": false,
+    "AG !a0": false,
+    "AG !a0z0": false,
+    "AG !a0z1": false,
+    "AG !a1": false,
+    "AG !a1z0": false,
+    "AG !a1z1": false,
+    "AG !any": false,
+    "FALSE": false
+  },
+  "compiler": "b500813d7660407297eb9cdd7f0071b35be26514b506e307d3345b7d51df35a5",
+  "ctl": "76f32c14fb83cf2383493009cb75c2b91a1ae930cd28e06bdfa17b257751081f",
+  "diagnostics": [
+    "cache-inventory-closed",
+    "content-abstraction",
+    "job-key",
+    "shell-contract",
+    "trigger-filter"
+  ],
+  "forecast": {
+    "a0": [
+      "00",
+      "10"
+    ],
+    "a0z0": [
+      "00"
+    ],
+    "a0z1": [
+      "10"
+    ],
+    "a1": [
+      "11"
+    ],
+    "a1z0": [
+      "11"
+    ],
+    "a1z1": [
+      "11"
+    ],
+    "any": [
+      "00",
+      "10",
+      "11"
+    ]
+  },
+  "inputs": {
+    "reader.yml": "098595fd864e1837f6370e44af00cc8160682aeb3d7578d2a4751ae9572535a5",
+    "settings.json": "01c1f00f5fc6704515a6418f4cab1f3e8d3d0914fecb7aac090db31432979891",
+    "source.yml": "ae1bcb79ed389b774bad5531f461a0af5d4f633dc6136e927606b47ee3457576"
+  },
+  "model": "8111b68bcfd5b578147d9f43253f9118b308eeaf964c0201eaa898ed45457f2b",
+  "probe": "15184bd897f1f4bf3db18f37991a3cad68b46b92eae0aea1933de8ffd1970a55",
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

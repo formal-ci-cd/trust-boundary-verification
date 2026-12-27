@@ -136,7 +136,7 @@ fn join_respects_earlier_failure_and_runs_remaining_children_before_normal_steps
     let third = UPLOAD.replace("report", "other");
     let step = format!(
         "{}\n        - {third}\n      - run: echo normal\n      - if: always()\n        run: echo after",
-        &group(UPLOAD)
+        group(UPLOAD)
     );
     let c = build_group(&f, &step, true);
     let steps = &c.manifest.ir.jobs[0].steps;

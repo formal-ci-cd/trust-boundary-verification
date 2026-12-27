@@ -1,0 +1,58 @@
+{
+  "diagnostics": {
+    "artifact-read-permission": 216,
+    "cache-inventory-closed": 568,
+    "expression": 12,
+    "job-key": 112
+  },
+  "distinct_models": 558,
+  "distinct_yaml_pairs": 238,
+  "groups": {
+    "family": {
+      "B": 17,
+      "cases": 440,
+      "edges": 6776,
+      "initial": 440,
+      "nontrivial_initial": 0,
+      "questions": 16080,
+      "states": 3552
+    },
+    "fork": {
+      "B": 24,
+      "cases": 72,
+      "edges": 1318,
+      "initial": 108,
+      "nontrivial_initial": 12,
+      "questions": 3140,
+      "states": 713
+    },
+    "new-race": {
+      "B": 32,
+      "cases": 32,
+      "edges": 3040,
+      "initial": 32,
+      "nontrivial_initial": 0,
+      "questions": 5824,
+      "states": 1312
+    },
+    "new-third": {
+      "B": 22,
+      "cases": 24,
+      "edges": 764,
+      "initial": 24,
+      "nontrivial_initial": 0,
+      "questions": 1672,
+      "states": 394
+    }
+  },
+  "mutation_main_unchanged": 8,
+  "total": {
+    "B": 95,
+    "cases": 568,
+    "edges": 11898,
+    "initial": 604,
+    "nontrivial_initial": 12,
+    "questions": 26716,
+    "states": 5971
+  }
+}

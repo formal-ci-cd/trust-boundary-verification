@@ -1,0 +1,10 @@
+name: Notebook
+on: pull_request
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - run: echo alpha > note.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: note, path: note.txt}

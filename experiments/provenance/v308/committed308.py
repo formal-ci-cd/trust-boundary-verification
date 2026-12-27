@@ -44,6 +44,8 @@ FILES = [
     "experiments/provenance/v564/comparison.tsv",
     "experiments/provenance/v566/comparison.tsv",
     ":(glob)experiments/provenance/v572/*.lean",
+    ":(glob)experiments/provenance/v576/*.lean",
+    "examples/validated-transfer",
     "assets/official-compatibility.json",
     "experiments/public-cases/registry/cases.json",
     "tools/visualizer/model.py",

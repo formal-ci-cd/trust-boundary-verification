@@ -431,6 +431,8 @@ def main():
         "v573/check573",
         "v574/check574",
         "v575/check575",
+        "v576/proofs576",
+        "v577/check577",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

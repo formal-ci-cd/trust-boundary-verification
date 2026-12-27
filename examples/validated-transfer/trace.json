@@ -1,0 +1,135 @@
+{
+  "status": "validated-fragment",
+  "check": {
+    "inputs": {
+      "source.yml": "7097bc87dcaa1bee958b790608cd2ebede5dcfe654c531b26c87692ce2d18ad7",
+      "reader.yml": "f4cddc8d440e76b23c4df38af7014617ff0f84d1f1ff95f3ef98566ef69a671d",
+      "settings.json": "99849c716d87110c8df1fb85f89f9ba1049c3b881192dd4271ae98ea2d489a7f"
+    },
+    "source_graph": "62444097c03244fedf327321eac959506dadc8391e758bbeec397cb5123064f7",
+    "model": "cce5feea2fef836906293fdc4b19d3a3beb15dddf5bd99f764e067d81913ba86",
+    "probe": "c862c988313a9f47010a585254f773769de985c760c018cd25d7d2e4d239be28",
+    "questions": 28,
+    "answers": "cd06e0ec92b469c8469a4570859cc6728714b72ccd90f94dd52b467134269bcf",
+    "states": 6,
+    "edges": 11,
+    "initial": 1,
+    "atoms": 24,
+    "diagnostics": [
+      "cache-inventory-closed"
+    ],
+    "B": true,
+    "different": []
+  },
+  "B": true,
+  "reference_witness": {
+    "component": 0,
+    "path": [
+      {
+        "state": 0,
+        "pc": [
+          "waiting",
+          "waiting"
+        ],
+        "files": [
+          [],
+          []
+        ],
+        "live": [],
+        "receipts": [],
+        "B": false
+      },
+      {
+        "state": 1,
+        "pc": [
+          "s0",
+          "waiting"
+        ],
+        "files": [
+          [],
+          []
+        ],
+        "live": [],
+        "receipts": [],
+        "B": false
+      },
+      {
+        "state": 2,
+        "pc": [
+          "s1",
+          "waiting"
+        ],
+        "files": [
+          [
+            "note.txt"
+          ],
+          []
+        ],
+        "live": [],
+        "receipts": [],
+        "B": false
+      },
+      {
+        "state": 3,
+        "pc": [
+          "done",
+          "waiting"
+        ],
+        "files": [
+          [
+            "note.txt"
+          ],
+          []
+        ],
+        "live": [
+          0
+        ],
+        "receipts": [],
+        "B": false
+      },
+      {
+        "state": 4,
+        "pc": [
+          "done",
+          "s0"
+        ],
+        "files": [
+          [
+            "note.txt"
+          ],
+          []
+        ],
+        "live": [
+          0
+        ],
+        "receipts": [],
+        "B": false
+      },
+      {
+        "state": 5,
+        "pc": [
+          "done",
+          "done"
+        ],
+        "files": [
+          [
+            "note.txt"
+          ],
+          [
+            "shelf/note.txt"
+          ]
+        ],
+        "live": [
+          0
+        ],
+        "receipts": [
+          [
+            0,
+            0
+          ]
+        ],
+        "B": true
+      }
+    ]
+  }
+}

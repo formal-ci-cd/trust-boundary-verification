@@ -1,0 +1,71 @@
+{
+  "Certificate": {
+    "report": [
+      "'Certificate.ag_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Certificate.checked' does not depend on any axioms",
+      "'Certificate.all_ctl' depends on axioms: [Classical.choice]"
+    ],
+    "sha256": "f1f49c9cef48ea7c6e5f7d542d4fe106bc08326badb512f3212b0393bef9c374"
+  },
+  "Closure": {
+    "report": [
+      "'Closure.table_correct' depends on axioms: [propext, Quot.sound]",
+      "'Closure.validated' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Closure.main_property' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "sha256": "5c1ff4407c3d7befb58d12c81f317e711ab055ef7c88c83a8604ec62793eef72"
+  },
+  "EndToEnd": {
+    "report": [
+      "'EndToEnd.disjoint' does not depend on any axioms",
+      "'EndToEnd.multi' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'EndToEnd.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "sha256": "ee4a4063777c9201cc22f7430700820a91717390789a9259521a02eab62e6fe4"
+  },
+  "Evidence": {
+    "report": [
+      "'Evidence.fetch' depends on axioms: [propext, Quot.sound]",
+      "'Evidence.fresh' depends on axioms: [propext, Quot.sound]",
+      "'Evidence.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Evidence.boundary_path' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "sha256": "f4d05f6499a80e7fd07e103d5905ecb96e6a1ab7534b2abe1621f5359d81b5eb"
+  },
+  "Graph": {
+    "report": [],
+    "sha256": "501ef5e4ffd3c68b13816a8f7d96ab9c5b4fa0f85b12c97821f3ec8d306d3194"
+  },
+  "Monitor": {
+    "report": [
+      "'Monitor.next_agrees' depends on axioms: [propext]",
+      "'Monitor.same_route' depends on axioms: [propext, Quot.sound]",
+      "'Monitor.translation' depends on axioms: [propext, Quot.sound]",
+      "'Monitor.ctl' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "sha256": "2228ffe6842dee522a148cb403cb6eefd661810dd123624f07041ad74af97bda"
+  },
+  "Queries": {
+    "report": [
+      "'Queries.certify' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "sha256": "9615a1e9d62a89cd4a3d7c727bf5a1afce392bf92195c373a3174a7dba9ecc86"
+  },
+  "Reference": {
+    "report": [
+      "'Reference.receipt_ctl' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Reference.visible' depends on axioms: [propext, Quot.sound]"
+    ],
+    "sha256": "672f236381f88cd8e6f005aec29e780b0984a79fa548c4d1680ca2fc74c87763"
+  },
+  "Transfer": {
+    "report": [
+      "'Transfer.preserve' depends on axioms: [Classical.choice]",
+      "'Transfer.valid_iff' depends on axioms: [Classical.choice]",
+      "'Transfer.safety_of_cover' does not depend on any axioms",
+      "'Transfer.from_positions' does not depend on any axioms",
+      "'Transfer.position_valid' depends on axioms: [Classical.choice]"
+    ],
+    "sha256": "61acbd221be5089424e33cf1692f066bd1cd479411b7202b807e5a669c8a1291"
+  }
+}

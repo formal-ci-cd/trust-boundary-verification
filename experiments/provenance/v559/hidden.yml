@@ -1,0 +1,60 @@
+name: Search root observation
+on:
+  push:
+    branches: [observe-root-559]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepare
+        run: |
+          mkdir -p pkg/.folder/sub/x
+          echo note > pkg/.folder/sub/x/a.txt
+      - name: literal
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: literal
+          path: pkg/.folder/sub/x/a.txt
+          if-no-files-found: warn
+          retention-days: 1
+      - name: above
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: above
+          path: pkg/.folder/sub/*/*.txt
+          if-no-files-found: warn
+          retention-days: 1
+      - name: at
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: at
+          path: pkg/.folder/**/*.txt
+          if-no-files-found: warn
+          retention-days: 1
+      - name: below
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: below
+          path: pkg/**/*.txt
+          if-no-files-found: warn
+          retention-days: 1
+      - name: wider
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wider
+          path: |
+            pkg/**/*.txt
+            pkg/.folder/sub/*/*.txt
+          if-no-files-found: warn
+          retention-days: 1
+      - name: optin
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optin
+          path: pkg/**/*.txt
+          if-no-files-found: warn
+          retention-days: 1
+          include-hidden-files: true

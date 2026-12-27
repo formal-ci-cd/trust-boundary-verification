@@ -504,15 +504,15 @@ static CATALOG: std::sync::LazyLock<BTreeMap<String, Value>> = std::sync::LazyLo
         .expect("同梱catalogのJSONが不正です");
     let mut entries: BTreeMap<String, Value> =
         serde_json::from_value(catalog["references"].take()).unwrap();
-    let mut variants: Vec<Value> =
-        serde_json::from_str(include_str!("../assets/artifact-variants.json")).unwrap();
-    variants.extend(
-        serde_json::from_str::<Vec<Value>>(include_str!(
-            "../assets/artifact-variants-reviewed.json"
-        ))
-        .unwrap(),
-    );
-    for entry in variants {
+    let variants = [
+        include_str!("../assets/artifact-variants.json"),
+        include_str!("../assets/artifact-variants-reviewed.json"),
+        include_str!("../assets/artifact-variants-extended.json"),
+    ];
+    for entry in variants
+        .into_iter()
+        .flat_map(|raw| serde_json::from_str::<Vec<Value>>(raw).unwrap())
+    {
         let tag = entry["reference"].as_str().unwrap();
         let (action, _) = tag.split_once('@').unwrap();
         let sha = entry["revision"].as_str().unwrap();

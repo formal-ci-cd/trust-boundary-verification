@@ -667,6 +667,8 @@ fn reviewed_artifact_tags_and_commits_choose_same_operation() {
         serde_json::from_str(include_str!("../../assets/official-compatibility.json")).unwrap();
     let variants: Vec<serde_json::Value> =
         serde_json::from_str(include_str!("../../assets/artifact-variants-reviewed.json")).unwrap();
+    let extended: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../assets/artifact-variants-extended.json")).unwrap();
     let parse = |reference: &str| {
         let body = format!(
             "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          path: note.txt\n"
@@ -683,7 +685,7 @@ fn reviewed_artifact_tags_and_commits_choose_same_operation() {
         );
         serde_json::to_value(op).unwrap()
     };
-    for details in aliases.iter().chain(&variants) {
+    for details in aliases.iter().chain(&variants).chain(&extended) {
         let tag = details["reference"].as_str().unwrap();
         let (action, _) = tag.split_once('@').unwrap();
         if !matches!(
@@ -698,14 +700,17 @@ fn reviewed_artifact_tags_and_commits_choose_same_operation() {
         if action == "actions/upload-artifact" {
             assert_eq!(
                 op["include_hidden_files"],
-                tag.ends_with("@v4.3.4"),
+                matches!(
+                    tag.split_once('@').unwrap().1,
+                    "v4.3.0" | "v4.3.3" | "v4.3.4"
+                ),
                 "{tag}"
             );
             assert_eq!(
                 op["absent_artifact_digest"].as_bool().unwrap_or_default(),
                 matches!(
                     tag.split_once('@').unwrap().1,
-                    "v4.3.4" | "v4.4.0" | "v4.4.3"
+                    "v4.3.0" | "v4.3.3" | "v4.3.4" | "v4.4.0" | "v4.4.3"
                 ),
                 "{tag}"
             );
@@ -723,12 +728,16 @@ fn reviewed_artifact_tags_and_commits_choose_same_operation() {
 fn reviewed_artifact_variants_preserve_visibility_and_collection_layout() {
     let f = Fixture::new();
     for (upload, download, hidden, path) in [
+        ("v4.3.0", "v4.1.1", true, "out/note/.note"),
+        ("v4.3.3", "v4.1.6", true, "out/note/.note"),
+        ("v4.3.3", "v4.1.9", true, "out/note/.note"),
         ("v4.3.4", "v4.2.1", true, "out/note/.note"),
         ("v4.4.0", "v4.2.1", false, "out/note/.note"),
         ("v4.4.3", "v4.3.0", false, "out/note/.note"),
+        ("v4.6.1", "v8.0.0", true, "out/.note"),
         ("v4.6.2", "v5.0.0", true, "out/.note"),
     ] {
-        let extra = if upload == "v4.6.2" {
+        let extra = if matches!(upload, "v4.6.1" | "v4.6.2") {
             "\n          include-hidden-files: true"
         } else {
             ""
@@ -788,5 +797,32 @@ fn posix_temp_directory_is_only_a_download_destination() {
             ir.jobs[0].steps[0].operations.as_slice(),
             [Operation::Unsupported { .. }]
         ));
+    }
+}
+
+#[test]
+fn unreviewed_early_v4_and_wrong_artifact_action_sha_remain_unresolved() {
+    let f = Fixture::new();
+    for reference in [
+        "actions/upload-artifact@v4.0.0",
+        "actions/download-artifact@v4.0.0",
+        "actions/download-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882",
+        "actions/download-artifact@70fc10c",
+        "actions/download-artifact@v8.0.00",
+    ] {
+        let body = format!(
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: {reference}\n        with:\n          path: note.txt\n"
+        );
+        let ir = parser::parse_workflows(&[f.put("unreviewed.yml", &body)]).unwrap();
+        assert!(
+            ir.diagnostics.iter().any(|d| d.code == "action-contract"),
+            "{reference}"
+        );
+        assert!(
+            !ir.jobs[0].steps[0]
+                .operations
+                .iter()
+                .any(|op| matches!(op, Operation::Upload { .. } | Operation::Download { .. }))
+        );
     }
 }

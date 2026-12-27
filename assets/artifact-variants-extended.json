@@ -1,0 +1,60 @@
+[
+  {
+    "reference": "actions/upload-artifact@v4.3.0",
+    "revision": "26f96dfa697d77e81fd5907df203aa23a56210a8",
+    "features": [
+      "implicit-hidden-files",
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "a268a12ef879ff03b64aad08321bcbaaf0c752d75c4bee4c5b32899b8cf6019a"
+  },
+  {
+    "reference": "actions/upload-artifact@v4.3.3",
+    "revision": "65462800fd760344b1a7b4382951275a0abb4808",
+    "features": [
+      "implicit-hidden-files",
+      "absent-artifact-digest"
+    ],
+    "metadata_sha256": "a268a12ef879ff03b64aad08321bcbaaf0c752d75c4bee4c5b32899b8cf6019a"
+  },
+  {
+    "reference": "actions/upload-artifact@v4.6.1",
+    "revision": "4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1",
+    "features": [],
+    "metadata_sha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177"
+  },
+  {
+    "reference": "actions/download-artifact@v4.1.1",
+    "revision": "6b208ae046db98c579e8a3aa621ab581ff575935",
+    "features": [
+      "collection-nested"
+    ],
+    "metadata_sha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440"
+  },
+  {
+    "reference": "actions/download-artifact@v4.1.6",
+    "revision": "9c19ed7fe5d278cd354c7dfd5d3b88589c7e2395",
+    "features": [
+      "collection-nested"
+    ],
+    "metadata_sha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440"
+  },
+  {
+    "reference": "actions/download-artifact@v4.1.9",
+    "revision": "cc203385981b70ca67e1cc392babf9cc229d5806",
+    "features": [
+      "collection-nested"
+    ],
+    "metadata_sha256": "e0a657d0b8c31da625a5458163ecae777ccc86c77c46ad1dba8711580545f440"
+  },
+  {
+    "reference": "actions/download-artifact@v8.0.0",
+    "revision": "70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3",
+    "features": [
+      "digest-mismatch-input",
+      "skip-decompress-input",
+      "collection-flat-single"
+    ],
+    "metadata_sha256": "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe"
+  }
+]

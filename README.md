@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+[1組のYAMLからPC・保存・復元を追う](examples/validated-transfer/README.md) ／ [Leanで証明した条件](experiments/provenance/v576/README.md) ／ [568設定での変換検証](experiments/provenance/v577/README.md)
+
 **[研究の概要と評価結果](docs/provenance/receipt-results.md)**　権限差のある復元とその後の利用，保存時点での分岐，実OSSへの適用範囲を整理した．
 
 [権限差を伴う復元の検出精度と，YAMLからSMVへの変換が保つ性質](docs/provenance/equivalence-and-accuracy.md)　実OSSの適用範囲と，管理下の外部forkでの検査結果を分け，等価性の条件と反例を示した．

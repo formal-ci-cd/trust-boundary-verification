@@ -1,0 +1,30 @@
+name: Receiver strict
+on:
+  workflow_run:
+    workflows: [Sender strict]
+    types: [completed]
+jobs:
+  collect:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {actions: read, contents: read}
+    steps:
+      - name: Receive note-required
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: note-required
+          path: note-required
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe note-required
+        run: cat note-required/note.txt
+      - name: Receive note-soft
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: note-soft
+          path: note-soft
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe note-soft
+        run: cat note-soft/note.txt

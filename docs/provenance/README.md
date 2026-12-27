@@ -1,6 +1,8 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
-**[最新の評価　改善用100組と別の302組，保存領域の実機照合](paired-evaluation.md)** ／ [最終版の内訳](../../experiments/provenance/v552/README.md) ／ [文字クラスの回帰検査](../../experiments/provenance/v547/README.md)
+**[方式Aの検証結果　どの条件なら復元と権限差まで判定できるか](transfer-validation.md)** ／ [合成84条件](../../experiments/provenance/v558/README.md) ／ [実装変更後の再評価](../../experiments/provenance/v560/README.md)
+
+**[組単位の初回評価　改善用100組と別の302組，保存領域の実機照合](paired-evaluation.md)** ／ [第552回の内訳](../../experiments/provenance/v552/README.md) ／ [文字クラスの回帰検査](../../experiments/provenance/v547/README.md)
 
 **[論文執筆前の評価整理　5つの研究の問いと，結果から言えること](evaluation.md)** ／ [OSSの構造100組](../../experiments/provenance/v538/README.md) ／ [合成384設定](../../experiments/provenance/v539/README.md) ／ [ジョブ数と計算費用](../../experiments/provenance/v540/README.md)
 

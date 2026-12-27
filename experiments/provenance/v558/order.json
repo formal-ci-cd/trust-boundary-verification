@@ -1,0 +1,54 @@
+{
+  "limit_seconds": 90,
+  "probe": "e427a6e1e431c9919570e4b8a8071ab119f5be44fd83d20c6500b43a697bc605",
+  "queries": [
+    "AG !given1",
+    "AG !(given1 & !(EF finished_pair))",
+    "AG !(given1 & EF (finished_pair & result1))",
+    "AG !(given1 & EF (finished_pair & !result1))",
+    "AG !(given1 & EF pr_artifact_boundary)",
+    "AG !given2",
+    "AG !(given2 & !(EF finished_pair))",
+    "AG !(given2 & EF (finished_pair & result2))",
+    "AG !(given2 & EF (finished_pair & !result2))",
+    "AG !(given2 & EF pr_artifact_boundary)",
+    "AG !given3",
+    "AG !(given3 & !(EF finished_pair))",
+    "AG !(given3 & EF (finished_pair & result3))",
+    "AG !(given3 & EF (finished_pair & !result3))",
+    "AG !(given3 & EF pr_artifact_boundary)",
+    "AG !given4",
+    "AG !(given4 & !(EF finished_pair))",
+    "AG !(given4 & EF (finished_pair & result4))",
+    "AG !(given4 & EF (finished_pair & !result4))",
+    "AG !(given4 & EF pr_artifact_boundary)",
+    "AG !given5",
+    "AG !(given5 & !(EF finished_pair))",
+    "AG !(given5 & EF (finished_pair & result5))",
+    "AG !(given5 & EF (finished_pair & !result5))",
+    "AG !(given5 & EF pr_artifact_boundary)",
+    "AG !given6",
+    "AG !(given6 & !(EF finished_pair))",
+    "AG !(given6 & EF (finished_pair & result6))",
+    "AG !(given6 & EF (finished_pair & !result6))",
+    "AG !(given6 & EF pr_artifact_boundary)",
+    "AG !given7",
+    "AG !(given7 & !(EF finished_pair))",
+    "AG !(given7 & EF (finished_pair & result7))",
+    "AG !(given7 & EF (finished_pair & !result7))",
+    "AG !(given7 & EF pr_artifact_boundary)"
+  ],
+  "runs": {
+    "dependency": {
+      "answered": 0,
+      "seconds": 90.023575208,
+      "status": "timeout"
+    },
+    "standard": {
+      "answered": 35,
+      "seconds": 15.972051042,
+      "status": "completed-with-unknown-coverage"
+    }
+  },
+  "settings": "receive_00_0"
+}

@@ -18,6 +18,7 @@ FILES = [
     "experiments/provenance/v524/paired.tsv",
     *[f":(glob)experiments/provenance/v{i}/workflows/*.yml" for i in (531, 535, 537)],
     "experiments/provenance/v537/action.yml",
+    "experiments/provenance/sample.py",
     "experiments/provenance/v531/pairs.tsv",
     "experiments/provenance/v539/comparison.tsv",
     "experiments/provenance/v539/matched.tsv",

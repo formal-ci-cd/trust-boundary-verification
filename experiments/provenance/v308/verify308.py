@@ -381,6 +381,7 @@ def main():
         "v534/check534",
         "v536/verify536",
         "v538/audit538",
+        "v538/projection538",
         "v539/score539",
         "v539/test539",
         "v539/witness539",

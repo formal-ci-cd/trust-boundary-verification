@@ -1,0 +1,17 @@
+sender	change	expected_receipt	restored	expected_boundary	boundary	codeql_default	codeql_extended	zizmor
+once	base	1	1	1	1	0	0	1
+once	read	1	1	0	0	0	0	1
+once	skip	0	0	0	0	0	0	1
+once	deny	0	0	0	0	0	0	1
+warn	base	1	1	1	1	0	0	1
+warn	read	1	1	0	0	0	0	1
+warn	skip	0	0	0	0	0	0	1
+warn	deny	0	0	0	0	0	0	1
+conflict	base	1	1	1	1	0	0	1
+conflict	read	1	1	0	0	0	0	1
+conflict	skip	0	0	0	0	0	0	1
+conflict	deny	0	0	0	0	0	0	1
+post	base	1	1	1	1	0	0	1
+post	read	1	1	0	0	0	0	1
+post	skip	0	0	0	0	0	0	1
+post	deny	0	0	0	0	0	0	1

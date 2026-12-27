@@ -43,10 +43,21 @@ if __name__ == "__main__":
     op, label = sys.argv[1:]
     ensure(label.isalnum(), "label")
     folder = OUT / ("v539-static-" + label)
+    ensure(op in ("run", "record", "check"), "operation")
     if op == "run":
         run(folder, prepare)
     doc = evidence(folder, prepare)
     if op == "record":
         ensure(not (D / "static.json").exists(), "existing")
         save(D / "static.json", doc)
+    if op == "check":
+        import json
+
+        saved = json.loads((D / "static.json").read_bytes())
+        for k in doc["records"]:
+            ensure(doc["records"][k]["alerts"] == saved["records"][k]["alerts"], k)
+        ensure(
+            {**doc, "records": None} == {**saved, "records": None},
+            "tool versions or inputs",
+        )
     print(len(doc["records"]))

@@ -1,0 +1,39 @@
+{
+  "bundles": {
+    "conflict": 0,
+    "eligible_bundles": 10939,
+    "nonoverlapping": 10974,
+    "revisions": 11115,
+    "single": 5495,
+    "texts": 32376
+  },
+  "compiler": "4441890d6e4dd3022c17b02407b091321f84c464bfbfa0a61431e46e60907b48",
+  "grid": {
+    "flat/flat": 85,
+    "matrix/matrix": 3,
+    "missing/flat": 2,
+    "missing/missing": 5,
+    "other/other": 4,
+    "timeout/timeout": 1
+  },
+  "join": {
+    "ambiguous": 5,
+    "deduplicated": 402,
+    "direct": 1841,
+    "distinct_contents": 1730,
+    "joined": 4280,
+    "not_in_bundle": 5635,
+    "projects": 429,
+    "receivers": 7910,
+    "references": 9923,
+    "selected": 100,
+    "self": 3,
+    "total_texts": 32376,
+    "unparsed": 93,
+    "unrestricted_or_missing": 6
+  },
+  "prefilter": {
+    "files": 3734686,
+    "prefilter_hashes": 11936
+  }
+}

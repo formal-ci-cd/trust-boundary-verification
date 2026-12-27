@@ -1,0 +1,39 @@
+{
+  "answers": 4224,
+  "compile_ms": {
+    "max": 47.881,
+    "median": 6.175,
+    "p95": 14.619
+  },
+  "diagnostics": {
+    "artifact-read-permission": 192,
+    "cache-inventory-closed": 384
+  },
+  "discrepancies": [],
+  "grades": {
+    "external/boundary/TN": 180,
+    "external/boundary/TP": 12,
+    "external/external/TN": 168,
+    "external/external/TP": 24,
+    "external/restored/TN": 168,
+    "external/restored/TP": 24,
+    "external/tuple": 192,
+    "internal/boundary/TN": 192,
+    "internal/external/TN": 192,
+    "internal/restored/TN": 168,
+    "internal/restored/TP": 24,
+    "internal/tuple": 192
+  },
+  "rss_mib": {
+    "max": 21.391,
+    "median": 19.094,
+    "p95": 20.016
+  },
+  "settings": 384,
+  "unique_yaml": 192,
+  "verify_ms": {
+    "max": 314.754,
+    "median": 103.531,
+    "p95": 160.668
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "counts": {
+    "gain": {
+      "negative": 8,
+      "not_modelled": 1,
+      "observed_positive": 2,
+      "positive": 2
+    },
+    "receipt": {
+      "ambiguous": 2,
+      "negative": 1,
+      "not_modelled": 1,
+      "observed_positive": 9,
+      "positive": 7
+    }
+  },
+  "limits": {
+    "both_write": [
+      "100",
+      "111"
+    ],
+    "external_only": [
+      "000",
+      "111"
+    ],
+    "same_only": [
+      "110",
+      "000"
+    ]
+  },
+  "pairs": {
+    "absent": [
+      "00",
+      null,
+      null
+    ],
+    "base": [
+      "11",
+      "110",
+      "111"
+    ],
+    "call": [
+      "10",
+      "100",
+      "100"
+    ],
+    "collision": [
+      "10",
+      "100",
+      "100"
+    ],
+    "empty": [
+      "10",
+      "100",
+      "100"
+    ],
+    "failure": [
+      "11",
+      "110",
+      "111"
+    ],
+    "guard": [
+      "00",
+      "000",
+      "000"
+    ],
+    "matrix": [
+      "10",
+      "100",
+      "100"
+    ],
+    "overwrite": [
+      "10",
+      "?00",
+      "?00"
+    ],
+    "parallel": [
+      "10",
+      "?00",
+      "?00"
+    ],
+    "read": [
+      "10",
+      "100",
+      "100"
+    ]
+  },
+  "reference": {
+    "edges": 3388,
+    "gain_pairs": 17,
+    "gain_states": 24,
+    "pairs": 220,
+    "states": 1776
+  }
+}

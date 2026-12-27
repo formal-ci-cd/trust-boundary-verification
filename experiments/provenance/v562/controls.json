@@ -1,0 +1,484 @@
+{
+  "compiler": "b500813d7660407297eb9cdd7f0071b35be26514b506e307d3345b7d51df35a5",
+  "rows": {
+    "absent": [
+      {
+        "probe": null,
+        "reason": "no-object-candidate"
+      },
+      {
+        "probe": null,
+        "reason": "no-object-candidate"
+      }
+    ],
+    "base": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "6652ed719bc2191019a90922e2f1a218061d27355e5bdbff986274fb14a7f3f7",
+        "probe": "58f60900640bfe0afcc17c529fdee758fe38f4a6fb57bfb6227a4aafa4444ad2"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": false,
+          "pr_artifact_boundary_without": true,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "e5b86e4b1f227f22bca2784d6abf9dc1bde0fd5683f7c4cb073b8df7e706b3ba",
+        "probe": "7301ab2fde5019909f431eaec7d22a5e8b38234ac6c03c2d2037a425ed25a82e"
+      }
+    ],
+    "both_write": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "5a207c92ffbcc29f676660f8c50ceb783968660294bc1a4252f4d4e20cdd384e",
+        "model": "eb94b885196f86b7cd94379f93f86feb77573e35a3bfa1e193f22504a70373b2",
+        "probe": "70a017c374dac239474e0a958831a9b64a618f84a3c9367a365865ae5f8de317"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": false,
+          "pr_artifact_boundary_without": true,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "5a207c92ffbcc29f676660f8c50ceb783968660294bc1a4252f4d4e20cdd384e",
+        "model": "396e160b1349a75a9d2ee7796a964fa81e04cbd2e0b31ac5fc50af1635d2813f",
+        "probe": "da04f4b0c25edb581da2c5bd6e0d4c7f38cc3c5a45aae25bd35cfc1428ca04ee"
+      }
+    ],
+    "call": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "8e929e3814da71898a2f3ff46ce1e2d6503d1be63aa5fd07e04443c637b8cf05",
+        "model": "3b8da72567a86fca1932a0111775f518f29dd302ea28b4a6d54659e1dba15946",
+        "probe": "38db8f018c51bd0e7c743f36eec878e08f548682d6f2fa281479a7f4214eeb9f"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "8e929e3814da71898a2f3ff46ce1e2d6503d1be63aa5fd07e04443c637b8cf05",
+        "model": "215e418aa998af079f1e4b4d3a4295b0099aa92620e22e6300d65ef2dfce5f2d",
+        "probe": "42e379b31d1967e4f1944254e96a3011b890900e58d8c81e04b13af510fd35eb"
+      }
+    ],
+    "collision": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "1d5d0590c8a21b8cbc2080b1a2c07848178b474dbe6cbd8ecf199c19a08b3764",
+        "probe": "22cbdaaa19894f6cc0102f300750e7adcd822e0e679620e91a8424cb066bdacb"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "667a0b3aa4c11bc8d94e1c5f85e85f7053a37fbf64548915c2fe4df1cad8cc80",
+        "probe": "c6b468868350b0f30e9eed612291780da5eec68cea889073823cb0a95b6193d7"
+      }
+    ],
+    "empty": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "4016b82c85caf193d05009d3a0b9b08519d5c99a54a2f352a082ae674969f786",
+        "probe": "728b171f4f0001994b09c2eb509069c81c585c5332d54cd82545426dd0853c3d"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "d373819369eb8ba94954897cd7b21db9ba469f8be6cc4bae7e2eef22d813f49e",
+        "probe": "e67a01840e437045a6faa38dcc3952e21fdcaf3f3c022dc5e1d00e2efb60e921"
+      }
+    ],
+    "external_only": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": true,
+          "receipt_without": false
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "08b5abc7ad8c9a2274bd9df305350bb9df01534c4875c1357873236a57bbc126",
+        "probe": "6ddcd9b0b90e2def20ad5e733dc7538c64f2c28ea2f998121cebd61fba6cf8f2"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": false,
+          "pr_artifact_boundary_without": true,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "9245363fead2692a21f60474d5604fd8370ac9e67a2bdc894a0ace72d858cdf2",
+        "probe": "4b700027d568d71dcb62f36fc57bfab1adf88ebbe0bf8be14013f22ab29870de"
+      }
+    ],
+    "failure": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "be437667b24ff24e7904a9058537b00bcea6754a3bdc2277ea7b7ffd15a0e723",
+        "model": "16e6eacb7e7218299fe52b96b512aff030ce80f08ee4c8a86bc8b4048484d430",
+        "probe": "0b34bdb77d7a5f97f249b8a48a9d430ebcd39ced8024c0a36c86c4cf5a5f9721"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": false,
+          "pr_artifact_boundary_without": true,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "be437667b24ff24e7904a9058537b00bcea6754a3bdc2277ea7b7ffd15a0e723",
+        "model": "27d9c50e55bd87fb5c193d0affc7c5335a42c853286968fbf7a00dfbc5c454b7",
+        "probe": "b3dbd918dfec30e0e4a22e8e4d07444675d227bea87e4e01c6c35a4e45e80f49"
+      }
+    ],
+    "guard": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": true,
+          "receipt_without": false
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "258db908e02924cc6987d5c7ce5a6b2bb6642f6824876d14cb390f273b5efc77",
+        "probe": "6476563b97a6cacda7b9d4ebd61ed1ad823cb6ebf820903c4bb2ffd115881e22"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": true,
+          "receipt_without": false
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "b64f0800a900a29b66cb9d7465e9e7bafa852b6a16abb831476c001171715671",
+        "probe": "c764d562444dbed4ae434438740d9a9436df9999a619a49a07ccbd298aa3d884"
+      }
+    ],
+    "matrix": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "7fb2c542ddedefd54460da6f486309042f4ed9eedbbe22d8a4eece754aa79f1b",
+        "model": "db1ad2d6cbd4f3d393cac7ebb62de077dcc2ded117a85ce1a98f7f18c52c90d7",
+        "probe": "87e349accee8aab944c5f837e2f6cebe37be29fea117f73035fa3bcc77e0f8e6"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "7fb2c542ddedefd54460da6f486309042f4ed9eedbbe22d8a4eece754aa79f1b",
+        "model": "c292d0e9d2a28a975843b66bd1e6262796e776a78b00b3b0654648bfc04af0a1",
+        "probe": "c2f0a78c1a3583c124f00028edd84bd7f382477b2343857b6fc1e1c0a0885535"
+      }
+    ],
+    "overwrite": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": false
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "38590dc299e00db4c63785f0ce9e89ed1374cafde45bca1850aac8629574af6e",
+        "probe": "ec5a73bea246072ac6b0b446390f42686dca5226eac9a30e491bc84181059d06"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": false
+        },
+        "formulas": "64eaf8d4efcad135a207ef837c0f8d3bcf4cf0ea90d538d44e5c3f51a2a154bd",
+        "model": "5edf625d93ec94a701c3211f3dfa1ead08badda64bdafd7c2582f24c4214aa20",
+        "probe": "83a6ffd53fae02dff146bdfd00c08bfe8aa4afa486dc8a50ae89290c3ff066a6"
+      }
+    ],
+    "parallel": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": false
+        },
+        "formulas": "f077b8b74ea4ea0c4ab8f8299701721ec50ce83b441a0fdc0bce525a30c87a46",
+        "model": "130cb6f0105d233db1d1a4138bc9010f90e58b152c681cb17d66a79765fee63c",
+        "probe": "6da456c8cd70fe01cf58f310031f6c11b7d26ca2f4dfd0471a1ffc4658b422ad"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": false
+        },
+        "formulas": "f077b8b74ea4ea0c4ab8f8299701721ec50ce83b441a0fdc0bce525a30c87a46",
+        "model": "e409484cc8344c4ebe6f19111069932e7a5a62b31796482c014e8cd24bdf8de7",
+        "probe": "991efbf6ff0d3f9f69d6bdae87ff20564f9b901256f90a18187d26d39f97788f"
+      }
+    ],
+    "read": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "90abce775033f001c407b7743742a3298dc45647465fca03aa9216ff85674ebb",
+        "model": "08e9c8af7d1b26785fcb730f8f96bc5e4ec826a9230cd68924bb6f6843099866",
+        "probe": "2ac9e87a001888301de4ba111c8e9b387ab6087cf17782a8fa1a6a3fdf81bacf"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "90abce775033f001c407b7743742a3298dc45647465fca03aa9216ff85674ebb",
+        "model": "cb374ba6d7aab56e350c234b054abff1cd4a534ff3501f9e3408a997a3196e78",
+        "probe": "560124529a0102aa03f55f7bd7b43a6ed522b4de98e7da45cebadcab6071dc89"
+      }
+    ],
+    "same_only": [
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": false,
+          "gain_without": true,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": false,
+          "receipt_without": true
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "d405b783cfda45c88fa51f7ae0582a651ed5b2b5da6b87b883bb11cb586617c2",
+        "probe": "7b5172d5e9d080a36a3ecf82aca45a57ad53cd4b10e1951ee3a8eb5792b9a389"
+      },
+      {
+        "answers": {
+          "exists": false,
+          "gain_some": true,
+          "gain_without": false,
+          "initial": false,
+          "invalid": true,
+          "link": true,
+          "pr_artifact_boundary_some": true,
+          "pr_artifact_boundary_without": false,
+          "receipt_some": true,
+          "receipt_without": false
+        },
+        "formulas": "2ead0ac32d8bc5d146de605ccbbd846833540ec504017850627603da4e6308ba",
+        "model": "e9c27de1b0a0f458b9b725a90d83c3f9e5fe9a03443546c6f1b15808688609b2",
+        "probe": "4168c9c89344c4540c2f75c21f50f3272f86f146df13d4360cd744050d16a05e"
+      }
+    ]
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

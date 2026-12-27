@@ -1,0 +1,91 @@
+[
+  {
+    "choice": 0,
+    "inventory": [],
+    "read": false,
+    "receipt": false,
+    "zip": []
+  },
+  {
+    "choice": 1,
+    "inventory": [
+      "a.txt"
+    ],
+    "read": true,
+    "receipt": true,
+    "zip": [
+      "a.txt"
+    ]
+  },
+  {
+    "choice": 2,
+    "inventory": [
+      "z.txt"
+    ],
+    "read": false,
+    "receipt": true,
+    "zip": [
+      "z.txt"
+    ]
+  },
+  {
+    "choice": 3,
+    "inventory": [
+      "a.txt",
+      "z.txt"
+    ],
+    "read": true,
+    "receipt": true,
+    "zip": [
+      "a.txt",
+      "z.txt"
+    ]
+  },
+  {
+    "choice": 4,
+    "inventory": [
+      ".omit"
+    ],
+    "read": false,
+    "receipt": false,
+    "zip": []
+  },
+  {
+    "choice": 5,
+    "inventory": [
+      ".omit",
+      "a.txt"
+    ],
+    "read": true,
+    "receipt": true,
+    "zip": [
+      "a.txt"
+    ]
+  },
+  {
+    "choice": 6,
+    "inventory": [
+      ".omit",
+      "z.txt"
+    ],
+    "read": false,
+    "receipt": true,
+    "zip": [
+      "z.txt"
+    ]
+  },
+  {
+    "choice": 7,
+    "inventory": [
+      ".omit",
+      "a.txt",
+      "z.txt"
+    ],
+    "read": true,
+    "receipt": true,
+    "zip": [
+      "a.txt",
+      "z.txt"
+    ]
+  }
+]

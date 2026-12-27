@@ -1,0 +1,133 @@
+{
+  "absent": {
+    "answers": {
+      "feasible": false,
+      "got": true,
+      "initial": false,
+      "none": false,
+      "stuck": true
+    },
+    "model": "d31b68e4dbfb52529aa163c9015cdae704b8d71901d36496608f799db529511c",
+    "probe": "ba875e0b6ba4ddc41373e6ff3d0cc1ca9ec0301ecaf8d3481c750de8496cb964"
+  },
+  "base": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "6652ed719bc2191019a90922e2f1a218061d27355e5bdbff986274fb14a7f3f7",
+    "probe": "334fa17b2b58707c4c5b2226a5ad9cbff16047993efc1fbe5733e1f563b9c5d9"
+  },
+  "call": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "3b8da72567a86fca1932a0111775f518f29dd302ea28b4a6d54659e1dba15946",
+    "probe": "2fdc10e75370e9c81373d27db67a15f029717ca5b4fda623c5bc1fc78a4486b4"
+  },
+  "collision": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "1d5d0590c8a21b8cbc2080b1a2c07848178b474dbe6cbd8ecf199c19a08b3764",
+    "probe": "4fc6c75e37d90ea3ac42de0777ab0174f3b34a71ef6a551b0547a65931d30ab6"
+  },
+  "empty": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "4016b82c85caf193d05009d3a0b9b08519d5c99a54a2f352a082ae674969f786",
+    "probe": "a49c40c2e6426f0fdb804a4dca2636c6f90cbb152e753048fe9385e60bda291f"
+  },
+  "failure": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "16e6eacb7e7218299fe52b96b512aff030ce80f08ee4c8a86bc8b4048484d430",
+    "probe": "b5232eccfa3af2cbac9bf5aa25e714305aa654dc5e3b7f45c4fb6b035268ce74"
+  },
+  "guard": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": true,
+      "initial": false,
+      "none": false,
+      "stuck": true
+    },
+    "model": "258db908e02924cc6987d5c7ce5a6b2bb6642f6824876d14cb390f273b5efc77",
+    "probe": "ffd462ad45772b47b85a05af469a39c793b3f8b03a2cf5748c057e2cd487b38d"
+  },
+  "matrix": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "db1ad2d6cbd4f3d393cac7ebb62de077dcc2ded117a85ce1a98f7f18c52c90d7",
+    "probe": "7b5cfe9798351083696541e1568ea1ac0c03a0698f5e936f77df7b447e86f408"
+  },
+  "overwrite": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "38590dc299e00db4c63785f0ce9e89ed1374cafde45bca1850aac8629574af6e",
+    "probe": "25b9a8b47f67f7ee38151e1ba8a418534a69a0bf215cf388a0e660711eccca70"
+  },
+  "parallel": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "130cb6f0105d233db1d1a4138bc9010f90e58b152c681cb17d66a79765fee63c",
+    "probe": "14c8a5d8d7842fb8b07d97b1dd12f5b0ed6be6499c560c9ce9894d82e1125ea0"
+  },
+  "read": {
+    "answers": {
+      "consistent": true,
+      "feasible": false,
+      "got": false,
+      "initial": false,
+      "none": true,
+      "stuck": true
+    },
+    "model": "08e9c8af7d1b26785fcb730f8f96bc5e4ec826a9230cd68924bb6f6843099866",
+    "probe": "1880b68dd8b1044cd4e3051bce71be7bb898cea7599af26f09dd9c45a73b7123"
+  }
+}

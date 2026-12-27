@@ -26,6 +26,8 @@ FILES = [
     "experiments/provenance/v550/selection.yml",
     "experiments/provenance/v556/generation.yml",
     "experiments/provenance/v559/hidden.yml",
+    "experiments/provenance/v561/source.yml",
+    "experiments/provenance/v561/reader.yml",
     "experiments/provenance/v532/ballot.csv",
     "experiments/public-cases/registry/evaluation/comparison-induction.csv",
     "experiments/provenance/v297/expected.tsv",

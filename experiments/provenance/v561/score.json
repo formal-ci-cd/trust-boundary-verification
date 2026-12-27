@@ -1,0 +1,57 @@
+{
+  "conflicting_groups_by_mask": {
+    "0": 1,
+    "1": 1,
+    "2": 2,
+    "3": 0,
+    "4": 2,
+    "5": 2,
+    "6": 4,
+    "7": 0
+  },
+  "named_and_remaining": {
+    "extra_pairs": 0,
+    "fibres": {
+      "a0z0": [
+        "00"
+      ],
+      "a0z1": [
+        "10"
+      ],
+      "a1z0": [
+        "11"
+      ],
+      "a1z1": [
+        "11"
+      ]
+    },
+    "included": 8,
+    "unique_correct": 8
+  },
+  "named_only": {
+    "extra_pairs": 4,
+    "fibres": {
+      "a0": [
+        "00",
+        "10"
+      ],
+      "a1": [
+        "11"
+      ]
+    },
+    "included": 8,
+    "unique_correct": 4
+  },
+  "unobserved": {
+    "extra_pairs": 16,
+    "fibres": {
+      "any": [
+        "00",
+        "10",
+        "11"
+      ]
+    },
+    "included": 8,
+    "unique_correct": 0
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "clean_workspace": {
+    "assignments": 2,
+    "excluded": {
+      "blank": "nothing_to_store",
+      "read": "no_write",
+      "same": "fork_is_distinct",
+      "skip": "never_download",
+      "stop": "mandatory_error"
+    },
+    "fn_confirmed": 0,
+    "fn_range": [
+      0,
+      1
+    ],
+    "fp_confirmed": 0,
+    "precision_range": [
+      "1",
+      "1"
+    ],
+    "recall_range": [
+      "6/7",
+      "1"
+    ],
+    "tn_confirmed": 5,
+    "tp_confirmed": 6,
+    "unknown": [
+      "guard"
+    ]
+  },
+  "normal_service": {
+    "assignments": 1,
+    "excluded": {
+      "blank": "nothing_to_store",
+      "guard": "normal_success",
+      "read": "no_write",
+      "same": "fork_is_distinct",
+      "skip": "never_download",
+      "stop": "mandatory_error"
+    },
+    "fn_confirmed": 0,
+    "fn_range": [
+      0,
+      0
+    ],
+    "fp_confirmed": 0,
+    "precision_range": [
+      "1",
+      "1"
+    ],
+    "recall_range": [
+      "1",
+      "1"
+    ],
+    "tn_confirmed": 6,
+    "tp_confirmed": 6,
+    "unknown": []
+  },
+  "receiver": {
+    "assignments": 8,
+    "excluded": {
+      "read": "no_write",
+      "same": "fork_is_distinct",
+      "skip": "never_download"
+    },
+    "fn_confirmed": 0,
+    "fn_range": [
+      0,
+      3
+    ],
+    "fp_confirmed": 0,
+    "precision_range": [
+      "1",
+      "1"
+    ],
+    "recall_range": [
+      "2/3",
+      "1"
+    ],
+    "tn_confirmed": 3,
+    "tp_confirmed": 6,
+    "unknown": [
+      "blank",
+      "guard",
+      "stop"
+    ]
+  }
+}

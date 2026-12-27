@@ -1,0 +1,580 @@
+{
+  "cases": {
+    "blocked": {
+      "conditional_reach": null,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "00",
+          "10"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "1c0e3c1b2b14438bd17a4bb97f53be69f29080f75a816c5f23f033774e80c0ac",
+      "probe": "b21fd810e2f29d2192c66a328ada38de361e241872e2dd753f6e5f9e528b5151",
+      "rows": {
+        "00": {
+          "blocked": true,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": true
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [
+        "00"
+      ],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": true,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": true
+      }
+    },
+    "both": {
+      "conditional_reach": true,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "11"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "1c0e3c1b2b14438bd17a4bb97f53be69f29080f75a816c5f23f033774e80c0ac",
+      "probe": "e7c954b1050da9def2ffd2c95cd65655cb08b222d9d5065f3f1aa06a64c76c53",
+      "rows": {
+        "11": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": false,
+        "positive": true,
+        "stuck": false
+      }
+    },
+    "independent": {
+      "conditional_reach": true,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "01",
+          "10",
+          "11"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "1c0e3c1b2b14438bd17a4bb97f53be69f29080f75a816c5f23f033774e80c0ac",
+      "probe": "39f0620a94b61d09191d57a92ae9ea86706d2411c9340ef60461b137553465b5",
+      "rows": {
+        "01": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "11": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      }
+    },
+    "inventory": {
+      "conditional_reach": true,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "artifact_other_j0_0"
+        ],
+        "patterns": [
+          "00",
+          "10",
+          "01",
+          "11"
+        ],
+        "target": "receipt"
+      },
+      "generated": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      },
+      "goal": "object_receipt_0",
+      "missing": [],
+      "model": "8111b68bcfd5b578147d9f43253f9118b308eeaf964c0201eaa898ed45457f2b",
+      "probe": "ddf4e63848a32a35de11d05dbeea7e93de2e6164ca5a01d93c74e4b5209a921d",
+      "rows": {
+        "00": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "01": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        },
+        "11": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      }
+    },
+    "missing": {
+      "conditional_reach": null,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "10",
+          "01"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": false,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": false
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [
+        "01"
+      ],
+      "model": "0a5f43c60fd438171e522f1b1cc58af01abde8f232bd77aa80495d75a2401e89",
+      "probe": "ccca21350bb6d3504dfa213f2a007b7e94f57b4d1b4582c2372723ac8be15d03",
+      "rows": {
+        "01": {
+          "blocked": false,
+          "exists": false,
+          "goal": false,
+          "negative": false,
+          "positive": false,
+          "stuck": false
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": false,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": false
+      }
+    },
+    "mixed": {
+      "conditional_reach": true,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "10",
+          "01"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "ef9ed118c9ff31b1c88604db0d0a3a751e83b8a47120fde3c9aa0478971374f2",
+      "probe": "d92207d211fc8d68d09c453a7117a0b69d875491465a29017d89073d74a75d24",
+      "rows": {
+        "01": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      }
+    },
+    "named": {
+      "conditional_reach": true,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt"
+        ],
+        "patterns": [
+          "0",
+          "1"
+        ],
+        "target": "receipt"
+      },
+      "generated": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      },
+      "goal": "object_receipt_0",
+      "missing": [],
+      "model": "8111b68bcfd5b578147d9f43253f9118b308eeaf964c0201eaa898ed45457f2b",
+      "probe": "8175945a51f359cbf2df49a99d135a6720eb85b912d9d63227c16695eb57596c",
+      "rows": {
+        "0": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": true,
+          "positive": true,
+          "stuck": false
+        },
+        "1": {
+          "blocked": false,
+          "exists": true,
+          "goal": true,
+          "negative": false,
+          "positive": true,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": false
+      }
+    },
+    "none": {
+      "conditional_reach": null,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "01"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": false,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": false
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [
+        "01"
+      ],
+      "model": "0a5f43c60fd438171e522f1b1cc58af01abde8f232bd77aa80495d75a2401e89",
+      "probe": "0f5a3d40d6dde2e1fd326cf7e2a255f55a98f14a64598942b9d61aeba6a2f0dd",
+      "rows": {
+        "01": {
+          "blocked": false,
+          "exists": false,
+          "goal": false,
+          "negative": false,
+          "positive": false,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": false,
+      "union": {
+        "blocked": false,
+        "exists": false,
+        "goal": false,
+        "negative": false,
+        "positive": false,
+        "stuck": false
+      }
+    },
+    "triple": {
+      "conditional_reach": false,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt",
+          "/workspace/out/c.txt"
+        ],
+        "patterns": [
+          "011",
+          "101",
+          "110"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "ef781a80d3b003f06ec7e381a0b4ed134b256388ba4b702c2d1acc3125ae7f7b",
+      "probe": "2d423b29a022e363d7201b68ffbf3791775902fa812f2ada5ab4e133727cc00a",
+      "rows": {
+        "011": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "101": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "110": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": false
+      }
+    },
+    "xor": {
+      "conditional_reach": false,
+      "contract": {
+        "columns": [
+          "/workspace/out/a.txt",
+          "/workspace/out/b.txt"
+        ],
+        "patterns": [
+          "10",
+          "01"
+        ],
+        "target": "boundary"
+      },
+      "generated": {
+        "blocked": true,
+        "exists": true,
+        "goal": true,
+        "negative": true,
+        "positive": true,
+        "stuck": true
+      },
+      "goal": "pr_artifact_boundary",
+      "missing": [],
+      "model": "1c0e3c1b2b14438bd17a4bb97f53be69f29080f75a816c5f23f033774e80c0ac",
+      "probe": "6fe62f259206162d93653fd1b100f40fcccc52632f030ddbc67af86e556c89aa",
+      "rows": {
+        "01": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        },
+        "10": {
+          "blocked": false,
+          "exists": true,
+          "goal": false,
+          "negative": true,
+          "positive": false,
+          "stuck": false
+        }
+      },
+      "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468",
+      "stuck": [],
+      "unconditional_reach": true,
+      "union": {
+        "blocked": false,
+        "exists": true,
+        "goal": false,
+        "negative": true,
+        "positive": false,
+        "stuck": false
+      }
+    }
+  },
+  "compiler": "33f797acba5b889024b83917e05db0ec5260a3b771c273cfdaa58c95c9f4ce99",
+  "rejected": 20
+}

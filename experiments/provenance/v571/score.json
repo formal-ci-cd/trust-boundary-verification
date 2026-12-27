@@ -1,0 +1,315 @@
+{
+  "lab": {
+    "after": {
+      "existential": {
+        "accuracy": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "assignments": 64,
+        "precision": {
+          "bounds": [
+            "1",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "recall": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "unlabelled": 6,
+        "witnesses": 6
+      },
+      "individual": {
+        "abstain_neg": 0,
+        "abstain_pos": 6,
+        "accuracy_decided": "1",
+        "coverage": "1/2",
+        "fn": 0,
+        "fp": 0,
+        "positive_yield": "0",
+        "precision": null,
+        "recall_decided": null,
+        "tn": 6,
+        "tp": 0
+      },
+      "may": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": true,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      },
+      "unique": {
+        "base": null,
+        "blank": false,
+        "both": null,
+        "empty": null,
+        "external": null,
+        "failure": null,
+        "guard": false,
+        "overwrite": null,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      }
+    },
+    "after_event": {
+      "existential": {
+        "accuracy": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "assignments": 64,
+        "precision": {
+          "bounds": [
+            "1",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "recall": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "unlabelled": 6,
+        "witnesses": 6
+      },
+      "individual": {
+        "abstain_neg": 0,
+        "abstain_pos": 0,
+        "accuracy_decided": "1",
+        "coverage": "1",
+        "fn": 0,
+        "fp": 0,
+        "positive_yield": "1",
+        "precision": "1",
+        "recall_decided": "1",
+        "tn": 6,
+        "tp": 6
+      },
+      "may": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": true,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      },
+      "unique": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": true,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      }
+    },
+    "after_free": {
+      "existential": {
+        "accuracy": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "assignments": 64,
+        "precision": {
+          "bounds": [
+            "1",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "recall": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "unlabelled": 6,
+        "witnesses": 6
+      },
+      "individual": {
+        "abstain_neg": 0,
+        "abstain_pos": 1,
+        "accuracy_decided": "1",
+        "coverage": "11/12",
+        "fn": 0,
+        "fp": 0,
+        "positive_yield": "5/6",
+        "precision": "1",
+        "recall_decided": "1",
+        "tn": 6,
+        "tp": 5
+      },
+      "may": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": true,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      },
+      "unique": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": null,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      }
+    },
+    "before": {
+      "existential": {
+        "accuracy": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "assignments": 64,
+        "precision": {
+          "bounds": [
+            "1",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "recall": {
+          "bounds": [
+            "1/2",
+            "1"
+          ],
+          "undefined": 0
+        },
+        "unlabelled": 6,
+        "witnesses": 6
+      },
+      "individual": {
+        "abstain_neg": 0,
+        "abstain_pos": 6,
+        "accuracy_decided": "1",
+        "coverage": "1/2",
+        "fn": 0,
+        "fp": 0,
+        "positive_yield": "0",
+        "precision": null,
+        "recall_decided": null,
+        "tn": 6,
+        "tp": 0
+      },
+      "may": {
+        "base": true,
+        "blank": false,
+        "both": true,
+        "empty": true,
+        "external": true,
+        "failure": true,
+        "guard": false,
+        "overwrite": true,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      },
+      "unique": {
+        "base": null,
+        "blank": false,
+        "both": null,
+        "empty": null,
+        "external": null,
+        "failure": null,
+        "guard": false,
+        "overwrite": null,
+        "read": false,
+        "same": false,
+        "skip": false,
+        "stop": false
+      }
+    }
+  },
+  "lab_observed_B": {
+    "base": true,
+    "blank": false,
+    "both": true,
+    "empty": true,
+    "external": true,
+    "failure": true,
+    "guard": false,
+    "overwrite": true,
+    "read": false,
+    "same": false,
+    "skip": false,
+    "stop": false
+  },
+  "oss": {
+    "explicit_names": {
+      "abstain_negative": 7,
+      "abstain_positive": 35,
+      "matched_negative": 2,
+      "matched_positive": 139,
+      "positive": 174,
+      "positive_yield": "139/174",
+      "reference": 183
+    },
+    "fixed_roles": 216,
+    "pairs": 302,
+    "policy_B": {
+      "accuracy": null,
+      "independently_scored": 0,
+      "precision": null,
+      "recall": null,
+      "unscored": 302
+    },
+    "supplemented_roles": 222
+  }
+}

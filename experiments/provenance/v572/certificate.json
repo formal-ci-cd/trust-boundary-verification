@@ -1,0 +1,24 @@
+{
+  "files": {
+    "Contract": {
+      "report": [
+        "'Contract.both_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'Contract.difference' does not depend on any axioms",
+        "'Contract.collision' does not depend on any axioms",
+        "'Contract.no_exact' does not depend on any axioms"
+      ],
+      "sha256": "5c4368497c7d26e234fdbc4382dca55b30f625bbec78391af66b9244e91867a0"
+    },
+    "Transfer": {
+      "report": [
+        "'Transfer.preserve' depends on axioms: [Classical.choice]",
+        "'Transfer.valid_iff' depends on axioms: [Classical.choice]",
+        "'Transfer.safety_of_cover' does not depend on any axioms",
+        "'Transfer.from_positions' does not depend on any axioms",
+        "'Transfer.position_valid' depends on axioms: [Classical.choice]"
+      ],
+      "sha256": "61acbd221be5089424e33cf1692f066bd1cd479411b7202b807e5a669c8a1291"
+    }
+  },
+  "version": "Lean (version 4.22.0, arm64-apple-darwin23.6.0, commit ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05, Release)"
+}

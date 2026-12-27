@@ -430,6 +430,7 @@ def main():
         "v572/check572",
         "v573/check573",
         "v574/check574",
+        "v575/check575",
         "v401/test401",
         "v401/project401",
         "v401/audit401",

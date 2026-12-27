@@ -2,6 +2,8 @@
 
 **[研究の概要と評価結果](docs/provenance/receipt-results.md)**　権限差のある復元とその後の利用，保存時点での分岐，実OSSへの適用範囲を整理した．
 
+[権限差を伴う復元の検出精度と，YAMLからSMVへの変換が保つ性質](docs/provenance/equivalence-and-accuracy.md)　実OSSの適用範囲と，管理下の外部forkでの検査結果を分け，等価性の条件と反例を示した．
+
 [同じ保存直後から，復元しないで終わる余地があるか](examples/receipt-outcomes/README.md) ／ [初期条件を変えて別の反例を求める10例](experiments/provenance/v460/README.md)
 
 [12時間で打ち切った6試行の再検査](experiments/provenance/v423/README.md) ／ [反例なしの測定](experiments/provenance/v420/README.md) ／ [メモリ使用量と検査時間を調整するCLI](experiments/provenance/v422/README.md)

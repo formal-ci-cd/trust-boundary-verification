@@ -1,0 +1,10 @@
+{
+  "policy": "B-fork-same-generation-contents-write-delta",
+  "task": "existence",
+  "n": 12,
+  "table": {
+    "yes": {"yes": 6, "no": 0, "unknown": 0},
+    "no": {"yes": 0, "no": 0, "unknown": 6},
+    "unknown": {"yes": 0, "no": 0, "unknown": 0}
+  }
+}

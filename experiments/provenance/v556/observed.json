@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "before": [
+        "a.txt"
+      ],
+      "both_jobs_success": true,
+      "choice": "a",
+      "matched_id_and_digest": true,
+      "read": {
+        "a": "success",
+        "b": "failure"
+      },
+      "text": "ALPHA",
+      "zip": [
+        "a.txt"
+      ]
+    },
+    {
+      "before": [
+        "b.txt"
+      ],
+      "both_jobs_success": true,
+      "choice": "b",
+      "matched_id_and_digest": true,
+      "read": {
+        "a": "failure",
+        "b": "success"
+      },
+      "text": "BETA",
+      "zip": [
+        "b.txt"
+      ]
+    }
+  ],
+  "yaml": "9971b023d2068d0dd1e968f3b7dad750a58ebbf97366965758e32548ef3df42e"
+}

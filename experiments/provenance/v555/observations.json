@@ -1,0 +1,107 @@
+{
+  "attest": {
+    "anchors_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "definitions": [
+      {
+        "revision": "60c80190bb1a4fb35e5724ede753db5656412b68",
+        "sha256": "9271429ea031f270bc8fc635d4906fe6eb9b3075c5229a211d804f84ea7159bf"
+      },
+      {
+        "revision": "60c80190bb1a4fb35e5724ede753db5656412b68",
+        "sha256": "42d07de2fd3e4a6f1e2bdb76e6313b4d82f02dcccbd9265fbb89f9473f13e053"
+      }
+    ],
+    "excerpt": {
+      "producer": {
+        "contents": "read"
+      },
+      "receiver": {
+        "contents": "write"
+      },
+      "type": "report_description"
+    },
+    "public_status": []
+  },
+  "quarkus": {
+    "anchors_sha256": "8b73cb7ae0c15bbdea76749175c40c4bf03bd4bd364d2d9ddfc5d134dcfd3e51",
+    "definitions": [],
+    "excerpt": {
+      "type": "no_scope_adopted"
+    },
+    "public_status": [
+      [
+        404,
+        404,
+        404
+      ]
+    ]
+  },
+  "rsshub": {
+    "anchors_sha256": "17b67394c041c7aa175af5abf468971bbc5e7dd063323522318bb0b065f4e7a8",
+    "definitions": [
+      {
+        "revision": "e08733f94c81440d19ee6a5fd5e915e9a65395f5",
+        "sha256": "978588c42bd0869140980488a11b6ad23e967f79bb5ec442d621e7e72daae339"
+      },
+      {
+        "revision": "e08733f94c81440d19ee6a5fd5e915e9a65395f5",
+        "sha256": "9f3b3994dce53668cad2487f987eaf741dc8292c5d1f55aa3cfdb2852d5c6d9c"
+      }
+    ],
+    "excerpt": {
+      "receiver": {
+        "Actions": "write",
+        "Contents": "write",
+        "Metadata": "read",
+        "PullRequests": "write"
+      },
+      "type": "reported_job"
+    },
+    "public_status": [
+      [
+        404,
+        404,
+        404
+      ]
+    ]
+  },
+  "rust-gcc": {
+    "anchors_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "definitions": [
+      {
+        "revision": "28b11119e720f1af0e9f3dd854ee2e4618ff185d",
+        "sha256": "98dc84512d76b92878466b21366628877d172317f829a56492ba49b15c4b4e1a"
+      }
+    ],
+    "excerpt": {
+      "type": "no_scope_adopted"
+    },
+    "public_status": []
+  },
+  "spire": {
+    "anchors_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "definitions": [
+      {
+        "revision": "ef8527ec91013c6c1b4741e0f6ac0786576e620e",
+        "sha256": "8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac"
+      },
+      {
+        "revision": "ef8527ec91013c6c1b4741e0f6ac0786576e620e",
+        "sha256": "0f726e15366fa28bf8f6a16762d235c9a5fc6b9389e545c432b672bb138d17de"
+      }
+    ],
+    "excerpt": {
+      "producer": {
+        "contents": "read"
+      },
+      "receiver": {
+        "actions": "read",
+        "contents": "read",
+        "issues": "write",
+        "pull-requests": "write"
+      },
+      "type": "declaration_excerpt"
+    },
+    "public_status": []
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "compiler": "bc338c923114375d765dddd828ded989d8439364366a0af226c8d076e3036d69",
+  "graph": {
+    "hidden": {
+      "changed": [
+        "AG (ref0 -> EX ref1)"
+      ],
+      "probe": "3eec0f24ddcfe172f3fd36e27720cd17caa5d13efae4d76295913e4c6f523f95"
+    },
+    "model": "7121a4d3748bb614979a32213254984a0107f03afcf74b6fa1c0c8c33d8491a4",
+    "normal": {
+      "changed": [],
+      "probe": "a900642961a74a68e0e923b0481bd40a6c8aed976cffb80debbba722b1b3307a"
+    },
+    "v554": 169,
+    "weak": 90
+  },
+  "receiver": {
+    "model": "855525b9597eacd37820e960b35c43eba203a0853e394eec5b9d2ac67a9795bd",
+    "normal": {
+      "changed": [],
+      "probe": "e3e70b883322a39c074e7c7efb163d6549cbdf1a3184b7fa42333fae86262b1d",
+      "reachable": {
+        "both_swapped_a": false,
+        "both_swapped_b": false,
+        "cannot_finish_a": false,
+        "cannot_finish_b": false,
+        "matching_a": true,
+        "matching_b": true,
+        "may_idle_a": true,
+        "may_idle_b": true,
+        "preserved_a": false,
+        "preserved_b": false,
+        "swapped_a": false,
+        "swapped_b": false,
+        "with_other_a": true,
+        "with_other_b": true,
+        "without_other_a": true,
+        "without_other_b": true
+      },
+      "revision": "5d74da018f6e41bbb2efa93b4df75aa4e3f22c3af561f9725e9fac152ee04047"
+    },
+    "queries": {
+      "both_swapped_a": "prem_a & EF (saved_b & got_b)",
+      "both_swapped_b": "prem_b & EF (saved_a & got_a)",
+      "cannot_finish_a": "prem_a & !(EF finished)",
+      "cannot_finish_b": "prem_b & !(EF finished)",
+      "matching_a": "prem_a & EF (saved_a & got_a)",
+      "matching_b": "prem_b & EF (saved_b & got_b)",
+      "may_idle_a": "prem_a & EG !finished",
+      "may_idle_b": "prem_b & EG !finished",
+      "preserved_a": "prem_a & EF (saved_a & got_b)",
+      "preserved_b": "prem_b & EF (saved_b & got_a)",
+      "swapped_a": "prem_a & EF got_b",
+      "swapped_b": "prem_b & EF got_a",
+      "with_other_a": "(prem_a & artifact_other_j0_0) & EF got_a",
+      "with_other_b": "(prem_b & artifact_other_j0_0) & EF got_b",
+      "without_other_a": "(prem_a & !artifact_other_j0_0) & EF got_a",
+      "without_other_b": "(prem_b & !artifact_other_j0_0) & EF got_b"
+    },
+    "swapped": {
+      "changed": [
+        "bad_a",
+        "bad_b",
+        "ok_a",
+        "ok_b",
+        "pair_a_b",
+        "pair_b_a"
+      ],
+      "probe": "1267b7b8c752881f240aee30a54d8d9b68c552e5ef25698c1bf9ea0d7ea4e1a5",
+      "reachable": {
+        "both_swapped_a": false,
+        "both_swapped_b": false,
+        "cannot_finish_a": false,
+        "cannot_finish_b": false,
+        "matching_a": false,
+        "matching_b": false,
+        "may_idle_a": true,
+        "may_idle_b": true,
+        "preserved_a": true,
+        "preserved_b": true,
+        "swapped_a": true,
+        "swapped_b": true,
+        "with_other_a": false,
+        "with_other_b": false,
+        "without_other_a": false,
+        "without_other_b": false
+      },
+      "revision": "636e2389031efcccf071b590a4a29c26e6359a53ea78399f7932b61a4f239be0"
+    }
+  },
+  "solver": "e56c96e3f15c029f05b55843ef86ee21ed6e1fb4fc74d8b7498e62c05802d468"
+}

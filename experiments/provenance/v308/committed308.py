@@ -32,6 +32,7 @@ FILES = [
     "experiments/provenance/v289/summary.json",
     "experiments/provenance/v332/*-single.log",
     "assets/action-references.json",
+    "assets/artifact-variants.json",
     "assets/artifact-variants-reviewed.json",
     "assets/official-compatibility.json",
     "experiments/public-cases/registry/cases.json",

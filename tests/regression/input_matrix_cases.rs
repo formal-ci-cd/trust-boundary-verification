@@ -292,6 +292,114 @@ fn event_build(source: &str) -> compiler::Compiled {
     .unwrap()
 }
 
+const MIXED_BUILD: &str = r#"on: [pull_request, push]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.emit.outputs.list }}
+    steps:
+      - id: emit
+        if: true
+        run: echo 'list=["computed"]' >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        letter: ${{ fromJson(github.event_name == 'pull_request' && needs.plan.outputs.list || '["fixed"]') }}
+    steps:
+      - run: echo sample > report
+      - uses: actions/upload-artifact@v4
+        with: {name: 'package-${{ matrix.letter }}', path: report}
+"#;
+
+#[test]
+fn mixed_matrix_correlates_the_event_and_actual_output_including_skip() {
+    let f = Fixture::new();
+    let pr = workflow_smv::smv::atom("pull_request");
+    for (src, emitted) in [
+        (MIXED_BUILD.to_owned(), true),
+        (
+            MIXED_BUILD.replace("${{ steps.emit.outputs.list }}", r#"'["computed"]'"#),
+            true,
+        ),
+        (MIXED_BUILD.replace("if: true", "if: false"), false),
+        (
+            MIXED_BUILD
+                .replace("  plan:\n", "  plan:\n    if: false\n")
+                .replace("    needs: plan", "    needs: plan\n    if: always()")
+                .replace("${{ steps.emit.outputs.list }}", r#"'["computed"]'"#),
+            false,
+        ),
+    ] {
+        let c = event_build(&src);
+        assert!(
+            c.manifest
+                .ir
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "runtime-matrix")
+        );
+        let object = |name: &str| {
+            &c.manifest
+                .objects
+                .iter()
+                .find(|o| o.name == name)
+                .unwrap()
+                .id
+        };
+        let a = object("package-computed");
+        let b = object("package-fixed");
+        for (query, expected) in [
+            (format!("{a} & event_r0 = {pr}"), emitted),
+            (format!("{b} & event_r0 = {pr}"), !emitted),
+            (format!("{b} & event_r0 != {pr}"), true),
+            (format!("({a} & {b}) | ({a} & event_r0 != {pr})"), false),
+        ] {
+            assert_eq!(
+                !additional_property(&f, &c, &format!("AG !({query})")),
+                expected,
+                "{query}"
+            );
+        }
+    }
+}
+
+#[test]
+fn mixed_matrix_never_silently_uses_the_literal_arm() {
+    let f = Fixture::new();
+    for (from, to) in [
+        (
+            r#"echo 'list=["computed"]' >> "$GITHUB_OUTPUT""#,
+            "python generate.py",
+        ),
+        ("[\"computed\"]", "invalid"),
+        ("[\"fixed\"]", "invalid"),
+        ("computed", "${{ github.actor }}"),
+        ("[\"fixed\"]", "[]"),
+        ("&& needs", "&& && needs"),
+        (
+            r#"github.event_name == 'pull_request' && needs.plan.outputs.list || '["fixed"]'"#,
+            "${{ needs.plan.outputs.list }}",
+        ),
+        (
+            "- id: emit",
+            "- id: EMIT\n        run: echo ok\n      - id: emit",
+        ),
+        ("needs: plan", ""),
+        ("needs.plan.outputs.list", "needs.plan.outputs.unknown"),
+        ("github.event_name", "github.missing"),
+    ] {
+        let src = MIXED_BUILD.replace(from, to);
+        assert_ne!(src, MIXED_BUILD);
+        assert!(
+            parser::parse_workflows(&[f.put("mixed.yml", &src)]).is_err(),
+            "{src}"
+        );
+    }
+}
+
 const EVENT_BUILD: &str = r#"on: [push, schedule]
 jobs:
   matrix:

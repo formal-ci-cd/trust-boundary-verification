@@ -2101,9 +2101,9 @@ pub fn parse_with_upload_roots(
                 &definition["needs"],
             )?;
             if alternatives.iter().any(|(_, guards)| {
-                guards
-                    .iter()
-                    .any(|(reference, _)| reference.starts_with("needs."))
+                guards.iter().any(|(reference, _)| {
+                    matrix::reads_output(&crate::expression::parse(reference))
+                })
             }) {
                 input.diagnostic("runtime-matrix", &source,
                     "literal JSON候補を出力と相関させる．出力未設定・不正JSONによる起動失敗は未モデル化");

@@ -35,105 +35,46 @@ pub(super) fn variants(
                     vec![],
                 )]);
             }
-            let Some(rest) = argument.strip_prefix("needs.") else {
-                // JSON候補は値を返す&&/||の規則で集め，実際の式との等値条件を残す．
-                // Boolean inputを独立に抽選し直さず，同じrunの後続ifと共有する．
-                return selector_values(&parsed, workflow)?
-                    .into_iter()
-                    .map(|(json, _)| {
-                        Ok((
-                            serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?,
-                            vec![(argument.into(), json)],
-                        ))
-                    })
-                    .collect();
+            // 直接参照だけに外部指定の候補を許す．混合式では全分岐の候補を
+            // 静的に確定し，行の選択には元の式と実行中の出力を使う．
+            let direct = argument
+                .strip_prefix("needs.")
+                .filter(|_| matches!(&parsed, Expr::Reference(_)));
+            let mixed = direct.is_none() && reads_output(&parsed);
+            let values = if let Some(rest) = direct {
+                output_values(
+                    rest,
+                    workflow,
+                    workflow_defaults,
+                    domain.as_mut(),
+                    needs,
+                    false,
+                )?
+            } else {
+                // 共通の字句検査に加え，strategyで許す参照はselector_valuesで限定する．
+                if mixed
+                    && expression::has_unverifiable_expression(
+                        argument,
+                        expression::Scope::StepsWith,
+                    )
+                {
+                    return Err("matrix選択式の構文を確認できません".into());
+                }
+                selector_values(&parsed, workflow, &|rest| {
+                    output_values(rest, workflow, workflow_defaults, None, needs, true)
+                })?
+                .into_iter()
+                .map(|(json, _)| json)
+                .collect()
             };
-            let (owner, key) = rest
-                .split_once(".outputs.")
-                .ok_or("matrixのjob output参照が不正です")?;
-            let output = workflow["jobs"][owner]["outputs"][key]
-                .as_str()
-                .ok_or("matrixを生成するjob outputがありません")?;
-            if let Some(json) = expression::literal_template(output) {
-                return Ok(vec![(
-                    serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?,
-                    vec![(argument.into(), json)],
-                )]);
-            }
-            let (step, slot) = crate::expression::step_output_template(output)
-                .ok_or("matrix生成outputは直接のstep output参照のみ対応します")?;
-            if let Some(d) = domain
-                && let Some(values) = d.values(owner, step, slot, needs)?
-            {
-                return values
-                    .into_iter()
-                    .map(|json| {
-                        let value =
-                            serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?;
-                        Ok((value, vec![(argument.into(), json)]))
-                    })
-                    .collect();
-            }
-            let owner_job = &workflow["jobs"][owner];
-            let steps = owner_job["steps"]
-                .as_array()
-                .ok_or("matrixを生成するrun stepがありません")?;
-            let producer_step = steps
-                .iter()
-                .find(|item| item["id"] == step)
-                .ok_or("matrixを生成するrun stepがありません")?;
-            let producer = producer_step["run"]
-                .as_str()
-                .ok_or("matrixを生成するrun stepがありません")?;
-            // 生成Shellの候補確定も，そのstepの実効fail-fastを使う（RC2-A: 暗黙にEnabledを渡さない）。
-            // 優先順は producer step の shell → producer job の defaults → producer が属する
-            // workflow の defaults（再利用 inline job は呼出し先 defaults）で、通常 job と揃える（RCI-2）。
-            // runs-onが解決できないjobはUnknownとし，従来どおり閉じた形だけを受理する。
-            let os =
-                super::runner_os(owner_job["runs-on"].as_str().unwrap_or("")).unwrap_or("Unknown");
-            let defaults = workflow_defaults.get(owner).copied().flatten();
-            let fail_fast = super::run_fail_fast(producer_step, Some(owner_job), defaults, os);
-            let program = shell::parse_with(producer, fail_fast)
-                .map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
-            let mut values = BTreeSet::new();
-            let mut local = BTreeSet::new();
-            collect(
-                &program.instructions,
-                slot,
-                &mut values,
-                &mut BTreeMap::new(),
-                &mut local,
-            )?;
-            if !local.is_empty() {
-                // 末尾の出力や本文の set -e だけでは，局所変数の構文を保証できない．
-                let shell = super::explicit_run_shell(producer_step, Some(owner_job), defaults);
-                if !super::uses_sh_syntax(shell, os) {
-                    return Err("matrix生成Shellでの局所変数はbash/shのみ対応します".into());
-                }
-                let direct = needs == owner
-                    || needs
-                        .as_array()
-                        .is_some_and(|a| a.iter().any(|n| n == owner));
-                let matches = steps
-                    .iter()
-                    .filter_map(|s| s["id"].as_str())
-                    .filter(|id| id.eq_ignore_ascii_case(step))
-                    .count();
-                if owner_job["strategy"].get("matrix").is_some() || !direct || matches != 1 {
-                    return Err(
-                        "局所変数のmatrixは直接needsにある単一jobの一意な出力stepが必要です".into(),
-                    );
-                }
-                validate_local_source(producer, slot, &local)?;
-            }
-            if values.is_empty() {
-                return Err("matrixを生成するoutput候補がありません".into());
-            }
             values
                 .into_iter()
                 .map(|json| {
-                    let value =
+                    let value: Value =
                         serde_json::from_str(&json).map_err(|e| format!("matrix JSON: {e}"))?;
+                    if mixed && (json.contains("${{") || !(value.is_array() || value.is_object())) {
+                        return Err("matrix選択式には固定のJSON配列かobjectが必要です".into());
+                    }
                     Ok((value, vec![(argument.into(), json)]))
                 })
                 .collect()
@@ -163,12 +104,134 @@ pub(super) fn variants(
     }
 }
 
+fn output_values(
+    rest: &str,
+    workflow: &Value,
+    workflow_defaults: &BTreeMap<String, Option<&Value>>,
+    domain: Option<&mut super::matrix_domain::Domain>,
+    needs: &Value,
+    mixed: bool,
+) -> Result<BTreeSet<String>, String> {
+    let (owner, key) = rest
+        .split_once(".outputs.")
+        .ok_or("matrixのjob output参照が不正です")?;
+    let owner_job = &workflow["jobs"][owner];
+    let direct = needs == owner
+        || needs
+            .as_array()
+            .is_some_and(|a| a.iter().any(|n| n == owner));
+    if mixed
+        && (!direct
+            || owner_job["strategy"].get("matrix").is_some()
+            || !expression::is_legal_keyword(owner)
+            || !expression::is_legal_keyword(key)
+            || owner_job["outputs"]
+                .as_object()
+                .is_some_and(|map| map.keys().filter(|k| k.eq_ignore_ascii_case(key)).count() != 1))
+    {
+        return Err("matrix選択式には直接needsの単一jobの一意な出力が必要です".into());
+    }
+    let output = owner_job["outputs"][key]
+        .as_str()
+        .ok_or("matrixを生成するjob outputがありません")?;
+    if let Some(json) = expression::literal_template(output) {
+        return Ok(BTreeSet::from([json]));
+    }
+    let (step, slot) = expression::step_output_template(output)
+        .ok_or("matrix生成outputは直接のstep output参照のみ対応します")?;
+    if let Some(d) = domain
+        && let Some(values) = d.values(owner, step, slot, needs)?
+    {
+        return Ok(values);
+    }
+    let steps = owner_job["steps"]
+        .as_array()
+        .ok_or("matrixを生成するrun stepがありません")?;
+    let producer_step = steps
+        .iter()
+        .find(|item| item["id"] == step)
+        .ok_or("matrixを生成するrun stepがありません")?;
+    let producer = producer_step["run"]
+        .as_str()
+        .ok_or("matrixを生成するrun stepがありません")?;
+    // Actions式はShellの引用符より先に展開されるため，単一引用でも定数とは限らない．
+    if mixed && producer.contains("${{") {
+        return Err("matrix選択式の生成Shellに未解決の式があります".into());
+    }
+    // 生成Shellの候補確定も，そのstepの実効fail-fastを使う（RC2-A: 暗黙にEnabledを渡さない）。
+    // 優先順は producer step の shell → producer job の defaults → producer が属する
+    // workflow の defaults（再利用 inline job は呼出し先 defaults）で、通常 job と揃える（RCI-2）。
+    // runs-onが解決できないjobはUnknownとし，従来どおり閉じた形だけを受理する。
+    let os = super::runner_os(owner_job["runs-on"].as_str().unwrap_or("")).unwrap_or("Unknown");
+    let defaults = workflow_defaults.get(owner).copied().flatten();
+    let fail_fast = super::run_fail_fast(producer_step, Some(owner_job), defaults, os);
+    let program = shell::parse_with(producer, fail_fast)
+        .map_err(|_| "matrix生成Shellの有限候補を確定できません")?;
+    let mut values = BTreeSet::new();
+    let mut local = BTreeSet::new();
+    collect(
+        &program.instructions,
+        slot,
+        &mut values,
+        &mut BTreeMap::new(),
+        &mut local,
+    )?;
+    if mixed || !local.is_empty() {
+        // 末尾の出力や本文の set -e だけでは，局所変数の構文を保証できない．
+        let shell = super::explicit_run_shell(producer_step, Some(owner_job), defaults);
+        if !local.is_empty() && !super::uses_sh_syntax(shell, os) {
+            return Err("matrix生成Shellでの局所変数はbash/shのみ対応します".into());
+        }
+        let matches = steps
+            .iter()
+            .filter_map(|s| s["id"].as_str())
+            .filter(|id| id.eq_ignore_ascii_case(step))
+            .count();
+        if owner_job["strategy"].get("matrix").is_some() || !direct || matches != 1 {
+            return Err(
+                "局所変数または選択式のmatrixは直接needsにある単一jobの一意な出力stepが必要です"
+                    .into(),
+            );
+        }
+        validate_local_source(producer, slot, &local)?;
+    }
+    if values.is_empty() {
+        return Err("matrixを生成するoutput候補がありません".into());
+    }
+    Ok(values)
+}
+
+pub(super) fn reads_output(expr: &Expr) -> bool {
+    match expr {
+        Expr::Reference(name) => name.starts_with("needs."),
+        Expr::And(a, b) | Expr::Or(a, b) => reads_output(a) || reads_output(b),
+        Expr::Not(a) => reads_output(a),
+        _ => false,
+    }
+}
+
 /// 有限なliteral選択だけを認める．任意文字列inputや関数の戻り値は補完しない．
-fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bool)>, String> {
+fn selector_values(
+    expr: &Expr,
+    workflow: &Value,
+    outputs: &impl Fn(&str) -> Result<BTreeSet<String>, String>,
+) -> Result<BTreeSet<(String, bool)>, String> {
     let boolean = |value: bool| (value.to_string(), !value);
     Ok(match expr {
         Expr::Text(value) => BTreeSet::from([(value.clone(), value.is_empty())]),
         Expr::Bool(value) => BTreeSet::from([boolean(*value)]),
+        Expr::Reference(name) if name.starts_with("needs.") => {
+            // stepのスキップや出力未設定では空文字となり，|| の右辺に進む．
+            let mut values = outputs(&name[6..])?;
+            values.insert(String::new());
+            values
+                .into_iter()
+                .map(|v| {
+                    let empty = v.is_empty();
+                    (v, empty)
+                })
+                .collect()
+        }
         Expr::Reference(name)
             if name.strip_prefix("inputs.").is_some_and(|key| {
                 ["workflow_dispatch", "workflow_call"]
@@ -189,13 +252,13 @@ fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bo
         {
             BTreeSet::from([boolean(false), boolean(true)])
         }
-        Expr::Not(inner) => selector_values(inner, workflow)?
+        Expr::Not(inner) => selector_values(inner, workflow, outputs)?
             .into_iter()
             .map(|(_, falsy)| boolean(falsy))
             .collect(),
         Expr::And(left, right) | Expr::Or(left, right) => {
-            let left = selector_values(left, workflow)?;
-            let right = selector_values(right, workflow)?;
+            let left = selector_values(left, workflow, outputs)?;
+            let right = selector_values(right, workflow, outputs)?;
             let mut result = BTreeSet::new();
             for value in left {
                 let take_right = if matches!(expr, Expr::And(..)) {
@@ -213,7 +276,7 @@ fn selector_values(expr: &Expr, workflow: &Value) -> Result<BTreeSet<(String, bo
         }
         _ => {
             return Err(
-                "matrix JSONの選択式はliteral・宣言済みBoolean input・github.event_nameとASCII文字列の比較・!・&&・||のみ対応します"
+                "matrix JSONの選択式はliteral・固定候補のneeds出力・宣言済みBoolean input・github.event_nameとASCII文字列の比較・!・&&・||のみ対応します"
                     .into(),
             );
         }

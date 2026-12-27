@@ -1,0 +1,38 @@
+{
+  "development": {
+    "pairs": {
+      "disjoint": 4,
+      "incomplete": 49,
+      "overlap": 47
+    },
+    "positions": [
+      {
+        "other": 87,
+        "static": 226
+      },
+      {
+        "other": 42,
+        "static": 121
+      }
+    ]
+  },
+  "digest": "555a1b45f670a30572ef6316eb118ee6585ca933a96fec600c08ec532d9e9bb0",
+  "evaluation": {
+    "pairs": {
+      "disjoint": 9,
+      "incomplete": 119,
+      "overlap": 174
+    },
+    "positions": [
+      {
+        "other": 155,
+        "static": 393
+      },
+      {
+        "other": 115,
+        "static": 332
+      }
+    ]
+  },
+  "parser": "be035abe7de69be385711eeb9fc37e92dd6be765fcd3cc8b9916873a45637308"
+}

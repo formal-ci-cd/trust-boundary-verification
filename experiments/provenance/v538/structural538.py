@@ -15,7 +15,7 @@ def rank(k):
     ).hexdigest()
 
 
-def select(w):
+def select(w, *, limit=100, coordinates=None):
     files = pairs.read(w / "bundles.json")
     paths = {h: w / "files" / (h + ".yml") for _, d in files for h in d.values()}
     check(all(pairs.sha(p) == h for h, p in paths.items()), "digest")
@@ -28,6 +28,7 @@ def select(w):
         total_texts=len(keys), unparsed=sum(v is None for v in metadata.values())
     )
     allpairs = []
+    locations = {}
     for (repo, rev), bundle in files:
         doc = {p: metadata[h] for p, h in bundle.items()}
         for a, b, f in pairs.pairs(doc, stat):
@@ -42,18 +43,22 @@ def select(w):
             ):
                 stat["excluded_path"] += 1
                 continue
+            if coordinates is not None:
+                locations[rank([repo, rev, a, b])] = (repo, rev)
             allpairs.append(
                 (rank([repo, rev, a, b]), repo, (bundle[a], bundle[b]), [a, b], bundle)
             )
     seen = set()
     proj = set()
     selected = []
-    for _, repo, identity, names, bundle in sorted(allpairs):
+    for marker, repo, identity, names, bundle in sorted(allpairs):
         if repo in proj or identity in seen:
             continue
         proj.add(repo)
         seen.add(identity)
-        if len(selected) < 100:
+        if len(selected) < limit:
+            if coordinates is not None:
+                coordinates.append(locations[marker])
             selected.append((names, {p: (paths[h], h) for p, h in bundle.items()}))
     stat.update(
         selected=len(selected),

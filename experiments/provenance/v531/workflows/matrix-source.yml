@@ -1,0 +1,33 @@
+name: Sender matrix
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      matrix:
+        slot: [first, second]
+    steps:
+      - name: Prepare NOTE-M
+        run: echo NOTE-M > note.txt
+      - name: Store
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: note-${{ matrix.slot }}
+          path: note.txt
+          retention-days: 1
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    needs: [produce]
+    steps:
+      - name: Prepare NOTE-F
+        run: echo NOTE-F > note.txt
+      - name: Finish
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: final
+          path: note.txt
+          retention-days: 1

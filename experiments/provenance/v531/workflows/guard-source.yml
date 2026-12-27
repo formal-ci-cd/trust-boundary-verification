@@ -1,0 +1,17 @@
+name: Sender guard
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepare NOTE-A
+        run: echo NOTE-A > note.txt
+      - name: Store
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: note
+          path: note.txt
+          retention-days: 1

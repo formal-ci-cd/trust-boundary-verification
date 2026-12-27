@@ -1,0 +1,39 @@
+name: Receiver matrix
+on:
+  workflow_run:
+    workflows: [Sender matrix]
+    types: [completed]
+jobs:
+  collect:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {actions: read, contents: read}
+    steps:
+      - name: Receive note-first
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: note-first
+          path: note-first
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe note-first
+        run: cat note-first/note.txt
+      - name: Receive note-second
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: note-second
+          path: note-second
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe note-second
+        run: cat note-second/note.txt
+      - name: Receive final
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: final
+          path: final
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Observe final
+        run: cat final/note.txt

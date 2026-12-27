@@ -1,0 +1,7 @@
+name: Sender call
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  invoke:
+    uses: ./.github/workflows/library.yml

@@ -81,3 +81,7 @@ python3 -B experiments/provenance/v534/check534.py target/release/workflow-smv o
 [call]: https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#nesting-reusable-workflows
 [composite]: https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax#runs-for-composite-actions
 [policy]: ../../../docs/provenance/boundary-policy.md
+
+## 5．修正後の再測定
+
+[第531回と同じ実行物での結果](release.json)も照合した．12設定のモデルと照会の指紋，診断，42回答は全て一致した．ファイル先頭の solver は検査器の指紋，各設定の solver は一時パスと時間の入ったログの指紋である．後者の差を除いて各設定の記録を比較する．原ログも一時パスのプロセス番号と所要秒数だけを揃えると12組が一致した．設定数は2倍にしない．

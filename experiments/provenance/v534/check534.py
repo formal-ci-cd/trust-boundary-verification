@@ -235,7 +235,17 @@ def check(doc):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        check(json.loads((HERE / "measured.json").read_bytes()))
+        first = json.loads((HERE / "measured.json").read_bytes())
+        latest = json.loads((HERE / "release.json").read_bytes())
+        check(first)
+        check(latest)
+        paired = json.loads((HERE.parent / "v531/records.json").read_bytes())
+        ensure(first["solver"] == latest["solver"] == paired["solver"], "solver")
+        ensure(latest["binary"] == paired["compiler"], "compiler")
+        for key in CASES:
+            # Per-case solver is a log hash. The log contains wall time and a PID.
+            a, b = first["cases"][key], latest["cases"][key]
+            ensure({**a, "solver": b["solver"]} == b, key)
     else:
         b, root = map(Path, sys.argv[1:])
         b = b.resolve()

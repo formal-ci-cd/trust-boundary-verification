@@ -1,5 +1,7 @@
 # CI/CDパイプラインにおける信頼境界違反の形式的検証
 
+**[方式Aの実行適合性　GitHubで実測した15組と，外部forkを仮定した照会](method-a.md)** ／ [実測と既存ツールの対応表](../../experiments/provenance/v531/pairs.tsv) ／ [固定標本の再測定](../../experiments/provenance/v536/README.md)
+
 **[12月27日　権限だけを変えた場合と，復元を止めた場合の比較](dec27.md)** ／ [634組の同一送信経路の再生](../../experiments/provenance/v525/README.md) ／ [検査時間を延長した結果](../../experiments/provenance/v527/README.md)
 
 **[12月26日　信頼境界の判定と保存後の分岐，評価の分母](receipt-results.md)** ／ [取得しないメモが行き先を変える実演](../../examples/receipt-contention/README.md) ／ [調べた合成入力の内訳](../../experiments/provenance/v498/README.md)

@@ -372,6 +372,7 @@ def main():
         "v530/paired530",
         "v531/verify531",
         "v531/test531",
+        "v531/alternatives531",
         "v532/verify532",
         "v532/test532",
         "v532/test_review532",

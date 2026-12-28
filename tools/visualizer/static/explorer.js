@@ -154,7 +154,7 @@ function highlight(row,text,smv){
    row.append(text.slice(last,m.index));
    const term=m[0];
    const kind=/^(TRUE|FALSE|true|false|s\d+|done|waiting|read|none|write|failed|skipped|\d+)$/.test(term)?'n':
-     smv&&model.blocks.has(term)?'sym':/^(v[0-9a-f]+$|\$|#)|@/.test(term)?'v':'k';
+     smv&&(model.blocks.has(term)||/^(actor|pc_j|object_|file_j|shell_expr_|event_r|fork_r|untrusted_saved)/.test(term))?'sym':/^(v[0-9a-f]+$|\$|#)|@/.test(term)?'v':'k';
    const token=el('span',term,kind);
    if(smv && model.blocks.has(term) && term!==codeKey){
      token.classList.add('jump');
@@ -506,7 +506,230 @@ $('help').onclick=()=>{
    body.append(el('h3',k),el('p',text));
  }
 };
+// Teaching view for the fixed, single-workflow Notebook example.
+// Source excerpts, symbol names, guards and states come from this compilation.
+async function teach(skip) {
+  document.title='1本の YAML から SMV へ · Workflow Lens';
+  document.querySelector('main').hidden=true;
+  $('help').hidden=true;
+  $('lesson').hidden=false;
+  const back=$('lesson-link');
+  back.href='/';
+  back.textContent='← 通常の解析';
+  const example=(await api('/api/examples')).find(e=>e.id==='basic');
+  const source={...example.files.find(f=>f.name==='source.yml')};
+  if(skip){
+    source.text=source.text.replace('        with:', '        if: false\n        with:');
+    $('lesson-switch').href='/?lesson=1#save';
+    $('lesson-switch').textContent='基本例に戻す →';
+  }
+  const config={...example.scenario,runs:example.scenario.runs.slice(0,1)};
+  for(const k of Object.keys(config)){
+    if(k.startsWith('trace_')||k.startsWith('classify_')) delete config[k];
+  }
+  const [id,v]=await execute('compile',{files:[source],scenario:config},generation);
+  const rawURL=fileUrl(id,'model.smv');
+  const raw=await fetch(rawURL);
+  if(!raw.ok) throw Error('生成された SMV を取得できません．');
+  const parsed=Rules.index(await raw.text());
+  const m=v.manifest, job=m.ir.jobs[0], wf=m.ir.workflows[0];
+  const write=job.steps[0].operations[0], save=job.steps[1].operations[0];
+  const f=m.members[0]?.source_file;
+  const edge=v.edges.find(e=>e.from==='0:s0'&&e.to==='0:s1');
+  const prop='no_untrusted_saved';
+  const check=(condition,msg)=>{if(!condition)throw Error(msg+'．解説と生成物の対応を確認できません．')};
+  check(m.ir.jobs.length===1 && job.steps.length===2 && wf.triggers[0].event==='pull_request' &&
+    write.program?.instructions[0]?.Write?.path.Literal==='note.txt' &&
+    save.kind==='Upload' && save.name==='note' && job.steps[1].condition===(skip?'false':'') && m.objects[0]?.id==='object_0' &&
+    m.properties[prop]==='AG !untrusted_saved' && f && edge,'例題の構造が変わっています');
+  const [tid,result]=await execute('trace',{model_id:id,mode:'verify',property:prop},generation);
+  check(Rules.verified(result) && result.properties[0].value===skip &&
+    result.properties[0].expression===m.properties[prop],'保存の可否が想定と異なります');
+  // A true safety formula supplies no counterexample. Ask separately for a terminal run.
+  const [pathJob,pathResult]=skip?
+    await execute('trace',{model_id:id,mode:'completion'},generation):[tid,result];
+  const pathExpr=skip?'AG !viewer_finished':m.properties[prop];
+  check(Rules.verified(pathResult)&&pathResult.properties[0].value===false,'経路を取得できません');
+  $('diagram').href='/classic?'+new URLSearchParams({model:id,trace:pathJob,position:3,property:prop});
+  const path=pathResult.witnesses.find(w=>w.property===pathExpr)?.states;
+  const signatures=[['waiting',false,false],['s0',false,false],['s1',true,false],['done',true,!skip]];
+  check(path?.length===4 && path.every(({values:x},i)=>{
+    const [pc,file,saved]=signatures[i];
+    return x.pc_j0===pc && x[f]===String(file).toUpperCase() &&
+      x.object_0===String(saved).toUpperCase() && x.untrusted_saved===x.object_0;
+  }),'想定した4状態の経路ではありません');
+  const y=source.text.trimEnd().split('\n');
+  const line=prefix=>{
+    const n=parsed.lines.findIndex(l=>l.trim().startsWith(prefix));
+    check(n>=0,prefix+' が見つかりません');
+    return [n,n];
+  };
+  const block=(key,kind)=>{
+    const b=parsed.blocks.get(key)?.find(entry=>entry.kind===kind);
+    check(b,key+' の '+kind+' が見つかりません');
+    return [b.start,b.end];
+  };
+  const rule=line(edge.guard+' : '+edge.value+';');
+  const stepLine=i=>v.jobs[0].nodes.find(n=>n.state==='s'+i).location.start;
+  const runLine=stepLine(0), uploadLine=stepLine(1);
+  const chapters=[
+    {
+      id:'event',name:'起動条件',range:[1,2],state:0,
+      question:'どんなときに始まる？',
+      summary:'on は実行のきっかけです．このモデルの開始時点でイベントを pull_request に固定します．外部 fork かどうかは YAML だけでは決まらず，今回は別に TRUE と指定しています．',
+      y:'Notebook は名前，pull_request は起動するイベントです．',
+      ir:'workflows[0] が1本目の定義です．jobs の 0 は，ジョブ一覧の最初の要素を指します．',
+      data:[['ir.workflows[0] の抜粋',{id:wf.id,name:wf.name,triggers:wf.triggers,jobs:wf.jobs}],['追加の入力　runs[0].fork',config.runs[0].fork]],
+      smv:'r0 は1回目の実行です．v7075… は pull_request を16進数で表した記号です．INIT は初期状態を制約します．',
+      parts:[['実行中に変えない変数',block('event_r0','VAR'),block('fork_r0','VAR')],['初期条件',line('INIT event_r0 = '),line('INIT fork_r0 = ')]]
+    },
+    {
+      id:'pc',name:'実行位置',range:[3,7],state:1,
+      question:'次に実行するのはどのステップ？',
+      summary:'send に実行位置を表す変数 pc_j0 を1つ割り当てます．s0 は「これから echo」，s1 は「これから upload」です．S1 などの大文字は経路全体の状態番号です．',
+      y:'send の下には2つの step があります．permissions は設定なので，それ専用の step は増えません．',
+      ir:'ジョブの中に順序付きの steps ができます．下の遷移規則は，それを基にコンパイラが作った「条件，次の値」の組です．',
+      data:[['ir.jobs[0] の抜粋',{id:job.id,runner_os:job.runner_os,permissions:job.permissions}],['steps 順の操作名',job.steps.map(s=>s.operations[0].kind)],['遷移規則　updates.pc_j0 の1組',[edge.guard,edge.value]]],
+      smv:'actor = 1 で送信ジョブを進めます．下の強調行では，現在 s0 なら次の PC が s1 になります．PC が進んでも処理の成功は別の変数に記録します．',
+      parts:[['宣言と初期値',block('actor','VAR'),block('pc_j0','VAR'),block('pc_j0','init')],['next の抜粋',line('next(pc_j0)'),line('((TRUE & actor = 1 & pc_j0 = waiting'),rule]],hot:rule[0]
+    },
+    {
+      id:'write',name:'ファイル生成',range:[runLine,runLine],state:2,
+      question:'echo の後，何が TRUE になる？',
+      summary:'この行でできるのは作業領域の note.txt だけです．S1 → S2 でファイルの存在が TRUE になり，PC が s1 へ進みます．保存を表す object_0 はまだ FALSE です．',
+      y:'echo alpha > note.txt を，ファイルへの書込みとして読み取ります．実際のシェルは起動しません．',
+      ir:'Program の中に Write 命令が1つあります．Literal は固定値，末尾のバックスラッシュと n は改行を表します．',
+      data:[['ir.jobs[0].steps[0].operations[0]',write],['対応表　members[0].source_file',f]],
+      smv:'長い file_j0_v… は /workspace/note.txt の存在を表す真偽値です．この例では内容の全文を状態に保持しません．shell_expr_0 が今回の更新値を決めます．',
+      parts:[['ファイルの存在',block(f,'VAR'),block(f,'init')],['書込みの条件',block('shell_expr_0','DEFINE')],['次の状態への反映',block(f,'next')]],hot:block(f,'next')[0]+1
+    },
+    {
+      id:'save',name:'成果物の保存',range:[uploadLine,y.length],state:3,
+      question:'note.txt と note はどう結び付く？',
+      summary:'note.txt は送信側のファイル名，note は保存する Artifact の名前です．S2 → S3 で，存在するファイルを世代0として保存します．初めて object_0 が TRUE になります．',
+      y:'uses で操作を識別し，with から保存名と対象パスを取り出します．',
+      ir:'Upload に入力をまとめます．保存箇所ごとに別に作る対応表には，ジョブと step の番号，SMV の変数名が入ります．',
+      data:[['ir.jobs[0].steps[1].operations[0]',save],['対応表　objects[0] の抜粋',{id:m.objects[0].id,job:m.objects[0].job,step:m.objects[0].step,name:m.objects[0].name,path:m.objects[0].path}]],
+      smv:'強調行を短く読むと「s1 を実行でき，ファイルがあり，まだ保存していなければ TRUE」です．最後の TRUE : object_0 は，先の条件が偽なら前の値を保つという意味です．',
+      parts:[['保存世代の宣言と初期値',block('object_0','VAR'),block('object_0','init')],['保存規則',block('object_0','next')]],hot:block('object_0','next')[0]+1
+    },
+    {
+      id:'check',name:'モデル検査',range:[uploadLine,y.length],state:3,
+      question:'なぜ FALSE が「保存できた」を意味する？',
+      summary:'「すべての経路で，未信頼由来の保存は一度も起きない」と質問しました．S3 で保存が成立したので答えは FALSE です．この1本には受信側がなく，信頼境界違反の成立はまだ判断できません．',
+      y:'根拠は2行目の PR 起動と，末尾の保存操作です．検査式は YAML に直接書いてありません．',
+      ir:'このモデルは PR の実行を未信頼由来として扱います．保存履歴の式を，生成された複数の検査式から選びました．',
+      data:[['ir.workflows[0].triggers[0]',wf.triggers[0]],['保存元　ir.jobs[0].steps[1].operations[0]',save],['検査式　properties.no_untrusted_saved',m.properties[prop]]],
+      smv:'untrusted_saved は過去に一度でも該当する保存があったことを記録します．AG は「すべての経路で常に」，! は否定です．',
+      parts:[['保存履歴',block('untrusted_saved','init'),block('untrusted_saved','next')],['NuSMV に渡した式',block(prop,'CTLSPEC')]],hot:block(prop,'CTLSPEC')[0]
+    }
+  ];
+  if(skip){
+    const upload=chapters[3];
+    upload.question='if: false が1行増えると，どこが変わる？';
+    upload.summary='ファイルを作るところまでは同じです．s1 で保存処理をスキップして done に進むので，ファイルがあっても object_0 は FALSE のままです．';
+    upload.y='追加したのは10行目だけです．この条件は upload の step 全体にかかります．';
+    upload.ir='操作は Upload のままです．これを囲むステップの condition が空文字から文字列「false」に変わりました．';
+    upload.data.unshift(['ir.jobs[0].steps[1].condition',job.steps[1].condition]);
+    upload.smv='強調行の pc_j0 = s1 の直後に注目．条件が FALSE なのでこの行は選ばれません．次の行で object_0 の元の値を保ちます．';
+    const last=chapters[4];
+    last.question='ジョブが成功しても保存されない？';
+    last.summary='はい．保存がスキップされてもジョブは正常終了します．この条件で未信頼の保存は不達で，AG !untrusted_saved は TRUE です．下の経路は終了例を別に照会したものです．';
+    last.data.unshift(['ir.jobs[0].steps[1].condition',job.steps[1].condition]);
+  }
+  // The summary uses the actual state before and after this step.
+  let chapter=0;
+  function select(i) {
+    const c=chapters[i];
+    if(!c)return;
+    chapter=i;
+    if(location.hash!=='#'+c.id)history.replaceState(null,'','#'+c.id);
+    $('lesson-prev').disabled=i===0;
+    $('lesson-next').textContent=i===chapters.length-1?'復元の例へ →':'次へ →';
+    $('lesson-prev').onclick=()=>select(i-1);
+    $('lesson-next').onclick=()=>i===chapters.length-1?location.assign('/'):select(i+1);
+    Array.from($('chapters').children).forEach((b,j)=>pressed(b,i===j));
+    $('lesson-step').textContent=(i+1)+' / '+chapters.length;
+    $('lesson-question').textContent=c.question;
+    $('lesson-summary').textContent=c.summary;
+    const before=path[Math.max(0,c.state-1)].values, after=path[c.state].values;
+    const changes=$('lesson-values');
+    changes.replaceChildren();
+    for(const [label,key] of [['PC','pc_j0'],['ファイル',f],['保存世代','object_0'],['保存履歴','untrusted_saved']]){
+      const diff=before[key]!==after[key];
+      const cell=el('div',undefined,diff?'delta':'');
+      const updated=(diff?before[key]+' → ':'')+after[key];
+      cell.append(el('span',label),el('code',updated));
+      changes.append(cell);
+    }
+    for(const col of ['yaml','ir','smv'])$(col+'-caption').textContent=col==='yaml'?c.y:c[col];
+    $('lesson-yaml').replaceChildren(...y.map((s,k)=>{
+      const active=(k+1>=c.range[0]&&k+1<=c.range[1])||(i===4&&k===1);
+      const b=btn('',()=>select(k<2?0:k+1<runLine?1:k+1===runLine?2:3),'row'+(active?' hit':''));
+      const code=el('span');highlight(code,s,false);
+      b.append(el('span',k+1,'ln'),code);
+      return b;
+    }));
+    $('ir-fragments').replaceChildren(...c.data.flatMap(([label,value])=>[
+      el('code',label),el('pre',JSON.stringify(value,null,2))
+    ]));
+    const box=$('lesson-smv');
+    box.replaceChildren();
+    for(const [heading,...parts] of c.parts){
+      box.append(el('div',heading,'chunk'));
+      for(const [a,b] of parts)for(let k=a;k<=b;k++)box.append(codeLine(k,parsed.lines[k],true,k===c.hot));
+    }
+    Array.from($('lesson-rows').children).forEach((tr,j)=>tr.classList.toggle('active',j===c.state));
+  }
+  chapters.forEach(({name},i)=>$('chapters').append(btn((i+1)+'　'+name,()=>select(i))));
+  path.forEach(({values:x},i)=>{
+    const tr=el('tr'), first=el('td');
+    first.append(btn('S'+i,()=>select(i)));
+    tr.append(first,el('td',['初期状態','send 開始','echo 成功',skip?'upload を省略':'upload 成功'][i]));
+    for(const key of ['pc_j0',f,'object_0','untrusted_saved']){
+      tr.append(el('td',x[key],i&&x[key]!==path[i-1].values[key]?'altered':''));
+    }
+    $('lesson-rows').append(tr);
+  });
+  $('lesson-log').href=fileUrl(tid,'nusmv.log');
+  $('lesson-download').href=rawURL;
+  $('lesson-ir').onclick=()=>{
+    open('変換結果の内訳');
+    dump('中間表現　model.smv.map.json の ir',m.ir);
+    dump('保存箇所の対応表　objects',m.objects);
+    dump('ファイルの対応表　members',m.members);
+  };
+  $('lesson-path-title').textContent=skip?'NuSMV の終了例（別照会）':'NuSMV が見つけた反例';
+  $('lesson-outcome').textContent=skip?
+    'AG !untrusted_saved = TRUE　·　この条件で保存は不達．表はジョブの終了を確認した別の照会の一例です．':
+    'AG !untrusted_saved = FALSE　·　この条件で未信頼由来の保存に到達．受信側の復元と権限差は対象外です．';
+  const context=$('lesson-context');
+  context.append(el('p','入力の YAML は送信側の1本です．外部 fork，通常の操作成功，取消しなし等をシナリオで指定しています．モデル検査はこの仮定を置いた範囲に限られます．'),
+    el('p','j0 は最初のジョブ，s0 と s1 はその中のステップ番号です．SMV の & は「かつ」，| は「または」．case は上から最初に成立した条件の値を選びます．'),
+    el('pre',JSON.stringify(config,null,2)),el('p',result.status),
+    ...m.ir.diagnostics.map(d=>el('p',d.code+'　'+d.message)));
+  $('lesson-content').hidden=false;
+  $('lesson-status').hidden=true;
+  function routeLesson(){
+    const index=chapters.findIndex(ch=>'#'+ch.id===location.hash);
+    select(index<0?0:index);
+  }
+  window.addEventListener('hashchange',routeLesson);
+  window.addEventListener('keydown',e=>{
+    if(modal.open||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      select(chapter+(e.key==='ArrowRight'?1:-1));
+    }
+  });
+  routeLesson();
+}
 async function start(){
+ const lesson=new URLSearchParams(location.search).get('lesson');
+ if(['1','skip'].includes(lesson)){
+   try{await teach(lesson==='skip')}catch(err){$('lesson-status').textContent='照合を中断しました．'+err.message}
+   return;
+ }
  presets=await api('/api/examples');
  for(const e of presets)$('preset').add(option(e.title,e.id));
  loadExample();

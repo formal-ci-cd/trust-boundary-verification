@@ -1,0 +1,23 @@
+{
+  "assume_overwrite_delete": true,
+  "cache_inventory_complete": true,
+  "disable_cancel_input": true,
+  "operation_outcome": true,
+  "repository_default_write": false,
+  "repository_visibility": "private",
+  "require_artifact_selection": true,
+  "require_successful_ancestors": false,
+  "runs": [
+    {
+      "base_branch": "main",
+      "default_branch": "main",
+      "event": "pull_request",
+      "fork": true,
+      "head_branch": "feature",
+      "run": "run0",
+      "runner_os": "Linux"
+    }
+  ],
+  "send_write_tokens": false,
+  "split_artifact_overwrite": true
+}

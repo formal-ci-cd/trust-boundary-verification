@@ -229,6 +229,53 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(selected.count('CTLSPEC'),1)
         self.assertIn('CTLSPEC NAME no_privileged_untrusted_use',selected)
 
+    def test_sender_lesson_uses_compiler_output(self):
+        sample = Path(__file__).resolve().parents[2] / 'examples/validated-transfer'
+        doc = (sample / 'one-yaml.md').read_text()
+        scenario = json.loads((sample / 'sender-only.json').read_text())
+        basic = self.request('/api/examples')[0]
+        source = basic['files'][0]
+        self.assertEqual(source['text'], doc.split('```yaml\n')[1].split('```')[0])
+        cfg = basic['scenario']
+        cfg['runs'] = cfg['runs'][:1]
+        self.assertEqual(scenario, {k:v for k,v in cfg.items() if not k.startswith(('trace_', 'classify_'))})
+        excerpts = [json.loads(part.split('```')[0]) for part in doc.split('```json\n')[1:]]
+        for skip in (False, True):
+            with self.subTest(skip=skip):
+                text = source['text']
+                if skip:
+                    text = text.replace('        with:', '        if: false\n        with:')
+                model_id = self.request('/api/compile', {
+                    'files':[dict(source, text=text)], 'scenario':scenario})['id']
+                model = self.wait(model_id)
+                manifest = model['manifest']
+                steps = manifest['ir']['jobs'][0]['steps']
+                self.assertEqual(steps[0]['operations'][0], excerpts[0])
+                self.assertEqual(steps[1]['operations'][0], excerpts[2])
+                self.assertEqual(steps[1]['condition'], 'false' if skip else '')
+                directory = self.service.work / model_id
+                rules = json.loads((directory / 'model.smv.transitions.json').read_text())
+                lines = (directory / 'model.smv').read_text().splitlines()
+                file = manifest['members'][0]['source_file']
+                self.assertEqual(rules['updates'][file][0], excerpts[1])
+                for variable, branch, line in [(file,0,88),('object_0',0,109),('pc_j0',2,155),('untrusted_saved',0,175)]:
+                    guard, value = rules['updates'][variable][branch]
+                    self.assertEqual(lines[line-1].strip(), f'{guard} : {value};')
+                self.assertIn('(FALSE & (!(had_failure_j0)' if skip else '(TRUE & (!(had_failure_j0)',lines[108])
+                for part in doc.split('```smv\n')[1:]:
+                    for line in part.split('```')[0].splitlines():
+                        self.assertIn(line, lines)
+                def trace(mode):
+                    return self.wait(self.request('/api/trace', {
+                        'model_id':model_id,'mode':mode,'property':'no_untrusted_saved'})['id'])
+                result = trace('verify')
+                self.assertEqual(result['properties'], [{'expression':'AG !untrusted_saved','value':skip}])
+                path = (trace('completion') if skip else result)['witnesses'][0]['states']
+                self.assertEqual([s['values']['pc_j0'] for s in path], ['waiting','s0','s1','done'])
+                self.assertEqual([s['values'][file] for s in path], ['FALSE','FALSE','TRUE','TRUE'])
+                for key in ['object_0','untrusted_saved']:
+                    self.assertEqual([s['values'][key] for s in path], ['FALSE']*3 + [str(not skip).upper()])
+
     def test_explorer_examples_match_checked_models_and_paths(self):
         # Exporting transition metadata adds two DEFINEs but no state variables.
         root = Path(__file__).resolve().parents[2]

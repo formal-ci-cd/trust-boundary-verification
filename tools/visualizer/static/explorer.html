@@ -12,7 +12,7 @@
 <header>
  <div class="identity"><svg class="brand" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><g stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M10 11v7q0 6 6 6h7M10 11h13"/><circle cx="10" cy="11" r="3" fill="#2258d6"/><circle cx="23" cy="11" r="3" fill="#2258d6"/><circle cx="23" cy="24" r="3" fill="#2258d6"/></g></svg>
  <h1>Workflow Lens</h1><span class="subtitle">GitHub Actions <i>→</i> SMV</span></div>
- <nav><a id="diagram" href="/classic" target="_blank" rel="noopener">遷移図 <span aria-hidden="true">↗</span></a><button id="help" class="quiet">使い方</button><span class="local">LOCAL</span></nav>
+ <nav><a id="lesson-link" href="/?lesson=1">変換を学ぶ</a><a id="diagram" href="/classic" target="_blank" rel="noopener">遷移図 <span aria-hidden="true">↗</span></a><button id="help" class="quiet">使い方</button><span class="local">LOCAL</span></nav>
 </header>
 <main>
  <section class="toolbar" aria-label="解析対象">
@@ -59,5 +59,43 @@
  </div>
  <footer><span>Rust / workflow-smv　·　NuSMV</span><span id="stats"></span><span>← → で状態を移動</span></footer>
 </main>
+<article id="lesson" hidden>
+  <div class="intro">
+    <div><div class="label">NOTEBOOK　 /　1 WORKFLOW　 ·　1 JOB　 ·　2 STEPS</div>
+    <h2>ファイルを作ると，もう保存したことになる？</h2>
+    <p>送信側の1本を，入力・中間表現・状態遷移の順に読みます．</p></div>
+    <a id="lesson-switch" class="primary" href="/?lesson=skip#save">保存に if: false を追加 →</a>
+  </div>
+  <div id="lesson-status" role="status">送信側だけを変換し，NuSMV で保存までの経路を検査中…</div>
+  <div id="lesson-content" hidden>
+    <div id="chapters" aria-label="学習する項目"></div>
+    <div class="guidebox" aria-live="polite">
+      <div id="lesson-step"></div>
+      <div><h3 id="lesson-question"></h3><p id="lesson-summary"></p></div>
+      <div class="pager"><button id="lesson-prev" aria-label="前の項目">←</button><button id="lesson-next" class="primary">次へ →</button></div>
+    </div>
+    <div id="lesson-values"></div>
+    <div class="triptych">
+      <section class="pane">
+        <div class="bar"><h2><span class="number">01</span>入力 YAML</h2><span class="badge">source.yml</span></div>
+        <p id="yaml-caption"></p><div class="code" id="lesson-yaml"></div>
+      </section>
+      <section class="pane">
+        <div class="bar"><h2><span class="number">02</span>中間表現 IR</h2><button id="lesson-ir" class="quiet">全体を見る ↗</button></div>
+        <p id="ir-caption"></p><div id="ir-fragments"></div>
+      </section>
+      <section class="pane smv">
+        <div class="bar"><h2><span class="number">03</span>生成 SMV</h2><a class="quiet" id="lesson-download" download>原文を保存 ↓</a></div>
+        <p id="smv-caption"></p><div class="code" id="lesson-smv"></div>
+      </section>
+    </div>
+    <section class="pane tracebox">
+      <div class="bar"><h2 id="lesson-path-title">NuSMV が見つけた経路</h2><a id="lesson-log" download>検査ログ ↓</a></div>
+      <div class="trace-scroll"><table><thead><tr><th>状態</th><th>直前の処理</th><th>pc_j0</th><th>ファイルあり</th><th>保存済み</th><th>未信頼の保存履歴</th></tr></thead><tbody id="lesson-rows"></tbody></table></div>
+      <p id="lesson-outcome"></p>
+    </section>
+    <details class="pane assumptions"><summary>入力条件・記号の読み方・診断</summary><div id="lesson-context"></div></details>
+  </div>
+</article>
 <dialog id="modal"><div class="bar"><h2 id="dialog-title"></h2><button id="close" class="quiet square" aria-label="閉じる">✕</button></div><div id="body"></div><div id="actions"></div></dialog>
 </body></html>

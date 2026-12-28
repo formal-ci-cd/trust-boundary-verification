@@ -316,6 +316,10 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 
 標準ではRustのrelease版をビルドする．ビルド済み実行物の指定には `VIZ_COMPILER`，NuSMVの指定には `VIZ_NUSMV` を使う．いずれもパスで指定する．別ポートにする場合は `VIZ_PORT=8766 ./tools/visualizer/start.sh`．入力，生成物，ログは `outputs/visualizer-next/runs/<解析ID>/` に残る．ローカル利用専用で，YAMLに含まれるShellやActionは実行しない．機密情報を入力しないこと．
 
+### 送信側1本の変換を学ぶ
+
+[変換を学ぶ](http://127.0.0.1:8765/?lesson=1#write)では，基本例の送信側だけをコンパイルして，YAMLの行，実際のIR，SMVの抜粋を並べる．「ファイル生成」と「成果物の保存」を順に選び，[保存条件を変えた例](http://127.0.0.1:8765/?lesson=skip#save)と比べる．ここで選ぶ式は `AG !untrusted_saved` で，受信側が必要な権限差の検査とは区別している．[行番号と遷移規則の読み方](../examples/validated-transfer/one-yaml.md)も参照．
+
 ### まず1本の経路を読む
 
 1. 基本例は最初の保存を選択して開く．S2，S3，S5の順に選び，作業ファイルだけがある状態，成果物を保存した状態，別jobが受け取った状態を比べる．左右キーも使用できる．

@@ -140,3 +140,67 @@ dialog::backdrop{background:#0c193777}
 .operands div{flex-basis:100%;color:#b1c1dc;font-size:11px}
 .operands button{color:#d2e7ff;background:#213652;border:1px solid #364c67;border-radius:5px;min-height:26px;padding:2px 6px;font:11px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .operands button:hover:enabled{color:#fff;background:#305987}
+
+/* One-workflow reading guide */
+#lesson{max-width:1620px;margin:auto;padding:24px clamp(13px,2.2vw,40px) 46px}
+#lesson .intro,.guidebox,#chapters{display:flex;align-items:center;gap:16px}
+#lesson .intro{justify-content:space-between;margin-bottom:18px}
+#lesson .intro h2{font-size:clamp(19px,2vw,25px);letter-spacing:-.025em;margin:5px 0}
+#lesson .intro .label,#lesson-step{color:var(--blue);font:600 11px/1.6 var(--mono);letter-spacing:.5px}
+#lesson .intro p{color:var(--muted)}
+#lesson .intro a{border-radius:8px;padding:9px 15px}
+#lesson-content{display:grid;gap:14px}
+#chapters{gap:7px;overflow:auto;padding:2px}
+#chapters button{flex:1;padding:9px;justify-content:center}
+#chapters button[aria-pressed=true]{border-color:#3565ce;color:#174bbf;background:#e7efff;box-shadow:inset 0 0 0 .5px #3565ce}
+.guidebox{padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.guidebox h3{margin:0 0 3px;font-size:16px}
+.guidebox p{color:#3e526f;line-height:1.75}
+#lesson-step{flex:none;font-size:15px}
+.guidebox .pager{margin-left:auto}
+.triptych{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px;align-items:stretch;min-width:0}
+#lesson-content>*{min-width:0}
+#lesson .pane>p{padding:12px 16px;line-height:1.75;font-size:13px;color:#41536c;border-bottom:1px solid var(--line)}
+#lesson .smv>p{color:#d9e8ff}
+#lesson .code{font-size:12px;line-height:1.68;overflow:visible;padding:12px 0 16px;flex:none}
+#lesson .chunk{padding:6px 15px;color:#91bbff}
+#lesson-yaml button{font:inherit;border:0;min-height:0;text-align:left;gap:0;border-radius:0;width:100%}
+#lesson-yaml button .ln{justify-self:stretch}
+#lesson-yaml button:hover{color:#174bbf;background:#eaf1ff}
+#ir-fragments{padding:12px 15px}
+#ir-fragments code{display:block;color:#126653;overflow-wrap:anywhere;font-size:12px}
+#ir-fragments pre,#lesson-context pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;margin:5px 0 12px;border-radius:8px;background:#f3f8f8;color:#153c36;font-size:12px;line-height:1.6}
+.trace-scroll{overflow:auto}
+.tracebox table{font-size:13px;text-align:left;width:100%;border-collapse:collapse;white-space:nowrap}
+.tracebox :is(td,th){padding:8px 16px;border-bottom:1px solid #e8edf6}
+.tracebox th{font-weight:500;color:var(--muted)}
+.tracebox td:not(:nth-child(2)){font-family:var(--mono)}
+.tracebox tr.active{background:#edf3ff;color:#174bbf}
+.tracebox td.altered{font-weight:700;color:#057561}
+.tracebox td button{padding:0;min-height:22px;background:transparent;border:0;color:var(--blue);font-weight:600}
+#lesson-log{color:var(--blue)}
+.assumptions{padding:14px 18px}
+.assumptions summary{cursor:pointer;font-weight:550}
+#lesson-context{line-height:1.8;overflow-wrap:anywhere}
+#lesson-context p{margin:10px 0}
+@media(max-width:960px){
+  .triptych{grid-template-columns:1fr 1fr}
+  .triptych .smv{grid-column:1/-1}
+  #lesson .intro,.guidebox{flex-wrap:wrap}
+  #lesson-step{display:none}
+}
+@media(max-width:660px){
+  .triptych{grid-template-columns:minmax(0,1fr)}
+  #lesson{padding-top:15px}
+  #lesson .intro a{font-size:12px}
+  .guidebox{gap:10px;padding:12px}
+  #lesson-link{font-size:12px}
+  header:has(#lesson-link[href^="/?"]) #help{display:none}
+  #chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #chapters button{font-size:12px;padding:6px 3px}
+}
+#lesson-values{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#lesson-values div{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;color:#4b5d77;border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:13px;background:white}
+#lesson-values .delta{background:#e3f6ee;border-color:#a6d7c6;color:#066545}
+#lesson-values code{font-weight:600}
+@media(max-width:720px){#lesson-values{grid-template-columns:repeat(2,1fr)}#lesson-values div{font-size:12px}}

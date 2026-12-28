@@ -304,6 +304,35 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 
 ## Web画面
 
+**Workflow Lens** では，同じ解析で得たYAMLの行，Rustが生成したSMVの原文，NuSMVが返した1本の経路を並べて確認できる．[手で追う例](../examples/validated-transfer/README.md)と同じ2本のYAMLを最初に読み込む．
+
+### ローカル起動
+
+リポジトリ直下で次を実行し，[Workflow Lens](http://127.0.0.1:8765/)を開く．停止は端末で Ctrl+C．Rust，Cargo，NuSMV 2.7.0，初回のPython環境作成にはuvを使う．
+
+```sh
+./tools/visualizer/start.sh
+```
+
+標準ではRustのrelease版をビルドする．ビルド済み実行物の指定には `VIZ_COMPILER`，NuSMVの指定には `VIZ_NUSMV` を使う．いずれもパスで指定する．別ポートにする場合は `VIZ_PORT=8766 ./tools/visualizer/start.sh`．入力，生成物，ログは `outputs/visualizer-next/runs/<解析ID>/` に残る．ローカル利用専用で，YAMLに含まれるShellやActionは実行しない．機密情報を入力しないこと．
+
+### まず1本の経路を読む
+
+1. 基本例は最初の保存を選択して開く．S2，S3，S5の順に選び，作業ファイルだけがある状態，成果物を保存した状態，別jobが受け取った状態を比べる．左右キーも使用できる．
+2. YAMLのstepを押すと，表示中の経路にある場合はその処理直後に移動する．複数回現れた場合は最後を選ぶ．経路にないstepは候補の式だけを表示する．「中間表現 IR」で操作と世代の対応を確認できる．
+3. 右の差分から変数を押すと，SMVの宣言・初期値・更新規則へ移動する．nextの参照値は更新前，DEFINEは現在の状態．式中の変数から別の定義へ移動できる．「全文」は検索対応．32 MiBを超えるモデルはダウンロードで確認する．
+4. 「受信側を読み取り専用に」と「取得権限なし」を比較する．前者では受け取っても違反は成立しない．後者は取得が失敗する．「同名の成果物を上書き」では旧世代が消えてから新世代が作られる順序を追える．
+5. 「編集」で現在の入力を変更できる．「YAML を開く」では複数ファイルの読込みと貼付けができ，先頭をrun0にする．独自入力の解析条件は既定で未指定．必要に応じて例題の2実行条件を選び，「実行条件」でシナリオ・検査式・時間上限を変更する．
+
+### 判定と経路の違い
+
+- 既定の例題は `AG !pr_artifact_boundary` を検査する．FALSE なら権限差のある復元に至るモデル内の反例を表示する．TRUE なら，別の照会で全jobが終了した状態までの一例を探す．この終了例は不達の証明には用いない．「診断・ログ」から元の検査結果と終了例のログを分けて取得できる．
+- 問いの選択に応じてCTL式は変わる．初期状態が空，対象となる共有物がない，検査の時間切れ，解析失敗などを安全と読み替えない．診断がある場合は仮定・未対応範囲を確認する．例題のシナリオは空のCache在庫を仮定する．
+- 「遷移図」は同じモデル・経路と選択位置を[従来の画面](http://127.0.0.1:8765/classic)に引き継ぐ．job・step図は候補規則，SMV状態列は選んだ経路の実際の状態．全状態空間の列挙ではない．従来の画面では外部workflowの参照元指定やシミュレーションも利用できる．
+- 例題は[第577回](../experiments/provenance/v577/README.md)の6設定に対応する．Web実行時にはRustとNuSMVを起動する．Leanは実行しない．可視化用の `visual_write_j*` は any-write の補助観測であり，主式の contents 権限とは区別する．
+
+### Docker起動
+
 ```sh
 docker build --platform linux/amd64 --target development -t tbv-rust-dev:local .
 docker build --platform linux/amd64 -t tbv-visualizer:local -f tools/visualizer/Dockerfile .
@@ -314,12 +343,7 @@ docker run --rm --platform linux/amd64 --name tbv-visualizer \
   tbv-visualizer:local
 ```
 
-[http://127.0.0.1:8765/](http://127.0.0.1:8765/)を開きます．停止は起動端末でCtrl+Cです．
-関連するYAMLを複数追加し，開始workflowを選んでモデルと経路を生成します．
-「job・step図」と「SMV状態列」を切り替え，手動で進めると対応するYAMLが強調されます．
-緑の破線は成功した復元の履歴です．write権限下の未信頼利用を観測すると赤になります．
-「例示経路」は実行例であり，安全・危険の判定ではありません．SMVとログは画面下部で確認できます．
-解析結果は`outputs/visualizer/<解析ID>/`へ保存します．画面から過去の解析一覧を復元する機能は未実装です．
+Docker版の結果保存先は `outputs/visualizer/<解析ID>/`．
 
 ## 開発時の確認
 

@@ -77,6 +77,18 @@ async function execute(action, payload, done) {
     }
   } catch (e) { if (generation === state.generation) { state.job = null; showStatus(e.message, 'error'); controls();refreshArtifacts(); } }
 }
+function installView(view){
+  state.view = view; state.files = view.files; state.folded.clear();
+  const groups = new Map(); for (const job of view.jobs) { const key = job.run + ':' + job.original_id; groups.set(key,(groups.get(key)||0)+1); }
+  for (const [key,count] of groups) if(count>1) state.folded.add(key);
+  $('property').replaceChildren(...Object.keys(view.manifest.properties).map(name=>{const option=element('option',label(name));option.value=name;return option;}));
+  $('property').value = view.manifest.primary_property;
+  $('provenance').textContent = JSON.stringify({model_sha256:view.model_sha256,compiler_sha256:view.compiler_sha256,runs:view.manifest.ir.workflows?.map(w=>({run:w.id,name:w.name,file:w.source})),cache_policy:view.manifest.cache_policy,conditions:view.conditions,coverage:view.manifest.coverage},null,2);
+  const diagnostics = view.manifest.ir.diagnostics;
+  $('diagnostics-title').textContent = '未対応等の診断 ' + diagnostics.length + '件';
+  $('diagnostics').replaceChildren(...diagnostics.map(d=>{const e=element('div',undefined,'diagnostic');e.append(element('strong',d.code),element('div',d.message),element('small',d.source));return e;}));
+  $('diagnostics-details').open = diagnostics.length>0;
+}
 $('compile').onclick = () => {
   try {
     const scenario = JSON.parse($('scenario').value);
@@ -86,16 +98,7 @@ $('compile').onclick = () => {
     // ファイル選択ダイアログの並び順に依存せず，開始済みのrun0を明示する．
     const files=[...state.files.filter(f=>f.name===$('entry').value),...state.files.filter(f=>f.name!==$('entry').value)];
     execute('compile', {files, scenario, workflow_sources, no_job_limit:$('no-limit').checked}, view => {
-      state.view = view; state.files = view.files; state.folded.clear();
-      const groups = new Map(); for (const job of view.jobs) { const key = job.run + ':' + job.original_id; groups.set(key,(groups.get(key)||0)+1); }
-      for (const [key,count] of groups) if(count>1) state.folded.add(key);
-      $('property').replaceChildren(...Object.keys(view.manifest.properties).map(name=>{const option=element('option',label(name));option.value=name;return option;}));
-      $('property').value = view.manifest.primary_property;
-      $('provenance').textContent = JSON.stringify({model_sha256:view.model_sha256,compiler_sha256:view.compiler_sha256,runs:view.manifest.ir.workflows?.map(w=>({run:w.id,name:w.name,file:w.source})),cache_policy:view.manifest.cache_policy,conditions:view.conditions,coverage:view.manifest.coverage},null,2);
-      const diagnostics = view.manifest.ir.diagnostics;
-      $('diagnostics-title').textContent = '未対応等の診断 ' + diagnostics.length + '件';
-      $('diagnostics').replaceChildren(...diagnostics.map(d=>{const e=element('div',undefined,'diagnostic');e.append(element('strong',d.code),element('div',d.message),element('small',d.source));return e;}));
-      $('diagnostics-details').open = diagnostics.length>0;
+      installView(view);
       renderTabs();renderSource();renderGraph();renderFrame();
       showStatus('モデル生成完了 · ' + view.jobs.length + ' jobs · 保存候補 ' + view.manifest.objects.length + '件' + (diagnostics.length ? ' · 未対応診断があります．結果の適用範囲を確認してください．' : ' · 有限モデル内の確認です．'),diagnostics.length?'warning':'');
     });
@@ -161,7 +164,7 @@ function refreshArtifacts(){
   if(state.modelJob)files.push([state.modelJob,'model.smv','生成されたSMV'],[state.modelJob,'compile.stderr','変換時の診断']);
   if(state.traceJob){
     files.push([state.traceJob,'nusmv.log','NuSMVログ']);
-    if(state.traceMode==='verify')files.push([state.traceJob,'property.smv','検査用SMV（選択した性質）']);
+    if(state.traceMode==='verify'||state.traceMode==='completion')files.push([state.traceJob,'property.smv','検査用SMV（選択した性質）']);
     files.push([state.traceJob,'solver.stderr','実行時の診断']);
   }
   $('artifact-file').replaceChildren(...files.map(([id,name,title])=>{const option=element('option',title+' · '+name);option.value=id+'/'+name;return option;}));
@@ -323,5 +326,44 @@ $('smv-view').onchange=()=>{if($('smv-view').checked){$('all-values').open=true;
 function zoom(delta){state.zoom=Math.max(.35,Math.min(2.5,state.zoom+delta));$('zoom-reset').textContent=Math.round(state.zoom*100)+'%';renderGraph();}
 $('zoom-in').onclick=()=>zoom(.15);$('zoom-out').onclick=()=>zoom(-.15);$('zoom-reset').onclick=()=>{state.zoom=1;zoom(0);};
 controls();
+
+// Open the saved model and witness without compiling a different copy.
+async function followExplorer(search) {
+  const params = new URLSearchParams(search);
+  const model = params.get('model'), trace = params.get('trace');
+  if (!/^[a-f0-9]{32}$/.test(model || '')) return;
+  const ticket = ++state.generation;
+  const v = await api('/api/jobs/' + model);
+  if (ticket !== state.generation) return;
+  if (v.status !== 'completed' || v.result?.model_id !== model || v.stage !== 'compile') {
+    throw Error('保存済みモデルが見つかりません．');
+  }
+  await selectFiles(v.result.files);
+  const generation = state.generation;
+  state.modelJob = model;
+  installView(v.result);
+  $('scenario').value = JSON.stringify(v.result.conditions, null, 2);
+  const chosen = params.get('property');
+  if (Object.hasOwn(v.result.manifest.properties, chosen)) $('property').value = chosen;
+  $('mode').value = 'verify';
+  if (/^[a-f0-9]{32}$/.test(trace || '')) {
+    const t = await api('/api/jobs/' + trace);
+    if (generation !== state.generation) return;
+    if (t.status !== 'completed' || t.stage !== 'trace' || t.result?.model_id !== model ||
+        t.result?.model_sha256 !== v.result.model_sha256) throw Error('経路とモデルが一致しません．');
+    state.traceJob = trace;
+    state.result = t.result;
+    state.traceMode = t.result.kind;
+    const kind = t.result.kind === 'completion' ? '終了例（別照会）' : '反例';
+    $('witness').replaceChildren(...t.result.witnesses.map((w, i) => new Option(kind+' '+(i+1)+' · '+w.property, i)));
+    $('witness').disabled = !t.result.witnesses.length;
+    state.position = Math.max(0, parseInt(params.get('position'), 10) || 0);
+    showStatus('Workflow Lens と同じ' + kind + 'を表示しています．');
+  }
+  renderTabs();
+  renderFrame();
+  refreshArtifacts();
+}
+if (window.location?.search) followExplorer(window.location.search).catch(e => showStatus(e.message, 'error'));
 
 })();

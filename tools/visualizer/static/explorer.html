@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow Lens · YAML → SMV</title>
+<link rel="stylesheet" href="/explorer.css">
+<script defer src="/rules.js"></script>
+<script defer src="/explorer.js"></script>
+</head>
+<body>
+<header>
+ <div class="identity"><svg class="brand" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><g stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M10 11v7q0 6 6 6h7M10 11h13"/><circle cx="10" cy="11" r="3" fill="#2258d6"/><circle cx="23" cy="11" r="3" fill="#2258d6"/><circle cx="23" cy="24" r="3" fill="#2258d6"/></g></svg>
+ <h1>Workflow Lens</h1><span class="subtitle">GitHub Actions <i>→</i> SMV</span></div>
+ <nav><a id="diagram" href="/classic" target="_blank" rel="noopener">遷移図 <span aria-hidden="true">↗</span></a><button id="help" class="quiet">使い方</button><span class="local">LOCAL</span></nav>
+</header>
+<main>
+ <section class="toolbar" aria-label="解析対象">
+  <label class="pick"><span>例題</span><select id="preset" aria-label="例題"></select></label>
+  <button id="import"><span data-icon="upload"></span>YAML を開く</button>
+  <button id="settings"><span data-icon="settings"></span>実行条件</button>
+  <div class="spacer"></div>
+  <button id="info" class="quiet">診断・ログ</button>
+  <button id="stop" hidden>中断</button><button id="run" class="primary"><span data-icon="play"></span>変換・検査</button>
+ </section>
+ <section class="pathbox" aria-label="検査結果と経路">
+  <div class="statusbar">
+    <div class="answer"><strong id="verdict" role="status">読み込み中</strong><code id="formula"></code><button id="scope" hidden></button></div>
+    <div class="pager"><span id="pathkind"></span><button class="square" id="prev" aria-label="前の状態" data-icon="left"></button><strong id="count"></strong><button id="next" class="square" aria-label="次の状態" data-icon="right"></button></div>
+  </div>
+  <div id="route" aria-label="経路上の状態"></div>
+  <div id="notice" role="alert" hidden></div>
+ </section>
+ <div class="panels">
+  <section class="pane source">
+    <div class="bar"><h2><span class="number">01</span>入力 YAML</h2><button class="quiet" id="edit"><span data-icon="edit"></span>編集</button></div>
+    <div id="files" class="tabs"></div>
+    <div id="yaml" class="code" tabindex="0" aria-label="入力YAML"></div>
+    <div id="origin" class="foot"></div>
+  </section>
+  <section class="pane smv">
+    <div class="bar"><h2><span class="number">02</span>生成 SMV</h2>
+      <div class="seg"><button id="linked" aria-pressed="true">関連式</button><button id="full" aria-pressed="false">全文</button></div>
+      <a id="download" aria-label="生成SMVを保存" title="生成SMVを保存" class="quiet square" download data-icon="download" hidden></a>
+    </div>
+    <div class="symbols"><select id="symbol" aria-label="表示する変数"></select><button class="quiet square" data-icon="copy" id="copy" title="表示中のSMVをコピー" aria-label="表示中のSMVをコピー"></button></div>
+    <div id="searchbar" hidden><input id="search" type="search" placeholder="SMV を検索" aria-label="SMVを検索"><span id="found"></span><button class="quiet" id="find">次へ</button></div>
+    <div id="smv" class="code" tabindex="0" aria-label="Rustが生成したSMV"></div>
+    <div class="foot"><span id="range"></span><button class="quiet" id="ir">中間表現 IR ↗</button></div>
+  </section>
+  <section class="pane state">
+    <div class="bar"><h2><span class="number">03</span>状態の変化</h2><span class="badge" id="sid"></span></div>
+    <div id="event" aria-live="polite"></div>
+    <div id="difftabs" class="tabs"><button id="changed" aria-pressed="true">差分</button><button id="all" aria-pressed="false">全変数</button><button id="inputs" aria-pressed="false">遷移入力</button></div>
+    <input id="filter" type="search" placeholder="変数を絞り込む" aria-label="変数を絞り込む" hidden>
+    <div id="diff"></div>
+    <div id="detail" class="foot">変数を選ぶと対応する式を表示します</div>
+  </section>
+ </div>
+ <footer><span>Rust / workflow-smv　·　NuSMV</span><span id="stats"></span><span>← → で状態を移動</span></footer>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="dialog-title"></h2><button id="close" class="quiet square" aria-label="閉じる">✕</button></div><div id="body"></div><div id="actions"></div></dialog>
+</body></html>

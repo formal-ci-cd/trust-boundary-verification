@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlparse
 
 from model import build_view, enrich
+from examples import examples
 
 STATIC = Path(__file__).parent / 'static'
 ARTIFACTS = {'model.smv', 'property.smv', 'nusmv.log', 'compile.stderr', 'solver.stderr'}
@@ -206,19 +207,29 @@ class Service:
         if mode == 'simulate':
             args = [self.compiler, 'simulate', model, '--log', directory / 'nusmv.log',
                     '--steps', str(steps), '--timeout', str(seconds)]
-        elif mode == 'verify':
+        elif mode in ('verify', 'completion'):
             name = payload.get('property')
-            if name not in view['manifest']['properties']:
-                raise ValueError('検査する性質を選択してください')
-            # コンパイラが生成した一行のCTLSPECだけを選び，遷移は変更しない．
-            lines = original.read_text().splitlines()
-            selected = [line for line in lines if line.startswith('CTLSPEC NAME ' + name + ' :=')]
-            if len(selected) != 1:
-                raise ValueError('対象の検査式を一意に選べません')
-            model = directory / 'property.smv'
-            model.write_text('\n'.join(line for line in lines if not line.startswith('CTLSPEC')) + '\n' + selected[0] + '\n')
             manifest = dict(view['manifest'])
-            manifest['properties'] = {name: manifest['properties'][name]}
+            lines = original.read_text().splitlines()
+            body = [line for line in lines if not line.startswith('CTLSPEC')]
+            if mode == 'completion':
+                # A separate witness for the teaching view. Never use it as the verdict.
+                pcs = [f'pc_j{j["index"]} in {{done,failed,skipped,cancelled}}' for j in view['jobs']]
+                if not pcs:
+                    raise ValueError('終了位置を持つjobがありません')
+                name, expr = 'viewer_terminal', 'AG !viewer_finished'
+                body.extend(['DEFINE', '  viewer_finished := ' + ' & '.join(pcs) + ';'])
+                selected = f'CTLSPEC NAME {name} := {expr};'
+            else:
+                if name not in manifest['properties']:
+                    raise ValueError('検査する性質を選択してください')
+                expr = manifest['properties'][name]
+                selected = f'CTLSPEC NAME {name} := {expr};'
+                if lines.count(selected) != 1:
+                    raise ValueError('対象の検査式を一意に選べません')
+            model = directory / 'property.smv'
+            model.write_text('\n'.join([*body, selected, '']))
+            manifest['properties'] = {name: expr}
             model.with_suffix('.smv.map.json').write_text(json.dumps(manifest))
             args = [self.compiler, 'verify', model, '--log', directory / 'nusmv.log', '--timeout', str(seconds)]
         else:
@@ -228,7 +239,7 @@ class Service:
             result = json_result(directory / 'solver.stdout')
         except (ValueError, OSError):
             raise ValueError('NuSMV結果を読めません: ' + (directory / 'solver.stderr').read_text()[-2000:])
-        if mode == 'verify' and (result.get('initial_states_nonempty') is not True or
+        if mode in ('verify', 'completion') and (result.get('initial_states_nonempty') is not True or
                                  result.get('ctl_initial_states_nonempty') is not True or
                                  result.get('status') not in ('completed-within-finite-model',
                                                                'completed-with-unknown-coverage',
@@ -323,7 +334,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.artifact(*artifact.groups(), parsed.query)
             if re.fullmatch(r'/api/jobs/[0-9a-f]{32}', path):
                 return self.reply(200, self.server.service.public(path.split('/')[-1]))
-            assets = {'/': ('index.html', 'text/html; charset=utf-8'),
+            if path == '/api/examples':
+                return self.reply(200, examples())
+            assets = {'/': ('explorer.html', 'text/html; charset=utf-8'),
+                      '/classic': ('index.html', 'text/html; charset=utf-8'),
+                      '/explorer.css': ('explorer.css', 'text/css; charset=utf-8'),
+                      '/explorer.js': ('explorer.js', 'text/javascript; charset=utf-8'),
+                      '/rules.js': ('rules.js', 'text/javascript; charset=utf-8'),
                       '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                       '/style.css': ('style.css', 'text/css; charset=utf-8')}
             if path not in assets:

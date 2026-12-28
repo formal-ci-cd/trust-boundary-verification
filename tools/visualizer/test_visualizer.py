@@ -1,7 +1,9 @@
 """表示の同期と実CLI・HTTP経路の対照．入力workflowの実行はしない．"""
 import json
+import gzip
 import hashlib
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -226,6 +228,54 @@ class ApiTests(unittest.TestCase):
         selected=self.request('/api/jobs/'+verification_id+'/artifacts/property.smv')['text']
         self.assertEqual(selected.count('CTLSPEC'),1)
         self.assertIn('CTLSPEC NAME no_privileged_untrusted_use',selected)
+
+    def test_explorer_examples_match_checked_models_and_paths(self):
+        # Exporting transition metadata adds two DEFINEs but no state variables.
+        root = Path(__file__).resolve().parents[2]
+        archive = root / 'experiments/provenance/v577/evidence.json.gz'
+        rows = json.loads(gzip.decompress(archive.read_bytes()))['rows']
+        keys = {'basic':'once-success-11111', 'read':'once-success-11011',
+                'deny':'once-success-10111', 'skip':'once-success-01111',
+                'internal':'once-success-11101', 'replace':'replace-success-11111'}
+        examples = self.request('/api/examples')
+        self.assertEqual([e['id'] for e in examples], list(keys))
+        for example in examples:
+            with self.subTest(example=example['id']):
+                saved = rows['family-' + keys[example['id']]]
+                self.assertEqual(len(saved['graphs']), 1)
+                graph = saved['graphs'][0][2]
+                model_id = self.request('/api/compile', example)['id']
+                v = self.wait(model_id)
+                original = self.request('/api/jobs/'+model_id+'/artifacts/model.smv')
+                self.assertFalse(original['truncated'])
+                text, count = re.subn(r'^  visual_write_j[01] := .*;\n', '', original['text'], flags=re.M)
+                self.assertEqual(count, 2)
+                self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), saved['record']['model'])
+                prop = 'no_pr_artifact_boundary'
+                self.assertEqual(v['manifest']['primary_property'], prop)
+                result = self.wait(self.request('/api/trace', {
+                    'model_id':model_id, 'mode':'verify', 'property':prop})['id'])
+                self.assertEqual(result['kind'], 'verify')
+                self.assertIs(result['properties'][0]['value'], not saved['record']['B'])
+                if not saved['record']['B']:
+                    self.assertFalse(result['witnesses'])
+                    result = self.wait(self.request('/api/trace', {
+                        'model_id':model_id, 'mode':'completion'})['id'])
+                    self.assertEqual(result['kind'], 'completion')
+                    self.assertEqual(result['properties'], [{'expression':'AG !viewer_finished','value':False}])
+                states = result['witnesses'][0]['states']
+                self.assertEqual(len(states),len(graph['states']))
+                for i, state in enumerate(states):
+                    ctrl, receipt = graph['states'][i]
+                    for j, job in enumerate(ctrl['jobs']):
+                        pc = 's'+str(len(job['outcomes'])) if job['phase'] in ('running','creating') else job['phase']
+                        self.assertEqual(state['values'][f'pc_j{j}'],pc)
+                    self.assertEqual(state['values']['pr_artifact_boundary'],str(graph['boundary'][i]).upper())
+                    for obj in v['manifest']['objects']:
+                        site = int(obj['id'].split('_')[1])
+                        self.assertEqual(state['values'][obj['id']],str(any(o['site']==site for o in ctrl['live'])).upper())
+                        self.assertEqual(state['values'][f'object_receipt_{site}'],str([site,0] in receipt).upper())
+                self.assertEqual(states[-1]['event']['location']['file'],'reader.yml')
 
     def test_artifact_allowlist_missing_files_and_symlinks(self):
         view=self.model()

@@ -1,5 +1,7 @@
 # GitHub Actions YAML→SMV変換器
 
+**[Workflow Lens で一括検査](tools/visualizer/README.md)**　`docker compose -f compose.lens.yaml up -d --build` で起動し，[検査画面](http://127.0.0.1:8766/)で「権限差あり」→「検査を開始」を選ぶ．YAML，フォルダ，ZIPの読込みに対応．
+
 [Workflow Lens で変換と経路を見る](docs/usage.md#web画面) ／ [1組のYAMLからPC・保存・復元を追う](examples/validated-transfer/README.md) ／ [Leanで証明した条件](experiments/provenance/v576/README.md) ／ [568設定での変換検証](experiments/provenance/v577/README.md)
 
 **[研究の概要と評価結果](docs/provenance/receipt-results.md)**　権限差のある復元とその後の利用，保存時点での分岐，実OSSへの適用範囲を整理した．

@@ -1,0 +1,18 @@
+name: workflow-lens
+services:
+  lens:
+    image: workflow-lens:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: tools/visualizer/Dockerfile
+    ports: ["127.0.0.1:8766:8766"]
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 96
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777

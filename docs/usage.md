@@ -304,7 +304,21 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 
 ## Web画面
 
-**Workflow Lens** では，同じ解析で得たYAMLの行，Rustが生成したSMVの原文，NuSMVが返した1本の経路を並べて確認できる．[手で追う例](../examples/validated-transfer/README.md)と同じ2本のYAMLを最初に読み込む．
+**Workflow Lens** のトップ画面は一括検査．YAMLの名前と `workflow_run.workflows` で外部PRの送信・受信の候補を対応付け，Rustの変換結果に対してNuSMVで復元と権限差を検査する．「解析ビュー」ではYAMLの行，SMVの原文，NuSMVの経路を並べて表示する．[手で追う例](../examples/validated-transfer/README.md)と同じ基本例もある．
+
+### 配布版の起動
+
+リポジトリ直下で以下を実行し，[検査画面](http://127.0.0.1:8766/)を開く．初回ビルドにはネット接続が必要．終了は `docker compose -f compose.lens.yaml down`．
+
+```sh
+docker compose -f compose.lens.yaml up -d --build
+```
+
+[入力条件・上限とZIP配布手順](../tools/visualizer/README.md)を参照．一括検査の生成物は各組の終了時に削除する．Docker版の解析ビューのファイルはコンテナの一時領域にのみ保存し，停止すると消える．
+
+軽量なソース一式をZIPにするには `python3 tools/visualizer/package_lens.py outputs/Workflow-Lens-source.zip` を使う．イメージを同梱する場合は，上でビルドした `workflow-lens:local` を `docker image save -o /tmp/workflow-lens.tar workflow-lens:local` で書き出し，別の出力名と `--image /tmp/workflow-lens.tar` を指定する．いずれも既存ZIPには上書きしない．
+
+開発時の対照試験は，リポジトリ直下で `VIZ_COMPILER="$PWD/target/release/workflow-smv" VIZ_NUSMV="$(command -v NuSMV)" python3 -B tools/visualizer/check_pairs.py` を実行する．release版の現行バイナリとPyYAMLが必要．第539回の登録済み384設定のうち外部forkの192設定を同じ実行条件で検査する．これは実OSSの正解率を測る試験ではない．
 
 ### ローカル起動
 
@@ -314,7 +328,7 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 ./tools/visualizer/start.sh
 ```
 
-標準ではRustのrelease版をビルドする．ビルド済み実行物の指定には `VIZ_COMPILER`，NuSMVの指定には `VIZ_NUSMV` を使う．いずれもパスで指定する．別ポートにする場合は `VIZ_PORT=8766 ./tools/visualizer/start.sh`．入力，生成物，ログは `outputs/visualizer-next/runs/<解析ID>/` に残る．ローカル利用専用で，YAMLに含まれるShellやActionは実行しない．機密情報を入力しないこと．
+標準ではRustのrelease版をビルドする．ビルド済み実行物の指定には `VIZ_COMPILER`，NuSMVの指定には `VIZ_NUSMV` を使う．いずれもパスで指定する．別ポートにする場合は `VIZ_PORT=8767 ./tools/visualizer/start.sh`．ローカル版の解析ビューの入力，生成物，ログは `outputs/visualizer-next/runs/<解析ID>/` に残る．ローカル利用専用で，YAMLに含まれるShellやActionは実行しない．機密情報を入力しないこと．
 
 ### 送信側1本の変換を学ぶ
 
@@ -322,7 +336,7 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 
 ### まず1本の経路を読む
 
-1. 基本例は最初の保存を選択して開く．S2，S3，S5の順に選び，作業ファイルだけがある状態，成果物を保存した状態，別jobが受け取った状態を比べる．左右キーも使用できる．
+1. [解析ビュー](http://127.0.0.1:8765/explorer)の基本例は最初の保存を選択して開く．S2，S3，S5の順に選び，作業ファイルだけがある状態，成果物を保存した状態，別jobが受け取った状態を比べる．左右キーも使用できる．
 2. YAMLのstepを押すと，表示中の経路にある場合はその処理直後に移動する．複数回現れた場合は最後を選ぶ．経路にないstepは候補の式だけを表示する．「中間表現 IR」で操作と世代の対応を確認できる．
 3. 右の差分から変数を押すと，SMVの宣言・初期値・更新規則へ移動する．nextの参照値は更新前，DEFINEは現在の状態．式中の変数から別の定義へ移動できる．「全文」は検索対応．32 MiBを超えるモデルはダウンロードで確認する．
 4. 「受信側を読み取り専用に」と「取得権限なし」を比較する．前者では受け取っても違反は成立しない．後者は取得が失敗する．「同名の成果物を上書き」では旧世代が消えてから新世代が作られる順序を追える．
@@ -334,20 +348,6 @@ step単位の `continue-on-error` はそのstepの失敗を許容し，通常の
 - 問いの選択に応じてCTL式は変わる．初期状態が空，対象となる共有物がない，検査の時間切れ，解析失敗などを安全と読み替えない．診断がある場合は仮定・未対応範囲を確認する．例題のシナリオは空のCache在庫を仮定する．
 - 「遷移図」は同じモデル・経路と選択位置を[従来の画面](http://127.0.0.1:8765/classic)に引き継ぐ．job・step図は候補規則，SMV状態列は選んだ経路の実際の状態．全状態空間の列挙ではない．従来の画面では外部workflowの参照元指定やシミュレーションも利用できる．
 - 例題は[第577回](../experiments/provenance/v577/README.md)の6設定に対応する．Web実行時にはRustとNuSMVを起動する．Leanは実行しない．可視化用の `visual_write_j*` は any-write の補助観測であり，主式の contents 権限とは区別する．
-
-### Docker起動
-
-```sh
-docker build --platform linux/amd64 --target development -t tbv-rust-dev:local .
-docker build --platform linux/amd64 -t tbv-visualizer:local -f tools/visualizer/Dockerfile .
-mkdir -p outputs/visualizer
-docker run --rm --platform linux/amd64 --name tbv-visualizer \
-  -p 127.0.0.1:8765:8765 \
-  --mount type=bind,source="$PWD/outputs/visualizer",target=/results \
-  tbv-visualizer:local
-```
-
-Docker版の結果保存先は `outputs/visualizer/<解析ID>/`．
 
 ## 開発時の確認
 

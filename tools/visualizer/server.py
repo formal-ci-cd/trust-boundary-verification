@@ -10,10 +10,13 @@ import subprocess
 import threading
 import time
 import uuid
+import zlib
+
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlparse
 
+import scan
 from model import build_view, enrich
 from examples import examples
 
@@ -45,10 +48,15 @@ class Service:
     def create(self, action, payload):
         identifier = uuid.uuid4().hex
         directory = self.work / identifier
-        directory.mkdir()
         job = {'id': identifier, 'status': 'queued', 'stage': action, 'created': time.time(),
                'cancel': threading.Event(), 'process': None, 'directory': directory}
         with self.lock:
+            for key, old in list(self.jobs.items()):
+                if old['stage'] == 'scan' and old['status'] in ('cancelled', 'failed', 'completed') and time.time() - old['created'] > 900:
+                    del self.jobs[key]
+            if sum(j['status'] in ('queued', 'running') for j in self.jobs.values()) >= 8:
+                raise ValueError('検査が混み合っています．進行中の検査を待ってください')
+            directory.mkdir()
             self.jobs[identifier] = job
         self.pool.submit(self.execute, job, action, payload)
         return {'id': identifier}
@@ -110,10 +118,10 @@ class Service:
                 except ProcessLookupError:
                     pass
 
-    def run(self, job, arguments, seconds, stem):
+    def run(self, job, arguments, seconds, stem, directory=None):
         if job['cancel'].is_set():
             raise InterruptedError('解析を中断しました')
-        directory = job['directory']
+        directory = directory or job['directory']
         env = os.environ.copy()
         env['PATH'] = str(Path(self.nusmv).parent) + os.pathsep + env['PATH']
         with (directory / (stem + '.stdout')).open('w') as out, (directory / (stem + '.stderr')).open('w') as err:
@@ -137,11 +145,11 @@ class Service:
             raise InterruptedError('解析を中断しました')
         return code
 
-    def compile(self, job, payload):
+    def compile(self, job, payload, roots=None, directory=None):
         files = payload.get('files')
         if not isinstance(files, list) or not 1 <= len(files) <= 256:
             raise ValueError('YAMLを1〜256ファイル選択してください')
-        directory = job['directory']
+        directory = directory or job['directory']
         sources = {}
         names = {}
         for item in files:
@@ -165,7 +173,8 @@ class Service:
         scenario_file = directory / 'scenario.json'
         scenario_file.write_text(json.dumps(scenario))
         model = directory / 'model.smv'
-        args = [self.compiler, 'compile', *names.values(), '--output', model,
+        main = [names[key] for key in roots] if roots else list(names.values())
+        args = [self.compiler, 'compile', *main, '--output', model,
                 '--scenario', scenario_file, '--export-transitions', '--trace-uses']
         if payload.get('no_job_limit') is True:
             args.append('--no-job-limit')
@@ -176,7 +185,7 @@ class Service:
             if filename not in names:
                 raise ValueError('外部workflowの原本がありません: ' + str(filename))
             args += ['--workflow-source', reference + '=' + str(names[filename])]
-        code = self.run(job, args, 180, 'compile')
+        code = self.run(job, args, 180, 'compile', directory=directory)
         if code:
             raise ValueError((directory / 'compile.stderr').read_text()[-6000:])
         manifest = json.loads(model.with_suffix('.smv.map.json').read_text())
@@ -184,7 +193,8 @@ class Service:
         view = build_view(manifest, rules, sources)
         view.update(model_id=job['id'], model_sha256=sha(model),
                     compiler_sha256=sha(Path(self.compiler)), conditions=scenario)
-        (directory / 'view.json').write_text(json.dumps(view, ensure_ascii=False))
+        if job.get('stage') != 'scan':
+            (directory / 'view.json').write_text(json.dumps(view, ensure_ascii=False))
         return view
 
     def trace(self, job, payload):
@@ -257,7 +267,15 @@ class Service:
                 if job['cancel'].is_set():
                     return
                 job['status'] = 'running'
-            result = self.compile(job, payload) if action == 'compile' else self.trace(job, payload)
+            if action == 'scan':
+                result = scan.scan(self, job, payload)
+            elif action == 'compile':
+                roots = payload.get('pair')
+                if roots is not None and roots not in scan.plan(payload.get('files'))['pairs']:
+                    raise ValueError('送受信の指定を確認してください')
+                result = self.compile(job, payload, roots=roots)
+            else:
+                result = self.trace(job, payload)
             with self.lock:
                 if not job['cancel'].is_set():
                     job.update(status='completed', result=result)
@@ -266,7 +284,10 @@ class Service:
                 if not job['cancel'].is_set():
                     job.update(status='failed', error=str(error))
         finally:
-            (job['directory'] / 'job.json').write_text(json.dumps(self.public(job['id']), ensure_ascii=False))
+            if action == 'scan':
+                job['directory'].rmdir()
+            else:
+                (job['directory'] / 'job.json').write_text(json.dumps(self.public(job['id']), ensure_ascii=False))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -336,7 +357,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, self.server.service.public(path.split('/')[-1]))
             if path == '/api/examples':
                 return self.reply(200, examples())
-            assets = {'/': ('explorer.html', 'text/html; charset=utf-8'),
+            if path == '/' and 'lesson' in parse_qs(parsed.query):
+                path = '/explorer'
+            assets = {'/': ('scan.html', 'text/html; charset=utf-8'),
+                      '/scan.js': ('scan.js', 'text/javascript; charset=utf-8'),
+                      '/scan.css': ('scan.css', 'text/css; charset=utf-8'),
+                      '/explorer': ('explorer.html', 'text/html; charset=utf-8'),
                       '/classic': ('index.html', 'text/html; charset=utf-8'),
                       '/explorer.css': ('explorer.css', 'text/css; charset=utf-8'),
                       '/explorer.js': ('explorer.js', 'text/javascript; charset=utf-8'),
@@ -355,19 +381,28 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {'error': 'local origin only'})
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 6 * 1024 * 1024 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
-                raise ValueError('JSONは6MiB以下で送信してください')
             self.connection.settimeout(10)
+            kind = self.headers.get('Content-Type', '').split(';')[0]
+            if self.path == '/api/zip' and kind == 'application/zip':
+                if not 0 < length <= scan.MAX_ARCHIVE:
+                    raise ValueError('ZIP は16 MiBまでです')
+                files = scan.unpack(self.rfile.read(length))
+                scan.validate(files)
+                return self.reply(200, {'files': files})
+            if not 0 < length <= 10 * 1024 * 1024 or kind != 'application/json':
+                raise ValueError('JSON は10 MiB以下で送信してください')
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError('JSON objectが必要です')
-            if self.path in ('/api/compile', '/api/trace'):
+            if self.path == '/api/plan':
+                return self.reply(200, scan.plan(payload.get('files')))
+            if self.path in ('/api/compile', '/api/trace','/api/scan'):
                 return self.reply(202, self.server.service.create(self.path.rsplit('/', 1)[-1], payload))
             if re.fullmatch(r'/api/jobs/[0-9a-f]{32}/cancel', self.path):
                 self.server.service.stop(self.path.split('/')[-2])
                 return self.reply(200, {'status': 'cancelled'})
             return self.reply(404, {'error': 'not found'})
-        except (ValueError, TypeError, OSError) as error:
+        except (ValueError, TypeError, OSError, zlib.error, RecursionError) as error:
             return self.reply(400, {'error': str(error)})
 
 

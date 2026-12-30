@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow Lens · 信頼境界の検査</title>
+<link rel="stylesheet" href="/scan.css">
+<script defer src="/scan.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/">
+<svg viewBox="0 0 38 38" width="35" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#414ee2"/><g fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><path d="M24 24l6 6M11 16h5l4 5h5"/><circle cx="18" cy="18" r="10.8"/></g><circle cx="11" cy="16" r="2.5" fill="#95f5d3"/><circle cx="25" cy="21" r="2.5" fill="#95f5d3"/></svg>Workflow Lens</a>
+<nav><a class="active" href="/" aria-current="page">一括検査</a><a href="/explorer">解析ビュー</a><a href="/?lesson=1">変換を学ぶ</a></nav>
+<div class="right"><span class="local"><i></i>ローカル</span><button id="help" class="plain" aria-label="使い方" title="使い方"><span data-i="help"></span></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="kicker"><span data-i="branch"></span>GitHub Actions</div>
+<h1>信頼境界の検査</h1>
+<p>外部 PR 由来の成果物が，より強い書込み権限を持つジョブに<br class="wide">復元される経路をモデル検査で調べます．</p></div>
+<svg class="art" viewBox="0 0 430 154" aria-hidden="true" fill="none">
+<defs>
+ <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="5" cy="4" r=".85" fill="#c8cee9"/></pattern>
+ <radialGradient id="fade"><stop offset=".32" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+ <mask id="fog"><rect width="430" height="154" fill="url(#fade)"/></mask>
+ <linearGradient id="side"><stop stop-color="#8190fa"/><stop offset=".5" stop-color="#6373f2"/><stop offset=".51" stop-color="#4654de"/><stop offset="1" stop-color="#3440c4"/></linearGradient>
+ <linearGradient id="top" x2="1" y2="1"><stop stop-color="#97aaff"/><stop offset="1" stop-color="#5060ed"/></linearGradient>
+ <g id="pad" stroke-linejoin="round"><path d="M-42 0v9L0 32 42 9V0" fill="#e6eaff"/><path d="M0 23v9M-42 0 0-23 42 0 0 23Z" fill="#fff"/></g>
+ <g id="node"><circle r="5" fill="white" stroke="#7180f2" stroke-width="1.8"/><circle r="2" fill="#7180f2"/></g>
+</defs>
+<rect width="430" height="154" fill="url(#dots)" mask="url(#fog)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#c1c9ee" stroke-dasharray="4 4" d="M33 38h58l27 28h75M252 90h39l30 30h77M17 122h78l43-43M316 78l37-38h58"/>
+<path stroke="#7887ed" stroke-width="2" d="M55 78H171M259 78h120M131 78l23-23h23M260 78h11l26-27h46"/>
+<path d="m149 74 5 4-5 4m133-8 5 4-5 4" stroke="#616ee0" stroke-width="2"/>
+<use href="#node" x="131" y="78"/><use href="#node" x="297" y="51"/><use href="#node" x="86" y="38"/><use href="#node" x="343" y="120"/>
+<g stroke="#9aa7ed" stroke-width="1.5"><use href="#pad" x="76" y="75"/><use href="#pad" x="360" y="75"/></g>
+<g stroke="#5365e4" stroke-width="2.3" transform="matrix(1 .54 -1 .54 76 74)"><path d="M-6-13h-6v26h6M6-13h6v26H6M2-7l-4 14"/></g>
+<g transform="translate(216 85)" stroke-linejoin="round">
+<use href="#pad" stroke="#b4bcfa" transform="scale(1.24)"/><use href="#pad" stroke="#97a4f5" transform="translate(0 -12) scale(1.24)"/>
+<path d="M-52-28v14L0 15l52-29v-14" fill="url(#side)" stroke="#4655d8"/>
+<path d="M-52-28 0-57 52-28 0 1Z" fill="url(#top)" stroke="#5460e5"/>
+<g stroke="white" stroke-width="2.2" transform="translate(0 -28)"><path d="M-19-5 0-15 19-5 0 5zM-19-5v11L0 16 19 6V-5M0 5v11M-9-10l18 10"/></g>
+<path stroke="#bbfdf1" stroke-width="2.5" d="M28-7l7-4m6-3 2-1"/></g>
+<path d="M360 49l15 6v10c0 10-8 17-15 21-7-4-15-11-15-21V55Z" fill="#d6faf0" stroke="#159c83" stroke-width="1.8"/>
+<path d="M353 66l5 5 9-10" stroke="#078773" stroke-width="3"/>
+</g></svg>
+</section>
+<div class="grid">
+<section class="panel target">
+<div class="title"><h2><span data-i="layers"></span>検査対象</h2>
+<button id="paste" class="text"><span data-i="paste"></span>YAML を貼り付け</button></div>
+<input id="upload" hidden type="file" accept=".yaml,.yml,.zip" multiple>
+<input id="folder" hidden type="file" webkitdirectory multiple>
+<div id="drop">
+ <div id="empty">
+ <div class="upload-icon"><span data-i="upload"></span></div>
+ <strong>ファイルやフォルダをドロップ</strong>
+ <p>YAML，.github/workflows フォルダ，ZIP に対応</p>
+ <div class="buttons"><button id="choose"><span data-i="file"></span>ファイルを選択</button><button id="chooseDir"><span data-i="folder"></span>フォルダを選択</button></div>
+ </div>
+ <div id="loaded" hidden>
+ <div class="split summary"><b id="summary"></b><button id="reset" class="text">すべて外す</button></div>
+ <div id="list"></div>
+ <div class="buttons"><button id="add">＋ ファイルを追加</button><button id="addDir">＋ フォルダを追加</button></div>
+ </div>
+</div>
+<div id="notice" role="status" hidden></div>
+<div class="samples"><span class="subtle">サンプル</span>
+<button class="pill" data-example="basic">権限差あり</button>
+<button class="pill" data-example="read">読取り専用</button>
+<button class="pill" data-example="skip">取得をスキップ</button>
+</div>
+</section>
+<section class="panel config">
+<div class="title"><h2><span data-i="sliders"></span>検査条件</h2><button id="options" class="text">詳細設定<span data-i="chevron"></span></button></div>
+<dl>
+<div><dt>起動元</dt><dd>外部 fork の PR</dd></div>
+<div><dt>既定の権限</dt><dd id="defaultRight">読取り</dd></div>
+<div><dt>既定ブランチ</dt><dd id="branchName">main</dd></div>
+<div><dt>検査時間の上限</dt><dd id="timeLimit">60 秒 / 組</dd></div>
+</dl>
+<button id="start" class="primary full" disabled><span data-i="play"></span>検査を開始</button>
+<button id="cancel" class="full" hidden>検査を中断</button>
+<div class="hint" id="hint">送信側と受信側の YAML を読み込んでください</div>
+</section></div>
+<section id="results" class="panel" hidden>
+<div class="split"><h2 id="status" tabindex="-1" aria-live="polite">検査結果</h2><button id="export"><span data-i="save"></span>JSON を保存</button></div>
+<progress id="progress"></progress>
+<div id="filters"></div><div id="entries"></div>
+<p class="caution">判定は指定した条件と有限モデルの範囲に限ります．復元は，ファイルの実行や実際の侵害を意味しません．</p>
+</section>
+<div class="privacy"><span data-i="lock"></span>この端末内で検査します．入力したワークフローのコマンドや Action は実行しません．</div>
+<footer><span>Workflow Lens</span><span>Rust &nbsp; / &nbsp; NuSMV &nbsp; 2.7.0</span></footer>
+</main>
+<dialog id="editor"><form id="editForm">
+<div class="split"><h2 id="editTitle">YAML を貼り付け</h2><button type="button" class="plain" data-close aria-label="閉じる">✕</button></div>
+<label>ファイル名<input required id="filename" placeholder="build.yml" maxlength="256"></label>
+<label>YAML<textarea id="code" required spellcheck="false" rows="14" placeholder="name: Build"></textarea></label>
+<p class="error" role="alert"></p><div class="buttons end"><button type="button" data-close>キャンセル</button><button class="primary" id="save">追加する</button></div>
+</form></dialog>
+<dialog id="settings"><form id="settingForm">
+<div class="split"><h2>検査条件</h2><button type="button" class="plain" data-close aria-label="閉じる">✕</button></div>
+<p>外部 fork の PR から，管理者が用意した workflow_run への受渡しを検査します．</p>
+<div class="cols"><label>既定ブランチ<input id="branch" required maxlength="128" value="main"></label>
+<label>検査時間の上限（秒 / 組）<input type="number" id="timeout" required min="1" max="3600" value="60"></label></div>
+<label class="check"><input id="private" type="checkbox">非公開リポジトリとして扱う</label>
+<label class="check"><input id="write" type="checkbox">既定で contents への書込みを許可する</label>
+<label class="check"><input id="tokens" type="checkbox">外部 fork の PR にも書込みトークンを許可する</label>
+<label class="check"><input id="delete" type="checkbox" checked>上書き時の削除が成功すると仮定する</label>
+<p>Linux，PR のブランチは feature，起動許可済み，通常操作成功，途中取消しなし，取得可能なら選択，初期 Cache は空と仮定します．変換の上限は別途180秒です．</p>
+<p class="error" role="alert"></p><div class="buttons end"><button type="button" id="defaults">初期値に戻す</button><button class="primary">適用する</button></div>
+</form></dialog>
+<dialog id="guide"><div class="split"><h2>使い方</h2><button class="plain" data-close aria-label="閉じる">✕</button></div>
+<h3>1．ワークフローを読み込む</h3><p>pull_request で起動する送信側と，workflow_run でその名前を指定する受信側を選択します．1ファイルずつ追加できます．サンプルでも試せます．</p>
+<h3>2．条件を確認して検査</h3><p>送信側には公式の upload-artifact，受信側には download-artifact を使う経路が対象です．同じ世代を復元し，受信ジョブだけが contents への書込み権限を持つ場合を違反とします．Cache や復元後の利用はこの判定に含みません．</p>
+<h3>3．結果を確認する</h3><p>モデル内での経路を確認し，YAML を編集して再検査すると直前の判定と比較できます．対象外の入力や未対応の記述，時間切れは安全と判定しません．</p>
+<p>合計256ファイル・4 MiB，ZIP は16 MiBまで．非公開の情報は除いてください．一括検査での一時ファイルは検査後に削除します．解析ビューの再検査では，モデルとログを別途保存します．</p>
+</dialog>
+</body></html>

@@ -24,6 +24,7 @@ function icon(name){
  p.setAttribute('d',paths[name]);svg.append(p);return svg;
 }
 document.querySelectorAll('[data-icon]').forEach(i=>i.append(icon(i.dataset.icon)));
+let scanPair=null;
 let presets=[], files=[], scenario={}, currentFile=0, view=null, verdict=null, trace=null;
 let model=Rules.index(''), current=0, codeKey='', detailed=false, diffMode='changed', activeNode=null;
 let running='', generation=0, processing=false, checkId='', pathId='', property='', seconds=30, selected='';
@@ -81,7 +82,7 @@ async function run(){
  if(processing||!files.length)return;
  const g=++generation;busy(true);clear();report('Rust で SMV に変換中','busy');
  try {
-  const [id,v]=await execute('compile',{files,scenario},g);
+  const [id,v]=await execute('compile',{files,scenario,pair:scanPair},g);
   if(g!==generation)return;
   view=v;const url=fileUrl(id,'model.smv');
   $('download').href=url;$('download').hidden=false;
@@ -139,7 +140,7 @@ function loadExample(){
  if($('preset').querySelector('[value="custom"]') && !confirm('編集中の入力を例題に置き換えますか？')){
    $('preset').value='custom';return;
  }
- files=structuredClone(e.files);scenario=structuredClone(e.scenario);selected='';
+ scanPair=null;files=structuredClone(e.files);scenario=structuredClone(e.scenario);selected='';
  $('preset').querySelector('[value="custom"]')?.remove();run();
 }
 function markEdited(){
@@ -447,7 +448,7 @@ function editor(fresh){
  save(()=>{
    sync();const set=new Set(draft.map(f=>f.name));
    if(set.size!==draft.length||draft.some(f=>!f.text.trim()||!f.name.match(/\.ya?ml$/i)))throw Error('ファイル名は重複しない .yml / .yaml とし，各本文を入力してください．');
-   files=draft;selected='';if(keep.value==='empty')scenario={};if(keep.value==='pair')scenario=structuredClone(presets[0].scenario);markEdited();modal.close();run();
+   scanPair=null;files=draft;selected='';if(keep.value==='empty')scenario={};if(keep.value==='pair')scenario=structuredClone(presets[0].scenario);markEdited();modal.close();run();
  });
 }
 $('edit').onclick=()=>editor(false);$('import').onclick=()=>editor(true);
@@ -514,7 +515,7 @@ async function teach(skip) {
   $('help').hidden=true;
   $('lesson').hidden=false;
   const back=$('lesson-link');
-  back.href='/';
+  back.href='/explorer';
   back.textContent='← 通常の解析';
   const example=(await api('/api/examples')).find(e=>e.id==='basic');
   const source={...example.files.find(f=>f.name==='source.yml')};
@@ -647,7 +648,7 @@ async function teach(skip) {
     $('lesson-prev').disabled=i===0;
     $('lesson-next').textContent=i===chapters.length-1?'復元の例へ →':'次へ →';
     $('lesson-prev').onclick=()=>select(i-1);
-    $('lesson-next').onclick=()=>i===chapters.length-1?location.assign('/'):select(i+1);
+    $('lesson-next').onclick=()=>i===chapters.length-1?location.assign('/explorer'):select(i+1);
     Array.from($('chapters').children).forEach((b,j)=>pressed(b,i===j));
     $('lesson-step').textContent=(i+1)+' / '+chapters.length;
     $('lesson-question').textContent=c.question;
@@ -732,6 +733,14 @@ async function start(){
  }
  presets=await api('/api/examples');
  for(const e of presets)$('preset').add(option(e.title,e.id));
+ if(location.hash==='#pair' && sessionStorage.getItem('lens-pair')){
+   const input=JSON.parse(sessionStorage.getItem('lens-pair'));
+   sessionStorage.removeItem('lens-pair');
+   files=input.files;scenario=input.conditions;seconds=input.seconds;scanPair=input.pair;
+   selected='no_pr_artifact_boundary';
+   $('preset').add(option('一括検査からの入力','scan'));$('preset').value='scan';
+   await run();return;
+ }
  loadExample();
 }
 start().catch(e=>{report('初期化に失敗','wait');note(e.message)});
